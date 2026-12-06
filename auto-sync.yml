@@ -1,0 +1,175 @@
+name: Install and Publish THE 24TH ROOM
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/auto-sync.yml'
+      - 'src/**'
+      - 'public/**'
+      - 'content/**'
+      - 'museum/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'index.html'
+      - 'package*.json'
+      - 'vite.config.ts'
+      - 'tsconfig.json'
+  schedule:
+    - cron: '17 0,6,12,18 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: github-pages-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  prepare-and-build:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+      pages: read
+    steps:
+      - name: Check out the latest main branch
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Install source from the uploaded ZIP if needed
+        id: install
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import shutil
+          import stat
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+
+          app = 'the-24th-room-platform'
+          roots = set('.gitignore README.md content index.html museum package-lock.json package.json playwright.config.ts public scripts src tests tsconfig.json vite.config.ts'.split())
+          required = set('package.json package-lock.json index.html src/main.tsx scripts/sync-media.mjs scripts/build-museum.mjs museum/index.html public/data/archive.json public/data/videos.json public/data/latest.json'.split())
+          work = Path.cwd().resolve()
+          output = Path(os.environ['GITHUB_OUTPUT'])
+          if all((work / name).is_file() for name in required):
+              if json.loads((work / 'package.json').read_text(encoding='utf-8'))['name'] != app:
+                  raise SystemExit('The existing package.json belongs to a different project')
+              with output.open('a', encoding='utf-8') as stream:
+                  stream.write('first_install=false\n')
+              print('Platform source is already installed')
+              raise SystemExit(0)
+
+          archive = work / 'THE-24TH-ROOM-Platform.zip'
+          if not archive.is_file():
+              raise SystemExit('Upload THE-24TH-ROOM-Platform.zip to the root of main')
+
+          entries = {}
+          with ZipFile(archive) as package:
+              for entry in package.infolist():
+                  origin = PurePosixPath(entry.filename)
+                  if entry.is_dir() or len(origin.parts) < 2 or origin.parts[0] != app:
+                      continue
+                  relative = PurePosixPath(*origin.parts[1:])
+                  if relative.parts[0] not in roots:
+                      continue
+                  if '..' in relative.parts or '\\' in entry.filename or stat.S_ISLNK(entry.external_attr >> 16):
+                      raise SystemExit(f'Unsafe archive path: {entry.filename}')
+                  target = work.joinpath(*relative.parts)
+                  if target.resolve() != target:
+                      raise SystemExit(f'Target uses a symbolic link: {relative}')
+                  name = relative.as_posix()
+                  if name in entries:
+                      raise SystemExit(f'Duplicate archive entry: {name}')
+                  entries[name] = (entry, target)
+
+              missing = required - entries.keys()
+              if missing:
+                  raise SystemExit('Incomplete platform ZIP. Missing ' + ', '.join(sorted(missing)))
+              if json.loads(package.read(entries['package.json'][0]))['name'] != app:
+                  raise SystemExit('The ZIP belongs to a different project')
+              for name, (entry, target) in entries.items():
+                  if target.exists() and (not target.is_file() or target.read_bytes() != package.read(entry)):
+                      raise SystemExit(f'An existing source file conflicts with the initial install: {name}')
+              for entry, target in entries.values():
+                  if target.exists():
+                      continue
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  with package.open(entry) as source, target.open('xb') as destination:
+                      shutil.copyfileobj(source, destination)
+
+          with output.open('a', encoding='utf-8') as stream:
+              stream.write('first_install=true\n')
+          print(f'Installed {len(entries)} platform files')
+          PY
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Sync and verify archive data
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/sync-media.mjs --audit-limit=180
+          npm run verify
+          npm test
+
+      - name: Configure GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Build the platform and original exhibition
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}/
+        run: npm run build
+
+      - name: Save the verified installation and data
+        env:
+          FIRST_INSTALL: ${{ steps.install.outputs.first_install }}
+        shell: bash
+        run: |
+          if [ "$FIRST_INSTALL" = true ]; then
+            git add -- .gitignore README.md content index.html museum package-lock.json package.json playwright.config.ts public scripts src tests tsconfig.json vite.config.ts
+            message='Install the integrated 24th Room platform'
+          else
+            git add -A -- public/data public/media src/data content/sync-audit.json
+            message='Refresh tripleS archive snapshots'
+          fi
+
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "$message"
+            git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
+          else
+            git fetch --no-tags origin "$GITHUB_REF_NAME"
+            test "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)"
+          fi
+
+      - name: Upload the verified static site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: prepare-and-build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Deploy to the existing Pages site
+        id: publish
+        uses: actions/deploy-pages@v4
