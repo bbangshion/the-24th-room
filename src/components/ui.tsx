@@ -1,3 +1,4 @@
+import { t } from '../i18n/locale'
 import { ArrowLeft, ArrowRight, ArrowUpRight, ImageOff, Search, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
@@ -25,29 +26,29 @@ export function Empty({ children, action }: { children: ReactNode; action?: Reac
   return <div className="empty" role="status"><p>{children}</p>{action}</div>
 }
 export function FeedNote({ fallback }: { fallback: boolean }) {
-  return fallback && <p className="feed-note" role="status">기본 자료 표시 중 · 연결이 복구되면 전체 자료 동기화</p>
+  return fallback && <p className="feed-note" role="status">{t('기본 자료 표시 중 · 연결이 복구되면 전체 자료 동기화')}</p>
 }
 export function Select({ label, value, onChange, choices, className = '' }: {
   label:string; value:string; onChange:(value:string)=>void; choices:readonly (readonly [string,string])[]; className?:string
 }) {
-  return <label className={`field ${className}`}><span>{label}</span><select aria-label={label} value={value} onChange={e=>onChange(e.target.value)}>{choices.map(([id,title])=><option value={id} key={id}>{title}</option>)}</select></label>
+  return <label className={`field ${className}`}><span>{label}</span><select aria-label={label} value={value} onChange={e=>onChange(e.target.value)}>{choices.map(([id,title])=><option value={id} key={id}>{t(title)}</option>)}</select></label>
 }
-export function TextSearch({ label = '검색', value, onChange, placeholder = '제목 또는 검색어', className = '' }: {
+export function TextSearch({ label = t('검색'), value, onChange, placeholder = t('제목 또는 검색어'), className = '' }: {
   label?: string; value:string; onChange:(value:string)=>void; placeholder?:string; className?:string
 }) {
   return <label className={`field search-field ${className}`}><span>{label}</span><span className="search-input"><Search size={17} aria-hidden /><input type="search" value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder} maxLength={120}/></span></label>
 }
 export function Tabs<T extends string>({ value, choices, onChange, label }: { value:T; choices:readonly (readonly [T,string])[]; onChange:(value:T)=>void; label:string }) {
   return <div className="tabs" role="group" aria-label={label}>{choices.map(([id,title])=>
-    <button type="button" key={id} aria-pressed={id===value} onClick={()=>onChange(id)}>{title}</button>)}</div>
+    <button type="button" key={id} aria-pressed={id===value} onClick={()=>onChange(id)}>{t(title)}</button>)}</div>
 }
 export function Pagination({ page, size, total, change }: {page:number;size:number;total:number;change:(page:number)=>void}) {
   const max = Math.max(1,Math.ceil(total/size))
   if (max <= 1) return null
-  return <nav className="pagination" aria-label="페이지">
-    <button type="button" className="icon-button" aria-label="이전 페이지" onClick={()=>change(page-1)} disabled={page<=1}><ArrowLeft aria-hidden size={18}/></button>
+  return <nav className="pagination" aria-label={t('페이지')}>
+    <button type="button" className="icon-button" aria-label={t('이전 페이지')} onClick={()=>change(page-1)} disabled={page<=1}><ArrowLeft aria-hidden size={18}/></button>
     <span aria-live="polite">{formatted(page)} / {formatted(max)}</span>
-    <button type="button" className="icon-button" aria-label="다음 페이지" onClick={()=>change(page+1)} disabled={page>=max}><ArrowRight aria-hidden size={18}/></button>
+    <button type="button" className="icon-button" aria-label={t('다음 페이지')} onClick={()=>change(page+1)} disabled={page>=max}><ArrowRight aria-hidden size={18}/></button>
   </nav>
 }
 export function usePagination<T>(rows: T[], key: string, size=18) {
@@ -71,7 +72,7 @@ export function LazyImage({ src, backup, alt, accent = '#413830', label, classNa
   const style = {'--image-accent':accent,aspectRatio:aspect} as CSSProperties
   return <div className={`image-frame ${className}`} style={style}>
     {current ? <img src={current} alt={alt} sizes={sizes} srcSet={useFirst?srcSet:undefined} loading="lazy" decoding="async" onError={() => setFailure(useFirst ? {...failure, primary} : {...failure, secondary:next})}/> :
-      <div className="image-fallback" role={alt?'img':undefined} aria-label={alt?`${alt} · 사진 원문`:undefined}><ImageOff size={18} aria-hidden />{label && <span aria-hidden>{label}</span>}</div>}
+      <div className="image-fallback" role={alt?'img':undefined} aria-label={alt?t('{0} · 사진 원문',alt):undefined}><ImageOff size={18} aria-hidden />{label && <span aria-hidden>{label}</span>}</div>}
   </div>
 }
 export function Modal({ label, onClose, children, className = '' }: {label:string;onClose:()=>void;children:ReactNode;className?:string}) {
@@ -90,6 +91,6 @@ export function Modal({ label, onClose, children, className = '' }: {label:strin
   },[])
   return <dialog ref={dialog} className={`modal ${className}`} aria-label={label} onCancel={event=>{event.preventDefault();close.current()}}
     onClick={event=>{if (event.target===event.currentTarget) close.current()}} onKeyDown={event=>{if(event.key==='Escape') { event.preventDefault(); close.current() }}}>
-    <div className="modal-content"><header><h2>{label}</h2><button type="button" className="icon-button" aria-label="닫기" onClick={onClose}><X aria-hidden size={20}/></button></header>{children}</div>
+    <div className="modal-content"><header><h2>{label}</h2><button type="button" className="icon-button" aria-label={t('닫기')} onClick={onClose}><X aria-hidden size={20}/></button></header>{children}</div>
   </dialog>
 }

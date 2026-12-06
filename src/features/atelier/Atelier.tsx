@@ -1,0 +1,70 @@
+import { Download } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { validDay, useToday } from '../../app/dates'
+import { saveFile } from '../../app/export'
+import { useWav } from '../../app/wavState'
+import { SectionTitle, Select, Tabs } from '../../components/ui'
+import { memberIndex, members } from '../../data/catalog'
+import type { MemberId } from '../../data/model'
+import { t, useLocale } from '../../i18n/locale'
+import { optionsForMembers } from '../../i18n/records'
+import { output, portraitFor, renderPrint, templates } from './print'
+import type { PrintDraft, Template } from './print'
+
+const names:Record<Template,string>={edition:'에디토리얼 매거진',gallery:'다크 갤러리',ticket:'홀로그램 관람 티켓',receipt:'아카이브 덕질 영수증'}
+export default function Atelier() {
+  const {favorites,owned,stamps,watched,tickets}=useWav()
+  const today=useToday()
+  const locale=useLocale()
+  const [id,setId]=useState<MemberId>(favorites[0] ?? 'S01')
+  const [template,setTemplate]=useState<Template>('edition')
+  const [nickname,setNickname]=useState(tickets[0]?.nickname ?? '')
+  const [note,setNote]=useState('')
+  const [date,setDate]=useState(today)
+  const [state,setState]=useState<'idle'|'saving'|'saved'|'failed'>('idle')
+  const canvas=useRef<HTMLCanvasElement>(null)
+  const member=memberIndex.get(id) ?? members[0]
+  const draft=useMemo<PrintDraft>(()=>({member,template,nickname,note,date:validDay(date)?date:today,locale,figures:[
+    [t('소장 Objekt'),Object.keys(owned).length],[t('관람한 전시실'),Object.keys(stamps).length],[t('시청한 영상'),Object.keys(watched).length],
+  ]}),[member,template,nickname,note,date,today,locale,owned,stamps,watched])
+  useEffect(()=>{
+    let active=true
+    let frame=0
+    void Promise.all([portraitFor(draft.member),document.fonts.ready]).then(([image])=>{
+      if(active) frame=requestAnimationFrame(()=>{if(canvas.current)renderPrint(canvas.current,draft,image)})
+    })
+    return ()=>{active=false;if(frame)cancelAnimationFrame(frame)}
+  },[draft])
+  async function download() {
+    setState('saving')
+    try {
+      const [image]=await Promise.all([portraitFor(member),document.fonts.ready])
+      const exportCanvas=document.createElement('canvas')
+      if(!renderPrint(exportCanvas,draft,image,output.width,output.height))throw new Error('Canvas unavailable')
+      const blob=await new Promise<Blob|null>(resolve=>exportCanvas.toBlob(resolve,'image/png'))
+      if(!blob)throw new Error('PNG unavailable')
+      saveFile(`24TH-ARCHIVE-${id}-${template}-${draft.date}.png`,blob)
+      setState('saved')
+    } catch { setState('failed') }
+  }
+  return <section className="atelier">
+    <SectionTitle tag="DIGITAL ATELIER" title={t('포토카드 스튜디오')}/>
+    <div className="atelier-layout">
+      <div className="atelier-controls">
+        <Tabs label={t('포토카드 템플릿')} value={template} onChange={value=>{setTemplate(value);setState('idle')}}
+          choices={templates.map(item=>[item,t(names[item])] as const)}/>
+        <Select label={t('포토카드 멤버')} value={id} onChange={value=>{setId(value as MemberId);setState('idle')}} choices={optionsForMembers(locale)}/>
+        <label className="field"><span>{t('표기할 닉네임')}</span><input value={nickname} maxLength={36} onChange={event=>{setNickname(event.target.value);setState('idle')}}/></label>
+        <label className="field"><span>{t('카드에 남길 문구')}</span><textarea value={note} maxLength={110} rows={3} onChange={event=>{setNote(event.target.value);setState('idle')}}/></label>
+        <label className="field"><span>{t('날짜 스탬프')}</span><input type="date" value={date} onChange={event=>{setDate(event.target.value);setState('idle')}}/></label>
+        <button type="button" className="button primary" disabled={state==='saving'} onClick={download}><Download size={17} aria-hidden/>
+          {state==='saving'?t('PNG 파일을 만드는 중'):t('고해상도 PNG 저장')}</button>
+        <span className="mini-meta">2400 × 3200 px · PNG</span>
+        {state==='saved' && <p className="feed-note" role="status">{t('포토카드 PNG를 만들었어요')}</p>}
+        {state==='failed' && <p className="feed-note" role="alert">{t('이 기기에서 PNG를 만들 수 없어요')}</p>}
+      </div>
+      <figure className="atelier-preview"><canvas ref={canvas} width={900} height={1200} aria-label={t('포토카드 미리보기')}/>
+        <figcaption><span>{t(names[template])}</span><span>{id}</span></figcaption></figure>
+    </div>
+  </section>
+}

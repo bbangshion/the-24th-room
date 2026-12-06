@@ -7,9 +7,12 @@ import { href, useRoute } from './routes'
 import type { IntranetRoute, Section } from './routes'
 import { setTheme, useStorageError, useWav } from './wavState'
 import { asset } from '../data/DataSyncService'
-import { External, Modal, TextSearch } from '../components/ui'
+import { External, Modal } from '../components/ui'
 import { LastUpdated, MobileNavigation, ScrollProgress } from '../components/PlatformStatus'
 import Home from '../features/home/Home'
+import { locales, setLocale, useLocale, t } from '../i18n/locale'
+
+const CommandPalette=lazy(()=>import('../features/command/CommandPalette'))
 
 const views = {
   home: Home,
@@ -27,49 +30,57 @@ class ViewBoundary extends Component<{ children:ReactNode },{ error:boolean }> {
   componentDidCatch(error: Error, info: ErrorInfo) { if (import.meta.env.DEV) console.error(error,info.componentStack) }
   render() {
     if (!this.state.error) return this.props.children
-    return <div className="wrap page"><h1 tabIndex={-1}>페이지를 불러올 수 없어요</h1><div className="inline-actions">
-      <button type="button" className="button outline" onClick={()=>window.location.reload()}>다시 불러오기</button><a href={href('home')} className="text-link">홈으로</a>
+    return <div className="wrap page"><h1 tabIndex={-1}>{t('페이지를 불러올 수 없어요')}</h1><div className="inline-actions">
+      <button type="button" className="button outline" onClick={()=>window.location.reload()}>{t('다시 불러오기')}</button><a href={href('home')} className="text-link">{t('홈으로')}</a>
     </div></div>
   }
 }
 function Wordmark() {
-  return <a href={href('home')} className="wordmark" aria-label="THE 24TH ROOM 홈">
-    <span aria-hidden>24</span><strong>THE 24TH<br/>ROOM</strong>
+  return <a href={href('home')} className="wordmark" aria-label={t('THE 24TH ARCHIVE 홈')}>
+    <span aria-hidden>24</span><strong>THE 24TH<br/>ARCHIVE</strong>
   </a>
 }
 function Header({ section }: {section:Section}) {
   const {theme}=useWav()
   const [modal,setModal]=useState<'menu'|'search'|null>(null)
-  const [query,setQuery]=useState('')
+  const locale=useLocale()
   const next=theme==='dark'?'light':'dark'
-  const themeLabel=theme==='dark'?'라이트 모드':'다크 모드'
+  const themeLabel=theme==='dark'?t('라이트 모드'):t('다크 모드')
   const ThemeIcon=theme==='dark'?Sun:Moon
-  const go=(event:React.FormEvent<HTMLFormElement>)=>{
-    event.preventDefault()
-    window.location.hash=href('archive','search',query.trim()?{q:query.trim()}:undefined)
-    setModal(null)
-  }
+  useEffect(()=>{
+    const shortcut=(event:KeyboardEvent)=>{
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase()!=='k' || event.altKey || event.isComposing) return
+      event.preventDefault()
+      setModal(value=>value==='search'?null:'search')
+    }
+    window.addEventListener('keydown',shortcut)
+    return ()=>window.removeEventListener('keydown',shortcut)
+  },[])
   return <header className="site-header"><ScrollProgress/><div className="header-inner wrap">
     <Wordmark />
-    <nav aria-label="주 메뉴" className="header-nav">{navigation.map(item=><a key={item.id} aria-current={item.id===section?'page':undefined} href={href(item.id)}>{item.label}</a>)}</nav>
+    <nav aria-label={t('주 메뉴')} className="header-nav">{navigation.map(item=><a key={item.id} aria-current={item.id===section?'page':undefined} href={href(item.id)}>{locale==='ko'?item.label:t(item.korean)}</a>)}</nav>
     <div className="header-actions">
-      <button type="button" className="icon-button" aria-label="통합 검색 열기" title="통합 검색" onClick={()=>setModal('search')}><Search size={18} aria-hidden/></button>
+      <div className="language-switch" role="group" aria-label={t('표시 언어')}>{locales.map(lang=>
+        <button key={lang} type="button" aria-pressed={locale===lang} aria-label={({ko:'한국어',en:'English',ja:'日本語'})[lang]} onClick={()=>setLocale(lang)}>{lang.toUpperCase()}</button>)}</div>
+      <button type="button" className="icon-button" aria-label={t('통합 검색 열기')} aria-keyshortcuts="Meta+K Control+K" title={t('통합 검색')} onClick={()=>setModal('search')}><Search size={18} aria-hidden/></button>
       <button type="button" className="icon-button" aria-label={themeLabel} title={themeLabel} onClick={()=>setTheme(next)}><ThemeIcon size={18} aria-hidden/></button>
-      <button type="button" className="icon-button menu-toggle" aria-label="메뉴 열기" onClick={()=>setModal('menu')}><Menu size={21} aria-hidden/></button>
+      <button type="button" className="icon-button menu-toggle" aria-label={t('메뉴 열기')} onClick={()=>setModal('menu')}><Menu size={21} aria-hidden/></button>
     </div>
   </div><div className="header-edition wrap"><LastUpdated/></div>
-  {modal==='search' && <Modal label="WAV ARCHIVE 검색" onClose={()=>setModal(null)}><form onSubmit={go} className="global-search"><TextSearch label="멤버 · 디멘션 · 제목" value={query} onChange={setQuery}/><button type="submit" className="button primary">아카이브 검색</button></form></Modal>}
-  {modal==='menu' && <Modal label="전체 메뉴" onClose={()=>setModal(null)}><nav className="menu-list" aria-label="전체 메뉴">
-    {navigation.map(item=><a key={item.id} href={href(item.id)} onClick={()=>setModal(null)} aria-current={item.id===section?'page':undefined}><item.icon size={21} aria-hidden/><div><strong>{item.label}</strong><span>{item.korean}</span></div><ArrowUpRight size={16} aria-hidden/></a>)}
+  {modal==='search' && <Suspense fallback={<Modal label={t('통합 검색')} onClose={()=>setModal(null)}><p role="status">{t('기록을 불러오는 중')}</p></Modal>}>
+    <CommandPalette close={()=>setModal(null)}/></Suspense>}
+  {modal==='menu' && <Modal label={t('전체 메뉴')} onClose={()=>setModal(null)}><nav className="menu-list" aria-label={t('전체 메뉴')}>
+    {navigation.map(item=><a key={item.id} href={href(item.id)} onClick={()=>setModal(null)} aria-current={item.id===section?'page':undefined}><item.icon size={21} aria-hidden/><div><strong>{item.label}</strong><span>{t(item.korean)}</span></div><ArrowUpRight size={16} aria-hidden/></a>)}
   </nav></Modal>}
   </header>
 }
 function Footer() {
-  return <footer className="site-footer"><div className="wrap footer-inner"><Wordmark/><div className="footer-text"><p>tripleS 비공식 팬 아카이브</p><LastUpdated/></div><div className="footer-links">
-    <External className="text-link" href="https://www.instagram.com/bbangshion/">CREATED BY @bbangshion</External><a className="text-link" href={href('archive','sources')}>자료 출처</a>
+  return <footer className="site-footer"><div className="wrap footer-inner"><Wordmark/><div className="footer-text"><p>{t('tripleS 비공식 팬 아카이브')}</p><LastUpdated/></div><div className="footer-links">
+    <External className="text-link" href="https://www.instagram.com/bbangshion/">CREATED BY @bbangshion</External><a className="text-link" href={href('archive','sources')}>{t('자료 출처')}</a>
   </div></div></footer>
 }
 export default function App() {
+  const locale=useLocale()
   const current=useRoute()
   const {theme}=useWav()
   const storageError=useStorageError()
@@ -77,6 +88,7 @@ export default function App() {
   const main=useRef<HTMLElement>(null)
   useScrollReveal(main)
   const Page=views[current.section]
+  useEffect(()=>{ document.documentElement.lang=locale },[locale])
   useEffect(()=>{
     document.documentElement.dataset.theme=theme
     document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute('content',theme==='dark'?'#0E0E10':'#F7F4EE')
@@ -84,19 +96,20 @@ export default function App() {
   useEffect(()=>{
     const old=previous.current
     previous.current=current
-    if (current.legacy) { window.location.replace(`${asset('museum/index.html')}#/${current.legacy}`); return }
-    document.title=`${current.section==='home'?'tripleS Fan Archive':navigation.find(item=>item.id===current.section)?.label} | THE 24TH ROOM`
+    if (current.legacy) { window.location.replace(`${asset('museum/index.html')}?lang=${locale}#/${current.legacy}`); return }
+    const navItem=navigation.find(item=>item.id===current.section)
+    document.title=current.section==='home' ? 'THE 24TH ARCHIVE · tripleS' : `${navItem ? t(navItem.korean) : 'tripleS'} | THE 24TH ARCHIVE`
     if (old && (old.section!==current.section || old.part!==current.part)) {
       window.scrollTo({top:0,behavior:'instant'})
       document.getElementById('main-content')?.focus({preventScroll:true})
     }
-  },[current.section,current.part,current.legacy,current.query.toString()])
-  return <><a className="skip-link" href="#main-content" onClick={event=>{event.preventDefault();document.getElementById('main-content')?.focus();}}>본문으로 이동</a>
+  },[current.section,current.part,current.legacy,current.query.toString(),locale])
+  return <><a className="skip-link" href="#main-content" onClick={event=>{event.preventDefault();document.getElementById('main-content')?.focus();}}>{t('본문으로 이동')}</a>
     <Header section={current.section}/>
-    {storageError && <p className="persist-note" role="status">브라우저 저장 공간에 접근할 수 없어 변경 사항을 이 탭에만 보관 중</p>}
+    {storageError && <p className="persist-note" role="status">{t('브라우저 저장 공간에 접근할 수 없어 변경 사항을 이 탭에만 보관 중')}</p>}
     <main id="main-content" tabIndex={-1} ref={main}>
-      {current.missing && <p className="wrap feed-note" role="status">요청한 주소를 찾을 수 없어 홈을 열었어요</p>}
-      <ViewBoundary key={current.section}><Suspense fallback={<div className="wrap page page-loading" role="status">기록을 불러오는 중</div>}><Page route={current}/></Suspense></ViewBoundary>
+      {current.missing && <p className="wrap feed-note" role="status">{t('요청한 주소를 찾을 수 없어 홈을 열었어요')}</p>}
+      <ViewBoundary key={current.section}><Suspense fallback={<div className="wrap page page-loading" role="status">{t('기록을 불러오는 중')}</div>}><Page route={current}/></Suspense></ViewBoundary>
     </main>
     <Footer/><MobileNavigation section={current.section}/>
   </>

@@ -1,3 +1,4 @@
+import { t } from '../i18n/locale'
 import { useEffect, useRef } from 'react'
 import { href } from '../app/routes'
 import type { Section } from '../app/routes'
@@ -10,10 +11,10 @@ const bottom = [
 ] as const
 
 export function MobileNavigation({ section }: { section:Section }) {
-  return <nav className="mobile-dock" aria-label="모바일 주 메뉴">
+  return <nav className="mobile-dock" aria-label={t('모바일 주 메뉴')}>
     {bottom.map(([id,label])=>{
       const Icon = navigation.find(item=>item.id===id)!.icon
-      return <a key={id} href={href(id)} aria-current={id===section?'page':undefined}><Icon size={19} strokeWidth={1.65} aria-hidden/><span>{label}</span></a>
+      return <a key={id} href={href(id)} aria-current={id===section?'page':undefined}><Icon size={19} strokeWidth={1.65} aria-hidden/><span>{t(label)}</span></a>
     })}
   </nav>
 }
@@ -23,7 +24,7 @@ export function LastUpdated() {
   const display = kstTimestamp(value.syncedAt)
   return <div className="last-updated">
     <span>LAST UPDATED</span>{' '}<span aria-hidden>·</span>{' '}
-    {display ? <time dateTime={value.syncedAt}>{display}</time> : <span>동기화 시각 미확인</span>}
+    {display ? <time dateTime={value.syncedAt}>{display}</time> : <span>{t('동기화 시각 미확인')}</span>}
   </div>
 }
 

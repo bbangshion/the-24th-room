@@ -1,11 +1,13 @@
+import { nameFor, recordText } from '../i18n/records'
+import { t } from '../i18n/locale'
 import { href } from '../app/routes'
-import { dimensionIndex, memberIndex } from '../data/catalog'
+import { dimensionIndex } from '../data/catalog'
 import type { GravityTarget } from '../data/competitions'
 import type { MemberId } from '../data/model'
 import { Empty, TextLink } from './ui'
 
 export function MemberLinks({ members }: { members:MemberId[] }) {
-  return <span className="competition-members">{members.map(id => <a className="small-link" key={id} href={href('members',id)}>{id} {memberIndex.get(id)?.ko}</a>)}</span>
+  return <span className="competition-members">{members.map(id => <a className="small-link" key={id} href={href('members',id)}>{id} {nameFor(id)}</a>)}</span>
 }
 
 function targetHref(target: GravityTarget, gravityId: string) {
@@ -17,13 +19,13 @@ function targetHref(target: GravityTarget, gravityId: string) {
 export function CompetitionTargets({ targets, gravityId }: { targets:GravityTarget[]; gravityId:string }) {
   return targets.length > 0 && <div className="competition-links">{targets.map(target =>
     <TextLink key={`${target.type}:${target.id}:${target.track ?? ''}`} href={targetHref(target,gravityId)}>
-      {target.type === 'dimension' ? dimensionIndex.get(target.id)?.title ?? target.label : target.label}
+      {target.type === 'dimension' ? recordText(dimensionIndex.get(target.id)?.title ?? target.label) : recordText(target.label)}
     </TextLink>
   )}</div>
 }
 
 export function CompetitionLoading({ failed, retry }: { failed:boolean; retry:()=>void }) {
   return failed
-    ? <Empty action={<button type="button" className="button outline" onClick={retry}>다시 불러오기</button>}>기록을 불러올 수 없어요</Empty>
-    : <p className="feed-note" role="status">기록을 불러오는 중</p>
+    ? <Empty action={<button type="button" className="button outline" onClick={retry}>{t('다시 불러오기')}</button>}>{t('기록을 불러올 수 없어요')}</Empty>
+    : <p className="feed-note" role="status">{t('기록을 불러오는 중')}</p>
 }

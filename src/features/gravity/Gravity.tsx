@@ -1,3 +1,5 @@
+import { memberNames, optionsForMembers, recordText } from '../../i18n/records'
+import { t } from '../../i18n/locale'
 import { ArrowUpRight } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { dateText, kstDay } from '../../app/dates'
@@ -5,7 +7,6 @@ import { href } from '../../app/routes'
 import { CompetitionLoading, CompetitionTargets, MemberLinks } from '../../components/Competition'
 import { Empty, Eyebrow, FeedNote, Modal, Pagination, SectionTitle, Select, Tabs, TextLink, TextSearch, formatted, usePagination } from '../../components/ui'
 import { useGravityFeed } from '../../data/CompetitionFeeds'
-import { memberOptions, namesOf } from '../../data/catalog'
 import { gravityCategories, gravityResult, gravityTotal, isMemberId } from '../../data/competitions'
 import type { GravityPoll, GravityRecord, GravityType } from '../../data/competitions'
 import { matchWords, searchText, sortedOptions } from '../../data/search'
@@ -22,13 +23,13 @@ function period(start: string, end?: string) {
 function VoteBars({ poll, compact = false }: { poll:GravityPoll; compact?:boolean }) {
   const sorted = [...poll.choices].sort((a,b) => (b.como ?? -1) - (a.como ?? -1))
   const choices = compact ? sorted.filter(row => row.como !== null).slice(0,3) : sorted
-  if (!choices.length) return compact ? null : <p className="feed-note">공개 기록에서 후보별 결과를 확인할 수 없어요</p>
-  return <div className={`vote-bars${compact ? ' vote-bars-compact' : ''}`} aria-label={`${poll.title} 후보별 COMO`} role="group">{choices.map((row,index) => {
+  if (!choices.length) return compact ? null : <p className="feed-note">{t('공개 기록에서 후보별 결과를 확인할 수 없어요')}</p>
+  return <div className={`vote-bars${compact ? ' vote-bars-compact' : ''}`} aria-label={t('{0} 후보별 COMO',recordText(poll.title))} role="group">{choices.map((row,index) => {
     const share = row.como !== null && poll.totalComo ? row.como / poll.totalComo : undefined
-    return <div className="vote-row" key={`${row.title}:${index}`} data-selected={row.selected || undefined}>
-      <div className="vote-label"><span>{row.title}</span>{row.selected && <small>선정</small>}</div>
+    return <div className="vote-row" key={`${recordText(row.title)}:${index}`} data-selected={row.selected || undefined}>
+      <div className="vote-label"><span>{recordText(row.title)}</span>{row.selected && <small>{t('선정')}</small>}</div>
       {share !== undefined && <div className="bar-track" aria-hidden="true"><i style={{width:`${share * 100}%`}}/></div>}
-      <span className="vote-number">{row.como === null ? '득표 미확인' : `${formatted(row.como)} COMO`}{share !== undefined && <b>{percent.format(share)}</b>}</span>
+      <span className="vote-number">{row.como === null ? t('득표 미확인') : `${formatted(row.como)} COMO`}{share !== undefined && <b>{percent.format(share)}</b>}</span>
       {!compact && row.members.length > 0 && <MemberLinks members={row.members}/>}
     </div>
   })}</div>
@@ -36,20 +37,20 @@ function VoteBars({ poll, compact = false }: { poll:GravityPoll; compact?:boolea
 
 function GravityDetail({ row, close }: { row:GravityRecord; close:()=>void }) {
   const outcome = gravityResult(row)
-  return <Modal label={row.title} onClose={close} className="competition-modal">
+  return <Modal label={recordText(row.title)} onClose={close} className="competition-modal">
     <div className="competition-modal-body">
       <p className="mini-meta">{gravityCategories[row.category]} · {period(row.start,row.end)}{row.publishedCategory && row.category === 'special' && row.publishedCategory !== 'special-gravity' ? ' · COSMO Event Gravity' : ''}</p>
-      {row.topic && <p>{row.topic}</p>}
-      {row.members.length > 0 && <div className="competition-block"><h3>확인된 참여 멤버</h3><MemberLinks members={row.members}/></div>}
-      {outcome && <div className="competition-block"><h3>최종 선정</h3><p>{outcome}</p></div>}
-      {row.polls.length ? <div className="poll-list">{row.polls.map(poll => <section className="poll" key={poll.id} aria-label={poll.title}>
-        <div className="poll-heading"><div><h3>{poll.title}</h3>{poll.start && <span className="mini-meta">{period(poll.start,poll.end)}</span>}</div>
-          <span className="mini-meta">{poll.totalComo === null ? '총 COMO 미확인' : `${formatted(poll.totalComo)} COMO`}</span></div>
+      {row.topic && <p>{recordText(row.topic)}</p>}
+      {row.members.length > 0 && <div className="competition-block"><h3>{t('확인된 참여 멤버')}</h3><MemberLinks members={row.members}/></div>}
+      {outcome && <div className="competition-block"><h3>{t('최종 선정')}</h3><p>{recordText(outcome)}</p></div>}
+      {row.polls.length ? <div className="poll-list">{row.polls.map(poll => <section className="poll" key={poll.id} aria-label={recordText(poll.title)}>
+        <div className="poll-heading"><div><h3>{recordText(poll.title)}</h3>{poll.start && <span className="mini-meta">{period(poll.start,poll.end)}</span>}</div>
+          <span className="mini-meta">{poll.totalComo === null ? t('총 COMO 미확인') : `${formatted(poll.totalComo)} COMO`}</span></div>
         <VoteBars poll={poll}/>
-        {poll.source !== row.source && <TextLink href={poll.source} external>집계 출처</TextLink>}
-      </section>)}</div> : <p className="feed-note">회차별 후보와 COMO 세부 집계는 공개 자료에서 확인되지 않았어요</p>}
+        {poll.source !== row.source && <TextLink href={poll.source} external>{t('집계 출처')}</TextLink>}
+      </section>)}</div> : <p className="feed-note">{t('회차별 후보와 COMO 세부 집계는 공개 자료에서 확인되지 않았어요')}</p>}
       <CompetitionTargets gravityId={row.id} targets={row.targets}/>
-      <div className="competition-links"><TextLink href={row.source} external>투표 원문</TextLink>{row.references?.filter(url=>url!==row.source).map((url,i)=><TextLink key={url} href={url} external>대조 자료 {i+1}</TextLink>)}</div>
+      <div className="competition-links"><TextLink href={row.source} external>{t('투표 원문')}</TextLink>{row.references?.filter(url=>url!==row.source).map((url,i)=><TextLink key={url} href={url} external>{t('대조 자료')+ ' '}{i+1}</TextLink>)}</div>
     </div>
   </Modal>
 }
@@ -61,13 +62,13 @@ function GravityCard({ row, query }: { row:GravityRecord; query:Record<string,st
   const detail=href('archive','gravity',query,row.id)
   return <article className="gravity-card" data-reveal>
     <div className="competition-card-top"><Eyebrow>ARCHIVE {String(row.number).padStart(3,'0')}</Eyebrow><span className="competition-tag">{gravityCategories[row.category]}</span></div>
-    <div className="competition-card-title"><p className="mini-meta">{period(row.start,row.end)}</p><h3><a href={detail}>{row.title}</a></h3></div>
-    {row.topic && row.topic !== row.title && <p className="competition-description">{row.topic}</p>}
-    {row.members.length > 0 && <p className="competition-roster" title={namesOf(row.members)}>{namesOf(row.members)}</p>}
-    <div className="competition-result"><span>{result ? '최종 선정' : '결과 기록'}</span><strong>{result || '공개된 최종 결과 없음'}</strong></div>
-    <div className="competition-card-bottom"><span>{count ? `${formatted(total)} COMO${count !== row.polls.length ? ` · ${count}/${row.polls.length}개 투표` : ''}` : 'COMO 집계 미확인'}</span>
-      <a className="text-link" href={detail} aria-label={`${row.title} 상세 기록`}>상세 기록 <ArrowUpRight size={15} aria-hidden/></a></div>
-    {row.polls.length > 1 && <p className="mini-meta">{row.polls.length}개 투표{highlight ? ` · ${highlight.title} 상위 득표` : ''}</p>}
+    <div className="competition-card-title"><p className="mini-meta">{period(row.start,row.end)}</p><h3><a href={detail}>{recordText(row.title)}</a></h3></div>
+    {row.topic && row.topic !== row.title && <p className="competition-description">{recordText(row.topic)}</p>}
+    {row.members.length > 0 && <p className="competition-roster" title={memberNames(row.members)}>{memberNames(row.members)}</p>}
+    <div className="competition-result"><span>{result ? t('최종 선정') : t('결과 기록')}</span><strong>{result || t('공개된 최종 결과 없음')}</strong></div>
+    <div className="competition-card-bottom"><span>{count ? `${formatted(total)} COMO${count !== row.polls.length ? t(' · {0}/{1}개 투표',count,row.polls.length) : ''}` : t('COMO 집계 미확인')}</span>
+      <a className="text-link" href={detail} aria-label={t('{0} 상세 기록',recordText(row.title))}>{t('상세 기록')+ ' '}<ArrowUpRight size={15} aria-hidden/></a></div>
+    {row.polls.length > 1 && <p className="mini-meta">{row.polls.length}{t('개 투표')}{highlight ? t(' · {0} 상위 득표',highlight.title) : ''}</p>}
     {highlight && <VoteBars poll={highlight} compact/>}
   </article>
 }
@@ -81,7 +82,7 @@ export default function Gravity({ params, detail }: { params:URLSearchParams; de
   const [order,setOrder] = useState('latest')
   const items = feed.value?.items
   const indexed = useMemo(() => items?.map(row => ({
-    row, index:searchText([row.title,row.topic,gravityResult(row),namesOf(row.members),...row.members,...row.polls.flatMap(poll=>poll.choices.map(choice=>choice.title))].filter(Boolean).join(' ')),
+    row, index:searchText([row.title,row.topic,gravityResult(row),memberNames(row.members),...row.members,...row.polls.flatMap(poll=>poll.choices.map(choice=>choice.title))].filter(Boolean).join(' ')),
   })) ?? [],[items])
   const rows = useMemo(() => {
     const filtered = indexed.filter(({row,index}) => (category === 'all' || row.category === category) &&
@@ -94,24 +95,24 @@ export default function Gravity({ params, detail }: { params:URLSearchParams; de
   const filterQuery = Object.fromEntries([['category',category],['year',year],['member',member],['q',q.trim()]].filter(([,value])=>value && value!=='all'))
   const close = () => { window.location.hash=href('archive','gravity',Object.fromEntries(params)) }
   const reset = () => { setQ(''); setYear('all'); setMember('all'); setCategory('all') }
-  return <section aria-label="Gravity 결과 아카이브" className="competition">
+  return <section aria-label={t('Gravity 결과 아카이브')} className="competition">
     <SectionTitle tag="COSMO VOTING RECORDS" title="Gravity"/>
-    <Tabs label="Gravity 유형" value={category} onChange={setCategory} choices={filters}/>
+    <Tabs label={t('Gravity 유형')} value={category} onChange={setCategory} choices={filters}/>
     <div className="filters competition-filters">
-      <TextSearch label="Gravity 검색" value={q} onChange={setQ} placeholder="투표 주제, 후보 또는 결과"/>
-      <Select label="Gravity 연도" value={year} onChange={setYear} choices={[all,...sortedOptions(items?.map(row=>day(row.start).slice(0,4))??[],'desc')]}/>
-      <Select label="Gravity 멤버" value={member} onChange={setMember} choices={[all,...memberOptions]}/>
-      <Select label="Gravity 정렬" value={order} onChange={setOrder} choices={[[ "latest","최신순" ],[ "oldest","오래된순" ]]}/>
+      <TextSearch label={t('Gravity 검색')} value={q} onChange={setQ} placeholder={t('투표 주제, 후보 또는 결과')}/>
+      <Select label={t('Gravity 연도')} value={year} onChange={setYear} choices={[all,...sortedOptions(items?.map(row=>day(row.start).slice(0,4))??[],'desc')]}/>
+      <Select label={t('Gravity 멤버')} value={member} onChange={setMember} choices={[all,...optionsForMembers()]}/>
+      <Select label={t('Gravity 정렬')} value={order} onChange={setOrder} choices={[[ "latest",t('최신순') ],[ "oldest",t('오래된순') ]]}/>
     </div>
     {!items ? <CompetitionLoading failed={feed.status==='unavailable'} retry={feed.retry}/> : <>
       <FeedNote fallback={feed.status==='fallback'}/>
-      <p className="result-count" aria-live="polite">{formatted(rows.length)}건 · 전체 기록 {formatted(items.length)}건</p>
-      {category === 'special' && <p className="feed-note">Special은 방송·캠페인 관련 투표를 묶은 아카이브 분류</p>}
+      <p className="result-count" aria-live="polite">{t('{0}건 · 전체 기록 {1}건',formatted(rows.length),formatted(items.length))}</p>
+      {category === 'special' && <p className="feed-note">{t('Special은 방송·캠페인 관련 투표를 묶은 아카이브 분류')}</p>}
       <div className="gravity-cards" ref={page.section}>{page.rows.map(row => <GravityCard key={row.id} row={row} query={filterQuery}/>)}</div>
-      {!rows.length && <Empty action={<button className="button outline" type="button" onClick={reset}>필터 초기화</button>}>조건에 맞는 Gravity 기록이 없어요</Empty>}
+      {!rows.length && <Empty action={<button className="button outline" type="button" onClick={reset}>{t('필터 초기화')}</button>}>{t('조건에 맞는 Gravity 기록이 없어요')}</Empty>}
       <Pagination page={page.page} size={page.size} total={rows.length} change={page.move}/>
     </>}
     {selected && <GravityDetail key={selected.id} row={selected} close={close}/>}
-    {detail && items && !selected && <Empty action={<a href={href('archive','gravity')} className="text-link">Gravity 목록</a>}>요청한 투표 기록을 찾을 수 없어요</Empty>}
+    {detail && items && !selected && <Empty action={<a href={href('archive','gravity')} className="text-link">{t('Gravity 목록')}</a>}>{t('요청한 투표 기록을 찾을 수 없어요')}</Empty>}
   </section>
 }

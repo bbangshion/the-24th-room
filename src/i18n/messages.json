@@ -1,0 +1,2270 @@
+{
+  "페이지를 불러올 수 없어요": [
+    "This page could not be loaded",
+    "ページを読み込めませんでした"
+  ],
+  "다시 불러오기": [
+    "Reload",
+    "再読み込み"
+  ],
+  "홈으로": [
+    "Back to home",
+    "ホームに戻る"
+  ],
+  "THE 24TH ARCHIVE 홈": [
+    "THE 24TH ARCHIVE home",
+    "THE 24TH ARCHIVE ホーム"
+  ],
+  "라이트 모드": [
+    "Light mode",
+    "ライトモード"
+  ],
+  "다크 모드": [
+    "Dark mode",
+    "ダークモード"
+  ],
+  "주 메뉴": [
+    "Main navigation",
+    "メインメニュー"
+  ],
+  "통합 검색 열기": [
+    "Open archive search",
+    "横断検索を開く"
+  ],
+  "통합 검색": [
+    "Archive search",
+    "横断検索"
+  ],
+  "메뉴 열기": [
+    "Open menu",
+    "メニューを開く"
+  ],
+  "전체 메뉴": [
+    "All sections",
+    "全メニュー"
+  ],
+  "tripleS 비공식 팬 아카이브": [
+    "An unofficial tripleS fan archive",
+    "tripleS 非公式ファンアーカイブ"
+  ],
+  "자료 출처": [
+    "Sources",
+    "出典"
+  ],
+  "본문으로 이동": [
+    "Skip to content",
+    "本文へ移動"
+  ],
+  "브라우저 저장 공간에 접근할 수 없어 변경 사항을 이 탭에만 보관 중": [
+    "Browser storage is unavailable · changes stay in this tab",
+    "ブラウザーの保存領域にアクセスできないため、このタブ内で変更を保持"
+  ],
+  "요청한 주소를 찾을 수 없어 홈을 열었어요": [
+    "Page not found · showing home",
+    "ページが見つからないためホームを表示"
+  ],
+  "기록을 불러오는 중": [
+    "Loading records",
+    "記録を読み込み中"
+  ],
+  "표시 언어": [
+    "Display language",
+    "表示言語"
+  ],
+  "메인": [
+    "Home",
+    "ホーム"
+  ],
+  "디지털 전시": [
+    "Exhibition",
+    "デジタル展示"
+  ],
+  "24인 아카이브": [
+    "Members",
+    "24人のアーカイブ"
+  ],
+  "검색 · 일정": [
+    "WAV Archive",
+    "検索・スケジュール"
+  ],
+  "도감 · 월드컵": [
+    "Objekt",
+    "図鑑・ワールドカップ"
+  ],
+  "영상 기록": [
+    "Signal & Media",
+    "映像アーカイブ"
+  ],
+  "데이터 연구소": [
+    "WAV Lab",
+    "WAV LAB"
+  ],
+  "내 덕질 기록": [
+    "My WAV",
+    "MY WAV"
+  ],
+  "{0} 프로필 사진": [
+    "{0} profile photo",
+    "{0}のプロフィール写真"
+  ],
+  "사진 출처": [
+    "Photo source",
+    "写真の出典"
+  ],
+  "연기": [
+    "Postponed",
+    "延期"
+  ],
+  "취소": [
+    "Cancelled",
+    "中止"
+  ],
+  " · 현지 날짜": [
+    " · Local date",
+    " · 現地日付"
+  ],
+  "{0} 열기": [
+    "Open {0}",
+    "{0}を開く"
+  ],
+  "원문 아카이브": [
+    "Original archive",
+    "元のアーカイブ"
+  ],
+  "{0}년": [
+    "{0}",
+    "{0}年"
+  ],
+  "날짜 미상": [
+    "Date unknown",
+    "日付不明"
+  ],
+  " · 원문 아카이브 표기": [
+    " · As listed in the source archive",
+    " · 元アーカイブの表記"
+  ],
+  "원문 보기": [
+    "View original",
+    "原文を見る"
+  ],
+  "{0} 재생": [
+    "Play {0}",
+    "{0}を再生"
+  ],
+  "{0} 시청 {1}": [
+    "{0} · mark as {1}",
+    "{0}の視聴記録を{1}"
+  ],
+  "완료": [
+    "Watched",
+    "完了"
+  ],
+  "시청 완료": [
+    "Watched",
+    "視聴済み"
+  ],
+  "시청 체크": [
+    "Mark watched",
+    "視聴を記録"
+  ],
+  "{0} 보관 {1}": [
+    "{0} · {1} bookmark",
+    "{0}のブックマークを{1}"
+  ],
+  "해제": [
+    "Remove",
+    "解除"
+  ],
+  "등록": [
+    "Add",
+    "追加"
+  ],
+  "보관됨": [
+    "Bookmarked",
+    "保存済み"
+  ],
+  "보관": [
+    "Bookmark",
+    "保存"
+  ],
+  "YouTube 영상 불러오기": [
+    "Load YouTube video",
+    "YouTube 動画を読み込む"
+  ],
+  "출연 확인 전 ·": [
+    "Unconfirmed appearances ·",
+    "出演未確認 ·"
+  ],
+  "YouTube 원문": [
+    "Watch on YouTube",
+    "YouTube で見る"
+  ],
+  "시청 완료 체크": [
+    "Mark as watched",
+    "視聴済みにする"
+  ],
+  "즐겨찾기": [
+    "Favorite",
+    "お気に入り"
+  ],
+  "{0} 소장 {1}": [
+    "{0} · {1} from collection",
+    "{0}をコレクションに{1}"
+  ],
+  "소장 중": [
+    "In collection",
+    "所持済み"
+  ],
+  "소장": [
+    "Collect",
+    "所持を記録"
+  ],
+  "{0} 위시 {1}": [
+    "{0} · {1} wishlist item",
+    "{0}をウィッシュリストに{1}"
+  ],
+  "위시 등록됨": [
+    "On wishlist",
+    "ウィッシュリスト登録済み"
+  ],
+  "위시": [
+    "Wishlist",
+    "ウィッシュリスト"
+  ],
+  "뒷면": [
+    "Back",
+    "裏面"
+  ],
+  "앞면": [
+    "Front",
+    "表面"
+  ],
+  "단체 Objekt": [
+    "Group Objekt",
+    "グループ Objekt"
+  ],
+  " · 등록 {0}": [
+    " · Listed {0}",
+    " · 登録 {0}"
+  ],
+  "앞면 보기": [
+    "View front",
+    "表面を見る"
+  ],
+  "뒷면 보기": [
+    "View back",
+    "裏面を見る"
+  ],
+  "카탈로그 출처": [
+    "Catalogue source",
+    "カタログの出典"
+  ],
+  "고화질 원본": [
+    "High-resolution original",
+    "高解像度の原本"
+  ],
+  "기록을 불러올 수 없어요": [
+    "Records could not be loaded",
+    "記録を読み込めませんでした"
+  ],
+  "홈": [
+    "Home",
+    "ホーム"
+  ],
+  "전시": [
+    "Exhibition",
+    "展示"
+  ],
+  "아카이브": [
+    "Archive",
+    "アーカイブ"
+  ],
+  "미디어": [
+    "Media",
+    "メディア"
+  ],
+  "모바일 주 메뉴": [
+    "Mobile navigation",
+    "モバイルメニュー"
+  ],
+  "동기화 시각 미확인": [
+    "Synchronization time unavailable",
+    "同期時刻は未確認"
+  ],
+  " · 발표 일정": [
+    " · Announced",
+    " · 発表済み"
+  ],
+  "타이틀": [
+    "Title track",
+    "タイトル曲"
+  ],
+  "영상": [
+    "Video",
+    "映像"
+  ],
+  "발매 출처": [
+    "Release source",
+    "リリースの出典"
+  ],
+  "기본 자료 표시 중 · 연결이 복구되면 전체 자료 동기화": [
+    "Showing baseline records · full archive syncs when connection returns",
+    "基本データを表示中 · 接続の復旧後に全件を同期"
+  ],
+  "검색": [
+    "Search",
+    "検索"
+  ],
+  "제목 또는 검색어": [
+    "Title or keyword",
+    "タイトルまたはキーワード"
+  ],
+  "페이지": [
+    "Pages",
+    "ページ"
+  ],
+  "이전 페이지": [
+    "Previous page",
+    "前のページ"
+  ],
+  "다음 페이지": [
+    "Next page",
+    "次のページ"
+  ],
+  "{0} · 사진 원문": [
+    "{0} · original photograph",
+    "{0} · 写真の原本"
+  ],
+  "닫기": [
+    "Close",
+    "閉じる"
+  ],
+  "디멘션": [
+    "Dimension",
+    "ディメンション"
+  ],
+  "캘린더": [
+    "Calendar",
+    "カレンダー"
+  ],
+  "디스코그래피": [
+    "Discography",
+    "ディスコグラフィー"
+  ],
+  "전체 자료": [
+    "All records",
+    "すべての資料"
+  ],
+  "멤버": [
+    "Member",
+    "メンバー"
+  ],
+  "사진": [
+    "Photos",
+    "写真"
+  ],
+  "음반": [
+    "Release",
+    "リリース"
+  ],
+  "활동": [
+    "Activity",
+    "活動"
+  ],
+  "전체": [
+    "All",
+    "すべて"
+  ],
+  "WAV 아카이브 검색": [
+    "Search WAV Archive",
+    "WAV アーカイブを検索"
+  ],
+  "멤버, 디멘션, 활동 또는 영상 제목": [
+    "Member, dimension, activity or video title",
+    "メンバー、ディメンション、活動、動画タイトル"
+  ],
+  "자료 유형": [
+    "Record type",
+    "資料の種類"
+  ],
+  "활동기": [
+    "Era",
+    "活動期"
+  ],
+  "연도": [
+    "Year",
+    "年"
+  ],
+  "필터 초기화": [
+    "Clear filters",
+    "絞り込みを解除"
+  ],
+  "검색 결과": [
+    "Search results",
+    "検索結果"
+  ],
+  "건": [
+    "records",
+    "件"
+  ],
+  "맞는 자료가 없어요": [
+    "No matching records",
+    "条件に合う資料がありません"
+  ],
+  "관련 Gravity ·": [
+    "Related Gravity ·",
+    "関連 Gravity ·"
+  ],
+  "유닛 디멘션": [
+    "Unit dimensions",
+    "ユニットディメンション"
+  ],
+  "프로젝트": [
+    "Project",
+    "プロジェクト"
+  ],
+  "그룹": [
+    "Group",
+    "グループ"
+  ],
+  "합작": [
+    "Collaboration",
+    "コラボレーション"
+  ],
+  "투어 유닛": [
+    "Tour unit",
+    "ツアーユニット"
+  ],
+  "가창 조합": [
+    "Vocal lineup",
+    "歌唱メンバー"
+  ],
+  "디멘션 목록": [
+    "Dimension list",
+    "ディメンション一覧"
+  ],
+  "디멘션 검색": [
+    "Search dimensions",
+    "ディメンションを検索"
+  ],
+  "디멘션 선택": [
+    "Choose a dimension",
+    "ディメンションを選択"
+  ],
+  "해당하는 디멘션이 없어요": [
+    "No matching dimensions",
+    "条件に合うディメンションがありません"
+  ],
+  "출처 보기": [
+    "View source",
+    "出典を見る"
+  ],
+  "앨범 · 곡 검색": [
+    "Search albums and tracks",
+    "アルバム・楽曲を検索"
+  ],
+  "전체 앨범": [
+    "All albums",
+    "全アルバム"
+  ],
+  "검색 조건에 맞는 앨범이 없어요": [
+    "No matching albums",
+    "条件に合うアルバムがありません"
+  ],
+  "tripleS 공식 채널": [
+    "tripleS Official Channel",
+    "tripleS 公式チャンネル"
+  ],
+  "tripleS Japan 공식 프로필": [
+    "tripleS Japan official profiles",
+    "tripleS Japan 公式プロフィール"
+  ],
+  "WAV ARCHIVE 공개 저장소": [
+    "WAV Archive public repository",
+    "WAV ARCHIVE 公開リポジトリ"
+  ],
+  "Objekt 공개 카탈로그": [
+    "Public Objekt catalogue",
+    "Objekt 公開カタログ"
+  ],
+  "멤버 대표 컬러 자료": [
+    "Member color references",
+    "メンバーカラーの資料"
+  ],
+  "등록일·공개일·공연일은 항목별 출처를 기준으로 표기": [
+    "Dates follow the source cited for each record",
+    "登録日・公開日・公演日は各資料の出典に準拠"
+  ],
+  "동기화 상태": [
+    "Sync status",
+    "同期の状態"
+  ],
+  "데이터 기준일": [
+    "Snapshot date",
+    "収録基準日"
+  ],
+  "수신{0}": [
+    "Received{0}",
+    "受信{0}"
+  ],
+  " · {0}건": [
+    " · {0} records",
+    " · {0}件"
+  ],
+  "이전 자료 유지": [
+    "Using previous data",
+    "前回の資料を保持"
+  ],
+  "S01–S24 연결 검증": [
+    "S01–S24 coverage check",
+    "S01–S24 の資料確認"
+  ],
+  "프로필 · 디멘션 · 사진 · 영상 연결 누락": [
+    "Missing profile, dimension, photo or video links",
+    "プロフィール・ディメンション・写真・映像の未接続件数"
+  ],
+  "· 사진": [
+    "· Photos",
+    "· 写真"
+  ],
+  "· 영상": [
+    "· Videos",
+    "· 映像"
+  ],
+  "멤버, 디멘션, 영상과 활동 기록을 한곳에서": [
+    "Members, dimensions, videos and the activity record",
+    "メンバー、ディメンション、映像と活動の記録"
+  ],
+  "WAV ARCHIVE 메뉴": [
+    "WAV ARCHIVE navigation",
+    "WAV ARCHIVE メニュー"
+  ],
+  "일": [
+    "Sun",
+    "日"
+  ],
+  "월": [
+    "Mon",
+    "月"
+  ],
+  "화": [
+    "Tue",
+    "火"
+  ],
+  "수": [
+    "Wed",
+    "水"
+  ],
+  "목": [
+    "Thu",
+    "木"
+  ],
+  "금": [
+    "Fri",
+    "金"
+  ],
+  "토": [
+    "Sat",
+    "土"
+  ],
+  "공식 일정 캘린더": [
+    "Official schedule calendar",
+    "公式スケジュールカレンダー"
+  ],
+  "이전 달": [
+    "Previous month",
+    "前の月"
+  ],
+  "다음 달": [
+    "Next month",
+    "次の月"
+  ],
+  "오늘": [
+    "Today",
+    "今日"
+  ],
+  "일정 분류": [
+    "Event type",
+    "予定の種類"
+  ],
+  "{0} 일정 {1}개": [
+    "{0} · {1} events",
+    "{0} · 予定{1}件"
+  ],
+  "{0} 일정": [
+    "Schedule for {0}",
+    "{0}の予定"
+  ],
+  "{0}월 전체 일정": [
+    "All events in month {0}",
+    "{0}月の全予定"
+  ],
+  "이달 일정 모두 보기": [
+    "Show all events this month",
+    "今月の全予定を見る"
+  ],
+  "이 기간에 수록된 일정이 없어요": [
+    "No events in this period",
+    "この期間の予定はありません"
+  ],
+  "선택 일정 .ics": [
+    "Download selected events (.ics)",
+    "選択した予定を保存（.ics）"
+  ],
+  "{0} .ics 내려받기": [
+    "Download {0} (.ics)",
+    "{0}を保存（.ics）"
+  ],
+  "원문에 기록된 현지 일정": [
+    "Local schedule as published",
+    "出典に記載された現地の予定"
+  ],
+  "공식 본편": [
+    "Official episode",
+    "公式本編"
+  ],
+  "미션 결과와 배지 내역": [
+    "Mission results and badge log",
+    "ミッション結果とバッジ記録"
+  ],
+  "수록된 배지 이동 없음": [
+    "No badge transfers recorded",
+    "記録されたバッジの移動なし"
+  ],
+  "EP {0} 시청 완료": [
+    "Mark EP {0} watched",
+    "EP {0} を視聴済みにする"
+  ],
+  "시즌 결과 보기": [
+    "Season results",
+    "シーズン結果"
+  ],
+  "시즌 우승": [
+    "Season winner",
+    "シーズン優勝"
+  ],
+  "게임 배지 최다 보유 ·": [
+    "Most game badges ·",
+    "ゲームバッジ最多 ·"
+  ],
+  "개": [
+    "items",
+    "件"
+  ],
+  "시즌 종료 게임 배지": [
+    "Game badges at season end",
+    "シーズン終了時のゲームバッジ"
+  ],
+  "베네핏 {0}개": [
+    "{0} benefit badges",
+    "特典バッジ {0}個"
+  ],
+  "{0}시즌": [
+    "{0} seasons",
+    "{0}シーズン"
+  ],
+  "역대 게임 배지 누적 순위": [
+    "Cumulative game badge ranking",
+    "歴代ゲームバッジ累計順位"
+  ],
+  "본편 시즌별 최종 보유량 합계 · 기본 지급분과 게임 정산 포함 · 베네핏과 외전 제외": [
+    "Final totals from regular seasons · includes starting badges and game adjustments · excludes benefits and specials",
+    "本編各シーズンの最終所持数を合計 · 初期配布とゲーム精算を含み、特典・外伝を除く"
+  ],
+  "멤버별 역대 게임 배지 최종 보유 합계": [
+    "Career game badge totals by member",
+    "メンバー別の歴代ゲームバッジ最終合計"
+  ],
+  "배지전쟁 회차 아카이브": [
+    "Badge War episode archive",
+    "バッジ戦争のエピソード一覧"
+  ],
+  "배지전쟁": [
+    "Badge War",
+    "バッジ戦争"
+  ],
+  "배지전쟁 시즌": [
+    "Badge War seasons",
+    "バッジ戦争のシーズン"
+  ],
+  "시즌 {0}": [
+    "Season {0}",
+    "シーズン {0}"
+  ],
+  "연결된 Gravity": [
+    "Related Gravity",
+    "関連する Gravity"
+  ],
+  "공개 회차": [
+    "Episodes",
+    "公開エピソード"
+  ],
+  "편": [
+    "episodes",
+    "話"
+  ],
+  "촬영 참여": [
+    "Cast",
+    "出演メンバー"
+  ],
+  "인": [
+    "members",
+    "人"
+  ],
+  "촬영지": [
+    "Filming location",
+    "撮影地"
+  ],
+  "배지전쟁 시청 필터": [
+    "Badge War watch filter",
+    "バッジ戦争の視聴フィルター"
+  ],
+  "전체 회차": [
+    "All episodes",
+    "全エピソード"
+  ],
+  "미시청": [
+    "Unwatched",
+    "未視聴"
+  ],
+  "이 조건에 해당하는 회차가 없어요": [
+    "No episodes match this filter",
+    "条件に合うエピソードがありません"
+  ],
+  "배지와 생존 흐름은 회차별로 확인된 장면 및 공개 기록 기준": [
+    "Badge and survival logs follow verified footage and public records",
+    "バッジと生き残りの記録は確認できる場面と公開資料に準拠"
+  ],
+  "전체 전시": [
+    "Full exhibition",
+    "展示全体"
+  ],
+  "전시 관람권": [
+    "Exhibition admission",
+    "展示観覧券"
+  ],
+  "관람일": [
+    "Visit date",
+    "観覧日"
+  ],
+  "전시실": [
+    "Room",
+    "展示室"
+  ],
+  "티켓 번호": [
+    "Ticket number",
+    "チケット番号"
+  ],
+  "관람자": [
+    "Visitor",
+    "来場者"
+  ],
+  "관람 스탬프": [
+    "Exhibition stamps",
+    "観覧スタンプ"
+  ],
+  "이 기기에서 PNG를 만들 수 없어요": [
+    "This device could not generate a PNG",
+    "この端末で PNG を作成できませんでした"
+  ],
+  "PNG 저장": [
+    "Save PNG",
+    "PNG を保存"
+  ],
+  "MY WAV에서 보기": [
+    "View in MY WAV",
+    "MY WAV で見る"
+  ],
+  "관람권 PNG를 만들었어요": [
+    "Ticket PNG is ready",
+    "観覧券の PNG を作成しました"
+  ],
+  "닉네임을 입력해 주세요": [
+    "Enter a nickname",
+    "ニックネームを入力してください"
+  ],
+  "관람자 닉네임": [
+    "Visitor nickname",
+    "来場者のニックネーム"
+  ],
+  "스물네 개의 전시실": [
+    "Twenty-four rooms",
+    "24の展示室"
+  ],
+  "관람권 발급": [
+    "Get an exhibition ticket",
+    "観覧券を発行"
+  ],
+  "{0} 조절점": [
+    "{0} control",
+    "{0}の調整ポイント"
+  ],
+  "공간음 켜짐": [
+    "Sound on",
+    "空間音オン"
+  ],
+  "공간음 켜기": [
+    "Enable sound",
+    "空間音を再生"
+  ],
+  "공간음 크기": [
+    "Sound volume",
+    "空間音の音量"
+  ],
+  "전시 사진을 정지 화면으로 표시 중": [
+    "Showing a still image of the exhibition",
+    "展示写真を静止画で表示中"
+  ],
+  "이 브라우저에서 공간음을 재생할 수 없어요": [
+    "Sound is unavailable in this browser",
+    "このブラウザーでは空間音を再生できません"
+  ],
+  "{0} · ANDLESS 콘셉트 포토": [
+    "{0} · ANDLESS concept photo",
+    "{0} · ANDLESS コンセプト写真"
+  ],
+  "전시 평면도": [
+    "Exhibition floor plan",
+    "展示フロアマップ"
+  ],
+  "이전 방 {0}": [
+    "Previous room · {0}",
+    "前の展示室 · {0}"
+  ],
+  "다음 방 {0}": [
+    "Next room · {0}",
+    "次の展示室 · {0}"
+  ],
+  "관람 완료": [
+    "Visited",
+    "観覧済み"
+  ],
+  "관람 스탬프 찍기": [
+    "Stamp this visit",
+    "観覧スタンプを押す"
+  ],
+  "관람권": [
+    "Admission ticket",
+    "観覧券"
+  ],
+  "멤버 아카이브": [
+    "Member archive",
+    "メンバーアーカイブ"
+  ],
+  "전시 자료": [
+    "Exhibition material",
+    "展示資料"
+  ],
+  "원본 전시판": [
+    "Original exhibition",
+    "元の展示"
+  ],
+  "큐레이터 노트": [
+    "Curator’s notes",
+    "キュレーターノート"
+  ],
+  "각자의 빛과 움직임을 담은 스물네 개의 전시실": [
+    "Twenty-four rooms of light and movement",
+    "それぞれの光と動きを収めた24の展示室"
+  ],
+  "평면도로 돌아가기": [
+    "Back to the floor plan",
+    "フロアマップに戻る"
+  ],
+  "해당 전시실을 찾을 수 없어요": [
+    "This room could not be found",
+    "展示室が見つかりませんでした"
+  ],
+  "무작위 입장": [
+    "Visit a random room",
+    "ランダムに入室"
+  ],
+  "이어서 관람": [
+    "Resume visit",
+    "観覧を再開"
+  ],
+  "스물네 개의 방을 모두 둘러봤어요": [
+    "All twenty-four rooms visited",
+    "24の展示室をすべて観覧しました"
+  ],
+  "완주 전시 보기": [
+    "View the closing exhibition",
+    "完走展示を見る"
+  ],
+  "전시실 보기 방식": [
+    "Exhibition view",
+    "展示室の表示方法"
+  ],
+  "평면도": [
+    "Floor plan",
+    "フロアマップ"
+  ],
+  "초상 보기": [
+    "Portraits",
+    "ポートレート"
+  ],
+  "ANDLESS 원본 전시판": [
+    "Original ANDLESS exhibition",
+    "ANDLESS 元の展示"
+  ],
+  "기존 특별전 및 소장 컬렉션": [
+    "Special exhibitions and collection",
+    "特別展と所蔵コレクション"
+  ],
+  "공식 프로필": [
+    "Official profile",
+    "公式プロフィール"
+  ],
+  "공개 기록에서 후보별 결과를 확인할 수 없어요": [
+    "Candidate results are unavailable in the public record",
+    "候補別の結果は公開資料で確認できません"
+  ],
+  "{0} 후보별 COMO": [
+    "COMO by candidate · {0}",
+    "{0} · 候補別 COMO"
+  ],
+  "선정": [
+    "Selected",
+    "選出"
+  ],
+  "득표 미확인": [
+    "Count unconfirmed",
+    "得票数は未確認"
+  ],
+  "확인된 참여 멤버": [
+    "Verified participants",
+    "確認済みの参加メンバー"
+  ],
+  "최종 선정": [
+    "Final selection",
+    "最終選出"
+  ],
+  "총 COMO 미확인": [
+    "COMO total unconfirmed",
+    "COMO 総数は未確認"
+  ],
+  "집계 출처": [
+    "Result source",
+    "集計の出典"
+  ],
+  "회차별 후보와 COMO 세부 집계는 공개 자료에서 확인되지 않았어요": [
+    "Round candidates and detailed COMO figures are unavailable in the public record",
+    "回ごとの候補と COMO の詳細は公開資料で確認できません"
+  ],
+  "투표 원문": [
+    "Original vote record",
+    "投票記録の原文"
+  ],
+  "대조 자료": [
+    "Cross-reference",
+    "照合資料"
+  ],
+  "결과 기록": [
+    "Result record",
+    "結果記録"
+  ],
+  "공개된 최종 결과 없음": [
+    "No published final result",
+    "最終結果の公開なし"
+  ],
+  " · {0}/{1}개 투표": [
+    " · {0}/{1} polls reported",
+    " · {0}/{1}投票を確認"
+  ],
+  "COMO 집계 미확인": [
+    "COMO count unconfirmed",
+    "COMO 集計は未確認"
+  ],
+  "{0} 상세 기록": [
+    "Details · {0}",
+    "{0}の詳細"
+  ],
+  "상세 기록": [
+    "Details",
+    "詳細記録"
+  ],
+  "개 투표": [
+    "polls",
+    "投票"
+  ],
+  " · {0} 상위 득표": [
+    " · {0} leading results",
+    " · {0}の上位得票"
+  ],
+  "Gravity 결과 아카이브": [
+    "Gravity results archive",
+    "Gravity 結果アーカイブ"
+  ],
+  "Gravity 유형": [
+    "Gravity category",
+    "Gravity の種類"
+  ],
+  "Gravity 검색": [
+    "Search Gravity",
+    "Gravity を検索"
+  ],
+  "투표 주제, 후보 또는 결과": [
+    "Vote topic, candidate or result",
+    "投票テーマ、候補、結果"
+  ],
+  "Gravity 연도": [
+    "Gravity year",
+    "Gravity の年"
+  ],
+  "Gravity 멤버": [
+    "Gravity member",
+    "Gravity のメンバー"
+  ],
+  "Gravity 정렬": [
+    "Sort Gravity records",
+    "Gravity の並び順"
+  ],
+  "최신순": [
+    "Newest first",
+    "新しい順"
+  ],
+  "오래된순": [
+    "Oldest first",
+    "古い順"
+  ],
+  "Special은 방송·캠페인 관련 투표를 묶은 아카이브 분류": [
+    "Special is the archive category for broadcasts and campaigns",
+    "Special は番組・キャンペーンの投票をまとめた分類"
+  ],
+  "조건에 맞는 Gravity 기록이 없어요": [
+    "No Gravity records match",
+    "条件に合う Gravity 記録がありません"
+  ],
+  "Gravity 목록": [
+    "Gravity index",
+    "Gravity 一覧"
+  ],
+  "요청한 투표 기록을 찾을 수 없어요": [
+    "This vote record could not be found",
+    "投票記録が見つかりませんでした"
+  ],
+  "{0} 공식 공지": [
+    "Official announcement · {0}",
+    "{0}の公式案内"
+  ],
+  "공개된 다음 발매 일정이 없어요": [
+    "No upcoming release has been announced",
+    "次回のリリース予定は未発表"
+  ],
+  "예정 일정은 캘린더에 기록돼요": [
+    "Upcoming dates appear in the calendar",
+    "今後の予定はカレンダーに掲載"
+  ],
+  "스물네 개의 방과": [
+    "Twenty-four rooms",
+    "24の展示室と"
+  ],
+  "하나로 이어지는 tripleS의 기록": [
+    "One continuing record of tripleS",
+    "ひとつにつながる tripleS の記録"
+  ],
+  "전시 입장": [
+    "Enter exhibition",
+    "展示に入る"
+  ],
+  "아카이브 보기": [
+    "View archive",
+    "アーカイブを見る"
+  ],
+  "콘크리트 전시 공간에 모인 tripleS 완전체 콘셉트 사진": [
+    "tripleS in a concrete exhibition space · full-group concept photo",
+    "コンクリートの展示空間に集まった tripleS 全員のコンセプト写真"
+  ],
+  "빠른 이동": [
+    "Shortcuts",
+    "ショートカット"
+  ],
+  "기획 아카이브 바로가기": [
+    "Featured archives",
+    "特集アーカイブ"
+  ],
+  "투표 아카이브": [
+    "Vote archive",
+    "投票アーカイブ"
+  ],
+  "시즌별 회차와 게임 기록": [
+    "Episodes and game records by season",
+    "シーズン別のエピソードと対戦記録"
+  ],
+  "최근 활동 및 다음 일정": [
+    "Recent activity and upcoming dates",
+    "最近の活動と今後の予定"
+  ],
+  "최근 활동": [
+    "Recent activity",
+    "最近の活動"
+  ],
+  "전체 일정": [
+    "All dates",
+    "全スケジュール"
+  ],
+  "이 날짜까지 확인된 활동이 없어요": [
+    "No verified activity through this date",
+    "この日までに確認できた活動はありません"
+  ],
+  "다음 멤버 기념일": [
+    "Next member anniversary",
+    "次のメンバー記念日"
+  ],
+  "공연 및 방송 일정": [
+    "Shows and broadcasts",
+    "公演・放送予定"
+  ],
+  "같은 날의 기록": [
+    "On this day",
+    "この日の記録"
+  ],
+  "이 날짜의 과거 기록은 아직 수록되지 않았어요": [
+    "No past archive entry for this date",
+    "この日の過去の収録記録はありません"
+  ],
+  "최근 추가된 사진과 영상": [
+    "Recently added photos and videos",
+    "最近追加された写真と映像"
+  ],
+  "최근 들어온 자료": [
+    "New arrivals",
+    "新着資料"
+  ],
+  "공식 영상 피드": [
+    "Official video feed",
+    "公式映像フィード"
+  ],
+  "현재 카탈로그 규모": [
+    "Catalogue totals",
+    "収録件数"
+  ],
+  "전체 영상": [
+    "All videos",
+    "全映像"
+  ],
+  "{0}의 멤버는 누구일까요": [
+    "Who is member {0}?",
+    "{0}のメンバーは誰ですか"
+  ],
+  "{0}에 참여한 멤버는 누구일까요": [
+    "Who participated in {0}?",
+    "{0}に参加したメンバーは誰ですか"
+  ],
+  "문제 중": [
+    "questions ·",
+    "問中"
+  ],
+  "개 정답": [
+    "correct",
+    "問正解"
+  ],
+  "내 선택 ·": [
+    "Your answer ·",
+    "あなたの回答 ·"
+  ],
+  "새 문제로 다시 시작": [
+    "Start a new quiz",
+    "新しい問題で再開"
+  ],
+  "정답": [
+    "Correct",
+    "正解"
+  ],
+  "정답은 {0}": [
+    "Correct answer · {0}",
+    "正解は {0}"
+  ],
+  "결과 보기": [
+    "View results",
+    "結果を見る"
+  ],
+  "다음 문제": [
+    "Next question",
+    "次の問題"
+  ],
+  "멤버별 Gravity 참여": [
+    "Gravity participation by member",
+    "メンバー別 Gravity 参加数"
+  ],
+  "참여가 확인된 투표 기록마다 1회 집계": [
+    "One count for each vote with confirmed participation",
+    "参加を確認した投票ごとに1件を集計"
+  ],
+  "Gravity 기록별 멤버 참여 횟수": [
+    "Gravity records per member",
+    "Gravity 記録別のメンバー参加数"
+  ],
+  "Gravity 기록": [
+    "Gravity archive",
+    "Gravity 記録"
+  ],
+  "멤버별 배지 보유 합계": [
+    "Combined badge totals by member",
+    "メンバー別バッジ所持合計"
+  ],
+  "시즌 종료 시점의 게임 배지 합계 · 기본 지급과 게임 정산 포함 · 베네핏과 외전 제외": [
+    "Game badges at season end · includes starting badges and game adjustments · excludes benefits and specials",
+    "シーズン終了時のゲームバッジ合計 · 初期配布とゲーム精算を含み、特典・外伝を除く"
+  ],
+  "배지전쟁 게임 배지 누적": [
+    "Badge War game badge totals",
+    "バッジ戦争のゲームバッジ累計"
+  ],
+  "배지전쟁 기록": [
+    "Badge War archive",
+    "バッジ戦争の記録"
+  ],
+  "계산된 자료 수": [
+    "Archive counts",
+    "資料の件数"
+  ],
+  "사진 기록": [
+    "Photo records",
+    "写真記録"
+  ],
+  "발매": [
+    "Releases",
+    "リリース"
+  ],
+  "멤버별 디멘션 참여": [
+    "Dimension participation by member",
+    "メンバー別ディメンション参加数"
+  ],
+  "집계 범위": [
+    "Count scope",
+    "集計範囲"
+  ],
+  "그룹 · 협업 포함": [
+    "Include groups and collaborations",
+    "グループ・コラボを含む"
+  ],
+  "순서": [
+    "Order",
+    "並び順"
+  ],
+  "S넘버순": [
+    "S-number order",
+    "S番号順"
+  ],
+  "참여 횟수순": [
+    "Most appearances",
+    "参加回数順"
+  ],
+  "멤버별 디멘션 참여 횟수": [
+    "Dimension appearances by member",
+    "メンバー別ディメンション参加回数"
+  ],
+  "연도별 발매 기록": [
+    "Releases by year",
+    "年別リリース記録"
+  ],
+  "연도별 수록된 발매 수": [
+    "Archived releases per year",
+    "年別の収録リリース件数"
+  ],
+  "영상 수집 현황": [
+    "Video coverage",
+    "映像収録状況"
+  ],
+  "분류별 영상 수": [
+    "Videos per type",
+    "種類別の映像件数"
+  ],
+  "사진 · Objekt": [
+    "Photos · Objekt",
+    "写真・Objekt"
+  ],
+  "사진 및 Objekt 수": [
+    "Photos and Objekt counts",
+    "写真と Objekt の件数"
+  ],
+  "수록된 기록으로 보는 tripleS의 디멘션과 활동": [
+    "tripleS dimensions and activities through the archive",
+    "収録資料から見る tripleS のディメンションと活動"
+  ],
+  "WAV LAB 기능": [
+    "WAV LAB tools",
+    "WAV LAB の機能"
+  ],
+  "통계": [
+    "Statistics",
+    "統計"
+  ],
+  "WAV 퀴즈": [
+    "WAV quiz",
+    "WAV クイズ"
+  ],
+  "음악방송 · 무대": [
+    "Music shows · stages",
+    "音楽番組・ステージ"
+  ],
+  "직캠": [
+    "Fancams",
+    "チッケム"
+  ],
+  "공식 콘텐츠": [
+    "Official content",
+    "公式コンテンツ"
+  ],
+  "공식 최신 피드": [
+    "Latest official feed",
+    "新着公式フィード"
+  ],
+  "보관함": [
+    "Bookmarks",
+    "ブックマーク"
+  ],
+  "영상 목록": [
+    "Video index",
+    "映像一覧"
+  ],
+  "tripleS 공식 YouTube RSS에서 받은 영상": [
+    "Videos from the official tripleS YouTube feed",
+    "tripleS 公式 YouTube フィードの映像"
+  ],
+  "공식 채널": [
+    "Official channel",
+    "公式チャンネル"
+  ],
+  "내 브라우저에 저장된 영상 기록": [
+    "Video records saved in this browser",
+    "このブラウザーに保存された視聴記録"
+  ],
+  "영상 검색": [
+    "Search videos",
+    "映像を検索"
+  ],
+  "제목, 활동기, 채널": [
+    "Title, era or channel",
+    "タイトル、活動期、チャンネル"
+  ],
+  "SIGNAL 유형": [
+    "SIGNAL type",
+    "SIGNAL の種類"
+  ],
+  "조건에 맞는 영상이 없어요": [
+    "No matching videos",
+    "条件に合う映像がありません"
+  ],
+  "공식 영상": [
+    "Official video",
+    "公式映像"
+  ],
+  "이 영상은 원문에서 볼 수 있어요": [
+    "View this video at its source",
+    "動画は出典から視聴できます"
+  ],
+  "Gravity로 돌아가기": [
+    "Return to Gravity",
+    "Gravity に戻る"
+  ],
+  "SIGNAL, 무대, 직캠과 tripleS 공식 채널의 새 영상": [
+    "SIGNAL, stages, fancams and new official tripleS videos",
+    "SIGNAL、ステージ、チッケムと tripleS 公式の新着映像"
+  ],
+  "미디어 메뉴": [
+    "Media navigation",
+    "メディアメニュー"
+  ],
+  "프로필": [
+    "Profile",
+    "プロフィール"
+  ],
+  "활동 연대기": [
+    "Activity chronology",
+    "活動年表"
+  ],
+  "사진 · 영상": [
+    "Photos · Videos",
+    "写真・映像"
+  ],
+  "Objekt · 디스코그래피": [
+    "Objekt · Discography",
+    "Objekt・ディスコグラフィー"
+  ],
+  "개인 아카이브 4인": [
+    "Four member archives",
+    "4人の個人アーカイブ"
+  ],
+  "S01부터 S24까지 · 프로필과 디멘션, 사진과 영상": [
+    "S01 through S24 · profiles, dimensions, photos and videos",
+    "S01からS24まで · プロフィール、ディメンション、写真と映像"
+  ],
+  "멤버 개인 아카이브": [
+    "Member profiles",
+    "メンバー個人アーカイブ"
+  ],
+  "멤버 검색": [
+    "Search members",
+    "メンバーを検索"
+  ],
+  "이름, 영문명 또는 S넘버": [
+    "Name or S number",
+    "名前、英語名、S番号"
+  ],
+  "멤버 바로가기": [
+    "Jump to member",
+    "メンバーへ移動"
+  ],
+  "멤버 선택": [
+    "Choose a member",
+    "メンバーを選択"
+  ],
+  "디멘션으로 멤버 필터": [
+    "Filter members by dimension",
+    "ディメンションでメンバーを絞り込む"
+  ],
+  "/ 24명": [
+    "/ 24 members",
+    "/ 24人"
+  ],
+  "해당하는 멤버가 없어요": [
+    "No matching members",
+    "条件に合うメンバーがいません"
+  ],
+  "S넘버 · 합류 순서": [
+    "S number · joining order",
+    "S番号・合流順"
+  ],
+  "번째": [
+    "in order",
+    "番目"
+  ],
+  "본명": [
+    "Full name",
+    "本名"
+  ],
+  "공개일": [
+    "Reveal date",
+    "公開日"
+  ],
+  "생일": [
+    "Birthday",
+    "誕生日"
+  ],
+  "대표 디멘션": [
+    "Featured dimension",
+    "代表ディメンション"
+  ],
+  "시그니처 컬러": [
+    "Signature color",
+    "シグネチャーカラー"
+  ],
+  "참여 디멘션": [
+    "Participating dimensions",
+    "参加ディメンション"
+  ],
+  "컬러 자료": [
+    "Color references",
+    "カラーの資料"
+  ],
+  "첫 소개 영상": [
+    "Introduction video",
+    "初の紹介映像"
+  ],
+  "그룹·유닛 일정은 해당 활동의 발표 기록": [
+    "Group and unit dates follow the original announcement",
+    "グループ・ユニットの予定は発表時の記録に準拠"
+  ],
+  "해당 연도의 활동 기록이 없어요": [
+    "No activity records for this year",
+    "この年の活動記録はありません"
+  ],
+  "갤러리 자료": [
+    "Gallery material",
+    "ギャラリー資料"
+  ],
+  "정렬": [
+    "Sort",
+    "並び順"
+  ],
+  "오래된 순": [
+    "Oldest first",
+    "古い順"
+  ],
+  "점": [
+    "items",
+    "点"
+  ],
+  "해당 활동기의 사진이 없어요": [
+    "No photos for this era",
+    "この活動期の写真はありません"
+  ],
+  "영상 분류": [
+    "Video type",
+    "映像の種類"
+  ],
+  "무대": [
+    "Stages",
+    "ステージ"
+  ],
+  "팬 콘텐츠": [
+    "Fan content",
+    "ファンコンテンツ"
+  ],
+  "기존 아카이브의 출연 미확인 자료 포함": [
+    "Include unconfirmed appearances from the original archive",
+    "既存アーカイブの出演未確認資料を含む"
+  ],
+  "해당 조건에 맞는 영상이 없어요": [
+    "No videos match this filter",
+    "条件に合う映像がありません"
+  ],
+  "{0}점": [
+    "{0} items",
+    "{0}点"
+  ],
+  "전체 도감": [
+    "Full catalogue",
+    "全図鑑"
+  ],
+  "등록된 Objekt가 없어요": [
+    "No Objekt entries",
+    "収録された Objekt がありません"
+  ],
+  "참여 앨범 · 음원": [
+    "Albums and tracks",
+    "参加アルバム・音源"
+  ],
+  "참여 기록": [
+    "Participation record",
+    "参加記録"
+  ],
+  "앨범 · 음원 참여": [
+    "Album and track appearances",
+    "アルバム・音源への参加"
+  ],
+  "유닛 디멘션과 수록된 발매 기록을 기준으로 집계": [
+    "Counts follow archived unit and release records",
+    "ユニットと収録リリース記録を基に集計"
+  ],
+  "연도별 참여 발매": [
+    "Release appearances by year",
+    "年別の参加リリース"
+  ],
+  "연도별 발매 참여 횟수": [
+    "Release appearances per year",
+    "年別リリース参加数"
+  ],
+  "멤버 목록": [
+    "Member index",
+    "メンバー一覧"
+  ],
+  "멤버 변경": [
+    "Change member",
+    "メンバーを変更"
+  ],
+  "최애 등록됨": [
+    "Favorite added",
+    "推しに登録済み"
+  ],
+  "최애 등록": [
+    "Add favorite",
+    "推しに登録"
+  ],
+  "기존 아카이브 원문": [
+    "Original member archive",
+    "元のメンバーアーカイブ"
+  ],
+  "멤버 상세 페이지": [
+    "Member detail page",
+    "メンバー詳細ページ"
+  ],
+  "소장 Objekt": [
+    "Collected Objekt",
+    "所持 Objekt"
+  ],
+  "관람한 전시실": [
+    "Rooms visited",
+    "観覧した展示室"
+  ],
+  "시청한 영상": [
+    "Videos watched",
+    "視聴した映像"
+  ],
+  "덕질 RECAP": [
+    "Fan recap",
+    "推し活 RECAP"
+  ],
+  "집계 연도": [
+    "Review year",
+    "集計年"
+  ],
+  "전체 기록": [
+    "All time",
+    "全期間"
+  ],
+  "최애 설정에서 멤버를 고를 수 있어요": [
+    "Choose your favorites in settings",
+    "推し設定からメンバーを選べます"
+  ],
+  "입덕일": [
+    "WAV since",
+    "入沼日"
+  ],
+  "기록 없음": [
+    "No record",
+    "記録なし"
+  ],
+  "최애": [
+    "Favorites",
+    "推し"
+  ],
+  "RECAP PNG 저장": [
+    "Save recap PNG",
+    "RECAP の PNG を保存"
+  ],
+  "RECAP PNG를 만들었어요": [
+    "Recap PNG is ready",
+    "RECAP の PNG を作成しました"
+  ],
+  "개인 기록 백업": [
+    "Personal backup",
+    "個人記録のバックアップ"
+  ],
+  "내 기록을 JSON으로 내려받거나 다른 기기에서 복원할 수 있어요": [
+    "Download records as JSON or restore them on another device",
+    "記録を JSON で保存し、別の端末で復元できます"
+  ],
+  "백업 파일을 만들었어요": [
+    "Backup file is ready",
+    "バックアップファイルを作成しました"
+  ],
+  "JSON 백업": [
+    "Download JSON backup",
+    "JSON バックアップを保存"
+  ],
+  "JSON 가져오기": [
+    "Import JSON",
+    "JSON を読み込む"
+  ],
+  "6MB 이하의 MY WAV 백업 파일을 선택해 주세요": [
+    "Choose a MY WAV backup under 6 MB",
+    "6 MB 以下の MY WAV バックアップを選択してください"
+  ],
+  "MY WAV에서 내보낸 올바른 JSON 파일을 선택해 주세요": [
+    "Choose a valid JSON file exported from MY WAV",
+    "MY WAV から書き出した有効な JSON を選択してください"
+  ],
+  "MY WAV 기록 복원": [
+    "Restore MY WAV records",
+    "MY WAV の記録を復元"
+  ],
+  "명 · 소장": [
+    "members · collected",
+    "人 · 所持"
+  ],
+  "점 · 관람": [
+    "items · visited",
+    "点 · 観覧"
+  ],
+  "실 · 시청": [
+    "rooms · watched",
+    "室 · 視聴"
+  ],
+  "백업으로 교체를 선택하면 이 기기에 있는 기록을 파일의 내용으로 바꿔요": [
+    "Replacing with the backup changes this device’s records to the file contents",
+    "バックアップで置換すると、この端末の記録をファイルの内容に置き換えます"
+  ],
+  "백업 기록을 합쳤어요": [
+    "Backup records merged",
+    "バックアップ記録を結合しました"
+  ],
+  "현재 기록에 합치기": [
+    "Merge with current records",
+    "現在の記録と結合"
+  ],
+  "백업 기록을 복원했어요": [
+    "Backup records restored",
+    "バックアップを復元しました"
+  ],
+  "백업으로 교체": [
+    "Replace with backup",
+    "バックアップで置換"
+  ],
+  "입덕일부터 전시 스탬프까지, 내 브라우저에 남긴 팬 활동": [
+    "Fan activity kept in this browser, from your start date to exhibition stamps",
+    "入沼日から展示スタンプまで、ブラウザーに残る推し活の記録"
+  ],
+  "최애와 입덕일": [
+    "Favorites and WAV start date",
+    "推しと入沼日"
+  ],
+  "입덕일 선택": [
+    "Set your WAV start date",
+    "入沼日を選択"
+  ],
+  "최애 멤버 복수 선택": [
+    "Choose favorite members",
+    "推しメンバーを選択"
+  ],
+  "Objekt 소장": [
+    "Objekt collection",
+    "Objekt コレクション"
+  ],
+  "전시실 관람": [
+    "Room visits",
+    "展示室の観覧"
+  ],
+  "영상 보관함": [
+    "Video bookmarks",
+    "映像のブックマーク"
+  ],
+  "내 관람권": [
+    "My tickets",
+    "マイ観覧券"
+  ],
+  "발급한 관람권이 여기에 모여요": [
+    "Issued tickets appear here",
+    "発行した観覧券をここに表示"
+  ],
+  "도감": [
+    "Catalogue",
+    "図鑑"
+  ],
+  "내 소장": [
+    "My collection",
+    "マイコレクション"
+  ],
+  "위시리스트": [
+    "Wishlist",
+    "ウィッシュリスト"
+  ],
+  "Objekt 월드컵": [
+    "Objekt World Cup",
+    "Objekt ワールドカップ"
+  ],
+  "전체 선택 보기": [
+    "Show all choices",
+    "すべての候補を見る"
+  ],
+  "내 소장률": [
+    "Collection progress",
+    "所持率"
+  ],
+  " · 기본 도감": [
+    " · Baseline catalogue",
+    " · 基本図鑑"
+  ],
+  "Objekt 검색": [
+    "Search Objekt",
+    "Objekt を検索"
+  ],
+  "시즌, 멤버, 카드 번호": [
+    "Season, member or card number",
+    "シーズン、メンバー、カード番号"
+  ],
+  "시즌": [
+    "Season",
+    "シーズン"
+  ],
+  "클래스": [
+    "Class",
+    "クラス"
+  ],
+  "카드 번호순": [
+    "Card number",
+    "カード番号順"
+  ],
+  "도감 열기": [
+    "Open catalogue",
+    "図鑑を開く"
+  ],
+  "검색 조건에 맞는 카드가 없어요": [
+    "No matching cards",
+    "条件に合うカードがありません"
+  ],
+  "조건에 맞는 소장 카드가 없어요": [
+    "No matching cards in your collection",
+    "条件に合う所持カードがありません"
+  ],
+  "조건에 맞는 위시 카드가 없어요": [
+    "No matching cards on your wishlist",
+    "条件に合うウィッシュカードがありません"
+  ],
+  "Objekt 이상형 월드컵": [
+    "Objekt favorites tournament",
+    "Objekt 推しカードトーナメント"
+  ],
+  "최종 우승": [
+    "Winner",
+    "優勝"
+  ],
+  "결승": [
+    "Final",
+    "決勝"
+  ],
+  "{0}강": [
+    "Round of {0}",
+    "ベスト{0}"
+  ],
+  "24인 Objekt 월드컵": [
+    "24-member Objekt World Cup",
+    "24人の Objekt ワールドカップ"
+  ],
+  "처음으로": [
+    "Back to start",
+    "最初に戻る"
+  ],
+  "멤버마다 도감에서 한 장씩, 총 24장으로 진행": [
+    "One card per member, 24 cards total",
+    "メンバーごとに1枚、全24枚で進行"
+  ],
+  "첫 라운드에서 추첨된 8장은 16강으로 바로 올라가요": [
+    "Eight random cards advance directly to the round of 16",
+    "抽選で選ばれた8枚はベスト16に直接進出"
+  ],
+  "월드컵 시작": [
+    "Start tournament",
+    "トーナメントを開始"
+  ],
+  "24명 카드가 들어오면 시작할 수 있어요": [
+    "The tournament requires a card for all 24 members",
+    "24人分のカードがそろうと開始できます"
+  ],
+  "지난 우승 카드": [
+    "Previous winner",
+    "前回の優勝カード"
+  ],
+  "위시에 담기": [
+    "Add to wishlist",
+    "ウィッシュリストに追加"
+  ],
+  "다시 시작": [
+    "Restart",
+    "やり直す"
+  ],
+  "선택 진행": [
+    "Selection progress",
+    "選択の進捗"
+  ],
+  "{0} 선택": [
+    "Choose {0}",
+    "{0}を選択"
+  ],
+  "이 카드 선택": [
+    "Choose this card",
+    "このカードを選択"
+  ],
+  "시즌과 클래스로 찾는 Objekt 도감과 나의 컬렉션": [
+    "The Objekt catalogue and your collection, by season and class",
+    "シーズンとクラスで探す Objekt 図鑑とマイコレクション"
+  ],
+  "Objekt 메뉴": [
+    "Objekt navigation",
+    "Objekt メニュー"
+  ],
+  "교차 통계": [
+    "Cross analysis",
+    "クロス集計"
+  ],
+  "MY WAV 메뉴": [
+    "MY WAV navigation",
+    "MY WAV メニュー"
+  ],
+  "내 기록": [
+    "My record",
+    "マイ記録"
+  ],
+  "포토카드 스튜디오": [
+    "Photocard studio",
+    "フォトカードスタジオ"
+  ],
+  "에디토리얼 매거진": [
+    "Editorial magazine",
+    "エディトリアルマガジン"
+  ],
+  "다크 갤러리": [
+    "Dark gallery",
+    "ダークギャラリー"
+  ],
+  "홀로그램 관람 티켓": [
+    "Hologram admission ticket",
+    "ホログラム観覧券"
+  ],
+  "아카이브 덕질 영수증": [
+    "Archive fan receipt",
+    "アーカイブ推し活レシート"
+  ],
+  "포토카드 템플릿": [
+    "Photocard template",
+    "フォトカードのテンプレート"
+  ],
+  "포토카드 멤버": [
+    "Photocard member",
+    "フォトカードのメンバー"
+  ],
+  "표기할 닉네임": [
+    "Display nickname",
+    "表示ニックネーム"
+  ],
+  "카드에 남길 문구": [
+    "Card inscription",
+    "カードに残す言葉"
+  ],
+  "날짜 스탬프": [
+    "Date stamp",
+    "日付スタンプ"
+  ],
+  "PNG 파일을 만드는 중": [
+    "Rendering PNG",
+    "PNG を作成中"
+  ],
+  "고해상도 PNG 저장": [
+    "Save high-resolution PNG",
+    "高解像度 PNG を保存"
+  ],
+  "포토카드 PNG를 만들었어요": [
+    "Photocard PNG is ready",
+    "フォトカードの PNG を作成しました"
+  ],
+  "포토카드 미리보기": [
+    "Photocard preview",
+    "フォトカードのプレビュー"
+  ],
+  "디멘션 관계도": [
+    "Dimension network",
+    "ディメンション相関図"
+  ],
+  "멤버와 디멘션 연결 지도": [
+    "Member and dimension network",
+    "メンバーとディメンションの相関図"
+  ],
+  "이 기기에서는 목록으로 관계를 볼 수 있어요": [
+    "View relationships in the list on this device",
+    "この端末では一覧で関係を確認できます"
+  ],
+  "지도 조작": [
+    "Map controls",
+    "マップ操作"
+  ],
+  "지도 확대": [
+    "Zoom in",
+    "拡大"
+  ],
+  "지도 축소": [
+    "Zoom out",
+    "縮小"
+  ],
+  "지도 원위치": [
+    "Reset map view",
+    "マップを元に戻す"
+  ],
+  "멤버는 원 · 디멘션은 사각형 · 드래그로 이동": [
+    "Members are circles · dimensions are squares · drag to explore",
+    "丸はメンバー · 四角はディメンション · ドラッグで移動"
+  ],
+  "지도에서 찾기": [
+    "Find a node",
+    "ノードを探す"
+  ],
+  "전체 연결": [
+    "All connections",
+    "全体のつながり"
+  ],
+  "스물네 명의 연결": [
+    "Connections across twenty-four members",
+    "24人のつながり"
+  ],
+  "디멘션 기록": [
+    "Dimension record",
+    "ディメンションの記録"
+  ],
+  "공통 디멘션": [
+    "Shared dimensions",
+    "共通ディメンション"
+  ],
+  "연결된 멤버": [
+    "Connected members",
+    "関連メンバー"
+  ],
+  "멤버나 디멘션을 고르면 함께한 유닛과 활동이 표시돼요": [
+    "Select a member or dimension to see shared units and activities",
+    "メンバーやディメンションを選ぶと共通のユニットと活動を表示"
+  ],
+  "콘텐츠 유형": [
+    "Content type",
+    "コンテンツの種類"
+  ],
+  "멤버 콘텐츠 수": [
+    "Member content count",
+    "メンバー別資料数"
+  ],
+  "그래비티 참여 수": [
+    "Gravity participation",
+    "Gravity 参加数"
+  ],
+  "배지 획득 수": [
+    "Badge count",
+    "バッジ獲得数"
+  ],
+  "게임 배지": [
+    "Game badges",
+    "ゲームバッジ"
+  ],
+  "베네핏 배지": [
+    "Benefit badges",
+    "特典バッジ"
+  ],
+  "콘텐츠에 함께 색인된 멤버마다 한 건씩 집계": [
+    "Each record counts once per indexed member",
+    "資料ごとに記録されたメンバーに1件ずつ集計"
+  ],
+  "참여가 확인된 멤버와 결과로 연결된 디멘션을 기준으로 집계": [
+    "Counts follow verified participants and dimensions linked in the results",
+    "確認済みの参加者と結果に紐づくディメンションで集計"
+  ],
+  "본편 시즌 종료 시점의 게임 배지 기준 · 콘텐츠 유형에서 베네핏 비교": [
+    "Regular-season game badges at the finale · compare benefits under content type",
+    "本編シーズン終了時のゲームバッジを集計 · コンテンツの種類で特典を比較"
+  ],
+  "연도 미상": [
+    "Year unknown",
+    "年不明"
+  ],
+  "연결 자료 없음": [
+    "No linked data",
+    "紐づく資料なし"
+  ],
+  "교차 통계 히트맵": [
+    "Cross-analysis heatmap",
+    "クロス集計ヒートマップ"
+  ],
+  "X축 분류": [
+    "X-axis category",
+    "X軸の分類"
+  ],
+  "Y축 지표": [
+    "Y-axis metric",
+    "Y軸の指標"
+  ],
+  "원문 연결이 있는 디멘션만 반영": [
+    "Only source-linked dimensions are counted",
+    "出典に紐づくディメンションのみ集計"
+  ],
+  "열 안의 숫자는 멤버별 실제 집계": [
+    "Cells show recorded totals by member",
+    "各セルはメンバーごとの実数"
+  ],
+  "히트맵 색상 범위": [
+    "Heatmap scale",
+    "ヒートマップの色スケール"
+  ],
+  "가로로 스크롤할 수 있는 히트맵": [
+    "Horizontally scrollable heatmap",
+    "横にスクロールできるヒートマップ"
+  ],
+  "셀을 고르면 집계값을 확인할 수 있어요": [
+    "Select a cell to read its total",
+    "セルを選ぶと集計値を確認できます"
+  ],
+  "이 조합에서 확인할 수 있는 집계가 없어요": [
+    "No recorded totals for this combination",
+    "この組み合わせの集計はありません"
+  ],
+  "검색 모드": [
+    "Search mode",
+    "検索モード"
+  ],
+  "자연어 큐레이터": [
+    "Context search",
+    "自然文検索"
+  ],
+  "키워드 검색": [
+    "Keyword search",
+    "キーワード検索"
+  ],
+  "아카이브 검색어": [
+    "Archive query",
+    "アーカイブ検索語"
+  ],
+  "찾는 활동이나 장면을 문장으로 입력": [
+    "Describe the activity or scene you’re looking for",
+    "探している活動や場面を文章で入力"
+  ],
+  "멤버, 제목, S넘버": [
+    "Member, title or S number",
+    "メンバー、タイトル、S番号"
+  ],
+  "검색 예시": [
+    "Example searches",
+    "検索例"
+  ],
+  "발라드 유닛 무대": [
+    "Ballad unit performances",
+    "バラードユニットのステージ"
+  ],
+  "배지전쟁 활약 에피소드": [
+    "Badge War highlights by episode",
+    "バッジ戦争で活躍したエピソード"
+  ],
+  "2024년 완전체 첫 활동": [
+    "First full-group activities in 2024",
+    "2024年の完全体の初活動"
+  ],
+  "검색 결과를 불러오는 중": [
+    "Loading matches",
+    "検索結果を読み込み中"
+  ],
+  "검색 인덱스를 열 수 없어요": [
+    "Search index unavailable",
+    "検索インデックスを開けませんでした"
+  ],
+  "{0}개 추천 기록": [
+    "{0} suggested records",
+    "おすすめ記録 {0}件"
+  ],
+  "조건에 맞는 추천 기록이 없어요": [
+    "No suggested records match",
+    "条件に合うおすすめ記録がありません"
+  ],
+  "사진, Objekt, 영상, 일정과 투표 기록을 함께 검색": [
+    "Search photos, Objekt, videos, schedules and votes together",
+    "写真、Objekt、映像、予定、投票記録を横断検索"
+  ],
+  "연결 가능한 기본 자료로 검색 중": [
+    "Searching available baseline records",
+    "利用できる基本資料で検索中"
+  ],
+  "추천 기록": [
+    "Suggested records",
+    "おすすめ記録"
+  ],
+  "결과 선택": [
+    "Select result",
+    "結果を選択"
+  ],
+  "전체 검색 열기": [
+    "Open full search",
+    "全体検索を開く"
+  ],
+  "제목 일치": [
+    "Title match",
+    "タイトル一致"
+  ],
+  "멤버 일치": [
+    "Member match",
+    "メンバー一致"
+  ],
+  "연도 일치": [
+    "Year match",
+    "年の一致"
+  ],
+  "발라드 디멘션": [
+    "Ballad dimension",
+    "バラードディメンション"
+  ],
+  "무대 관련": [
+    "Stage-related",
+    "ステージ関連"
+  ],
+  "배지전쟁 관련": [
+    "Badge War context",
+    "バッジ戦争関連"
+  ],
+  "완전체 활동": [
+    "Full-group activity",
+    "完全体の活動"
+  ],
+  "초기 활동": [
+    "Early activity",
+    "初期の活動"
+  ],
+  "자료 설명 일치": [
+    "Record details match",
+    "資料説明の一致"
+  ],
+  "tripleS 24인": [
+    "All 24 members",
+    "tripleS 24人"
+  ],
+  "{0} 생일": [
+    "{0}’s birthday",
+    "{0}の誕生日"
+  ],
+  "{0} 멤버 공개 {1}주년": [
+    "{0} reveal · {1}-year anniversary",
+    "{0}の公開 {1}周年"
+  ],
+  "공연": [
+    "Concert",
+    "公演"
+  ],
+  "방송": [
+    "Broadcast",
+    "放送"
+  ],
+  "시상식": [
+    "Awards",
+    "授賞式"
+  ],
+  "행사": [
+    "Event",
+    "イベント"
+  ],
+  "기록": [
+    "Milestone",
+    "記録"
+  ],
+  "공지": [
+    "Notice",
+    "お知らせ"
+  ],
+  "건 · 전체 기록": [
+    "of all records",
+    "件 · 全記録"
+  ],
+  "검색 결과 {0}건": [
+    "{0} search results",
+    "検索結果 {0}件"
+  ],
+  "{0}건 · 전체 기록 {1}건": [
+    "{0} matches · {1} total records",
+    "{0}件 · 全{1}件"
+  ],
+  "{0}문제 중 {1}개 정답": [
+    "{1} of {0} correct",
+    "{0}問中{1}問正解"
+  ],
+  "{0}편": [
+    "{0} episodes",
+    "{0}話"
+  ],
+  "{0}인": [
+    "{0} members",
+    "{0}人"
+  ],
+  "게임 배지 최다 보유 · {0} · {1}개": [
+    "Most game badges · {0} · {1}",
+    "ゲームバッジ最多 · {0} · {1}個"
+  ],
+  "공식 영상 · 서울 공연 의상 선택": [
+    "Official video · Seoul costume vote",
+    "公式映像 · ソウル公演の衣装投票"
+  ],
+  "SIGNAL · 라인업 발표": [
+    "SIGNAL · Lineup announcement",
+    "SIGNAL · メンバー編成発表"
+  ],
+  "SIGNAL · 타이틀곡 결승": [
+    "SIGNAL · Title track final",
+    "SIGNAL · タイトル曲決勝"
+  ],
+  "SIGNAL · 투표 종료": [
+    "SIGNAL · Vote closes",
+    "SIGNAL · 投票終了"
+  ],
+  "배지전쟁 시즌 4": [
+    "Badge War Season 4",
+    "バッジ戦争 シーズン4"
+  ],
+  "배지전쟁 시즌 3": [
+    "Badge War Season 3",
+    "バッジ戦争 シーズン3"
+  ],
+  "배지전쟁 시즌 1": [
+    "Badge War Season 1",
+    "バッジ戦争 シーズン1"
+  ]
+}

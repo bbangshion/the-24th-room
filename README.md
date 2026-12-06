@@ -1,10 +1,10 @@
-# THE 24TH ROOM
+# THE 24TH ARCHIVE
 
 tripleS 24인의 독립 전시관, WAV ARCHIVE, YEONJI · HAYEON · SHION · CHAEWON ARCHIVE를 한곳에서 사용하는 통합 팬 플랫폼입니다. 원본 전시판을 별도 경로에서 열 수 있고 전시 스탬프는 같은 도메인에서 이어집니다.
 
 CREATED BY @bbangshion
 
-[버전 2.0 변경 사항과 검증 결과](./V2-VERIFICATION.md)
+[버전 4.0 구조와 검증 결과](./V4-VERIFICATION.md) · [이전 v2.0 검증](./V2-VERIFICATION.md)
 
 ## 프로젝트 구조
 
@@ -14,6 +14,8 @@ CREATED BY @bbangshion
 | `src/app/`, `src/components/` | 내비게이션, KST 날짜 계산, 개인 기록·백업, 공통 UI |
 | `src/data/` | `DataSyncService`, Web Worker, 검증 함수, 내장 기본 자료 |
 | `museum/` | 첨부본의 전시 소스, 24개 작품, 초상, 특별전, 오리지널 Objekt 컬렉션 |
+| `src/i18n/` | KO·EN·JA 화면 문구와 경기 기록, 내보내기 현지화 |
+| `src/features/command/`, `cosmos/`, `atelier/`, `heatmap/` | 검색 워커, Canvas 관계도와 스튜디오, 교차 통계 |
 | `public/data/` | `archive.json`, `videos.json`, `latest.json`, `gravity.json`, `badge-war.json` 배포 스냅샷 |
 | `public/media/` | 원본 표지 사진의 반응형 WebP와 출처가 있는 썸네일 |
 | `content/` | 멤버 컬러, 편집 기록, 신규 JSON 입력, 원본 경로, 링크 검사 상태 |
@@ -28,21 +30,23 @@ CREATED BY @bbangshion
 | Home | 최근 활동과 새 사진·영상, 다음 발매와 멤버 기념일 D-DAY, ON THIS DAY, 8개 서비스 이동 |
 | Exhibition | 방 24개의 평면도와 초상 목록, 원본 작품 조작, 공간음, 스와이프·무작위·이어보기, 스탬프, 고유 번호와 PNG 관람권 |
 | Members | 24인 프로필, 연대기, 활동기별 사진·영상, Objekt, 디스코그래피, DNA. 기존 개인 아카이브 4인은 멤버 명단에서 바로 열 수 있습니다 |
-| WAV Archive | 멤버·디멘션·활동기·연도 검색, Gravity 회차·후보·COMO·연결 자료, KST 캘린더, 음반·곡 검색, 출처 |
+| WAV Archive | 멤버·디멘션·활동기·연도 검색, Gravity 회차·후보·COMO·연결 자료, KST 캘린더와 `.ics` 저장, 음반·곡 검색, 출처 |
 | Objekt | 시즌·클래스·멤버 복수 필터, 앞뒷면, 소장과 위시, 수집률, 24인 토너먼트 |
 | Signal & Media | SIGNAL, 무대, 직캠, 공식 영상, YouTube RSS, 배지전쟁 시즌과 외전, 시청 체크와 보관함 |
-| WAV Lab | 디멘션 참여, 연도별 앨범·음원, 사진·Objekt·영상 수, Gravity 참여와 배지 보유량, 실데이터 퀴즈 |
-| My WAV | 최애 복수 저장, 입덕일, 연도별 PNG RECAP, 관람권, JSON 합치기·교체 복원 |
+| WAV Lab | 디멘션 참여, 연도별 앨범·음원, 사진·Objekt·영상 수, Gravity 참여와 배지 보유량, 실데이터 퀴즈, COSMOS 관계도, 교차 통계 히트맵 |
+| My WAV | 최애 복수 저장, 입덕일, 연도별 PNG RECAP, 관람권, JSON 합치기·교체 복원, PNG 포토카드·영수증 스튜디오 |
 
-## 휴대폰에서 v2 설치
+헤더에서 KO·EN·JA를 전환할 수 있습니다. 검색 아이콘, `Ctrl+K` 또는 `⌘K`로 통합 검색을 열고 자연어나 키워드를 입력합니다.
 
-현재 기본 브랜치에 v1의 `package.json`이 있는 저장소에서는 압축을 푸는 과정 없이 아래 순서로 적용합니다
+## 휴대폰에서 v4 설치
 
-1. `THE-24TH-ROOM-v2.zip`을 `main`의 최상단에 업로드하고 커밋
+기본 브랜치에 v1 또는 v2의 소스가 설치된 저장소에서 아래 순서로 적용합니다
+
+1. `THE-24TH-ARCHIVE-v4.zip`을 `main` 최상단에 업로드하고 커밋
 2. 기존 `.github/workflows/auto-sync.yml`의 내용을 새 파일과 교체하고 커밋
-3. Actions의 **THE 24TH ROOM · Sync and Publish** 실행을 열어 빌드 및 배포 결과 확인
+3. Actions의 **THE 24TH ARCHIVE · Sync and Publish** 최신 실행에서 배포 결과 확인
 
-워크플로우는 ZIP의 체크섬 목록으로 변경된 소스를 검증한 뒤 적용합니다. v1 설치 뒤 직접 수정한 파일과 겹치는 내용이 있으면 파일 경로를 표시하고 작업을 멈춥니다. 직접 덮어쓰는 경우 ZIP 안의 프로젝트 폴더 내용을 작업 브랜치의 저장소 루트에 올리면 됩니다
+설치 워크플로우는 v1과 v2의 파일별 체크섬을 대조해 수정된 소스만 올립니다. 로컬에서 작업하는 경우 ZIP 안의 프로젝트 폴더가 저장소 루트에 해당합니다
 
 ## 데이터 기준
 
@@ -116,9 +120,4 @@ npm run test:browser
 
 ## 2026-12-06 빌드 검증
 
-통합 스냅샷은 사진 기록 1,661점, Objekt 12,331점, 영상 2,066개 중 SIGNAL 1,048개, 날짜가 있는 활동 132건, Gravity 16건을 포함합니다. 예약 일정과 연간 반복 생일·멤버 공개 기념일은 캘린더에서 함께 찾을 수 있습니다.
-
-- 배포 빌드와 스냅샷 검증, 통합 단위 테스트 8개, 원본 전시판 테스트 37개를 통과했습니다.
-- 데스크톱·모바일 Chromium에서 12개 시나리오를 확인했습니다. 검색, Gravity, 캘린더, 관람권, 미디어 저장, 백업 복원, 월드컵의 23개 선택을 포함합니다.
-- `/the-24th-room/` 하위 경로에서 PWA 등록, 원본 전시 진입, 캐시 앱 셸과 오프라인 기본 자료 표시를 확인했습니다. 이 테스트는 로컬 서버에서 진행했습니다.
-- 실제 공개 소스를 읽는 동기화가 완료됐습니다. GitHub Pages 배포와 예약 실행은 저장소에 워크플로를 추가한 뒤 확인할 항목입니다.
+v2 스냅샷에 있는 사진 1,661점, Objekt 12,331점, 영상 2,091개, Gravity 132건, 배지전쟁 26편을 보존합니다. 자세한 결과와 GitHub Pages 설치 방법은 [v4.0 검증 기록](./V4-VERIFICATION.md)에서 확인할 수 있습니다.

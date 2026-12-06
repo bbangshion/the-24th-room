@@ -1,3 +1,5 @@
+import { optionsForMembers, recordText } from '../../i18n/records'
+import { t } from '../../i18n/locale'
 import { Bell, Bookmark, Clapperboard } from 'lucide-react'
 import { useDeferredValue, useMemo, useState } from 'react'
 import { href } from '../../app/routes'
@@ -5,7 +7,6 @@ import type { IntranetRoute } from '../../app/routes'
 import { useWav } from '../../app/wavState'
 import { VideoCard, VideoModal } from '../../components/Cards'
 import { Empty, FeedNote, Heading, Pagination, Select, TextLink, TextSearch, formatted, usePagination } from '../../components/ui'
-import { memberOptions } from '../../data/catalog'
 import { useFeed } from '../../data/DataSyncService'
 import type { MemberId, Video } from '../../data/model'
 import { recordIndex, searchText, sortedOptions } from '../../data/search'
@@ -38,25 +39,25 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
       (year==='all'||row.date?.startsWith(year))&&(kind==='all'||row.signalKind===kind)).map(entry=>entry.row)
   },[indexed,deferred,member,year,kind])
   const page=usePagination(items,[mode,q,member,year,kind].join('|'),18)
-  return <section aria-label="영상 목록">
-    {mode==='latest'&&<div className="panel-note"><Bell size={18} aria-hidden/><span>tripleS 공식 YouTube RSS에서 받은 영상</span><TextLink href="https://www.youtube.com/channel/UCJnL-TBcsYrF2SLs7tmiC8Q" external>공식 채널</TextLink></div>}
-    {(mode==='saved'||mode==='watched')&&<div className="panel-note"><Bookmark size={18} aria-hidden/><span>내 브라우저에 저장된 영상 기록</span><TextLink href={href('my')}>MY WAV</TextLink></div>}
-    <div className="filters"><TextSearch label="영상 검색" value={q} onChange={setQ} placeholder="제목, 활동기, 채널"/>
-      <Select label="멤버" value={member} onChange={setMember} choices={[all,...memberOptions]}/><Select label="연도" value={year} onChange={setYear} choices={[all,...sortedOptions(source.map(row=>row.date?.slice(0,4)),'desc')]}/>
-      {mode==='signal'&&<Select label="SIGNAL 유형" value={kind} onChange={setKind} choices={[all,...sortedOptions(source.map(row=>row.signalKind))]}/>}</div>
-    <FeedNote fallback={feed.status==='fallback'}/><p className="result-count" aria-live="polite"><Clapperboard size={15} aria-hidden/>영상 {formatted(items.length)}개</p>
-    {items.length?<div className="media-grid" ref={page.section}>{page.rows.map(video=><VideoCard key={video.id} video={video} open={()=>setFocus(video)}/>)}</div>:<Empty>조건에 맞는 영상이 없어요</Empty>}
+  return <section aria-label={t('영상 목록')}>
+    {mode==='latest'&&<div className="panel-note"><Bell size={18} aria-hidden/><span>{t('tripleS 공식 YouTube RSS에서 받은 영상')}</span><TextLink href="https://www.youtube.com/channel/UCJnL-TBcsYrF2SLs7tmiC8Q" external>{t('공식 채널')}</TextLink></div>}
+    {(mode==='saved'||mode==='watched')&&<div className="panel-note"><Bookmark size={18} aria-hidden/><span>{t('내 브라우저에 저장된 영상 기록')}</span><TextLink href={href('my')}>MY WAV</TextLink></div>}
+    <div className="filters"><TextSearch label={t('영상 검색')} value={q} onChange={setQ} placeholder={t('제목, 활동기, 채널')}/>
+      <Select label={t('멤버')} value={member} onChange={setMember} choices={[all,...optionsForMembers()]}/><Select label={t('연도')} value={year} onChange={setYear} choices={[all,...sortedOptions(source.map(row=>row.date?.slice(0,4)),'desc')]}/>
+      {mode==='signal'&&<Select label={t('SIGNAL 유형')} value={kind} onChange={setKind} choices={[all,...sortedOptions(source.map(row=>row.signalKind))]}/>}</div>
+    <FeedNote fallback={feed.status==='fallback'}/><p className="result-count" aria-live="polite"><Clapperboard size={15} aria-hidden/>{t('영상')+ ' '}{formatted(items.length)}{t('개')}</p>
+    {items.length?<div className="media-grid" ref={page.section}>{page.rows.map(video=><VideoCard key={video.id} video={video} open={()=>setFocus(video)}/>)}</div>:<Empty>{t('조건에 맞는 영상이 없어요')}</Empty>}
     <Pagination page={page.page} size={page.size} total={items.length} change={page.move}/>
-    {linkedOpen && linkedId && !linked && <Empty action={<TextLink href={`https://www.youtube.com/watch?v=${encodeURIComponent(linkedId)}`} external>공식 영상</TextLink>}>이 영상은 원문에서 볼 수 있어요</Empty>}
+    {linkedOpen && linkedId && !linked && <Empty action={<TextLink href={`https://www.youtube.com/watch?v=${encodeURIComponent(linkedId)}`} external>{t('공식 영상')}</TextLink>}>{t('이 영상은 원문에서 볼 수 있어요')}</Empty>}
     {selection && <VideoModal video={selection} onClose={()=>{setFocus(null);setLinkedOpen(false)}}>
-      {related?.length ? <div className="competition-links">{related.map(row=><TextLink key={row.id} href={href('archive','gravity',undefined,row.id)}>Gravity · {row.title}</TextLink>)}</div> : requestedGravity ? <TextLink href={href('archive','gravity',undefined,requestedGravity)}>Gravity로 돌아가기</TextLink> : null}
+      {related?.length ? <div className="competition-links">{related.map(row=><TextLink key={row.id} href={href('archive','gravity',undefined,row.id)}>Gravity · {recordText(row.title)}</TextLink>)}</div> : requestedGravity ? <TextLink href={href('archive','gravity',undefined,requestedGravity)}>{t('Gravity로 돌아가기')}</TextLink> : null}
     </VideoModal>}
   </section>
 }
 export default function Media({route}:{route:IntranetRoute}) {
   const mode=tabs.some(([id])=>id===route.part)?route.part!:'all'
-  return <div className="wrap page media-page"><Heading tag="SCREENING ROOM" title="Signal & Media" description="SIGNAL, 무대, 직캠과 tripleS 공식 채널의 새 영상"/>
-    <nav className="tabs route-tabs" aria-label="미디어 메뉴">{tabs.map(([id,label])=><a key={id} aria-current={id===mode?'page':undefined} href={href('media',id)}>{label}</a>)}</nav>
+  return <div className="wrap page media-page"><Heading tag="SCREENING ROOM" title="Signal & Media" description={t('SIGNAL, 무대, 직캠과 tripleS 공식 채널의 새 영상')}/>
+    <nav className="tabs route-tabs" aria-label={t('미디어 메뉴')}>{tabs.map(([id,label])=><a key={id} aria-current={id===mode?'page':undefined} href={href('media',id)}>{t(label)}</a>)}</nav>
     <div className="feature-body">{mode==='badge-war'?<BadgeWar params={route.query}/>:<MediaIndex key={mode+route.query.toString()} mode={mode} params={route.query}/>}</div>
   </div>
 }

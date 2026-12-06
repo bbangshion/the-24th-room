@@ -9,7 +9,7 @@ test('home navigation, mobile geometry, known countdown and theme reload',async(
   const errors:string[]=[]
   page.on('pageerror',error=>errors.push(error.message))
   await page.goto('/#/home')
-  await expect(page.getByRole('heading',{name:'THE 24TH ROOM'})).toBeVisible()
+  await expect(page.getByRole('heading',{name:'THE 24TH ARCHIVE'})).toBeVisible()
   await expect(page.locator('.count-days')).toHaveText('D−5')
   await expect(page.getByRole('heading',{name:'Aura · Dream Drip'})).toBeVisible()
   await expect(page.locator('.quick-item')).toHaveCount(8)
