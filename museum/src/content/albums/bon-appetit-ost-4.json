@@ -1,0 +1,63 @@
+{
+  "id": "bon-appetit-ost-4",
+  "date": "2025-09-13",
+  "artist": "서다현",
+  "kind": "ost",
+  "source": "https://www.genie.co.kr/detail/albumInfo?axnm=86712740",
+  "secondary": "https://music.bugs.co.kr/album/4128044",
+  "market": "kr",
+  "scope": "solo-credit",
+  "coverSource": "https://music.apple.com/us/album/bon-appetit-your-majesty-original-television-soundtrack/1838646884",
+  "title": "폭군의 셰프 OST Part.4",
+  "dimension": null,
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://music.apple.com/us/album/bon-appetit-your-majesty-original-television-soundtrack/1838646884",
+  "tracks": [
+    {
+      "title": "쿵",
+      "en": "KUNG",
+      "duration": 237,
+      "source": "https://www.genie.co.kr/detail/albumInfo?axnm=86712740",
+      "video": "EVWWgSpe38w",
+      "titleTrack": true,
+      "durationSource": "https://music.apple.com/us/album/kung/1838646884?i=1838646886",
+      "videoKind": "live",
+      "durationMarket": "USA",
+      "id": "bon-appetit-ost-4-01",
+      "credits": {
+        "lyrics": [
+          "럭키클로버",
+          "송정윤"
+        ],
+        "composition": [
+          "럭키클로버",
+          "1DB",
+          "송정윤"
+        ],
+        "arrangement": [
+          "럭키클로버"
+        ]
+      },
+      "creditSource": "https://www.genie.co.kr/detail/albumInfo?axnm=86712740",
+      "performers": [
+        "s10"
+      ],
+      "participationSource": "https://www.genie.co.kr/detail/albumInfo?axnm=86712740",
+      "participationScope": "named-person"
+    },
+    {
+      "title": "쿵 (Inst.)",
+      "en": "KUNG (Instrumental)",
+      "duration": 237,
+      "source": "https://www.genie.co.kr/detail/albumInfo?axnm=86712740",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/kung-instrumental/1838646884?i=1838647158",
+      "version": "instrumental",
+      "durationMarket": "USA",
+      "id": "bon-appetit-ost-4-02"
+    }
+  ]
+}

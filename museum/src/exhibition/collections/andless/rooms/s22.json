@@ -1,0 +1,115 @@
+{
+  "id": "s22",
+  "layout": "plate",
+  "order": [
+    "details",
+    "behind",
+    "sound",
+    "voice",
+    "visual"
+  ],
+  "palette": [
+    "#31312c",
+    "#76736a",
+    "#b7b2a0"
+  ],
+  "title": [
+    "수평선의 바깥쪽",
+    "Beyond the Horizon Line",
+    "水平線の外側"
+  ],
+  "essay": [
+    "설린의 Glow 〈내적 댄스 (Inner Dance)〉를 보고 moon의 〈Dream Dress〉로 이어가요\n〈World Wild Women〉에서는 무대에서 보던 설린 이름을 작사 크레딧으로 만나요\n수평선을 조금씩 내려서 화면 아래의 가는 줄을 모아 봐요",
+    "Sullin’s activity spans Glow’s Inner Dance and moon’s Dream Dress\nWorld Wild Women also names her in its lyric credit\nThe room sets out a line for performance and a line for writing\nMove the horizon to see how close the lines beneath it can come",
+    "ソルリンの活動はGlowの「내적 댄스 (Inner Dance)」からmoonの「Dream Dress」へ続く\n「World Wild Women」には作詞のクレジットもある\n舞台に立つ記録と書いた記録に、部屋ではそれぞれ一本の線をあてた\n水平線を動かすと、その下の線がどこまで近づくかが見える"
+  ],
+  "frame": [
+    "인화지를 오른편에 걸었다\n왼쪽 여백에서는 수평선이 꺾이지 않고 이어지는 길이가 먼저 눈에 들어온다",
+    "The print hangs at the right\nThe open space at left lets the unbroken length of the horizon catch your eye first",
+    "プリントは右側へ\n左の余白では、途切れずに続く水平線の長さが先に目に入る"
+  ],
+  "context": [
+    "설린은 Billboard Brasil 투어 인터뷰에서 24명이 함께 연습할 시간을 찾는 일이 어려웠다고 했다\n수평선은 서로 다른 자리에서 모이는 움직임을 읽기 위한 화면 밖의 기준점이다",
+    "Sullin described the challenge of finding time for all twenty-four to rehearse together\nThe horizon here is a reference outside the photograph for movement arriving from several places",
+    "ソルリンはツアーのインタビューで、24人が一緒に練習する時間を見つける難しさを語った\n水平線は、異なる場所から集まる動きを読むための写真の外の基準だ"
+  ],
+  "material": [
+    "옅은 회색 수평면 · 멀어지는 선",
+    "Pale grey plane · receding line",
+    "淡灰色の面と遠ざかる線"
+  ],
+  "visual": [
+    "위에는 회녹색 하늘, 아래에는 더 어두운 바탕\n아래로 갈수록 평행선 사이가 조금씩 벌어져 깊이가 생긴다",
+    "Gray-green sky above, a darker field below\nThe spaces between the parallel lines widen as they approach the foot of the wall",
+    "上は灰緑の空、下は一段暗い面\n足元に近い線ほど間隔が広がり、奥行きが生まれる"
+  ],
+  "detail": [
+    "수평선을 내려 하늘 쪽 여백이 넓어지면 아래에 있던 평행선들이 촘촘해진다",
+    "As the horizon drops, the sky opens up and the parallel lines below draw closer",
+    "水平線を下げると空に余白が広がり、下に並ぶ線の間隔が詰まっていく"
+  ],
+  "discovery": [
+    "수평선을 아래로 내리면서 그 아래 띠의 간격 살펴보기",
+    "Lower the horizon and watch the spacing of the lines beneath it",
+    "水平線を下げながら、その下に並ぶ線の間隔を見る"
+  ],
+  "activity": {
+    "title": [
+      "〈World Wild Women〉 작사 크레딧",
+      "World Wild Women · lyric credits",
+      "「World Wild Women」作詞クレジット"
+    ],
+    "url": "https://www.melon.com/album/detail.htm?albumId=14446876",
+    "date": "2026-08-17",
+    "dateKind": "release",
+    "trackRef": "world-wild-women-01"
+  },
+  "songs": [
+    {
+      "track": "world-wild-women-01",
+      "purpose": "curator",
+      "note": [
+        "가는 수평선처럼 짧게 읽는 설린의 〈World Wild Women〉 작사 크레딧",
+        "Sullin’s lyric credit for “World Wild Women” on one line beside the horizon",
+        "細い水平線のそばに、ソルリンの「World Wild Women」の作詞クレジット"
+      ]
+    },
+    {
+      "track": "glow-01",
+      "purpose": "dimension",
+      "note": [
+        "그 아래의 낮은 수평면에는 Glow의 첫 발매를 펼친다",
+        "On the lower plane, open Glow’s first release",
+        "下側の低い面に、Glowの最初の音源を開く"
+      ]
+    },
+    {
+      "track": "dream-dress-01",
+      "purpose": "dimension",
+      "note": [
+        "보이는 폭의 끝으로 가면 moon의 싱글에 닿는다",
+        "The outer end of the view leads to moon’s single",
+        "見える幅の端からmoonのシングルへつながる"
+      ]
+    }
+  ],
+  "quote": {
+    "id": "s22-voice-01",
+    "interview": "billboard",
+    "original": "Fearless",
+    "translation": [
+      "두려움 없이.",
+      "Fearless",
+      "恐れずに。"
+    ],
+    "context": [
+      "〈Andless〉로 WAV에게 건네고 싶은 감정을 한 단어로 골랐다",
+      "Her one-word choice for what “Andless” should convey to WAV",
+      "「Andless」でWAVに届けたい気持ちを、一語で答えて"
+    ],
+    "timestamp": null,
+    "verifiedAt": "2026-11-28",
+    "speaker": "s22"
+  },
+  "verifiedAt": "2026-11-28"
+}

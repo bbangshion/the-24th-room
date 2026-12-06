@@ -1,0 +1,12 @@
+{
+  "result": "pass",
+  "checked": [
+    "two published entries",
+    "draft hidden",
+    "edition room context",
+    "edition photo manifest and note",
+    "edition-only article",
+    "return to original editions"
+  ],
+  "fixtureBundled": false
+}

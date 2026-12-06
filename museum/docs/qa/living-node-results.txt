@@ -1,0 +1,29 @@
+
+> the-24th-room@1.0.0 test
+> node --test scripts/*.test.mjs
+
+✔ S01 through S24 have complete trilingual names and exhibition text (2.218077ms)
+✔ direct URLs, explicit entrance, restoration and unknown-room recovery (0.700251ms)
+✔ journey persists visits, ending and language, including updates from another tab (3.081102ms)
+✔ corrupt or unavailable storage leaves an in-memory timeline (0.476535ms)
+✔ each installation is executable and responds to its own control (35.384081ms)
+✔ every enabled photograph has a complete attribution and local variants (16.75561ms)
+✔ built app shell, worker and room aliases use static, versioned paths (6.110757ms)
+✔ each installed control maps the visible handle back to its artwork parameter (0.694482ms)
+✔ catalogue editions retain their own chapters, credits, and authentic room references (7.052104ms)
+✔ 24 independent trilingual articles, public member records, verified citations and track sources (33.362477ms)
+✔ guide URLs remain independent of the S01–S24 journey and discoveries can be reached with range controls (2.019409ms)
+✔ all 276 room pairs have exactly one order-independent identity and four spatial arrangements (17.00865ms)
+✔ portable exhibit settings preserve the original alphabet and reject unusable payloads (1.912339ms)
+✔ 24 stars round-trip separately from the visitor’s existing record (1.056124ms)
+✔ collection persists validated references and falls back to this session if disk is full (4.202194ms)
+✔ poster sizes, subject types, rights and geometry are separable (19.695645ms)
+✔ Korean programme dates and local lighting use their respective time zones (16.555636ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 189.319433

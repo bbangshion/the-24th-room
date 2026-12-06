@@ -1,0 +1,56 @@
+{
+  "id": "baby-flower-jp",
+  "date": "2026-06-03",
+  "artist": "tripleS",
+  "kind": "single",
+  "source": "https://www.sonymusic.co.jp/artist/tripleS/info/583818",
+  "secondary": "https://music.apple.com/us/album/baby-flower-japanese-ver-single/6772121261",
+  "market": "jp",
+  "durationSource": "https://itunes.apple.com/lookup?id=6772121261&entity=song",
+  "relatedAlbums": [
+    "love-pop-pt1"
+  ],
+  "title": "Baby Flower -Japanese Ver.-",
+  "dimension": "triples",
+  "sourceType": "label",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/2a/90/94/2a9094d7-e6be-0b88-b1cf-428922597f5e/4547366828245.jpg/100x100bb.jpg",
+  "tracks": [
+    {
+      "title": "Baby Flower -Japanese Ver.-",
+      "en": "Baby Flower Japanese Version",
+      "duration": 188,
+      "source": "https://music.apple.com/us/album/baby-flower-japanese-version/6772121261?i=6772121264",
+      "video": "QYJROwbyeHQ",
+      "titleTrack": true,
+      "videoKind": "mv",
+      "version": "japanese",
+      "creditSource": "https://www.youtube.com/watch?v=XdkcDPEORUs",
+      "id": "baby-flower-jp-01",
+      "credits": {
+        "composition": [
+          "EL CAPITXN",
+          "Vendors (ZENUR)",
+          "Vendors (KAYTZ)",
+          "Vendors (Kyaku)",
+          "Vendors (Louis)",
+          "Jongsoo Kim"
+        ],
+        "lyrics": [
+          "Jaden Jeong",
+          "Mayu Wakisaka",
+          "FLAME"
+        ],
+        "arrangement": [
+          "EL CAPITXN",
+          "Vendors (ZENUR)",
+          "Vendors (KAYTZ)",
+          "Vendors (Kyaku)",
+          "Vendors (Louis)"
+        ]
+      }
+    }
+  ]
+}

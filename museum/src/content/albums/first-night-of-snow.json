@@ -1,0 +1,56 @@
+{
+  "id": "first-night-of-snow",
+  "date": "2024-12-27",
+  "artist": "서다현",
+  "kind": "ost",
+  "source": "https://www.genie.co.kr/detail/albumInfo?axnm=85900086",
+  "secondary": "https://music.bugs.co.kr/album/20694533",
+  "market": "kr",
+  "scope": "solo-credit",
+  "coverSource": "https://music.apple.com/us/album/%EB%84%88%EC%9D%98-%EB%AE%A4%EC%A6%88-%EB%82%98%EC%9D%98-%EC%97%AC%EC%8B%A0-original-soundtrack-pt-1-single/1786929582",
+  "title": "너의 뮤즈 나의 여신 OST Part.1",
+  "dimension": null,
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://music.apple.com/us/album/%EB%84%88%EC%9D%98-%EB%AE%A4%EC%A6%88-%EB%82%98%EC%9D%98-%EC%97%AC%EC%8B%A0-original-soundtrack-pt-1-single/1786929582",
+  "tracks": [
+    {
+      "title": "첫 눈이 내리는 오늘 밤",
+      "en": "First Night Of Snow",
+      "duration": 176,
+      "source": "https://music.bugs.co.kr/track/33396992",
+      "titleTrack": true,
+      "durationSource": "https://music.apple.com/us/album/first-night-of-snow/1786929582?i=1786929583",
+      "durationMarket": "USA",
+      "id": "first-night-of-snow-01",
+      "credits": {
+        "lyrics": [
+          "제이시즌"
+        ],
+        "composition": [
+          "제이시즌",
+          "김현준"
+        ]
+      },
+      "creditSource": "https://www.genie.co.kr/detail/albumInfo?axnm=85900086",
+      "performers": [
+        "s10"
+      ],
+      "participationSource": "https://www.genie.co.kr/detail/albumInfo?axnm=85900086",
+      "participationScope": "named-person"
+    },
+    {
+      "title": "첫 눈이 내리는 오늘 밤 (Inst.)",
+      "en": "First Night Of Snow (Inst.)",
+      "duration": 176,
+      "source": "https://www.genie.co.kr/detail/albumInfo?axnm=85900086",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/first-night-of-snow-inst/1786929582?i=1786929586",
+      "version": "instrumental",
+      "durationMarket": "USA",
+      "id": "first-night-of-snow-02"
+    }
+  ]
+}

@@ -1,0 +1,265 @@
+{
+  "id": "performante",
+  "date": "2024-10-23",
+  "artist": "tripleS",
+  "kind": "album",
+  "source": "https://www.melon.com/album/detail.htm?albumId=11621908",
+  "secondary": "https://triples.lnk.to/VisionaryVision",
+  "market": "kr",
+  "coverSource": "https://music.apple.com/us/album/visionary-vision-performante/1773026296",
+  "title": "Visionary Vision <Performante>",
+  "dimension": "visionary-vision",
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://music.apple.com/us/album/visionary-vision-performante/1773026296",
+  "tracks": [
+    {
+      "title": "Visual Virtue",
+      "duration": 50,
+      "source": "https://www.melon.com/song/detail.htm?songId=38128602",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/visual-virtue/1773026296?i=1773026570",
+      "durationMarket": "USA",
+      "id": "performante-01",
+      "credits": {
+        "composition": [
+          "GDLO",
+          "Moonkyo (MonoTree)"
+        ],
+        "arrangement": [
+          "GDLO",
+          "Moonkyo (MonoTree)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11621908"
+    },
+    {
+      "title": "Hit the Floor",
+      "duration": 177,
+      "source": "https://music.apple.com/us/song/1773026577",
+      "video": "aKyt6Ahxwss",
+      "titleTrack": true,
+      "durationSource": "https://music.apple.com/us/album/hit-the-floor/1773026296?i=1773026577",
+      "durationMarket": "USA",
+      "id": "performante-02",
+      "credits": {
+        "composition": [
+          "GDLO",
+          "Moonkyo (MonoTree)",
+          "C’SA"
+        ],
+        "lyrics": [
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "GDLO",
+          "Moonkyo (MonoTree)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11621908"
+    },
+    {
+      "title": "Choom",
+      "duration": 192,
+      "source": "https://www.melon.com/song/detail.htm?songId=38128604",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/choom/1773026296?i=1773026578",
+      "durationMarket": "USA",
+      "id": "performante-03",
+      "credits": {
+        "composition": [
+          "Lara Andersson",
+          "Daniel Kim",
+          "hymax"
+        ],
+        "lyrics": [
+          "Jaden Jeong",
+          "더논 (Dawnon)",
+          "임다이 (ImDAI)",
+          "백새임",
+          "김안나",
+          "윤예지"
+        ],
+        "arrangement": [
+          "hymax"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11621908"
+    },
+    {
+      "title": "Éclair",
+      "duration": 169,
+      "source": "https://www.melon.com/song/detail.htm?songId=38128605",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/e-clair/1773026296?i=1773026584",
+      "durationMarket": "USA",
+      "id": "performante-04",
+      "credits": {
+        "composition": [
+          "KZ",
+          "김태영",
+          "Maria Marcus",
+          "MLC",
+          "DINT"
+        ],
+        "lyrics": [
+          "D'DAY",
+          "Jaden Jeong",
+          "Sunny Lee"
+        ],
+        "arrangement": [
+          "KZ",
+          "김태영"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11621908"
+    },
+    {
+      "title": "연애소설 (Love Soseol)",
+      "ko": "연애소설",
+      "en": "Love Soseol",
+      "duration": 179,
+      "source": "https://music.apple.com/us/song/1773026586",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/love-soseol/1773026296?i=1773026586",
+      "durationMarket": "USA",
+      "id": "performante-05",
+      "credits": {
+        "composition": [
+          "영광의얼굴들 (Full8loom)",
+          "진리 (Full8loom)",
+          "방건우 (Full8loom)"
+        ],
+        "lyrics": [
+          "Jaden Jeong",
+          "진리 (Full8loom)"
+        ],
+        "arrangement": [
+          "영광의얼굴들 (Full8loom)",
+          "방건우 (Full8loom)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11621908"
+    },
+    {
+      "title": "Atmosphere (VV Ver.)",
+      "en": "Atmosphere (VV Version)",
+      "duration": 157,
+      "source": "https://www.melon.com/song/detail.htm?songId=38128607",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/atmosphere-vv-version/1773026296?i=1773026587",
+      "version": "unit-version",
+      "durationMarket": "USA",
+      "id": "performante-06",
+      "credits": {
+        "composition": [
+          "Artronic Waves",
+          "Yi Sae Bom"
+        ],
+        "lyrics": [
+          "yeon (AW:Crew)",
+          "Yi Sae Bom"
+        ],
+        "arrangement": [
+          "Artronic Waves"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11621908"
+    },
+    {
+      "title": "12 Rings",
+      "duration": 200,
+      "source": "https://www.melon.com/song/detail.htm?songId=38128608",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/12-rings/1773026296?i=1773026589",
+      "durationMarket": "USA",
+      "id": "performante-07",
+      "credits": {
+        "composition": [
+          "이주형",
+          "GDLO (MonoTree)",
+          "Reda"
+        ],
+        "lyrics": [
+          "이주형 (MonoTree)"
+        ],
+        "arrangement": [
+          "GDLO (MonoTree)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11621908"
+    },
+    {
+      "title": "Vision",
+      "duration": 167,
+      "source": "https://www.melon.com/song/detail.htm?songId=38128609",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/vision/1773026296?i=1773026590",
+      "durationMarket": "USA",
+      "id": "performante-08",
+      "credits": {
+        "composition": [
+          "BADD",
+          "Corbin",
+          "권애진 (MonoTree)",
+          "Frankie Day (THE HUB)",
+          "Ayushy (THE HUB)"
+        ],
+        "lyrics": [
+          "Park SoHyun"
+        ],
+        "arrangement": [
+          "BADD"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11621908"
+    },
+    {
+      "title": "Bionic Power",
+      "duration": 153,
+      "source": "https://www.melon.com/song/detail.htm?songId=38128610",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/bionic-power/1773026296?i=1773026592",
+      "durationMarket": "USA",
+      "id": "performante-09",
+      "credits": {
+        "composition": [
+          "KZ",
+          "김태영",
+          "MLC",
+          "Maria Marcus",
+          "DINT"
+        ],
+        "lyrics": [
+          "Jaden Jeong",
+          "D'DAY"
+        ],
+        "arrangement": [
+          "KZ",
+          "김태영"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11621908"
+    },
+    {
+      "title": "Visionary Vision",
+      "duration": 47,
+      "source": "https://www.melon.com/song/detail.htm?songId=38128611",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/visionary-vision/1773026296?i=1773026593",
+      "durationMarket": "USA",
+      "id": "performante-10",
+      "credits": {
+        "composition": [
+          "GDLO (MonoTree)"
+        ],
+        "arrangement": [
+          "GDLO (MonoTree)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11621908"
+    }
+  ]
+}

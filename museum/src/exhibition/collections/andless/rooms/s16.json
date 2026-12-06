@@ -1,0 +1,115 @@
+{
+  "id": "s16",
+  "layout": "margin",
+  "order": [
+    "details",
+    "behind",
+    "sound",
+    "visual",
+    "voice"
+  ],
+  "palette": [
+    "#423d32",
+    "#857a60",
+    "#d6ceb4"
+  ],
+  "title": [
+    "그림자만 남겨 두고",
+    "Leaving the Shadow Behind",
+    "影だけを置いて"
+  ],
+  "essay": [
+    "마유가 참여한 〈アンタイトル〉은 디지털 선공개일과 CD 발매일이 따로 있어요\n〈Polaroid〉의 네 명 가창 크레딧에서도 마유를 다시 만날 수 있어요\n사진 아래 종이를 올릴 때 갈라지는 그림자 둘을 끝까지 따라가 봐요",
+    "Mayu took part in tripleS ∞!’s Japanese debut single, which has distinct dates for the early digital track and the CD\nPolaroid names the four singers\nAfter reading those dates and names, look below the thread holding the print\nThe distance between the shadows is the room’s measure of weight",
+    "マユが参加したtripleS ∞!の「アンタイトル」は、先行配信とCDの発売を別の日付で記録できる\n「Polaroid」には歌唱した四人の名前がある\n資料を開いたあと、糸の下にできた二つの影を見る\n影が離れる距離が、この部屋で重さを測る目安になる"
+  ],
+  "frame": [
+    "인화지의 오른쪽 변을 고정하고 왼쪽의 종이만 움직인다\n같은 밝기의 두 표면이 서로 다른 무게처럼 느껴진다",
+    "The right-hand edge of the print stays fixed while the paper on the left lifts\nTwo surfaces of much the same brightness can feel differently weighted",
+    "プリントの右辺は動かさず、左の紙だけを持ち上げる\n似た明るさの二つの面が、違う重さに感じられる"
+  ],
+  "context": [
+    "마유는 토론토 투어 이후 인터뷰에서 일본어 녹음의 가사가 더 개인적으로 다가왔다고 설명했다\n한 개의 매달린 장면도, 어디에서 바라보느냐에 따라 달라진다",
+    "In a tour interview after Toronto, Mayu explained how the Japanese lyrics felt more personal in recording\nA single suspended image can shift with its vantage point as well",
+    "トロント公演の後のインタビューで、マユは日本語の録音では歌詞がより身近に感じられたと話した\n一枚の浮いた場面も、見る位置で変わる"
+  ],
+  "material": [
+    "가벼운 종이 · 마른 실",
+    "Lightweight paper · fine thread",
+    "軽い紙と細い糸"
+  ],
+  "visual": [
+    "종이 색을 맞추고 바닥에 닿는 그림자를 서로 다르게 했다\n높이는 색보다 그림자에서 읽힌다",
+    "The sheets match in color\nTheir shadows fall differently, so height is read in the shadow first",
+    "紙の色をそろえ、床に落ちる影を変えた\n高さは色より影に現れる"
+  ],
+  "detail": [
+    "종이가 가장 높이 올라가면 붙어 보였던 두 그림자의 끝을 각각 찾을 수 있다",
+    "At the paper's highest point, the ends of two once-joined shadows can be found separately",
+    "紙が最も高く上がると、一つに見えた二つの影の先を別々に見つけられる"
+  ],
+  "discovery": [
+    "종이를 가장 높은 자리 가까이 들어 올리기",
+    "Lift the sheets almost to their highest point",
+    "紙をいちばん高いところの少し手前まで持ち上げる"
+  ],
+  "activity": {
+    "title": [
+      "tripleS ∞! 일본 데뷔 싱글",
+      "tripleS ∞! · Japanese debut single",
+      "tripleS ∞!の日本デビューシングル"
+    ],
+    "url": "https://www.melon.com/album/detail.htm?albumId=11642122",
+    "date": "2024-11-20",
+    "dateKind": "release",
+    "trackRef": "untitled-01"
+  },
+  "songs": [
+    {
+      "track": "polaroid-01",
+      "purpose": "participation",
+      "note": [
+        "즉석 사진을 떠올리는 제목 〈Polaroid〉를 인화지 옆에 두었다\n이 곡에는 마유의 가창이 따로 표기되어 있다",
+        "The title “Polaroid” belongs next to the print\nMayu is individually credited for vocals on this recording",
+        "インスタント写真を思わせる「Polaroid」をプリントのそばに\nマユの名前はこの曲の歌唱クレジットにある"
+      ]
+    },
+    {
+      "track": "untitled-01",
+      "purpose": "dimension",
+      "note": [
+        "일본 싱글의 곡을 얇은 실의 반대 방향으로 펼친다",
+        "Open the Japanese single on the opposite side of the thread",
+        "細い糸の反対側で、日本のシングルを開く"
+      ]
+    },
+    {
+      "track": "assemble24-08",
+      "purpose": "soundtrack",
+      "note": [
+        "두 그림자 사이에서 ASSEMBLE24의 이면을 읽는 제목을 고른다",
+        "A title about what lies beyond is placed between the two shadows",
+        "二つの影の間に、その裏側を読む題を置く"
+      ]
+    }
+  ],
+  "quote": {
+    "id": "s16-voice-01",
+    "interview": "flanelle",
+    "original": "the lyrics felt more personal.",
+    "translation": [
+      "가사가 더 가깝게 와닿았어요.",
+      null,
+      "歌詞がより身近に感じられました。"
+    ],
+    "context": [
+      "일본어로 녹음한 노래가 어떻게 다가왔는지 투어 인터뷰에서 설명했다",
+      "On how recording lyrics in Japanese felt to her, in a tour interview",
+      "ツアーのインタビューで、日本語の歌詞を録音する感覚について"
+    ],
+    "timestamp": null,
+    "verifiedAt": "2026-11-28",
+    "speaker": "s16"
+  },
+  "verifiedAt": "2026-11-28"
+}

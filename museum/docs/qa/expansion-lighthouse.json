@@ -1,0 +1,240 @@
+[
+  {
+    "label": "andless-baseline",
+    "id": "entrance",
+    "url": "http://127.0.0.1:4262/the-24th-room/?lang=ko#/entrance",
+    "version": "13.6.0",
+    "performance": 99,
+    "accessibility": 100,
+    "LCP_ms": 2262,
+    "CLS": 0.001,
+    "TBT_ms": 0,
+    "bytes": 218459,
+    "diagnostics": [
+      [
+        "document-latency-insight",
+        "Est savings of 4 KiB"
+      ],
+      [
+        "network-dependency-tree-insight",
+        ""
+      ],
+      [
+        "render-blocking-insight",
+        "Est savings of 300 ms"
+      ],
+      [
+        "unminified-css",
+        "Est savings of 7 KiB"
+      ],
+      [
+        "unused-css-rules",
+        "Est savings of 28 KiB"
+      ]
+    ],
+    "violations": []
+  },
+  {
+    "label": "andless-baseline",
+    "id": "s21",
+    "url": "http://127.0.0.1:4262/the-24th-room/?lang=ko#/s21",
+    "version": "13.6.0",
+    "performance": 98,
+    "accessibility": 100,
+    "LCP_ms": 2255,
+    "CLS": 0,
+    "TBT_ms": 5,
+    "bytes": 179884,
+    "diagnostics": [
+      [
+        "document-latency-insight",
+        "Est savings of 4 KiB"
+      ],
+      [
+        "image-delivery-insight",
+        "Est savings of 8 KiB"
+      ],
+      [
+        "network-dependency-tree-insight",
+        ""
+      ],
+      [
+        "render-blocking-insight",
+        "Est savings of 150 ms"
+      ],
+      [
+        "unminified-css",
+        "Est savings of 7 KiB"
+      ],
+      [
+        "unused-css-rules",
+        "Est savings of 22 KiB"
+      ]
+    ],
+    "violations": []
+  },
+  {
+    "label": "expansion",
+    "id": "entrance",
+    "url": "http://127.0.0.1:4263/the-24th-room/?lang=ko#/entrance",
+    "version": "13.6.0",
+    "performance": 98,
+    "accessibility": 100,
+    "LCP_ms": 2407,
+    "CLS": 0,
+    "TBT_ms": 41,
+    "bytes": 234035,
+    "diagnostics": [
+      [
+        "document-latency-insight",
+        "Est savings of 5 KiB"
+      ],
+      [
+        "network-dependency-tree-insight",
+        ""
+      ],
+      [
+        "render-blocking-insight",
+        "Est savings of 290 ms"
+      ],
+      [
+        "unminified-css",
+        "Est savings of 7 KiB"
+      ],
+      [
+        "unused-css-rules",
+        "Est savings of 30 KiB"
+      ],
+      [
+        "unused-javascript",
+        "Est savings of 23 KiB"
+      ]
+    ],
+    "violations": []
+  },
+  {
+    "label": "expansion",
+    "id": "s21",
+    "url": "http://127.0.0.1:4263/the-24th-room/?lang=ko#/s21",
+    "version": "13.6.0",
+    "performance": 97,
+    "accessibility": 100,
+    "LCP_ms": 2406,
+    "CLS": 0,
+    "TBT_ms": 58,
+    "bytes": 195460,
+    "diagnostics": [
+      [
+        "document-latency-insight",
+        "Est savings of 5 KiB"
+      ],
+      [
+        "image-delivery-insight",
+        "Est savings of 8 KiB"
+      ],
+      [
+        "network-dependency-tree-insight",
+        ""
+      ],
+      [
+        "render-blocking-insight",
+        "Est savings of 300 ms"
+      ],
+      [
+        "unminified-css",
+        "Est savings of 7 KiB"
+      ],
+      [
+        "unused-css-rules",
+        "Est savings of 24 KiB"
+      ]
+    ],
+    "violations": []
+  },
+  {
+    "label": "expansion",
+    "id": "exhibition/andless",
+    "url": "http://127.0.0.1:4263/the-24th-room/?lang=ko#/exhibition/andless",
+    "version": "13.6.0",
+    "performance": 98,
+    "accessibility": 100,
+    "LCP_ms": 2407,
+    "CLS": 0,
+    "TBT_ms": 0,
+    "bytes": 211761,
+    "diagnostics": [
+      [
+        "document-latency-insight",
+        "Est savings of 5 KiB"
+      ],
+      [
+        "network-dependency-tree-insight",
+        ""
+      ],
+      [
+        "render-blocking-insight",
+        "Est savings of 290 ms"
+      ],
+      [
+        "unminified-css",
+        "Est savings of 7 KiB"
+      ],
+      [
+        "unused-css-rules",
+        "Est savings of 44 KiB"
+      ],
+      [
+        "unused-javascript",
+        "Est savings of 23 KiB"
+      ]
+    ],
+    "violations": []
+  },
+  {
+    "label": "expansion",
+    "id": "book/andless/1",
+    "url": "http://127.0.0.1:4263/the-24th-room/?lang=ko#/book/andless/1",
+    "version": "13.6.0",
+    "performance": 98,
+    "accessibility": 100,
+    "LCP_ms": 2479,
+    "CLS": 0,
+    "TBT_ms": 0,
+    "bytes": 321652,
+    "diagnostics": [
+      [
+        "document-latency-insight",
+        "Est savings of 5 KiB"
+      ],
+      [
+        "image-delivery-insight",
+        "Est savings of 27 KiB"
+      ],
+      [
+        "lcp-discovery-insight",
+        ""
+      ],
+      [
+        "network-dependency-tree-insight",
+        ""
+      ],
+      [
+        "render-blocking-insight",
+        "Est savings of 300 ms"
+      ],
+      [
+        "unminified-css",
+        "Est savings of 7 KiB"
+      ],
+      [
+        "unused-css-rules",
+        "Est savings of 44 KiB"
+      ],
+      [
+        "unused-javascript",
+        "Est savings of 23 KiB"
+      ]
+    ],
+    "violations": []
+  }
+]

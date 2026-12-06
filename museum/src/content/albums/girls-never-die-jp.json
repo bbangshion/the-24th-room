@@ -1,0 +1,31 @@
+{
+  "id": "girls-never-die-jp",
+  "date": "2025-04-12",
+  "artist": "tripleS",
+  "kind": "single",
+  "source": "https://www.melon.com/album/detail.htm?albumId=11765554",
+  "secondary": "https://www.sonymusic.co.jp/artist/tripleS/info/572613",
+  "market": "jp",
+  "notes": "Sony Japan confirms a distinct Japanese version, with the dance-break section added. The original group album is a separate recording.",
+  "coverSource": "https://music.apple.com/jp/album/girls-never-die-japanese-ver-single/1806645990",
+  "title": "Girls Never Die (Japanese Version)",
+  "dimension": "triples",
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://music.apple.com/jp/album/girls-never-die-japanese-ver-single/1806645990",
+  "tracks": [
+    {
+      "title": "Girls Never Die (Japanese Version)",
+      "ja": "Girls Never Die -Japanese Ver.-",
+      "duration": 208,
+      "source": "https://www.melon.com/song/detail.htm?songId=38765959",
+      "titleTrack": true,
+      "durationSource": "https://music.apple.com/jp/album/girls-never-die-japanese-ver/1806645990?i=1806646312",
+      "version": "japanese",
+      "durationMarket": "JPN",
+      "id": "girls-never-die-jp-01"
+    }
+  ]
+}

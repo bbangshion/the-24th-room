@@ -1,0 +1,115 @@
+{
+  "id": "s03",
+  "layout": "fold",
+  "order": [
+    "details",
+    "behind",
+    "voice",
+    "visual",
+    "sound"
+  ],
+  "palette": [
+    "#24231c",
+    "#777258",
+    "#dad19e"
+  ],
+  "title": [
+    "여섯 번째 컷",
+    "The Sixth Frame",
+    "六コマ目"
+  ],
+  "essay": [
+    "지우가 함께한 Aria의 〈Door〉, zenith의 〈See You〉를 이 방에 놓고 〈PainDrop〉의 가창 크레딧도 붙였어요\n〈PainDrop〉을 들을 때 네 명이 누구였는지 궁금했다면 아래에서 이름을 확인할 수 있어요\n가운데 사진은 필름을 넘겨도 같은 자리에 있어요",
+    "JiWoo participated in Aria’s Door and in zenith’s See You\nThe PainDrop release also identifies her as one of four singers\nThat compact record of who is present belongs beside the perforations of this room’s film\nThe center image holds still long enough to examine one frame",
+    "ジウはAriaの「Door」とzenithの「See You」に参加した\n「PainDrop」の音源紹介には歌唱した四人の名前があり、その中にジウもいる\n誰がいるかを数行で示す記録を、フィルムの穴の横に置いた\n中央には一コマを長く見ていられる場所がある"
+  ],
+  "frame": [
+    "사진의 위아래를 잘라 가로 화면에 맞추면 한 컷이라는 느낌이 약해진다\n세로 네 변과 필름 양쪽의 빈 부분을 모두 보이게 걸었다",
+    "Cropping the top and bottom to fill a widescreen would lose the feeling of a single cut\nThe four edges of the vertical print and the empty film either side are visible",
+    "上下を切って横長に収めると、一コマの手触りが薄れる\n縦の写真の四辺とフィルムの両側の余白を残した"
+  ],
+  "context": [
+    "〈Andless〉 공식 MV를 본 뒤 이 방으로 돌아와, 편집이 만든 속도와 손이 만들어 내는 정지 시간을 비교할 수 있다",
+    "Return here after the “Andless” video to compare the pace of a cut with a still interval set by your hand",
+    "「Andless」公式MVから戻って、編集がつくる速さと、手でつくる停止の長さを比べてみる"
+  ],
+  "material": [
+    "무광 검정 필름 · 바랜 황록 눈금",
+    "Matte film · faded olive marks",
+    "艶消しの黒いフィルムと褪せた黄緑の目盛り"
+  ],
+  "visual": [
+    "화면을 필름 구멍으로 둘러 한 장의 사진에도 시작과 끝이 있는 것처럼 보이게 했다",
+    "Sprocket holes surround the image so that even one still seems to have a beginning and an end",
+    "一枚の静止画にも始まりと終わりがあるように、フィルムの穴で囲んだ"
+  ],
+  "detail": [
+    "여섯 번째 눈금에 서면 천공의 열이 사진 받침과 거의 같은 높이로 지나간다",
+    "At the sixth mark, the row of perforations runs close to the height of the print mount",
+    "六つ目の目盛りでは、穴の列が台紙とほぼ同じ高さを通る"
+  ],
+  "discovery": [
+    "가운데 눈금에서 필름을 한 칸 더",
+    "One frame past the middle mark",
+    "中央の目盛りから、あと一コマ"
+  ],
+  "activity": {
+    "title": [
+      "zenith 〈See You〉 싱글",
+      "zenith · See You",
+      "zenith「See You」"
+    ],
+    "url": "https://www.joysound.com/web/search/song/1216963",
+    "date": "2026-11-01",
+    "dateKind": "release",
+    "trackRef": "see-you-01"
+  },
+  "songs": [
+    {
+      "track": "aria-01",
+      "purpose": "dimension",
+      "note": [
+        "필름이 열린 한 칸 앞에서 Aria의 〈Door〉",
+        "Aria’s “Door” at the opening of a single frame",
+        "開いた一コマの前で、Ariaの「Door」"
+      ]
+    },
+    {
+      "track": "paindrop-01",
+      "purpose": "participation",
+      "note": [
+        "한 장의 사진에 네 명의 이름이 명시된 또 한 편의 기록을 붙인다",
+        "Set a four-name recording credit alongside a single print",
+        "一枚の写真に、四人の名を記した音源の記録を添える"
+      ]
+    },
+    {
+      "track": "see-you-01",
+      "purpose": "dimension",
+      "note": [
+        "마지막 천공이 지나간 다음 zenith의 2026년 싱글로 이어진다",
+        "After the last perforation passes, follow zenith’s 2026 single",
+        "最後の穴が通り過ぎたら、zenithの2026年のシングルへ"
+      ]
+    }
+  ],
+  "quote": {
+    "id": "s03-voice-01",
+    "interview": "pop",
+    "original": "If there’s something I want to try, I always give it a shot.",
+    "translation": [
+      "해 보고 싶은 게 있으면 저는 늘 일단 해 봐요.",
+      null,
+      "やってみたいことがあれば、必ずまず挑戦します。"
+    ],
+    "context": [
+      "〈Invincible〉을 소개하며 도전에 대해 말한 대목",
+      "On taking on challenges while introducing “Invincible.”",
+      "「Invincible」を紹介し、挑戦について語った箇所"
+    ],
+    "timestamp": null,
+    "verifiedAt": "2026-11-28",
+    "speaker": "s03"
+  },
+  "verifiedAt": "2026-11-28"
+}

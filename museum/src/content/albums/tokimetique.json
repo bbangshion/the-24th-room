@@ -1,0 +1,96 @@
+{
+  "id": "tokimetique",
+  "date": "2026-02-05",
+  "artist": "tripleS ∞!",
+  "kind": "single",
+  "source": "https://music.bugs.co.kr/album/39735755",
+  "secondary": "https://music.apple.com/us/album/%E3%83%88%E3%82%AD%E3%83%A1%E3%83%86%E3%82%A3%E3%83%83%E3%82%AF-single/1873878248",
+  "market": "jp",
+  "durationSource": "https://itunes.apple.com/lookup?id=1873878248&entity=song",
+  "relatedAlbums": [
+    "secret-himitsu-bimil"
+  ],
+  "notes": "Original recording first released in 2025 on <SecretHimitsuBimil>. The television series premiered January 8, 2026. Japanese digital single released February 5 with a remix and TV edit.",
+  "title": "トキメティック",
+  "dimension": "hatchi",
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/05/41/5a/05415a2f-71be-8316-0055-c58792027858/4547366801828.jpg/100x100bb.jpg",
+  "tracks": [
+    {
+      "title": "トキメティック",
+      "en": "Tokimetique",
+      "duration": 165,
+      "source": "https://music.apple.com/us/album/tokimetique/1873878248?i=1873878249",
+      "video": "CTrgQ1U0EKA",
+      "titleTrack": true,
+      "videoKind": "lyric-video",
+      "creditSource": "https://www.youtube.com/watch?v=g7eWRfcM7jU",
+      "id": "tokimetique-01",
+      "credits": {
+        "composition": [
+          "Chiaki Nagasawa",
+          "SNNJ"
+        ],
+        "lyrics": [
+          "Chiaki Nagasawa",
+          "SNNJ"
+        ],
+        "arrangement": [
+          "SNNJ"
+        ]
+      }
+    },
+    {
+      "title": "Tokimetique -Shin Sakiura Remix-",
+      "duration": 184,
+      "source": "https://music.apple.com/us/album/tokimetique-shin-sakiura-remix/1873878248?i=1873878250",
+      "video": "p4IhR2Kc_Ms",
+      "titleTrack": false,
+      "videoKind": "official-audio",
+      "version": "remix",
+      "creditSource": "https://www.youtube.com/watch?v=p4IhR2Kc_Ms",
+      "id": "tokimetique-02",
+      "credits": {
+        "composition": [
+          "Chiaki Nagasawa",
+          "SNNJ"
+        ],
+        "lyrics": [
+          "Chiaki Nagasawa",
+          "SNNJ"
+        ],
+        "arrangement": [
+          "SNNJ",
+          "Shin Sakiura"
+        ]
+      }
+    },
+    {
+      "title": "Tokimetique TV Edit",
+      "duration": 64,
+      "source": "https://music.apple.com/us/album/tokimetique-tv-edit/1873878248?i=1873878251",
+      "video": "v3hRAbGrxoU",
+      "titleTrack": false,
+      "videoKind": "official-audio",
+      "version": "tv-edit",
+      "creditSource": "https://www.youtube.com/watch?v=v3hRAbGrxoU",
+      "id": "tokimetique-03",
+      "credits": {
+        "composition": [
+          "Chiaki Nagasawa",
+          "SNNJ"
+        ],
+        "lyrics": [
+          "Chiaki Nagasawa",
+          "SNNJ"
+        ],
+        "arrangement": [
+          "SNNJ"
+        ]
+      }
+    }
+  ]
+}

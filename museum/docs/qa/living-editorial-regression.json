@@ -1,0 +1,83 @@
+{
+  "engine": "Chromium 158.0.8127.0",
+  "results": [
+    {
+      "name": "cold entrance and room defer exhibition modules and network music",
+      "result": "pass",
+      "data": {
+        "entranceBytes": 264942,
+        "otherRoomData": 0,
+        "thirdPartyRequests": 0
+      }
+    },
+    {
+      "name": "24 article records, linked assets, discovery controls, trilingual text",
+      "result": "pass",
+      "data": {
+        "uniqueHeadings": 24,
+        "uniqueNames": 24,
+        "appearanceCues": 8,
+        "locales": 3
+      }
+    },
+    {
+      "name": "mobile guide, night choice, original portrait, motion and existing artwork view",
+      "result": "pass",
+      "data": {
+        "nightPersists": true,
+        "filter": "none",
+        "artViewBack": true
+      }
+    },
+    {
+      "name": "book cover, 24 plates in four layouts, mobile widths and photo provenance",
+      "result": "pass",
+      "data": {
+        "plates": 24,
+        "layouts": 4,
+        "widths": [
+          320,
+          360,
+          390,
+          412,
+          430,
+          768,
+          1440
+        ]
+      }
+    },
+    {
+      "name": "guided tours, shareable route, back and free viewing",
+      "result": "pass",
+      "data": {
+        "routes": 4,
+        "exitKeptRoom": true
+      }
+    },
+    {
+      "name": "ROOM 00 locks, restores a 24-room record, PNG and old ending",
+      "result": "pass",
+      "data": {
+        "ROOM00": 24,
+        "completionPNG": "the-24th-room-room00-2026-11-28.png",
+        "oldEnding": true
+      }
+    },
+    {
+      "name": "cached edition art and offline continuity",
+      "result": "pass",
+      "data": {
+        "cachedFolio": true,
+        "cachedExhibition": true
+      }
+    },
+    {
+      "name": "desktop opening, motion preference, book and expanded reading layout",
+      "result": "pass",
+      "data": {
+        "width": 1440,
+        "motion": "reduce"
+      }
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "id": "s06",
+  "layout": "standard",
+  "order": [
+    "details",
+    "visual",
+    "voice",
+    "behind",
+    "sound"
+  ],
+  "palette": [
+    "#191918",
+    "#81817a",
+    "#d3d1c5"
+  ],
+  "title": [
+    "두 면이 만나는 곳",
+    "Where Two Surfaces Meet",
+    "二つの面が出会う所"
+  ],
+  "essay": [
+    "〈Invincible〉의 EVOLution, 일본 데뷔 싱글 〈アンタイトル〉의 tripleS ∞!, 〈See You〉의 zenith에 모두 수민이 있어요\n편성이 바뀔 때마다 다시 만나는 이름이라 세 음반을 함께 골랐어요\n방에서는 흰색과 검은색의 경계를 옮겨도 수민 사진이 그대로 남아요",
+    "SooMin’s recordings span EVOLution’s Invincible, tripleS ∞!’s Japanese debut single and zenith’s See You\nSet those releases out like three jackets and the same name appears in three different settings\nMove the seam under the photograph\nThe unmoving print is the point of reference for that comparison",
+    "スミンはEVOLutionの「Invincible」、tripleS ∞!の日本デビュー曲「アンタイトル」、zenithの「See You」に参加した\n三枚のジャケットを開くと、同じ名前が違う編成に現れる\n写真の下の境を動かしても、プリントの位置は変わらない\nそこを比較の基準にする"
+  ],
+  "frame": [
+    "검은 의상과 밝은 받침이 만나는 곳에 벽의 이음매를 겹쳤다\n사진의 색을 손대지 않아도 두 부분이 또렷하게 나뉜다",
+    "The seam in the wall passes the place where the dark costume meets the light mount\nBoth read distinctly with the photograph's color intact",
+    "暗い衣装と明るい台紙が接するところを、壁の継ぎ目が通る\n写真の色を保ったまま二つの面が分かれて見える"
+  ],
+  "context": [
+    "수민은 〈Untitled〉 인터뷰에서 빛과 그림자를 예로 들었다\n이곳의 명암은 그 비유를 읽고 돌아와 직접 움직여 볼 수 있다",
+    "SooMin used light and shadow as an example in an interview about “Untitled.” Read it and return to move the two fields yourself",
+    "「Untitled」のインタビューでスミンは光と影をたとえに使った\nその言葉を読み、こちらの二つの面を実際に動かしてみる"
+  ],
+  "material": [
+    "검정 회반죽 · 석회빛 받침",
+    "Black plaster · lime-white mount",
+    "黒い漆喰と石灰色の台紙"
+  ],
+  "visual": [
+    "흰 면은 화면 전체를 밝히지 않는다\n경계가 지난 곳만 다음 면으로 읽힌다",
+    "The white plane leaves the wider room dark\nOnly what the seam crosses reads as a second surface",
+    "白い面は画面全体を明るくしない\n境目が通ったところだけが次の面として読める"
+  ],
+  "detail": [
+    "경계가 인화지 아래를 지날 때, 그림자가 서로 다른 두 바탕에 동시에 걸친다",
+    "As the seam passes beneath the print, its shadow falls across both walls at once",
+    "境目がプリントの下を通ると、影が二つの地に同時にかかる"
+  ],
+  "discovery": [
+    "인화지의 아래쪽 중앙에 명암 경계를 맞추기",
+    "Align the seam with the center of the print’s lower edge",
+    "明暗の境目を写真の下辺の中央に合わせる"
+  ],
+  "activity": {
+    "title": [
+      "zenith 〈See You〉 싱글",
+      "zenith · See You",
+      "zenith「See You」"
+    ],
+    "url": "https://www.joysound.com/web/search/song/1216963",
+    "date": "2026-11-01",
+    "dateKind": "release",
+    "trackRef": "see-you-01"
+  },
+  "songs": [
+    {
+      "track": "mujuk-02",
+      "purpose": "dimension",
+      "note": [
+        "흰 면과 검은 면이 한 인화지에서 만나는 지점에 EVOLution의 첫 타이틀 〈Invincible〉을 골랐다",
+        "EVOLution’s first title track, “Invincible”, sits where black and white meet on the print",
+        "白と黒が一枚の写真で接する場所に、EVOLutionの最初のタイトル曲「Invincible」を置いた"
+      ]
+    },
+    {
+      "track": "untitled-01",
+      "purpose": "dimension",
+      "note": [
+        "일본 데뷔 싱글의 제목을 확인하고 두 번째 면으로 넘어간다",
+        "Read the Japanese debut title before moving to the second surface",
+        "日本デビューシングルの題を読んでから、二枚目の面へ"
+      ]
+    },
+    {
+      "track": "see-you-01",
+      "purpose": "dimension",
+      "note": [
+        "같은 사진을 유지한 채 다른 활동 시기의 음원을 꺼내 본다",
+        "Keep the same print in view as you open a record from a later period",
+        "同じ写真を見ながら、後の活動の音源を取り出す"
+      ]
+    }
+  ],
+  "quote": {
+    "id": "s06-voice-01",
+    "interview": "euphoria",
+    "original": "Just like how light shines brighter because there are shadows",
+    "translation": [
+      "그림자가 있으니 빛이 더 밝게 빛나는 것처럼.",
+      null,
+      "影があるから、光がいっそう明るく輝くように。"
+    ],
+    "context": [
+      "청춘의 기쁨과 어려움 중 어떤 면에 공감하느냐는 질문에 쓴 비유",
+      "An image she used when asked which joys and challenges of youth resonated with her",
+      "青春の喜びや難しさのどこに共感するかと聞かれて使ったたとえ"
+    ],
+    "timestamp": null,
+    "verifiedAt": "2026-11-28",
+    "speaker": "s06"
+  },
+  "verifiedAt": "2026-11-28"
+}

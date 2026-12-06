@@ -1,0 +1,506 @@
+{
+  "s01": {
+    "source": "https://commons.wikimedia.org/wiki/File:TripleS_S1_%E8%88%92%E5%A6%8D.jpg",
+    "author": "K-POPIT 케이팝잇",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "event": "ASSEMBLE24 · 2024-05-08",
+    "width": 585,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 320,
+        "avif": "portraits/s01-320.avif",
+        "webp": "portraits/s01-320.webp"
+      },
+      {
+        "width": 585,
+        "avif": "portraits/s01-585.avif",
+        "webp": "portraits/s01-585.webp"
+      }
+    ]
+  },
+  "s02": {
+    "source": "https://commons.wikimedia.org/wiki/File:TripleS_S2_%E6%85%A7%E6%BD%BE.jpg",
+    "author": "K-POPIT 케이팝잇",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "event": "ASSEMBLE24 · 2024-05-08",
+    "width": 540,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 320,
+        "avif": "portraits/s02-320.avif",
+        "webp": "portraits/s02-320.webp"
+      },
+      {
+        "width": 540,
+        "avif": "portraits/s02-540.avif",
+        "webp": "portraits/s02-540.webp"
+      }
+    ]
+  },
+  "s03": {
+    "source": "https://commons.wikimedia.org/wiki/File:TripleS_S3_%E7%9F%A5%E7%A6%B9.jpg",
+    "author": "K-POPIT 케이팝잇",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "event": "ASSEMBLE24 · 2024-05-08",
+    "width": 677,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 320,
+        "avif": "portraits/s03-320.avif",
+        "webp": "portraits/s03-320.webp"
+      },
+      {
+        "width": 640,
+        "avif": "portraits/s03-640.avif",
+        "webp": "portraits/s03-640.webp"
+      }
+    ]
+  },
+  "s04": {
+    "source": "https://commons.wikimedia.org/wiki/File:TripleS_S4_%E9%87%87%E5%AC%BF.jpg",
+    "author": "K-POPIT 케이팝잇",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "event": "ASSEMBLE24 · 2024-05-08",
+    "width": 731,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 320,
+        "avif": "portraits/s04-320.avif",
+        "webp": "portraits/s04-320.webp"
+      },
+      {
+        "width": 640,
+        "avif": "portraits/s04-640.avif",
+        "webp": "portraits/s04-640.webp"
+      }
+    ]
+  },
+  "s05": {
+    "source": "https://commons.wikimedia.org/wiki/File:TripleS_S5_%E7%90%89%E7%84%B6.jpg",
+    "author": "K-POPIT 케이팝잇",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "event": "ASSEMBLE24 · 2024-05-08",
+    "width": 622,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 320,
+        "avif": "portraits/s05-320.avif",
+        "webp": "portraits/s05-320.webp"
+      },
+      {
+        "width": 622,
+        "avif": "portraits/s05-622.avif",
+        "webp": "portraits/s05-622.webp"
+      }
+    ]
+  },
+  "s06": {
+    "source": "https://commons.wikimedia.org/wiki/File:TripleS_S6_%E7%A7%80%E7%8F%89.jpg",
+    "author": "K-POPIT 케이팝잇",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "event": "ASSEMBLE24 · 2024-05-08",
+    "width": 520,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 320,
+        "avif": "portraits/s06-320.avif",
+        "webp": "portraits/s06-320.webp"
+      },
+      {
+        "width": 520,
+        "avif": "portraits/s06-520.avif",
+        "webp": "portraits/s06-520.webp"
+      }
+    ]
+  },
+  "s07": {
+    "source": "https://commons.wikimedia.org/wiki/File:TripleS_S7_%E6%8B%8F%E7%82%85.jpg",
+    "author": "K-POPIT 케이팝잇",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "event": "ASSEMBLE24 · 2024-05-08",
+    "width": 459,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 320,
+        "avif": "portraits/s07-320.avif",
+        "webp": "portraits/s07-320.webp"
+      },
+      {
+        "width": 459,
+        "avif": "portraits/s07-459.avif",
+        "webp": "portraits/s07-459.webp"
+      }
+    ]
+  },
+  "s08": {
+    "source": "https://commons.wikimedia.org/wiki/File:TripleS_S8_%E8%A3%95%E5%BD%AC.jpg",
+    "author": "K-POPIT 케이팝잇",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "event": "ASSEMBLE24 · 2024-05-08",
+    "width": 488,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 320,
+        "avif": "portraits/s08-320.avif",
+        "webp": "portraits/s08-320.webp"
+      },
+      {
+        "width": 488,
+        "avif": "portraits/s08-488.avif",
+        "webp": "portraits/s08-488.webp"
+      }
+    ]
+  },
+  "s09": {
+    "source": "https://commons.wikimedia.org/wiki/File:TripleS_S9_%E6%A5%93.jpg",
+    "author": "K-POPIT 케이팝잇",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "event": "ASSEMBLE24 · 2024-05-08",
+    "width": 410,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 320,
+        "avif": "portraits/s09-320.avif",
+        "webp": "portraits/s09-320.webp"
+      },
+      {
+        "width": 410,
+        "avif": "portraits/s09-410.avif",
+        "webp": "portraits/s09-410.webp"
+      }
+    ]
+  },
+  "s10": {
+    "source": "https://commons.wikimedia.org/wiki/File:TripleS_S10_%E5%A4%9A%E8%B3%A2.jpg",
+    "author": "K-POPIT 케이팝잇",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "event": "ASSEMBLE24 · 2024-05-08",
+    "width": 451,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 320,
+        "avif": "portraits/s10-320.avif",
+        "webp": "portraits/s10-320.webp"
+      },
+      {
+        "width": 451,
+        "avif": "portraits/s10-451.avif",
+        "webp": "portraits/s10-451.webp"
+      }
+    ]
+  },
+  "s11": {
+    "source": "https://commons.wikimedia.org/wiki/File:TripleS_S11_%E7%90%B4%E9%9F%B3.jpg",
+    "author": "K-POPIT 케이팝잇",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "event": "ASSEMBLE24 · 2024-05-08",
+    "width": 470,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 320,
+        "avif": "portraits/s11-320.avif",
+        "webp": "portraits/s11-320.webp"
+      },
+      {
+        "width": 470,
+        "avif": "portraits/s11-470.avif",
+        "webp": "portraits/s11-470.webp"
+      }
+    ]
+  },
+  "s12": {
+    "source": "https://commons.wikimedia.org/wiki/File:TripleS_S12_%E5%A6%8D%E7%9F%A5.jpg",
+    "author": "K-POPIT 케이팝잇",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "event": "ASSEMBLE24 · 2024-05-08",
+    "width": 508,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 320,
+        "avif": "portraits/s12-320.avif",
+        "webp": "portraits/s12-320.webp"
+      },
+      {
+        "width": 508,
+        "avif": "portraits/s12-508.avif",
+        "webp": "portraits/s12-508.webp"
+      }
+    ]
+  },
+  "s13": {
+    "source": "https://commons.wikimedia.org/wiki/File:TripleS_S13_Nien.jpg",
+    "author": "K-POPIT 케이팝잇",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "event": "ASSEMBLE24 · 2024-05-08",
+    "width": 556,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 320,
+        "avif": "portraits/s13-320.avif",
+        "webp": "portraits/s13-320.webp"
+      },
+      {
+        "width": 556,
+        "avif": "portraits/s13-556.avif",
+        "webp": "portraits/s13-556.webp"
+      }
+    ]
+  },
+  "s14": {
+    "source": "https://commons.wikimedia.org/wiki/File:TripleS_S14_%E6%98%AD%E7%8E%B9.jpg",
+    "author": "K-POPIT 케이팝잇",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "event": "ASSEMBLE24 · 2024-05-08",
+    "width": 534,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 320,
+        "avif": "portraits/s14-320.avif",
+        "webp": "portraits/s14-320.webp"
+      },
+      {
+        "width": 534,
+        "avif": "portraits/s14-534.avif",
+        "webp": "portraits/s14-534.webp"
+      }
+    ]
+  },
+  "s15": {
+    "source": "https://commons.wikimedia.org/wiki/File:TripleS_S15%E5%BF%83%E8%AA%9E.jpg",
+    "author": "K-POPIT 케이팝잇",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "event": "ASSEMBLE24 · 2024-05-08",
+    "width": 625,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 320,
+        "avif": "portraits/s15-320.avif",
+        "webp": "portraits/s15-320.webp"
+      },
+      {
+        "width": 625,
+        "avif": "portraits/s15-625.avif",
+        "webp": "portraits/s15-625.webp"
+      }
+    ]
+  },
+  "s16": {
+    "source": "https://commons.wikimedia.org/wiki/File:TripleS_S16_%E7%9C%9F%E5%8F%8B.jpg",
+    "author": "K-POPIT 케이팝잇",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "event": "ASSEMBLE24 · 2024-05-08",
+    "width": 456,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 320,
+        "avif": "portraits/s16-320.avif",
+        "webp": "portraits/s16-320.webp"
+      },
+      {
+        "width": 456,
+        "avif": "portraits/s16-456.avif",
+        "webp": "portraits/s16-456.webp"
+      }
+    ]
+  },
+  "s17": {
+    "source": "https://commons.wikimedia.org/wiki/File:TripleS_S17_%E5%87%9C.jpg",
+    "author": "K-POPIT 케이팝잇",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "event": "ASSEMBLE24 · 2024-05-08",
+    "width": 674,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 320,
+        "avif": "portraits/s17-320.avif",
+        "webp": "portraits/s17-320.webp"
+      },
+      {
+        "width": 640,
+        "avif": "portraits/s17-640.avif",
+        "webp": "portraits/s17-640.webp"
+      }
+    ]
+  },
+  "s18": {
+    "source": "https://commons.wikimedia.org/wiki/File:TripleS_S18_%E5%91%A8%E5%BD%AC.jpg",
+    "author": "K-POPIT 케이팝잇",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "event": "ASSEMBLE24 · 2024-05-08",
+    "width": 648,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 320,
+        "avif": "portraits/s18-320.avif",
+        "webp": "portraits/s18-320.webp"
+      },
+      {
+        "width": 640,
+        "avif": "portraits/s18-640.avif",
+        "webp": "portraits/s18-640.webp"
+      }
+    ]
+  },
+  "s19": {
+    "source": "https://commons.wikimedia.org/wiki/File:TripleS_S19_%E5%A4%8F%E5%A6%8D.jpg",
+    "author": "K-POPIT 케이팝잇",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "event": "ASSEMBLE24 · 2024-05-08",
+    "width": 594,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 320,
+        "avif": "portraits/s19-320.avif",
+        "webp": "portraits/s19-320.webp"
+      },
+      {
+        "width": 594,
+        "avif": "portraits/s19-594.avif",
+        "webp": "portraits/s19-594.webp"
+      }
+    ]
+  },
+  "s20": {
+    "source": "https://commons.wikimedia.org/wiki/File:TripleS_S20_%E7%A4%BA%E6%BA%AB.jpg",
+    "author": "K-POPIT 케이팝잇",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "event": "ASSEMBLE24 · 2024-05-08",
+    "width": 593,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 320,
+        "avif": "portraits/s20-320.avif",
+        "webp": "portraits/s20-320.webp"
+      },
+      {
+        "width": 593,
+        "avif": "portraits/s20-593.avif",
+        "webp": "portraits/s20-593.webp"
+      }
+    ]
+  },
+  "s21": {
+    "source": "https://commons.wikimedia.org/wiki/File:TripleS_S21_%E9%87%87%E6%B9%B2.jpg",
+    "author": "K-POPIT 케이팝잇",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "event": "ASSEMBLE24 · 2024-05-08",
+    "width": 519,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 320,
+        "avif": "portraits/s21-320.avif",
+        "webp": "portraits/s21-320.webp"
+      },
+      {
+        "width": 519,
+        "avif": "portraits/s21-519.avif",
+        "webp": "portraits/s21-519.webp"
+      }
+    ]
+  },
+  "s22": {
+    "source": "https://commons.wikimedia.org/wiki/File:TripleS_S22_Sullin.jpg",
+    "author": "K-POPIT 케이팝잇",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "event": "ASSEMBLE24 · 2024-05-08",
+    "width": 470,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 320,
+        "avif": "portraits/s22-320.avif",
+        "webp": "portraits/s22-320.webp"
+      },
+      {
+        "width": 470,
+        "avif": "portraits/s22-470.avif",
+        "webp": "portraits/s22-470.webp"
+      }
+    ]
+  },
+  "s23": {
+    "source": "https://commons.wikimedia.org/wiki/File:TripleS_S23_%E6%A5%B7%E6%BD%BE.jpg",
+    "author": "K-POPIT 케이팝잇",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "event": "ASSEMBLE24 · 2024-05-08",
+    "width": 462,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 320,
+        "avif": "portraits/s23-320.avif",
+        "webp": "portraits/s23-320.webp"
+      },
+      {
+        "width": 462,
+        "avif": "portraits/s23-462.avif",
+        "webp": "portraits/s23-462.webp"
+      }
+    ]
+  },
+  "s24": {
+    "source": "https://commons.wikimedia.org/wiki/File:TripleS_S24_%E8%AB%9D%E5%A8%AB.jpg",
+    "author": "K-POPIT 케이팝잇",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "event": "ASSEMBLE24 · 2024-05-08",
+    "width": 636,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 320,
+        "avif": "portraits/s24-320.avif",
+        "webp": "portraits/s24-320.webp"
+      },
+      {
+        "width": 636,
+        "avif": "portraits/s24-636.avif",
+        "webp": "portraits/s24-636.webp"
+      }
+    ]
+  }
+}

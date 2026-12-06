@@ -1,0 +1,45 @@
+{
+  "id": "dna",
+  "date": "2026-09-01",
+  "artist": "tripleS sun",
+  "kind": "single",
+  "source": "https://www.sonymusic.co.jp/artist/tripleS/info/586362",
+  "secondary": "https://music.apple.com/us/album/dna-single/6803078543",
+  "market": "jp",
+  "durationSource": "https://itunes.apple.com/lookup?id=6803078543&entity=song",
+  "notes": "Second digital chapter of the Japanese <LOVE&POP> pt.3 project.",
+  "title": "DNA",
+  "dimension": "sun",
+  "sourceType": "label",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/9d/f5/4a/9df54a8f-713d-cc4f-0862-d8e79fc84a1c/4547366848281.jpg/100x100bb.jpg",
+  "editionProject": "<LOVE&POP> pt.3",
+  "tracks": [
+    {
+      "title": "DNA",
+      "duration": 162,
+      "source": "https://music.apple.com/us/song/6803078544",
+      "video": "QhOtp2tWTY0",
+      "titleTrack": true,
+      "aliases": [
+        "DNA (Dream N Access)"
+      ],
+      "videoKind": "special-visual",
+      "creditSource": "https://www.youtube.com/watch?v=1AzgSkwghBk",
+      "id": "dna-01",
+      "durationSource": "https://music.apple.com/us/song/6803078544",
+      "credits": {
+        "composition": [
+          "Marcello Jonno",
+          "ESME MORI",
+          "MONJOE"
+        ],
+        "lyrics": [
+          "Kanata Okajima"
+        ]
+      }
+    }
+  ]
+}

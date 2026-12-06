@@ -1,0 +1,78 @@
+{
+  "id": "i-want-you-to-know",
+  "date": "2026-11-13",
+  "artist": "tripleS",
+  "kind": "single",
+  "source": "https://www.melon.com/album/detail.htm?albumId=15155775",
+  "secondary": "https://music.apple.com/us/album/i-want-you-to-know-single/6832001414",
+  "market": "kr",
+  "durationSource": "https://itunes.apple.com/lookup?id=6832001414&entity=song",
+  "notes": "Separate one-track release in the <LOVE&POP> pt.2 cycle. The label introduction explicitly describes the 24 members sharing the melody.",
+  "title": "I Want You To Know",
+  "dimension": "triples",
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a7/ed/2d/a7ed2d99-c190-f0fe-ce07-0bf3b1f52634/711641206514.jpg/100x100bb.jpg",
+  "editionProject": "<LOVE&POP> pt.2",
+  "tracks": [
+    {
+      "title": "I Want You To Know",
+      "duration": 202,
+      "source": "https://music.apple.com/us/song/6832001415",
+      "video": "ouFe0tHgnss",
+      "titleTrack": true,
+      "videoKind": "dance-practice",
+      "performanceVideo": "mD16OVDyLQU",
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=15155775",
+      "id": "i-want-you-to-know-01",
+      "durationSource": "https://music.apple.com/us/song/6832001415",
+      "credits": {
+        "composition": [
+          "Maria Marcus",
+          "hymax"
+        ],
+        "lyrics": [
+          "Maria Marcus",
+          "Zayson",
+          "Christian Fast",
+          "차이린 (153/Joombas)",
+          "언두 (Joombas/153)",
+          "Ephy (Joombas/153)"
+        ],
+        "arrangement": [
+          "hymax"
+        ]
+      },
+      "participationScope": "ensemble",
+      "performers": [
+        "s01",
+        "s02",
+        "s03",
+        "s04",
+        "s05",
+        "s06",
+        "s07",
+        "s08",
+        "s09",
+        "s10",
+        "s11",
+        "s12",
+        "s13",
+        "s14",
+        "s15",
+        "s16",
+        "s17",
+        "s18",
+        "s19",
+        "s20",
+        "s21",
+        "s22",
+        "s23",
+        "s24"
+      ],
+      "participationSource": "https://www.melon.com/album/detail.htm?albumId=15155775"
+    }
+  ]
+}

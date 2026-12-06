@@ -1,0 +1,35 @@
+{
+  "checkedAt":"2026-11-28",
+  "engine":"Chrome managed development preview",
+  "method":"Resource Timing in a same-origin test viewport, read after visible elements appeared. Encoded body bytes include cache-served resources. Load timings are individual warm preview samples, not LCP or repeated throughput measurements.",
+  "baselineRelease":"r437d9ed55750",
+  "finalRelease":"r3ec4b8041ea1",
+  "widths":{"framesCssPx":[320,390,430,768,1200],"contentClientWidths":[305,375,415,753,1185],"horizontalOverflowObserved":false},
+  "comparisonAt390CssPx":{
+    "entrance":{"previousEncodedBytes":239786,"currentEncodedBytes":239786,"previousRequestCount":17,"currentRequestCount":17,"previousLoadEventMs":84,"currentLoadEventMs":213,"wholeAlbumRequests":0,"folioRequests":0,"portraitRequests":0},
+    "s21":{"previousEncodedBytes":227664,"currentEncodedBytes":203254,"previousRequestCount":20,"currentRequestCount":19,"previousPortraitRequests":2,"currentPortraitRequests":1,"wholeAlbumRequests":0,"folioRequests":0},
+    "s21AfterFolio":{"previousEncodedBytes":299846,"currentEncodedBytes":288176,"previousRequestCount":29,"currentRequestCount":28,"priorTrackCount":1,"currentTrackCount":3,"wholeAlbumRequests":0,"folioRequests":1,"priorOptionalPortraits":2,"currentOptionalPortraits":1},
+    "cacheNote":"The browser did not reach the same adjacent room preloads before every sample. The smaller S21 totals do not establish a site-wide speed gain."
+  },
+  "visibleInteractionChecks":{
+    "koreanRoomsWithPortraitAndThreeSelections":24,
+    "languageViews":["ko","en","ja"],
+    "jp320TrackNames":["Polaroid (by NaKyoung, Mayu, ShiOn, ChaeWon)","Inner Dance","DNA"],
+    "bookChapterFourPlates":6,
+    "s20S21DocumentedSharedReleaseLinks":2,
+    "personalExhibitionSongLink":"Polaroid (by 나경, 마유, 시온, 채원)",
+    "studioCanvasWidth":576,
+    "ticketImage":"선택한 방의 전시 티켓 이미지",
+    "roomZeroVisibleBands":24,
+    "cinemaScreenings":14,
+    "iframeBeforeOpeningPlayer":0,
+    "iframeWhenOpened":"https://www.youtube-nocookie.com/embed/mD16OVDyLQU?autoplay=0&playsinline=1",
+    "iframeAfterClosingPlayer":0,
+    "timeGalleryChapters":12,
+    "liveMuseumFutureRecordsAtCheck":3,
+    "liveMuseumKoreanDate":"2026-11-28",
+    "finalPreviewApplicationConsoleErrors":0,
+    "lastVisualInspection":"Japanese folio and three-song panel at 320 CSS px"
+  },
+  "limitations":["No instrumented Lighthouse LCP, CLS or device battery measurement in this run","YouTube iframe was created and removed; media playback was not verified","No real mobile device or offline browser navigation in this run","Same-origin preview refreshed from prior release; worker source identity and new precache paths verified in build"]
+}

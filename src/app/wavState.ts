@@ -1,0 +1,150 @@
+import { useSyncExternalStore } from 'react'
+import { memberIndex } from '../data/catalog'
+import { kstDay, validDay } from './dates'
+import type { MemberId } from '../data/model'
+
+export interface VisitorTicket { id: string; nickname: string; date: string; room?: MemberId; visits: number }
+export interface WavState {
+  version: 1
+  theme: 'light' | 'dark'
+  favorites: MemberId[]
+  since: string
+  owned: Record<string, string>
+  wish: Record<string, string>
+  watched: Record<string, string>
+  saved: Record<string, string>
+  stamps: Record<string, string>
+  tickets: VisitorTicket[]
+  lastRoom?: MemberId
+  winners: { id: string; date: string }[]
+}
+export const storageKey = 'the-24th-room:platform:1'
+const legacyKey = 'the-24th-room:journey:1'
+const limits = { owned:30000,wish:30000,watched:15000,saved:15000,stamps:24 }
+type Collection = keyof typeof limits
+const rowId = (value: unknown): value is string => typeof value === 'string' && /^[a-zA-Z0-9:_-]{3,145}$/.test(value)
+const ytId = (value: string) => /^[a-zA-Z0-9_-]{11}$/.test(value)
+const roomId = (value: unknown): value is MemberId => typeof value === 'string' && memberIndex.has(value as MemberId)
+const record = (value: unknown): Record<string,unknown> => value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string,unknown> : {}
+export const simpleName = (value: string) => value.normalize('NFKC').replace(/[\u0000-\u001f\u007f★☆◆◇\p{Extended_Pictographic}\uFE0F\u200D]/gu,'').trim().slice(0,32).replace(/[.。]+$/u,'')
+const blank = (): WavState => ({version:1,theme:'dark',favorites:[],since:'',owned:{},wish:{},watched:{},saved:{},stamps:{},tickets:[],winners:[]})
+function datesFor(value: unknown, kind: Collection): Record<string,string> {
+  return Object.fromEntries(Object.entries(record(value)).filter(([key,day]) => rowId(key) && validDay(day) &&
+    (kind !== 'stamps' || roomId(key)) && (!['watched','saved'].includes(kind) || ytId(key))).slice(0,limits[kind]) as [string,string][])
+}
+function sanitize(value: unknown): WavState {
+  const input = record(value)
+  if (input.version !== 1) return blank()
+  const favorites = Array.isArray(input.favorites)?[...new Set(input.favorites.filter(roomId))]:[]
+  const tickets = Array.isArray(input.tickets)?input.tickets.flatMap(item => {
+    const v = record(item)
+    const nickname = typeof v.nickname === 'string'?simpleName(v.nickname):''
+    if (!rowId(v.id) || !validDay(v.date) || !nickname || typeof v.visits !== 'number' || !Number.isInteger(v.visits) || v.visits < 0 || v.visits > 24) return []
+    return [{ id:v.id, nickname, date:v.date, visits:v.visits, room:roomId(v.room)?v.room:undefined }]
+  }).slice(0,50):[]
+  const winners = Array.isArray(input.winners)?input.winners.flatMap(item => {
+    const v=record(item)
+    return rowId(v.id)&&validDay(v.date)?[{id:v.id,date:v.date}]:[]
+  }).slice(0,50):[]
+  return {version:1,theme:input.theme==='light'?'light':'dark',favorites,
+    since:validDay(input.since) && input.since <= kstDay()?input.since:'',
+    owned:datesFor(input.owned,'owned'),wish:datesFor(input.wish,'wish'),watched:datesFor(input.watched,'watched'),
+    saved:datesFor(input.saved,'saved'),stamps:datesFor(input.stamps,'stamps'),tickets,winners,
+    lastRoom:roomId(input.lastRoom)?input.lastRoom:undefined}
+}
+function legacy() {
+  const stored=localStorage.getItem(legacyKey)
+  let data: Record<string,unknown> = {}
+  try { if (stored) data=record(JSON.parse(stored)) } catch { /* A damaged legacy record must not block current preferences. */ }
+  const stamps=Object.fromEntries(Object.entries(record(data.visited)).flatMap(([id,day]) =>
+    roomId(id.toUpperCase()) && validDay(day)?[[id.toUpperCase(),day]]:[])) as Record<string,string>
+  const last=typeof data.last==='string'?data.last.toUpperCase():''
+  return { stamps, last:roomId(last)?last:undefined, raw:data }
+}
+function loadState(defaultValue: WavState): WavState {
+  try {
+    const stored=localStorage.getItem(storageKey)
+    const valid=stored?sanitize(JSON.parse(stored)):defaultValue
+    const old=legacy()
+    return {...valid,stamps:{...old.stamps,...valid.stamps},lastRoom:valid.lastRoom || old.last}
+  } catch { return defaultValue }
+}
+let current = loadState(blank())
+let storageError = false
+let modified = false
+const subscribers = new Set<() => void>()
+const notify = () => subscribers.forEach(fn => fn())
+const bind = (fn: () => void) => { subscribers.add(fn); return () => { subscribers.delete(fn) } }
+window.addEventListener('storage', event => {
+  if (event.key !== storageKey && event.key !== legacyKey && event.key !== null) return
+  if (!modified) {current=loadState(blank());notify()}
+})
+function persist(value: WavState, mirror = false) {
+  current=value
+  try {
+    if (mirror) {
+      const old=legacy()
+      localStorage.setItem(legacyKey,JSON.stringify({...old.raw,last:value.lastRoom?.toLowerCase() || null,
+        visited:Object.fromEntries(Object.entries(value.stamps).map(([id,day]) => [id.toLowerCase(),day]))}))
+    }
+    localStorage.setItem(storageKey,JSON.stringify(value))
+    storageError=false;modified=false
+  } catch { storageError=true;modified=true }
+  notify()
+}
+function update(fn: (value: WavState) => WavState, mirror = false) {
+  persist(fn(modified?current:loadState(current)),mirror)
+}
+export const useWav = () => useSyncExternalStore(bind, () => current)
+export const useStorageError = () => useSyncExternalStore(bind, () => storageError)
+export function toggleItem(field: Collection, id: string) {
+  if (!rowId(id)) return
+  update(state => {
+    const next={...state[field]}
+    if (next[id]) delete next[id]
+    else next[id]=kstDay()
+    return {...state,[field]:next}
+  },field==='stamps')
+}
+export function flagRoom(id: MemberId, stamp = false) {
+  if (!roomId(id)) return
+  update(state=>({...state,lastRoom:id,stamps:stamp?{...state.stamps,[id]:state.stamps[id] || kstDay()}:state.stamps}),stamp)
+}
+export function setTheme(theme: WavState['theme']) { update(state=>({...state,theme})) }
+export function setSince(since: string) { if (since==='' || (validDay(since) && since<=kstDay())) update(state=>({...state,since})) }
+export function toggleFavorite(id: MemberId) {
+  if (roomId(id)) update(state=>({...state,favorites:state.favorites.includes(id)?state.favorites.filter(x=>x!==id):[...state.favorites,id]}))
+}
+export function issueTicket(name: string, room?: MemberId) {
+  const nickname=simpleName(name)
+  if (!nickname) return undefined
+  const random=Array.from(crypto.getRandomValues(new Uint8Array(8)), x=>x.toString(16).padStart(2,'0')).join('').toUpperCase()
+  const ticket: VisitorTicket={id:`24R-${random}`,nickname,date:kstDay(),room,visits:Object.keys(current.stamps).length}
+  update(state=>({...state,tickets:[ticket,...state.tickets].slice(0,50)}))
+  return ticket
+}
+export function recordWinner(id: string) {
+  if (rowId(id)) update(state=>({...state,winners:[{id,date:kstDay()},...state.winners].slice(0,50)}))
+}
+export function exportWav() {
+  return JSON.stringify({app:'the-24th-room',exportedAt:kstDay(),data:current},null,2)
+}
+export function validateBackup(bytes: string): WavState {
+  const envelope=record(JSON.parse(bytes))
+  const raw=record(envelope.data)
+  if (envelope.app !== 'the-24th-room' || raw.version !== 1 || !['light','dark'].includes(String(raw.theme)) ||
+    !Array.isArray(raw.favorites) || !Array.isArray(raw.tickets) || !Array.isArray(raw.winners) || typeof raw.since !== 'string' ||
+    Object.keys(limits).some(key=>raw[key]===null || typeof raw[key]!=='object' || Array.isArray(raw[key]))) throw new Error('Invalid backup format')
+  const checked=sanitize(raw)
+  for (const key of Object.keys(limits) as Collection[]) if (Object.keys(checked[key]).length!==Object.keys(record(raw[key])).length) throw new Error('Invalid backup entry')
+  if (checked.favorites.length!==raw.favorites.length || checked.tickets.length!==raw.tickets.length || checked.winners.length!==raw.winners.length || checked.since!==raw.since) throw new Error('Invalid backup record')
+  return checked
+}
+export function restoreWav(archive: WavState, mode: 'merge' | 'replace') {
+  if (mode==='replace') { persist(archive,true); return }
+  update(state=>({...state,since:state.since||archive.since,favorites:[...new Set([...state.favorites,...archive.favorites])],
+    owned:{...archive.owned,...state.owned},wish:{...archive.wish,...state.wish},watched:{...archive.watched,...state.watched},
+    saved:{...archive.saved,...state.saved},stamps:{...archive.stamps,...state.stamps},lastRoom:state.lastRoom || archive.lastRoom,
+    tickets:[...new Map([...archive.tickets,...state.tickets].map(ticket=>[ticket.id,ticket])).values()].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,50),
+    winners:[...new Map([...state.winners,...archive.winners].map(winner=>[`${winner.id}:${winner.date}`,winner])).values()].slice(0,50)}),true)
+}

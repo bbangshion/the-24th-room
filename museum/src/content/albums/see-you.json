@@ -1,0 +1,44 @@
+{
+  "id": "see-you",
+  "date": "2026-11-01",
+  "artist": "tripleS zenith",
+  "kind": "single",
+  "source": "https://www.sonymusic.co.jp/artist/tripleS/info/588157",
+  "secondary": "https://music.apple.com/us/album/see-you-single/6825754422",
+  "market": "jp",
+  "durationSource": "https://itunes.apple.com/lookup?id=6825754422&entity=song",
+  "notes": "Fourth digital chapter of the Japanese <LOVE&POP> pt.3 project.",
+  "title": "See You",
+  "dimension": "zenith",
+  "sourceType": "label",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/00/b9/a7/00b9a72c-1e22-dd65-4e70-6dec12003b2b/4547366864908.jpg/100x100bb.jpg",
+  "editionProject": "<LOVE&POP> pt.3",
+  "tracks": [
+    {
+      "title": "See You",
+      "duration": 186,
+      "source": "https://music.apple.com/us/song/6825754426",
+      "video": "WkptjgfQA40",
+      "titleTrack": true,
+      "videoKind": "special-visual",
+      "id": "see-you-01",
+      "durationSource": "https://music.apple.com/us/song/6825754426",
+      "credits": {
+        "lyrics": [
+          "Kanata Okajima"
+        ],
+        "composition": [
+          "KZ",
+          "Kim Tae-Yeong",
+          "Maria Marcus",
+          "MLC",
+          "DINT"
+        ]
+      },
+      "creditSource": "https://www.joysound.com/web/search/song/1216963"
+    }
+  ]
+}

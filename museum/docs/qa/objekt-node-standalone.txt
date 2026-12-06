@@ -1,0 +1,44 @@
+
+> the-24th-room@1.0.0 test
+> node --test scripts/*.test.mjs
+
+✔ every original code, owner, media reference and KST date matches its normalized record (37.385182ms)
+✔ compiling equivalent records preserves the exact data and index bytes (161.323673ms)
+✔ only reviewed original HTTPS media path patterns enter the public index (131.875423ms)
+✔ exact duplicates are deduplicated and conflicting identity or malformed dates fail safely (212.75806ms)
+✔ comparison protects established identities, records and chronology through candidate updates (784.844402ms)
+✔ CLI verifies candidates and protects the existing snapshot from overwrite and path aliases (1161.042535ms)
+✔ S01 through S24 have complete trilingual names and exhibition text (2.11209ms)
+✔ direct URLs, explicit entrance, restoration and unknown-room recovery (0.928443ms)
+✔ journey persists visits, ending and language, including updates from another tab (2.674123ms)
+✔ corrupt or unavailable storage leaves an in-memory timeline (0.490646ms)
+✔ each installation is executable and responds to its own control (26.111592ms)
+✔ every enabled photograph has a complete attribution and local variants (21.148752ms)
+✔ built app shell, worker and room aliases use static, versioned paths (9.640213ms)
+✔ each installed control maps the visible handle back to its artwork parameter (0.714653ms)
+✔ verified content graph covers all 24 rooms and each unordered pair once (69.422688ms)
+✔ recording ID, schedule offset, connected credits and title variants are kept distinct (3.83797ms)
+✔ all generated folios render three tracks, a dated source and meaningful localized sections (159.371708ms)
+✔ public Atom yields review-only candidates for the official channel and rejects edited feed IDs (1.000402ms)
+✔ catalogue editions retain their own chapters, credits, and authentic room references (7.278545ms)
+✔ 24 independent trilingual articles, public member records, verified citations and track sources (33.02654ms)
+✔ guide URLs remain independent of the S01–S24 journey and discoveries can be reached with range controls (2.213483ms)
+✔ all 276 room pairs have exactly one order-independent identity and four spatial arrangements (17.821589ms)
+✔ portable exhibit settings preserve the original alphabet and reject unusable payloads (2.517298ms)
+✔ 24 stars round-trip separately from the visitor’s existing record (1.137407ms)
+✔ collection persists validated references and falls back to this session if disk is full (3.5913ms)
+✔ poster sizes, subject types, rights and geometry are separable (15.994576ms)
+✔ Korean programme dates and local lighting use their respective time zones (23.196246ms)
+✔ each wall axis locates every record exactly once and page size caps tile memory (224.420796ms)
+✔ Objekt routes reject malformed owners, traversal and huge shares while existing routes remain recognized (0.413461ms)
+✔ trilingual gallery shares preserve display options and validate poisoned or oversized input (1.412981ms)
+✔ recording visits, pins, note, exact wall position and gallery leaves old storage bytes alone (2.636918ms)
+✔ ten canvas installations draw finite, distinct spatial commands at mobile and desktop widths (18.24208ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2787.291856

@@ -1,0 +1,1322 @@
+[
+  {
+    "memberId": "S01",
+    "memberName": {
+      "ko": "윤서연",
+      "en": "SeoYeon",
+      "ja": "ユン・ソヨン"
+    },
+    "room": "First Light",
+    "andlessCandidate": {
+      "title": "ASSEMBLE26 <LOVE&POP> pt.2 · Individual concept photos",
+      "announced": "2026-10-12 (series record)",
+      "link": "https://www.instagram.com/triplescosmos/",
+      "referenceType": "official profile for the series",
+      "delivered": false,
+      "permission": "unverified",
+      "originalSize": null
+    },
+    "installed": {
+      "activity": "ASSEMBLE24 showcase",
+      "eventDate": "2024-05-08",
+      "source": "https://commons.wikimedia.org/wiki/File:TripleS_S1_%E8%88%92%E5%A6%8D.jpg",
+      "author": "K-POPIT 케이팝잇",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "width": 585,
+      "height": 1080,
+      "variants": [
+        {
+          "width": 320,
+          "avif": "portraits/s01-320.avif",
+          "avifBytes": 9236,
+          "webp": "portraits/s01-320.webp",
+          "webpBytes": 10512
+        },
+        {
+          "width": 585,
+          "avif": "portraits/s01-585.avif",
+          "avifBytes": 20782,
+          "webp": "portraits/s01-585.webp",
+          "webpBytes": 23740
+        }
+      ],
+      "fallback": "portraits/s01-320.webp",
+      "mobileFit": "entire photograph, centered",
+      "framing": [
+        52,
+        15,
+        37,
+        68
+      ],
+      "permission": "published CC BY 3.0"
+    },
+    "installation": "검은 개구부 깊숙이 인화지를 걸고 빛이 시작되는 바닥선에 손잡이를 둠",
+    "selection": "사진을 오른쪽으로 옮겨 새벽빛의 사선이 비치는 바닥을 확보"
+  },
+  {
+    "memberId": "S02",
+    "memberName": {
+      "ko": "정혜린",
+      "en": "HyeRin",
+      "ja": "チョン・ヘリン"
+    },
+    "room": "Afterimage",
+    "andlessCandidate": {
+      "title": "ASSEMBLE26 <LOVE&POP> pt.2 · Individual concept photos",
+      "announced": "2026-10-12 (series record)",
+      "link": "https://www.instagram.com/triplescosmos/",
+      "referenceType": "official profile for the series",
+      "delivered": false,
+      "permission": "unverified",
+      "originalSize": null
+    },
+    "installed": {
+      "activity": "ASSEMBLE24 showcase",
+      "eventDate": "2024-05-08",
+      "source": "https://commons.wikimedia.org/wiki/File:TripleS_S2_%E6%85%A7%E6%BD%BE.jpg",
+      "author": "K-POPIT 케이팝잇",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "width": 540,
+      "height": 1080,
+      "variants": [
+        {
+          "width": 320,
+          "avif": "portraits/s02-320.avif",
+          "avifBytes": 7937,
+          "webp": "portraits/s02-320.webp",
+          "webpBytes": 8754
+        },
+        {
+          "width": 540,
+          "avif": "portraits/s02-540.avif",
+          "avifBytes": 16202,
+          "webp": "portraits/s02-540.webp",
+          "webpBytes": 17872
+        }
+      ],
+      "fallback": "portraits/s02-320.webp",
+      "mobileFit": "entire photograph, centered",
+      "framing": [
+        40,
+        26,
+        43,
+        55
+      ],
+      "permission": "published CC BY 3.0"
+    },
+    "installation": "하단이 엇갈리는 붉은 판 위에 얇은 인화지 한 장을 회전해 배치",
+    "selection": "세로 인물의 윤곽이 붉은 판의 이동 축과 겹치지 않음"
+  },
+  {
+    "memberId": "S03",
+    "memberName": {
+      "ko": "이지우",
+      "en": "JiWoo",
+      "ja": "イ・ジウ"
+    },
+    "room": "Still Frame",
+    "andlessCandidate": {
+      "title": "ASSEMBLE26 <LOVE&POP> pt.2 · Individual concept photos",
+      "announced": "2026-10-12 (series record)",
+      "link": "https://www.instagram.com/triplescosmos/",
+      "referenceType": "official profile for the series",
+      "delivered": false,
+      "permission": "unverified",
+      "originalSize": null
+    },
+    "installed": {
+      "activity": "ASSEMBLE24 showcase",
+      "eventDate": "2024-05-08",
+      "source": "https://commons.wikimedia.org/wiki/File:TripleS_S3_%E7%9F%A5%E7%A6%B9.jpg",
+      "author": "K-POPIT 케이팝잇",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "width": 677,
+      "height": 1080,
+      "variants": [
+        {
+          "width": 320,
+          "avif": "portraits/s03-320.avif",
+          "avifBytes": 10515,
+          "webp": "portraits/s03-320.webp",
+          "webpBytes": 11778
+        },
+        {
+          "width": 640,
+          "avif": "portraits/s03-640.avif",
+          "avifBytes": 25798,
+          "webp": "portraits/s03-640.webp",
+          "webpBytes": 29006
+        }
+      ],
+      "fallback": "portraits/s03-320.webp",
+      "mobileFit": "entire photograph, centered",
+      "framing": [
+        40,
+        14,
+        42,
+        70
+      ],
+      "permission": "published CC BY 3.0"
+    },
+    "installation": "천공이 있는 검은 필름 액자와 넓은 화면. 아래 눈금에서 프레임을 한 칸씩 넘김",
+    "selection": "촬영본 전체를 한 컷처럼 가로 필름의 중앙 슬롯에 맞춤"
+  },
+  {
+    "memberId": "S04",
+    "memberName": {
+      "ko": "김채연",
+      "en": "ChaeYeon",
+      "ja": "キム・チェヨン"
+    },
+    "room": "Soft Geometry",
+    "andlessCandidate": {
+      "title": "ASSEMBLE26 <LOVE&POP> pt.2 · Individual concept photos",
+      "announced": "2026-10-12 (series record)",
+      "link": "https://www.instagram.com/triplescosmos/",
+      "referenceType": "official profile for the series",
+      "delivered": false,
+      "permission": "unverified",
+      "originalSize": null
+    },
+    "installed": {
+      "activity": "ASSEMBLE24 showcase",
+      "eventDate": "2024-05-08",
+      "source": "https://commons.wikimedia.org/wiki/File:TripleS_S4_%E9%87%87%E5%AC%BF.jpg",
+      "author": "K-POPIT 케이팝잇",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "width": 731,
+      "height": 1080,
+      "variants": [
+        {
+          "width": 320,
+          "avif": "portraits/s04-320.avif",
+          "avifBytes": 8232,
+          "webp": "portraits/s04-320.webp",
+          "webpBytes": 9058
+        },
+        {
+          "width": 640,
+          "avif": "portraits/s04-640.avif",
+          "avifBytes": 20281,
+          "webp": "portraits/s04-640.webp",
+          "webpBytes": 22926
+        }
+      ],
+      "fallback": "portraits/s04-320.webp",
+      "mobileFit": "entire photograph, centered",
+      "framing": [
+        10,
+        23,
+        43,
+        58
+      ],
+      "permission": "published CC BY 3.0"
+    },
+    "installation": "왼쪽 종이받침과 오른쪽 곡면 사이에 여백. 대각선으로 곡면 반경을 조절",
+    "selection": "원본의 넓은 세로 구도가 왼쪽의 모난 지지대와 어울림"
+  },
+  {
+    "memberId": "S05",
+    "memberName": {
+      "ko": "김유연",
+      "en": "YooYeon",
+      "ja": "キム・ユヨン"
+    },
+    "room": "Between Lines",
+    "andlessCandidate": {
+      "title": "ASSEMBLE26 <LOVE&POP> pt.2 · Individual concept photos",
+      "announced": "2026-10-12 (series record)",
+      "link": "https://www.instagram.com/triplescosmos/",
+      "referenceType": "official profile for the series",
+      "delivered": false,
+      "permission": "unverified",
+      "originalSize": null
+    },
+    "installed": {
+      "activity": "ASSEMBLE24 showcase",
+      "eventDate": "2024-05-08",
+      "source": "https://commons.wikimedia.org/wiki/File:TripleS_S5_%E7%90%89%E7%84%B6.jpg",
+      "author": "K-POPIT 케이팝잇",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "width": 622,
+      "height": 1080,
+      "variants": [
+        {
+          "width": 320,
+          "avif": "portraits/s05-320.avif",
+          "avifBytes": 10121,
+          "webp": "portraits/s05-320.webp",
+          "webpBytes": 10964
+        },
+        {
+          "width": 622,
+          "avif": "portraits/s05-622.avif",
+          "avifBytes": 25943,
+          "webp": "portraits/s05-622.webp",
+          "webpBytes": 28560
+        }
+      ],
+      "fallback": "portraits/s05-320.webp",
+      "mobileFit": "entire photograph, centered",
+      "framing": [
+        57,
+        16,
+        35,
+        73
+      ],
+      "permission": "published CC BY 3.0"
+    },
+    "installation": "밝은 교정지 오른쪽에 사진을 끼우고 왼쪽에서 행간을 조절",
+    "selection": "활자 면에서 사진 전체가 드러나며 얼굴 위에 텍스트가 겹치지 않음"
+  },
+  {
+    "memberId": "S06",
+    "memberName": {
+      "ko": "김수민",
+      "en": "SooMin",
+      "ja": "キム・スミン"
+    },
+    "room": "Monochrome",
+    "andlessCandidate": {
+      "title": "ASSEMBLE26 <LOVE&POP> pt.2 · Individual concept photos",
+      "announced": "2026-10-12 (series record)",
+      "link": "https://www.instagram.com/triplescosmos/",
+      "referenceType": "official profile for the series",
+      "delivered": false,
+      "permission": "unverified",
+      "originalSize": null
+    },
+    "installed": {
+      "activity": "ASSEMBLE24 showcase",
+      "eventDate": "2024-05-08",
+      "source": "https://commons.wikimedia.org/wiki/File:TripleS_S6_%E7%A7%80%E7%8F%89.jpg",
+      "author": "K-POPIT 케이팝잇",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "width": 520,
+      "height": 1080,
+      "variants": [
+        {
+          "width": 320,
+          "avif": "portraits/s06-320.avif",
+          "avifBytes": 11574,
+          "webp": "portraits/s06-320.webp",
+          "webpBytes": 12948
+        },
+        {
+          "width": 520,
+          "avif": "portraits/s06-520.avif",
+          "avifBytes": 22230,
+          "webp": "portraits/s06-520.webp",
+          "webpBytes": 25150
+        }
+      ],
+      "fallback": "portraits/s06-320.webp",
+      "mobileFit": "entire photograph, centered",
+      "framing": [
+        29,
+        15,
+        44,
+        71
+      ],
+      "permission": "published CC BY 3.0"
+    },
+    "installation": "중앙의 밝은 인화지 아래 경계선의 이동을 따라가는 가로 노브",
+    "selection": "검은 의상과 밝은 마운트가 흑백 경계 위에서 서로 분리됨"
+  },
+  {
+    "memberId": "S07",
+    "memberName": {
+      "ko": "김나경",
+      "en": "NaKyoung",
+      "ja": "キム・ナギョン"
+    },
+    "room": "Bloom",
+    "andlessCandidate": {
+      "title": "ASSEMBLE26 <LOVE&POP> pt.2 · Individual concept photos",
+      "announced": "2026-10-12 (series record)",
+      "link": "https://www.instagram.com/triplescosmos/",
+      "referenceType": "official profile for the series",
+      "delivered": false,
+      "permission": "unverified",
+      "originalSize": null
+    },
+    "installed": {
+      "activity": "ASSEMBLE24 showcase",
+      "eventDate": "2024-05-08",
+      "source": "https://commons.wikimedia.org/wiki/File:TripleS_S7_%E6%8B%8F%E7%82%85.jpg",
+      "author": "K-POPIT 케이팝잇",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "width": 459,
+      "height": 1080,
+      "variants": [
+        {
+          "width": 320,
+          "avif": "portraits/s07-320.avif",
+          "avifBytes": 14162,
+          "webp": "portraits/s07-320.webp",
+          "webpBytes": 16418
+        },
+        {
+          "width": 459,
+          "avif": "portraits/s07-459.avif",
+          "avifBytes": 24214,
+          "webp": "portraits/s07-459.webp",
+          "webpBytes": 26878
+        }
+      ],
+      "fallback": "portraits/s07-320.webp",
+      "mobileFit": "entire photograph, centered",
+      "framing": [
+        56,
+        21,
+        37,
+        63
+      ],
+      "permission": "published CC BY 3.0"
+    },
+    "installation": "반투명 꽃잎의 깊이와 이어지는 어긋난 분홍빛 받침",
+    "selection": "인화지를 꽃잎의 중심에서 오른쪽으로 물려 개화하는 여백을 마련"
+  },
+  {
+    "memberId": "S08",
+    "memberName": {
+      "ko": "공유빈",
+      "en": "YuBin",
+      "ja": "コン・ユビン"
+    },
+    "room": "Resonance",
+    "andlessCandidate": {
+      "title": "ASSEMBLE26 <LOVE&POP> pt.2 · Individual concept photos",
+      "announced": "2026-10-12 (series record)",
+      "link": "https://www.instagram.com/triplescosmos/",
+      "referenceType": "official profile for the series",
+      "delivered": false,
+      "permission": "unverified",
+      "originalSize": null
+    },
+    "installed": {
+      "activity": "ASSEMBLE24 showcase",
+      "eventDate": "2024-05-08",
+      "source": "https://commons.wikimedia.org/wiki/File:TripleS_S8_%E8%A3%95%E5%BD%AC.jpg",
+      "author": "K-POPIT 케이팝잇",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "width": 488,
+      "height": 1080,
+      "variants": [
+        {
+          "width": 320,
+          "avif": "portraits/s08-320.avif",
+          "avifBytes": 13308,
+          "webp": "portraits/s08-320.webp",
+          "webpBytes": 14754
+        },
+        {
+          "width": 488,
+          "avif": "portraits/s08-488.avif",
+          "avifBytes": 24450,
+          "webp": "portraits/s08-488.webp",
+          "webpBytes": 26360
+        }
+      ],
+      "fallback": "portraits/s08-320.webp",
+      "mobileFit": "entire photograph, centered",
+      "framing": [
+        10,
+        13,
+        43,
+        72
+      ],
+      "permission": "published CC BY 3.0"
+    },
+    "installation": "왼쪽에 세로 사진을 걸고 오른쪽에 직접 늘리고 좁힐 수 있는 파동을 둠",
+    "selection": "파장 선이 주변을 통과할 공간을 충분히 남김"
+  },
+  {
+    "memberId": "S09",
+    "memberName": {
+      "ko": "카에데",
+      "en": "Kaede",
+      "ja": "カエデ"
+    },
+    "room": "Paper Moon",
+    "andlessCandidate": {
+      "title": "ASSEMBLE26 <LOVE&POP> pt.2 · Individual concept photos",
+      "announced": "2026-10-12 / 2026-10-14 (release window)",
+      "link": "https://www.instagram.com/triplescosmos/",
+      "referenceType": "official profile for the series",
+      "delivered": false,
+      "permission": "unverified",
+      "originalSize": null
+    },
+    "installed": {
+      "activity": "ASSEMBLE24 showcase",
+      "eventDate": "2024-05-08",
+      "source": "https://commons.wikimedia.org/wiki/File:TripleS_S9_%E6%A5%93.jpg",
+      "author": "K-POPIT 케이팝잇",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "width": 410,
+      "height": 1080,
+      "variants": [
+        {
+          "width": 320,
+          "avif": "portraits/s09-320.avif",
+          "avifBytes": 14339,
+          "webp": "portraits/s09-320.webp",
+          "webpBytes": 15860
+        },
+        {
+          "width": 410,
+          "avif": "portraits/s09-410.avif",
+          "avifBytes": 20569,
+          "webp": "portraits/s09-410.webp",
+          "webpBytes": 22244
+        }
+      ],
+      "fallback": "portraits/s09-320.webp",
+      "mobileFit": "entire photograph, centered",
+      "framing": [
+        56,
+        20,
+        37,
+        65
+      ],
+      "permission": "published CC BY 3.0"
+    },
+    "installation": "왼쪽 두 장의 종이 달과 기울인 회백색 인화지",
+    "selection": "세로 비율을 유지하며 달의 그림자에 가려지는 공간을 확보"
+  },
+  {
+    "memberId": "S10",
+    "memberName": {
+      "ko": "서다현",
+      "en": "DaHyun",
+      "ja": "ソ・ダヒョン"
+    },
+    "room": "Chromatic",
+    "andlessCandidate": {
+      "title": "ASSEMBLE26 <LOVE&POP> pt.2 · Individual concept photos",
+      "announced": "2026-10-12 / 2026-10-14 (release window)",
+      "link": "https://www.instagram.com/triplescosmos/",
+      "referenceType": "official profile for the series",
+      "delivered": false,
+      "permission": "unverified",
+      "originalSize": null
+    },
+    "installed": {
+      "activity": "ASSEMBLE24 showcase",
+      "eventDate": "2024-05-08",
+      "source": "https://commons.wikimedia.org/wiki/File:TripleS_S10_%E5%A4%9A%E8%B3%A2.jpg",
+      "author": "K-POPIT 케이팝잇",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "width": 451,
+      "height": 1080,
+      "variants": [
+        {
+          "width": 320,
+          "avif": "portraits/s10-320.avif",
+          "avifBytes": 15571,
+          "webp": "portraits/s10-320.webp",
+          "webpBytes": 17896
+        },
+        {
+          "width": 451,
+          "avif": "portraits/s10-451.avif",
+          "avifBytes": 26517,
+          "webp": "portraits/s10-451.webp",
+          "webpBytes": 29864
+        }
+      ],
+      "fallback": "portraits/s10-320.webp",
+      "mobileFit": "entire photograph, centered",
+      "framing": [
+        27,
+        25,
+        45,
+        52
+      ],
+      "permission": "published CC BY 3.0"
+    },
+    "installation": "색판을 어긋나게 겹치고 중앙의 인화지를 살짝 기울임",
+    "selection": "원본의 푸른빛을 그대로 유지해 세 가지 색판과 구별"
+  },
+  {
+    "memberId": "S11",
+    "memberName": {
+      "ko": "코토네",
+      "en": "Kotone",
+      "ja": "コトネ"
+    },
+    "room": "Lucid",
+    "andlessCandidate": {
+      "title": "ASSEMBLE26 <LOVE&POP> pt.2 · Individual concept photos",
+      "announced": "2026-10-12 / 2026-10-14 (release window)",
+      "link": "https://www.instagram.com/p/Deii6c1k1kN/",
+      "referenceType": "individual post link",
+      "delivered": false,
+      "permission": "unverified",
+      "originalSize": null
+    },
+    "installed": {
+      "activity": "ASSEMBLE24 showcase",
+      "eventDate": "2024-05-08",
+      "source": "https://commons.wikimedia.org/wiki/File:TripleS_S11_%E7%90%B4%E9%9F%B3.jpg",
+      "author": "K-POPIT 케이팝잇",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "width": 470,
+      "height": 1080,
+      "variants": [
+        {
+          "width": 320,
+          "avif": "portraits/s11-320.avif",
+          "avifBytes": 14585,
+          "webp": "portraits/s11-320.webp",
+          "webpBytes": 16608
+        },
+        {
+          "width": 470,
+          "avif": "portraits/s11-470.avif",
+          "avifBytes": 24484,
+          "webp": "portraits/s11-470.webp",
+          "webpBytes": 27290
+        }
+      ],
+      "fallback": "portraits/s11-320.webp",
+      "mobileFit": "entire photograph, centered",
+      "framing": [
+        10,
+        22,
+        42,
+        60
+      ],
+      "permission": "published CC BY 3.0"
+    },
+    "installation": "왼쪽 반사판의 사선 프레임과 오른쪽 반사광 손잡이",
+    "selection": "사진 한쪽을 얇은 유리 지지대처럼 처리해서 반사면과 거리감을 남김"
+  },
+  {
+    "memberId": "S12",
+    "memberName": {
+      "ko": "곽연지",
+      "en": "YeonJi",
+      "ja": "クァク・ヨンジ"
+    },
+    "room": "Blue Hour",
+    "andlessCandidate": {
+      "title": "ASSEMBLE26 <LOVE&POP> pt.2 · Individual concept photos",
+      "announced": "2026-10-12 / 2026-10-14 (release window)",
+      "link": "https://www.instagram.com/triplescosmos/",
+      "referenceType": "official profile for the series",
+      "delivered": false,
+      "permission": "unverified",
+      "originalSize": null
+    },
+    "installed": {
+      "activity": "ASSEMBLE24 showcase",
+      "eventDate": "2024-05-08",
+      "source": "https://commons.wikimedia.org/wiki/File:TripleS_S12_%E5%A6%8D%E7%9F%A5.jpg",
+      "author": "K-POPIT 케이팝잇",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "width": 508,
+      "height": 1080,
+      "variants": [
+        {
+          "width": 320,
+          "avif": "portraits/s12-320.avif",
+          "avifBytes": 13825,
+          "webp": "portraits/s12-320.webp",
+          "webpBytes": 16320
+        },
+        {
+          "width": 508,
+          "avif": "portraits/s12-508.avif",
+          "avifBytes": 25483,
+          "webp": "portraits/s12-508.webp",
+          "webpBytes": 28852
+        }
+      ],
+      "fallback": "portraits/s12-320.webp",
+      "mobileFit": "entire photograph, centered",
+      "framing": [
+        53,
+        15,
+        40,
+        69
+      ],
+      "permission": "published CC BY 3.0"
+    },
+    "installation": "사진을 마지막 푸른 판 가까이에 걸고 세로 눈금으로 저녁빛을 낮춤",
+    "selection": "원본 무대의 푸른색과 주변 유리의 짙은 청색을 연결"
+  },
+  {
+    "memberId": "S13",
+    "memberName": {
+      "ko": "니엔",
+      "en": "Nien",
+      "ja": "ニエン"
+    },
+    "room": "Orbit",
+    "andlessCandidate": {
+      "title": "ASSEMBLE26 <LOVE&POP> pt.2 · Individual concept photos",
+      "announced": "2026-10-12 / 2026-10-14 (release window)",
+      "link": "https://www.instagram.com/triplescosmos/",
+      "referenceType": "official profile for the series",
+      "delivered": false,
+      "permission": "unverified",
+      "originalSize": null
+    },
+    "installed": {
+      "activity": "ASSEMBLE24 showcase",
+      "eventDate": "2024-05-08",
+      "source": "https://commons.wikimedia.org/wiki/File:TripleS_S13_Nien.jpg",
+      "author": "K-POPIT 케이팝잇",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "width": 556,
+      "height": 1080,
+      "variants": [
+        {
+          "width": 320,
+          "avif": "portraits/s13-320.avif",
+          "avifBytes": 13869,
+          "webp": "portraits/s13-320.webp",
+          "webpBytes": 16358
+        },
+        {
+          "width": 556,
+          "avif": "portraits/s13-556.avif",
+          "avifBytes": 31320,
+          "webp": "portraits/s13-556.webp",
+          "webpBytes": 34628
+        }
+      ],
+      "fallback": "portraits/s13-320.webp",
+      "mobileFit": "entire photograph, centered",
+      "framing": [
+        8,
+        16,
+        37,
+        67
+      ],
+      "permission": "published CC BY 3.0"
+    },
+    "installation": "왼쪽의 얇은 금속 받침. 오른쪽 편심원의 점을 돌려 위치를 변경",
+    "selection": "인물과 궤도를 나누어 원 둘레의 동작이 사진을 가리지 않게 함"
+  },
+  {
+    "memberId": "S14",
+    "memberName": {
+      "ko": "박소현",
+      "en": "SoHyun",
+      "ja": "パク・ソヒョン"
+    },
+    "room": "Velvet",
+    "andlessCandidate": {
+      "title": "ASSEMBLE26 <LOVE&POP> pt.2 · Individual concept photos",
+      "announced": "2026-10-12 / 2026-10-14 (release window)",
+      "link": "https://www.instagram.com/p/DeijZWiE4k4/",
+      "referenceType": "individual post link",
+      "delivered": false,
+      "permission": "unverified",
+      "originalSize": null
+    },
+    "installed": {
+      "activity": "ASSEMBLE24 showcase",
+      "eventDate": "2024-05-08",
+      "source": "https://commons.wikimedia.org/wiki/File:TripleS_S14_%E6%98%AD%E7%8E%B9.jpg",
+      "author": "K-POPIT 케이팝잇",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "width": 534,
+      "height": 1080,
+      "variants": [
+        {
+          "width": 320,
+          "avif": "portraits/s14-320.avif",
+          "avifBytes": 11214,
+          "webp": "portraits/s14-320.webp",
+          "webpBytes": 12634
+        },
+        {
+          "width": 534,
+          "avif": "portraits/s14-534.avif",
+          "avifBytes": 22293,
+          "webp": "portraits/s14-534.webp",
+          "webpBytes": 25314
+        }
+      ],
+      "fallback": "portraits/s14-320.webp",
+      "mobileFit": "entire photograph, centered",
+      "framing": [
+        44,
+        16,
+        44,
+        66
+      ],
+      "permission": "published CC BY 3.0"
+    },
+    "installation": "검은 천보다 앞쪽에 어두운 인화지를 놓고 낮은 조명을 좌우 이동",
+    "selection": "짙은 의상과 천이 맞닿는 자리에 밝은 경계가 남음"
+  },
+  {
+    "memberId": "S15",
+    "memberName": {
+      "ko": "신위",
+      "en": "Xinyu",
+      "ja": "シンウィー"
+    },
+    "room": "Echo",
+    "andlessCandidate": {
+      "title": "ASSEMBLE26 <LOVE&POP> pt.2 · Individual concept photos",
+      "announced": "2026-10-12 / 2026-10-14 (release window)",
+      "link": "https://www.instagram.com/triplescosmos/",
+      "referenceType": "official profile for the series",
+      "delivered": false,
+      "permission": "unverified",
+      "originalSize": null
+    },
+    "installed": {
+      "activity": "ASSEMBLE24 showcase",
+      "eventDate": "2024-05-08",
+      "source": "https://commons.wikimedia.org/wiki/File:TripleS_S15%E5%BF%83%E8%AA%9E.jpg",
+      "author": "K-POPIT 케이팝잇",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "width": 625,
+      "height": 1080,
+      "variants": [
+        {
+          "width": 320,
+          "avif": "portraits/s15-320.avif",
+          "avifBytes": 10990,
+          "webp": "portraits/s15-320.webp",
+          "webpBytes": 11932
+        },
+        {
+          "width": 625,
+          "avif": "portraits/s15-625.avif",
+          "avifBytes": 27908,
+          "webp": "portraits/s15-625.webp",
+          "webpBytes": 30314
+        }
+      ],
+      "fallback": "portraits/s15-320.webp",
+      "mobileFit": "entire photograph, centered",
+      "framing": [
+        12,
+        17,
+        38,
+        65
+      ],
+      "permission": "published CC BY 3.0"
+    },
+    "installation": "두꺼운 사진을 왼쪽에 걸고 오른쪽 틀의 반향 간격을 단계적으로 바꿈",
+    "selection": "곡선이 거의 없는 옷의 오른쪽 가장자리와 직선 틀들이 이어짐"
+  },
+  {
+    "memberId": "S16",
+    "memberName": {
+      "ko": "마유",
+      "en": "Mayu",
+      "ja": "マユ"
+    },
+    "room": "Weightless",
+    "andlessCandidate": {
+      "title": "ASSEMBLE26 <LOVE&POP> pt.2 · Individual concept photos",
+      "announced": "2026-10-12 / 2026-10-14 (release window)",
+      "link": "https://www.instagram.com/triplescosmos/",
+      "referenceType": "official profile for the series",
+      "delivered": false,
+      "permission": "unverified",
+      "originalSize": null
+    },
+    "installed": {
+      "activity": "ASSEMBLE24 showcase",
+      "eventDate": "2024-05-08",
+      "source": "https://commons.wikimedia.org/wiki/File:TripleS_S16_%E7%9C%9F%E5%8F%8B.jpg",
+      "author": "K-POPIT 케이팝잇",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "width": 456,
+      "height": 1080,
+      "variants": [
+        {
+          "width": 320,
+          "avif": "portraits/s16-320.avif",
+          "avifBytes": 12147,
+          "webp": "portraits/s16-320.webp",
+          "webpBytes": 13460
+        },
+        {
+          "width": 456,
+          "avif": "portraits/s16-456.avif",
+          "avifBytes": 19497,
+          "webp": "portraits/s16-456.webp",
+          "webpBytes": 21134
+        }
+      ],
+      "fallback": "portraits/s16-320.webp",
+      "mobileFit": "entire photograph, centered",
+      "framing": [
+        53,
+        14,
+        37,
+        65
+      ],
+      "permission": "published CC BY 3.0"
+    },
+    "installation": "줄에 매단 인화지와 높이가 다른 종이 겹. 왼쪽에서 종이를 들어 올림",
+    "selection": "오른쪽 인물은 고정해 종이와 그 그림자의 이동을 읽을 수 있음"
+  },
+  {
+    "memberId": "S17",
+    "memberName": {
+      "ko": "린",
+      "en": "Lynn",
+      "ja": "リン"
+    },
+    "room": "Daydream",
+    "andlessCandidate": {
+      "title": "ASSEMBLE26 <LOVE&POP> pt.2 · Individual concept photos",
+      "announced": "2026-10-12 / 2026-10-14 (release window)",
+      "link": "https://www.instagram.com/triplescosmos/",
+      "referenceType": "official profile for the series",
+      "delivered": false,
+      "permission": "unverified",
+      "originalSize": null
+    },
+    "installed": {
+      "activity": "ASSEMBLE24 showcase",
+      "eventDate": "2024-05-08",
+      "source": "https://commons.wikimedia.org/wiki/File:TripleS_S17_%E5%87%9C.jpg",
+      "author": "K-POPIT 케이팝잇",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "width": 674,
+      "height": 1080,
+      "variants": [
+        {
+          "width": 320,
+          "avif": "portraits/s17-320.avif",
+          "avifBytes": 10602,
+          "webp": "portraits/s17-320.webp",
+          "webpBytes": 11568
+        },
+        {
+          "width": 640,
+          "avif": "portraits/s17-640.avif",
+          "avifBytes": 25869,
+          "webp": "portraits/s17-640.webp",
+          "webpBytes": 28224
+        }
+      ],
+      "fallback": "portraits/s17-320.webp",
+      "mobileFit": "entire photograph, centered",
+      "framing": [
+        55,
+        25,
+        37,
+        57
+      ],
+      "permission": "published CC BY 3.0"
+    },
+    "installation": "인화지를 창 가까이 배치. 대각선으로 먼 벽의 초점과 벽–바닥 축을 이동",
+    "selection": "인화지의 어두운 옷과 창의 밝은 깊이가 함께 보임"
+  },
+  {
+    "memberId": "S18",
+    "memberName": {
+      "ko": "주빈",
+      "en": "JooBin",
+      "ja": "ジュ・ビン"
+    },
+    "room": "Prism",
+    "andlessCandidate": {
+      "title": "ASSEMBLE26 <LOVE&POP> pt.2 · Individual concept photos",
+      "announced": "2026-10-12 / 2026-10-14 (release window)",
+      "link": "https://www.instagram.com/triplescosmos/",
+      "referenceType": "official profile for the series",
+      "delivered": false,
+      "permission": "unverified",
+      "originalSize": null
+    },
+    "installed": {
+      "activity": "ASSEMBLE24 showcase",
+      "eventDate": "2024-05-08",
+      "source": "https://commons.wikimedia.org/wiki/File:TripleS_S18_%E5%91%A8%E5%BD%AC.jpg",
+      "author": "K-POPIT 케이팝잇",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "width": 648,
+      "height": 1080,
+      "variants": [
+        {
+          "width": 320,
+          "avif": "portraits/s18-320.avif",
+          "avifBytes": 8248,
+          "webp": "portraits/s18-320.webp",
+          "webpBytes": 9328
+        },
+        {
+          "width": 640,
+          "avif": "portraits/s18-640.avif",
+          "avifBytes": 20778,
+          "webp": "portraits/s18-640.webp",
+          "webpBytes": 23106
+        }
+      ],
+      "fallback": "portraits/s18-320.webp",
+      "mobileFit": "entire photograph, centered",
+      "framing": [
+        11,
+        13,
+        37,
+        72
+      ],
+      "permission": "published CC BY 3.0"
+    },
+    "installation": "사진 옆 굴절 삼각형으로 빛을 보내고 세로로 입사각을 변화",
+    "selection": "스펙트럼과 인화지를 나란히 두어 원본 위에 색 띠를 얹지 않음"
+  },
+  {
+    "memberId": "S19",
+    "memberName": {
+      "ko": "정하연",
+      "en": "HaYeon",
+      "ja": "チョン・ハヨン"
+    },
+    "room": "Verdant",
+    "andlessCandidate": {
+      "title": "ASSEMBLE26 <LOVE&POP> pt.2 · Individual concept photos",
+      "announced": "2026-10-12 / 2026-10-14 (release window)",
+      "link": "https://twitter.com/triplescosmos/status/2110219545415958976/photo/1",
+      "referenceType": "individual post link",
+      "delivered": false,
+      "permission": "unverified",
+      "originalSize": null
+    },
+    "installed": {
+      "activity": "ASSEMBLE24 showcase",
+      "eventDate": "2024-05-08",
+      "source": "https://commons.wikimedia.org/wiki/File:TripleS_S19_%E5%A4%8F%E5%A6%8D.jpg",
+      "author": "K-POPIT 케이팝잇",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "width": 594,
+      "height": 1080,
+      "variants": [
+        {
+          "width": 320,
+          "avif": "portraits/s19-320.avif",
+          "avifBytes": 9220,
+          "webp": "portraits/s19-320.webp",
+          "webpBytes": 10276
+        },
+        {
+          "width": 594,
+          "avif": "portraits/s19-594.avif",
+          "avifBytes": 21001,
+          "webp": "portraits/s19-594.webp",
+          "webpBytes": 23584
+        }
+      ],
+      "fallback": "portraits/s19-320.webp",
+      "mobileFit": "entire photograph, centered",
+      "framing": [
+        53,
+        16,
+        37,
+        68
+      ],
+      "permission": "published CC BY 3.0"
+    },
+    "installation": "밝은 올리브 매트를 두고 원호 드래그로 잎의 방향과 그림자를 조정",
+    "selection": "푸른 무대 사진의 색을 유지하고 주변 종이와 잎 그림자에 녹색을 집중"
+  },
+  {
+    "memberId": "S20",
+    "memberName": {
+      "ko": "박시온",
+      "en": "ShiOn",
+      "ja": "パク・シオン"
+    },
+    "room": "Soft Light",
+    "andlessCandidate": {
+      "title": "ASSEMBLE26 <LOVE&POP> pt.2 · Individual concept photos",
+      "announced": "2026-10-12 / 2026-10-14 (release window)",
+      "link": "https://twitter.com/triplescosmos/status/2110219797069717882/photo/1",
+      "referenceType": "individual post link",
+      "delivered": false,
+      "permission": "unverified",
+      "originalSize": null
+    },
+    "installed": {
+      "activity": "ASSEMBLE24 showcase",
+      "eventDate": "2024-05-08",
+      "source": "https://commons.wikimedia.org/wiki/File:TripleS_S20_%E7%A4%BA%E6%BA%AB.jpg",
+      "author": "K-POPIT 케이팝잇",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "width": 593,
+      "height": 1080,
+      "variants": [
+        {
+          "width": 320,
+          "avif": "portraits/s20-320.avif",
+          "avifBytes": 12104,
+          "webp": "portraits/s20-320.webp",
+          "webpBytes": 13350
+        },
+        {
+          "width": 593,
+          "avif": "portraits/s20-593.avif",
+          "avifBytes": 29762,
+          "webp": "portraits/s20-593.webp",
+          "webpBytes": 31940
+        }
+      ],
+      "fallback": "portraits/s20-320.webp",
+      "mobileFit": "entire photograph, centered",
+      "framing": [
+        10,
+        18,
+        42,
+        64
+      ],
+      "permission": "published CC BY 3.0"
+    },
+    "installation": "크림빛 받침에 사진을 걸고 반대편 주름에서 확산광을 이동",
+    "selection": "따뜻한 닥종이 받침과 차가운 원본의 두 표면을 구분"
+  },
+  {
+    "memberId": "S21",
+    "memberName": {
+      "ko": "김채원",
+      "en": "ChaeWon",
+      "ja": "キム・チェウォン"
+    },
+    "room": "Pink Reverie",
+    "andlessCandidate": {
+      "title": "ASSEMBLE26 <LOVE&POP> pt.2 · Individual concept photos",
+      "announced": "2026-10-12 / 2026-10-14 (release window)",
+      "link": "https://twitter.com/triplescosmos/status/2110220048744825032/photo/1",
+      "referenceType": "individual post link",
+      "delivered": false,
+      "permission": "unverified",
+      "originalSize": null
+    },
+    "installed": {
+      "activity": "ASSEMBLE24 showcase",
+      "eventDate": "2024-05-08",
+      "source": "https://commons.wikimedia.org/wiki/File:TripleS_S21_%E9%87%87%E6%B9%B2.jpg",
+      "author": "K-POPIT 케이팝잇",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "width": 519,
+      "height": 1080,
+      "variants": [
+        {
+          "width": 320,
+          "avif": "portraits/s21-320.avif",
+          "avifBytes": 12565,
+          "webp": "portraits/s21-320.webp",
+          "webpBytes": 13582
+        },
+        {
+          "width": 519,
+          "avif": "portraits/s21-519.avif",
+          "avifBytes": 24410,
+          "webp": "portraits/s21-519.webp",
+          "webpBytes": 26004
+        }
+      ],
+      "fallback": "portraits/s21-320.webp",
+      "mobileFit": "entire photograph, centered",
+      "framing": [
+        46,
+        15,
+        44,
+        69
+      ],
+      "permission": "published CC BY 3.0"
+    },
+    "installation": "분홍 접촉 인화 필름을 겹치고 노출 손잡이와 터치 위치로 주변 조명을 바꿈",
+    "selection": "핑크색을 별도의 필름 층에 적용해 사진의 머리와 피부 색이 그대로 보임"
+  },
+  {
+    "memberId": "S22",
+    "memberName": {
+      "ko": "설린",
+      "en": "Sullin",
+      "ja": "ソルリン"
+    },
+    "room": "Horizon",
+    "andlessCandidate": {
+      "title": "ASSEMBLE26 <LOVE&POP> pt.2 · Individual concept photos",
+      "announced": "2026-10-12 / 2026-10-14 (release window)",
+      "link": "https://www.instagram.com/triplescosmos/",
+      "referenceType": "official profile for the series",
+      "delivered": false,
+      "permission": "unverified",
+      "originalSize": null
+    },
+    "installed": {
+      "activity": "ASSEMBLE24 showcase",
+      "eventDate": "2024-05-08",
+      "source": "https://commons.wikimedia.org/wiki/File:TripleS_S22_Sullin.jpg",
+      "author": "K-POPIT 케이팝잇",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "width": 470,
+      "height": 1080,
+      "variants": [
+        {
+          "width": 320,
+          "avif": "portraits/s22-320.avif",
+          "avifBytes": 10302,
+          "webp": "portraits/s22-320.webp",
+          "webpBytes": 11402
+        },
+        {
+          "width": 470,
+          "avif": "portraits/s22-470.avif",
+          "avifBytes": 17131,
+          "webp": "portraits/s22-470.webp",
+          "webpBytes": 19062
+        }
+      ],
+      "fallback": "portraits/s22-320.webp",
+      "mobileFit": "entire photograph, centered",
+      "framing": [
+        57,
+        13,
+        34,
+        72
+      ],
+      "permission": "published CC BY 3.0"
+    },
+    "installation": "가로로 넓은 장면에서 오른쪽 끝에 인화지. 세로 축에서 수평선을 이동",
+    "selection": "촬영본을 지평선과 나란히 두어 넓은 시야의 기준점을 만듦"
+  },
+  {
+    "memberId": "S23",
+    "memberName": {
+      "ko": "서아",
+      "en": "SeoAh",
+      "ja": "ソア"
+    },
+    "room": "Afterglow",
+    "andlessCandidate": {
+      "title": "ASSEMBLE26 <LOVE&POP> pt.2 · Individual concept photos",
+      "announced": "2026-10-12 / 2026-10-14 (release window)",
+      "link": "https://www.instagram.com/triplescosmos/",
+      "referenceType": "official profile for the series",
+      "delivered": false,
+      "permission": "unverified",
+      "originalSize": null
+    },
+    "installed": {
+      "activity": "ASSEMBLE24 showcase",
+      "eventDate": "2024-05-08",
+      "source": "https://commons.wikimedia.org/wiki/File:TripleS_S23_%E6%A5%B7%E6%BD%BE.jpg",
+      "author": "K-POPIT 케이팝잇",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "width": 462,
+      "height": 1080,
+      "variants": [
+        {
+          "width": 320,
+          "avif": "portraits/s23-320.avif",
+          "avifBytes": 7380,
+          "webp": "portraits/s23-320.webp",
+          "webpBytes": 8012
+        },
+        {
+          "width": 462,
+          "avif": "portraits/s23-462.avif",
+          "avifBytes": 12206,
+          "webp": "portraits/s23-462.webp",
+          "webpBytes": 13504
+        }
+      ],
+      "fallback": "portraits/s23-320.webp",
+      "mobileFit": "entire photograph, centered",
+      "framing": [
+        11,
+        16,
+        41,
+        69
+      ],
+      "permission": "published CC BY 3.0"
+    },
+    "installation": "왼쪽 인화지의 자리를 고정하고 오른쪽 해를 위아래로 움직임",
+    "selection": "인화지의 어두운 실루엣과 반대편 노을을 분리"
+  },
+  {
+    "memberId": "S24",
+    "memberName": {
+      "ko": "지연",
+      "en": "JiYeon",
+      "ja": "ジヨン"
+    },
+    "room": "Silver Silence",
+    "andlessCandidate": {
+      "title": "ASSEMBLE26 <LOVE&POP> pt.2 · Individual concept photos",
+      "announced": "2026-10-12 / 2026-10-14 (release window)",
+      "link": "https://www.instagram.com/triplescosmos/",
+      "referenceType": "official profile for the series",
+      "delivered": false,
+      "permission": "unverified",
+      "originalSize": null
+    },
+    "installed": {
+      "activity": "ASSEMBLE24 showcase",
+      "eventDate": "2024-05-08",
+      "source": "https://commons.wikimedia.org/wiki/File:TripleS_S24_%E8%AB%9D%E5%A8%AB.jpg",
+      "author": "K-POPIT 케이팝잇",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "width": 636,
+      "height": 1080,
+      "variants": [
+        {
+          "width": 320,
+          "avif": "portraits/s24-320.avif",
+          "avifBytes": 5601,
+          "webp": "portraits/s24-320.webp",
+          "webpBytes": 5978
+        },
+        {
+          "width": 636,
+          "avif": "portraits/s24-636.avif",
+          "avifBytes": 14583,
+          "webp": "portraits/s24-636.webp",
+          "webpBytes": 15424
+        }
+      ],
+      "fallback": "portraits/s24-320.webp",
+      "mobileFit": "entire photograph, centered",
+      "framing": [
+        43,
+        16,
+        43,
+        68
+      ],
+      "permission": "published CC BY 3.0"
+    },
+    "installation": "은판 사이에 모서리 쪽이 밝은 인화지를 걸고 판 사이 간격을 조정",
+    "selection": "사진의 어두운 면을 살리고 은판의 가는 광선이 인물에 겹치지 않게 배치"
+  }
+]

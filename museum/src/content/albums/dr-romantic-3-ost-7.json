@@ -1,0 +1,68 @@
+{
+  "id": "dr-romantic-3-ost-7",
+  "date": "2023-06-09",
+  "artist": "서다현",
+  "kind": "ost",
+  "source": "https://music.bugs.co.kr/album/4087523",
+  "secondary": "https://music.bugs.co.kr/track/6202592",
+  "market": "kr",
+  "scope": "solo-credit",
+  "coverSource": "https://music.apple.com/us/album/%EB%82%AD%EB%A7%8C%EB%8B%A5%ED%84%B0-%EA%B9%80%EC%82%AC%EB%B6%80-3-original-soundtrack-pt-7-single/1817108510",
+  "title": "낭만닥터 김사부 3 OST Part.7",
+  "dimension": null,
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://music.apple.com/us/album/%EB%82%AD%EB%A7%8C%EB%8B%A5%ED%84%B0-%EA%B9%80%EC%82%AC%EB%B6%80-3-original-soundtrack-pt-7-single/1817108510",
+  "tracks": [
+    {
+      "title": "오늘도 너야",
+      "en": "More Than Yesterday",
+      "duration": 210,
+      "source": "https://music.bugs.co.kr/track/6202592",
+      "video": "BrOot1x3JmE",
+      "titleTrack": true,
+      "durationSource": "https://music.apple.com/us/album/more-than-yesterday/1817108510?i=1817108512",
+      "durationMarket": "USA",
+      "id": "dr-romantic-3-ost-7-01",
+      "credits": {
+        "lyrics": [
+          "전제니"
+        ],
+        "composition": [
+          "전제니",
+          "이범훈"
+        ]
+      },
+      "creditSource": "https://music.bugs.co.kr/album/4087523",
+      "performers": [
+        "s10"
+      ],
+      "participationSource": "https://music.bugs.co.kr/album/4087523",
+      "participationScope": "named-person"
+    },
+    {
+      "title": "오늘도 너야 (Inst)",
+      "en": "More Than Yesterday (Inst.)",
+      "duration": 210,
+      "source": "https://music.bugs.co.kr/track/6202593",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/more-than-yesterday-inst/1817108510?i=1817108513",
+      "version": "instrumental",
+      "durationMarket": "USA",
+      "id": "dr-romantic-3-ost-7-02",
+      "credits": {
+        "composition": [
+          "전제니",
+          "이범훈"
+        ],
+        "arrangement": [
+          "이범훈",
+          "전제니"
+        ]
+      },
+      "creditSource": "https://music.bugs.co.kr/album/4087523"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+[
+  {
+    "route": "objekt/atlas",
+    "heading": "작품 지도"
+  },
+  {
+    "route": "objekt/era",
+    "heading": "시즌을 따라"
+  },
+  {
+    "route": "objekt/evolution/s21",
+    "heading": "멤버별 회고전"
+  },
+  {
+    "route": "objekt/mirror",
+    "heading": "두 작품 사이"
+  },
+  {
+    "route": "objekt/light",
+    "heading": "빛의 전시실"
+  },
+  {
+    "route": "objekt/silent",
+    "heading": "순수 감상"
+  },
+  {
+    "route": "objekt/contact",
+    "heading": "콘택트 시트"
+  },
+  {
+    "route": "objekt/curation/still-and-motion",
+    "heading": "멈춘 장과 움직이는 장"
+  },
+  {
+    "route": "objekt/rotation",
+    "heading": "바뀌는 전시"
+  },
+  {
+    "route": "objekt/daily",
+    "heading": "오늘의 작품"
+  },
+  {
+    "route": "objekt/connection/s21",
+    "heading": "음악과 작품"
+  },
+  {
+    "route": "objekt/memory",
+    "heading": "관람 노트"
+  },
+  {
+    "route": "objekt/director",
+    "heading": "전시실 디자인"
+  }
+]

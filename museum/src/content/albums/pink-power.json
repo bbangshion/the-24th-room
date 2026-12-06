@@ -1,0 +1,67 @@
+{
+  "id": "pink-power",
+  "date": "2025-07-17",
+  "artist": "잔망루피 × tripleS",
+  "kind": "collaboration",
+  "source": "https://www.melon.com/album/detail.htm?albumId=11900855",
+  "secondary": "https://music.bugs.co.kr/album/4123225",
+  "market": "kr",
+  "coverSource": "https://music.apple.com/us/album/pink-power-single/1825832803",
+  "title": "Pink Power",
+  "dimension": null,
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://music.apple.com/us/album/pink-power-single/1825832803",
+  "tracks": [
+    {
+      "title": "Pink Power",
+      "duration": 189,
+      "source": "https://www.melon.com/song/detail.htm?songId=39329260",
+      "video": "Iu4qA8FrUz8",
+      "titleTrack": true,
+      "durationSource": "https://music.apple.com/us/album/pink-power/1825832803?i=1825832804",
+      "durationMarket": "USA",
+      "id": "pink-power-01",
+      "credits": {
+        "lyrics": [
+          "polar",
+          "Vendors(Nano)",
+          "YOUHA",
+          "Vendors(ZENUR)",
+          "조인우",
+          "EDENSPACE"
+        ],
+        "composition": [
+          "polar",
+          "Vendors(Nano)",
+          "YOUHA",
+          "Vendors(ZENUR)",
+          "조인우",
+          "EDENSPACE"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11900855",
+      "performers": [
+        "s01",
+        "s02",
+        "s08",
+        "s20"
+      ],
+      "participationSource": "https://www.melon.com/album/detail.htm?albumId=11900855",
+      "participationScope": "named-person"
+    },
+    {
+      "title": "Pink Power (inst.)",
+      "en": "Pink Power (Instrumental)",
+      "duration": 189,
+      "source": "https://www.melon.com/song/detail.htm?songId=39329261",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/pink-power-instrumental/1825832803?i=1825832807",
+      "version": "instrumental",
+      "durationMarket": "USA",
+      "id": "pink-power-02"
+    }
+  ]
+}

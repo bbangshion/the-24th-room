@@ -1,0 +1,1547 @@
+{
+  "asOf": "2026-11-28",
+  "timeZone": "Asia/Seoul",
+  "memberRosterSource": "https://www.triples-official.jp/profile/",
+  "members": [
+    {
+      "id": "s01",
+      "names": {
+        "ko": "윤서연",
+        "en": "SeoYeon",
+        "ja": "ユン・ソヨン"
+      },
+      "birth": "2003-08-06",
+      "source": "https://www.triples-official.jp/profile/",
+      "rosterStatus": "VERIFIED",
+      "verifiedAt": "2026-11-28",
+      "reveal": {
+        "date": "2022-05-01",
+        "video": "https://www.youtube.com/watch?v=jn2hiI7rqTA",
+        "introductionPublishedAt": "2022-05-01",
+        "method": "individual-reveal",
+        "status": "VERIFIED",
+        "timeZone": "Asia/Seoul",
+        "source": "https://www.youtube.com/watch?v=jn2hiI7rqTA",
+        "secondary": null,
+        "directVideoMetadata": true,
+        "evidence": "Original watch page official-channel ID and publication time converted to Asia/Seoul, plus credited date sources as applicable.",
+        "introductionPublishedAtKst": "2022-05-01T21:00:33+09:00",
+        "videoTitle": "tripleS 트리플에스 : YoonSeoYeon.SSS",
+        "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q",
+        "metadataPlayability": "OK"
+      }
+    },
+    {
+      "id": "s02",
+      "names": {
+        "ko": "정혜린",
+        "en": "HyeRin",
+        "ja": "チョン・ヘリン"
+      },
+      "birth": "2007-04-12",
+      "source": "https://www.triples-official.jp/profile/",
+      "rosterStatus": "VERIFIED",
+      "verifiedAt": "2026-11-28",
+      "reveal": {
+        "date": "2022-05-17",
+        "video": "https://www.youtube.com/watch?v=s8gVSZGj0eg",
+        "introductionPublishedAt": "2022-05-17",
+        "method": "individual-reveal",
+        "status": "VERIFIED",
+        "timeZone": "Asia/Seoul",
+        "source": "https://www.youtube.com/watch?v=s8gVSZGj0eg",
+        "secondary": null,
+        "directVideoMetadata": true,
+        "evidence": "Original watch page official-channel ID and publication time converted to Asia/Seoul, plus credited date sources as applicable.",
+        "introductionPublishedAtKst": "2022-05-17T21:00:37+09:00",
+        "videoTitle": "tripleS 트리플에스 : JeongHyeRin.SSS",
+        "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q",
+        "metadataPlayability": "OK"
+      }
+    },
+    {
+      "id": "s03",
+      "names": {
+        "ko": "이지우",
+        "en": "JiWoo",
+        "ja": "イ・ジウ"
+      },
+      "birth": "2005-10-24",
+      "source": "https://www.triples-official.jp/profile/",
+      "rosterStatus": "VERIFIED",
+      "verifiedAt": "2026-11-28",
+      "reveal": {
+        "date": "2022-06-01",
+        "video": "https://www.youtube.com/watch?v=p4De1B1_fgg",
+        "introductionPublishedAt": "2022-06-01",
+        "method": "individual-reveal",
+        "status": "VERIFIED",
+        "timeZone": "Asia/Seoul",
+        "source": "https://www.youtube.com/watch?v=p4De1B1_fgg",
+        "secondary": null,
+        "directVideoMetadata": true,
+        "evidence": "Original watch page official-channel ID and publication time converted to Asia/Seoul, plus credited date sources as applicable.",
+        "introductionPublishedAtKst": "2022-06-01T21:00:36+09:00",
+        "videoTitle": "tripleS 트리플에스 : LeeJiWoo.SSS",
+        "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q",
+        "metadataPlayability": "OK"
+      }
+    },
+    {
+      "id": "s04",
+      "names": {
+        "ko": "김채연",
+        "en": "ChaeYeon",
+        "ja": "キム・チェヨン"
+      },
+      "birth": "2004-12-04",
+      "source": "https://www.triples-official.jp/profile/",
+      "rosterStatus": "VERIFIED",
+      "verifiedAt": "2026-11-28",
+      "reveal": {
+        "date": "2022-06-22",
+        "video": "https://www.youtube.com/watch?v=SHEG7dGmQNs",
+        "introductionPublishedAt": "2022-06-22",
+        "method": "individual-reveal",
+        "status": "VERIFIED",
+        "timeZone": "Asia/Seoul",
+        "source": "https://www.youtube.com/watch?v=SHEG7dGmQNs",
+        "secondary": null,
+        "directVideoMetadata": true,
+        "evidence": "Original watch page official-channel ID and publication time converted to Asia/Seoul, plus credited date sources as applicable.",
+        "introductionPublishedAtKst": "2022-06-22T21:00:15+09:00",
+        "videoTitle": "tripleS 트리플에스 : KimChaeYeon.SSS",
+        "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q",
+        "metadataPlayability": "OK"
+      }
+    },
+    {
+      "id": "s05",
+      "names": {
+        "ko": "김유연",
+        "en": "YooYeon",
+        "ja": "キム・ユヨン"
+      },
+      "birth": "2001-02-09",
+      "source": "https://www.triples-official.jp/profile/",
+      "rosterStatus": "VERIFIED",
+      "verifiedAt": "2026-11-28",
+      "reveal": {
+        "date": "2022-07-15",
+        "video": "https://www.youtube.com/watch?v=9MmAfgGp5kY",
+        "introductionPublishedAt": "2022-07-15",
+        "method": "individual-reveal",
+        "status": "VERIFIED",
+        "timeZone": "Asia/Seoul",
+        "source": "https://www.youtube.com/watch?v=9MmAfgGp5kY",
+        "secondary": "https://www.starnewskorea.com/music/2022/07/12/2022071207512946391",
+        "directVideoMetadata": true,
+        "evidence": "Original watch page official-channel ID and publication time converted to Asia/Seoul, plus credited date sources as applicable.",
+        "announcedAt": "2022-07-11",
+        "announcementSource": "https://www.starnewskorea.com/music/2022/07/12/2022071207512946391",
+        "introductionPublishedAtKst": "2022-07-15T21:00:15+09:00",
+        "videoTitle": "tripleS 트리플에스 : KimYooYeon.SSS",
+        "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q",
+        "metadataPlayability": "OK"
+      }
+    },
+    {
+      "id": "s06",
+      "names": {
+        "ko": "김수민",
+        "en": "SooMin",
+        "ja": "キム・スミン"
+      },
+      "birth": "2007-10-03",
+      "source": "https://www.triples-official.jp/profile/",
+      "rosterStatus": "VERIFIED",
+      "verifiedAt": "2026-11-28",
+      "reveal": {
+        "date": "2022-08-08",
+        "video": "https://www.youtube.com/watch?v=06wTMW8Dmmg",
+        "introductionPublishedAt": "2022-08-08",
+        "method": "individual-reveal",
+        "status": "VERIFIED",
+        "timeZone": "Asia/Seoul",
+        "source": "https://www.youtube.com/watch?v=06wTMW8Dmmg",
+        "secondary": null,
+        "directVideoMetadata": true,
+        "evidence": "Original watch page official-channel ID and publication time converted to Asia/Seoul, plus credited date sources as applicable.",
+        "introductionPublishedAtKst": "2022-08-08T21:00:00+09:00",
+        "videoTitle": "tripleS 트리플에스 : KimSooMin.SSS",
+        "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q",
+        "metadataPlayability": "OK"
+      }
+    },
+    {
+      "id": "s07",
+      "names": {
+        "ko": "김나경",
+        "en": "NaKyoung",
+        "ja": "キム・ナギョン"
+      },
+      "birth": "2002-10-13",
+      "source": "https://www.triples-official.jp/profile/",
+      "rosterStatus": "VERIFIED",
+      "verifiedAt": "2026-11-28",
+      "reveal": {
+        "date": "2022-08-22",
+        "video": "https://www.youtube.com/watch?v=MdU7A0ZY0e0",
+        "introductionPublishedAt": "2022-08-22",
+        "method": "individual-reveal",
+        "status": "VERIFIED",
+        "timeZone": "Asia/Seoul",
+        "source": "https://www.youtube.com/watch?v=MdU7A0ZY0e0",
+        "secondary": null,
+        "directVideoMetadata": true,
+        "evidence": "Original watch page official-channel ID and publication time converted to Asia/Seoul, plus credited date sources as applicable.",
+        "introductionPublishedAtKst": "2022-08-22T21:00:11+09:00",
+        "videoTitle": "tripleS 트리플에스 : KimNaKyoung.SSS",
+        "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q",
+        "metadataPlayability": "OK"
+      }
+    },
+    {
+      "id": "s08",
+      "names": {
+        "ko": "공유빈",
+        "en": "YuBin",
+        "ja": "コン・ユビン"
+      },
+      "birth": "2005-02-03",
+      "source": "https://www.triples-official.jp/profile/",
+      "rosterStatus": "VERIFIED",
+      "verifiedAt": "2026-11-28",
+      "reveal": {
+        "date": "2022-09-09",
+        "video": "https://www.youtube.com/watch?v=y17ziu1sN9M",
+        "introductionPublishedAt": "2022-09-09",
+        "method": "individual-reveal",
+        "status": "VERIFIED",
+        "timeZone": "Asia/Seoul",
+        "source": "https://www.youtube.com/watch?v=y17ziu1sN9M",
+        "secondary": null,
+        "directVideoMetadata": true,
+        "evidence": "Original watch page official-channel ID and publication time converted to Asia/Seoul, plus credited date sources as applicable.",
+        "introductionPublishedAtKst": "2022-09-09T21:00:46+09:00",
+        "videoTitle": "tripleS 트리플에스 : GongYuBin.SSS",
+        "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q",
+        "metadataPlayability": "OK"
+      }
+    },
+    {
+      "id": "s09",
+      "names": {
+        "ko": "카에데",
+        "en": "Kaede",
+        "ja": "カエデ"
+      },
+      "birth": "2005-12-20",
+      "source": "https://www.triples-official.jp/profile/",
+      "rosterStatus": "VERIFIED",
+      "verifiedAt": "2026-11-28",
+      "reveal": {
+        "date": "2022-11-09",
+        "video": "https://www.youtube.com/watch?v=u8ppSyqVifM",
+        "introductionPublishedAt": "2022-11-09",
+        "method": "individual-reveal",
+        "status": "VERIFIED",
+        "timeZone": "Asia/Seoul",
+        "source": "https://www.youtube.com/watch?v=u8ppSyqVifM",
+        "secondary": null,
+        "directVideoMetadata": true,
+        "evidence": "Original watch page official-channel ID and publication time converted to Asia/Seoul, plus credited date sources as applicable.",
+        "introductionPublishedAtKst": "2022-11-09T21:00:40+09:00",
+        "videoTitle": "tripleS 트리플에스 : Kaede.SSS",
+        "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q",
+        "metadataPlayability": "OK"
+      }
+    },
+    {
+      "id": "s10",
+      "names": {
+        "ko": "서다현",
+        "en": "DaHyun",
+        "ja": "ソ・ダヒョン"
+      },
+      "birth": "2003-01-08",
+      "source": "https://www.triples-official.jp/profile/",
+      "rosterStatus": "VERIFIED",
+      "verifiedAt": "2026-11-28",
+      "reveal": {
+        "date": "2022-12-09",
+        "video": "https://www.youtube.com/watch?v=tuGbExoxJEk",
+        "introductionPublishedAt": "2022-12-09",
+        "method": "individual-reveal",
+        "status": "VERIFIED",
+        "timeZone": "Asia/Seoul",
+        "source": "https://www.youtube.com/watch?v=tuGbExoxJEk",
+        "secondary": null,
+        "directVideoMetadata": true,
+        "evidence": "Original watch page official-channel ID and publication time converted to Asia/Seoul, plus credited date sources as applicable.",
+        "introductionPublishedAtKst": "2022-12-09T21:00:29+09:00",
+        "videoTitle": "tripleS 트리플에스 : SeoDaHyun.SSS",
+        "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q",
+        "metadataPlayability": "OK"
+      }
+    },
+    {
+      "id": "s11",
+      "names": {
+        "ko": "코토네",
+        "en": "Kotone",
+        "ja": "コトネ"
+      },
+      "birth": "2004-03-10",
+      "source": "https://www.triples-official.jp/profile/",
+      "rosterStatus": "VERIFIED",
+      "verifiedAt": "2026-11-28",
+      "reveal": {
+        "date": "2023-01-02",
+        "video": "https://www.youtube.com/watch?v=sgofk7_3Auc",
+        "introductionPublishedAt": "2023-01-02",
+        "method": "individual-reveal",
+        "status": "VERIFIED",
+        "timeZone": "Asia/Seoul",
+        "source": "https://www.youtube.com/watch?v=sgofk7_3Auc",
+        "secondary": "https://www.starnewskorea.com/music/2023/01/03/2023010307592534984",
+        "directVideoMetadata": true,
+        "evidence": "Original watch page official-channel ID and publication time converted to Asia/Seoul, plus credited date sources as applicable.",
+        "introductionPublishedAtKst": "2023-01-02T21:00:24+09:00",
+        "videoTitle": "tripleS 트리플에스 : Kotone.SSS",
+        "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q",
+        "metadataPlayability": "OK"
+      }
+    },
+    {
+      "id": "s12",
+      "names": {
+        "ko": "곽연지",
+        "en": "YeonJi",
+        "ja": "クァク・ヨンジ"
+      },
+      "birth": "2008-01-08",
+      "source": "https://www.triples-official.jp/profile/",
+      "rosterStatus": "VERIFIED",
+      "verifiedAt": "2026-11-28",
+      "reveal": {
+        "date": "2023-01-18",
+        "video": "https://www.youtube.com/watch?v=zm0RcfeLn5E",
+        "introductionPublishedAt": "2023-01-18",
+        "method": "individual-reveal",
+        "status": "VERIFIED",
+        "timeZone": "Asia/Seoul",
+        "source": "https://www.youtube.com/watch?v=zm0RcfeLn5E",
+        "secondary": "https://www.etnews.com/20230119000123",
+        "directVideoMetadata": true,
+        "evidence": "Original watch page official-channel ID and publication time converted to Asia/Seoul, plus credited date sources as applicable.",
+        "introductionPublishedAtKst": "2023-01-18T21:01:03+09:00",
+        "videoTitle": "tripleS 트리플에스 : KwakYeonJi.SSS",
+        "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q",
+        "metadataPlayability": "OK"
+      }
+    },
+    {
+      "id": "s13",
+      "names": {
+        "ko": "니엔",
+        "en": "Nien",
+        "ja": "ニエン"
+      },
+      "birth": "2003-06-02",
+      "source": "https://www.triples-official.jp/profile/",
+      "rosterStatus": "VERIFIED",
+      "verifiedAt": "2026-11-28",
+      "reveal": {
+        "date": "2023-03-20",
+        "video": "https://www.youtube.com/watch?v=wEYqWLA9E1o",
+        "introductionPublishedAt": "2023-03-20",
+        "method": "individual-reveal",
+        "status": "VERIFIED",
+        "timeZone": "Asia/Seoul",
+        "source": "https://www.youtube.com/watch?v=wEYqWLA9E1o",
+        "secondary": null,
+        "directVideoMetadata": true,
+        "evidence": "Original watch page official-channel ID and publication time converted to Asia/Seoul, plus credited date sources as applicable.",
+        "introductionPublishedAtKst": "2023-03-20T21:00:45+09:00",
+        "videoTitle": "tripleS 트리플에스 : Nien.SSS",
+        "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q",
+        "metadataPlayability": "OK"
+      }
+    },
+    {
+      "id": "s14",
+      "names": {
+        "ko": "박소현",
+        "en": "SoHyun",
+        "ja": "パク・ソヒョン"
+      },
+      "birth": "2002-10-13",
+      "source": "https://www.triples-official.jp/profile/",
+      "rosterStatus": "VERIFIED",
+      "verifiedAt": "2026-11-28",
+      "reveal": {
+        "date": "2023-04-14",
+        "video": "https://www.youtube.com/watch?v=cw2MwQ4p9FA",
+        "introductionPublishedAt": "2023-04-14",
+        "method": "individual-reveal",
+        "status": "VERIFIED",
+        "timeZone": "Asia/Seoul",
+        "source": "https://www.youtube.com/watch?v=cw2MwQ4p9FA",
+        "secondary": null,
+        "directVideoMetadata": true,
+        "evidence": "Original watch page official-channel ID and publication time converted to Asia/Seoul, plus credited date sources as applicable.",
+        "introductionPublishedAtKst": "2023-04-14T21:00:36+09:00",
+        "videoTitle": "tripleS 트리플에스 : ParkSoHyun.SSS",
+        "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q",
+        "metadataPlayability": "OK"
+      }
+    },
+    {
+      "id": "s15",
+      "names": {
+        "ko": "신위",
+        "en": "Xinyu",
+        "ja": "シンウィー"
+      },
+      "birth": "2002-05-25",
+      "source": "https://www.triples-official.jp/profile/",
+      "rosterStatus": "VERIFIED",
+      "verifiedAt": "2026-11-28",
+      "reveal": {
+        "date": "2023-07-02",
+        "video": "https://www.youtube.com/watch?v=-YNkqDlBkMY",
+        "introductionPublishedAt": "2023-07-02",
+        "method": "individual-reveal",
+        "status": "VERIFIED",
+        "timeZone": "Asia/Seoul",
+        "source": "https://www.youtube.com/watch?v=-YNkqDlBkMY",
+        "secondary": null,
+        "directVideoMetadata": true,
+        "evidence": "Original watch page official-channel ID and publication time converted to Asia/Seoul, plus credited date sources as applicable.",
+        "introductionPublishedAtKst": "2023-07-02T21:00:00+09:00",
+        "videoTitle": "tripleS 트리플에스 : Xinyu.SSS",
+        "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q",
+        "metadataPlayability": "OK"
+      }
+    },
+    {
+      "id": "s16",
+      "names": {
+        "ko": "마유",
+        "en": "Mayu",
+        "ja": "マユ"
+      },
+      "birth": "2002-05-12",
+      "source": "https://www.triples-official.jp/profile/",
+      "rosterStatus": "VERIFIED",
+      "verifiedAt": "2026-11-28",
+      "reveal": {
+        "date": "2023-07-19",
+        "video": "https://www.youtube.com/watch?v=tsuyF4z7Kns",
+        "introductionPublishedAt": "2023-07-19",
+        "method": "individual-reveal",
+        "status": "VERIFIED",
+        "timeZone": "Asia/Seoul",
+        "source": "https://www.youtube.com/watch?v=tsuyF4z7Kns",
+        "secondary": null,
+        "directVideoMetadata": true,
+        "evidence": "Original watch page official-channel ID and publication time converted to Asia/Seoul, plus credited date sources as applicable.",
+        "introductionPublishedAtKst": "2023-07-19T21:00:51+09:00",
+        "videoTitle": "tripleS 트리플에스 : Mayu.SSS",
+        "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q",
+        "metadataPlayability": "OK"
+      }
+    },
+    {
+      "id": "s17",
+      "names": {
+        "ko": "린",
+        "en": "Lynn",
+        "ja": "リン"
+      },
+      "birth": "2006-04-12",
+      "source": "https://www.triples-official.jp/profile/",
+      "rosterStatus": "VERIFIED",
+      "verifiedAt": "2026-11-28",
+      "reveal": {
+        "date": "2023-12-21",
+        "video": "https://www.youtube.com/watch?v=S33GV97KXGk",
+        "introductionPublishedAt": "2023-12-26",
+        "method": "member-announcement",
+        "status": "VERIFIED",
+        "timeZone": "Asia/Seoul",
+        "source": "https://www.mk.co.kr/news/hot-issues/10905627",
+        "secondary": "https://www.mk.co.kr/news/hot-issues/10905627",
+        "directVideoMetadata": true,
+        "evidence": "Original watch page official-channel ID and publication time converted to Asia/Seoul, plus credited date sources as applicable.",
+        "announcedAt": "2023-12-21",
+        "announcementSource": "https://www.mk.co.kr/news/hot-issues/10905627",
+        "introductionPublishedAtKst": "2023-12-26T21:02:02+09:00",
+        "videoTitle": "tripleS 트리플에스 : Lynn.SSS",
+        "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q",
+        "metadataPlayability": "OK"
+      }
+    },
+    {
+      "id": "s18",
+      "names": {
+        "ko": "주빈",
+        "en": "JooBin",
+        "ja": "ジュ・ビン"
+      },
+      "birth": "2009-01-16",
+      "source": "https://www.triples-official.jp/profile/",
+      "rosterStatus": "VERIFIED",
+      "verifiedAt": "2026-11-28",
+      "reveal": {
+        "date": "2023-12-22",
+        "video": "https://www.youtube.com/watch?v=Tig5Lt8N12Y",
+        "introductionPublishedAt": "2023-12-27",
+        "method": "member-announcement",
+        "status": "VERIFIED",
+        "timeZone": "Asia/Seoul",
+        "source": "https://www.etnews.com/20231223000004",
+        "secondary": "https://www.etnews.com/20231223000004",
+        "directVideoMetadata": true,
+        "evidence": "Original watch page official-channel ID and publication time converted to Asia/Seoul, plus credited date sources as applicable.",
+        "announcedAt": "2023-12-22",
+        "announcementSource": "https://www.etnews.com/20231223000004",
+        "introductionPublishedAtKst": "2023-12-27T21:00:31+09:00",
+        "videoTitle": "tripleS 트리플에스 : JooBin.SSS",
+        "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q",
+        "metadataPlayability": "OK"
+      }
+    },
+    {
+      "id": "s19",
+      "names": {
+        "ko": "정하연",
+        "en": "HaYeon",
+        "ja": "チョン・ハヨン"
+      },
+      "birth": "2007-08-01",
+      "source": "https://www.triples-official.jp/profile/",
+      "rosterStatus": "VERIFIED",
+      "verifiedAt": "2026-11-28",
+      "reveal": {
+        "date": "2023-12-23",
+        "video": "https://www.youtube.com/watch?v=bpVG7JttVVM",
+        "introductionPublishedAt": "2023-12-28",
+        "method": "member-announcement",
+        "status": "VERIFIED",
+        "timeZone": "Asia/Seoul",
+        "source": "https://www.etnews.com/20231224000008",
+        "secondary": "https://www.etnews.com/20231224000008",
+        "directVideoMetadata": true,
+        "evidence": "Original watch page official-channel ID and publication time converted to Asia/Seoul, plus credited date sources as applicable.",
+        "announcedAt": "2023-12-23",
+        "announcementSource": "https://www.etnews.com/20231224000008",
+        "introductionPublishedAtKst": "2023-12-28T21:00:34+09:00",
+        "videoTitle": "tripleS 트리플에스 : JeongHaYeon.SSS",
+        "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q",
+        "metadataPlayability": "OK"
+      }
+    },
+    {
+      "id": "s20",
+      "names": {
+        "ko": "박시온",
+        "en": "ShiOn",
+        "ja": "パク・シオン"
+      },
+      "birth": "2006-04-03",
+      "source": "https://www.triples-official.jp/profile/",
+      "rosterStatus": "VERIFIED",
+      "verifiedAt": "2026-11-28",
+      "reveal": {
+        "date": "2023-12-24",
+        "video": "https://www.youtube.com/watch?v=_OTK4AZ0uHc",
+        "introductionPublishedAt": "2023-12-29",
+        "method": "member-announcement",
+        "status": "VERIFIED",
+        "timeZone": "Asia/Seoul",
+        "source": "https://www.etnews.com/20231225000010",
+        "secondary": "https://www.etnews.com/20231225000010",
+        "directVideoMetadata": true,
+        "evidence": "Original watch page official-channel ID and publication time converted to Asia/Seoul, plus credited date sources as applicable.",
+        "announcedAt": "2023-12-24",
+        "announcementSource": "https://www.etnews.com/20231225000010",
+        "introductionPublishedAtKst": "2023-12-29T21:00:33+09:00",
+        "videoTitle": "tripleS 트리플에스 : ParkShiOn.SSS",
+        "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q",
+        "metadataPlayability": "OK"
+      }
+    },
+    {
+      "id": "s21",
+      "names": {
+        "ko": "김채원",
+        "en": "ChaeWon",
+        "ja": "キム・チェウォン"
+      },
+      "birth": "2007-05-02",
+      "source": "https://www.triples-official.jp/profile/",
+      "rosterStatus": "VERIFIED",
+      "verifiedAt": "2026-11-28",
+      "reveal": {
+        "date": "2024-04-01",
+        "video": "https://www.youtube.com/watch?v=BqtKrYKOPd4",
+        "introductionPublishedAt": "2024-04-01",
+        "method": "individual-reveal",
+        "status": "VERIFIED",
+        "timeZone": "Asia/Seoul",
+        "source": "https://www.youtube.com/watch?v=BqtKrYKOPd4",
+        "secondary": null,
+        "directVideoMetadata": true,
+        "evidence": "Original watch page official-channel ID and publication time converted to Asia/Seoul, plus credited date sources as applicable.",
+        "introductionPublishedAtKst": "2024-04-01T21:00:12+09:00",
+        "videoTitle": "tripleS 트리플에스 : KimChaeWon.SSS",
+        "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q",
+        "metadataPlayability": "OK"
+      }
+    },
+    {
+      "id": "s22",
+      "names": {
+        "ko": "설린",
+        "en": "Sullin",
+        "ja": "ソルリン"
+      },
+      "birth": "2006-11-30",
+      "source": "https://www.triples-official.jp/profile/",
+      "rosterStatus": "VERIFIED",
+      "verifiedAt": "2026-11-28",
+      "reveal": {
+        "date": "2024-04-02",
+        "video": "https://www.youtube.com/watch?v=FhgCueX2QSc",
+        "introductionPublishedAt": "2024-04-02",
+        "method": "individual-reveal",
+        "status": "VERIFIED",
+        "timeZone": "Asia/Seoul",
+        "source": "https://www.youtube.com/watch?v=FhgCueX2QSc",
+        "secondary": null,
+        "directVideoMetadata": true,
+        "evidence": "Original watch page official-channel ID and publication time converted to Asia/Seoul, plus credited date sources as applicable.",
+        "introductionPublishedAtKst": "2024-04-02T21:00:12+09:00",
+        "videoTitle": "tripleS 트리플에스 : Sullin.SSS",
+        "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q",
+        "metadataPlayability": "OK"
+      }
+    },
+    {
+      "id": "s23",
+      "names": {
+        "ko": "서아",
+        "en": "SeoAh",
+        "ja": "ソア"
+      },
+      "birth": "2010-06-11",
+      "source": "https://www.triples-official.jp/profile/",
+      "rosterStatus": "VERIFIED",
+      "verifiedAt": "2026-11-28",
+      "reveal": {
+        "date": "2024-04-03",
+        "video": "https://www.youtube.com/watch?v=i6ZBVTYatSk",
+        "introductionPublishedAt": "2024-04-03",
+        "method": "individual-reveal",
+        "status": "VERIFIED",
+        "timeZone": "Asia/Seoul",
+        "source": "https://www.youtube.com/watch?v=i6ZBVTYatSk",
+        "secondary": null,
+        "directVideoMetadata": true,
+        "evidence": "Original watch page official-channel ID and publication time converted to Asia/Seoul, plus credited date sources as applicable.",
+        "introductionPublishedAtKst": "2024-04-03T21:00:41+09:00",
+        "videoTitle": "tripleS 트리플에스 : SeoAh.SSS",
+        "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q",
+        "metadataPlayability": "OK"
+      }
+    },
+    {
+      "id": "s24",
+      "names": {
+        "ko": "지연",
+        "en": "JiYeon",
+        "ja": "ジヨン"
+      },
+      "birth": "2004-02-13",
+      "source": "https://www.triples-official.jp/profile/",
+      "rosterStatus": "VERIFIED",
+      "verifiedAt": "2026-11-28",
+      "reveal": {
+        "date": "2024-04-04",
+        "video": "https://www.youtube.com/watch?v=e2i1kBtTspg",
+        "introductionPublishedAt": "2024-04-04",
+        "method": "individual-reveal",
+        "status": "VERIFIED",
+        "timeZone": "Asia/Seoul",
+        "source": "https://www.youtube.com/watch?v=e2i1kBtTspg",
+        "secondary": null,
+        "directVideoMetadata": true,
+        "evidence": "Original watch page official-channel ID and publication time converted to Asia/Seoul, plus credited date sources as applicable.",
+        "introductionPublishedAtKst": "2024-04-04T21:00:36+09:00",
+        "videoTitle": "tripleS 트리플에스 : JiYeon.SSS",
+        "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q",
+        "metadataPlayability": "OK"
+      }
+    }
+  ],
+  "voices": [
+    {
+      "memberId": "s01",
+      "id": "s01-voice-01",
+      "interview": "et",
+      "status": "VERIFIED",
+      "sourceUrl": "https://www.etnews.com/20240508000370",
+      "previousUrl": "https://www.etnews.com/20240508000370",
+      "sourceType": "showcase-report",
+      "officialArtistChannel": false,
+      "publisher": "전자신문",
+      "date": "2024-05-08",
+      "verifiedAt": "2026-11-28",
+      "speakerInSource": "윤서연",
+      "publishedLanguage": "ko",
+      "textStatus": "verified-published-excerpt",
+      "wordingMatches": true,
+      "attributionMatches": true,
+      "timecode": null,
+      "locator": {
+        "kind": "published-text",
+        "speaker": "윤서연"
+      },
+      "evidenceLines": [
+        129
+      ],
+      "sourceNotes": "Text source. Original recording language and audio timecode not asserted."
+    },
+    {
+      "memberId": "s02",
+      "id": "s02-voice-01",
+      "interview": "vv",
+      "status": "VERIFIED",
+      "sourceUrl": "https://www.sweetyhigh.com/read/triples-visionary-vision-performante-interview-110524",
+      "previousUrl": "https://www.sweetyhigh.com/read/triples-visionary-vision-performante-interview-110524",
+      "sourceType": "artist-interview",
+      "officialArtistChannel": false,
+      "publisher": "Sweety High",
+      "date": "2024-11-05",
+      "verifiedAt": "2026-11-28",
+      "speakerInSource": "HyeRin",
+      "publishedLanguage": "en",
+      "textStatus": "verified-published-excerpt",
+      "wordingMatches": true,
+      "attributionMatches": true,
+      "timecode": null,
+      "locator": {
+        "kind": "published-text",
+        "speaker": "HyeRin"
+      },
+      "evidenceLines": [
+        75
+      ],
+      "sourceNotes": "Text source. Original recording language and audio timecode not asserted."
+    },
+    {
+      "memberId": "s03",
+      "id": "s03-voice-01",
+      "interview": "pop",
+      "status": "VERIFIED",
+      "sourceUrl": "https://www.poptokki.com/roundtable-interview-triples-evolution-is-unbreakable-on-debut-ep-%E2%9F%A1mujuk/",
+      "previousUrl": "https://www.poptokki.com/roundtable-interview-triples-evolution-is-unbreakable-on-debut-ep-%E2%9F%A1mujuk/",
+      "sourceType": "artist-interview",
+      "officialArtistChannel": false,
+      "publisher": "POP TOKKI",
+      "date": "2023-11-05",
+      "verifiedAt": "2026-11-28",
+      "speakerInSource": "JiWoo",
+      "publishedLanguage": "en",
+      "textStatus": "verified-published-excerpt",
+      "wordingMatches": true,
+      "attributionMatches": true,
+      "timecode": null,
+      "locator": {
+        "kind": "published-text",
+        "speaker": "JiWoo"
+      },
+      "evidenceLines": [
+        34,
+        36
+      ],
+      "sourceNotes": "Text source. Original recording language and audio timecode not asserted."
+    },
+    {
+      "memberId": "s04",
+      "id": "s04-voice-01",
+      "interview": "euphoria",
+      "status": "VERIFIED",
+      "sourceUrl": "https://www.euphoriazine.com/blog/2025/01/interviews-triples/",
+      "previousUrl": "https://www.euphoriazine.com/blog/2025/01/interviews-triples/",
+      "sourceType": "artist-interview",
+      "officialArtistChannel": false,
+      "publisher": "EUPHORIA.",
+      "date": "2025-01-24",
+      "verifiedAt": "2026-11-28",
+      "speakerInSource": "ChaeYeon",
+      "publishedLanguage": "en",
+      "textStatus": "verified-published-excerpt",
+      "wordingMatches": true,
+      "attributionMatches": true,
+      "timecode": null,
+      "locator": {
+        "kind": "published-text",
+        "speaker": "ChaeYeon"
+      },
+      "evidenceLines": [
+        31
+      ],
+      "sourceNotes": "Text source. Original recording language and audio timecode not asserted."
+    },
+    {
+      "memberId": "s05",
+      "id": "s05-voice-01",
+      "interview": "nocut",
+      "status": "VERIFIED",
+      "sourceUrl": "https://www.nocutnews.co.kr/news/6526078",
+      "previousUrl": "https://v.daum.net/v/20260601170308138",
+      "sourceType": "showcase-report",
+      "officialArtistChannel": false,
+      "publisher": "CBS 노컷뉴스",
+      "date": "2026-06-01",
+      "verifiedAt": "2026-11-28",
+      "speakerInSource": "유연",
+      "publishedLanguage": "ko",
+      "textStatus": "verified-published-excerpt",
+      "wordingMatches": true,
+      "attributionMatches": true,
+      "timecode": null,
+      "locator": {
+        "kind": "published-text",
+        "speaker": "유연"
+      },
+      "evidenceLines": [
+        164
+      ],
+      "sourceNotes": "Text source. Original recording language and audio timecode not asserted."
+    },
+    {
+      "memberId": "s06",
+      "id": "s06-voice-01",
+      "interview": "euphoria",
+      "status": "VERIFIED",
+      "sourceUrl": "https://www.euphoriazine.com/blog/2025/01/interviews-triples/",
+      "previousUrl": "https://www.euphoriazine.com/blog/2025/01/interviews-triples/",
+      "sourceType": "artist-interview",
+      "officialArtistChannel": false,
+      "publisher": "EUPHORIA.",
+      "date": "2025-01-24",
+      "verifiedAt": "2026-11-28",
+      "speakerInSource": "SooMin",
+      "publishedLanguage": "en",
+      "textStatus": "verified-published-excerpt",
+      "wordingMatches": true,
+      "attributionMatches": true,
+      "timecode": null,
+      "locator": {
+        "kind": "published-text",
+        "speaker": "SooMin"
+      },
+      "evidenceLines": [
+        51
+      ],
+      "sourceNotes": "Text source. Original recording language and audio timecode not asserted."
+    },
+    {
+      "memberId": "s07",
+      "id": "s07-voice-01",
+      "interview": "tmrw",
+      "status": "VERIFIED",
+      "sourceUrl": "https://tmrwmagazine.com/news/triples-fully-assembled",
+      "previousUrl": "https://tmrwmagazine.com/news/triples-fully-assembled",
+      "sourceType": "artist-interview",
+      "officialArtistChannel": false,
+      "publisher": "tmrw",
+      "date": "2026-06-01",
+      "verifiedAt": "2026-11-28",
+      "speakerInSource": "NaKyoung",
+      "publishedLanguage": "en",
+      "textStatus": "verified-published-excerpt",
+      "wordingMatches": true,
+      "attributionMatches": true,
+      "timecode": null,
+      "locator": {
+        "kind": "published-text",
+        "speaker": "NaKyoung"
+      },
+      "evidenceLines": [
+        37
+      ],
+      "sourceNotes": "Text source. Original recording language and audio timecode not asserted."
+    },
+    {
+      "memberId": "s08",
+      "id": "s08-voice-01",
+      "interview": "vv",
+      "status": "VERIFIED",
+      "sourceUrl": "https://www.sweetyhigh.com/read/triples-visionary-vision-performante-interview-110524",
+      "previousUrl": "https://www.sweetyhigh.com/read/triples-visionary-vision-performante-interview-110524",
+      "sourceType": "artist-interview",
+      "officialArtistChannel": false,
+      "publisher": "Sweety High",
+      "date": "2024-11-05",
+      "verifiedAt": "2026-11-28",
+      "speakerInSource": "YuBin",
+      "publishedLanguage": "en",
+      "textStatus": "verified-published-excerpt",
+      "wordingMatches": true,
+      "attributionMatches": true,
+      "timecode": null,
+      "locator": {
+        "kind": "published-text",
+        "speaker": "YuBin"
+      },
+      "evidenceLines": [
+        49
+      ],
+      "sourceNotes": "Text source. Original recording language and audio timecode not asserted."
+    },
+    {
+      "memberId": "s09",
+      "id": "s09-voice-01",
+      "interview": "broadway",
+      "status": "VERIFIED",
+      "sourceUrl": "https://www.broadwayworld.com/south-korea/article/Interview-tripleS-LOVElution-on-Their-Debut-Mini-Album-and-Current-US-Tour-20231002",
+      "previousUrl": "https://www.broadwayworld.com/south-korea/article/Interview-tripleS-LOVElution-on-Their-Debut-Mini-Album-and-Current-US-Tour-20231002",
+      "sourceType": "artist-interview",
+      "officialArtistChannel": false,
+      "publisher": "BroadwayWorld",
+      "date": "2023-10-02",
+      "verifiedAt": "2026-11-28",
+      "speakerInSource": "Kaede",
+      "publishedLanguage": "en",
+      "textStatus": "verified-published-excerpt",
+      "wordingMatches": true,
+      "attributionMatches": true,
+      "timecode": null,
+      "locator": {
+        "kind": "published-text",
+        "speaker": "Kaede"
+      },
+      "evidenceLines": [
+        319
+      ],
+      "sourceNotes": "Text source. Original recording language and audio timecode not asserted."
+    },
+    {
+      "memberId": "s10",
+      "id": "s10-voice-01",
+      "interview": "andle",
+      "status": "VERIFIED",
+      "sourceUrl": "https://www.sweetyhigh.com/read/triples-andless-interview",
+      "previousUrl": "https://www.sweetyhigh.com/read/triples-andless-interview",
+      "sourceType": "artist-interview",
+      "officialArtistChannel": false,
+      "publisher": "Sweety High",
+      "date": "2026-11-12",
+      "verifiedAt": "2026-11-28",
+      "speakerInSource": "DaHyun",
+      "publishedLanguage": "en",
+      "textStatus": "verified-published-excerpt",
+      "wordingMatches": true,
+      "attributionMatches": true,
+      "timecode": null,
+      "locator": {
+        "kind": "published-text",
+        "speaker": "DaHyun"
+      },
+      "evidenceLines": [
+        83,
+        85
+      ],
+      "sourceNotes": "Text source. Original recording language and audio timecode not asserted."
+    },
+    {
+      "memberId": "s11",
+      "id": "s11-voice-01",
+      "interview": "vv",
+      "status": "VERIFIED",
+      "sourceUrl": "https://www.sweetyhigh.com/read/triples-visionary-vision-performante-interview-110524",
+      "previousUrl": "https://www.sweetyhigh.com/read/triples-visionary-vision-performante-interview-110524",
+      "sourceType": "artist-interview",
+      "officialArtistChannel": false,
+      "publisher": "Sweety High",
+      "date": "2024-11-05",
+      "verifiedAt": "2026-11-28",
+      "speakerInSource": "Kotone",
+      "publishedLanguage": "en",
+      "textStatus": "verified-published-excerpt",
+      "wordingMatches": true,
+      "attributionMatches": true,
+      "timecode": null,
+      "locator": {
+        "kind": "published-text",
+        "speaker": "Kotone"
+      },
+      "evidenceLines": [
+        86
+      ],
+      "sourceNotes": "Text source. Original recording language and audio timecode not asserted."
+    },
+    {
+      "memberId": "s12",
+      "id": "s12-voice-01",
+      "interview": "nocut",
+      "status": "VERIFIED",
+      "sourceUrl": "https://www.nocutnews.co.kr/news/6526078",
+      "previousUrl": "https://v.daum.net/v/20260601170308138",
+      "sourceType": "showcase-report",
+      "officialArtistChannel": false,
+      "publisher": "CBS 노컷뉴스",
+      "date": "2026-06-01",
+      "verifiedAt": "2026-11-28",
+      "speakerInSource": "연지",
+      "publishedLanguage": "ko",
+      "textStatus": "verified-published-excerpt",
+      "wordingMatches": true,
+      "attributionMatches": true,
+      "timecode": null,
+      "locator": {
+        "kind": "published-text",
+        "speaker": "연지"
+      },
+      "evidenceLines": [
+        180
+      ],
+      "sourceNotes": "Text source. Original recording language and audio timecode not asserted."
+    },
+    {
+      "memberId": "s13",
+      "id": "s13-voice-01",
+      "interview": "broadway",
+      "status": "VERIFIED",
+      "sourceUrl": "https://www.broadwayworld.com/south-korea/article/Interview-tripleS-LOVElution-on-Their-Debut-Mini-Album-and-Current-US-Tour-20231002",
+      "previousUrl": "https://www.broadwayworld.com/south-korea/article/Interview-tripleS-LOVElution-on-Their-Debut-Mini-Album-and-Current-US-Tour-20231002",
+      "sourceType": "artist-interview",
+      "officialArtistChannel": false,
+      "publisher": "BroadwayWorld",
+      "date": "2023-10-02",
+      "verifiedAt": "2026-11-28",
+      "speakerInSource": "Nien",
+      "publishedLanguage": "en",
+      "textStatus": "verified-published-excerpt",
+      "wordingMatches": true,
+      "attributionMatches": true,
+      "timecode": null,
+      "locator": {
+        "kind": "published-text",
+        "speaker": "Nien"
+      },
+      "evidenceLines": [
+        322
+      ],
+      "sourceNotes": "Text source. Original recording language and audio timecode not asserted."
+    },
+    {
+      "memberId": "s14",
+      "id": "s14-voice-01",
+      "interview": "et",
+      "status": "VERIFIED",
+      "sourceUrl": "https://www.etnews.com/20240508000370",
+      "previousUrl": "https://www.etnews.com/20240508000370",
+      "sourceType": "showcase-report",
+      "officialArtistChannel": false,
+      "publisher": "전자신문",
+      "date": "2024-05-08",
+      "verifiedAt": "2026-11-28",
+      "speakerInSource": "박소현",
+      "publishedLanguage": "ko",
+      "textStatus": "verified-published-excerpt",
+      "wordingMatches": true,
+      "attributionMatches": true,
+      "timecode": null,
+      "locator": {
+        "kind": "published-text",
+        "speaker": "박소현"
+      },
+      "evidenceLines": [
+        138
+      ],
+      "sourceNotes": "Text source. Original recording language and audio timecode not asserted."
+    },
+    {
+      "memberId": "s15",
+      "id": "s15-voice-01",
+      "interview": "broadway",
+      "status": "VERIFIED",
+      "sourceUrl": "https://www.broadwayworld.com/south-korea/article/Interview-tripleS-LOVElution-on-Their-Debut-Mini-Album-and-Current-US-Tour-20231002",
+      "previousUrl": "https://www.broadwayworld.com/south-korea/article/Interview-tripleS-LOVElution-on-Their-Debut-Mini-Album-and-Current-US-Tour-20231002",
+      "sourceType": "artist-interview",
+      "officialArtistChannel": false,
+      "publisher": "BroadwayWorld",
+      "date": "2023-10-02",
+      "verifiedAt": "2026-11-28",
+      "speakerInSource": "Xinyu",
+      "publishedLanguage": "en",
+      "textStatus": "verified-published-excerpt",
+      "wordingMatches": true,
+      "attributionMatches": true,
+      "timecode": null,
+      "locator": {
+        "kind": "published-text",
+        "speaker": "Xinyu"
+      },
+      "evidenceLines": [
+        326
+      ],
+      "sourceNotes": "Text source. Original recording language and audio timecode not asserted."
+    },
+    {
+      "memberId": "s16",
+      "id": "s16-voice-01",
+      "interview": "flanelle",
+      "status": "VERIFIED",
+      "sourceUrl": "https://flanellemag.com/exclusive-interview-with-triples-what-its-like-to-tour-with-24-members/",
+      "previousUrl": "https://flanellemag.com/exclusive-interview-with-triples-what-its-like-to-tour-with-24-members/",
+      "sourceType": "artist-interview",
+      "officialArtistChannel": false,
+      "publisher": "Flanelle Magazine",
+      "date": "2026-11-21",
+      "verifiedAt": "2026-11-28",
+      "speakerInSource": "Mayu",
+      "publishedLanguage": "en",
+      "textStatus": "verified-published-excerpt",
+      "wordingMatches": true,
+      "attributionMatches": true,
+      "timecode": null,
+      "locator": {
+        "kind": "published-text",
+        "speaker": "Mayu"
+      },
+      "evidenceLines": [
+        71
+      ],
+      "sourceNotes": "Text source. Original recording language and audio timecode not asserted."
+    },
+    {
+      "memberId": "s17",
+      "id": "s17-voice-01",
+      "interview": "andle",
+      "status": "VERIFIED",
+      "sourceUrl": "https://www.sweetyhigh.com/read/triples-andless-interview",
+      "previousUrl": "https://www.sweetyhigh.com/read/triples-andless-interview",
+      "sourceType": "artist-interview",
+      "officialArtistChannel": false,
+      "publisher": "Sweety High",
+      "date": "2026-11-12",
+      "verifiedAt": "2026-11-28",
+      "speakerInSource": "Lynn",
+      "publishedLanguage": "en",
+      "textStatus": "verified-published-excerpt",
+      "wordingMatches": true,
+      "attributionMatches": true,
+      "timecode": null,
+      "locator": {
+        "kind": "published-text",
+        "speaker": "Lynn"
+      },
+      "evidenceLines": [
+        88,
+        91
+      ],
+      "sourceNotes": "Text source. Original recording language and audio timecode not asserted."
+    },
+    {
+      "memberId": "s18",
+      "id": "s18-voice-01",
+      "interview": "billboard",
+      "status": "VERIFIED",
+      "sourceUrl": "https://billboard.com.br/triples-andless-primeira-turne-24-integrantes/",
+      "previousUrl": "https://billboard.com.br/triples-andless-primeira-turne-24-integrantes/",
+      "sourceType": "artist-interview",
+      "officialArtistChannel": false,
+      "publisher": "Billboard Brasil",
+      "date": "2026-11-12",
+      "verifiedAt": "2026-11-28",
+      "speakerInSource": "JooBin",
+      "publishedLanguage": "pt",
+      "textStatus": "verified-published-excerpt",
+      "wordingMatches": true,
+      "attributionMatches": true,
+      "timecode": null,
+      "locator": {
+        "kind": "published-text",
+        "speaker": "JooBin"
+      },
+      "evidenceLines": [
+        126
+      ],
+      "sourceNotes": "Text source. Original recording language and audio timecode not asserted."
+    },
+    {
+      "memberId": "s19",
+      "id": "s19-voice-01",
+      "interview": "billboard",
+      "status": "VERIFIED",
+      "sourceUrl": "https://billboard.com.br/triples-andless-primeira-turne-24-integrantes/",
+      "previousUrl": "https://billboard.com.br/triples-andless-primeira-turne-24-integrantes/",
+      "sourceType": "artist-interview",
+      "officialArtistChannel": false,
+      "publisher": "Billboard Brasil",
+      "date": "2026-11-12",
+      "verifiedAt": "2026-11-28",
+      "speakerInSource": "HaYeon",
+      "publishedLanguage": "pt",
+      "textStatus": "verified-published-excerpt",
+      "wordingMatches": true,
+      "attributionMatches": true,
+      "timecode": null,
+      "locator": {
+        "kind": "published-text",
+        "speaker": "HaYeon"
+      },
+      "evidenceLines": [
+        140
+      ],
+      "sourceNotes": "Text source. Original recording language and audio timecode not asserted."
+    },
+    {
+      "memberId": "s20",
+      "id": "s20-voice-01",
+      "interview": "flanelle",
+      "status": "VERIFIED",
+      "sourceUrl": "https://flanellemag.com/exclusive-interview-with-triples-what-its-like-to-tour-with-24-members/",
+      "previousUrl": "https://flanellemag.com/exclusive-interview-with-triples-what-its-like-to-tour-with-24-members/",
+      "sourceType": "artist-interview",
+      "officialArtistChannel": false,
+      "publisher": "Flanelle Magazine",
+      "date": "2026-11-21",
+      "verifiedAt": "2026-11-28",
+      "speakerInSource": "ShiOn",
+      "publishedLanguage": "en",
+      "textStatus": "verified-published-excerpt",
+      "wordingMatches": true,
+      "attributionMatches": true,
+      "timecode": null,
+      "locator": {
+        "kind": "published-text",
+        "speaker": "ShiOn"
+      },
+      "evidenceLines": [
+        64
+      ],
+      "sourceNotes": "Text source. Original recording language and audio timecode not asserted."
+    },
+    {
+      "memberId": "s21",
+      "id": "s21-voice-01",
+      "interview": "andle",
+      "status": "VERIFIED",
+      "sourceUrl": "https://www.sweetyhigh.com/read/triples-andless-interview",
+      "previousUrl": "https://www.sweetyhigh.com/read/triples-andless-interview",
+      "sourceType": "artist-interview",
+      "officialArtistChannel": false,
+      "publisher": "Sweety High",
+      "date": "2026-11-12",
+      "verifiedAt": "2026-11-28",
+      "speakerInSource": "ChaeWon",
+      "publishedLanguage": "en",
+      "textStatus": "verified-published-excerpt",
+      "wordingMatches": true,
+      "attributionMatches": true,
+      "timecode": null,
+      "locator": {
+        "kind": "published-text",
+        "speaker": "ChaeWon"
+      },
+      "evidenceLines": [
+        50
+      ],
+      "sourceNotes": "Text source. Original recording language and audio timecode not asserted."
+    },
+    {
+      "memberId": "s22",
+      "id": "s22-voice-01",
+      "interview": "billboard",
+      "status": "VERIFIED",
+      "sourceUrl": "https://billboard.com.br/triples-andless-primeira-turne-24-integrantes/",
+      "previousUrl": "https://billboard.com.br/triples-andless-primeira-turne-24-integrantes/",
+      "sourceType": "artist-interview",
+      "officialArtistChannel": false,
+      "publisher": "Billboard Brasil",
+      "date": "2026-11-12",
+      "verifiedAt": "2026-11-28",
+      "speakerInSource": "Sullin",
+      "publishedLanguage": "pt",
+      "textStatus": "verified-published-excerpt",
+      "wordingMatches": true,
+      "attributionMatches": true,
+      "timecode": null,
+      "locator": {
+        "kind": "published-text",
+        "speaker": "Sullin"
+      },
+      "evidenceLines": [
+        134
+      ],
+      "sourceNotes": "Text source. Original recording language and audio timecode not asserted."
+    },
+    {
+      "memberId": "s23",
+      "id": "s23-voice-01",
+      "interview": "flanelle",
+      "status": "VERIFIED",
+      "sourceUrl": "https://flanellemag.com/exclusive-interview-with-triples-what-its-like-to-tour-with-24-members/",
+      "previousUrl": "https://flanellemag.com/exclusive-interview-with-triples-what-its-like-to-tour-with-24-members/",
+      "sourceType": "artist-interview",
+      "officialArtistChannel": false,
+      "publisher": "Flanelle Magazine",
+      "date": "2026-11-21",
+      "verifiedAt": "2026-11-28",
+      "speakerInSource": "SeoAh",
+      "publishedLanguage": "en",
+      "textStatus": "verified-published-excerpt",
+      "wordingMatches": true,
+      "attributionMatches": true,
+      "timecode": null,
+      "locator": {
+        "kind": "published-text",
+        "speaker": "SeoAh"
+      },
+      "evidenceLines": [
+        68
+      ],
+      "sourceNotes": "Text source. Original recording language and audio timecode not asserted."
+    },
+    {
+      "memberId": "s24",
+      "id": "s24-voice-01",
+      "interview": "mk",
+      "status": "VERIFIED",
+      "sourceUrl": "https://www.mk.co.kr/news/musics/12062948",
+      "previousUrl": "https://www.mk.co.kr/news/musics/12062948",
+      "sourceType": "showcase-report",
+      "officialArtistChannel": false,
+      "publisher": "매일경제 스타투데이",
+      "date": "2026-06-01",
+      "verifiedAt": "2026-11-28",
+      "speakerInSource": "지연",
+      "publishedLanguage": "ko",
+      "textStatus": "verified-published-excerpt",
+      "wordingMatches": true,
+      "attributionMatches": true,
+      "timecode": null,
+      "locator": {
+        "kind": "published-text",
+        "speaker": "지연"
+      },
+      "evidenceLines": [
+        200
+      ],
+      "sourceNotes": "Text source. Original recording language and audio timecode not asserted."
+    }
+  ],
+  "relatedEditorial": [
+    {
+      "id": "andless-seoul-start-and-units",
+      "members": [
+        "s01",
+        "s08",
+        "s13",
+        "s15",
+        "s18",
+        "s20",
+        "s21",
+        "s22",
+        "s23",
+        "s24"
+      ],
+      "performanceDates": [
+        "2026-10-10",
+        "2026-10-11"
+      ],
+      "publicationDate": "2026-10-12",
+      "source": "https://enews.imbc.com/News/ViewAmp/520942",
+      "sourceType": "reported-label-sourced-event",
+      "facts": [
+        "The first greeting ran in member order S1 to S24. JooBin spoke English, Mayu Japanese, Nien Chinese, Sullin Thai.",
+        "LOVElution, selected through the tour Gravity, performed Girls’ Capitalism and Complexity with S01, S02, S08, S09, S10, S13, S14 and S15.",
+        "Aura performed Dream Drip with S01, S18, S20 and S23. This demonstrates a stage performance, not a recorded release.",
+        "sun performed CHEER UP; zenith performed Replay; moon performed Psycho; and neptune performed Mr. Mr. These are cover performances."
+      ]
+    },
+    {
+      "id": "zenith-neptune-20261101",
+      "members": [
+        "s01",
+        "s03",
+        "s06",
+        "s07",
+        "s08",
+        "s10",
+        "s11",
+        "s12",
+        "s13",
+        "s18",
+        "s19",
+        "s23"
+      ],
+      "announcedFor": "2026-11-01",
+      "publicationDate": "2026-10-20",
+      "source": "https://www.sonymusic.co.jp/artist/tripleS/info/587805",
+      "sourceType": "official-label-event-notice",
+      "facts": [
+        "Sony billed the event for neptune and zenith on November 1 at Bellesalle Toranomon in Tokyo. The prior notice confirms the planned event and names, not on-the-day attendance.",
+        "neptune announced lineup: S01, S07, S10, S11, S13 and S23.",
+        "zenith announced lineup: S03, S06, S08, S12, S18 and S19."
+      ]
+    },
+    {
+      "id": "see-you-single-20261101",
+      "members": [
+        "s03",
+        "s06",
+        "s08",
+        "s12",
+        "s18",
+        "s19"
+      ],
+      "releaseDate": "2026-11-01",
+      "publicationDate": "2026-10-31",
+      "source": "https://www.sonymusic.co.jp/artist/tripleS/info/588157",
+      "sourceType": "official-label-release-notice",
+      "facts": [
+        "The label announced See You as the fourth Japan project chapter, performed by zenith. A 2027-01-27 album planned in label notice must remain upcoming on 2026-11-28. Individual vocal lines were not independently documented."
+      ]
+    },
+    {
+      "id": "world-wild-women-moon-lyrics",
+      "members": [
+        "s09",
+        "s14",
+        "s17",
+        "s20",
+        "s22",
+        "s24"
+      ],
+      "releaseDate": "2026-08-17",
+      "source": "https://music.bugs.co.kr/track/6502281",
+      "sourceType": "label-supplied-recording-credits",
+      "facts": [
+        "All six listed members are credited individually for lyric writing. This is not an individual vocal credit."
+      ],
+      "secondary": "https://www.melon.com/album/detail.htm?albumId=14446876"
+    },
+    {
+      "id": "black-soul-dress-sohyun",
+      "members": [
+        "s14"
+      ],
+      "releaseDate": "2023-08-17",
+      "source": "https://music.bugs.co.kr/track/6212812",
+      "sourceType": "label-supplied-recording-credits",
+      "facts": [
+        "SoHyun is listed for both lyrics and composition."
+      ]
+    },
+    {
+      "id": "i-want-you-to-know-ensemble",
+      "members": [
+        "s01",
+        "s02",
+        "s03",
+        "s04",
+        "s05",
+        "s06",
+        "s07",
+        "s08",
+        "s09",
+        "s10",
+        "s11",
+        "s12",
+        "s13",
+        "s14",
+        "s15",
+        "s16",
+        "s17",
+        "s18",
+        "s19",
+        "s20",
+        "s21",
+        "s22",
+        "s23",
+        "s24"
+      ],
+      "releaseDate": "2026-11-13",
+      "source": "https://www.melon.com/album/detail.htm?albumId=15155775",
+      "sourceType": "label-supplied-release-description",
+      "facts": [
+        "The label release intro explicitly confirms the 24 members share the melodies. Individual vocal-line assignments remain unverified."
+      ]
+    }
+  ],
+  "recommendedChanges": [
+    {
+      "id": "voice-nocut-canonical",
+      "status": "UPDATED",
+      "memberIds": [
+        "s05",
+        "s12"
+      ],
+      "source": "https://www.nocutnews.co.kr/news/6526078",
+      "reason": "Replace restricted syndicated mirror with the same CBS article at its original publisher. Both speaker attributions and excerpts match."
+    },
+    {
+      "id": "voice-published-wording",
+      "status": "INCOMPLETE",
+      "reason": "The existing texts are verified attributed interviews and showcase statements, published by independent media, never official artist-channel uploads. Use published wording / 기사 게재 문구 / 掲載文 rather than implying the published English or Portuguese is the language spoken in session."
+    },
+    {
+      "id": "s05-announcement-versus-reveal",
+      "status": "INCOMPLETE",
+      "memberIds": [
+        "s05"
+      ],
+      "reason": "Distinguish July 11 named Coming Soon announcement from July 15 member introduction video."
+    },
+    {
+      "id": "nxt-announcement-versus-video",
+      "status": "INCOMPLETE",
+      "memberIds": [
+        "s17",
+        "s18",
+        "s19",
+        "s20"
+      ],
+      "reason": "First individual NXT concept photos December 21–24, and official member introduction videos December 26–29. Preserve both kinds."
+    },
+    {
+      "id": "s22-interview-label",
+      "status": "INCORRECT",
+      "memberIds": [
+        "s22"
+      ],
+      "reason": "The direct tour interview is Billboard Brasil reporting. Replace the Korean official-tour-interview label with Billboard Brasil tour interview (same facts can remain)."
+    }
+  ],
+  "gaps": [
+    {
+      "id": "nationality-and-symbolic-colour",
+      "status": "UNVERIFIED",
+      "note": "The working official Japan roster documents names and DOBs, not the full 24-member citizenship or symbolic-colour register. Legacy official COSMO member routes tested with current retrieval return deleted pages despite old indexed snippets. The Room palettes are an artistic field."
+    },
+    {
+      "id": "quote-timestamps",
+      "status": "INCOMPLETE",
+      "note": "None of the preserved clips is sourced to timecoded media. An invented timestamp would turn verified text into misleading evidence; retain text location/speaker and publication date."
+    },
+    {
+      "id": "possible-new-single-member-activity",
+      "status": "UNVERIFIED",
+      "note": "Individual late-November updates were checked against public label announcements. Claims of unseen private activity or unaffiliated live reposts were omitted. The three event/movie sources above substantiate named announced lineups or interviews only."
+    },
+    {
+      "id": "video-playback",
+      "status": "INCOMPLETE",
+      "note": "All 24 official direct watch pages reported playability OK and correct original timestamps. This checked metadata; embedded playback was not tested."
+    }
+  ]
+}

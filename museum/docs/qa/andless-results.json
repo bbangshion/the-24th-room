@@ -1,0 +1,91 @@
+{
+  "engine": "158.0.8127.0",
+  "results": [
+    {
+      "name": "Entrance, cold bytes, first room and Back",
+      "result": "pass",
+      "data": {
+        "transfer": 220085,
+        "portraitRequests": 0,
+        "roomRequests": 0
+      }
+    },
+    {
+      "name": "24 rooms, 24 uncut photographs, parameters, visited and ending",
+      "result": "pass",
+      "data": {
+        "rooms": 24,
+        "photos": 24,
+        "ending": true
+      }
+    },
+    {
+      "name": "Plan enlargement, accessible list, direct links, random and locales",
+      "result": "pass",
+      "data": {
+        "links": 24,
+        "languages": [
+          "ko",
+          "ja",
+          "en"
+        ],
+        "zoom": true
+      }
+    },
+    {
+      "name": "Handle drag, landscape, room swipe and vertical scrolling",
+      "result": "pass",
+      "data": {
+        "drag": "vertical light",
+        "swipe": "next room",
+        "scroll": "same room"
+      }
+    },
+    {
+      "name": "Focus view, browser history, preserved frame value and reduced motion",
+      "result": "pass",
+      "data": {
+        "back": true,
+        "forward": true,
+        "escape": true,
+        "keyboard": true
+      }
+    },
+    {
+      "name": "Legacy storage and mobile layouts",
+      "result": "pass",
+      "data": {
+        "storedProgress": 2,
+        "widths": [
+          320,
+          360,
+          390,
+          412,
+          430,
+          768,
+          1440
+        ],
+        "audio": "toggle and volume"
+      }
+    },
+    {
+      "name": "Ticket sharing and download plus fallback",
+      "result": "pass",
+      "data": {
+        "image": "1350 × 900",
+        "downloadBytes": 334178,
+        "nativeShare": "stubbed",
+        "fallback": "copy link"
+      }
+    },
+    {
+      "name": "Portrait fallback and service worker offline recovery",
+      "result": "pass",
+      "data": {
+        "fallback": "WebP",
+        "cachedRoom": "S19",
+        "uncachedRoom": "S03 recoverable"
+      }
+    }
+  ]
+}

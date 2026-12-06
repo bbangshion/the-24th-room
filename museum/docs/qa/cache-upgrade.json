@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "oldRelease": "r592bb9e0ad77",
+  "newRelease": "r4904fd945b97",
+  "scope": "domain root",
+  "verified": [
+    "new HTML, asset and worker release",
+    "kept S12 route and photograph",
+    "reloaded new release offline"
+  ]
+}

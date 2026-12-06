@@ -1,0 +1,49 @@
+import { Bell, Bookmark, Clapperboard } from 'lucide-react'
+import { useDeferredValue, useMemo, useState } from 'react'
+import { href } from '../../app/routes'
+import type { IntranetRoute } from '../../app/routes'
+import { useWav } from '../../app/wavState'
+import { VideoCard, VideoModal } from '../../components/Cards'
+import { Empty, FeedNote, Heading, Pagination, Select, TextLink, TextSearch, formatted, usePagination } from '../../components/ui'
+import { memberOptions } from '../../data/catalog'
+import { useFeed } from '../../data/DataSyncService'
+import type { MemberId, Video } from '../../data/model'
+import { recordIndex, searchText, sortedOptions } from '../../data/search'
+const tabs=[['all','전체'],['signal','SIGNAL'],['stage','음악방송 · 무대'],['fancam','직캠'],['official','공식 콘텐츠'],['latest','공식 최신 피드'],['saved','보관함'],['watched','시청 완료']] as const
+const all = ['all','전체'] as const
+function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
+  const feed=useFeed('videos')
+  const wav=useWav()
+  const [q,setQ]=useState(params.get('q') || '')
+  const [member,setMember]=useState(params.get('member') || 'all')
+  const [year,setYear]=useState('all')
+  const [kind,setKind]=useState('all')
+  const [focus,setFocus]=useState<Video|null>(null)
+  const deferred=useDeferredValue(q)
+  const source=useMemo(()=>feed.value.items.filter(row=>mode==='all'||(mode==='latest'?row.rss:mode==='official'?row.official:mode==='saved'?wav.saved[row.id]:mode==='watched'?wav.watched[row.id]:row.kind===mode)),[feed.value,mode,wav.saved,wav.watched])
+  const indexed=useMemo(()=>source.map(row=>({row,index:recordIndex(row)})),[source])
+  const items=useMemo(()=>{
+    const search=searchText(deferred).split(' ').filter(Boolean)
+    return indexed.filter(({row,index})=>search.every(word=>index.includes(word))&&(member==='all'||row.members.includes(member as MemberId))&&
+      (year==='all'||row.date?.startsWith(year))&&(kind==='all'||row.signalKind===kind)).map(entry=>entry.row)
+  },[indexed,deferred,member,year,kind])
+  const page=usePagination(items,[mode,q,member,year,kind].join('|'),18)
+  return <section aria-label="영상 목록">
+    {mode==='latest'&&<div className="panel-note"><Bell size={18} aria-hidden/><span>tripleS 공식 YouTube RSS에서 받은 영상</span><TextLink href="https://www.youtube.com/channel/UCJnL-TBcsYrF2SLs7tmiC8Q" external>공식 채널</TextLink></div>}
+    {(mode==='saved'||mode==='watched')&&<div className="panel-note"><Bookmark size={18} aria-hidden/><span>내 브라우저에 저장된 영상 기록</span><TextLink href={href('my')}>MY WAV</TextLink></div>}
+    <div className="filters"><TextSearch label="영상 검색" value={q} onChange={setQ} placeholder="제목, 활동기, 채널"/>
+      <Select label="멤버" value={member} onChange={setMember} choices={[all,...memberOptions]}/><Select label="연도" value={year} onChange={setYear} choices={[all,...sortedOptions(source.map(row=>row.date?.slice(0,4)),'desc')]}/>
+      {mode==='signal'&&<Select label="SIGNAL 유형" value={kind} onChange={setKind} choices={[all,...sortedOptions(source.map(row=>row.signalKind))]}/>}</div>
+    <FeedNote fallback={feed.status==='fallback'}/><p className="result-count" aria-live="polite"><Clapperboard size={15} aria-hidden/>영상 {formatted(items.length)}개</p>
+    {items.length?<div className="media-grid" ref={page.section}>{page.rows.map(video=><VideoCard key={video.id} video={video} open={()=>setFocus(video)}/>)}</div>:<Empty>조건에 맞는 영상이 없어요</Empty>}
+    <Pagination page={page.page} size={page.size} total={items.length} change={page.move}/>
+    {focus&&<VideoModal video={focus} onClose={()=>setFocus(null)}/>}
+  </section>
+}
+export default function Media({route}:{route:IntranetRoute}) {
+  const mode=tabs.some(([id])=>id===route.part)?route.part!:'all'
+  return <div className="wrap page media-page"><Heading tag="SCREENING ROOM" title="Signal & Media" description="SIGNAL, 무대, 직캠과 tripleS 공식 채널의 새 영상"/>
+    <nav className="tabs route-tabs" aria-label="미디어 메뉴">{tabs.map(([id,label])=><a key={id} aria-current={id===mode?'page':undefined} href={href('media',id)}>{label}</a>)}</nav>
+    <div className="feature-body"><MediaIndex key={mode+route.query.toString()} mode={mode} params={route.query}/></div>
+  </div>
+}

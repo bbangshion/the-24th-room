@@ -1,0 +1,488 @@
+{
+  "baseline": "the-24th-room-andless.zip",
+  "sameFiles": 140,
+  "portraitFiles": 96,
+  "portraitBytes": 1712088,
+  "portraits": [
+    {
+      "file": "public/portraits/s01-320.avif",
+      "bytes": 9236,
+      "sha256": "2e13c4322facf7b0532f28f2b5b354aa3135d459f5e16974a45d342fd9deb03c"
+    },
+    {
+      "file": "public/portraits/s01-320.webp",
+      "bytes": 10512,
+      "sha256": "5e15744743df6b46b817fff7e41f1db3c9226b4925e6f304cef569b1e3b806b0"
+    },
+    {
+      "file": "public/portraits/s01-585.avif",
+      "bytes": 20782,
+      "sha256": "b792f3dad98bb5b60ba53face8867fb30abbbc44531e27890397562890e1ae13"
+    },
+    {
+      "file": "public/portraits/s01-585.webp",
+      "bytes": 23740,
+      "sha256": "920aa3b0229defacfdbedfcf3aeb1a701edd08415cbdac5291420dfd3013a390"
+    },
+    {
+      "file": "public/portraits/s02-320.avif",
+      "bytes": 7937,
+      "sha256": "9609251949f5d3b5062f63366fa784fb034a4b32e0031283e2e5a12999c89e37"
+    },
+    {
+      "file": "public/portraits/s02-320.webp",
+      "bytes": 8754,
+      "sha256": "5b643636d2af3e989899c28622358dd198c27d5ec5c0e9439f50c53c6667b72e"
+    },
+    {
+      "file": "public/portraits/s02-540.avif",
+      "bytes": 16202,
+      "sha256": "830b27dfa8570fdb4e625ed4c8c420a6d0c794f48419388bae333a7aaf6b710c"
+    },
+    {
+      "file": "public/portraits/s02-540.webp",
+      "bytes": 17872,
+      "sha256": "e0bd1f57852c4e1a799742f5707cedaac6e7be0a5a78d25803b4b5a73096bcba"
+    },
+    {
+      "file": "public/portraits/s03-320.avif",
+      "bytes": 10515,
+      "sha256": "39be670683c8f3ac51c40693d5fd44da047e248525a0e8e563944d43b8d01e84"
+    },
+    {
+      "file": "public/portraits/s03-320.webp",
+      "bytes": 11778,
+      "sha256": "740a4c27ffc8adfb7a7d0c35d7987fb64e585cd694f8234bbcabbe7531da13d5"
+    },
+    {
+      "file": "public/portraits/s03-640.avif",
+      "bytes": 25798,
+      "sha256": "4d693f5b3dc4b46cef4feee5516adaf42d65f8db0de1542d1c479731402ba610"
+    },
+    {
+      "file": "public/portraits/s03-640.webp",
+      "bytes": 29006,
+      "sha256": "076f02bb4e08823a3cc225326959027cac63b3a7ff4062ac45b4fa03a6afb4b8"
+    },
+    {
+      "file": "public/portraits/s04-320.avif",
+      "bytes": 8232,
+      "sha256": "79aae1fcf62a2c5325d53cafb4593a2fde291a25d34e5291828f2273f661ebc3"
+    },
+    {
+      "file": "public/portraits/s04-320.webp",
+      "bytes": 9058,
+      "sha256": "a70ed3474b5a0613685abc596a16d144ec88b39564e01949ee79d9d713f972b1"
+    },
+    {
+      "file": "public/portraits/s04-640.avif",
+      "bytes": 20281,
+      "sha256": "b450a210a20039cf0a6ddc14e1cd93d89daca0b1764c7a9164a0242823a42d1a"
+    },
+    {
+      "file": "public/portraits/s04-640.webp",
+      "bytes": 22926,
+      "sha256": "9380f5fae18e2de9a2febb326f690b2740bb32747abe4fa4b93d074a0550a7a2"
+    },
+    {
+      "file": "public/portraits/s05-320.avif",
+      "bytes": 10121,
+      "sha256": "35ef9b9846307aa096794c550adcb67b9f4f01565e4dadf1eb4eacf6dbfb47f5"
+    },
+    {
+      "file": "public/portraits/s05-320.webp",
+      "bytes": 10964,
+      "sha256": "9812557af19ccc1121239ab872b685ee9171a2a2b8499b0f2b7b48d7604f2d28"
+    },
+    {
+      "file": "public/portraits/s05-622.avif",
+      "bytes": 25943,
+      "sha256": "4f67090d575d68fe92f8059382586aebcd4af467ea4d29eb183ad8d67f615d5d"
+    },
+    {
+      "file": "public/portraits/s05-622.webp",
+      "bytes": 28560,
+      "sha256": "998da6d7157fe936007341fb61acf85e1043ffa37b91e6d1e3ab408f409360ca"
+    },
+    {
+      "file": "public/portraits/s06-320.avif",
+      "bytes": 11574,
+      "sha256": "63c3c51b3ca451af1f030855523f35d7328084e3c2c206e0e0f1625997aba253"
+    },
+    {
+      "file": "public/portraits/s06-320.webp",
+      "bytes": 12948,
+      "sha256": "1db1ccb88b47097e478d2c7e73db9fafcd5ef6bfdc2deaa2e8754df65c7286c0"
+    },
+    {
+      "file": "public/portraits/s06-520.avif",
+      "bytes": 22230,
+      "sha256": "6777c85e85665af53442cf5065824fe73ef6a91aa3872d5b8100221127d333b3"
+    },
+    {
+      "file": "public/portraits/s06-520.webp",
+      "bytes": 25150,
+      "sha256": "50908c82d32be4280f3e7940be4cf97a87ced23f985c581ba38ba4d9407c86dc"
+    },
+    {
+      "file": "public/portraits/s07-320.avif",
+      "bytes": 14162,
+      "sha256": "15db0714399e8e1db2ed1d9b749984e408dd736e8bfcd7a6ba3bf7dd522e32f3"
+    },
+    {
+      "file": "public/portraits/s07-320.webp",
+      "bytes": 16418,
+      "sha256": "fd7c95480bb29aa1ea30539128ff2566b22a82d1f67c41a1e10ee854066171d4"
+    },
+    {
+      "file": "public/portraits/s07-459.avif",
+      "bytes": 24214,
+      "sha256": "51f079fe7e1eb3c4176eb03ec57306a2125aec96770b94953848ab741849cf92"
+    },
+    {
+      "file": "public/portraits/s07-459.webp",
+      "bytes": 26878,
+      "sha256": "ed5c438a191234e4551b6051d07bdfe9504d62daeda8cf1673787cea8321b4b9"
+    },
+    {
+      "file": "public/portraits/s08-320.avif",
+      "bytes": 13308,
+      "sha256": "9a0dd1e4ab05415aa0d5441224f020f24fedec276ad25e4311107c24febb8c89"
+    },
+    {
+      "file": "public/portraits/s08-320.webp",
+      "bytes": 14754,
+      "sha256": "b521b51d10c36fd428e7e9e1385166de0cf120a2518ce574c19fc8df335e9962"
+    },
+    {
+      "file": "public/portraits/s08-488.avif",
+      "bytes": 24450,
+      "sha256": "f7e2d6dc66110967d1bea70aaccb102849fe5900dc4539660cc8af8c539eedd0"
+    },
+    {
+      "file": "public/portraits/s08-488.webp",
+      "bytes": 26360,
+      "sha256": "fd326a05e93bb19cc5dbd42bf4e33c40b8a763bfb2f6fdb02947f6dba64ffcc9"
+    },
+    {
+      "file": "public/portraits/s09-320.avif",
+      "bytes": 14339,
+      "sha256": "4a46bdf48bf64cf865f4ee158e791fa8a703270938584be2dfcfebadae1a0284"
+    },
+    {
+      "file": "public/portraits/s09-320.webp",
+      "bytes": 15860,
+      "sha256": "a37cb3a0a526a634be1cbf1e4093878bc46d665cb005d1dd8e567cb6ace733de"
+    },
+    {
+      "file": "public/portraits/s09-410.avif",
+      "bytes": 20569,
+      "sha256": "27f4841bc713709eb90b86607448c837333f1cf94696b4ec4714276dfe650358"
+    },
+    {
+      "file": "public/portraits/s09-410.webp",
+      "bytes": 22244,
+      "sha256": "f42d96565c6a9d7bf838a49adfc84345417a577b5e7520149184df2bc197a326"
+    },
+    {
+      "file": "public/portraits/s10-320.avif",
+      "bytes": 15571,
+      "sha256": "053271a7b06443f0f5903e6982c18b86c0ee7e659710a2c211c5bd0591546478"
+    },
+    {
+      "file": "public/portraits/s10-320.webp",
+      "bytes": 17896,
+      "sha256": "df58bc5b80f9262311e6ae560e182f40944e18f3e5f0f1286d019f900686e31d"
+    },
+    {
+      "file": "public/portraits/s10-451.avif",
+      "bytes": 26517,
+      "sha256": "d7c0e21f0d7487b37a318a30af0f4a31fcc3581940946f07c1e2a4ec9c6be35d"
+    },
+    {
+      "file": "public/portraits/s10-451.webp",
+      "bytes": 29864,
+      "sha256": "27c018feeb5bfb8dba2bef595ff52afcce11e5fa60035601df1799ef9bb3e737"
+    },
+    {
+      "file": "public/portraits/s11-320.avif",
+      "bytes": 14585,
+      "sha256": "71fb7a3f41e92427b0409f7c63aff22d90c38fafa29b1e60fd1678060a6738af"
+    },
+    {
+      "file": "public/portraits/s11-320.webp",
+      "bytes": 16608,
+      "sha256": "2e41eb2aec86dfd94756c433ba2d968a9672811e1c663a977e7b3bfbb481fa5c"
+    },
+    {
+      "file": "public/portraits/s11-470.avif",
+      "bytes": 24484,
+      "sha256": "1112b9c88d12ed804f84de6427c0fce64fd9de879c7677ec9fbbaecc7aa08c90"
+    },
+    {
+      "file": "public/portraits/s11-470.webp",
+      "bytes": 27290,
+      "sha256": "f15f011aea26fed959ba73201d0318e9fe3a3f33a38b63af403cb00c78b1e7d7"
+    },
+    {
+      "file": "public/portraits/s12-320.avif",
+      "bytes": 13825,
+      "sha256": "ed4dfe6f41d0f497a2e90c689fc013b1c19f2e50c5be89a3ff618d4d8475238f"
+    },
+    {
+      "file": "public/portraits/s12-320.webp",
+      "bytes": 16320,
+      "sha256": "bf6bc77b149f18aed781d55c6d46377ebe39f36b23a3dbf2ada3036725cfd7c2"
+    },
+    {
+      "file": "public/portraits/s12-508.avif",
+      "bytes": 25483,
+      "sha256": "2bdb4154ff9dfc3d2a423541b2b9fabc8220db64d9cf9685a58267f9785f675f"
+    },
+    {
+      "file": "public/portraits/s12-508.webp",
+      "bytes": 28852,
+      "sha256": "862f5f5489d32385db43bbc12045087760e76f9c1c2e21dcdb33cb287d094008"
+    },
+    {
+      "file": "public/portraits/s13-320.avif",
+      "bytes": 13869,
+      "sha256": "e7ca1a34f0ed4b0bc521ff624eb327d30680f8031f40ed32f43a3676bbb873d8"
+    },
+    {
+      "file": "public/portraits/s13-320.webp",
+      "bytes": 16358,
+      "sha256": "f5ecd3b8cf4a995d6f307efb0858b083ea74fc0a4b3a7fa6502d81e771835867"
+    },
+    {
+      "file": "public/portraits/s13-556.avif",
+      "bytes": 31320,
+      "sha256": "438eb38f386d72e444e50a2e6db8c89c27a14d1a6d18f744a5433ae9660a75a8"
+    },
+    {
+      "file": "public/portraits/s13-556.webp",
+      "bytes": 34628,
+      "sha256": "dee02533e92ca86856a474727804471a8f38461e22a76a02937b55cba16e1904"
+    },
+    {
+      "file": "public/portraits/s14-320.avif",
+      "bytes": 11214,
+      "sha256": "758c1875bf3c0d3a865d70b98a6fcb9a92a4bc3c83dfea01b74ff75fd2c2f587"
+    },
+    {
+      "file": "public/portraits/s14-320.webp",
+      "bytes": 12634,
+      "sha256": "86d732e93e1b1634aa57aa530231b49cff5a9a13fd0cf77866adcfc5aff52f78"
+    },
+    {
+      "file": "public/portraits/s14-534.avif",
+      "bytes": 22293,
+      "sha256": "f4269081602cfd05cd6530b4d93f15472ac522b13b6471036b6e841fb501be2e"
+    },
+    {
+      "file": "public/portraits/s14-534.webp",
+      "bytes": 25314,
+      "sha256": "7215693a55c5c4cb277ae6633b79cb7cf564ae760f2d644f4ed95faa3a07e96c"
+    },
+    {
+      "file": "public/portraits/s15-320.avif",
+      "bytes": 10990,
+      "sha256": "6844ee355af918bf193edf39e14898598961a48e176a294657865a6b2326910e"
+    },
+    {
+      "file": "public/portraits/s15-320.webp",
+      "bytes": 11932,
+      "sha256": "60bd5d715b9d587b3500c5dfdfec7dcd88823f49edfecab18af7839ea6774933"
+    },
+    {
+      "file": "public/portraits/s15-625.avif",
+      "bytes": 27908,
+      "sha256": "cda5611484afc5ad54f1bbbdaef747b4091dca2ecb2f93c00fea0205b6002037"
+    },
+    {
+      "file": "public/portraits/s15-625.webp",
+      "bytes": 30314,
+      "sha256": "9949c973fc5edd2369b040fe262d3860620ec32618572027f1e396919c750d4c"
+    },
+    {
+      "file": "public/portraits/s16-320.avif",
+      "bytes": 12147,
+      "sha256": "48dc05a8f55dcde851ef98801ac91f6331e3f45dfd774d2e44cae03c6fc71929"
+    },
+    {
+      "file": "public/portraits/s16-320.webp",
+      "bytes": 13460,
+      "sha256": "c34b9ffcae8ae8476197d758d75598fa3a43dfc3cdd640fc70ee8aff5ab1d92b"
+    },
+    {
+      "file": "public/portraits/s16-456.avif",
+      "bytes": 19497,
+      "sha256": "f749749b54b75fcbb7f2fe1836837598e7bf7e988fab85a56fa5254bcedff75c"
+    },
+    {
+      "file": "public/portraits/s16-456.webp",
+      "bytes": 21134,
+      "sha256": "53c1dd82af2b63041a45398bddfb9f26abb3cd7111ccdac4ae3fc78ae5b72c9a"
+    },
+    {
+      "file": "public/portraits/s17-320.avif",
+      "bytes": 10602,
+      "sha256": "9f53eb6d1ced9683232518d9f2e97f01eaa28269edd66ecbe25a5bd6d6b78bc1"
+    },
+    {
+      "file": "public/portraits/s17-320.webp",
+      "bytes": 11568,
+      "sha256": "c0b7efa9007e3a91f477553f735a2379f542b7bcf782f0503466c67cdd1fc98c"
+    },
+    {
+      "file": "public/portraits/s17-640.avif",
+      "bytes": 25869,
+      "sha256": "9da1b95139e24f26c60882b93ccd62349d833737f8dafd453315d7b218a2d0d1"
+    },
+    {
+      "file": "public/portraits/s17-640.webp",
+      "bytes": 28224,
+      "sha256": "ad8ecd5d28e17988fb85244d1d48adc61e08c642f513af3dffa0d237d194a952"
+    },
+    {
+      "file": "public/portraits/s18-320.avif",
+      "bytes": 8248,
+      "sha256": "8dfd70519dfb88ef609099faade4006ea8fb343b730c5265011a1f447340de9a"
+    },
+    {
+      "file": "public/portraits/s18-320.webp",
+      "bytes": 9328,
+      "sha256": "e627e14bbfead25d5df4893803a112cede8633ebe57a04267b2eceab5ea4d55f"
+    },
+    {
+      "file": "public/portraits/s18-640.avif",
+      "bytes": 20778,
+      "sha256": "48b57732e94bd972a4942ff3a14a2364ac9e85a64fa788d34ca78384b48dee5c"
+    },
+    {
+      "file": "public/portraits/s18-640.webp",
+      "bytes": 23106,
+      "sha256": "ebbd412e2e5607017e91458c4f4c7dccfffca24178e274e327fd07a2b1ce1aa3"
+    },
+    {
+      "file": "public/portraits/s19-320.avif",
+      "bytes": 9220,
+      "sha256": "b4ae4868cc230645b3c758a90e2c57faaae2e671d21dad4e8bd54f33914d80ad"
+    },
+    {
+      "file": "public/portraits/s19-320.webp",
+      "bytes": 10276,
+      "sha256": "f1fab086c449c6d1d7dfd533fd656e84774adc3224ab7b7c51264cf53057cc04"
+    },
+    {
+      "file": "public/portraits/s19-594.avif",
+      "bytes": 21001,
+      "sha256": "51664dd5abf63987f643fe630817cd08bc28be78a77e46d67f00c37546ce3326"
+    },
+    {
+      "file": "public/portraits/s19-594.webp",
+      "bytes": 23584,
+      "sha256": "38215c36246dc7bb73622324fcc5a8b84dc483fc084d5c9d63f595010483e54c"
+    },
+    {
+      "file": "public/portraits/s20-320.avif",
+      "bytes": 12104,
+      "sha256": "59c976070884ca8fb0870d7e404b1387a5963e1072e9166bde0ee2f564f06b67"
+    },
+    {
+      "file": "public/portraits/s20-320.webp",
+      "bytes": 13350,
+      "sha256": "2d74dbc0b4e98696d1ebd7f1ea67fcc151f34020fa295e8ce324e6557fd7d7c9"
+    },
+    {
+      "file": "public/portraits/s20-593.avif",
+      "bytes": 29762,
+      "sha256": "019fcfd1d5229ec8ee0ceacfd5df234f75395b6993b2b66cabe81a1624097d35"
+    },
+    {
+      "file": "public/portraits/s20-593.webp",
+      "bytes": 31940,
+      "sha256": "9b35dbf931f118140455e801eb723d7bff4993ac110a747130e0a7453cad454d"
+    },
+    {
+      "file": "public/portraits/s21-320.avif",
+      "bytes": 12565,
+      "sha256": "c1c2d58518224573a969d8b7e226d8a07accc92120273c07fe0f91ea80e173cb"
+    },
+    {
+      "file": "public/portraits/s21-320.webp",
+      "bytes": 13582,
+      "sha256": "986668d88720d88e676b01e397b2d6eb79db02004ac889c021abab8a1cb4c3a7"
+    },
+    {
+      "file": "public/portraits/s21-519.avif",
+      "bytes": 24410,
+      "sha256": "f89abaa78f0d250bf98b81808569f18c10d3ca35645d4ea1351e54e5c220008c"
+    },
+    {
+      "file": "public/portraits/s21-519.webp",
+      "bytes": 26004,
+      "sha256": "a0427ec5c2f37b84b77188157074fdffdda03a79e597470015fbb2b489b406db"
+    },
+    {
+      "file": "public/portraits/s22-320.avif",
+      "bytes": 10302,
+      "sha256": "37dc25719c5fafd6a36251687275f7de693daa2e12addddacf613ceb4e99cf77"
+    },
+    {
+      "file": "public/portraits/s22-320.webp",
+      "bytes": 11402,
+      "sha256": "e2b576f2fe90f33f18d48117f3d333840586441f0df0a6e77b79399193aa010a"
+    },
+    {
+      "file": "public/portraits/s22-470.avif",
+      "bytes": 17131,
+      "sha256": "4b1ea143556ab91ab2917c415c212609eb96c8a1e4d91846a832771172ecb101"
+    },
+    {
+      "file": "public/portraits/s22-470.webp",
+      "bytes": 19062,
+      "sha256": "ddb287e54b179992b181689668e178baabf6e3dd0ab31703963e6e04dd0e4218"
+    },
+    {
+      "file": "public/portraits/s23-320.avif",
+      "bytes": 7380,
+      "sha256": "d82640f76c13a64b72b20fa03c44780fb751e3677a99b823e2321e2bc931a146"
+    },
+    {
+      "file": "public/portraits/s23-320.webp",
+      "bytes": 8012,
+      "sha256": "e7b454c6f9529553b18875d7946750ec5ce966a2bdf81917dc56ca79fad266db"
+    },
+    {
+      "file": "public/portraits/s23-462.avif",
+      "bytes": 12206,
+      "sha256": "f2d099e270677a7d88ef4efd04688090a59896af7e43a3e8eceaee7b6b631e8a"
+    },
+    {
+      "file": "public/portraits/s23-462.webp",
+      "bytes": 13504,
+      "sha256": "ec8d880f368bd39b13b7872b9a2181851d5a52450528193c8c55a7933c4306d4"
+    },
+    {
+      "file": "public/portraits/s24-320.avif",
+      "bytes": 5601,
+      "sha256": "ee984108f8d37693ec87c97181021f56ce35aade006c7c77ef633920ccc55ad9"
+    },
+    {
+      "file": "public/portraits/s24-320.webp",
+      "bytes": 5978,
+      "sha256": "54a782afb6bd5d195c8c543a27c3b8a03d6d5a915d28c10be032ae19dca2d112"
+    },
+    {
+      "file": "public/portraits/s24-636.avif",
+      "bytes": 14583,
+      "sha256": "914b79c27e231729ed3c614d177fe3f65809f000b02dea52c40343b0dc62c77a"
+    },
+    {
+      "file": "public/portraits/s24-636.webp",
+      "bytes": 15424,
+      "sha256": "1b3e0c9e5814dd404b785c5e026bd5e715eae66bf5b0f50eb3ab6f4dc7947035"
+    }
+  ]
+}

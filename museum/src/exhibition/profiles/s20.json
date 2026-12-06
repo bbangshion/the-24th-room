@@ -1,0 +1,26 @@
+{
+  "id": "s20",
+  "birth": "2006-04-03",
+  "profileSource": "https://www.triples-official.jp/profile/",
+  "reveal": {
+    "date": "2023-12-24",
+    "video": "https://www.youtube.com/watch?v=_OTK4AZ0uHc",
+    "timeZone": "Asia/Seoul",
+    "method": "member-announcement",
+    "support": {
+      "title": [
+        "공개일 확인 자료",
+        "Reveal date reference",
+        "公開日の確認資料"
+      ],
+      "url": "https://www.etnews.com/20231225000010"
+    },
+    "announcedAt": "2023-12-24",
+    "announcementSource": "https://www.etnews.com/20231225000010",
+    "introductionPublishedAtKst": "2023-12-29T21:00:33+09:00",
+    "videoTitle": "tripleS 트리플에스 : ParkShiOn.SSS",
+    "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q"
+  },
+  "verifiedOn": "2026-11-28",
+  "verificationStatus": "VERIFIED"
+}

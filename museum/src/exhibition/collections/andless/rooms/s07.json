@@ -1,0 +1,115 @@
+{
+  "id": "s07",
+  "layout": "fold",
+  "order": [
+    "visual",
+    "details",
+    "behind",
+    "sound",
+    "voice"
+  ],
+  "palette": [
+    "#38282a",
+    "#94646a",
+    "#cc9d93"
+  ],
+  "title": [
+    "겹칠수록 진해지는",
+    "Darker Where They Overlap",
+    "重なるほど深く"
+  ],
+  "essay": [
+    "〈Midnight Flower〉의 작사와 〈Polaroid〉의 가창 양쪽에 나경 이름이 있어요\nneptune의 〈Welcome to Heaven〉까지 이어 들으면 같은 멤버를 서로 다른 작업에서 만날 수 있어요\nBLOOM의 꽃잎도 한 장씩 펼칠 때마다 색이 겹치는 자리가 달라져요",
+    "NaKyoung has a writing credit on Midnight Flower and a named vocal credit on Polaroid\nOn neptune’s 2026 single she appears as one of six members\nThe translucent papers in Bloom also have different roles\nWhat looks like the brightest point lies where several layers meet",
+    "ナギョンは「Midnight Flower」では作詞、「Polaroid」では歌唱に名前がある\n2026年のneptuneのシングルには六人の一人として参加している\n半透明の紙も一枚ずつ役割が違う\n最も明るく見える場所は、いくつかの層が重なるところだ"
+  ],
+  "frame": [
+    "세로로 좁은 사진은 펼침의 중앙에서 비켜나 있다\n오른쪽으로 옮기자 꽃잎 아래쪽의 겹침까지 보였다",
+    "The slender print stands aside from the hinge\nSet to the right, it leaves the lower overlap of the petals in view",
+    "細いプリントを開きの中心から右に外した\n花弁の下側の重なりまで見える"
+  ],
+  "context": [
+    "〈Baby Flower〉에서 시작된 2026년 완전체 작업은 가을의 〈Andless〉로 이어졌다\n방의 꽃잎은 그 연결을 풀어 보는 전시의 장치다",
+    "The 2026 full-group work that began with “Baby Flower” led to “Andless” in the autumn\nThe overlapping petals are this exhibition's way of making that connection visible",
+    "「Baby Flower」で始まった2026年の完全体の活動は、秋の「Andless」へ続く\n花弁の重なりは、展示でそのつながりを捉えるためのものだ"
+  ],
+  "material": [
+    "잿빛 분홍 · 반투명 종이",
+    "Ash rose · translucent stock",
+    "灰みのピンクと半透明の紙"
+  ],
+  "visual": [
+    "분홍색은 면의 수에 따라 두께처럼 느껴진다\n가장 짙은 자리가 사진 앞까지 닿지 않도록 했다",
+    "Pink reads as thickness where several surfaces meet\nThe deepest patch stays clear of the print",
+    "ピンクは面が重なるほど厚みとして感じられる\n最も濃い場所はプリントの手前にかからない"
+  ],
+  "detail": [
+    "가장자리 두 장의 색이 안쪽에서 만날 때, 가운데의 작은 틈이 오히려 밝아 보인다",
+    "Where the two outer petals meet inward, their central gap looks brighter",
+    "外側の二枚が内側で重なると、中央の小さな隙間がかえって明るく見える"
+  ],
+  "discovery": [
+    "꽃잎이 거의 다 펼쳐지는 자리까지",
+    "Stop with the petals almost fully open",
+    "花弁が開ききる少し手前まで"
+  ],
+  "activity": {
+    "title": [
+      "〈Midnight Flower〉 작사 크레딧",
+      "Midnight Flower · lyric credits",
+      "「Midnight Flower」作詞クレジット"
+    ],
+    "url": "https://www.melon.com/album/detail.htm?albumId=11482512",
+    "date": "2024-05-08",
+    "dateKind": "release",
+    "trackRef": "assemble24-04"
+  },
+  "songs": [
+    {
+      "track": "assemble24-04",
+      "purpose": "curator",
+      "note": [
+        "〈Midnight Flower〉의 작사란에서 나경의 이름을 읽을 수 있다\n꽃잎이 포개지는 곳에 그 크레딧을 놓았다",
+        "NaKyoung is named in the lyric credits for “Midnight Flower”\nIn the room, that credit goes where the petals overlap",
+        "「Midnight Flower」の作詞欄にナギョンの名前がある\n花弁が重なるところに、そのクレジットを添えた"
+      ]
+    },
+    {
+      "track": "polaroid-01",
+      "purpose": "participation",
+      "note": [
+        "네 사람의 가창 표기를 투명한 종이 너머로 들여다본다",
+        "Look through the translucent paper at a recording with four named singers",
+        "半透明の紙の向こうに、四人の歌唱を記した曲を置く"
+      ]
+    },
+    {
+      "track": "welcome-to-heaven-01",
+      "purpose": "dimension",
+      "note": [
+        "다른 이름이 모이는 neptune의 2026년 싱글을 마지막 한 겹으로 둔다",
+        "The final layer is neptune’s 2026 single, with another group of names",
+        "最後の一枚には、別の顔合わせによるneptuneの2026年のシングルを置く"
+      ]
+    }
+  ],
+  "quote": {
+    "id": "s07-voice-01",
+    "interview": "tmrw",
+    "original": "band elements which gives it a more upbeat attitude",
+    "translation": [
+      "밴드 요소가 들어가서 곡이 더 경쾌해졌어요.",
+      null,
+      "バンドの要素が加わって、より軽快になっています。"
+    ],
+    "context": [
+      "〈Baby Flower〉가 앞선 완전체 활동과 소리에서 어떻게 다른지 설명하며",
+      "On how “Baby Flower” sounds different from earlier full-group releases",
+      "「Baby Flower」の音が、それまでの完全体の楽曲とどう違うかを説明して"
+    ],
+    "timestamp": null,
+    "verifiedAt": "2026-11-28",
+    "speaker": "s07"
+  },
+  "verifiedAt": "2026-11-28"
+}

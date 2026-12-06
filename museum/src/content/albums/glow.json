@@ -1,0 +1,48 @@
+{
+  "id": "glow",
+  "date": "2024-06-21",
+  "artist": "tripleS",
+  "kind": "single",
+  "source": "https://www.melon.com/album/detail.htm?albumId=11517804",
+  "secondary": "https://www.triples-official.jp/discography/",
+  "market": "kr",
+  "coverSource": "https://music.apple.com/us/album/inner-dance-single/1751857482",
+  "title": "Glow <Inner Dance>",
+  "dimension": "glow",
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://music.apple.com/us/album/inner-dance-single/1751857482",
+  "tracks": [
+    {
+      "title": "내적 댄스 (Inner Dance)",
+      "ko": "내적 댄스",
+      "en": "Inner Dance",
+      "duration": 181,
+      "source": "https://music.apple.com/us/song/1751857760",
+      "video": "9bfWvaQskLU",
+      "titleTrack": true,
+      "durationSource": "https://music.apple.com/us/album/inner-dance/1751857482?i=1751857760",
+      "videoKind": "performance",
+      "durationMarket": "USA",
+      "id": "glow-01",
+      "credits": {
+        "composition": [
+          "Agwi",
+          "Kim Ji Seop"
+        ],
+        "lyrics": [
+          "TAEO",
+          "GU IS 9",
+          "Sungwoo Kim"
+        ],
+        "arrangement": [
+          "Agwi",
+          "Kim Ji Seop"
+        ]
+      },
+      "creditSource": "https://music.bugs.co.kr/album/4102913"
+    }
+  ]
+}

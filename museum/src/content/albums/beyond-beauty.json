@@ -1,0 +1,263 @@
+{
+  "id": "beyond-beauty",
+  "date": "2025-11-24",
+  "artist": "tripleS",
+  "kind": "ep",
+  "source": "https://www.melon.com/album/detail.htm?albumId=12402765",
+  "secondary": "https://triples.lnk.to/msnz",
+  "market": "kr",
+  "coverSource": "https://music.apple.com/us/album/msnz-beyond-beauty-ep/1852753248",
+  "title": "msnz <Beyond Beauty>",
+  "dimension": "msnz",
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://music.apple.com/us/album/msnz-beyond-beauty-ep/1852753248",
+  "tracks": [
+    {
+      "title": "Magic Shine New Zone",
+      "duration": 51,
+      "source": "https://www.melon.com/song/detail.htm?songId=600552418",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/magic-shine-new-zone/1852753248?i=1852753554",
+      "durationMarket": "USA",
+      "id": "beyond-beauty-01",
+      "credits": {
+        "composition": [
+          "BADD",
+          "allblend (Full8loom)"
+        ],
+        "lyrics": [
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "BADD",
+          "allblend (Full8loom)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=12402765"
+    },
+    {
+      "title": "Fly Up",
+      "duration": 160,
+      "source": "https://music.apple.com/us/song/1852753562",
+      "video": "vpXtzSpyV_8",
+      "titleTrack": true,
+      "durationSource": "https://music.apple.com/us/album/fly-up/1852753248?i=1852753562",
+      "performanceVideo": "a-YAw__BoBc",
+      "durationMarket": "USA",
+      "id": "beyond-beauty-02",
+      "videoKind": "official-mv",
+      "dimension": "neptune",
+      "credits": {
+        "composition": [
+          "Park SoHyun",
+          "allblend (Full8loom)",
+          "BADD",
+          "진리 (Full8loom)"
+        ],
+        "lyrics": [
+          "진리 (Full8loom)",
+          "강지윤",
+          "Sungwoo Kim",
+          "Youra (Full8loom)",
+          "H4NA (MUMW)",
+          "온삼월 (MUMW)",
+          "SKAA (MUMW)",
+          "최디디 (MUMW)",
+          "채은유 (MUMW)"
+        ],
+        "arrangement": [
+          "Park SoHyun",
+          "allblend (Full8loom)",
+          "BADD"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=12402765",
+      "participations": [
+        {
+          "memberId": "s14",
+          "roles": [
+            "composition",
+            "arrangement",
+            "vocal-direction"
+          ],
+          "source": "https://www.melon.com/album/detail.htm?albumId=12402765"
+        }
+      ]
+    },
+    {
+      "title": "Cameo Love",
+      "duration": 155,
+      "source": "https://music.apple.com/us/song/1852753569",
+      "video": "With0YDpuWQ",
+      "titleTrack": true,
+      "durationSource": "https://music.apple.com/us/album/cameo-love/1852753248?i=1852753569",
+      "performanceVideo": "TVhhh79T9-M",
+      "durationMarket": "USA",
+      "id": "beyond-beauty-03",
+      "videoKind": "official-mv",
+      "dimension": "moon",
+      "credits": {
+        "composition": [
+          "Larry Contreras",
+          "Gabrielle Puggi",
+          "Victoria Marchlewski"
+        ],
+        "lyrics": [
+          "Park SoHyun",
+          "Larry Contreras",
+          "Gabrielle Puggi",
+          "Victoria Marchlewski",
+          "Jaden Jeong",
+          "이은오 (ARTiffect)",
+          "송혜교 (ARTiffect)",
+          "nogeum (ARTiffect)",
+          "강이룸 (ARTiffect)",
+          "507 (ARTiffect)",
+          "이시대 (ARTiffect)"
+        ],
+        "arrangement": [
+          "Bully Berg"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=12402765",
+      "participations": [
+        {
+          "memberId": "s14",
+          "roles": [
+            "lyrics"
+          ],
+          "source": "https://www.melon.com/album/detail.htm?albumId=12402765"
+        }
+      ]
+    },
+    {
+      "title": "Bubble Gum Girl",
+      "duration": 168,
+      "source": "https://music.apple.com/us/song/1852753577",
+      "video": "LfS0-022cq8",
+      "titleTrack": true,
+      "durationSource": "https://music.apple.com/us/album/bubble-gum-girl/1852753248?i=1852753577",
+      "durationMarket": "USA",
+      "id": "beyond-beauty-04",
+      "videoKind": "official-mv",
+      "dimension": "sun",
+      "credits": {
+        "composition": [
+          "KagoPengchi (Clovity Noiz)",
+          "Leah Mathies",
+          "Robin Lundback"
+        ],
+        "lyrics": [
+          "Leah Mathies",
+          "Robin Lundback",
+          "유지상",
+          "최메이",
+          "murphy",
+          "선희",
+          "황수민",
+          "329",
+          "Sungwoo Kim",
+          "강세비",
+          "정하리",
+          "Jaden Jeong",
+          "Rizin",
+          "달리아킴 (Dahlia Kim)",
+          "윤예지"
+        ],
+        "arrangement": [
+          "KagoPengchi (Clovity Noiz)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=12402765"
+    },
+    {
+      "title": "Q&A",
+      "duration": 206,
+      "source": "https://music.apple.com/us/song/1852753584",
+      "video": "TvmLPQ7iBLQ",
+      "titleTrack": true,
+      "durationSource": "https://music.apple.com/us/album/q-a/1852753248?i=1852753584",
+      "durationMarket": "USA",
+      "id": "beyond-beauty-05",
+      "videoKind": "official-mv",
+      "dimension": "zenith",
+      "credits": {
+        "composition": [
+          "Holy Holy",
+          "Inner Child",
+          "권애진 (MonoTree)"
+        ],
+        "lyrics": [
+          "Inner Child (MonoTree)"
+        ],
+        "arrangement": [
+          "Holy Holy (MonoTree)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=12402765"
+    },
+    {
+      "title": "Christmas Alone",
+      "duration": 171,
+      "source": "https://www.melon.com/song/detail.htm?songId=600552427",
+      "video": "28mVLa2S9yw",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/christmas-alone/1852753248?i=1852753586",
+      "videoKind": "special-clip",
+      "durationMarket": "USA",
+      "id": "beyond-beauty-06",
+      "credits": {
+        "composition": [
+          "안성현",
+          "VAN.C",
+          "임수",
+          "Mr.Black"
+        ],
+        "lyrics": [
+          "Sungwoo Kim",
+          "Jaden Jeong",
+          "Mr.Black",
+          "주시크",
+          "런치",
+          "임수"
+        ],
+        "arrangement": [
+          "안성현",
+          "VAN.C"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=12402765",
+      "participationScope": "ensemble",
+      "performers": [
+        "s01",
+        "s02",
+        "s03",
+        "s04",
+        "s05",
+        "s06",
+        "s07",
+        "s08",
+        "s09",
+        "s10",
+        "s11",
+        "s12",
+        "s13",
+        "s14",
+        "s15",
+        "s16",
+        "s17",
+        "s18",
+        "s19",
+        "s20",
+        "s21",
+        "s22",
+        "s23",
+        "s24"
+      ],
+      "participationSource": "https://www.melon.com/album/detail.htm?albumId=12402765"
+    }
+  ]
+}

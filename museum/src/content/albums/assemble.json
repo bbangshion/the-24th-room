@@ -1,0 +1,189 @@
+{
+  "id": "assemble",
+  "date": "2023-02-13",
+  "artist": "tripleS",
+  "kind": "ep",
+  "source": "https://www.melon.com/album/detail.htm?albumId=11173138",
+  "secondary": "https://www.triples-official.jp/discography/",
+  "market": "kr",
+  "coverSource": "https://music.apple.com/us/album/assemble/1737936304",
+  "title": "ASSEMBLE",
+  "dimension": "assemble",
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://music.apple.com/us/album/assemble/1737936304",
+  "tracks": [
+    {
+      "title": "Beam",
+      "duration": 159,
+      "source": "https://www.melon.com/song/detail.htm?songId=36137550",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/beam/1737936304?i=1737936308",
+      "durationMarket": "USA",
+      "id": "assemble-01",
+      "credits": {
+        "composition": [
+          "Fuxxy",
+          "Anymasingga",
+          "Alina Smith"
+        ],
+        "lyrics": [
+          "Maverick",
+          "Haeil"
+        ],
+        "arrangement": [
+          "Fuxxy",
+          "Anymasingga"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11173138"
+    },
+    {
+      "title": "Before the Rise",
+      "duration": 53,
+      "source": "https://www.melon.com/song/detail.htm?songId=36137551",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/before-the-rise/1737936304?i=1737936312",
+      "durationMarket": "USA",
+      "id": "assemble-02",
+      "credits": {
+        "composition": [
+          "GDLO (MonoTree)"
+        ],
+        "arrangement": [
+          "GDLO (MonoTree)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11173138"
+    },
+    {
+      "title": "Rising",
+      "duration": 160,
+      "source": "https://music.bugs.co.kr/track/6189987",
+      "video": "3TQd2ahq6oU",
+      "titleTrack": true,
+      "durationSource": "https://music.apple.com/us/album/rising/1737936304?i=1737936315",
+      "durationMarket": "USA",
+      "id": "assemble-03",
+      "credits": {
+        "composition": [
+          "GDLO",
+          "YELO (MonoTree)",
+          "Artronic Waves"
+        ],
+        "lyrics": [
+          "Jaden Jeong",
+          "GDLO",
+          "YELO (MonoTree)",
+          "심플티"
+        ],
+        "arrangement": [
+          "GDLO (MonoTree)",
+          "Artronic Waves"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11173138"
+    },
+    {
+      "title": "Colorful",
+      "duration": 202,
+      "source": "https://music.bugs.co.kr/track/6189988",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/colorful/1737936304?i=1737936740",
+      "durationMarket": "USA",
+      "id": "assemble-04",
+      "credits": {
+        "composition": [
+          "Paulina “PAU” Cerrilla",
+          "Hymax"
+        ],
+        "lyrics": [
+          "전지은",
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "Hymax"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11173138"
+    },
+    {
+      "title": "The Baddest",
+      "duration": 215,
+      "source": "https://www.melon.com/song/detail.htm?songId=36137554",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/the-baddest/1737936304?i=1737936774",
+      "durationMarket": "USA",
+      "id": "assemble-05",
+      "credits": {
+        "composition": [
+          "G-high (MonoTree)",
+          "Awry (THE HUB)",
+          "Shannon"
+        ],
+        "lyrics": [
+          "G-high (MonoTree)",
+          "Awry (THE HUB)",
+          "Shannon"
+        ],
+        "arrangement": [
+          "G-high (MonoTree)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11173138"
+    },
+    {
+      "title": "New Look",
+      "duration": 208,
+      "source": "https://www.melon.com/song/detail.htm?songId=36137555",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/new-look/1737936304?i=1737936776",
+      "durationMarket": "USA",
+      "id": "assemble-06",
+      "credits": {
+        "composition": [
+          "BADD",
+          "G-high (MonoTree)",
+          "KELLA",
+          "GG Ramirez",
+          "권애진 (MonoTree)"
+        ],
+        "lyrics": [
+          "G-high (MonoTree)",
+          "Jaden Jeong",
+          "KELLA",
+          "GG Ramirez"
+        ],
+        "arrangement": [
+          "BADD"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11173138"
+    },
+    {
+      "title": "초월 (Chowall)",
+      "ko": "초월",
+      "en": "Chowall",
+      "duration": 63,
+      "source": "https://www.melon.com/song/detail.htm?songId=36137556",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/chowall/1737936304?i=1737936781",
+      "durationMarket": "USA",
+      "id": "assemble-07",
+      "credits": {
+        "composition": [
+          "BADD"
+        ],
+        "lyrics": [
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "BADD"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11173138"
+    }
+  ]
+}

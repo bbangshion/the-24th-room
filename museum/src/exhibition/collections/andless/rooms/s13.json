@@ -1,0 +1,115 @@
+{
+  "id": "s13",
+  "layout": "register",
+  "order": [
+    "details",
+    "voice",
+    "behind",
+    "visual",
+    "sound"
+  ],
+  "palette": [
+    "#2e2a20",
+    "#8c704d",
+    "#d9b683"
+  ],
+  "title": [
+    "같은 길의 다른 간격",
+    "A Different Gap on the Same Path",
+    "同じ道、違う間隔"
+  ],
+  "essay": [
+    "니엔이 함께한 LOVElution과 Aria를 같은 자리에서 들어 봐요\nVisionary Vision과 neptune까지 방을 따라가다 보면 편성마다 멤버 구성이 얼마나 달라지는지 보여요\n사진 옆 두 원도 같은 방향으로 돌다가 아래쪽에서 멀어져요",
+    "Nien has worked in distinctly different formations, including LOVElution, Aria, Visionary Vision and neptune\nThis room places a LOVElution track beside the second song from Aria’s single\nThe two circles also have separate centers\nTheir paths open in a similar direction only at the bottom of the turn",
+    "ニエンはLOVElution、Aria、Visionary Vision、neptuneなど、活動の規模や形が異なるディメンションに参加している\nここではLOVElutionの一曲とAriaの二曲目を並べた\n部屋の二つの円も中心が違う\n下側を通る短い間だけ、軌跡が似た方向に開く"
+  ],
+  "frame": [
+    "원들의 중심을 비켜 걸면 사진의 세로 변이 고정점이 된다\n원을 따라 눈이 돌아왔을 때 비교할 선이 남는다",
+    "Hanging the print off the rings' center makes its vertical edge a fixed point\nWhen your eye returns from its circuit, there is still a line for comparison",
+    "輪の中心を外して掛けた写真の縦辺が、動かない一点になる\n一周して視線が戻ったとき、見比べられる線が残っている"
+  ],
+  "context": [
+    "서울 ANDLESS 공연에서는 LOVElution이 다시 등장했다\n돌아온 장면을 전과 같게 느끼는지, 새 순서 안에서 다르게 보는지 생각해 볼 수 있다",
+    "LOVElution returned during the Seoul ANDLESS show\nThe surrounding running order can make a familiar scene feel different",
+    "ANDLESS ソウル公演にLOVElutionが再登場した\n同じ場面でも、新しい順序のなかでは違って感じられるかもしれない"
+  ],
+  "material": [
+    "황동 원호 · 흑갈색 벽",
+    "Brass arcs · dark brown wall",
+    "真鍮の弧と黒褐色の壁"
+  ],
+  "visual": [
+    "원의 굵기를 거의 같게 맞췄다\n거리가 달라지는 것은 선의 두께가 아니라 두 중심의 위치 때문이다",
+    "The arcs are close in weight\nDistance changes because their centers differ, not because either line grows thicker",
+    "弧の太さはほぼ同じ\n距離が変わるのは、線の太さより中心の位置がずれているためだ"
+  ],
+  "detail": [
+    "바깥 점이 아래쪽을 지나면 두 궤도가 잠시 같은 방향으로 벌어진다",
+    "As the outer point passes below, the two orbits open briefly in the same direction",
+    "外の点が下側を通るとき、二つの軌道が一瞬同じ方向へ開く"
+  ],
+  "discovery": [
+    "점을 아래쪽 원호에 두고 가장 먼 선까지 보기",
+    "Turn the point to the lower arc and trace the farthest line",
+    "点を下の弧へ回し、いちばん遠い線まで目で追う"
+  ],
+  "activity": {
+    "title": [
+      "neptune 〈Welcome to Heaven〉",
+      "neptune · Welcome to Heaven",
+      "neptune「Welcome to Heaven」"
+    ],
+    "url": "https://music.bugs.co.kr/track/134062696",
+    "date": "2026-10-01",
+    "dateKind": "release",
+    "trackRef": "welcome-to-heaven-01"
+  },
+  "songs": [
+    {
+      "track": "muhan-05",
+      "purpose": "dimension",
+      "note": [
+        "바깥 궤도의 첫 선곡, LOVElution의 〈Seoul Sonyo Sound〉",
+        "First on the outer orbit, LOVElution’s “Seoul Sonyo Sound”",
+        "外側の軌道の一曲目に、LOVElutionの「Seoul Sonyo Sound」"
+      ]
+    },
+    {
+      "track": "aria-02",
+      "purpose": "dimension",
+      "note": [
+        "동일한 원을 한 번 더 돌기 전에 Aria의 두 번째 곡을 듣는다",
+        "Before tracing the circle again, listen to the second track from Aria",
+        "同じ円をもう一周する前に、Ariaの二曲目を聴く"
+      ]
+    },
+    {
+      "track": "mujuk-03",
+      "purpose": "curator",
+      "note": [
+        "다른 편성의 곡을 보조 궤도에 둬 방이 가진 여백을 비교한다",
+        "A release from a different lineup gives the spare orbit its own space",
+        "別の編成の一曲を補助の軌道に置き、余白の違いを見る"
+      ]
+    }
+  ],
+  "quote": {
+    "id": "s13-voice-01",
+    "interview": "broadway",
+    "original": "I like the rhythm and lyrics from ‘Speed Love.’",
+    "translation": [
+      "〈Speed Love〉의 리듬과 가사가 좋아요.",
+      null,
+      "「Speed Love」のリズムと歌詞が好きです。"
+    ],
+    "context": [
+      "LOVElution 앨범 수록곡 중 하나를 고르며",
+      "Picking a track from the LOVElution release",
+      "LOVElutionの収録曲から一曲を選んで"
+    ],
+    "timestamp": null,
+    "verifiedAt": "2026-11-28",
+    "speaker": "s13"
+  },
+  "verifiedAt": "2026-11-28"
+}

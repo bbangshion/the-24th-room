@@ -1,0 +1,24 @@
+{
+  "id": "s10",
+  "birth": "2003-01-08",
+  "profileSource": "https://www.triples-official.jp/profile/",
+  "reveal": {
+    "date": "2022-12-09",
+    "video": "https://www.youtube.com/watch?v=tuGbExoxJEk",
+    "timeZone": "Asia/Seoul",
+    "method": "individual-reveal",
+    "support": {
+      "title": [
+        "공개일 확인 자료",
+        "Reveal date reference",
+        "公開日の確認資料"
+      ],
+      "url": "https://kprofiles.com/triples-atom-01-season-information-facts/"
+    },
+    "introductionPublishedAtKst": "2022-12-09T21:00:29+09:00",
+    "videoTitle": "tripleS 트리플에스 : SeoDaHyun.SSS",
+    "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q"
+  },
+  "verifiedOn": "2026-11-28",
+  "verificationStatus": "VERIFIED"
+}

@@ -1,0 +1,115 @@
+{
+  "id": "s24",
+  "layout": "fold",
+  "order": [
+    "voice",
+    "details",
+    "visual",
+    "behind",
+    "sound"
+  ],
+  "palette": [
+    "#292e2b",
+    "#747e77",
+    "#cad1ce"
+  ],
+  "title": [
+    "가장자리의 마지막 선",
+    "The Last Line at the Edge",
+    "縁に残る最後の線"
+  ],
+  "essay": [
+    "S24 지연의 소개까지 오고 나서야 멤버 스물네 번호가 다 채워졌어요\nASSEMBLE24의 〈Dimension〉을 AAA와 KRE의 버전과 비교해 듣고, 지연이 참여한 moon의 〈Dream Dress〉와 〈World Wild Women〉의 작사도 살펴봐요\n은판을 닫기 전에 오른쪽 끝에 남는 빛까지 봐 주세요",
+    "JiYeon’s introduction completed the sequence from S01 to S24\nThe Dimension recording on ASSEMBLE24 has a different release credit from the earlier AAA and KRE versions\nShe later appears on moon’s Dream Dress and in the lyric credits for World Wild Women\nAs the silver panels close, one narrow line remains for the next work",
+    "ジヨンの紹介でS01からS24の公開がそろった\n『ASSEMBLE24』の「Dimension」は、初期のAAA版・KRE版とは発売時の編成が違う\nその後ジヨンはmoonの「Dream Dress」に参加し、「World Wild Women」に作詞で名を残した\n銀の板を閉じても、次の作品へ進む細い線が片側に残る"
+  ],
+  "frame": [
+    "세로 인화지의 간격을 은판이 이어지는 박자에 맞췄다\n인화지를 빼면 은판이 어느 높이에서 시작하는지 놓치기 쉽다",
+    "The spacing of the vertical print follows the rhythm of the louvers\nWithout it, the height where the blades begin is easy to miss",
+    "縦のプリントの間隔を銀の羽板のリズムに合わせた\n写真がないと、板がどの高さで始まるか見落としやすい"
+  ],
+  "context": [
+    "서울 ANDLESS 공연에서는 오프닝 이후 번호를 따라 인사했다\n이 방의 은판 사이에도 마지막 번호 뒤에 보게 되는 작은 틈이 있다",
+    "The Seoul ANDLESS show introduced the members in S-number order\nBetween the silver blades is a gap to look for after the last number",
+    "ソウルのANDLESS公演では、S番号順に挨拶があった\n銀の板のあいだにも、最後の番号のあとで見える小さな隙間がある"
+  ],
+  "material": [
+    "은회색 루버 · 빛을 긁는 줄",
+    "Silver-grey louvers · a score of light",
+    "銀灰色の羽板と光の筋"
+  ],
+  "visual": [
+    "윗부분이 밝은 큰 은판보다 작은 끝의 반사가 오래 남게 했다\n사진은 그 반사광에 잠기지 않는다",
+    "A narrow edge holds a reflection longer than the broad top of a blade\nThe print remains clear of that reflection",
+    "羽板の広い上面より、小さな縁の反射を長く残した\n写真はその反射に沈まない"
+  ],
+  "detail": [
+    "은판을 닫아 갈 때, 가느다란 빛은 왼쪽과 오른쪽에 같은 길이로 남지 않는다",
+    "As the louvers close, the slivers of light left and right are of different lengths",
+    "羽板を閉じると、左右に残る細い光の長さは同じではない"
+  ],
+  "discovery": [
+    "은판이 닫히는 쪽으로 각도를 줄이기",
+    "Turn the silver blades toward their closed position",
+    "銀の羽板を閉じる方向へ動かす"
+  ],
+  "activity": {
+    "title": [
+      "〈World Wild Women〉 작사 크레딧",
+      "World Wild Women · lyric credits",
+      "「World Wild Women」作詞クレジット"
+    ],
+    "url": "https://www.melon.com/album/detail.htm?albumId=14446876",
+    "date": "2026-08-17",
+    "dateKind": "release",
+    "trackRef": "world-wild-women-01"
+  },
+  "songs": [
+    {
+      "track": "assemble24-10",
+      "purpose": "soundtrack",
+      "note": [
+        "앞서 발매된 두 버전과는 다른 ASSEMBLE24 수록 〈Dimension〉",
+        "The ASSEMBLE24 recording of “Dimension”, alongside its two earlier versions",
+        "先に出た二つの版と聴き比べる、ASSEMBLE24収録の「Dimension」"
+      ]
+    },
+    {
+      "track": "dream-dress-01",
+      "purpose": "dimension",
+      "note": [
+        "닫힌 은판 바깥에 moon의 2026년 싱글로 이어지는 선을 남긴다",
+        "One line outside the closed silver panels leads to moon’s 2026 single",
+        "閉じた銀板の外に、moonの2026年のシングルへ続く線を残す"
+      ]
+    },
+    {
+      "track": "world-wild-women-01",
+      "purpose": "curator",
+      "note": [
+        "지연의 작사 크레딧을 별도로 펼칠 수 있는 마지막 음원이다",
+        "The final recording lets you open JiYeon’s individual lyric credit",
+        "最後に、ジヨン個人の作詞クレジットを開ける一曲"
+      ]
+    }
+  ],
+  "quote": {
+    "id": "s24-voice-01",
+    "interview": "mk",
+    "original": "더 애정을 갖고 준비하게 됐다",
+    "translation": [
+      null,
+      "I put even more care into preparing for it.",
+      "いっそう気持ちを込めて準備できました。"
+    ],
+    "context": [
+      "〈LOVE&POP〉 Part 1 활동의 리더를 맡으며 한 말",
+      "On preparing to lead the LOVE&POP Part 1 promotions",
+      "『LOVE&POP』パート1の活動でリーダーを務めることについて"
+    ],
+    "timestamp": null,
+    "verifiedAt": "2026-11-28",
+    "speaker": "s24"
+  },
+  "verifiedAt": "2026-11-28"
+}

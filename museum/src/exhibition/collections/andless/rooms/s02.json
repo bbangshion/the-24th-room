@@ -1,0 +1,115 @@
+{
+  "id": "s02",
+  "layout": "register",
+  "order": [
+    "visual",
+    "behind",
+    "voice",
+    "details",
+    "sound"
+  ],
+  "palette": [
+    "#322120",
+    "#99493c",
+    "#ca7463"
+  ],
+  "title": [
+    "한 박 늦은 윤곽",
+    "An Edge One Beat Behind",
+    "一拍遅れる輪郭"
+  ],
+  "essay": [
+    "혜린을 〈Generation〉으로 기억한다면 sun의 〈DNA〉도 같이 들어 봐요\nAcid Angel from Asia에서 들었던 이름을 다른 멤버 조합에서 다시 만나는 재미가 있어요\n그 사이를 빨간 판이 한 박자 늦게 따라오는 움직임으로 담았어요",
+    "HyeRin appears in two different credits, one for Acid Angel from Asia’s four-member Generation and another for sun’s DNA\nTwo red plates slide apart as you read the names\nThe rear plate carries the movement a little later, with the print fixed in place as a measure of the gap",
+    "Acid Angel from Asiaの四人による「Generation」と、sunの「DNA」\n異なる編成にヘリンの名前を見つける\nその間に赤い板がずれ、奥の板が少し遅れて動く\nプリントの場所を基準に、二枚の間隔を見ていく"
+  ],
+  "frame": [
+    "인화지의 세로 윤곽은 판들이 밀려나는 축과 살짝 어긋난다\n움직인 면과 그대로인 면이 한눈에 갈린다",
+    "The vertical print sits just off the panels' track\nOne glance separates what moved from what held",
+    "縦長のプリントは板の滑る軸から少し外れている\n動いた面と残った面が一目で分かれる"
+  ],
+  "context": [
+    "〈Andless〉의 단체 안무가 한 팀의 이동을 보여준다면, 이 방은 차례를 두고 움직이는 잘린 가장자리 하나를 오래 본다",
+    "The group choreography in “Andless” puts coordinated movement onstage\nThis room lingers on a single edge waiting its turn to move",
+    "「Andless」の群舞には全体の移動がある\nここでは、順番を待つ一枚の縁に長く目を向ける"
+  ],
+  "material": [
+    "검붉은 받침 · 테라코타 판",
+    "Oxblood mount · terracotta plates",
+    "暗赤色の台紙とテラコッタの板"
+  ],
+  "visual": [
+    "세 가지 붉은색의 밝기 차이는 움직임이 멎은 뒤에도 판의 순서를 남긴다",
+    "Three different values of red keep the order legible after the motion stops",
+    "動きが止まったあとも、三つの赤の明るさが板の順序を残す"
+  ],
+  "detail": [
+    "왼쪽에 먼저 삐져나오는 가느다란 선은 맨 앞판보다 뒤에 매달린 판의 끝이다",
+    "The first thin line to emerge at the left is the edge of a plate behind the front one",
+    "左に先に出る細い線は、手前の板より後ろにある板の端だ"
+  ],
+  "discovery": [
+    "잔상을 가장 가깝게 모은 뒤 간격을 조금 열어 보기",
+    "Start with the afterimages close together, then open the spacing a little",
+    "残像を寄せたところから、間隔をほんの少し広げる"
+  ],
+  "activity": {
+    "title": [
+      "sun 〈DNA〉 싱글",
+      "sun · DNA",
+      "sun「DNA」"
+    ],
+    "url": "https://www.youtube.com/watch?v=1AzgSkwghBk",
+    "date": "2026-09-01",
+    "dateKind": "release",
+    "trackRef": "dna-01"
+  },
+  "songs": [
+    {
+      "track": "access-02",
+      "purpose": "dimension",
+      "note": [
+        "첫 네 사람을 한 프레임에서 확인할 수 있는 출발점이다",
+        "The starting point is a frame shared by the first four-person unit",
+        "最初の四人が一つの枠を分け合うところから始める"
+      ]
+    },
+    {
+      "track": "dna-01",
+      "purpose": "dimension",
+      "note": [
+        "앞판이 화면을 가린 뒤 같은 이름의 다음 활동을 찾아간다",
+        "Follow the member’s name into a different release after the first plate passes",
+        "手前の板が通り過ぎたら、同じ名前を別の作品で探す"
+      ]
+    },
+    {
+      "track": "muhan-07",
+      "purpose": "dimension",
+      "note": [
+        "가장 늦게 움직이는 판을 보고 LOVElution의 〈Speed Love〉 듣기",
+        "Watch the last plate move, then listen to LOVElution’s “Speed Love”",
+        "最後の板が動くのを見届けて、LOVElutionの「Speed Love」へ"
+      ]
+    }
+  ],
+  "quote": {
+    "id": "s02-voice-01",
+    "interview": "vv",
+    "original": "as we break stereotypes about girls.",
+    "translation": [
+      "소녀들에 대한 고정관념을 깨면서.",
+      null,
+      "少女たちに対する固定観念を破りながら。"
+    ],
+    "context": [
+      "Visionary Vision 활동의 목표를 묻는 질문에 답하며",
+      "From her answer about the aims of Visionary Vision's debut",
+      "Visionary Visionの活動目標を尋ねられて"
+    ],
+    "timestamp": null,
+    "verifiedAt": "2026-11-28",
+    "speaker": "s02"
+  },
+  "verifiedAt": "2026-11-28"
+}

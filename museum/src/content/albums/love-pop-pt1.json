@@ -1,0 +1,208 @@
+{
+  "id": "love-pop-pt1",
+  "date": "2026-06-01",
+  "artist": "tripleS",
+  "kind": "ep",
+  "source": "https://www.melon.com/album/detail.htm?albumId=13693526",
+  "secondary": "https://music.apple.com/us/album/love-pop-pt-1/6767454374",
+  "market": "kr",
+  "durationSource": "https://itunes.apple.com/lookup?id=6767454374&entity=song",
+  "title": "<LOVE&POP> pt.1",
+  "dimension": "triples",
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/43/19/80/431980a5-fa01-bcc9-6bad-5bfe79ceb915/8804775403248.jpg/100x100bb.jpg",
+  "tracks": [
+    {
+      "title": "Sad Girls Schemin'",
+      "duration": 162,
+      "source": "https://music.apple.com/us/album/sad-girls-schemin/6767454374?i=6767454376",
+      "titleTrack": false,
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=13693526",
+      "id": "love-pop-pt1-01",
+      "credits": {
+        "composition": [
+          "Kurtz",
+          "bby Nasdaqüe",
+          "gyuahh"
+        ],
+        "lyrics": [
+          "gyuahh",
+          "Sungwoo Kim",
+          "Kurtz",
+          "XD",
+          "ynghardy",
+          "bby Nasdaqüe",
+          "niü"
+        ],
+        "arrangement": [
+          "Kurtz",
+          "bby Nasdaqüe"
+        ]
+      }
+    },
+    {
+      "title": "Peer",
+      "duration": 61,
+      "source": "https://music.apple.com/us/album/peer/6767454374?i=6767454527",
+      "titleTrack": false,
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=13693526",
+      "id": "love-pop-pt1-02",
+      "credits": {
+        "composition": [
+          "BADD"
+        ],
+        "lyrics": [
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "BADD"
+        ]
+      }
+    },
+    {
+      "title": "Baby Flower",
+      "duration": 188,
+      "source": "https://music.apple.com/us/song/6767454528",
+      "video": "6q8UMVXhXsE",
+      "titleTrack": true,
+      "videoKind": "mv",
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=13693526",
+      "id": "love-pop-pt1-03",
+      "durationSource": "https://music.apple.com/us/song/6767454528",
+      "credits": {
+        "composition": [
+          "EL CAPITXN",
+          "Vendors (KAYTZ)",
+          "Vendors (Zenur)",
+          "Vendors (Kyaku)",
+          "Vendors (Louis)",
+          "Jongsoo Kim"
+        ],
+        "lyrics": [
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "EL CAPITXN",
+          "Vendors (KAYTZ)",
+          "Vendors (Zenur)",
+          "Vendors (Kyaku)",
+          "Vendors (Louis)"
+        ]
+      }
+    },
+    {
+      "title": "Type of Girl",
+      "duration": 189,
+      "source": "https://music.apple.com/us/album/type-of-girl/6767454374?i=6767454529",
+      "titleTrack": false,
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=13693526",
+      "id": "love-pop-pt1-04",
+      "credits": {
+        "composition": [
+          "Dino Medanhodzic",
+          "Ellen Berg",
+          "YNGA",
+          "Nirob Islam"
+        ],
+        "lyrics": [
+          "서용원 (153/Joombas)",
+          "하다원 (153/Joombas)",
+          "라경민 (153/Joombas)",
+          "엄세정 (153/Joombas)",
+          "강지혜 (153/Joombas)",
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "Dino Medanhodzic"
+        ]
+      }
+    },
+    {
+      "title": "Sleek",
+      "duration": 151,
+      "source": "https://music.apple.com/us/album/sleek/6767454374?i=6767454530",
+      "titleTrack": false,
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=13693526",
+      "participations": [
+        {
+          "memberId": "s14",
+          "roles": [
+            "composition",
+            "lyrics",
+            "arrangement",
+            "vocal-direction",
+            "synthesizer"
+          ],
+          "source": "https://www.melon.com/album/detail.htm?albumId=13693526"
+        }
+      ],
+      "id": "love-pop-pt1-05",
+      "credits": {
+        "composition": [
+          "Park SoHyun",
+          "GDLO (MonoTree)",
+          "YELO (MonoTree)"
+        ],
+        "lyrics": [
+          "Park SoHyun",
+          "GDLO (MonoTree)",
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "Park SoHyun",
+          "GDLO (MonoTree)"
+        ]
+      }
+    },
+    {
+      "title": "I Like That",
+      "duration": 136,
+      "source": "https://music.apple.com/us/song/6767454531",
+      "titleTrack": false,
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=13693526",
+      "id": "love-pop-pt1-06",
+      "durationSource": "https://music.apple.com/us/song/6767454531",
+      "credits": {
+        "composition": [
+          "BADD",
+          "G-high (MonoTree)",
+          "Sophia Pae"
+        ],
+        "lyrics": [
+          "G-high (MonoTree)",
+          "BADD"
+        ],
+        "arrangement": [
+          "BADD"
+        ]
+      }
+    },
+    {
+      "title": "Me Myself Mode",
+      "duration": 139,
+      "source": "https://music.apple.com/us/album/me-myself-mode/6767454374?i=6767454533",
+      "titleTrack": false,
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=13693526",
+      "id": "love-pop-pt1-07",
+      "credits": {
+        "composition": [
+          "BADD",
+          "GDLO (MonoTree)",
+          "HOUZY",
+          "주우영"
+        ],
+        "lyrics": [
+          "Jaden Jeong",
+          "GDLO (MonoTree)"
+        ],
+        "arrangement": [
+          "BADD",
+          "HOUZY"
+        ]
+      }
+    }
+  ]
+}

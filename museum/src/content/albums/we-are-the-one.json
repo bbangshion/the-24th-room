@@ -1,0 +1,59 @@
+{
+  "id": "we-are-the-one",
+  "date": "2022-07-20",
+  "artist": "김채연",
+  "kind": "ost",
+  "source": "https://www.genie.co.kr/detail/albumInfo?axnm=82838416",
+  "secondary": "https://music.bugs.co.kr/album/4077913",
+  "market": "kr",
+  "scope": "solo-credit",
+  "coverSource": "https://music.apple.com/us/album/armored-saurus-season2-original-soundtrack-pt-2-single/1634771166",
+  "title": "아머드 사우루스 시즌2 OST Part.2",
+  "dimension": null,
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://music.apple.com/us/album/armored-saurus-season2-original-soundtrack-pt-2-single/1634771166",
+  "tracks": [
+    {
+      "title": "We Are The One",
+      "duration": 255,
+      "source": "https://www.genie.co.kr/detail/albumInfo?axnm=82838416",
+      "titleTrack": true,
+      "durationSource": "https://music.apple.com/us/album/we-are-the-one/1634771166?i=1634771167",
+      "durationMarket": "USA",
+      "id": "we-are-the-one-01",
+      "credits": {
+        "lyrics": [
+          "가들"
+        ],
+        "composition": [
+          "모쿠슈라(CLEF)",
+          "건동(CLEF)",
+          "CLEF CREW"
+        ],
+        "arrangement": [
+          "모쿠슈라(CLEF)"
+        ]
+      },
+      "creditSource": "https://www.genie.co.kr/detail/albumInfo?axnm=82838416",
+      "performers": [
+        "s04"
+      ],
+      "participationSource": "https://www.genie.co.kr/detail/albumInfo?axnm=82838416",
+      "participationScope": "named-person"
+    },
+    {
+      "title": "We Are The One (Inst.)",
+      "en": "We Are The One (Instrumental)",
+      "duration": 255,
+      "source": "https://www.genie.co.kr/detail/albumInfo?axnm=82838416",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/we-are-the-one-instrumental/1634771166?i=1634771168",
+      "version": "instrumental",
+      "durationMarket": "USA",
+      "id": "we-are-the-one-02"
+    }
+  ]
+}

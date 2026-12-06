@@ -1,0 +1,353 @@
+{
+  "id": "assemble24",
+  "date": "2024-05-08",
+  "artist": "tripleS",
+  "kind": "album",
+  "source": "https://www.melon.com/album/detail.htm?albumId=11482512",
+  "secondary": "https://www.triples-official.jp/discography/",
+  "market": "kr",
+  "coverSource": "https://music.apple.com/us/album/assemble24/1743890798",
+  "title": "〈ASSEMBLE24〉",
+  "dimension": "triples",
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://music.apple.com/us/album/assemble24/1743890798",
+  "tracks": [
+    {
+      "title": "S",
+      "duration": 73,
+      "source": "https://www.melon.com/song/detail.htm?songId=37497122",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/s/1743890798?i=1743890799",
+      "durationMarket": "USA",
+      "id": "assemble24-01",
+      "credits": {
+        "composition": [
+          "EL CAPITXN",
+          "Vendors (Arte)",
+          "Vendors (Nano)",
+          "Jongsoo Kim"
+        ],
+        "lyrics": [
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "EL CAPITXN",
+          "Vendors (Arte)",
+          "Vendors (Nano)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11482512"
+    },
+    {
+      "title": "Girls Never Die",
+      "duration": 188,
+      "source": "https://music.apple.com/us/song/1743890801",
+      "video": "2tda_TCjz8w",
+      "titleTrack": true,
+      "durationSource": "https://music.apple.com/us/album/girls-never-die/1743890798?i=1743890801",
+      "durationMarket": "USA",
+      "id": "assemble24-02",
+      "videoKind": "official-mv",
+      "credits": {
+        "composition": [
+          "EL CAPITXN",
+          "Maria Marcus",
+          "ARINEH KARIMI",
+          "Vendors (ZENUR)",
+          "Vendors (Nano)",
+          "Vendors (COLL!N)",
+          "Vendors (JNX’s)",
+          "Jongsoo Kim"
+        ],
+        "lyrics": [
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "EL CAPITXN",
+          "Vendors (ZENUR)",
+          "Vendors (Nano)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11482512"
+    },
+    {
+      "title": "가시권 (Heart Raider)",
+      "ko": "가시권",
+      "en": "Heart Raider",
+      "duration": 180,
+      "source": "https://music.bugs.co.kr/track/6244410",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/heart-raider/1743890798?i=1743890806",
+      "durationMarket": "USA",
+      "id": "assemble24-03",
+      "credits": {
+        "composition": [
+          "영광의 얼굴들 (Full8loom)",
+          "방건우 (Full8loom)",
+          "Davey Nate",
+          "Ryan Kim",
+          "Jayna Brown"
+        ],
+        "lyrics": [
+          "Youra (Full8loom)",
+          "진리 (Full8loom)",
+          "문연 (Full8loom)"
+        ],
+        "arrangement": [
+          "영광의 얼굴들 (Full8loom)",
+          "방건우 (Full8loom)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11482512"
+    },
+    {
+      "title": "Midnight Flower",
+      "duration": 167,
+      "source": "https://music.bugs.co.kr/track/6244411",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/midnight-flower/1743890798?i=1743890844",
+      "durationMarket": "USA",
+      "id": "assemble24-04",
+      "video": "NRRsD8L5aYw",
+      "videoKind": "official-audio",
+      "credits": {
+        "composition": [
+          "윤종성 (MonoTree)",
+          "Denzel Chain (THE HUB)",
+          "Chanti"
+        ],
+        "lyrics": [
+          "Kim NaKyoung",
+          "HOLLIN (MonoTree)",
+          "329",
+          "강규린",
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "윤종성 (MonoTree)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11482512",
+      "participations": [
+        {
+          "memberId": "s07",
+          "roles": [
+            "lyrics"
+          ],
+          "source": "https://www.melon.com/album/detail.htm?albumId=11482512"
+        }
+      ]
+    },
+    {
+      "title": "White Soul Sneakers",
+      "duration": 183,
+      "source": "https://music.apple.com/us/song/1743890847",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/white-soul-sneakers/1743890798?i=1743890847",
+      "durationMarket": "USA",
+      "id": "assemble24-05",
+      "credits": {
+        "composition": [
+          "Park SoHyun",
+          "BADD",
+          "San Yoon",
+          "Louise Frick Sveen"
+        ],
+        "lyrics": [
+          "Park SoHyun"
+        ],
+        "arrangement": [
+          "Park SoHyun",
+          "BADD"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11482512",
+      "participations": [
+        {
+          "memberId": "s14",
+          "roles": [
+            "lyrics",
+            "composition",
+            "arrangement",
+            "vocal-direction"
+          ],
+          "source": "https://www.melon.com/album/detail.htm?albumId=11482512"
+        }
+      ]
+    },
+    {
+      "title": "치유 (Chiyu)",
+      "ko": "치유",
+      "en": "Chiyu",
+      "duration": 170,
+      "source": "https://music.bugs.co.kr/track/6244413",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/chiyu/1743890798?i=1743890856",
+      "durationMarket": "USA",
+      "id": "assemble24-06",
+      "credits": {
+        "composition": [
+          "KZ",
+          "김태영",
+          "MLC",
+          "Maria Marcus",
+          "DINT"
+        ],
+        "lyrics": [
+          "D'DAY",
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "KZ",
+          "김태영"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11482512"
+    },
+    {
+      "title": "24",
+      "duration": 153,
+      "source": "https://music.bugs.co.kr/track/6244414",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/24/1743890798?i=1743890862",
+      "durationMarket": "USA",
+      "id": "assemble24-07",
+      "credits": {
+        "composition": [
+          "GDLO",
+          "YELO",
+          "Moonkyo (MonoTree)",
+          "Ikki"
+        ],
+        "lyrics": [
+          "GDLO",
+          "YELO (MonoTree)",
+          "Ikki"
+        ],
+        "arrangement": [
+          "GDLO",
+          "Moonkyo (MonoTree)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11482512"
+    },
+    {
+      "title": "이면의 이면 (Beyond the Beyond)",
+      "ko": "이면의 이면",
+      "en": "Beyond the Beyond",
+      "duration": 182,
+      "source": "https://music.apple.com/us/song/1743890865",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/beyond-the-beyond/1743890798?i=1743890865",
+      "durationMarket": "USA",
+      "id": "assemble24-08",
+      "credits": {
+        "composition": [
+          "BADD",
+          "San Yoon",
+          "Louise Frick Sveen"
+        ],
+        "lyrics": [
+          "Park SoHyun",
+          "HYANG (MUMW)",
+          "보랑 (MUMW)",
+          "전현지 (MUMW)",
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "BADD"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11482512",
+      "participations": [
+        {
+          "memberId": "s14",
+          "roles": [
+            "lyrics",
+            "vocal-direction"
+          ],
+          "source": "https://www.melon.com/album/detail.htm?albumId=11482512"
+        }
+      ]
+    },
+    {
+      "title": "Non Scale",
+      "duration": 206,
+      "source": "https://www.melon.com/song/detail.htm?songId=37497130",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/non-scale/1743890798?i=1743891111",
+      "durationMarket": "USA",
+      "id": "assemble24-09",
+      "credits": {
+        "composition": [
+          "영광의 얼굴들 (Full8loom)",
+          "진리 (Full8loom)"
+        ],
+        "lyrics": [
+          "진리 (Full8loom)",
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "영광의 얼굴들 (Full8loom)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11482512"
+    },
+    {
+      "title": "Dimension",
+      "duration": 197,
+      "source": "https://music.bugs.co.kr/track/6244417",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/dimension/1743890798?i=1743891129",
+      "durationMarket": "USA",
+      "id": "assemble24-10",
+      "credits": {
+        "composition": [
+          "BADD",
+          "San Yoon",
+          "Isa Guerra"
+        ],
+        "lyrics": [
+          "이이진",
+          "Jaden Jeong",
+          "최영경"
+        ],
+        "arrangement": [
+          "BADD"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11482512",
+      "performers": [
+        "s01",
+        "s02",
+        "s03",
+        "s04",
+        "s05",
+        "s06",
+        "s07",
+        "s08",
+        "s09",
+        "s10",
+        "s11",
+        "s12",
+        "s13",
+        "s14",
+        "s15",
+        "s16",
+        "s17",
+        "s18",
+        "s19",
+        "s20",
+        "s21",
+        "s22",
+        "s23",
+        "s24"
+      ],
+      "participationSource": "https://www.melon.com/album/detail.htm?albumId=11482512",
+      "participationScope": "ensemble"
+    }
+  ]
+}

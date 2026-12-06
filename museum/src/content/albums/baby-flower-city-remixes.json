@@ -1,0 +1,147 @@
+{
+  "id": "baby-flower-city-remixes",
+  "date": "2026-06-08",
+  "artist": "tripleS",
+  "kind": "remix",
+  "source": "https://music.bugs.co.kr/album/4149160",
+  "secondary": "https://music.apple.com/us/album/baby-flower-city-remixes-single/6776937466",
+  "market": "kr",
+  "durationSource": "https://itunes.apple.com/lookup?id=6776937466&entity=song",
+  "relatedAlbums": [
+    "love-pop-pt1"
+  ],
+  "title": "<Baby Flower City Remixes>",
+  "dimension": "triples",
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/8e/d4/68/8ed468b1-5bfb-73c4-4992-5060e15df2c1/820233597685.jpg/100x100bb.jpg",
+  "tracks": [
+    {
+      "title": "Baby Flower (Seoul Remix : Vendors)",
+      "duration": 188,
+      "source": "https://music.apple.com/us/album/baby-flower-seoul-remix-vendors/6776937466?i=6776937752",
+      "video": "lSydvhrI3KM",
+      "titleTrack": true,
+      "videoKind": "official-audio",
+      "version": "remix",
+      "creditSource": "https://music.bugs.co.kr/album/4149160",
+      "id": "baby-flower-city-remixes-01",
+      "credits": {
+        "composition": [
+          "EL CAPITXN",
+          "Vendors (KAYTZ)",
+          "Vendors (Zenur)",
+          "Vendors (Kyaku)",
+          "Vendors (Louis)",
+          "Jongsoo Kim"
+        ],
+        "lyrics": [
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "EL CAPITXN",
+          "Vendors (KAYTZ)",
+          "Vendors (Zenur)",
+          "Vendors (Kyaku)",
+          "Vendors (Louis)"
+        ]
+      }
+    },
+    {
+      "title": "Baby Flower (Bangkok Remix : Kurtz)",
+      "duration": 195,
+      "source": "https://music.apple.com/us/album/baby-flower-bangkok-remix-kurtz/6776937466?i=6776937753",
+      "video": "P-OkooDXp-s",
+      "titleTrack": false,
+      "videoKind": "official-audio",
+      "version": "remix",
+      "creditSource": "https://music.bugs.co.kr/album/4149160",
+      "id": "baby-flower-city-remixes-02",
+      "credits": {
+        "composition": [
+          "EL CAPITXN",
+          "Vendors (KAYTZ)",
+          "Vendors (Zenur)",
+          "Vendors (Kyaku)",
+          "Vendors (Louis)",
+          "Jongsoo Kim",
+          "Kurtz",
+          "J.DOOR",
+          "Seo9"
+        ],
+        "lyrics": [
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "Kurtz",
+          "J.DOOR",
+          "Seo9"
+        ]
+      }
+    },
+    {
+      "title": "Baby Flower (Taipei Remix : ntrophy)",
+      "duration": 191,
+      "source": "https://music.apple.com/us/album/baby-flower-taipei-remix-ntrophy/6776937466?i=6776937756",
+      "video": "WcU6ojKMaG0",
+      "titleTrack": false,
+      "videoKind": "official-audio",
+      "version": "remix",
+      "creditSource": "https://music.bugs.co.kr/album/4149160",
+      "id": "baby-flower-city-remixes-03",
+      "credits": {
+        "composition": [
+          "EL CAPITXN",
+          "Vendors (KAYTZ)",
+          "Vendors (Zenur)",
+          "Vendors (Kyaku)",
+          "Vendors (Louis)",
+          "Jongsoo Kim",
+          "imsuho",
+          "N!ko",
+          "Naasim"
+        ],
+        "lyrics": [
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "imsuho",
+          "N!ko",
+          "Naasim"
+        ]
+      }
+    },
+    {
+      "title": "Baby Flower (Tokyo Remix : Full8loom)",
+      "duration": 194,
+      "source": "https://music.apple.com/us/album/baby-flower-tokyo-remix-full8loom/6776937466?i=6776937759",
+      "video": "tM2M2iX3eLI",
+      "titleTrack": false,
+      "videoKind": "official-audio",
+      "version": "remix",
+      "creditSource": "https://music.bugs.co.kr/album/4149160",
+      "id": "baby-flower-city-remixes-04",
+      "credits": {
+        "composition": [
+          "EL CAPITXN",
+          "Vendors (KAYTZ)",
+          "Vendors (Zenur)",
+          "Vendors (Kyaku)",
+          "Vendors (Louis)",
+          "Jongsoo Kim",
+          "allblend (Full8loom)",
+          "방건우 (Full8loom)"
+        ],
+        "lyrics": [
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "allblend (Full8loom)",
+          "방건우 (Full8loom)"
+        ]
+      }
+    }
+  ]
+}

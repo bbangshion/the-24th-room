@@ -1,0 +1,16 @@
+✔ S01 through S24 have complete trilingual names and exhibition text (2.117667ms)
+✔ direct URLs, explicit entrance, restoration and unknown-room recovery (0.347472ms)
+✔ journey persists visits, ending and language, including updates from another tab (2.703667ms)
+✔ corrupt or unavailable storage leaves an in-memory timeline (0.375303ms)
+✔ each installation is executable and responds to its own control (46.436287ms)
+✔ every enabled photograph has a complete attribution and local variants (15.711615ms)
+✔ built app shell, worker and room aliases use static, versioned paths (5.239803ms)
+✔ each installed control maps the visible handle back to its artwork parameter (0.679189ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 192.298444

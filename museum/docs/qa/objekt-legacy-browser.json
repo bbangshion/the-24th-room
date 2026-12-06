@@ -1,0 +1,56 @@
+[
+  {
+    "route": "atrium",
+    "heading": "The Atrium"
+  },
+  {
+    "route": "map",
+    "heading": "Floor plan"
+  },
+  {
+    "route": "s21",
+    "heading": "Pink Reverie",
+    "tracks": 3,
+    "link": 1
+  },
+  {
+    "route": "room00",
+    "heading": "We Are One"
+  },
+  {
+    "route": "dual/s12-s19",
+    "heading": "Dual Exhibition"
+  },
+  {
+    "route": "personal",
+    "heading": "Personal Exhibition"
+  },
+  {
+    "route": "studio/s21",
+    "heading": "The Studio"
+  },
+  {
+    "route": "collector",
+    "heading": "The Collector"
+  },
+  {
+    "route": "cinema",
+    "heading": "The Cinema"
+  },
+  {
+    "route": "time-gallery",
+    "heading": "Time Gallery"
+  },
+  {
+    "route": "live-museum",
+    "heading": "Live Museum"
+  },
+  {
+    "route": "book/andless/3",
+    "heading": "Orbit and Surface"
+  },
+  {
+    "route": "finale",
+    "heading": "The Finale"
+  }
+]

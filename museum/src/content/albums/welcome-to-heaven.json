@@ -1,0 +1,43 @@
+{
+  "id": "welcome-to-heaven",
+  "date": "2026-10-01",
+  "artist": "tripleS neptune",
+  "kind": "single",
+  "source": "https://www.sonymusic.co.jp/artist/tripleS/info/587252",
+  "secondary": "https://music.apple.com/us/album/welcome-to-heaven-single/6815633826",
+  "market": "jp",
+  "durationSource": "https://itunes.apple.com/lookup?id=6815633826&entity=song",
+  "notes": "Third digital chapter of the Japanese <LOVE&POP> pt.3 project.",
+  "title": "Welcome to Heaven",
+  "dimension": "neptune",
+  "sourceType": "label",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/55/28/53/55285399-9299-0069-86a9-4a7a35bf949a/4547366856477.jpg/100x100bb.jpg",
+  "editionProject": "<LOVE&POP> pt.3",
+  "tracks": [
+    {
+      "title": "Welcome to Heaven",
+      "duration": 212,
+      "source": "https://music.apple.com/us/song/6815634059",
+      "video": "7MMIyGA5pOA",
+      "titleTrack": true,
+      "videoKind": "special-visual",
+      "id": "welcome-to-heaven-01",
+      "durationSource": "https://music.apple.com/us/song/6815634059",
+      "credits": {
+        "lyrics": [
+          "Kanata Okajima"
+        ],
+        "composition": [
+          "Mayu Wakisaka",
+          "Ikki",
+          "Rim's groove",
+          "IRIS"
+        ]
+      },
+      "creditSource": "https://music.bugs.co.kr/track/134062696"
+    }
+  ]
+}

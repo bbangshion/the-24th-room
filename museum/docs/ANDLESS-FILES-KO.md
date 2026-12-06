@@ -1,0 +1,57 @@
+# 파일 변경 목록
+
+첨부 ZIP과 바이트를 비교했습니다. 업데이트 ZIP은 빌드 전 소스입니다. GitHub Actions가 정적 결과를 생성합니다.
+
+| 경로 | 상태 |
+| --- | --- |
+| README.md | 수정 |
+| docs/ANDLESS-FILES-KO.md | 추가 |
+| docs/ANDLESS-PHOTOS-KO.md | 추가 |
+| docs/ANDLESS-QA-KO.md | 추가 |
+| docs/ANDLESS-UPDATE-KO.md | 추가 |
+| docs/CONTENT-KO.md | 수정 |
+| docs/DEPLOY-KO.md | 수정 |
+| docs/qa/andless-cache-change.json | 추가 |
+| docs/qa/andless-idle.json | 추가 |
+| docs/qa/andless-lighthouse.json | 추가 |
+| docs/qa/andless-node-results.txt | 추가 |
+| docs/qa/andless-portraits.json | 추가 |
+| docs/qa/andless-results.json | 추가 |
+| docs/qa/andless-webkit.json | 추가 |
+| index.html | 수정 |
+| public/media/mark.png | 수정 |
+| public/media/sharing.jpg | 추가 |
+| scripts/build.mjs | 수정 |
+| scripts/checks.test.mjs | 수정 |
+| src/app.js | 수정 |
+| src/art-direction.js | 추가 |
+| src/floor-plan.js | 추가 |
+| src/i18n.js | 수정 |
+| src/registry.js | 수정 |
+| src/rooms/s01.js | 수정 |
+| src/rooms/s02.js | 수정 |
+| src/rooms/s03.js | 수정 |
+| src/rooms/s04.js | 수정 |
+| src/rooms/s05.js | 수정 |
+| src/rooms/s06.js | 수정 |
+| src/rooms/s07.js | 수정 |
+| src/rooms/s08.js | 수정 |
+| src/rooms/s09.js | 수정 |
+| src/rooms/s10.js | 수정 |
+| src/rooms/s11.js | 수정 |
+| src/rooms/s12.js | 수정 |
+| src/rooms/s13.js | 수정 |
+| src/rooms/s14.js | 수정 |
+| src/rooms/s15.js | 수정 |
+| src/rooms/s16.js | 수정 |
+| src/rooms/s17.js | 수정 |
+| src/rooms/s18.js | 수정 |
+| src/rooms/s19.js | 수정 |
+| src/rooms/s20.js | 수정 |
+| src/rooms/s21.js | 수정 |
+| src/rooms/s22.js | 수정 |
+| src/rooms/s23.js | 수정 |
+| src/rooms/s24.js | 수정 |
+| src/stage.js | 수정 |
+| src/style.css | 수정 |
+| src/ticket.js | 수정 |

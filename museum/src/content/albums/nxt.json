@@ -1,0 +1,49 @@
+{
+  "id": "nxt",
+  "date": "2023-12-23",
+  "artist": "tripleS",
+  "kind": "single",
+  "source": "https://www.melon.com/album/detail.htm?albumId=11388823",
+  "secondary": "https://www.triples-official.jp/discography/",
+  "market": "kr",
+  "coverSource": "https://music.apple.com/us/album/nxt-just-do-it-single/1737939782",
+  "title": "NXT <Just Do It>",
+  "dimension": "nxt",
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://music.apple.com/us/album/nxt-just-do-it-single/1737939782",
+  "tracks": [
+    {
+      "title": "Just Do It",
+      "duration": 154,
+      "source": "https://music.bugs.co.kr/track/6227183",
+      "video": "s3IfM-u5hVc",
+      "titleTrack": true,
+      "durationSource": "https://music.apple.com/us/album/just-do-it/1737939782?i=1737939977",
+      "videoKind": "performance",
+      "durationMarket": "USA",
+      "id": "nxt-01",
+      "credits": {
+        "composition": [
+          "BADD",
+          "San Yoon",
+          "Louise Frick Sveen"
+        ],
+        "lyrics": [
+          "권지은(MUMW)",
+          "최디디(MUMW)",
+          "이이진",
+          "Jaden Jeong",
+          "San Yoon",
+          "Louise Frick Sveen"
+        ],
+        "arrangement": [
+          "BADD"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11388823"
+    }
+  ]
+}

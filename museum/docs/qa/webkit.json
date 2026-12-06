@@ -1,0 +1,15 @@
+{
+  "engine": "26.5",
+  "device": "iPhone 13 viewport emulation",
+  "root": "http://127.0.0.1:4173/",
+  "checked": [
+    "entrance image",
+    "room alias",
+    "5 rooms and local photographs",
+    "landscape and portrait",
+    "PNG rendering",
+    "Japanese and Korean floor plan",
+    "browser history"
+  ],
+  "status": "pass"
+}

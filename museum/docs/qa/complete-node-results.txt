@@ -1,0 +1,33 @@
+
+> the-24th-room@1.0.0 test
+> node --test scripts/*.test.mjs
+
+✔ S01 through S24 have complete trilingual names and exhibition text (2.107574ms)
+✔ direct URLs, explicit entrance, restoration and unknown-room recovery (0.543125ms)
+✔ journey persists visits, ending and language, including updates from another tab (2.635406ms)
+✔ corrupt or unavailable storage leaves an in-memory timeline (0.34665ms)
+✔ each installation is executable and responds to its own control (44.846182ms)
+✔ every enabled photograph has a complete attribution and local variants (16.659ms)
+✔ built app shell, worker and room aliases use static, versioned paths (7.882813ms)
+✔ each installed control maps the visible handle back to its artwork parameter (0.775785ms)
+✔ verified content graph covers all 24 rooms and each unordered pair once (79.578101ms)
+✔ recording ID, schedule offset, connected credits and title variants are kept distinct (5.026826ms)
+✔ all generated folios render three tracks, a dated source and meaningful localized sections (191.633703ms)
+✔ public Atom yields review-only candidates for the official channel and rejects edited feed IDs (1.130167ms)
+✔ catalogue editions retain their own chapters, credits, and authentic room references (8.550165ms)
+✔ 24 independent trilingual articles, public member records, verified citations and track sources (29.837108ms)
+✔ guide URLs remain independent of the S01–S24 journey and discoveries can be reached with range controls (1.391539ms)
+✔ all 276 room pairs have exactly one order-independent identity and four spatial arrangements (13.462277ms)
+✔ portable exhibit settings preserve the original alphabet and reject unusable payloads (1.450076ms)
+✔ 24 stars round-trip separately from the visitor’s existing record (0.728734ms)
+✔ collection persists validated references and falls back to this session if disk is full (2.617729ms)
+✔ poster sizes, subject types, rights and geometry are separable (11.066752ms)
+✔ Korean programme dates and local lighting use their respective time zones (20.498821ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 389.986622

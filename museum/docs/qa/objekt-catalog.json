@@ -1,0 +1,168 @@
+{
+  "reviewedAt": "2026-11-28",
+  "input": {
+    "origin": "wav-archive-snapshot",
+    "sha256": "ee53da7a3d5f13eb580cfffea127fe5ca7fc08b0cac4e05259befaefc4949a85",
+    "rawRows": 12095,
+    "exactDuplicateRowsDeduplicated": 0
+  },
+  "dates": {
+    "oldestCreatedAt": "2022-08-01T07:27:42.000Z",
+    "latestCreatedAt": "2026-11-27T02:45:11.000Z",
+    "oldestCatalogDate": "2022-08-01",
+    "latestCatalogDate": "2026-11-27",
+    "timeZone": "Asia/Seoul",
+    "catalogDateBasis": "source-createdAt"
+  },
+  "counts": {
+    "total": 12095,
+    "members": {
+      "s01": 604,
+      "s02": 624,
+      "s03": 605,
+      "s04": 603,
+      "s05": 639,
+      "s06": 602,
+      "s07": 616,
+      "s08": 621,
+      "s09": 561,
+      "s10": 545,
+      "s11": 503,
+      "s12": 469,
+      "s13": 499,
+      "s14": 467,
+      "s15": 460,
+      "s16": 468,
+      "s17": 425,
+      "s18": 390,
+      "s19": 414,
+      "s20": 421,
+      "s21": 393,
+      "s22": 365,
+      "s23": 367,
+      "s24": 388,
+      "group": 46
+    },
+    "seasons": {
+      "Atom01": 764,
+      "Atom02": 1979,
+      "Binary01": 1219,
+      "Binary02": 1969,
+      "Cream01": 961,
+      "Cream02": 2147,
+      "Divine01": 1394,
+      "Divine02": 172,
+      "Ever01": 1490
+    },
+    "classes": {
+      "Double": 6509,
+      "First": 3838,
+      "Motion": 176,
+      "Premier": 129,
+      "Special": 1212,
+      "Unit": 37,
+      "Welcome": 190,
+      "Zero": 4
+    },
+    "colours": {
+      "black": 350,
+      "blue": 1966,
+      "green": 1475,
+      "monochrome": 57,
+      "muted": 748,
+      "orange": 605,
+      "pastel": 713,
+      "pink": 295,
+      "red": 1664,
+      "violet": 889,
+      "white": 2259,
+      "yellow": 1074
+    },
+    "front": 12095,
+    "back": 11837
+  },
+  "group": {
+    "+(KR)E": 1,
+    "AAA": 1,
+    "Assemble24": 1,
+    "S1 X S13": 1,
+    "S1 X S9": 2,
+    "S1 x S20": 1,
+    "S10 x S13": 1,
+    "S11 X S14": 2,
+    "S11 x S18": 1,
+    "S13 X S22": 2,
+    "S14 x S23": 1,
+    "S15 x S21": 1,
+    "S16 X S21": 2,
+    "S17 x S24": 1,
+    "S19 X S24": 2,
+    "S2 X S10": 2,
+    "S2 x S8": 1,
+    "S3 X S23": 2,
+    "S3 x S9": 1,
+    "S4 X S18": 2,
+    "S4 x S16": 1,
+    "S5 X S20": 2,
+    "S5 x S22": 1,
+    "S6 X S17": 2,
+    "S6 x S12": 1,
+    "S7 X S15": 2,
+    "S7 x S19": 1,
+    "S8 X S12": 2,
+    "TokyoHaus": 1,
+    "moon": 1,
+    "neptune": 1,
+    "sun": 1,
+    "tripleS": 1,
+    "zenith": 1
+  },
+  "groupWithNamedMembership": 37,
+  "originals": {
+    "rightsStatus": "link-only",
+    "front": {
+      "hosts": {
+        "a6056a84169c4302bbb29edd133b91f1.cosmo.fans": 1,
+        "imagedelivery.net": 10292,
+        "resources.cosmo.fans": 1802
+      },
+      "distinct": 12095,
+      "rejected": 0,
+      "missing": 0
+    },
+    "back": {
+      "hosts": {
+        "imagedelivery.net": 10317,
+        "resources.cosmo.fans": 1520
+      },
+      "distinct": 10019,
+      "rejected": 0,
+      "missing": 258
+    },
+    "embeddedMedia": 0,
+    "upstreamBodiesChecked": 0,
+    "communityThumbnailFieldsNotExported": [
+      "thumbnailImage",
+      "frontImage",
+      "backImage"
+    ]
+  },
+  "swatches": {
+    "trimmed": 15,
+    "convertedRgb": 2,
+    "unavailable": 0,
+    "rejected": 0
+  },
+  "sizes": {
+    "files": 26,
+    "bytes": 4278041,
+    "largestShardBytes": 224581
+  },
+  "sources": {
+    "snapshot": "WAV ARCHIVE / objekt-collection/data/objekt-top.json",
+    "communityUrl": "https://objekt.top/?artist=tripleS",
+    "metadataUrl": "https://objekt.top/api/v1/collections?artist=triples",
+    "officialUrl": "https://www.triplescosmos.com/",
+    "termsUrl": "https://static.cosmo.fans/pages/terms.html"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "s11",
+  "birth": "2004-03-10",
+  "profileSource": "https://www.triples-official.jp/profile/",
+  "reveal": {
+    "date": "2023-01-02",
+    "video": "https://www.youtube.com/watch?v=sgofk7_3Auc",
+    "timeZone": "Asia/Seoul",
+    "method": "individual-reveal",
+    "support": {
+      "title": [
+        "공개일 확인 자료",
+        "Reveal date reference",
+        "公開日の確認資料"
+      ],
+      "url": "https://www.starnewskorea.com/music/2023/01/03/2023010307592534984"
+    },
+    "introductionPublishedAtKst": "2023-01-02T21:00:24+09:00",
+    "videoTitle": "tripleS 트리플에스 : Kotone.SSS",
+    "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q"
+  },
+  "verifiedOn": "2026-11-28",
+  "verificationStatus": "VERIFIED"
+}

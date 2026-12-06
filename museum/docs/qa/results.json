@@ -1,0 +1,77 @@
+{
+  "engine": "158.0.8127.0",
+  "results": [
+    {
+      "name": "cold entry, initial bytes, layout and accessibility",
+      "status": "pass",
+      "result": {
+        "engine": "158.0.8127.0",
+        "bytes": 192775,
+        "roomChunks": 0
+      }
+    },
+    {
+      "name": "tablet and widescreen entry plus 320px with sound controls",
+      "status": "pass",
+      "result": {
+        "viewportWidths": [
+          320,
+          360,
+          767,
+          1440,
+          740
+        ]
+      }
+    },
+    {
+      "name": "all 24 canvases, local portraits, controls, ending and saved progress",
+      "status": "pass",
+      "result": {
+        "scenes": 24,
+        "portraits": 24,
+        "visited": 24
+      }
+    },
+    {
+      "name": "alias, history, language, keyboard and three accessibility views",
+      "status": "pass",
+      "result": {
+        "languages": [
+          "ko",
+          "ja",
+          "en"
+        ]
+      }
+    },
+    {
+      "name": "touch swipe, vertical scroll and reduced motion",
+      "status": "pass",
+      "result": {
+        "leftSwipe": "next",
+        "verticalSwipe": "scroll"
+      }
+    },
+    {
+      "name": "ticket image, native-share payload simulation, download and fallback",
+      "status": "pass",
+      "result": {
+        "width": 1350,
+        "height": 900,
+        "pngBytes": 333553
+      }
+    },
+    {
+      "name": "known room reload offline and unavailable room recovery",
+      "status": "pass",
+      "result": {
+        "returned": "S19",
+        "uncached": "S03 showed retry and navigation"
+      }
+    },
+    {
+      "name": "image request failure and blocked storage keep navigation available",
+      "status": "pass",
+      "result": "Canvas, note and navigation remained usable"
+    }
+  ]
+}

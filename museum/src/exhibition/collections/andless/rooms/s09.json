@@ -1,0 +1,115 @@
+{
+  "id": "s09",
+  "layout": "plate",
+  "order": [
+    "behind",
+    "sound",
+    "visual",
+    "details",
+    "voice"
+  ],
+  "palette": [
+    "#39352b",
+    "#918267",
+    "#ddcda6"
+  ],
+  "title": [
+    "달은 두 장으로 만든다",
+    "A Moon Made of Two Sheets",
+    "二枚でつくる月"
+  ],
+  "essay": [
+    "LOVElution의 〈Seoul Sonyo Sound〉를 먼저 듣고 moon의 〈Dream Dress〉로 가도 좋아요\n〈World Wild Women〉에서는 카에데가 작사로도 참여했어요\n달을 두 장의 종이로 만든 건 겹쳐봐야 보이는 자리를 남겨두고 싶어서예요",
+    "Kaede is individually credited for lyrics on World Wild Women\nThe record sits beside moon’s Dream Dress and the earlier Seoul Sonyo Sound from LOVElution\nThose releases give more than one way of reading her work\nThe paper moon has a shape of its own, and so does the shadow made by the second sheet",
+    "「World Wild Women」でカエデ個人に確認できるのは作詞のクレジット\nmoonの「Dream Dress」や、それ以前のLOVElutionの「Seoul Sonyo Sound」と並べると、活動を読む入口が増える\n月の形は、紙の輪郭と二枚を重ねて生まれる影の両方にある"
+  ],
+  "frame": [
+    "아주 좁은 세로 인화지를 택해 원과 사진 사이에 가는 틈이 남게 했다\n종이가 움직여도 세로 가장자리는 가려지지 않는다",
+    "A very narrow print leaves a thin interval between photograph and disc\nMoving the paper never hides either vertical edge",
+    "細い縦のプリントだから、円とのあいだに細い隙間を残せた\n紙が動いても縦の辺は隠れない"
+  ],
+  "context": [
+    "서울의 공식 공연 사진을 본다면, 여러 사람이 같은 무대를 공유하는 구도부터 볼 수 있다\n방에서는 사진과 종이 달이 그 자리를 나눠 쓴다",
+    "In the official Seoul photo posts, begin with the way several people share a stage\nHere, a photograph and two paper discs share that space",
+    "ソウル公演の公式写真を見るとき、舞台を複数の人がどう分け合うかに目を向ける\nこの部屋では写真と紙の月が場所を分け合う"
+  ],
+  "material": [
+    "누런 종이 · 종이의 그림자",
+    "Warm stock · paper shadow",
+    "黄みのある紙とその影"
+  ],
+  "visual": [
+    "원 둘의 색을 가깝게 맞췄다\n명암보다 얇은 잘린 단면이 두 장의 차이를 말한다",
+    "The two discs are close in tone\nTheir thin cut edges distinguish them more clearly than light and shade do",
+    "二つの円は色を近づけた\n明暗よりも薄い切り口が、二枚の違いを伝える"
+  ],
+  "detail": [
+    "보름이 가까워졌을 때 오른쪽 테두리 안쪽에 또 하나의 둥근 선이 생긴다",
+    "Near the full moon, one more curved line appears just inside the right rim",
+    "満月に近づくと、右の縁の内側にもう一本の丸い線が現れる"
+  ],
+  "discovery": [
+    "종이 달을 보름에 가깝게",
+    "Bring the paper moon close to full",
+    "紙の月を満月に近づける"
+  ],
+  "activity": {
+    "title": [
+      "〈World Wild Women〉 작사 크레딧",
+      "World Wild Women · lyric credits",
+      "「World Wild Women」作詞クレジット"
+    ],
+    "url": "https://www.melon.com/album/detail.htm?albumId=14446876",
+    "date": "2026-08-17",
+    "dateKind": "release",
+    "trackRef": "world-wild-women-01"
+  },
+  "songs": [
+    {
+      "track": "world-wild-women-01",
+      "purpose": "curator",
+      "note": [
+        "종이 달 뒤편에는 카에데의 이름이 있는 〈World Wild Women〉 작사 크레딧",
+        "Behind the paper moon, Kaede’s lyric credit for “World Wild Women”",
+        "紙の月の裏側に、カエデの名がある「World Wild Women」の作詞クレジット"
+      ]
+    },
+    {
+      "track": "dream-dress-01",
+      "purpose": "dimension",
+      "note": [
+        "moon의 싱글로 종이 달을 바라보는 방향을 바꾼다",
+        "Let moon’s single give you another angle on the paper moon",
+        "moonのシングルを入口に、紙の月を別の角度から見る"
+      ]
+    },
+    {
+      "track": "muhan-05",
+      "purpose": "dimension",
+      "note": [
+        "두 장의 종이가 남기는 밀도 차이를 오래된 LOVElution 음원과 함께 본다",
+        "Compare the thickness of the two sheets with an earlier LOVElution recording in view",
+        "二枚の紙がつくる厚みを、過去のLOVElutionの音源とともに見る"
+      ]
+    }
+  ],
+  "quote": {
+    "id": "s09-voice-01",
+    "interview": "broadway",
+    "original": "it transports me into a fantasy world upon hearing it.",
+    "translation": [
+      "듣는 순간 상상의 세계로 데려가 줘요.",
+      null,
+      "聴くと空想の世界に連れていってくれるんです。"
+    ],
+    "context": [
+      "LOVElution 앨범에서 좋아하는 곡으로 〈Seoul Sonyo Sound〉를 고른 이유",
+      "Why she chose “Seoul Sonyo Sound” as her favorite on the LOVElution release",
+      "LOVElutionの作品から「Seoul Sonyo Sound」を選んだ理由"
+    ],
+    "timestamp": null,
+    "verifiedAt": "2026-11-28",
+    "speaker": "s09"
+  },
+  "verifiedAt": "2026-11-28"
+}

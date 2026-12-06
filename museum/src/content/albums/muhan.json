@@ -1,0 +1,237 @@
+{
+  "id": "muhan",
+  "date": "2023-08-17",
+  "artist": "tripleS",
+  "kind": "ep",
+  "source": "https://www.melon.com/album/detail.htm?albumId=11307474",
+  "secondary": "https://www.triples-official.jp/discography/",
+  "market": "kr",
+  "coverSource": "https://music.apple.com/us/album/lovelution/1737943607",
+  "title": "LOVElution <ↀ>",
+  "dimension": "lovelution",
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://music.apple.com/us/album/lovelution/1737943607",
+  "tracks": [
+    {
+      "title": "ↀ",
+      "duration": 61,
+      "source": "https://www.melon.com/song/detail.htm?songId=36705766",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/8576/1737943607?i=1737943611",
+      "durationMarket": "USA",
+      "id": "muhan-01",
+      "credits": {
+        "composition": [
+          "BADD"
+        ],
+        "arrangement": [
+          "BADD"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11307474",
+      "performers": [
+        "s10",
+        "s14"
+      ],
+      "participationSource": "https://www.melon.com/album/detail.htm?albumId=11307474",
+      "participationScope": "named-person"
+    },
+    {
+      "title": "Girls’ Capitalism",
+      "en": "Girls' Capitalism",
+      "duration": 218,
+      "source": "https://music.bugs.co.kr/track/6212810",
+      "video": "OvtoY0lfYJ8",
+      "titleTrack": true,
+      "durationSource": "https://music.apple.com/us/album/girls-capitalism/1737943607?i=1737943621",
+      "durationMarket": "USA",
+      "id": "muhan-02",
+      "credits": {
+        "composition": [
+          "EL CAPITXN",
+          "Vendors (Louis)",
+          "Vendors (Nano)",
+          "Maria Marcus",
+          "Jonna Hall",
+          "Jongsoo Kim"
+        ],
+        "lyrics": [
+          "Jaden Jeong",
+          "전지은"
+        ],
+        "arrangement": [
+          "EL CAPITXN",
+          "Vendors (Louis)",
+          "Vendors (Nano)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11307474"
+    },
+    {
+      "title": "복합성 (Complexity)",
+      "ko": "복합성",
+      "en": "Complexity",
+      "duration": 158,
+      "source": "https://www.melon.com/song/detail.htm?songId=36705768",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/complexity/1737943607?i=1737943625",
+      "durationMarket": "USA",
+      "id": "muhan-03",
+      "credits": {
+        "composition": [
+          "BADD",
+          "San Yoon",
+          "Maria Marcus",
+          "MLC"
+        ],
+        "lyrics": [
+          "Jaden Jeong",
+          "G-high (MonoTree)"
+        ],
+        "arrangement": [
+          "BADD"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11307474"
+    },
+    {
+      "title": "Black Soul Dress",
+      "duration": 217,
+      "source": "https://music.bugs.co.kr/track/6212812",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/black-soul-dress/1737943607?i=1737943631",
+      "durationMarket": "USA",
+      "id": "muhan-04",
+      "credits": {
+        "composition": [
+          "Park SoHyun",
+          "Fuxxy (MonoTree)",
+          "Anymasingga (MonoTree)",
+          "Alina Smith (LYRE)",
+          "Annalise Morelli (LYRE)",
+          "Ciara Muscat",
+          "권애진 (MonoTree)"
+        ],
+        "lyrics": [
+          "Park SoHyun",
+          "Fuxxy (MonoTree)",
+          "Anymasigga (MonoTree)",
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "Park SoHyun",
+          "Fuxxy (MonoTree)",
+          "Anymasingga (MonoTree)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11307474",
+      "participations": [
+        {
+          "memberId": "s14",
+          "roles": [
+            "lyrics",
+            "composition",
+            "arrangement",
+            "vocal-direction"
+          ],
+          "source": "https://www.melon.com/album/detail.htm?albumId=11307474"
+        }
+      ]
+    },
+    {
+      "title": "Seoul Sonyo Sound",
+      "duration": 150,
+      "source": "https://www.melon.com/song/detail.htm?songId=36705770",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/seoul-sonyo-sound/1737943607?i=1737943971",
+      "durationMarket": "USA",
+      "id": "muhan-05",
+      "credits": {
+        "composition": [
+          "Hymax",
+          "View"
+        ],
+        "lyrics": [
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "Hymax"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11307474"
+    },
+    {
+      "title": "Cry Baby",
+      "duration": 157,
+      "source": "https://www.melon.com/song/detail.htm?songId=36705771",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/cry-baby/1737943607?i=1737943975",
+      "durationMarket": "USA",
+      "id": "muhan-06",
+      "credits": {
+        "composition": [
+          "SSo",
+          "노주환",
+          "Sofia Vivere"
+        ],
+        "lyrics": [
+          "이이진",
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "SSo"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11307474"
+    },
+    {
+      "title": "Speed Love",
+      "duration": 148,
+      "source": "https://music.bugs.co.kr/track/6212815",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/speed-love/1737943607?i=1737943979",
+      "durationMarket": "USA",
+      "id": "muhan-07",
+      "credits": {
+        "composition": [
+          "Artronic Waves"
+        ],
+        "lyrics": [
+          "Artronic Waves",
+          "Safira K"
+        ],
+        "arrangement": [
+          "Artronic Waves"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11307474"
+    },
+    {
+      "title": "Number 8",
+      "duration": 76,
+      "source": "https://www.melon.com/song/detail.htm?songId=36705773",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/number-8/1737943607?i=1737943983",
+      "durationMarket": "USA",
+      "id": "muhan-08",
+      "credits": {
+        "composition": [
+          "BADD"
+        ],
+        "arrangement": [
+          "BADD"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11307474",
+      "performers": [
+        "s01",
+        "s09"
+      ],
+      "participationSource": "https://www.melon.com/album/detail.htm?albumId=11307474",
+      "participationScope": "named-person"
+    }
+  ]
+}

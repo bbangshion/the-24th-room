@@ -1,0 +1,100 @@
+{
+  "id": "world-wild-women",
+  "date": "2026-08-17",
+  "artist": "tripleS",
+  "kind": "ost",
+  "source": "https://www.melon.com/album/detail.htm?albumId=14446876",
+  "secondary": "https://music.apple.com/us/album/world-wild-women-single/6800363331",
+  "market": "kr",
+  "durationSource": "https://itunes.apple.com/lookup?id=6800363331&entity=song",
+  "notes": "Theme for tripleS × 1theK Badge War 4. The distributor lists tripleS as artist and names moon’s members in the lyric and production credit.",
+  "title": "<World Wild Women>",
+  "dimension": null,
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/be/87/d4/be87d4be-6c7d-1c77-14d8-f70b18db3c9b/885288282672.jpg/100x100bb.jpg",
+  "productionUnit": "moon",
+  "tracks": [
+    {
+      "title": "World Wild Women",
+      "duration": 163,
+      "source": "https://music.apple.com/us/song/6800363336",
+      "video": "QO2IstuITp4",
+      "titleTrack": true,
+      "aliases": [
+        "<World Wild Women>"
+      ],
+      "videoKind": "official-audio",
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=14446876",
+      "participations": [
+        {
+          "memberId": "s09",
+          "roles": [
+            "lyrics"
+          ],
+          "source": "https://www.melon.com/album/detail.htm?albumId=14446876"
+        },
+        {
+          "memberId": "s14",
+          "roles": [
+            "lyrics"
+          ],
+          "source": "https://www.melon.com/album/detail.htm?albumId=14446876"
+        },
+        {
+          "memberId": "s17",
+          "roles": [
+            "lyrics"
+          ],
+          "source": "https://www.melon.com/album/detail.htm?albumId=14446876"
+        },
+        {
+          "memberId": "s20",
+          "roles": [
+            "lyrics"
+          ],
+          "source": "https://www.melon.com/album/detail.htm?albumId=14446876"
+        },
+        {
+          "memberId": "s22",
+          "roles": [
+            "lyrics"
+          ],
+          "source": "https://www.melon.com/album/detail.htm?albumId=14446876"
+        },
+        {
+          "memberId": "s24",
+          "roles": [
+            "lyrics"
+          ],
+          "source": "https://www.melon.com/album/detail.htm?albumId=14446876"
+        }
+      ],
+      "id": "world-wild-women-01",
+      "durationSource": "https://music.apple.com/us/song/6800363336",
+      "credits": {
+        "composition": [
+          "EL CAPITXN",
+          "Vendors (Zenur)",
+          "ARINEH KARIMI",
+          "Maria Marcus",
+          "Kristin Carpenter"
+        ],
+        "lyrics": [
+          "Kaede",
+          "Park SoHyun",
+          "Lynn",
+          "Park ShiOn",
+          "Sullin",
+          "JiYeon"
+        ],
+        "arrangement": [
+          "EL CAPITXN",
+          "Vendors (Zenur)"
+        ]
+      }
+    }
+  ]
+}

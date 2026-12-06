@@ -1,0 +1,115 @@
+{
+  "id": "s17",
+  "layout": "standard",
+  "order": [
+    "visual",
+    "sound",
+    "details",
+    "voice",
+    "behind"
+  ],
+  "palette": [
+    "#343329",
+    "#89816a",
+    "#c5bba0"
+  ],
+  "title": [
+    "초점이 빠져나가는 창",
+    "A Window the Focus Slips Through",
+    "焦点が抜けていく窓"
+  ],
+  "essay": [
+    "린의 NXT 〈Just Do It〉은 음원이 나온 날과 린의 개인 소개 영상이 열린 날이 달라요\nmoon의 〈Dream Dress〉, 〈World Wild Women〉의 작사 크레딧까지 같이 걸었어요\n눈앞 창틀과 뒤쪽 바닥선이 붙었다가 떨어지는 자리에서 하나씩 열어 봐요",
+    "NXT’s Just Do It and Lynn’s introduction film have different publication dates\nHer later record includes moon’s Dream Dress and a lyric credit on World Wild Women\nThe window and the floor line briefly seem to coincide here, then separate\nLook again once you can see how each was put in place",
+    "リンが参加したNXTの「Just Do It」は、本人の紹介映像とは配信日が異なる\n2026年のmoon「Dream Dress」へ続く記録には、「World Wild Women」の作詞クレジットもある\n窓枠と床の線は一度重なって見えるが、すぐに離れる\n一人の別々の記録を、それぞれの位置に置く"
+  ],
+  "frame": [
+    "사진의 어두운 옷은 가까운 창 앞에 두었을 때, 먼 벽의 밝은 축과 한 번에 읽힌다",
+    "The dark costume stands near the window, where it can be read at once with the much brighter axis of the far wall",
+    "暗い衣装は窓の手前にあり、遠い壁の明るい軸と同時に目に入る"
+  ],
+  "context": [
+    "〈Andless〉 인터뷰에서 린은 앞으로 여러 콘셉트와 퍼포먼스에 도전하고 싶다고 답했다\n여기의 창 역시 같은 장면을 다른 거리에서 다시 보게 한다",
+    "In an “Andless” interview, Lynn talked about trying diverse concepts and performances\nThis window also invites a second look at one scene from a different distance",
+    "「Andless」のインタビューでリンは、さまざまなコンセプトやパフォーマンスに挑みたいと答えた\nこの窓も、同じ場面を別の距離から見直す場所だ"
+  ],
+  "material": [
+    "모래빛 회반죽 · 흐린 창틀",
+    "Sand plaster · hazed window frame",
+    "砂色の漆喰と霞んだ窓枠"
+  ],
+  "visual": [
+    "인화지의 테두리가 뚜렷하게 남아 있어야 멀어지는 선이 얼마나 흐려졌는지 알 수 있다",
+    "The print's clear edge provides a reference for how soft a receding line has become",
+    "プリントの縁が鮮明だから、遠ざかる線がどれだけ霞んだかがわかる"
+  ],
+  "detail": [
+    "창축과 바닥선이 맞아 보이다가, 가까운 창의 오른쪽에서 다시 갈라진다",
+    "The window axis and floor line seem to meet, then draw apart to the right of the near pane",
+    "窓の軸と床の線が重なって見え、手前の窓の右でまた分かれる"
+  ],
+  "discovery": [
+    "창 너머 거리를 중간보다 조금 가깝게",
+    "Bring the far window a little closer than halfway",
+    "窓の奥行きを中ほどより少し手前に"
+  ],
+  "activity": {
+    "title": [
+      "moon 〈Dream Dress〉 싱글",
+      "moon · Dream Dress",
+      "moon「Dream Dress」"
+    ],
+    "url": "https://www.youtube.com/watch?v=jDheHeO5qYE",
+    "date": "2026-08-01",
+    "dateKind": "release",
+    "trackRef": "dream-dress-01"
+  },
+  "songs": [
+    {
+      "track": "nxt-01",
+      "purpose": "dimension",
+      "note": [
+        "NXT의 〈Just Do It〉 음원과 공식 소개 영상이 공개된 날짜 비교하기",
+        "Compare the release dates of NXT’s “Just Do It” and the official introduction film",
+        "NXTの「Just Do It」と公式紹介映像、それぞれの公開日を見比べる"
+      ]
+    },
+    {
+      "track": "dream-dress-01",
+      "purpose": "dimension",
+      "note": [
+        "후자의 창을 열어 moon의 별도 활동으로 시선을 옮긴다",
+        "Open the later window onto a release in moon’s own name",
+        "後ろの窓を開き、moon名義の活動へ目を移す"
+      ]
+    },
+    {
+      "track": "world-wild-women-01",
+      "purpose": "curator",
+      "note": [
+        "린이 가사를 쓴 기록을 눈에 들어오는 가장자리 쪽에 놓았다",
+        "Lynn’s lyric credit sits at the edge that first catches the eye",
+        "先に目に入る方の縁に、リンの作詞の記録を置いた"
+      ]
+    }
+  ],
+  "quote": {
+    "id": "s17-voice-01",
+    "interview": "andle",
+    "original": "I want to challenge myself with diverse concepts and performances",
+    "translation": [
+      "여러 콘셉트와 퍼포먼스에 도전하고 싶어요.",
+      null,
+      "さまざまなコンセプトやパフォーマンスに挑戦したいです。"
+    ],
+    "context": [
+      "〈Andless〉 이후의 개인 활동 목표를 묻는 질문에서",
+      "On her own goals after “Andless.”",
+      "「Andless」のあとに目指すことについて"
+    ],
+    "timestamp": null,
+    "verifiedAt": "2026-11-28",
+    "speaker": "s17"
+  },
+  "verifiedAt": "2026-11-28"
+}

@@ -1,0 +1,2594 @@
+[
+  {
+    "path": "src/i18n.js",
+    "field": "ko.exhibitionLoading",
+    "before": "전시 자료를 열고 있습니다.",
+    "after": "전시 자료 여는 중"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ko.exhibitionError",
+    "before": "자료를 열지 못했습니다.",
+    "after": "전시 자료를 열지 못했어요"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ko.soundError",
+    "before": "환경음을 재생할 수 없습니다. 화면을 한 번 터치한 뒤 다시 켜 보세요.",
+    "after": "환경음을 재생하지 못했어요. 화면을 한 번 터치한 뒤 다시 켜 보세요."
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ko.fan",
+    "before": "tripleS를 바탕으로 만든 비공식 팬 전시입니다.",
+    "after": "tripleS 비공식 팬 전시"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ko.mapIntro",
+    "before": "관람 순서를 정하거나, 한 방부터 바로 들어가세요.",
+    "after": "동선을 고르거나 마음에 드는 방부터 관람하기"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ko.allVisited",
+    "before": "스물네 개의 방을 모두 관람했습니다.",
+    "after": "24개 방 관람 완료"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ko.endingNote",
+    "before": "같은 복도로 돌아왔습니다. 이제 어느 문 앞에서 오래 머물렀는지 떠올려 보세요.",
+    "after": "복도로 돌아와 유난히 발걸음이 느려졌던 방을 떠올려 보세요"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ko.ticketRetry",
+    "before": "다시 만들기",
+    "after": "티켓 다시 만들기"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ko.ticketPending",
+    "before": "티켓을 만들고 있습니다.",
+    "after": "티켓 만드는 중"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ko.ticketFail",
+    "before": "티켓을 만들 수 없습니다. 다시 시도해 주세요.",
+    "after": "티켓을 만들지 못했어요"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ko.ticketSaved",
+    "before": "저장할 이미지가 준비됐습니다.",
+    "after": "티켓 이미지를 저장할 수 있어요"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ko.shareFail",
+    "before": "PNG를 저장하거나 아래 링크를 복사해 공유할 수 있습니다.",
+    "after": "PNG를 저장하거나 아래 링크를 복사해 공유하기"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ko.linkCopied",
+    "before": "전시 링크를 복사했습니다.",
+    "after": "전시 링크를 복사했어요"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ko.copyFail",
+    "before": "이 전시의 주소는 아래에서 복사할 수 있습니다.",
+    "after": "아래에서 전시 주소를 직접 복사할 수 있어요"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ko.sceneFail",
+    "before": "작품을 불러오지 못했습니다. 노트를 읽거나 다른 방으로 이동할 수 있습니다.",
+    "after": "작품을 불러오지 못했어요. 노트를 읽거나 다른 방으로 이동할 수 있어요."
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ko.offline",
+    "before": "연결이 끊겼습니다. 이전에 열어 본 방을 계속 볼 수 있습니다.",
+    "after": "연결이 끊겼어요. 이 기기에 저장된 방은 계속 볼 수 있어요."
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ko.online",
+    "before": "인터넷에 다시 연결됐습니다.",
+    "after": "인터넷에 다시 연결됐어요"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ko.missing",
+    "before": "이 주소의 방을 찾을 수 없습니다.",
+    "after": "해당 주소의 방이 없어요"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ko.endingLocked",
+    "before": "24개 방을 모두 관람하면 마지막 상영이 열립니다.",
+    "after": "24개 방을 모두 둘러보면 마지막 상영을 볼 수 있어요"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ko.storageError",
+    "before": "이 기기의 브라우저 설정 때문에 관람 기록을 다음 방문까지 보관할 수 없습니다.",
+    "after": "브라우저 설정으로 다음 방문까지 관람 기록을 저장할 수 없어요"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "en.exhibitionLoading",
+    "before": "Opening exhibition materials.",
+    "after": "Opening the exhibition"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "en.exhibitionError",
+    "before": "The materials could not be opened.",
+    "after": "Couldn’t open the exhibition"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "en.artView",
+    "before": "View artwork",
+    "after": "Artwork only"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "en.sound",
+    "before": "Sound",
+    "after": "Ambient sound"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "en.soundOn",
+    "before": "Turn sound on",
+    "after": "Turn ambient sound on"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "en.soundOff",
+    "before": "Turn sound off",
+    "after": "Turn ambient sound off"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "en.soundError",
+    "before": "Sound is unavailable. Tap the page once and try again.",
+    "after": "Couldn’t play the ambient sound. Tap the page once, then turn the sound on again."
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "en.fan",
+    "before": "An independent fan-made exhibition inspired by tripleS.",
+    "after": "An unofficial tripleS fan exhibition"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "en.mapIntro",
+    "before": "Choose a route through the exhibition, or start with a single room.",
+    "after": "Follow a route or start with a room of your choice"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "en.allVisited",
+    "before": "You have visited all twenty-four rooms.",
+    "after": "All 24 rooms visited"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "en.endingNote",
+    "before": "You are back in the same corridor. Take a moment to remember which doorway made you linger.",
+    "after": "Back in the corridor, think of the room where you stopped a little longer"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "en.ticketRetry",
+    "before": "Make it again",
+    "after": "Make a new ticket"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "en.ticketPending",
+    "before": "Preparing your ticket.",
+    "after": "Making your ticket"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "en.ticketFail",
+    "before": "The ticket could not be made. Please try again.",
+    "after": "Couldn’t make the ticket"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "en.ticketSaved",
+    "before": "The image is ready to save.",
+    "after": "Ticket image ready to save"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "en.shareFail",
+    "before": "Save the PNG or copy the link below to share it.",
+    "after": "Save the PNG or share using the link below"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "en.linkCopied",
+    "before": "Exhibition link copied.",
+    "after": "Exhibition link copied"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "en.copyFail",
+    "before": "You can copy the exhibition address below.",
+    "after": "Copy the exhibition address from the field below"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "en.sceneFail",
+    "before": "This artwork is unavailable. You can read its note or continue to another room.",
+    "after": "Couldn’t load this work. Read the note or choose another room."
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "en.offline",
+    "before": "You’re offline. Rooms already opened on this device are still available.",
+    "after": "You’re offline. Rooms cached on this device are still available."
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "en.online",
+    "before": "You’re back online.",
+    "after": "Back online"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "en.missing",
+    "before": "There’s no room at this address.",
+    "after": "No room found at this address"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "en.endingLocked",
+    "before": "Visit all 24 rooms to open the final screening.",
+    "after": "Visit all 24 rooms to open the final screening"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "en.storageError",
+    "before": "Your browser settings prevent this device from keeping visit history between sessions.",
+    "after": "Your browser can’t save visit history between sessions"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ja.exhibitionLoading",
+    "before": "展示資料を開いています。",
+    "after": "展示資料を読み込み中"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ja.exhibitionError",
+    "before": "資料を開けませんでした。",
+    "after": "展示資料を開けませんでした"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ja.artView",
+    "before": "作品だけ観る",
+    "after": "作品だけを見る"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ja.soundError",
+    "before": "環境音を再生できません。画面を一度タップしてから、もう一度お試しください。",
+    "after": "環境音を再生できませんでした。画面を一度タップしてから、環境音を入れ直してください。"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ja.fan",
+    "before": "tripleSに着想を得た非公式のファンメイド展示です。",
+    "after": "tripleSの非公式ファン展示"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ja.mapIntro",
+    "before": "順路を選ぶか、気になる部屋からお入りください。",
+    "after": "順路を選ぶか、気になる部屋から"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ja.allVisited",
+    "before": "24の部屋をすべて鑑賞しました。",
+    "after": "24室すべて鑑賞済み"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ja.endingNote",
+    "before": "同じ廊下に戻ってきました。どの扉の前で足を止めたか、少し思い出してみてください。",
+    "after": "廊下に戻ったら、思わず足を止めた部屋を思い出してみる"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ja.ticketRetry",
+    "before": "もう一度作る",
+    "after": "チケットを作り直す"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ja.ticketPending",
+    "before": "チケットを作成しています。",
+    "after": "チケットを作成中"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ja.ticketFail",
+    "before": "チケットを作成できませんでした。もう一度お試しください。",
+    "after": "チケットを作成できませんでした"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ja.ticketSaved",
+    "before": "画像を保存できます。",
+    "after": "チケット画像を保存できます"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ja.shareFail",
+    "before": "PNGを保存するか、下のリンクをコピーして共有できます。",
+    "after": "PNGを保存、または下のリンクをコピーして共有"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ja.linkCopied",
+    "before": "展示リンクをコピーしました。",
+    "after": "展示リンクをコピーしました"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ja.copyFail",
+    "before": "下の欄から展示のアドレスをコピーできます。",
+    "after": "下の欄から展示アドレスを直接コピーできます"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ja.offline",
+    "before": "オフラインです。この端末で一度開いた部屋は引き続き鑑賞できます。",
+    "after": "オフラインです。この端末に保存された部屋は引き続き鑑賞できます。"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ja.online",
+    "before": "インターネットに再接続しました。",
+    "after": "オンラインに戻りました"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ja.missing",
+    "before": "このアドレスの部屋が見つかりません。",
+    "after": "このアドレスの部屋が見つかりません"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ja.endingLocked",
+    "before": "24の部屋をすべて観ると、最後の上映が始まります。",
+    "after": "24室すべてを観ると最後の上映が開きます"
+  },
+  {
+    "path": "src/i18n.js",
+    "field": "ja.storageError",
+    "before": "ブラウザーの設定により、鑑賞記録を次回まで保存できません。",
+    "after": "ブラウザーの設定により、鑑賞記録を次回まで保存できません"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ko.preservedPrint",
+    "before": "전시 사진은 ASSEMBLE24 쇼케이스에서 가져왔다.",
+    "after": "전시 사진 · ASSEMBLE24 쇼케이스"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "en.preservedPrint",
+    "before": "The print comes from the ASSEMBLE24 showcase.",
+    "after": "Portrait from the ASSEMBLE24 showcase"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ja.preservedPrint",
+    "before": "プリントはASSEMBLE24のショーケースから。",
+    "after": "展示写真 · ASSEMBLE24ショーケース"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ko.finishedSky",
+    "before": "스물네 개의 빛이 한 궤적에 닿았다.",
+    "after": "스물네 점을 이은 별자리"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "en.finishedSky",
+    "before": "Twenty-four lights meet along one path.",
+    "after": "A constellation of 24 connected lights"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ja.finishedSky",
+    "before": "24の光が一つの軌跡に重なる。",
+    "after": "24の光を結んだ星図"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ko.skyNote",
+    "before": "빛을 고르면 그 방의 작품이 보인다. 다녀온 방은 가는 선으로 이어진다.",
+    "after": "별을 고르면 작품 소개가 열려요. 관람한 방 사이에 선이 생겨요."
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "en.skyNote",
+    "before": "Select a light to see its work. A fine line joins the rooms you have visited.",
+    "after": "Choose a star to read about its room. Lines mark connections between rooms you’ve visited."
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ja.skyNote",
+    "before": "光を選ぶと、その部屋の作品が現れる。訪れた部屋を細い線が結ぶ。",
+    "after": "星を選ぶと作品紹介が開きます。訪れた部屋のあいだには線が引かれます。"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ko.pairIntro",
+    "before": "두 방을 고르면 각 방의 빛과 표면이 하나의 건축 안에 놓인다.",
+    "after": "두 방을 고른 뒤 두 조명이 만나는 지점을 옮겨 보세요"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "en.pairIntro",
+    "before": "Choose two rooms and set their light and surfaces in one architectural frame.",
+    "after": "Pick two rooms and move the seam between their lights"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ja.pairIntro",
+    "before": "二つの部屋を選ぶと、それぞれの光と表面が一つの空間に収まる。",
+    "after": "二つの部屋を選んで、照明の境目を動かす"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ko.pairInvalid",
+    "before": "서로 다른 두 방을 골라 주세요.",
+    "after": "서로 다른 두 방을 골라 주세요"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "en.pairInvalid",
+    "before": "Choose two different rooms.",
+    "after": "Choose two different rooms"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ja.pairInvalid",
+    "before": "異なる二つの部屋を選んでください。",
+    "after": "異なる二つの部屋を選んでください"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ko.privateExhibit",
+    "before": "선택한 작품의 순서를 정하고 표지를 편집한다. 이 전시의 관람 순서는 당신이 정한다.",
+    "after": "작품 순서를 정하고 전시 표지를 만들어 보세요"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "en.privateExhibit",
+    "before": "Edit the cover and decide which work follows which. This exhibition runs in the order you choose.",
+    "after": "Put your works in viewing order and design a cover"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ja.privateExhibit",
+    "before": "選んだ作品を並べ、表紙を編集する。鑑賞の順番はあなたが決める。",
+    "after": "作品を鑑賞順に並べて、表紙を作る"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ko.artEmpty",
+    "before": "작품을 한 개 이상 골라 주세요.",
+    "after": "작품을 하나 이상 골라 주세요"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "en.artEmpty",
+    "before": "Choose at least one work.",
+    "after": "Choose at least one work"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ja.artEmpty",
+    "before": "作品を一つ以上選んでください。",
+    "after": "作品を一つ以上選んでください"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ko.limits",
+    "before": "최대 12개 작품을 고를 수 있어요.",
+    "after": "작품은 12개까지 고를 수 있어요"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "en.limits",
+    "before": "Choose up to 12 works.",
+    "after": "Choose up to 12 works"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ja.limits",
+    "before": "作品は12点まで選べます。",
+    "after": "作品は12点まで"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ko.saved",
+    "before": "이 기기에 저장했어요.",
+    "after": "이 브라우저에 저장했어요"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "en.saved",
+    "before": "Saved in this browser.",
+    "after": "Saved in this browser"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ja.saved",
+    "before": "このブラウザーに保存しました。",
+    "after": "このブラウザーに保存しました"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ko.memory",
+    "before": "현재 탭에서 이용할 수 있어요. 파일로 내보내면 다시 가져올 수 있어요.",
+    "after": "현재 탭에서 이용할 수 있어요. 다음에도 열려면 파일로 내보내 두세요."
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "en.memory",
+    "before": "Available in this tab. Export a file to restore your work later.",
+    "after": "Available in this tab. Export a file to open it again later."
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ja.memory",
+    "before": "このタブで使えます。ファイルに書き出すと後で復元できます。",
+    "after": "このタブで使えます。後で開くにはファイルに書き出してください。"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ko.already",
+    "before": "이미 소장첩에 있어요.",
+    "after": "이미 소장첩에 있어요"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "en.already",
+    "before": "This is already in your collection.",
+    "after": "Already in your collection"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ja.already",
+    "before": "すでにコレクションに入っています。",
+    "after": "すでにコレクションに入っています"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ko.full",
+    "before": "저장 한도에 도달했어요.",
+    "after": "소장첩 저장 한도에 도달했어요"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "en.full",
+    "before": "This collection has reached its storage limit.",
+    "after": "Collection storage is full"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ja.full",
+    "before": "コレクションの保存上限に達しました。",
+    "after": "コレクションの保存上限に達しました"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ko.copied",
+    "before": "링크를 복사했어요.",
+    "after": "링크를 복사했어요"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "en.copied",
+    "before": "Link copied.",
+    "after": "Link copied"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ja.copied",
+    "before": "リンクをコピーしました。",
+    "after": "リンクをコピーしました"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ko.shareReady",
+    "before": "링크를 만들었어요. 파일로도 보관할 수 있어요.",
+    "after": "공유 링크를 만들었어요"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "en.shareReady",
+    "before": "Your link is ready. You can also save a file.",
+    "after": "Share link ready"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ja.shareReady",
+    "before": "リンクができました。ファイルでも保存できます。",
+    "after": "共有リンクができました"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ko.invalid",
+    "before": "전시 정보를 열 수 없어요. 새로 구성하거나 올바른 파일을 가져와 주세요.",
+    "after": "전시를 열 수 없어요. 새 전시를 만들거나 저장해 둔 파일을 불러오세요."
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "en.invalid",
+    "before": "We could not open the exhibition data. Create a new one or import a valid file.",
+    "after": "Couldn’t open this exhibition. Start a new one or import a saved file."
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ja.invalid",
+    "before": "展示データを開けませんでした。新しく作るか、有効なファイルを読み込んでください。",
+    "after": "展覧会を開けませんでした。新しく作るか、保存したファイルを読み込んでください。"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ko.restored",
+    "before": "파일을 불러왔어요.",
+    "after": "파일을 불러왔어요"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "en.restored",
+    "before": "File loaded.",
+    "after": "File loaded"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ja.restored",
+    "before": "ファイルを読み込みました。",
+    "after": "ファイルを読み込みました"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ko.empty",
+    "before": "아직 기록한 작품이 없어요.",
+    "after": "아직 소장첩에 담은 작품이 없어요"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "en.empty",
+    "before": "No works saved yet.",
+    "after": "No works saved yet"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ja.empty",
+    "before": "まだ記録した作品がありません。",
+    "after": "保存した作品はまだありません"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ko.backupText",
+    "before": "기기 옮기기 전에 전시와 소장첩을 파일로 보관할 수 있어요.",
+    "after": "기기나 브라우저를 바꾸기 전에 전시와 소장첩을 파일로 내보낼 수 있어요"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "en.backupText",
+    "before": "Export your exhibitions and collection before switching browsers or devices.",
+    "after": "Export your exhibitions and collection before switching devices or browsers"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ja.backupText",
+    "before": "ブラウザーや機種を変える前に、展覧会とコレクションをファイルで保存できます。",
+    "after": "端末やブラウザーを変える前に、展覧会とコレクションを書き出せます"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ko.rights",
+    "before": "초상을 출력할 때는 해당 사진의 출처와 라이선스를 함께 싣습니다.",
+    "after": "초상을 넣으면 포스터에 사진 출처와 라이선스도 함께 실려요"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "en.rights",
+    "before": "Portraits printed with this design carry their source and license.",
+    "after": "Portraits on the poster include a photo credit and license"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ja.rights",
+    "before": "肖像を印刷する場合は、出典とライセンスを添えます。",
+    "after": "肖像を入れると、ポスターに写真の出典とライセンスも入ります"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ko.pngReady",
+    "before": "이미지가 준비됐어요.",
+    "after": "이미지를 저장할 수 있어요"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "en.pngReady",
+    "before": "The image is ready.",
+    "after": "Image ready to save"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ja.pngReady",
+    "before": "画像ができました。",
+    "after": "画像を保存できます"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ko.pngFail",
+    "before": "이미지를 만들 수 없어요. 작은 출력 크기나 추상 그래픽을 골라 다시 시도하세요.",
+    "after": "이미지를 만들지 못했어요. 출력 크기를 줄이거나 추상 그래픽으로 다시 시도해 보세요."
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "en.pngFail",
+    "before": "Could not make the image. Try a smaller format or an abstract graphic.",
+    "after": "Couldn’t make the image. Try a smaller size or an abstract graphic."
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ja.pngFail",
+    "before": "画像を作成できませんでした。小さいサイズや抽象グラフィックでお試しください。",
+    "after": "画像を作成できませんでした。サイズを小さくするか、抽象グラフィックでお試しください。"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ko.orderNote",
+    "before": "이곳의 순서는 이번 확장판에서 처음 들어간 방부터 기록한다.",
+    "after": "이 목록에는 방문 순서를 기록하기 시작한 뒤에 들른 방이 담겨 있어요"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "en.orderNote",
+    "before": "This order starts with the first rooms opened in this edition of the site.",
+    "after": "This list includes rooms visited since visit-order recording began"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ja.orderNote",
+    "before": "この順番は、この拡張版で初めて訪れた部屋から記録される。",
+    "after": "鑑賞順を記録し始めてから訪れた部屋を並べています"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ko.finishGate",
+    "before": "스물네 방을 관람하면 이 장을 열 수 있어요.",
+    "after": "24개 방 관람을 마치면 열리는 마지막 장"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "en.finishGate",
+    "before": "This chapter opens after visiting the twenty-four rooms.",
+    "after": "Visit all 24 rooms to open the last chapter"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ja.finishGate",
+    "before": "24室を鑑賞するとこの章が開きます。",
+    "after": "24室をすべて鑑賞すると開く最終章"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ko.finishNote",
+    "before": "한 방의 빛은 짧았지만, 돌아온 길 위에서는 여러 빛이 이어진다.",
+    "after": "별자리 아래에서 다시 가고 싶은 방이나 소장첩의 작품을 찾아보세요"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "en.finishNote",
+    "before": "The light in each room was brief. On the way back, several lights hold together.",
+    "after": "Below the constellation, find a room to revisit or a work you saved"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ja.finishNote",
+    "before": "一部屋の光は短かった。戻る道には、幾つもの光がつながっている。",
+    "after": "星図の下から、もう一度観たい部屋や保存した作品へ"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ko.noEntries",
+    "before": "기록한 내용이 생기면 이곳에서 이어 볼 수 있어요.",
+    "after": "아직 표시할 방문 순서가 없어요"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "en.noEntries",
+    "before": "Recorded entries will appear here.",
+    "after": "No visit order recorded yet"
+  },
+  {
+    "path": "src/museum/copy.js",
+    "field": "ja.noEntries",
+    "before": "記録すると、ここから続けて見られます。",
+    "after": "鑑賞順はまだ記録されていません"
+  },
+  {
+    "path": "src/exhibition/labels.js",
+    "field": "ko.showDetail",
+    "before": "조작 없이 세부를 읽기",
+    "after": "조작 없이 세부 읽기"
+  },
+  {
+    "path": "src/exhibition/labels.js",
+    "field": "en.showDetail",
+    "before": "Read the detail without interacting",
+    "after": "Read without interacting"
+  },
+  {
+    "path": "src/exhibition/labels.js",
+    "field": "ko.nightNote",
+    "before": "작품 주변의 빛을 낮춥니다. 사진과 환경음 조작은 그대로 사용할 수 있습니다.",
+    "after": "작품 주변 조명을 낮춰서 관람하기"
+  },
+  {
+    "path": "src/exhibition/labels.js",
+    "field": "en.nightNote",
+    "before": "Dim the light around the works. Photos and ambient sound controls remain available.",
+    "after": "View the work with lower gallery lighting"
+  },
+  {
+    "path": "src/exhibition/labels.js",
+    "field": "ja.nightNote",
+    "before": "作品の周りの照明を落とします。写真と環境音の操作は引き続き利用できます。",
+    "after": "作品の周りの照明を落として観る"
+  },
+  {
+    "path": "src/exhibition/labels.js",
+    "field": "ko.directions",
+    "before": "방은 직접 이동할 수 있습니다. 언제든 자유 관람으로 돌아가세요.",
+    "after": "원하는 속도로 관람하세요. 어느 방에서든 자유 관람으로 돌아갈 수 있어요."
+  },
+  {
+    "path": "src/exhibition/labels.js",
+    "field": "en.directions",
+    "before": "Move at your own pace. You can return to free viewing at any stop.",
+    "after": "Take the tour at your own pace. You can leave it from any room."
+  },
+  {
+    "path": "src/exhibition/labels.js",
+    "field": "ja.directions",
+    "before": "自分のペースで進めます。どの部屋からでも自由鑑賞に戻れます。",
+    "after": "自分のペースで巡れます。どの部屋からでも自由鑑賞に戻れます。"
+  },
+  {
+    "path": "src/exhibition/labels.js",
+    "field": "ko.roomZeroGate",
+    "before": "스물네 개의 방을 모두 관람하면 이 문이 열립니다.",
+    "after": "24개 방 관람을 마치면 열리는 전시실"
+  },
+  {
+    "path": "src/exhibition/labels.js",
+    "field": "en.roomZeroGate",
+    "before": "The door opens when you have visited all twenty-four rooms.",
+    "after": "Visit all 24 rooms to open this one"
+  },
+  {
+    "path": "src/exhibition/labels.js",
+    "field": "ja.roomZeroGate",
+    "before": "24の部屋をすべて鑑賞すると、この扉が開きます。",
+    "after": "24室すべてを鑑賞すると開く展示室"
+  },
+  {
+    "path": "src/exhibition/labels.js",
+    "field": "ko.zeroArtwork",
+    "before": "둘러선 스물네 개의 색 띠가 가운데의 빈 자리를 향한다.",
+    "after": "가운데 여백을 둘러싼 스물네 줄의 색"
+  },
+  {
+    "path": "src/exhibition/labels.js",
+    "field": "en.zeroArtwork",
+    "before": "Twenty-four bands of color face an empty center.",
+    "after": "Twenty-four bands of color around an open center"
+  },
+  {
+    "path": "src/exhibition/labels.js",
+    "field": "ja.zeroArtwork",
+    "before": "24本の色の帯が、中央の余白を囲む。",
+    "after": "中央の余白を囲む24本の色の帯"
+  },
+  {
+    "path": "src/registry.js",
+    "field": "s22.note.ko",
+    "before": "설린의 사진을 수평선 오른쪽 끝에 맞췄다. 선을 아래로 내리면 하늘 쪽 면에 여백이 생기고, 위로 올리면 아래의 좁은 띠가 드러난다.",
+    "after": "설린의 사진 오른편까지 수평선이 이어진다. 선을 아래로 옮기면 하늘 쪽 여백이 넓어지고 아래쪽의 평행선이 촘촘해진다."
+  },
+  {
+    "path": "src/registry.js",
+    "field": "s22.note.en",
+    "before": "Sullin’s print sits at the far edge of the horizon. Lower the line to give the sky more space or lift it to uncover the narrow bands below.",
+    "after": "The horizon carries past Sullin’s print. Lower it to give the sky more room and draw the parallel lines underneath closer."
+  },
+  {
+    "path": "src/registry.js",
+    "field": "s22.note.ja",
+    "before": "ソルリンの写真を水平線の右端に合わせた。線を下げると空に余白ができ、上げると下に隠れていた細い帯がのぞく。",
+    "after": "水平線はソルリンの写真の右まで続く。下へ動かすと空の余白が広がり、その下の平行線が詰まっていく。"
+  },
+  {
+    "path": "src/registry.js",
+    "field": "s20.note.ko",
+    "before": "시온의 사진 옆 천은 장마다 폭이 다르다. 빛을 옮겨 볼 때 주름의 끝에 붙은 가는 그림자가 빛보다 늦게 흐려진다.",
+    "after": "시온의 인화지 옆에 폭이 다른 천을 겹쳐 걸었다. 빛이 넓게 번질수록 하나의 주름 끝에 남은 회색이 더 잘 보인다."
+  },
+  {
+    "path": "src/registry.js",
+    "field": "s20.note.en",
+    "before": "Each sheet of fabric beside ShiOn’s print has a different width. As the light moves, follow the fine shadow at the fold as it disappears last.",
+    "after": "Cloth in different widths overlaps beside ShiOn’s print. As the light spreads, the gray at the edge of one fold becomes easier to see."
+  },
+  {
+    "path": "src/registry.js",
+    "field": "s20.note.ja",
+    "before": "シオンの写真のそばに幅の違う布を掛けた。光を動かすと、ひだの端の細い影が少し遅れて薄くなる。",
+    "after": "シオンの写真の脇に、幅の違う布を重ねて掛けた。光が広がるほど、ひだの端に残る灰色が見えやすくなる。"
+  },
+  {
+    "path": "src/registry.js",
+    "field": "s12.note.ko",
+    "before": "연지의 사진을 유리의 마지막 면 가까이에 걸었다. 빛을 내리는 동안 세 판의 테두리가 차례로 어두워지고 가장 먼 선만 조금 오래 남는다.",
+    "after": "가장 안쪽 유리 근처에 연지의 사진을 걸었다. 조명을 낮춰 앞의 모서리가 사라질 때까지 보면 뒤쪽에 선 하나가 조금 더 남는다."
+  },
+  {
+    "path": "src/registry.js",
+    "field": "s12.note.en",
+    "before": "YeonJi’s print hangs by the last pane. Lower the light and each edge darkens in turn, with the farthest line lingering briefly.",
+    "after": "YeonJi’s print hangs beside the last pane. Lower the light until the front corner disappears, then see how much longer the back edge holds."
+  },
+  {
+    "path": "src/registry.js",
+    "field": "s12.note.ja",
+    "before": "ヨンジの写真を一番奥のガラスの近くに掛けた。光を落とすと三枚の縁が順に暗くなり、最後の線だけが少し長く残る。",
+    "after": "ヨンジの写真は一番奥のガラスの近くに掛けた。手前の角が見えなくなるまで光を落とすと、奥の線が少し長く残る。"
+  },
+  {
+    "path": "src/registry.js",
+    "field": "s05.note.ko",
+    "before": "사진을 인쇄 교정지의 오른쪽 여백에 붙였다. 왼쪽 눈금을 내리면 문장과 선 사이의 여백이 한 줄씩 넓어진다.",
+    "after": "교정지의 오른쪽은 유연의 사진 자리다. 왼쪽 눈금을 내렸을 때 따로 보이기 시작하는 활자와 괘선을 따라가 본다."
+  },
+  {
+    "path": "src/registry.js",
+    "field": "s05.note.en",
+    "before": "A print sits in the right margin of a proof. Lower the mark on the left to make space between the type and the rules.",
+    "after": "YooYeon’s print occupies the right margin of a proof. Lower the gauge at left and see where the type and rules begin to read as separate lines."
+  },
+  {
+    "path": "src/registry.js",
+    "field": "s05.note.ja",
+    "before": "校正刷りの右の余白にユヨンの写真を貼った。左の目盛りを下げると、活字と罫線の間に空きが生まれる。",
+    "after": "校正刷りの右の余白はユヨンの写真の場所。左の目盛りを下げ、活字と罫線が一本ずつ見えてくるところを追う。"
+  },
+  {
+    "path": "src/registry.js",
+    "field": "s03.note.ko",
+    "before": "필름 아래쪽의 눈금을 한 칸씩 옮겨 보자. 이어지는 구멍과 달리, 지우가 찍힌 한 컷은 프레임 안에 머문다.",
+    "after": "손잡이를 한 칸씩 옮기면 필름 아래의 눈금과 구멍이 먼저 움직인다. 가운데 걸어 둔 지우의 사진은 그 움직임을 가늠할 기준이 된다."
+  },
+  {
+    "path": "src/registry.js",
+    "field": "s03.note.en",
+    "before": "Advance the marks along the lower edge one frame at a time. The perforations travel while JiWoo’s image holds in the gate.",
+    "after": "Move the handle a frame at a time. The marks and perforations along the bottom travel while JiWoo’s print stays in the gate as a fixed reference."
+  },
+  {
+    "path": "src/registry.js",
+    "field": "s03.note.ja",
+    "before": "フィルム下の目盛りを一コマずつ送る。穴が流れていく中で、ジウを写した一コマは枠の中にとどまる。",
+    "after": "つまみを一コマずつ送ると、下辺の目盛りと穴が動く。中央に掛けたジウの写真は、動きを見比べる手がかりになる。"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s01.ko",
+    "before": "가장 좁은 빛부터 보세요. 윤서연의 첫 공개 영상과 〈PainDrop〉은 서로 다른 크기의 첫 장면을 보여 줍니다.",
+    "after": "바닥에서 가장 좁은 빛이 시작되는 자리. 방 안에서 윤서연의 첫 공개 영상과 〈PainDrop〉도 함께 읽을 수 있다."
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s01.en",
+    "before": "Begin with the narrowest light. SeoYeon’s introduction and PainDrop open on two different scales.",
+    "after": "Start where the thinnest light meets the floor. Inside the room, follow the links to SeoYeon’s introduction and “PainDrop”."
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s01.ja",
+    "before": "まず最も細い光を見る。ソヨンの紹介映像と「PainDrop」には、異なる大きさの最初の場面がある。",
+    "after": "床に差すいちばん細い光を入口に。部屋ではソヨンの紹介映像と「PainDrop」もたどれる。"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s02.ko",
+    "before": "붉은 판은 같은 위치에 멈추지 않는다. 〈Generation〉과 〈DNA〉도 서로 다른 편성에 놓여 있다.",
+    "after": "붉은 판은 제각기 다른 곳에서 멈춘다. 〈Generation〉과 〈DNA〉에서는 편성이 바뀐다."
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s02.en",
+    "before": "The red plates never stop in the same place. Generation and DNA also sit in different formations.",
+    "after": "The red plates each stop in a different place. “Generation” and “DNA” also belong to different lineups."
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s02.ja",
+    "before": "赤い二枚の板は同じ場所に止まらない。「Generation」と「DNA」も異なる編成の作品だ。",
+    "after": "赤い板が止まる場所は一枚ずつ違う。「Generation」と「DNA」も、それぞれ異なる編成の曲だ。"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s03.ko",
+    "before": "필름의 눈금을 한 칸 옮기고, 그 자리에 남은 사진에 시선을 돌리세요.",
+    "after": "눈금 한 칸을 넘겨도 같은 자리에 남는 인화지"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s03.en",
+    "before": "Advance the film scale one notch. Return to the photograph that holds its place.",
+    "after": "One frame forward, the same print in place"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s03.ja",
+    "before": "目盛りを一コマ送って、そこに残る写真へ目を戻す。",
+    "after": "一コマ送っても、写真は同じ場所に"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s04.ko",
+    "before": "인화지와 곡면 사이의 작은 삼각형을 보세요. 바깥 윤곽은 그 여백의 모양과 함께 달라집니다.",
+    "after": "인화지와 곡면 사이에 삼각형이 남는 자리"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s04.en",
+    "before": "Find the small triangle between the print and the curve. The outer line changes with this gap.",
+    "after": "An open triangle between the print and the curve"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s04.ja",
+    "before": "写真と曲面の間の小さな三角形を探す。外側の輪郭とその余白は一緒に変わる。",
+    "after": "写真と曲面のあいだに残る三角形"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s05.ko",
+    "before": "두 줄의 간격을 한 번 좁혀 보세요. 네 명의 이름이 놓인 두 크레딧도 나란히 읽을 수 있습니다.",
+    "after": "행간을 좁힌 자리에서 네 이름이 적힌 두 크레딧을 나란히 읽기"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s05.en",
+    "before": "Narrow the space between two lines. The two credits, each with four names, can also be read side by side.",
+    "after": "Close the line spacing, then compare two credits that each name four performers"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s05.ja",
+    "before": "二行の間隔を狭める。四人ずつを記した二つのクレジットも並べて読める。",
+    "after": "行間を詰めて、それぞれ四人の名が並ぶ二つのクレジットを見比べる"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s06.ko",
+    "before": "경계가 사진을 지날 때 그림자는 두 바탕에 걸쳐 있다.",
+    "after": "흰 면과 검은 면에 한 번에 걸친 인화지의 그림자"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s06.en",
+    "before": "As the seam passes the print, its shadow falls across both surfaces.",
+    "after": "The print’s shadow crossing both black and white"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s06.ja",
+    "before": "境界がプリントを通るとき、影は二つの面にまたがる。",
+    "after": "白と黒の両側にかかる写真の影"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s07.ko",
+    "before": "가운데가 밝을수록, 그것을 둘러싼 종이가 몇 장인지 천천히 세어 보세요.",
+    "after": "빛이 고인 가운데를 둘러싼 종이 꽃잎의 겹"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s07.en",
+    "before": "When the center brightens, count the translucent sheets around it.",
+    "after": "Layers of paper petals around a bright center"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s07.ja",
+    "before": "中央が明るくなったら、周りに半透明の紙が何枚あるか数える。",
+    "after": "明るい中心を囲む、紙の花弁の重なり"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s08.ko",
+    "before": "두 선이 같은 골을 통과하는 순간보다, 그 직후 벌어지는 거리를 보세요.",
+    "after": "같은 골을 지난 두 선이 다시 벌어지는 간격"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s08.en",
+    "before": "Observe the gap just after the two lines share a trough.",
+    "after": "The gap between two lines after a shared trough"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s08.ja",
+    "before": "二本が同じ谷を過ぎた直後、ふたたび開く距離を見る。",
+    "after": "同じ谷を通った二本の線が離れるところ"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s09.ko",
+    "before": "오른쪽에 가는 원이 나타나면, 달 바깥에 있는 두 번째 종이를 찾으세요.",
+    "after": "가느다란 원 뒤로 보이는 두 번째 종이"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s09.en",
+    "before": "When the thin ring appears, look for the second sheet beyond the moon.",
+    "after": "The second sheet peeking past the fine circle"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s09.ja",
+    "before": "細い輪が現れたら、月の外側にもう一枚の紙を探す。",
+    "after": "細い円の奥にのぞく、もう一枚の紙"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s10.ko",
+    "before": "두 판을 움직이면 황색과 구리색 사이에 작고 어두운 모서리가 생깁니다.",
+    "after": "황색과 구리색 사이에 생기는 작은 어두운 모서리"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s10.en",
+    "before": "Two sliding plates leave a small dark corner between yellow and copper.",
+    "after": "A small dark corner between yellow and copper"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s10.ja",
+    "before": "黄と銅の間に小さな暗い角が現れる。二枚を動かして確かめる。",
+    "after": "黄色と銅色のあいだにできる、小さな暗い角"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s11.ko",
+    "before": "반사선이 인화지 앞에서 끊어지는지, 유리 바깥까지 가는지 따라가세요.",
+    "after": "사진 옆을 지나 은판 끝에서 끊기는 반사선"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s11.en",
+    "before": "Follow the reflected line to see whether it stops before the print or reaches the edge of the glass.",
+    "after": "The reflected line breaks at the edge of the silver sheet"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s11.ja",
+    "before": "反射の線が写真の手前で途切れるか、ガラスの端まで届くかを追う。",
+    "after": "写真の脇を抜け、銀の板の端で途切れる反射線"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s12.ko",
+    "before": "세 장의 유리 가운데 가장 늦게 어두워지는 테두리를 표시해 두세요.",
+    "after": "세 겹의 유리에서 끝까지 남는 테두리 하나"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s12.en",
+    "before": "Mark the edge that goes dark last among the three panes.",
+    "after": "The last visible edge among three panes of glass"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s12.ja",
+    "before": "三枚のガラスのうち、最後に暗くなる縁を覚えておく。",
+    "after": "三枚のガラスのうち、最後まで残る一本の縁"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s13.ko",
+    "before": "두 궤도가 가장 많이 겹치는 곳보다, 같은 방향을 향하는 짧은 구간에 주목하세요.",
+    "after": "두 궤도가 같은 방향을 향하는 짧은 구간"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s13.en",
+    "before": "Find the brief stretch when the orbits travel in the same direction.",
+    "after": "The brief span where both orbits run in the same direction"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s13.ja",
+    "before": "二つの軌道が短い間だけ同じ方向に進むところを探す。",
+    "after": "二つの軌道が同じ向きをとる、わずかな区間"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s14.ko",
+    "before": "빛이 접힘을 지난 뒤 어두운 띠에 남아 있는 천의 결을 따라가세요.",
+    "after": "빛이 지나간 천의 접힘 아래 남는 어두운 결"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s14.en",
+    "before": "When the light crosses the fold, follow the grain left in the dark band.",
+    "after": "The dark grain below a fold after the light has passed"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s14.ja",
+    "before": "光が折り目を過ぎたら、暗い帯に残る毛並みを追う。",
+    "after": "光が去ったあと、布のひだの下に残る暗いきめ"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s15.ko",
+    "before": "겹쳐서 한 장처럼 보이는 틀 뒤에 두 모서리가 더 있습니다.",
+    "after": "한 겹으로 보이는 틀 뒤에 숨은 두 모서리"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s15.en",
+    "before": "Two more edges sit behind the frame that appears to be one sheet.",
+    "after": "Two corners tucked behind what looks like a single frame"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s15.ja",
+    "before": "一枚に見える枠の奥に、もう二つの角がある。",
+    "after": "一枚に見える枠の後ろに隠れた二つの角"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s16.ko",
+    "before": "실 아래에 있는 두 그림자는 종이가 가장 높을 때 가장 또렷이 구분됩니다.",
+    "after": "종이를 높이 들어 따로 보이기 시작하는 두 그림자"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s16.en",
+    "before": "The two shadows below the thread separate most clearly at the paper’s highest point.",
+    "after": "Raise the paper to see where the two shadows separate"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s16.ja",
+    "before": "糸の下の二つの影は、紙が最も高くなると分かれて見える。",
+    "after": "紙を高く上げると、二つに分かれる影"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s17.ko",
+    "before": "창틀과 바닥선이 맞아 보이는 자리에서, 오른쪽 끝을 한 번 더 보세요.",
+    "after": "창틀과 바닥선이 맞아 보이는 자리의 오른쪽 끝"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s17.en",
+    "before": "Where the window and floor seem to align, look again at the right edge.",
+    "after": "The right edge where window and floor lines appear to meet"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s17.ja",
+    "before": "窓枠と床がそろって見える場所で、右端をもう一度見る。",
+    "after": "窓枠と床の線が重なって見えるあたりの右端"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s18.ko",
+    "before": "삼각면의 경계부터 보면 색은 한 줄에서 여러 갈래로 나뉩니다.",
+    "after": "삼각면을 지난 한 줄의 빛이 여러 띠로 갈라지는 자리"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s18.en",
+    "before": "Start with the triangle’s edge, where one line opens into several colors.",
+    "after": "One beam splitting into several bands at the triangle"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s18.ja",
+    "before": "三角形の縁から見ると、一本の光がいくつもの色に分かれる。",
+    "after": "三角の面を通った一筋の光が、いくつもの帯へ"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s19.ko",
+    "before": "잎 사이 틈에서 생긴 타원만 사진 옆 벽을 건넙니다.",
+    "after": "사진 옆을 건너는 타원은 잎 사이로 들어온 빛"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s19.en",
+    "before": "An oval of light, made by a gap in the leaves, crosses the wall next to the print.",
+    "after": "An oval of light passes through the canopy and across the wall beside the print"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s19.ja",
+    "before": "葉の隙間にできた楕円の光が、写真の隣の壁を渡る。",
+    "after": "葉の隙間から入った楕円の光が、写真脇の壁を渡る"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s20.ko",
+    "before": "한 줄기 빛이 천을 지나 넓어질 때, 가장 늦게 밝아지는 주름을 보세요.",
+    "after": "빛이 천 전체로 번지는 동안 가장 늦게 밝아지는 주름"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s20.en",
+    "before": "As one beam widens through cloth, find the fold that stays dark the longest.",
+    "after": "The last fold to brighten as light spreads across the cloth"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s20.ja",
+    "before": "一本の光が布を抜けて広がる間、最後まで濃く残る折り目を見る。",
+    "after": "布に光が広がるあいだ、明るくなるのがいちばん遅いひだ"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s21.ko",
+    "before": "분홍의 밝기보다 인화지를 감싸는 가는 어두운 선을 먼저 보세요.",
+    "after": "분홍 필름과 인화지를 가르는 가느다란 어둠"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s21.en",
+    "before": "Look first at the dark line around the print, then at the brightness of the pink.",
+    "after": "A narrow shadow between the pink film and the print"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s21.ja",
+    "before": "ピンクの明るさより先に、写真を囲う細い暗線を見る。",
+    "after": "ピンクのフィルムと写真を分ける細い影"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s22.ko",
+    "before": "수평선 위에 얇은 평행선이 한 줄 더 있습니다. 화면의 끝을 먼저 만나는 선을 따라가세요.",
+    "after": "위아래로 움직이는 수평선과 그 아래 좁아지는 평행선"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s22.en",
+    "before": "A thin parallel runs above the horizon. Follow the line that touches the edge first.",
+    "after": "A moving horizon with a narrowing set of lines below it"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s22.ja",
+    "before": "水平線の上に細い平行線がある。先に端へ着く方を追う。",
+    "after": "上下に動く水平線と、その下で間隔を狭める平行線"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s23.ko",
+    "before": "해가 내려간 자리에서 마지막까지 빛을 가장 많이 남기는 층을 보세요.",
+    "after": "해가 내려간 뒤에도 주황이 남아 있는 얇은 층"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s23.en",
+    "before": "Look for the layer that retains the most light after the sun has gone down.",
+    "after": "A thin layer holding orange after the sun goes down"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s23.ja",
+    "before": "陽が落ちたあと、最後まで光を多く残す層を見る。",
+    "after": "太陽が沈んだあとも橙色が残る薄い層"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s24.ko",
+    "before": "은판이 닫힌 다음, 양쪽에 남은 짧은 선의 길이를 비교하세요.",
+    "after": "은판이 닫히면 양 끝에 서로 다른 길이로 남는 빛"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s24.en",
+    "before": "After the silver panels close, compare the short lines left on either side.",
+    "after": "With the louvers closed, light remains at both ends in different lengths"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "plateNotes.s24.ja",
+    "before": "銀の板が閉じたあと、左右に残る短い線の長さを比べる。",
+    "after": "銀の羽板を閉じたあと、両端に違う長さで残る光"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "tours.light.note.ko",
+    "before": "틈으로 들어온 첫빛에서 은판 끝에 남는 가는 빛까지 걸어간다.",
+    "after": "첫 방의 좁은 빛에서 은판 끝에 남은 선까지"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "tours.light.note.en",
+    "before": "Follow the first light through a gap to the thin line left on a silver edge.",
+    "after": "From the first room’s narrow light to the line left on a silver edge"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "tours.light.note.ja",
+    "before": "隙間から入る最初の光を、銀の縁に残る細い線まで追う。",
+    "after": "最初の部屋の細い光から、銀の板の端に残る一筋まで"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "tours.texture.note.ko",
+    "before": "종이를 한 장씩 넘기듯 곡면과 잎, 인쇄판과 분홍 필름을 차례로 본다.",
+    "after": "휘어진 종이, 잎 그림자, 인쇄판, 분홍 필름을 차례로"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "tours.texture.note.en",
+    "before": "Read the curve, leaf, printing plate and pink film as if turning different sheets in a book.",
+    "after": "Curved paper, leaf shadow, printing plates and pink film in sequence"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "tours.texture.note.ja",
+    "before": "紙を一枚ずつめくるように、曲面、葉、版、ピンクのフィルムを見ていく。",
+    "after": "曲がる紙、葉の影、印刷版、ピンクのフィルムの順に"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "tours.motion.note.ko",
+    "before": "붉은 판에서 시작해 필름, 파동, 궤도로 이어진다. 움직이는 것을 좇다가 창 앞에서 멈춘다.",
+    "after": "붉은 판에서 시작한다. 필름, 파동, 궤도를 지나 움직임이 느려지는 창 앞에서 멈춘다."
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "tours.motion.note.en",
+    "before": "Begin with a red plate and travel through film, waves and orbit, then come to a stop at a window.",
+    "after": "Start with the red plates. Follow the film, waves and orbit to the window where the motion slows."
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "tours.motion.note.ja",
+    "before": "赤い板から、フィルム、波、軌道をたどる。動くものを追い、窓の前で足を止める。",
+    "after": "赤い板から始め、フィルム、波、軌道をたどる。最後は動きがゆるむ窓の前で。"
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "tours.andless.note.ko",
+    "before": "열리는 첫 문을 지나 반사와 굴절을 살핀다. 사진을 둘러싼 여러 면은 수평선과 은빛 벽에서 다시 이어진다.",
+    "after": "첫 문을 열고 반사와 굴절을 살핀다. 수평선과 은판에서는 사진을 둘러싼 경계를 비교한다."
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "tours.andless.note.en",
+    "before": "Through the first open door, look at reflection and refraction. The surfaces around each portrait meet again at a horizon and a silver wall.",
+    "after": "Open the first door and follow reflection and refraction. At the horizon and the silver wall, compare the edges around each print."
+  },
+  {
+    "path": "src/exhibition/collections/andless/edition.json",
+    "field": "tours.andless.note.ja",
+    "before": "最初の扉を抜け、反射と屈折を見る。肖像を囲むいくつもの面は、地平線と銀色の壁で再びつながる。",
+    "after": "最初の扉を開けて反射と屈折をたどる。水平線と銀の壁では、写真を取り巻く境目を見比べる。"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s01.json",
+    "field": "discovery.ko",
+    "before": "빛의 틈을 오른쪽 끝 가까이 옮겨 보세요.",
+    "after": "빛의 틈을 오른쪽 끝 가까이 밀기"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s01.json",
+    "field": "discovery.en",
+    "before": "Move the aperture near the right edge.",
+    "after": "Slide the aperture almost to the right edge"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s01.json",
+    "field": "discovery.ja",
+    "before": "光の隙間を右端近くへ。",
+    "after": "光の隙間を右端の近くまで動かす"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s01.json",
+    "field": "songs.paindrop-01.note.ko",
+    "before": "한 사람의 초상 옆에 네 명의 이름이 적힌 음원을 둔다.",
+    "after": "한 사람의 첫 소개를 본 뒤, 네 이름이 나란히 적힌 〈PainDrop〉으로"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s01.json",
+    "field": "songs.paindrop-01.note.en",
+    "before": "Place a recording with four named voices beside a single portrait.",
+    "after": "From one member’s introduction to the four names credited on “PainDrop”"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s01.json",
+    "field": "songs.paindrop-01.note.ja",
+    "before": "一人の肖像の隣に、四人の名が記された音源を置く。",
+    "after": "一人の紹介映像から、四人の名前が並ぶ「PainDrop」へ"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s02.json",
+    "field": "discovery.ko",
+    "before": "잔상의 간격을 낮은 쪽에서 조금 넓혀 보세요.",
+    "after": "잔상을 가장 가깝게 모은 뒤 간격을 조금 열어 보기"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s02.json",
+    "field": "discovery.en",
+    "before": "Start at the low end and widen the interval a little.",
+    "after": "Start with the afterimages close together, then open the spacing a little"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s02.json",
+    "field": "discovery.ja",
+    "before": "低い側から残像の間隔を少し広げる。",
+    "after": "残像を寄せたところから、間隔をほんの少し広げる"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s02.json",
+    "field": "songs.muhan-07.note.ko",
+    "before": "바깥으로 늦게 움직이는 판을 먼저 보고 LOVElution의 수록곡으로 넘어간다.",
+    "after": "가장 늦게 움직이는 판을 보고 LOVElution의 〈Speed Love〉 듣기"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s02.json",
+    "field": "songs.muhan-07.note.en",
+    "before": "Watch the trailing plate first, then turn to a track from LOVElution.",
+    "after": "Watch the last plate move, then listen to LOVElution’s “Speed Love”"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s02.json",
+    "field": "songs.muhan-07.note.ja",
+    "before": "遅れて動く板を先に見て、LOVElutionの収録曲へ進む。",
+    "after": "最後の板が動くのを見届けて、LOVElutionの「Speed Love」へ"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s03.json",
+    "field": "discovery.ko",
+    "before": "상영 프레임을 가운데에서 한 칸 더 넘겨 보세요.",
+    "after": "가운데 눈금에서 필름을 한 칸 더"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s03.json",
+    "field": "discovery.en",
+    "before": "Advance one frame past the middle.",
+    "after": "One frame past the middle mark"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s03.json",
+    "field": "discovery.ja",
+    "before": "中央からフィルムをもう一コマ送る。",
+    "after": "中央の目盛りから、あと一コマ"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s03.json",
+    "field": "songs.aria-01.note.ko",
+    "before": "문이라는 제목을 가운데 컷의 입구에서 읽어 본다.",
+    "after": "필름이 열린 한 칸 앞에서 Aria의 〈Door〉"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s03.json",
+    "field": "songs.aria-01.note.en",
+    "before": "Read the title against the opening of the center frame.",
+    "after": "Aria’s “Door” at the opening of a single frame"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s03.json",
+    "field": "songs.aria-01.note.ja",
+    "before": "中央のコマの入口で、扉を意味する題を読む。",
+    "after": "開いた一コマの前で、Ariaの「Door」"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s04.json",
+    "field": "discovery.ko",
+    "before": "곡선의 반경을 크게 하다가 끝 직전에 멈춰 보세요.",
+    "after": "곡선을 넓히다가 끝에 닿기 직전 멈추기"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s04.json",
+    "field": "discovery.en",
+    "before": "Widen the radius and stop just short of the end.",
+    "after": "Widen the curve and stop just short of the end"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s04.json",
+    "field": "discovery.ja",
+    "before": "曲線の半径を広げ、端の少し手前で止める。",
+    "after": "曲線を広げて、端の少し手前で止める"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s04.json",
+    "field": "songs.touch-plus-01.note.ko",
+    "before": "피처링이 추가된 발매다. 두 제목의 차이를 종이 한 겹에 대응시켰다.",
+    "after": "피처링이 더해진 〈Touch+〉. 두 버전의 차이를 종이 한 장의 두께에 비겼다."
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s04.json",
+    "field": "songs.touch-plus-01.note.en",
+    "before": "The featured release adds a voice. One layer of paper marks the difference in title.",
+    "after": "“Touch+” adds a guest feature. Think of the difference between the versions as one extra sheet of paper."
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s04.json",
+    "field": "songs.touch-plus-01.note.ja",
+    "before": "参加者を迎えた配信版。二つの題の違いを紙一枚に置き換えた。",
+    "after": "フィーチャリングが加わった「Touch+」。二つの版の違いを、重ねた紙一枚の厚さに見立てた。"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s05.json",
+    "field": "discovery.ko",
+    "before": "왼쪽 행간 눈금을 가장 촘촘한 쪽으로 올려 보세요.",
+    "after": "왼쪽 눈금을 올려 행간을 가장 좁게"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s05.json",
+    "field": "discovery.en",
+    "before": "Move the leading gauge toward its tightest setting.",
+    "after": "Raise the left marker to close the space between the lines"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s05.json",
+    "field": "discovery.ja",
+    "before": "左の行間の目盛りをいちばん詰まる側へ。",
+    "after": "左の目盛りを上げて、行間をいちばん狭くする"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s05.json",
+    "field": "songs.dreaming-01.note.ko",
+    "before": "음원에 병기된 네 이름을 위아래 두 줄로 나누어 읽는다.",
+    "after": "〈Dreaming〉의 네 이름을 두 줄로 나눠 읽기"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s05.json",
+    "field": "songs.dreaming-01.note.en",
+    "before": "Read the four names printed with the track over two lines.",
+    "after": "Read the four names on “Dreaming” across two lines"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s05.json",
+    "field": "songs.dreaming-01.note.ja",
+    "before": "曲名とともに載る四人の名前を二行に分けて読む。",
+    "after": "「Dreaming」に並ぶ四人の名前を、二行に分けて読む"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s06.json",
+    "field": "discovery.ko",
+    "before": "명암의 경계선을 사진 중앙 아래에 맞춰 보세요.",
+    "after": "인화지의 아래쪽 중앙에 명암 경계를 맞추기"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s06.json",
+    "field": "discovery.en",
+    "before": "Bring the tonal split beneath the middle of the print.",
+    "after": "Align the seam with the center of the print’s lower edge"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s06.json",
+    "field": "discovery.ja",
+    "before": "明暗の境を写真の中央下に合わせる。",
+    "after": "明暗の境目を写真の下辺の中央に合わせる"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s06.json",
+    "field": "songs.mujuk-02.note.ko",
+    "before": "두 표면의 경계가 사진을 통과하는 지점에 EVOLution의 첫 타이틀을 둔다.",
+    "after": "흰 면과 검은 면이 한 인화지에서 만나는 지점에 EVOLution의 첫 타이틀 〈Invincible〉을 골랐다."
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s06.json",
+    "field": "songs.mujuk-02.note.en",
+    "before": "Place EVOLution’s debut lead track where the seam crosses the print.",
+    "after": "EVOLution’s first title track, “Invincible”, sits where black and white meet on the print."
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s06.json",
+    "field": "songs.mujuk-02.note.ja",
+    "before": "境が写真を横切る場所にEVOLutionのデビュータイトル曲を置く。",
+    "after": "白と黒が一枚の写真で接する場所に、EVOLutionの最初のタイトル曲「Invincible」を置いた。"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s07.json",
+    "field": "discovery.ko",
+    "before": "꽃잎의 펼침을 거의 끝까지 열어 보세요.",
+    "after": "꽃잎이 거의 다 펼쳐지는 자리까지"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s07.json",
+    "field": "discovery.en",
+    "before": "Take the unfolding nearly to its limit.",
+    "after": "Stop with the petals almost fully open"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s07.json",
+    "field": "discovery.ja",
+    "before": "花弁を終わり近くまで開く。",
+    "after": "花弁が開ききる少し手前まで"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s07.json",
+    "field": "songs.assemble24-04.note.ko",
+    "before": "나경은 가창이 아닌 작사 크레딧에서 개별 확인된다. 색이 겹치는 자리에 이 기록을 둔다.",
+    "after": "〈Midnight Flower〉의 작사란에서 나경의 이름을 읽을 수 있다. 꽃잎이 포개지는 곳에 그 크레딧을 놓았다."
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s07.json",
+    "field": "songs.assemble24-04.note.en",
+    "before": "The individual credit here is for lyrics. Place it where the colored layers meet.",
+    "after": "NaKyoung is named in the lyric credits for “Midnight Flower”. In the room, that credit goes where the petals overlap."
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s07.json",
+    "field": "songs.assemble24-04.note.ja",
+    "before": "個人で確認できるのは作詞のクレジット。色が重なる場所にその記録を置く。",
+    "after": "「Midnight Flower」の作詞欄にナギョンの名前がある。花弁が重なるところに、そのクレジットを添えた。"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s08.json",
+    "field": "discovery.ko",
+    "before": "파장 간격을 중앙보다 조금 좁혀 보세요.",
+    "after": "가운데에서 파장 간격을 한 번 더 좁혀 보기"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s08.json",
+    "field": "discovery.en",
+    "before": "Set the wavelengths a little closer than the midpoint.",
+    "after": "Start halfway and bring the waves a little closer"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s08.json",
+    "field": "discovery.ja",
+    "before": "波長を中ほどより少し詰めてみる。",
+    "after": "中ほどから波の間隔をもう少し詰める"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s08.json",
+    "field": "songs.beyond-beauty-05.note.ko",
+    "before": "다시 벌어진 두 선 사이에 짧은 제목 하나를 놓았다.",
+    "after": "다시 벌어진 파동 사이, 짧은 제목 〈Q&A〉"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s08.json",
+    "field": "songs.beyond-beauty-05.note.en",
+    "before": "A short title sits in the gap as the lines separate again.",
+    "after": "Between the waves as they separate again, the short title “Q&A”"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s08.json",
+    "field": "songs.beyond-beauty-05.note.ja",
+    "before": "二本が離れた間に、短い題を一つ置いた。",
+    "after": "再び離れていく波のあいだに、短い題名「Q&A」"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s09.json",
+    "field": "discovery.ko",
+    "before": "달의 위상을 밝은 쪽으로 옮겨 보세요.",
+    "after": "종이 달을 보름에 가깝게"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s09.json",
+    "field": "discovery.en",
+    "before": "Shift the phase toward the brighter side.",
+    "after": "Bring the paper moon close to full"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s09.json",
+    "field": "discovery.ja",
+    "before": "月の位相を明るい側へ。",
+    "after": "紙の月を満月に近づける"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s09.json",
+    "field": "songs.world-wild-women-01.note.ko",
+    "before": "카에데의 작사 명세를 달 뒤쪽에 걸었다. 한 곡에 남길 수 있는 흔적에는 여러 형태가 있다.",
+    "after": "종이 달 뒤편에는 카에데의 이름이 있는 〈World Wild Women〉 작사 크레딧"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s09.json",
+    "field": "songs.world-wild-women-01.note.en",
+    "before": "Her lyric credit sits behind the moon, where another kind of mark on a song becomes visible.",
+    "after": "Behind the paper moon, Kaede’s lyric credit for “World Wild Women”"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s09.json",
+    "field": "songs.world-wild-women-01.note.ja",
+    "before": "月の裏にカエデの作詞の記録を置いた。曲の中に残る痕跡にはいくつもの形がある。",
+    "after": "紙の月の裏側に、カエデの名がある「World Wild Women」の作詞クレジット"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s10.json",
+    "field": "discovery.ko",
+    "before": "색판 맞춤을 가운데보다 약간 아래에 놓아 보세요.",
+    "after": "색판 맞춤점을 가운데보다 조금 낮은 값에 두기"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s10.json",
+    "field": "discovery.en",
+    "before": "Put the register a little below its midpoint.",
+    "after": "Set the registration just below its midpoint"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s10.json",
+    "field": "discovery.ja",
+    "before": "版の見当を中央より少し手前に合わせる。",
+    "after": "色版の見当を中間より少し低めに合わせる"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s10.json",
+    "field": "songs.aria-02.note.ko",
+    "before": "두 색판이 떨어질 때 같은 싱글의 두 번째 곡을 이어 듣는다.",
+    "after": "두 색판을 떼어 보고 Aria의 두 번째 곡 〈첫 이별 (Farewell My First)〉 듣기"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s10.json",
+    "field": "songs.aria-02.note.en",
+    "before": "As the plates part, continue to the second track from the single.",
+    "after": "Separate the color plates and hear Aria’s second track, “Farewell My First”"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s10.json",
+    "field": "songs.aria-02.note.ja",
+    "before": "二枚が離れたら、同じシングルの二曲目へ。",
+    "after": "色版を二つに離してから、Ariaの二曲目「첫 이별 (Farewell My First)」を聴く"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s11.json",
+    "field": "discovery.ko",
+    "before": "거울 각도를 크게 돌려 판의 끝을 보세요.",
+    "after": "거울을 깊이 기울인 뒤 은판 끝 살펴보기"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s11.json",
+    "field": "discovery.en",
+    "before": "Turn the mirror toward its widest angle and look at the end of the sheet.",
+    "after": "Tilt the mirror further and inspect the edge of the silver sheet"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s11.json",
+    "field": "discovery.ja",
+    "before": "鏡を大きく傾け、板の端を見る。",
+    "after": "鏡を深く傾け、銀の板の端を見る"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s11.json",
+    "field": "songs.password-01.note.ko",
+    "before": "작은 반사선과 나란히 일본 활동의 독립 싱글을 펼친다.",
+    "after": "은판의 짧은 반사선과 함께 듣는 일본 싱글 〈Password〉"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s11.json",
+    "field": "songs.password-01.note.en",
+    "before": "Open the Japanese single beside the smallest reflected line.",
+    "after": "The Japanese single “Password” beside the brief line of reflection"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s11.json",
+    "field": "songs.password-01.note.ja",
+    "before": "一番細い反射の線のそばで、日本でのシングルを開く。",
+    "after": "銀板の短い反射線と、日本で発表されたシングル「Password」"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s12.json",
+    "field": "discovery.ko",
+    "before": "해가 진 뒤의 빛을 왼쪽 끝 가까이 내리세요.",
+    "after": "저녁 조명을 가장 어두운 쪽 가까이 낮추기"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s12.json",
+    "field": "discovery.en",
+    "before": "Lower the twilight control to the left end.",
+    "after": "Dim the evening light almost all the way"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s12.json",
+    "field": "discovery.ja",
+    "before": "日没後の明るさを左端近くまで落とす。",
+    "after": "夕方の光を、いちばん暗いところの手前まで落とす"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s12.json",
+    "field": "detail.ko",
+    "before": "빛이 낮아졌을 때 맨 뒤의 테두리 한 줄이 먼저 남는지, 앞의 모서리가 먼저 사라지는지 보세요.",
+    "after": "가장 뒤의 유리 테두리와 바로 앞의 모서리 중 어느 쪽이 늦게까지 보이는지 비교한다."
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s12.json",
+    "field": "detail.en",
+    "before": "In low light, notice the difference between the far line lingering and the near edge fading.",
+    "after": "Compare the back pane with the nearest corner to see which edge lingers longest."
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s12.json",
+    "field": "detail.ja",
+    "before": "明かりが落ちたとき、奥の一本が残るのと手前の縁が消えるのを見比べる。",
+    "after": "一番奥のガラスの縁と手前の角。どちらが最後まで見えるか、比べてみる。"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s12.json",
+    "field": "songs.see-you-01.note.ko",
+    "before": "남청색이 가장 깊어질 때 zenith 명의의 싱글을 연다.",
+    "after": "남청색이 가장 깊어지는 자리에서 zenith의 〈See You〉"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s12.json",
+    "field": "songs.see-you-01.note.en",
+    "before": "Open zenith’s single where the blue is deepest.",
+    "after": "zenith’s “See You” at the deepest shade of blue"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s12.json",
+    "field": "songs.see-you-01.note.ja",
+    "before": "藍色が最も深くなったところでzenithのシングルを開く。",
+    "after": "藍色がいちばん深くなるところで、zenithの「See You」"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s13.json",
+    "field": "discovery.ko",
+    "before": "원을 돌려 아래쪽 점과 가장 먼 선을 한 번에 보세요.",
+    "after": "점을 아래쪽 원호에 두고 가장 먼 선까지 보기"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s13.json",
+    "field": "discovery.en",
+    "before": "Turn until the point reaches the lower arc, then look at the far line.",
+    "after": "Turn the point to the lower arc and trace the farthest line"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s13.json",
+    "field": "discovery.ja",
+    "before": "点を下の弧へ回し、最も遠い線を一緒に見る。",
+    "after": "点を下の弧へ回し、いちばん遠い線まで目で追う"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s13.json",
+    "field": "songs.muhan-05.note.ko",
+    "before": "바깥 원에서 먼저 LOVElution의 수록곡을 펼친다.",
+    "after": "바깥 궤도의 첫 선곡, LOVElution의 〈Seoul Sonyo Sound〉"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s13.json",
+    "field": "songs.muhan-05.note.en",
+    "before": "Start on the outer orbit with a track from LOVElution.",
+    "after": "First on the outer orbit, LOVElution’s “Seoul Sonyo Sound”"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s13.json",
+    "field": "songs.muhan-05.note.ja",
+    "before": "外の円から、まずLOVElutionの曲を開く。",
+    "after": "外側の軌道の一曲目に、LOVElutionの「Seoul Sonyo Sound」"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s14.json",
+    "field": "discovery.ko",
+    "before": "스치는 빛을 오른쪽으로 쓸어 접힌 부분을 보세요.",
+    "after": "빛을 오른쪽으로 보내고 천이 접힌 부분 보기"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s14.json",
+    "field": "discovery.en",
+    "before": "Sweep the low light right and watch the fold.",
+    "after": "Sweep the light right, then look at the fold"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s14.json",
+    "field": "discovery.ja",
+    "before": "低い光を右へ送り、ひだを見る。",
+    "after": "光を右へ送ったら、布のひだに目を向ける"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s14.json",
+    "field": "songs.love-pop-pt1-05.note.ko",
+    "before": "작사·작곡·편곡이 같은 사람으로 이어지는 실제 크레딧을 펼쳐 보세요.",
+    "after": "〈Sleek〉의 작사·작곡·편곡에 이어지는 소현의 이름"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s14.json",
+    "field": "songs.love-pop-pt1-05.note.en",
+    "before": "Open a credit that names the same person in lyrics, composition and arrangement.",
+    "after": "SoHyun’s name across the lyric, composition and arrangement credits for “Sleek”"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s14.json",
+    "field": "songs.love-pop-pt1-05.note.ja",
+    "before": "作詞・作曲・編曲に同じ人の名があるクレジットを開く。",
+    "after": "「Sleek」の作詞・作曲・編曲を通して並ぶソヒョンの名前"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s15.json",
+    "field": "discovery.ko",
+    "before": "반복 간격을 여덟 번째 눈금에 놓아 보세요.",
+    "after": "틀의 간격을 여덟 번째 눈금에"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s15.json",
+    "field": "discovery.en",
+    "before": "Set the delay to the eighth mark.",
+    "after": "Set the frame spacing to the eighth mark"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s15.json",
+    "field": "discovery.ja",
+    "before": "反復の間隔を八つ目の目盛りに置く。",
+    "after": "枠の間隔を八つ目の目盛りへ"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s15.json",
+    "field": "songs.dna-01.note.ko",
+    "before": "같은 이름이 sun의 2026년 싱글에 다시 나타나는 지점을 읽는다.",
+    "after": "LOVElution의 첫 음반에서 sun의 2026년 싱글 〈DNA〉로 돌아오는 이름, 신위"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s15.json",
+    "field": "songs.dna-01.note.en",
+    "before": "Find the same name again on sun’s 2026 single.",
+    "after": "From LOVElution’s first record to sun’s 2026 single “DNA”, Xinyu’s name comes around again"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s15.json",
+    "field": "songs.dna-01.note.ja",
+    "before": "sunの2026年のシングルで、同じ名前をもう一度見つける。",
+    "after": "LOVElutionの最初の音盤からsunの2026年のシングル「DNA」へ、再び現れるシンウィーの名前"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s16.json",
+    "field": "discovery.ko",
+    "before": "종이의 높이를 위쪽 끝 가까이 밀어 보세요.",
+    "after": "종이를 가장 높은 자리 가까이 들어 올리기"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s16.json",
+    "field": "discovery.en",
+    "before": "Lift the paper near the very top.",
+    "after": "Lift the sheets almost to their highest point"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s16.json",
+    "field": "discovery.ja",
+    "before": "紙を上端の近くまで持ち上げる。",
+    "after": "紙をいちばん高いところの少し手前まで持ち上げる"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s16.json",
+    "field": "songs.polaroid-01.note.ko",
+    "before": "가창이 기록된 사진 제목의 곡을 실제 인화지와 짝지었다.",
+    "after": "즉석 사진을 떠올리는 제목 〈Polaroid〉를 인화지 옆에 두었다. 이 곡에는 마유의 가창이 따로 표기되어 있다."
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s16.json",
+    "field": "songs.polaroid-01.note.en",
+    "before": "Set a recording with a named vocal credit next to the suspended print.",
+    "after": "The title “Polaroid” belongs next to the print. Mayu is individually credited for vocals on this recording."
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s16.json",
+    "field": "songs.polaroid-01.note.ja",
+    "before": "歌唱の名前が載る、写真を題にした曲を実物のプリントと並べる。",
+    "after": "インスタント写真を思わせる「Polaroid」をプリントのそばに。マユの名前はこの曲の歌唱クレジットにある。"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s17.json",
+    "field": "discovery.ko",
+    "before": "창 너머 거리를 중앙보다 짧게 놓아 보세요.",
+    "after": "창 너머 거리를 중간보다 조금 가깝게"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s17.json",
+    "field": "discovery.en",
+    "before": "Set the window depth a little short of halfway.",
+    "after": "Bring the far window a little closer than halfway"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s17.json",
+    "field": "discovery.ja",
+    "before": "窓の奥行きを中央より少し手前へ。",
+    "after": "窓の奥行きを中ほどより少し手前に"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s17.json",
+    "field": "songs.nxt-01.note.ko",
+    "before": "NXT의 음원 발매와 소개 영상의 시간 차를 확인하는 첫 작품이다.",
+    "after": "NXT의 〈Just Do It〉 음원과 공식 소개 영상이 공개된 날짜 비교하기"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s17.json",
+    "field": "songs.nxt-01.note.en",
+    "before": "Begin with the distance between the single’s release and the introduction film.",
+    "after": "Compare the release dates of NXT’s “Just Do It” and the official introduction film"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s17.json",
+    "field": "songs.nxt-01.note.ja",
+    "before": "音源配信と紹介映像の日付の差を確かめる最初の作品。",
+    "after": "NXTの「Just Do It」と公式紹介映像、それぞれの公開日を見比べる"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s18.json",
+    "field": "discovery.ko",
+    "before": "입사각을 가운데에서 조금 더 올려 보세요.",
+    "after": "입사각을 가운데 눈금보다 조금 더 크게"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s18.json",
+    "field": "discovery.en",
+    "before": "Raise the angle just beyond its middle setting.",
+    "after": "Set the angle just beyond the middle mark"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s18.json",
+    "field": "discovery.ja",
+    "before": "入射角を中央から少し上へ。",
+    "after": "入射角を中央よりわずかに大きく"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s18.json",
+    "field": "songs.andless-01.note.ko",
+    "before": "프로젝트의 또 다른 싱글을 굴절이 시작되는 모서리에서 꺼내 본다.",
+    "after": "한 줄기 빛이 갈라지는 모서리에 이 프로젝트의 싱글 〈Andless〉"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s18.json",
+    "field": "songs.andless-01.note.en",
+    "before": "At the start of the split, return to the project’s other single.",
+    "after": "“Andless” at the edge where a single beam splits"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s18.json",
+    "field": "songs.andless-01.note.ja",
+    "before": "光が分かれ始める端で、同じプロジェクトのもう一つのシングルを開く。",
+    "after": "一筋の光が分かれる角に、この企画のシングル「Andless」"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s19.json",
+    "field": "discovery.ko",
+    "before": "잎의 방향을 낮은 쪽 원호에서 천천히 옮겨 보세요.",
+    "after": "원호의 낮은 쪽에서 잎 그림자를 천천히 옮기기"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s19.json",
+    "field": "discovery.en",
+    "before": "Move the canopy slowly along the lower part of the arc.",
+    "after": "Move the leaf shadow slowly along the lower arc"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s19.json",
+    "field": "discovery.ja",
+    "before": "葉の向きを弧の低い側でゆっくり動かす。",
+    "after": "弧の低いところで葉の影をゆっくり動かす"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s19.json",
+    "field": "songs.see-you-01.note.ko",
+    "before": "잎 그림자 앞에서 zenith의 2026년 단독 발매를 고른다.",
+    "after": "타원형 빛이 벽을 건넌 뒤 듣는 zenith의 2026년 싱글 〈See You〉"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s19.json",
+    "field": "songs.see-you-01.note.en",
+    "before": "Begin in the leaf shadow with zenith’s 2026 standalone release.",
+    "after": "After the oval of light crosses the wall, zenith’s 2026 single “See You”"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s19.json",
+    "field": "songs.see-you-01.note.ja",
+    "before": "葉の影の手前で、zenithの2026年の単独配信を選ぶ。",
+    "after": "楕円の光が壁を渡ったあとに、zenithの2026年のシングル「See You」"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s20.json",
+    "field": "discovery.ko",
+    "before": "빛의 확산을 넓은 쪽으로 조금 더 보내 보세요.",
+    "after": "천 위에 번지는 빛을 한 번 더 넓히기"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s20.json",
+    "field": "discovery.en",
+    "before": "Take the diffusion a little farther toward the wide end.",
+    "after": "Spread the light a little farther across the fabric"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s20.json",
+    "field": "discovery.ja",
+    "before": "光を広がる側へもう少し送る。",
+    "after": "布に広がる光の幅を、もう少し伸ばす"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s20.json",
+    "field": "songs.dreaming-01.note.ko",
+    "before": "이름이 적힌 네 명의 음원을 천을 통과하기 직전 자리에서 연다.",
+    "after": "빛이 천을 지나기 직전의 자리. 〈Dreaming〉에는 시온을 포함한 네 이름이 적혀 있다."
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s20.json",
+    "field": "songs.dreaming-01.note.en",
+    "before": "Open the four-name recording just before the beam passes through the cloth.",
+    "after": "Just before the light passes through the cloth. “Dreaming” names four performers, including ShiOn."
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s20.json",
+    "field": "songs.dreaming-01.note.ja",
+    "before": "光が布を通り抜ける直前の場所で、四人の名が載る音源を開く。",
+    "after": "光が布を通る、その手前で。「Dreaming」にはシオンを含む四人の名前が記されている。"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s21.json",
+    "field": "discovery.ko",
+    "before": "노출을 밝은 쪽으로 옮겨 필름의 테두리를 살펴보세요.",
+    "after": "노출을 높인 자리에서 필름 가장자리 살펴보기"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s21.json",
+    "field": "discovery.en",
+    "before": "Move toward the bright side and examine the rim of the film.",
+    "after": "Raise the exposure and look along the film edge"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s21.json",
+    "field": "discovery.ja",
+    "before": "露光を明るい側へ動かし、フィルムの縁を見る。",
+    "after": "露光を上げて、フィルムの縁を見る"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s21.json",
+    "field": "songs.polaroid-01.note.ko",
+    "before": "영화용 필름과 즉석 인화지라는 두 표면을 제목 하나로 연결했다.",
+    "after": "움직이는 분홍 필름 곁에, 즉석 인화지를 떠올리게 하는 〈Polaroid〉"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s21.json",
+    "field": "songs.polaroid-01.note.en",
+    "before": "One title connects two surfaces, film and an instant print.",
+    "after": "“Polaroid” brings an instant print to mind beside the moving pink film"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s21.json",
+    "field": "songs.polaroid-01.note.ja",
+    "before": "一つの題で、映像フィルムとインスタント写真という二つの面をつないだ。",
+    "after": "動くピンクのフィルムの傍らに、インスタント写真を思わせる「Polaroid」"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s22.json",
+    "field": "discovery.ko",
+    "before": "수평선의 폭을 오른쪽 끝 가까이 펼쳐 보세요.",
+    "after": "수평선을 아래로 내리면서 그 아래 띠의 간격 살펴보기"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s22.json",
+    "field": "discovery.en",
+    "before": "Open the horizon nearly to its full width.",
+    "after": "Lower the horizon and watch the spacing of the lines beneath it"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s22.json",
+    "field": "discovery.ja",
+    "before": "水平線を右端近くまで広げる。",
+    "after": "水平線を下げながら、その下に並ぶ線の間隔を見る"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s22.json",
+    "field": "detail.ko",
+    "before": "폭을 넓히면 수평선 위쪽의 얇은 평행선이 먼저 끝에 닿는다.",
+    "after": "수평선을 내려 하늘 쪽 여백이 넓어지면 아래에 있던 평행선들이 촘촘해진다."
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s22.json",
+    "field": "detail.en",
+    "before": "Widen the space and a parallel line above the horizon reaches the edge first.",
+    "after": "As the horizon drops, the sky opens up and the parallel lines below draw closer."
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s22.json",
+    "field": "detail.ja",
+    "before": "幅を広げると、水平線の上の細い平行線が先に端へ届く。",
+    "after": "水平線を下げると空に余白が広がり、下に並ぶ線の間隔が詰まっていく。"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s22.json",
+    "field": "essay.ko",
+    "before": "설린의 활동은 Glow의 〈내적 댄스 (Inner Dance)〉에서 moon의 〈Dream Dress〉로 이어진다. 〈World Wild Women〉에서는 작사 크레딧으로 이름을 확인할 수 있다. 이 방에서는 영상에 서는 일과 가사에 이름을 남기는 일을 각각 다른 선에 놓았다. 손끝으로 화면의 폭을 바꾸면 두 선 가운데 어느 쪽이 먼저 끝에 닿는지가 보인다.",
+    "after": "설린의 활동은 Glow의 〈내적 댄스 (Inner Dance)〉에서 moon의 〈Dream Dress〉로 이어진다. 〈World Wild Women〉에서는 작사 크레딧으로 이름을 확인할 수 있다. 이 방에서는 무대에 서는 일과 가사에 이름을 남기는 일에 각각 한 줄을 내주었다. 수평선을 움직이면 그 아래에 여러 줄이 얼마나 가까이 모일 수 있는지 보인다."
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s22.json",
+    "field": "essay.en",
+    "before": "Sullin’s activity spans Glow’s Inner Dance and moon’s Dream Dress. World Wild Women also names her in its lyric credit. A line for a performance and a line for writing run across the room. Widen the field to see which reaches the far edge first.",
+    "after": "Sullin’s activity spans Glow’s Inner Dance and moon’s Dream Dress. World Wild Women also names her in its lyric credit. The room sets out a line for performance and a line for writing. Move the horizon to see how close the lines beneath it can come."
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s22.json",
+    "field": "essay.ja",
+    "before": "ソルリンの活動はGlowの「내적 댄스 (Inner Dance)」からmoonの「Dream Dress」へ続く。「World Wild Women」には作詞のクレジットもある。舞台に立つ記録と書いた記録を、部屋では別々の線に置いた。幅を変えると、先に端へ届く線が見える。",
+    "after": "ソルリンの活動はGlowの「내적 댄스 (Inner Dance)」からmoonの「Dream Dress」へ続く。「World Wild Women」には作詞のクレジットもある。舞台に立つ記録と書いた記録に、部屋ではそれぞれ一本の線をあてた。水平線を動かすと、その下の線がどこまで近づくかが見える。"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s22.json",
+    "field": "frame.ko",
+    "before": "인화지는 왼쪽 끝에 두었다. 넓은 화면을 켠 채 사진과 빈 수평선 사이를 한눈에 돌아볼 수 있다.",
+    "after": "인화지를 오른편에 걸었다. 왼쪽 여백에서는 수평선이 꺾이지 않고 이어지는 길이가 먼저 눈에 들어온다."
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s22.json",
+    "field": "frame.en",
+    "before": "The print sits at the left edge. The distance between it and the empty horizon reads across the whole screen.",
+    "after": "The print hangs at the right. The open space at left lets the unbroken length of the horizon catch your eye first."
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s22.json",
+    "field": "frame.ja",
+    "before": "プリントを左端に置いた。画面全体で、写真から何もない水平線までの距離が読める。",
+    "after": "プリントは右側へ。左の余白では、途切れずに続く水平線の長さが先に目に入る。"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s22.json",
+    "field": "visual.ko",
+    "before": "흑백 사이의 좁은 범위에서 거리를 만든다. 더 멀리 갈수록 같은 선도 얇게 보인다.",
+    "after": "위에는 회녹색 하늘, 아래에는 더 어두운 바탕. 아래로 갈수록 평행선 사이가 조금씩 벌어져 깊이가 생긴다."
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s22.json",
+    "field": "visual.en",
+    "before": "Distance comes from a small range of values. The same line thins as it recedes.",
+    "after": "Gray-green sky above, a darker field below. The spaces between the parallel lines widen as they approach the foot of the wall."
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s22.json",
+    "field": "visual.ja",
+    "before": "白黒の狭い明暗の幅で距離をつくる。同じ線も遠いほど細く見える。",
+    "after": "上は灰緑の空、下は一段暗い面。足元に近い線ほど間隔が広がり、奥行きが生まれる。"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s22.json",
+    "field": "songs.world-wild-women-01.note.ko",
+    "before": "설린의 작사 표기는 좁고 곧은 한 줄의 기록으로 놓았다.",
+    "after": "가는 수평선처럼 짧게 읽는 설린의 〈World Wild Women〉 작사 크레딧"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s22.json",
+    "field": "songs.world-wild-women-01.note.en",
+    "before": "Sullin’s lyric credit becomes one narrow, straight line in the room.",
+    "after": "Sullin’s lyric credit for “World Wild Women” on one line beside the horizon"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s22.json",
+    "field": "songs.world-wild-women-01.note.ja",
+    "before": "ソルリンの作詞表記を、部屋の細い直線に置く。",
+    "after": "細い水平線のそばに、ソルリンの「World Wild Women」の作詞クレジット"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s23.json",
+    "field": "discovery.ko",
+    "before": "해의 높이를 낮춰 수평선 가까이 가져가세요.",
+    "after": "둥근 해를 지평선 바로 위까지 내리기"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s23.json",
+    "field": "discovery.en",
+    "before": "Lower the disk toward the horizon.",
+    "after": "Lower the sun until it sits just above the horizon"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s23.json",
+    "field": "discovery.ja",
+    "before": "太陽を水平線の近くまで下げる。",
+    "after": "丸い太陽を地平線のすぐ上まで下げる"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s23.json",
+    "field": "songs.assemble24-07.note.ko",
+    "before": "스물네 방의 공통 사진이 찍힌 시기의 음반에서 한 곡을 남겼다.",
+    "after": "스물네 방의 인화지가 찍힌 시기로 돌아가, ASSEMBLE24의 〈24〉"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s23.json",
+    "field": "songs.assemble24-07.note.en",
+    "before": "A track remains from the album era in which the exhibition’s portraits were taken.",
+    "after": "Back to the period of the 24 portraits, with “24” from ASSEMBLE24"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s23.json",
+    "field": "songs.assemble24-07.note.ja",
+    "before": "展覧会の写真が撮られた時期のアルバムから、一曲を残す。",
+    "after": "24室の写真が撮られた時期に戻り、ASSEMBLE24の「24」を"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s24.json",
+    "field": "discovery.ko",
+    "before": "은판 각도를 닫히는 쪽으로 낮추세요.",
+    "after": "은판이 닫히는 쪽으로 각도를 줄이기"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s24.json",
+    "field": "discovery.en",
+    "before": "Turn the louver toward its closed position.",
+    "after": "Turn the silver blades toward their closed position"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s24.json",
+    "field": "discovery.ja",
+    "before": "羽板を閉じる側へ角度を落とす。",
+    "after": "銀の羽板を閉じる方向へ動かす"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s24.json",
+    "field": "songs.assemble24-10.note.ko",
+    "before": "초기 두 버전과 다른 ASSEMBLE24 수록 〈Dimension〉으로 마지막 기준선을 잡았다.",
+    "after": "앞서 발매된 두 버전과는 다른 ASSEMBLE24 수록 〈Dimension〉"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s24.json",
+    "field": "songs.assemble24-10.note.en",
+    "before": "The last line uses the ASSEMBLE24 version of Dimension, distinct from the earlier two.",
+    "after": "The ASSEMBLE24 recording of “Dimension”, alongside its two earlier versions"
+  },
+  {
+    "path": "src/exhibition/collections/andless/rooms/s24.json",
+    "field": "songs.assemble24-10.note.ja",
+    "before": "最後の基準線には、初期の二つとは異なる『ASSEMBLE24』版の「Dimension」を置いた。",
+    "after": "先に出た二つの版と聴き比べる、ASSEMBLE24収録の「Dimension」"
+  },
+  {
+    "path": "src/content/programme.json",
+    "field": "films.uqJ6GDJSyfY.note.ko",
+    "before": "이 곡은 〈LOVE&POP〉의 두 파트 사이를 잇는다. 공식 영상과 서울 무대를 차례로 고르고 같은 곡이 어떻게 다른 형식으로 제시되는지 비교한다.",
+    "after": "〈LOVE&POP〉의 두 파트를 잇는 싱글이다. 공식 MV를 먼저 보고 서울 공연의 같은 곡으로 넘어가면 영상과 무대에서 시선을 두는 자리가 달라진다."
+  },
+  {
+    "path": "src/content/programme.json",
+    "field": "films.uqJ6GDJSyfY.note.en",
+    "before": "This single joins the parts of LOVE&POP. Pair its film with the Seoul performance to compare how a single track is presented in two forms.",
+    "after": "This single bridges the two parts of LOVE&POP. Start with the official music video and move to the Seoul performance to see where your eye goes in each format."
+  },
+  {
+    "path": "src/content/programme.json",
+    "field": "films.uqJ6GDJSyfY.note.ja",
+    "before": "『LOVE&POP』の二つの部をつなぐシングル。公式映像とソウルの舞台を並べ、一曲が別の形式でどう見えるかを比べる。",
+    "after": "『LOVE&POP』の二つのパートをつなぐシングル。公式MVのあとにソウル公演の同じ曲を観ると、映像と舞台で自然に視線を置く場所が変わる。"
+  },
+  {
+    "path": "src/content/programme.json",
+    "field": "films.glsCrrX-TXQ.note.ko",
+    "before": "뮤직비디오에 이어 멤버들이 그 영상을 함께 보는 공식 콘텐츠를 상영 순서에 두었다. 관람하는 사람의 자리가 바뀌는 두 번째 상영이다.",
+    "after": "뮤직비디오를 먼저 본 뒤 멤버들이 같은 영상을 보는 공식 리액션을 상영한다. 이번에는 화면 안에서 관람하는 사람도 볼 수 있다."
+  },
+  {
+    "path": "src/content/programme.json",
+    "field": "films.glsCrrX-TXQ.note.en",
+    "before": "The official reaction programme follows the film itself. The second screening changes where the people watching it are situated.",
+    "after": "Watch the music video first, then the official reaction in which the members watch the same film. The people watching are now in the frame, too."
+  },
+  {
+    "path": "src/content/programme.json",
+    "field": "films.glsCrrX-TXQ.note.ja",
+    "before": "ミュージックビデオのあとに、メンバーがそれを観る公式番組を置いた。観る人の位置が変わる二度目の上映だ。",
+    "after": "まずMVを観て、そのあとメンバーが同じ映像を観る公式リアクションへ。今度は観ている人たちも画面の中にいる。"
+  },
+  {
+    "path": "src/content/programme.json",
+    "field": "films.0cZ7o0Wn_dc.note.ko",
+    "before": "Acid Angel from Asia의 네 명이 출발한 공식 영상이다. 두 사람이 아닌 여러 사람이 한 프레임 안에 서는 방식을 전시의 질문으로 삼는다.",
+    "after": "Acid Angel from Asia의 출발을 알린 영상. 네 사람이 한 프레임을 쓰는 방식을 보고 S02의 어긋난 판 사이 간격으로 돌아온다."
+  },
+  {
+    "path": "src/content/programme.json",
+    "field": "films.0cZ7o0Wn_dc.note.en",
+    "before": "The official film that introduced Acid Angel from Asia. The programme begins with a question about how several people can share a single frame.",
+    "after": "The film that opened Acid Angel from Asia. Watch how four performers share the frame, then return to the gaps between the staggered plates in S02."
+  },
+  {
+    "path": "src/content/programme.json",
+    "field": "films.0cZ7o0Wn_dc.note.ja",
+    "before": "Acid Angel from Asiaの出発点となった公式映像。複数の人が一つのフレームをどう分け合うかを、展示の問いにする。",
+    "after": "Acid Angel from Asiaの始まりを告げたMV。四人が一つのフレームに収まる様子を観てから、S02でずれた板の隙間を見る。"
+  },
+  {
+    "path": "src/content/programme.json",
+    "field": "films.ouFe0tHgnss.note.ko",
+    "before": "연습 영상과 뉴욕 무대를 짝지었다. 같은 안무가 연습실과 공연에서 어떻게 달라 보이는지 비교해 본다.",
+    "after": "안무 연습 영상 다음에 뉴욕 공연을 이어 본다. 같은 동작을 연습실과 공연이라는 두 자리에서 비교하는 상영이다."
+  },
+  {
+    "path": "src/content/programme.json",
+    "field": "films.ouFe0tHgnss.note.en",
+    "before": "Pair the practice film with New York. Watch how the same choreography reads in a rehearsal and at a show.",
+    "after": "Follow the dance practice with the New York performance. The two screenings set the same choreography in a rehearsal room and on a stage."
+  },
+  {
+    "path": "src/content/programme.json",
+    "field": "films.ouFe0tHgnss.note.ja",
+    "before": "練習映像とニューヨーク公演を組み合わせた。同じ振付が練習と本番でどう見えるかを比べてみる。",
+    "after": "ダンス練習映像のあとにニューヨーク公演を観る。同じ振付を、練習室と舞台の二つの場所で見比べる上映。"
+  },
+  {
+    "path": "src/content/programme.json",
+    "field": "chapters.first-member.note.ko",
+    "before": "S01 윤서연의 공식 개인 영상이 공개된 날이다. 좁은 문틈에서 시작해 이후 첫 네 명의 음반으로 이동한다.",
+    "after": "S01 윤서연의 공식 개인 소개 영상이 공개된 날부터 시작한다. 다음 장에서는 한 사람의 소개에서 네 사람의 첫 음반으로 넘어간다."
+  },
+  {
+    "path": "src/content/programme.json",
+    "field": "chapters.first-member.note.en",
+    "before": "The official introduction of S01 begins the gallery on the scale of one person. The next surface opens onto a record by four.",
+    "after": "Start with the release of S01 SeoYeon’s official introduction. The next chapter moves from one person’s film to a first record by four."
+  },
+  {
+    "path": "src/content/programme.json",
+    "field": "chapters.first-member.note.ja",
+    "before": "S01ユン・ソヨンの公式紹介映像が公開された日。まず一人の大きさから始め、次は四人のレコードへ進む。",
+    "after": "S01ユン・ソヨンの公式紹介映像が公開された日を入口にする。次の章では、一人の紹介映像から四人の最初のレコードへ。"
+  },
+  {
+    "path": "src/content/programme.json",
+    "field": "chapters.last-member.note.ko",
+    "before": "지연의 개인 소개 영상으로 S01–S24가 공개됐다. 다음 장에 있는 24인 첫 음반과는 별개의 날이다.",
+    "after": "지연의 개인 소개 영상으로 S01–S24 명단이 완성됐다. 24인이 함께 낸 첫 음반은 다음 장에서 본다."
+  },
+  {
+    "path": "src/content/programme.json",
+    "field": "chapters.last-member.note.en",
+    "before": "JiYeon’s introduction completes the S01–S24 sequence. The first album by that lineup belongs to the following chapter and a different date.",
+    "after": "JiYeon’s introduction completed the S01–S24 lineup. The first album recorded as the full group follows in the next chapter."
+  },
+  {
+    "path": "src/content/programme.json",
+    "field": "chapters.last-member.note.ja",
+    "before": "ジヨンの個人紹介映像でS01からS24がそろった。この編成での最初のアルバムは、次の章の別の日付にある。",
+    "after": "ジヨンの個人紹介映像でS01からS24までがそろった。24人で発表した最初のアルバムは次の章で。"
+  },
+  {
+    "path": "src/content/programme.json",
+    "field": "chapters.assemble24.note.ko",
+    "before": "첫 24인 정규 음반의 쇼케이스는 이 전시의 인화지가 출발한 자리다. 같은 날의 사진을 각각 다른 깊이와 조명으로 걸었다.",
+    "after": "첫 24인 정규 음반의 쇼케이스에서 찍은 사진이 전시의 출발점이다. 같은 날의 인화지를 방마다 다른 높이와 빛에 맞춰 걸었다."
+  },
+  {
+    "path": "src/content/programme.json",
+    "field": "chapters.assemble24.note.en",
+    "before": "The showcase for the first 24-member album is the source of the prints in this exhibition. Images from one day hang in rooms of different depths and light.",
+    "after": "The portraits on display begin with the showcase for the first 24-member studio album. The prints from the same day hang at different heights and under different lights."
+  },
+  {
+    "path": "src/content/programme.json",
+    "field": "chapters.assemble24.note.ja",
+    "before": "初の24人アルバムのショーケースが、展示のプリントの出発点だ。同じ日の写真を、光と奥行きの違う部屋に掛けた。",
+    "after": "展示の写真は24人で発表した最初のフルアルバムのショーケースから。同じ日のプリントを、部屋ごとに高さと光を変えて掛けた。"
+  }
+]

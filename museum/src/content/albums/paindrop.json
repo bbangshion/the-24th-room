@@ -1,0 +1,67 @@
+{
+  "id": "paindrop",
+  "date": "2025-03-04",
+  "artist": "tripleS",
+  "kind": "ost",
+  "source": "https://www.melon.com/album/detail.htm?albumId=11726222",
+  "secondary": "https://music.bugs.co.kr/album/4115768",
+  "market": "kr",
+  "notes": "The standalone soundtrack part includes the vocal and instrumental versions. The later Various Artists OST includes the existing vocal recording again.",
+  "coverSource": "https://music.apple.com/us/album/friendly-rivalry-music-from-the-u-original-series-pt/1797578919",
+  "title": "선의의경쟁 OST Part.4",
+  "dimension": null,
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://music.apple.com/us/album/friendly-rivalry-music-from-the-u-original-series-pt/1797578919",
+  "tracks": [
+    {
+      "title": "PainDrop (by 서연, 지우, 유빈, 소현)",
+      "en": "PainDrop (with SeoYeon, JiWoo, YuBin, SoHyun)",
+      "duration": 213,
+      "source": "https://music.apple.com/us/song/1797578925",
+      "video": "EnvbIF1fgdk",
+      "titleTrack": true,
+      "durationSource": "https://music.apple.com/us/album/paindrop-with-seoyeon-jiwoo-yubin-sohyun/1797578919?i=1797578925",
+      "durationMarket": "USA",
+      "id": "paindrop-01",
+      "credits": {
+        "composition": [
+          "이관형(LEE GWANHYEONG)",
+          "전해정(JEON HAEJEONG)",
+          "최재규(CHOI JAEGYU)"
+        ],
+        "lyrics": [
+          "최재규(CHOI JAEGYU)",
+          "전해정(JEON HAEJEONG)",
+          "이관형(LEE GWANHYEONG)"
+        ],
+        "arrangement": [
+          "이관형(LEE GWANHYEONG)",
+          "전해정(JEON HAEJEONG)"
+        ]
+      },
+      "creditSource": "https://music.bugs.co.kr/album/4115768",
+      "performers": [
+        "s01",
+        "s03",
+        "s08",
+        "s14"
+      ],
+      "participationSource": "https://music.bugs.co.kr/album/4115768",
+      "participationScope": "named-person"
+    },
+    {
+      "title": "PainDrop (by 서연, 지우, 유빈, 소현) (Inst)",
+      "en": "PainDrop (with SeoYeon, JiWoo, YuBin, SoHyun) [Instrumental]",
+      "duration": 213,
+      "source": "https://www.melon.com/song/detail.htm?songId=38607382",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/paindrop-with-seoyeon-jiwoo-yubin-sohyun-instrumental/1797578919?i=1797578926",
+      "version": "instrumental",
+      "durationMarket": "USA",
+      "id": "paindrop-02"
+    }
+  ]
+}

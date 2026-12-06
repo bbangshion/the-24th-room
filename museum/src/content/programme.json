@@ -1,0 +1,809 @@
+{
+  "chapters": [
+    {
+      "id": "first-member",
+      "title": "SeoYeon.SSS",
+      "date": "2022-05-01",
+      "source": "https://www.youtube.com/watch?v=jn2hiI7rqTA",
+      "video": "jn2hiI7rqTA",
+      "room": "s01",
+      "color": "#b79b71",
+      "chapter": [
+        "한 사람의 입구",
+        "One Person at the Door",
+        "一人から始まる入口"
+      ],
+      "note": [
+        "S01 윤서연의 공식 개인 소개 영상이 공개된 날부터 시작한다\n다음 장에서는 한 사람의 소개에서 네 사람의 첫 음반으로 넘어간다",
+        "Start with the release of S01 SeoYeon’s official introduction\nThe next chapter moves from one person’s film to a first record by four",
+        "S01ユン・ソヨンの公式紹介映像が公開された日を入口にする\n次の章では、一人の紹介映像から四人の最初のレコードへ"
+      ]
+    },
+    {
+      "id": "access",
+      "room": "s02",
+      "color": "#b26756",
+      "chapter": [
+        "네 사람의 프레임",
+        "A Frame for Four",
+        "四人のフレーム"
+      ],
+      "note": [
+        "Acid Angel from Asia의 첫 음반이다\n네 사람이 차례로 들어오는 공간에서 전시의 첫 축을 잡는다\n방에서는 움직임을 남은 면의 간격으로 읽는다",
+        "The first Acid Angel from Asia release gives the gallery its first scale: four performers sharing a frame\nIn the room, movement is read in the gap between surfaces",
+        "Acid Angel from Asiaの最初の作品\n四人で一つのフレームを分け合うところから、展示の尺度を決める\n部屋では動きを面の間隔で読む"
+      ],
+      "video": "0cZ7o0Wn_dc",
+      "albumRef": "access"
+    },
+    {
+      "id": "assemble",
+      "room": "s01",
+      "color": "#cdb28b",
+      "chapter": [
+        "문이 넓어지는 때",
+        "The Opening Widens",
+        "開口部が広がるとき"
+      ],
+      "note": [
+        "열 명이 참여한 첫 ASSEMBLE이다\n한 사람에게서 여럿으로 옮겨가는 시선을 입구의 빛과 연결했다\n좁은 틈부터 본 뒤 전체를 돌아본다",
+        "Ten performers took part in the first ASSEMBLE\nIts shifting scale is set beside the light at the entrance\nBegin with the narrow opening and then look at the whole",
+        "最初のASSEMBLEには十人が参加した\n変わっていく尺度を入口の光と並べる\n細い隙間から始め、全体へ視線を移す"
+      ],
+      "video": "3TQd2ahq6oU",
+      "albumRef": "assemble"
+    },
+    {
+      "id": "last-member",
+      "title": "JiYeon.SSS",
+      "date": "2024-04-04",
+      "source": "https://www.youtube.com/watch?v=e2i1kBtTspg",
+      "video": "e2i1kBtTspg",
+      "room": "s24",
+      "color": "#b4b0a5",
+      "chapter": [
+        "스물네 번째 문",
+        "The Twenty-Fourth Door",
+        "24番目の扉"
+      ],
+      "note": [
+        "지연의 개인 소개 영상으로 S01–S24 명단이 완성됐다\n24인이 함께 낸 첫 음반은 다음 장에서 본다",
+        "JiYeon’s introduction completed the S01–S24 lineup\nThe first album recorded as the full group follows in the next chapter",
+        "ジヨンの個人紹介映像でS01からS24までがそろった\n24人で発表した最初のアルバムは次の章で"
+      ]
+    },
+    {
+      "id": "assemble24",
+      "room": "s24",
+      "color": "#9baeb0",
+      "chapter": [
+        "스물네 개의 초상",
+        "Twenty-Four Portraits",
+        "24の肖像"
+      ],
+      "note": [
+        "첫 24인 정규 음반의 쇼케이스에서 찍은 사진이 전시의 출발점이다\n같은 날의 인화지를 방마다 다른 높이와 빛에 맞춰 걸었다",
+        "The portraits on display begin with the showcase for the first 24-member studio album\nThe prints from the same day hang at different heights and under different lights",
+        "展示の写真は24人で発表した最初のフルアルバムのショーケースから\n同じ日のプリントを、部屋ごとに高さと光を変えて掛けた"
+      ],
+      "video": "2tda_TCjz8w",
+      "albumRef": "assemble24"
+    },
+    {
+      "id": "untitled",
+      "albumRef": "untitled",
+      "room": "s16",
+      "color": "#a197aa",
+      "chapter": [
+        "번역하지 않은 표지",
+        "The Jacket in Its Own Script",
+        "表記を残したジャケット"
+      ],
+      "note": [
+        "tripleS ∞!의 일본 데뷔 CD다\n11월 18일의 디지털 선공개와 11월 20일 CD 발매를 나누어 기록했다",
+        "The Japanese debut CD from tripleS ∞!\nThe title track arrived digitally on 18 November, followed by the CD on the 20th",
+        "tripleS ∞!の日本デビューCD\nタイトル曲の先行配信は11月18日、CDの発売は同月20日だった"
+      ]
+    },
+    {
+      "id": "assemble25",
+      "room": "s07",
+      "color": "#b899ab",
+      "chapter": [
+        "다시 같은 면에",
+        "Back on the Same Surface",
+        "同じ面へ戻る"
+      ],
+      "note": [
+        "다시 24인이 앨범을 냈다\n먼저 겹치는 부분에 눈을 두고, 밝은 면과 가장 짙은 면이 어떻게 다른지 살핀다",
+        "The group returns as twenty-four on this record\nLet the overlap guide the eye and compare the lightest surface with the densest one",
+        "この作品で再び24人がそろう\n重なる部分から視線を始め、最も明るい面と最も深い面を比べる"
+      ],
+      "video": "pTycfmVzdl8",
+      "albumRef": "assemble25"
+    },
+    {
+      "id": "beyond-beauty",
+      "albumRef": "beyond-beauty",
+      "room": "s19",
+      "color": "#aeae85",
+      "chapter": [
+        "음반 안의 네 편성",
+        "Four Lineups on One Record",
+        "一枚の中の四つの編成"
+      ],
+      "note": [
+        "neptune, moon, sun, zenith의 곡을 각각 담고, 뒤쪽에는 24명이 함께한 〈Christmas Alone〉을 놓은 음반이다\n방을 옮겨 같은 음반의 서로 다른 이름을 찾아볼 수 있다",
+        "One album holds songs by neptune, moon, sun and zenith, followed by all twenty-four on Christmas Alone\nFollow the same record into different rooms",
+        "neptune、moon、sun、zenithの曲を収め、終盤には24人の「Christmas Alone」を置いた一枚\n部屋を歩いて、同じ音盤にある別々の名前を探す"
+      ]
+    },
+    {
+      "id": "love",
+      "room": "s17",
+      "color": "#a8aa82",
+      "chapter": [
+        "빛을 받아들이는 면",
+        "A Surface That Admits Light",
+        "光を受け入れる面"
+      ],
+      "note": [
+        "〈Baby Flower〉가 첫 파트의 문을 열었다\n안쪽과 바깥쪽의 밝기가 달라지는 순간에 주목하며, 낮은 창을 통과하는 방향으로 걸어간다",
+        "“Baby Flower” opens the first part\nWatch the difference between the light inside and outside as the route passes a low window",
+        "第一部の扉を開くのは「Baby Flower」\n低い窓を通る順路で、内と外の明るさが変わる瞬間を見る"
+      ],
+      "video": "6q8UMVXhXsE",
+      "albumRef": "love-pop-pt1"
+    },
+    {
+      "id": "andless",
+      "room": "s21",
+      "color": "#ae665f",
+      "chapter": [
+        "사이를 잇는 장면",
+        "A Scene Between",
+        "あいだをつなぐ場面"
+      ],
+      "note": [
+        "공식 발매 소개는 두 파트를 잇는 기호 ‘&’에서 이 싱글의 출발점을 찾는다\n이곳에서는 두 면이나 두 방을 하나의 빛으로 연결하는 관람으로 이어진다",
+        "The official release notes locate this single in the ampersand joining two parts\nIn the museum, that link becomes a way to bring two surfaces or rooms under one light",
+        "公式リリース紹介にあるのは、二部をつなぐ「&」\nこの展示では、二つの面や部屋を一つの明かりでつなぐ観覧へ続く"
+      ],
+      "video": "uqJ6GDJSyfY",
+      "albumRef": "andless"
+    },
+    {
+      "id": "see-you",
+      "albumRef": "see-you",
+      "room": "s12",
+      "color": "#8c98a6",
+      "video": "WkptjgfQA40",
+      "chapter": [
+        "가을에 공개된 네 번째 장",
+        "A Fourth Chapter in Autumn",
+        "秋に開いた第四章"
+      ],
+      "note": [
+        "일본 기획의 2026년 선행 싱글 가운데 마지막 차례는 zenith의 〈See You〉였다\n일본 정규 음반 발매는 2027년으로 발표됐다",
+        "Zenith’s See You closed the sequence of advance singles issued in 2026\nThe Japanese album was announced for 2027",
+        "2026年の先行シングルの最後はzenithの「See You」\n日本アルバムの発売は2027年と発表された"
+      ]
+    },
+    {
+      "id": "i-want-you-to-know",
+      "albumRef": "i-want-you-to-know",
+      "room": "s18",
+      "color": "#ad8974",
+      "video": "mD16OVDyLQU",
+      "chapter": [
+        "공연에서 발매로",
+        "From the Tour to the Single",
+        "ツアーからシングルへ"
+      ],
+      "note": [
+        "투어와 맞물려 발매된 pt.2의 두 번째 싱글이다\n레이블은 스물네 목소리가 멜로디를 주고받는 곡으로 소개했다\n공식 뉴욕 무대를 함께 연결했다",
+        "The second pt.2 single arrived during the tour\nThe label describes twenty-four voices passing the melody between them\nThe official New York performance accompanies the work",
+        "ツアーに合わせて配信されたpt.2の二曲目\nレーベルは24人がメロディーを受け渡す曲と紹介している\nニューヨーク公演の公式映像も添えた"
+      ]
+    }
+  ],
+  "films": [
+    {
+      "title": "Andless",
+      "id": "uqJ6GDJSyfY",
+      "date": "2026-10-16",
+      "source": "https://www.youtube.com/watch?v=uqJ6GDJSyfY",
+      "room": "s18",
+      "kind": [
+        "공식 뮤직비디오",
+        "Official music video",
+        "公式ミュージックビデオ"
+      ],
+      "accent": "#9c5d50",
+      "note": [
+        "〈LOVE&POP〉의 두 파트를 잇는 싱글이다\n공식 MV를 먼저 보고 서울 공연의 같은 곡으로 넘어가면 영상과 무대에서 시선을 두는 자리가 달라진다",
+        "This single bridges the two parts of LOVE&POP\nStart with the official music video and move to the Seoul performance to see where your eye goes in each format",
+        "『LOVE&POP』の二つのパートをつなぐシングル\n公式MVのあとにソウル公演の同じ曲を観ると、映像と舞台で自然に視線を置く場所が変わる"
+      ],
+      "secondary": "https://www.melon.com/album/detail.htm?albumId=14758989",
+      "sourceType": "artist-channel",
+      "verifiedAt": "2026-11-28",
+      "rightsStatus": "EMBED_OR_LINK",
+      "embedStatus": "UNVERIFIED"
+    },
+    {
+      "title": "Andless · Seoul",
+      "id": "swRnA365whY",
+      "date": "2026-10-19",
+      "source": "https://www.youtube.com/watch?v=swRnA365whY",
+      "room": "s02",
+      "kind": [
+        "공식 공연 영상",
+        "Official concert stage",
+        "公式公演映像"
+      ],
+      "accent": "#b38a68",
+      "note": [
+        "서울 투어에서 처음 공개된 곡을 공연 기록으로 만난다\n객석과 무대가 있는 형식에서 동작의 연결에 주목해 보는 순서다",
+        "A record of the stage where the single was first performed\nWatch for the connection between movements in a setting shared by performers and audience",
+        "初披露の舞台を公演記録で観る\n観客と舞台が同じ空間を使う形式で、動きのつながりに注目する"
+      ],
+      "secondary": "https://www.ticketlink.co.kr/help/notice/65655",
+      "sourceType": "artist-channel",
+      "verifiedAt": "2026-11-28",
+      "rightsStatus": "EMBED_OR_LINK",
+      "embedStatus": "UNVERIFIED"
+    },
+    {
+      "title": "Andless · MV Reaction",
+      "id": "glsCrrX-TXQ",
+      "date": "2026-10-17",
+      "source": "https://www.youtube.com/watch?v=glsCrrX-TXQ",
+      "room": "s03",
+      "kind": [
+        "공식 비하인드",
+        "Official behind-the-scenes programme",
+        "公式ビハインド"
+      ],
+      "accent": "#b89c68",
+      "note": [
+        "뮤직비디오를 먼저 본 뒤 멤버들이 같은 영상을 보는 공식 리액션을 상영한다\n이번에는 화면 안에서 관람하는 사람도 볼 수 있다",
+        "Watch the music video first, then the official reaction in which the members watch the same film\nThe people watching are now in the frame, too",
+        "まずMVを観て、そのあとメンバーが同じ映像を観る公式リアクションへ\n今度は観ている人たちも画面の中にいる"
+      ],
+      "secondary": "https://www.melon.com/album/detail.htm?albumId=14758989",
+      "sourceType": "artist-channel",
+      "verifiedAt": "2026-11-28",
+      "rightsStatus": "EMBED_OR_LINK",
+      "embedStatus": "UNVERIFIED"
+    },
+    {
+      "title": "Baby Flower",
+      "id": "6q8UMVXhXsE",
+      "date": "2026-06-01",
+      "source": "https://www.youtube.com/watch?v=6q8UMVXhXsE",
+      "room": "s07",
+      "kind": [
+        "공식 뮤직비디오",
+        "Official music video",
+        "公式ミュージックビデオ"
+      ],
+      "accent": "#a4a782",
+      "note": [
+        "〈LOVE&POP〉 첫 파트의 대표곡이다\n소리가 차오르는 곳을 따라가며, 한 화면이 다음 화면으로 열리는 순간을 골라 본다",
+        "The lead track of the first LOVE&POP part\nFollow the rise in the sound and look for the moments when one image opens into another",
+        "『LOVE&POP』第一部のタイトル曲\n音が増すところを追い、一つの画面が次へ開く瞬間を見る"
+      ],
+      "secondary": "https://www.melon.com/album/detail.htm?albumId=13693526",
+      "sourceType": "artist-channel",
+      "verifiedAt": "2026-11-28",
+      "rightsStatus": "EMBED_OR_LINK",
+      "embedStatus": "UNVERIFIED"
+    },
+    {
+      "title": "Girls Never Die",
+      "id": "2tda_TCjz8w",
+      "date": "2024-05-08",
+      "source": "https://www.youtube.com/watch?v=2tda_TCjz8w",
+      "room": "s06",
+      "kind": [
+        "공식 뮤직비디오",
+        "Official music video",
+        "公式ミュージックビデオ"
+      ],
+      "accent": "#9ea7a2",
+      "note": [
+        "첫 24인 앨범의 첫 영화를 고른다\n같은 날짜의 전시 사진은 방에 있고, 이곳에서는 정지한 인화지에서 움직이는 이미지로 이동한다",
+        "The first film from the first full-group album\nVisit prints from the same date in the rooms, then step from the still photograph to a moving image here",
+        "最初の24人アルバムの映像\n部屋には同じ日のプリントがあり、ここでは静止画から動く像へ移る"
+      ],
+      "secondary": "https://www.melon.com/album/detail.htm?albumId=11482512",
+      "sourceType": "artist-channel",
+      "verifiedAt": "2026-11-28",
+      "rightsStatus": "EMBED_OR_LINK",
+      "embedStatus": "UNVERIFIED"
+    },
+    {
+      "title": "Generation",
+      "id": "0cZ7o0Wn_dc",
+      "date": "2022-10-28",
+      "source": "https://www.youtube.com/watch?v=0cZ7o0Wn_dc",
+      "room": "s02",
+      "kind": [
+        "공식 뮤직비디오",
+        "Official music video",
+        "公式ミュージックビデオ"
+      ],
+      "accent": "#ac796d",
+      "note": [
+        "Acid Angel from Asia의 출발을 알린 영상\n네 사람이 한 프레임을 쓰는 방식을 보고 S02의 어긋난 판 사이 간격으로 돌아온다",
+        "The film that opened Acid Angel from Asia\nWatch how four performers share the frame, then return to the gaps between the staggered plates in S02",
+        "Acid Angel from Asiaの始まりを告げたMV\n四人が一つのフレームに収まる様子を観てから、S02でずれた板の隙間を見る"
+      ],
+      "secondary": "https://www.melon.com/album/detail.htm?albumId=11089306",
+      "sourceType": "artist-channel",
+      "verifiedAt": "2026-11-28",
+      "rightsStatus": "EMBED_OR_LINK",
+      "embedStatus": "UNVERIFIED"
+    },
+    {
+      "id": "ouFe0tHgnss",
+      "title": "I Want You To Know (Official Dance Practice)",
+      "date": "2026-11-13",
+      "source": "https://www.youtube.com/watch?v=ouFe0tHgnss",
+      "secondary": "https://www.melon.com/album/detail.htm?albumId=15155775",
+      "sourceType": "artist-channel",
+      "verifiedAt": "2026-11-28",
+      "rightsStatus": "EMBED_OR_LINK",
+      "embedStatus": "UNVERIFIED",
+      "albumRef": "i-want-you-to-know",
+      "room": "s12",
+      "note": [
+        "안무 연습 영상 다음에 뉴욕 공연을 이어 본다\n같은 동작을 연습실과 공연이라는 두 자리에서 비교하는 상영이다",
+        "Follow the dance practice with the New York performance\nThe two screenings set the same choreography in a rehearsal room and on a stage",
+        "ダンス練習映像のあとにニューヨーク公演を観る\n同じ振付を、練習室と舞台の二つの場所で見比べる上映"
+      ],
+      "kind": [
+        "공식 안무 연습",
+        "Official dance practice",
+        "公式ダンスプラクティス"
+      ],
+      "accent": "#a58869"
+    },
+    {
+      "id": "mD16OVDyLQU",
+      "title": "I Want You To Know · ANDLESS in New York",
+      "date": "2026-11-17",
+      "source": "https://www.youtube.com/watch?v=mD16OVDyLQU",
+      "secondary": "https://hellolive.tv/detail/1492",
+      "sourceType": "artist-channel",
+      "verifiedAt": "2026-11-28",
+      "rightsStatus": "EMBED_OR_LINK",
+      "embedStatus": "UNVERIFIED",
+      "albumRef": "i-want-you-to-know",
+      "room": "s12",
+      "note": [
+        "뉴욕 공연은 현지 11월 15일, 이 영상은 11월 17일 공개됐다\n서울에서 북미로 이어진 공연 기록 속에 11월 신곡을 놓았다",
+        "New York took place on November 15 local time\nThis film was posted on November 17\nIt places the November single in the tour alongside Seoul",
+        "ニューヨーク公演は現地時間11月15日、映像公開は11月17日\n11月の新曲を、ソウルから続くツアーの記録に置いた"
+      ],
+      "kind": [
+        "공식 공연 영상",
+        "Official concert stage",
+        "公式公演映像"
+      ],
+      "accent": "#b68b70"
+    },
+    {
+      "id": "f5vyGo8f7Oc",
+      "title": "Andless · ANDLESS in LA",
+      "date": "2026-11-26",
+      "source": "https://www.youtube.com/watch?v=f5vyGo8f7Oc",
+      "secondary": "https://hellolive.tv/detail/1495",
+      "sourceType": "artist-channel",
+      "verifiedAt": "2026-11-28",
+      "rightsStatus": "EMBED_OR_LINK",
+      "embedStatus": "UNVERIFIED",
+      "albumRef": "andless",
+      "room": "s18",
+      "note": [
+        "로스앤젤레스 공연은 현지 11월 24일이었다\n서울 공연 영상과 함께 걸어 같은 곡을 두 공연장의 기록으로 읽는다",
+        "Los Angeles took place on November 24 local time\nHang it alongside Seoul to read one song across two concert venues",
+        "ロサンゼルス公演は現地時間11月24日\nソウルの映像と並べ、一曲を二つの会場の記録として観る"
+      ],
+      "kind": [
+        "공식 공연 영상",
+        "Official concert stage",
+        "公式公演映像"
+      ],
+      "accent": "#9f6e62"
+    },
+    {
+      "id": "rXAL5OqzmPI",
+      "title": "ANDLESS in LA · Unforgettable Moments",
+      "date": "2026-11-27",
+      "source": "https://www.youtube.com/watch?v=rXAL5OqzmPI",
+      "secondary": "https://www.tiktok.com/@triplescosmos/video/7712417695567908102",
+      "sourceType": "artist-channel",
+      "verifiedAt": "2026-11-28",
+      "rightsStatus": "EMBED_OR_LINK",
+      "embedStatus": "UNVERIFIED",
+      "albumRef": "andless",
+      "room": "s23",
+      "note": [
+        "LA 공식 무대 영상과 같은 날짜의 공연에서 고른 짧은 기록이다\n한 곡의 공연과 여러 순간을 모은 형식을 차례로 살핀다",
+        "This short record comes from the same LA show\nCompare a whole song onstage with a cut of selected moments",
+        "同じロサンゼルス公演を短くまとめた記録\n一曲の舞台映像と、選んだ瞬間をつなぐ形式を続けて観る"
+      ],
+      "kind": [
+        "공식 투어 기록",
+        "Official tour diary",
+        "公式ツアー記録"
+      ],
+      "accent": "#9d9e84"
+    },
+    {
+      "id": "zqUO3zwllhc",
+      "title": "Dream Dress · Special Visual Clip",
+      "date": "2026-08-07",
+      "source": "https://www.youtube.com/watch?v=zqUO3zwllhc",
+      "secondary": "https://www.sonymusic.co.jp/artist/tripleS/info/585567",
+      "sourceType": "artist-channel",
+      "verifiedAt": "2026-11-28",
+      "rightsStatus": "EMBED_OR_LINK",
+      "embedStatus": "UNVERIFIED",
+      "albumRef": "dream-dress",
+      "room": "s20",
+      "note": [
+        "일본 음반 프로젝트의 첫 장을 연 moon의 곡이다\nS20의 따뜻한 조명과 함께 감상할 수 있도록 골랐다",
+        "Moon opens the Japanese album project with this song\nThe visual clip is paired with the warm light in S20",
+        "moonが日本のアルバム企画の第一章を開く\nS20の暖かな照明と組み合わせた"
+      ],
+      "kind": [
+        "공식 비주얼 클립",
+        "Official visual clip",
+        "公式ビジュアルクリップ"
+      ],
+      "accent": "#a38b96"
+    },
+    {
+      "id": "QhOtp2tWTY0",
+      "title": "DNA · Special Visual Clip",
+      "date": "2026-09-03",
+      "source": "https://www.youtube.com/watch?v=QhOtp2tWTY0",
+      "secondary": "https://www.sonymusic.co.jp/artist/tripleS/info/586362",
+      "sourceType": "artist-channel",
+      "verifiedAt": "2026-11-28",
+      "rightsStatus": "EMBED_OR_LINK",
+      "embedStatus": "UNVERIFIED",
+      "albumRef": "dna",
+      "room": "s21",
+      "note": [
+        "두 번째 일본 연작을 맡은 sun의 공식 영상이다\nS21의 분홍 필름과 함께 같은 기획의 서로 다른 화면을 살핀다",
+        "Sun carries the second chapter of the Japanese series\nVisit it with S21’s pink film to consider two visual forms in one programme",
+        "日本連作の第二章を担当するsunの公式映像\nS21のピンクのフィルムと合わせ、一つの企画にある異なる画面を観る"
+      ],
+      "kind": [
+        "공식 비주얼 클립",
+        "Official visual clip",
+        "公式ビジュアルクリップ"
+      ],
+      "accent": "#b19775"
+    },
+    {
+      "id": "7MMIyGA5pOA",
+      "title": "Welcome to Heaven · Special Visual Clip",
+      "date": "2026-10-02",
+      "source": "https://www.youtube.com/watch?v=7MMIyGA5pOA",
+      "secondary": "https://www.sonymusic.co.jp/artist/tripleS/info/587252",
+      "sourceType": "artist-channel",
+      "verifiedAt": "2026-11-28",
+      "rightsStatus": "EMBED_OR_LINK",
+      "embedStatus": "UNVERIFIED",
+      "albumRef": "welcome-to-heaven",
+      "room": "s10",
+      "note": [
+        "neptune이 맡은 일본 프로젝트 세 번째 곡이다\nS10에서 색층을 살핀 뒤 별도 형식으로 공개된 비주얼 클립을 본다",
+        "Neptune performs the third song in the Japanese project\nWatch the visual clip after exploring S10’s layers of colour",
+        "日本企画の第三章はneptune\nS10の色の層を観てから、独立した形式で公開されたビジュアルクリップへ進む"
+      ],
+      "kind": [
+        "공식 비주얼 클립",
+        "Official visual clip",
+        "公式ビジュアルクリップ"
+      ],
+      "accent": "#a1b5a4"
+    },
+    {
+      "id": "WkptjgfQA40",
+      "title": "See You · Special Visual Clip",
+      "date": "2026-11-05",
+      "source": "https://www.youtube.com/watch?v=WkptjgfQA40",
+      "secondary": "https://www.sonymusic.co.jp/artist/tripleS/info/588157",
+      "sourceType": "artist-channel",
+      "verifiedAt": "2026-11-28",
+      "rightsStatus": "EMBED_OR_LINK",
+      "embedStatus": "UNVERIFIED",
+      "albumRef": "see-you",
+      "room": "s12",
+      "note": [
+        "zenith의 11월 1일 싱글에 이어 별도 영상이 11월 5일 공개됐다\nS12와 S19를 잇는 일본 발매 자료로 배치했다",
+        "Zenith’s November 1 single was followed by this film on November 5\nIt links S12 and S19 through their Japanese release",
+        "zenithの11月1日配信曲に続いて、11月5日に別映像が公開された\nS12とS19を日本でのリリースで結ぶ"
+      ],
+      "kind": [
+        "공식 비주얼 클립",
+        "Official visual clip",
+        "公式ビジュアルクリップ"
+      ],
+      "accent": "#87a1ad"
+    }
+  ],
+  "events": [
+    {
+      "id": "andless-seoul",
+      "title": "ANDLESS in Seoul",
+      "localDate": "2026-10-10",
+      "localUntil": "2026-10-11",
+      "dateKst": "2026-10-10",
+      "untilKst": "2026-10-11",
+      "startsAt": "2026-10-10T18:00:00+09:00",
+      "startsAtKst": "2026-10-10T18:00:00+09:00",
+      "source": "https://www.ticketlink.co.kr/help/notice/65655",
+      "venue": "Jangchung Arena",
+      "sessions": [
+        "2026-10-10T18:00:00+09:00",
+        "2026-10-11T18:00:00+09:00"
+      ],
+      "kind": "concert",
+      "status": "confirmed",
+      "room": "s21",
+      "sourceType": "promoter",
+      "verifiedAt": "2026-11-28",
+      "rightsStatus": "LINK_ONLY",
+      "timeZone": "Asia/Seoul",
+      "date": "2026-10-10",
+      "until": "2026-10-11"
+    },
+    {
+      "id": "andless-macau",
+      "title": "ANDLESS in Macau",
+      "localDate": "2026-10-24",
+      "dateKst": "2026-10-24",
+      "startsAt": "2026-10-24T19:30:00+08:00",
+      "startsAtKst": "2026-10-24T20:30:00+09:00",
+      "source": "https://www.macaotourism.gov.mo/en/events/whatson/13870?month=202610",
+      "venue": "Broadway Theatre at Broadway Macau",
+      "kind": "concert",
+      "status": "confirmed",
+      "room": "s15",
+      "sourceType": "publisher",
+      "verifiedAt": "2026-11-28",
+      "rightsStatus": "LINK_ONLY",
+      "timeZone": "Asia/Macau",
+      "date": "2026-10-24",
+      "until": "2026-10-24",
+      "secondary": "https://www.youtube.com/watch?v=JfHG8z4-if8"
+    },
+    {
+      "id": "andless-tokyo",
+      "title": "ANDLESS in Tokyo",
+      "localDate": "2026-10-31",
+      "dateKst": "2026-10-31",
+      "startsAt": "2026-10-31T13:00:00+09:00",
+      "startsAtKst": "2026-10-31T13:00:00+09:00",
+      "source": "https://www.sonymusic.co.jp/artist/tripleS/info/585588",
+      "venue": "Kanadevia Hall",
+      "sessions": [
+        "2026-10-31T13:00:00+09:00",
+        "2026-10-31T18:00:00+09:00"
+      ],
+      "kind": "concert",
+      "status": "confirmed",
+      "room": "s11",
+      "sourceType": "label",
+      "verifiedAt": "2026-11-28",
+      "rightsStatus": "LINK_ONLY",
+      "timeZone": "Asia/Tokyo",
+      "date": "2026-10-31",
+      "until": "2026-10-31"
+    },
+    {
+      "id": "andless-toronto",
+      "title": "ANDLESS in Toronto",
+      "localDate": "2026-11-11",
+      "dateKst": "2026-11-12",
+      "startsAt": "2026-11-11T19:30:00-05:00",
+      "startsAtKst": "2026-11-12T09:30:00+09:00",
+      "source": "https://hellolive.tv/detail/1491",
+      "venue": "Massey Hall",
+      "kind": "concert",
+      "status": "confirmed",
+      "room": "s01",
+      "sourceType": "promoter",
+      "verifiedAt": "2026-11-28",
+      "rightsStatus": "LINK_ONLY",
+      "timeZone": "America/Toronto",
+      "date": "2026-11-12",
+      "until": "2026-11-12",
+      "secondary": "https://www.ticketmaster.ca/event/1000652AD63A459B"
+    },
+    {
+      "id": "andless-new-york",
+      "title": "ANDLESS in New York",
+      "localDate": "2026-11-15",
+      "dateKst": "2026-11-16",
+      "startsAt": "2026-11-15T19:30:00-05:00",
+      "startsAtKst": "2026-11-16T09:30:00+09:00",
+      "source": "https://hellolive.tv/detail/1492",
+      "venue": "Kings Theatre",
+      "notes": "Revised from November 14 to November 15 local time",
+      "kind": "concert",
+      "status": "confirmed",
+      "room": "s10",
+      "sourceType": "promoter",
+      "verifiedAt": "2026-11-28",
+      "rightsStatus": "LINK_ONLY",
+      "timeZone": "America/New_York",
+      "date": "2026-11-16",
+      "until": "2026-11-16",
+      "secondary": "https://www.youtube.com/watch?v=mD16OVDyLQU"
+    },
+    {
+      "id": "andless-chicago",
+      "title": "ANDLESS in Chicago",
+      "localDate": "2026-11-18",
+      "dateKst": "2026-11-19",
+      "startsAt": "2026-11-18T19:30:00-06:00",
+      "startsAtKst": "2026-11-19T10:30:00+09:00",
+      "source": "https://hellolive.tv/detail/1493",
+      "venue": "Copernicus Center",
+      "kind": "concert",
+      "status": "confirmed",
+      "room": "s17",
+      "sourceType": "promoter",
+      "verifiedAt": "2026-11-28",
+      "rightsStatus": "LINK_ONLY",
+      "timeZone": "America/Chicago",
+      "date": "2026-11-19",
+      "until": "2026-11-19",
+      "secondary": "https://copernicuscenter.org/2026-triples-world-tour-andless-in-north-america-gateway-theater/"
+    },
+    {
+      "id": "andless-fort-worth",
+      "title": "ANDLESS in Fort Worth",
+      "localDate": "2026-11-21",
+      "dateKst": "2026-11-22",
+      "startsAt": "2026-11-21T19:30:00-06:00",
+      "startsAtKst": "2026-11-22T10:30:00+09:00",
+      "source": "https://hellolive.tv/detail/1494",
+      "venue": "Will Rogers Auditorium",
+      "notes": "The artist performance video uses the initial Dallas market label\nVenue confirmation is Fort Worth, Texas",
+      "kind": "concert",
+      "status": "confirmed",
+      "room": "s14",
+      "sourceType": "promoter",
+      "verifiedAt": "2026-11-28",
+      "rightsStatus": "LINK_ONLY",
+      "timeZone": "America/Chicago",
+      "date": "2026-11-22",
+      "until": "2026-11-22",
+      "secondary": "https://www.ticketmaster.com/event/0C0064F0C183A168"
+    },
+    {
+      "id": "andless-los-angeles",
+      "title": "ANDLESS in Los Angeles",
+      "localDate": "2026-11-24",
+      "dateKst": "2026-11-25",
+      "startsAt": "2026-11-24T19:30:00-08:00",
+      "startsAtKst": "2026-11-25T12:30:00+09:00",
+      "source": "https://hellolive.tv/detail/1495",
+      "venue": "The Wiltern",
+      "notes": "Revised from November 25 to November 24 local time\nTicketmaster shows a 6 p.m\ndoors header and specifies a 7:30 p.m\nshow",
+      "kind": "concert",
+      "status": "confirmed",
+      "room": "s18",
+      "sourceType": "promoter",
+      "verifiedAt": "2026-11-28",
+      "rightsStatus": "LINK_ONLY",
+      "timeZone": "America/Los_Angeles",
+      "date": "2026-11-25",
+      "until": "2026-11-25",
+      "secondary": "https://www.ticketmaster.com/event/09006523EB64E79F"
+    },
+    {
+      "id": "andless-vancouver",
+      "title": "ANDLESS in Vancouver",
+      "localDate": "2026-11-26",
+      "dateKst": "2026-11-27",
+      "startsAt": "2026-11-26T19:30:00-07:00",
+      "startsAtKst": "2026-11-27T11:30:00+09:00",
+      "source": "https://hellolive.tv/detail/1496",
+      "venue": "The Centre",
+      "notes": "Revised from November 28 to November 26 local time\nThe start was November 27 11:30 KST\nBritish Columbia remains at UTC−07 after the 8 March 2026 change\nOFF STAGE is a separate fan event",
+      "kind": "concert",
+      "status": "confirmed",
+      "room": "s24",
+      "sourceType": "promoter",
+      "verifiedAt": "2026-11-28",
+      "rightsStatus": "LINK_ONLY",
+      "timeZone": "America/Vancouver",
+      "date": "2026-11-27",
+      "until": "2026-11-27",
+      "secondary": "https://www.ticketmaster.ca/event/1100651CD2035C7A"
+    },
+    {
+      "id": "andless-vancouver-off-stage",
+      "title": "ANDLESS · Vancouver OFF STAGE",
+      "localDate": "2026-11-27",
+      "source": "https://hellolive.tv/detail/1541",
+      "venue": "Radisson Blu Vancouver Airport Hotel & Marina, Richmond",
+      "notes": "Fan event date is official\nSession clock unavailable in indexed source, so no KST day is assigned",
+      "kind": "fan-event",
+      "status": "confirmed",
+      "room": "s21",
+      "sourceType": "promoter",
+      "verifiedAt": "2026-11-28",
+      "rightsStatus": "LINK_ONLY",
+      "timeZone": "America/Vancouver",
+      "date": "2026-11-27",
+      "until": "2026-11-27"
+    },
+    {
+      "id": "aaa-2026",
+      "title": "Asia Artist Awards 2026",
+      "localDate": "2026-12-05",
+      "localUntil": "2026-12-06",
+      "source": "https://asiaartistawards.com/news/detail/187663",
+      "venue": "Kaohsiung National Stadium",
+      "notes": "The organising committee lists tripleS on both days\nSpecific stage time and set list are unannounced in the sources checked",
+      "kind": "awards",
+      "status": "confirmed",
+      "room": "s21",
+      "sourceType": "promoter",
+      "verifiedAt": "2026-11-28",
+      "rightsStatus": "LINK_ONLY",
+      "timeZone": "Asia/Taipei",
+      "date": "2026-12-05",
+      "until": "2026-12-06",
+      "secondary": "https://www.asiaartistawards.com/en/news/3248"
+    },
+    {
+      "id": "love-pop-pt3-announced",
+      "title": "<LOVE&POP> pt.3",
+      "localDate": "2027-01-27",
+      "dateKst": "2027-01-27",
+      "source": "https://www.sonymusic.co.jp/artist/tripleS/info/588155",
+      "notes": "Announced future release\nDo not count it in discography or as a released track",
+      "kind": "release-announced",
+      "status": "confirmed",
+      "room": "s21",
+      "sourceType": "label",
+      "verifiedAt": "2026-11-28",
+      "rightsStatus": "LINK_ONLY",
+      "timeZone": "Asia/Tokyo",
+      "date": "2027-01-27",
+      "until": "2027-01-27"
+    },
+    {
+      "id": "love-pop-yokohama",
+      "title": "tripleS 2027 concert 〈LOVE & POP〉 in Japan（仮）",
+      "localDate": "2027-02-11",
+      "dateKst": "2027-02-11",
+      "startsAt": "2027-02-11T16:00:00+09:00",
+      "startsAtKst": "2027-02-11T16:00:00+09:00",
+      "source": "https://www.sonymusic.co.jp/artist/tripleS/info/588649",
+      "venue": "Pacifico Yokohama National Convention Hall",
+      "notes": "Announced January album follow-up and a full-group Japan concert\nThe concert title is provisional per Sony notice",
+      "kind": "concert",
+      "status": "confirmed",
+      "room": "s11",
+      "sourceType": "label",
+      "verifiedAt": "2026-11-28",
+      "rightsStatus": "LINK_ONLY",
+      "timeZone": "Asia/Tokyo",
+      "date": "2027-02-11",
+      "until": "2027-02-11"
+    }
+  ]
+}

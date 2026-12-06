@@ -1,0 +1,186 @@
+{
+  "id": "aesthetic",
+  "date": "2023-05-04",
+  "artist": "tripleS",
+  "kind": "ep",
+  "source": "https://www.melon.com/album/detail.htm?albumId=11237617",
+  "secondary": "https://www.triples-official.jp/discography/",
+  "market": "kr",
+  "coverSource": "https://music.apple.com/us/album/kr-ystal-eyes-aesthetic-ep/1737941299",
+  "title": "+(KR)ystal Eyes <AESTHETIC>",
+  "dimension": "kre",
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://music.apple.com/us/album/kr-ystal-eyes-aesthetic-ep/1737941299",
+  "tracks": [
+    {
+      "title": "Cherry 100%",
+      "duration": 47,
+      "source": "https://www.melon.com/song/detail.htm?songId=36421737",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/cherry-100/1737941299?i=1737941306",
+      "durationMarket": "USA",
+      "id": "aesthetic-01",
+      "credits": {
+        "composition": [
+          "윤종성",
+          "pdly (MonoTree)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11237617"
+    },
+    {
+      "title": "Cherry Talk",
+      "duration": 172,
+      "source": "https://www.melon.com/song/detail.htm?songId=36421738",
+      "video": "uE_T_t6s_Go",
+      "titleTrack": true,
+      "durationSource": "https://music.apple.com/us/album/cherry-talk/1737941299?i=1737941583",
+      "durationMarket": "USA",
+      "id": "aesthetic-02",
+      "credits": {
+        "composition": [
+          "윤종성",
+          "권애진",
+          "YELO",
+          "pdly(MonoTree)",
+          "KELLA"
+        ],
+        "lyrics": [
+          "YELO",
+          "권애진(MonoTree)",
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "윤종성",
+          "pdly(MonoTree)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11237617"
+    },
+    {
+      "title": "Touch",
+      "duration": 177,
+      "source": "https://music.bugs.co.kr/track/6198319",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/touch/1737941299?i=1737941595",
+      "durationMarket": "USA",
+      "id": "aesthetic-03",
+      "credits": {
+        "composition": [
+          "Hymax",
+          "홍di",
+          "Limzy"
+        ],
+        "lyrics": [
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "Hymax",
+          "홍di"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11237617"
+    },
+    {
+      "title": "(숨겨 봐봐) Hide & Seek",
+      "ko": "숨겨 봐봐",
+      "en": "Hide & Seek",
+      "duration": 174,
+      "source": "https://www.melon.com/song/detail.htm?songId=36421740",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/hide-seek/1737941299?i=1737941720",
+      "durationMarket": "USA",
+      "id": "aesthetic-04",
+      "credits": {
+        "composition": [
+          "윤종성",
+          "권애진",
+          "YELO",
+          "pdly(MonoTree)"
+        ],
+        "lyrics": [
+          "pdly",
+          "YELO(MonoTree)"
+        ],
+        "arrangement": [
+          "윤종성",
+          "pdly(MonoTree)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11237617"
+    },
+    {
+      "title": "Deja-Vu",
+      "duration": 173,
+      "source": "https://music.bugs.co.kr/track/6198321",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/deja-vu/1737941299?i=1737941740",
+      "durationMarket": "USA",
+      "id": "aesthetic-05",
+      "credits": {
+        "composition": [
+          "Fuxxy",
+          "Anymasingga",
+          "박소현",
+          "Lua"
+        ],
+        "lyrics": [
+          "박소현",
+          "Jaden Jeong",
+          "전지은",
+          "Lua",
+          "Fuxxy",
+          "Anymasingga"
+        ],
+        "arrangement": [
+          "Fuxxy",
+          "Anymasingga",
+          "박소현"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11237617",
+      "participations": [
+        {
+          "memberId": "s14",
+          "roles": [
+            "lyrics",
+            "composition",
+            "arrangement"
+          ],
+          "source": "https://www.melon.com/album/detail.htm?albumId=11237617"
+        }
+      ]
+    },
+    {
+      "title": "Dimension (KRE Ver.)",
+      "duration": 183,
+      "source": "https://music.bugs.co.kr/track/6198322",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/dimension-kre-ver/1737941299?i=1737941744",
+      "version": "unit-version",
+      "durationMarket": "USA",
+      "id": "aesthetic-06",
+      "credits": {
+        "composition": [
+          "BADD",
+          "San Yoon",
+          "Isa Guerra",
+          "Fuxxy"
+        ],
+        "lyrics": [
+          "이이진(153/Joombas)",
+          "Jaden Jeong",
+          "최영경"
+        ],
+        "arrangement": [
+          "BADD",
+          "Fuxxy"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11237617"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "repositories": {
+    "wav-archive": {"branch":"main","revision":"6a0428f842c5dc3dbdb1147f6682122a1643d6d3"},
+    "yeonji-archive": {"branch":"main","revision":"c5ba60c04624a25672b75cdcd20abab751033079"},
+    "hayeon-archive": {"branch":"main","revision":"9eabfb7de8a38e168df36777d94ce175c348d645"},
+    "shion-archive": {"branch":"main","revision":"c39a4a1bfe3f3796994851b7e29fbe7d94f8a406"},
+    "chaewon-archive": {"branch":"main","revision":"d3d2d18357f14375d790b19b7d1c6ba679ee7cd6"}
+  },
+  "files": {
+    "objekt": "objekt-collection/data/objekt-top.json",
+    "signal": "signal-moments/data.json",
+    "calendar": "data/wav-official-calendar.json"
+  }
+}

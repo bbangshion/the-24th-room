@@ -1,0 +1,290 @@
+import { readFile, stat, rm, readdir } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
+import { basename, resolve } from 'node:path'
+import { load } from 'cheerio'
+import {
+  archivePhotos, archiveVideos, arr, buildCore, clean, date, hash, json, key, kstDate, listIds,
+  local, makeEras, makeResolver, mergeVideos, normalizeEvent, normalizeObjects, normalizeSignal,
+  parseProfilePhotos, parseRss, parseSonyPhotos, resource, sortNewest, url, videoId,
+} from './lib/records.mjs'
+import { atomically, auditMedia, fetchBody, mapLimit, optimize } from './lib/network.mjs'
+import {
+  baseline, channel, editorialEvents, featuredVideos, gravity as curatedGravity, initialPhotoNotices,
+  objektApi, officialProfile, ytRss,
+} from '../content/curation.mjs'
+
+const root = new URL('../',import.meta.url)
+const disk = fileURLToPath(root)
+const dataDir=new URL('public/data/',root)
+const args=process.argv.slice(2)
+const verifyOnly=args.includes('--verify')
+const pinned=args.includes('--pinned')
+const fixture=args.find(x=>x.startsWith('--fixtures='))?.slice('--fixtures='.length)
+const skipAudit=args.includes('--skip-audit')
+const limit=Number(args.find(x=>x.startsWith('--audit-limit='))?.slice('--audit-limit='.length) ?? 180)
+const day=pinned?baseline:kstDate(new Date().toISOString())
+const dataFile=name=>new URL(name+'.json',dataDir)
+const jsonText=value=>JSON.stringify(value)+'\n'
+const existing=async(name,fallback)=>json(dataFile(name)).catch(error=>{
+  if (error.code==='ENOENT') return fallback
+  throw error
+})
+const sources=[]
+const cfg=await json(new URL('content/upstream.json',root))
+const core=await buildCore(root)
+const resolveMember=makeResolver(core)
+const eras=makeEras(core)
+const oldArchive=await existing('archive',{photos:[],objekts:[]})
+const oldVideo=await existing('videos',{items:[]})
+const oldLatest=await existing('latest',{})
+const stateFile=new URL('content/sync-audit.json',root)
+const oldAudit=await json(stateFile).catch(error=>{if(error.code==='ENOENT') return {history:{},rotation:0}; throw error})
+const artists=core.members.filter(m=>m.feature)
+const dimensionIds=new Set(core.dimensions.map(d=>d.id))
+const memberIds=new Set(core.members.map(m=>m.id))
+const inbox=await json(new URL('content/inbox.json',root))
+const initialPhotos=oldArchive.photos.filter(p=>p.origin==='sony')
+
+async function snapshot(label,fn) {
+  try {
+    const value=await fn()
+    const count=Array.isArray(value)?value.length:undefined
+    sources.push({label,status:'ok',count})
+    return value
+  } catch (error) {
+    sources.push({label,status:'retained'})
+    console.warn(`${label}: ${error.message}`)
+    return null
+  }
+}
+
+async function fromRepo(repository,path) {
+  if (fixture) return readFile(resolve(fixture,'upstream',repository,path),'utf8')
+  const {branch,revision}=cfg.repositories[repository]
+  return (await fetchBody(`https://raw.githubusercontent.com/bbangshion/${repository}/${pinned?revision:branch}/${path}`)).toString('utf8')
+}
+const upstreamJson=async (repo,path)=>JSON.parse(await fromRepo(repo,path))
+const webText=async (path, href)=>fixture?readFile(resolve(fixture,path),'utf8'):(await fetchBody(href,{limit:22_000_000})).toString('utf8')
+
+async function tree(repo) {
+  try {
+    const {branch,revision}=cfg.repositories[repo]
+    const ref=pinned?revision:branch
+    const raw=fixture ? await readFile(resolve(fixture,`${repo}-tree.json`),'utf8'):
+      (await fetchBody(`https://api.github.com/repos/bbangshion/${repo}/git/trees/${ref}?recursive=1`,{limit:2_000_000,
+        headers:process.env.GITHUB_TOKEN?{Authorization:`Bearer ${process.env.GITHUB_TOKEN}`}:{}})).toString('utf8')
+    const content=JSON.parse(raw)
+    return {branch:ref, images:new Set(content.tree.filter(r=>r.type==='blob' && r.path.startsWith('public/')).map(r=>r.path))}
+  } catch { return null }
+}
+
+async function personal(member) {
+  const repo=`${member.slug}-archive`
+  const [photos,videos,activity,files]=await Promise.all([
+    snapshot(`${member.en} 사진`,()=>upstreamJson(repo,'public/data/photos.json')),
+    snapshot(`${member.en} 영상`,()=>upstreamJson(repo,'public/data/films.json')),
+    snapshot(`${member.en} 타임라인`,()=>upstreamJson(repo,`public/data/${member.slug}-activities.json`)),
+    tree(repo),
+  ])
+  return { photos:archivePhotos(photos,repo,member,eras,files), videos:archiveVideos(videos,member,eras),
+    events:arr(activity?.activities).filter(r=>r.kind!=='concert' && !/^(?:s\d+ .+ 공개|.+ 멤버 공개)$/i.test(clean(r.title?.ko)) && r.kind!=='release')
+      .map(r=>normalizeEvent(r,eras,member.id)).filter(Boolean).map(r=>({...r,origin:repo})) }
+}
+
+async function sonyPhotos() {
+  const notices=new Map(initialPhotoNotices.map(item=>[item.id,item]))
+  const discovery=await snapshot('Sony Music Japan 공지',async()=>{
+    const raw=await webText('sony-news.json','https://www.sonymusic.co.jp/json/v2/artist/tripleS/information/start/0/count/30/callback/artist_news')
+    const body=raw.trim().match(/^artist_news\(([\s\S]+)\);?$/)?.[1] || raw
+    const items=JSON.parse(body)?.items
+    if (!Array.isArray(items) || !items.length) throw new Error('Unexpected notice feed')
+    return items
+  })
+  for (const entry of discovery || []) {
+    const id=Number(entry.id)
+    if (Number.isInteger(id) && /アーティスト写真|コンセプトフォト|写真公開|ポスター公開|フィナーレ/.test(entry.title || '')) {
+      notices.set(id,notices.get(id) || {id,date:date(entry.date),type:/ポスター/.test(entry.title)?'poster':/フィナーレ/.test(entry.title)?'tour-photo':undefined})
+    }
+  }
+  const photos=(await mapLimit([...notices.values()].slice(0,14),5,async notice=>{
+    const href=`https://www.sonymusic.co.jp/artist/tripleS/info/${notice.id}`
+    const html=await snapshot(`Sony Music ${notice.id}`,()=>webText(`sony-${notice.id}.html`,href))
+    return html?parseSonyPhotos(html,notice,core,href):[]
+  })).flat()
+  const schedule=(discovery || []).flatMap(entry=>{
+    const id=Number(entry.id)
+    const headline=clean(load(String(entry.title || '')).text())
+    if (!Number.isInteger(id) || /日程変更|延期|先行|来場|特典|販売|チケット/.test(headline)) return []
+    const label=headline.match(/(?:「([^」]+)」|〈([^〉]+)〉)/)?.slice(1).find(Boolean)
+    const when=headline.match(/(20\d{2})年(\d{1,2})月(\d{1,2})日(?:（[^）]+）)?(?:に)?(発売|配信|開催)/)
+    const officialDate=when && date(`${when[1]}-${when[2].padStart(2,'0')}-${when[3].padStart(2,'0')}`)
+    if (!label || !officialDate || /LOVE\s*&\s*POP/i.test(label)) return []
+    return [{id:`sony-event-${id}`,date:officialDate,title:clean(label),source:`https://www.sonymusic.co.jp/artist/tripleS/info/${id}`,
+      type:when[4]==='開催'?'tour':'release',status:'announced',detail:'Sony Music Japan 공식 공지',countdown:when[4]!=='開催'}]
+  }).map(row=>normalizeEvent(row,eras)).filter(Boolean)
+  return {photos,schedule}
+}
+
+const photoIdentity = p=>p.origin==='official-profile'?p.id:(p.original || p.image || p.id).split('?')[0]
+function mergePhotos(photos) {
+  const map=new Map()
+  for (const row of photos) {
+    const identity=photoIdentity(row)
+    const existing=map.get(identity)
+    if (!existing) map.set(identity,row)
+    else map.set(identity,{...row,...existing,members:listIds([...existing.members,...row.members])})
+  }
+  return [...new Map([...map.values()].sort(sortNewest).reverse().map(row=>[row.id,row])).values()].sort(sortNewest)
+}
+
+function basePhotos() {
+  return core.members.flatMap(m=>[
+    {id:`portrait-${m.id.toLowerCase()}`,kind:'photo',title:`${m.ko} · ASSEMBLE24`,date:'2024-05-08',members:[m.id],
+      source:m.portrait.source,image:m.portrait.image,high:m.portrait.high,credit:m.portrait.credit,era:'ASSEMBLE24',dimension:'assemble24'},
+    ...(m.officialPost?[{id:`andless-reference-${m.id.toLowerCase()}`,kind:'photo',title:`${m.ko} · ANDLESS 콘셉트 포토`,
+      date:m.officialDate,members:[m.id],source:m.officialPost,credit:'tripleS official',era:'Andless',dimension:'assemble26'}]:[]),
+  ])
+}
+
+function normalizeInbox() {
+  const photos=arr(inbox.photos).map(row=>({ ...row, id:row.id || `photo-${hash(row.source+'|'+row.image)}`,kind:'photo',date:date(row.date),
+    title:clean(row.title),source:url(row.source),image:resource(row.image),original:resource(row.original || row.image),
+    members:listIds(row.members), optimize:row.optimize===true,origin:'inbox' }))
+  const videos=arr(inbox.videos).map(row=>({...row,id:videoId(row.id),title:clean(row.title),date:date(row.date),members:listIds(row.members),official:row.official===true}))
+  const events=arr(inbox.events).map(row=>normalizeEvent(row,eras)).filter(Boolean)
+  if (events.length!==arr(inbox.events).length) throw new Error('Invalid event in content/inbox.json')
+  return {photos,videos,events}
+}
+
+function mergeEvents(parts) {
+  const ids=new Set()
+  const keys=new Set()
+  return parts.filter(row=>{
+    const signature=`${row.date}:${key(row.title)}:${row.type}`
+    if (ids.has(row.id) || keys.has(signature)) return false
+    keys.add(signature);ids.add(row.id)
+    return true
+  }).sort(sortNewest)
+}
+
+function checkData(archive,videos,latest) {
+  const check=(rows,name,validator)=>{
+    if (!Array.isArray(rows) || rows.length===0) throw new Error(`Missing ${name}`)
+    const ids=new Set()
+    for (const row of rows) {
+      if (!row || !/^[a-zA-Z0-9:_-]{3,144}$/.test(row.id) || !row.title || (row.date && !date(row.date) && name!=='Gravity') ||
+        (row.members && (!Array.isArray(row.members) || row.members.some(id=>!memberIds.has(id)))) ||
+        (row.dimension && !dimensionIds.has(row.dimension)) || ids.has(row.id) || !validator(row)) throw new Error(`Invalid or duplicated ${name}: ${row?.id || '(missing id)'}`)
+      ids.add(row.id)
+    }
+  }
+  if (core.members.length!==24 || core.members.some((m,i)=>m.id!==`S${String(i+1).padStart(2,'0')}` || !m.fullNameEn || !/^#[0-9a-f]{6}$/i.test(m.color) || !date(m.birth) || !date(m.reveal))) throw new Error('Incomplete S01–S24 member index')
+  if ([archive,videos,latest].some(value=>value.schema!==1)) throw new Error('Snapshot schema mismatch')
+  check(archive.photos,'photos',r=>r.kind==='photo' && url(r.source) && (!r.image || resource(r.image)) && (!r.high || resource(r.high)) && (!r.original || resource(r.original)))
+  check(archive.objekts,'Objekts',r=>r.kind==='objekt' && r.season && r.klass && r.serial && url(r.source) && (!r.image || resource(r.image)))
+  check(videos.items,'videos',r=>videoId(r.id) && ['signal','stage','fancam','official','fan'].includes(r.kind) && typeof r.official==='boolean')
+  check(latest.events,'events',r=>date(r.date) && url(r.source))
+  check(latest.gravity,'Gravity',r=>/^\d{4}(?:-\d\d)?$/.test(r.date) && url(r.source) && Array.isArray(r.candidates) && r.result)
+  const totals=latest.totals
+  if (totals.photos!==archive.photos.length || totals.objekts!==archive.objekts.length || totals.videos!==videos.items.length || totals.signal!==videos.items.filter(r=>r.kind==='signal').length) throw new Error('Snapshot counts disagree')
+  if (archive.objekts.length<10000 || videos.items.filter(r=>r.kind==='signal').length<1000) throw new Error('Collection or SIGNAL coverage below baseline')
+  if (latest.photos.some(r=>!archive.photos.some(photo=>photo.id===r.id)) || latest.videos.some(r=>!videos.items.some(video=>video.id===r.id))) throw new Error('Home feed references missing records')
+}
+
+if (verifyOnly) {
+  checkData(oldArchive,oldVideo,oldLatest)
+  const assets=[...oldArchive.photos.flatMap(r=>[r.image,r.high,r.original]),...oldArchive.objekts.flatMap(r=>[r.image,r.high])].filter(local)
+  await mapLimit([...new Set(assets)],20,async path=>{
+    if (!(await stat(resolve(disk,'public',path))).size) throw new Error(`Empty media asset: ${path}`)
+  })
+  console.log(`Verified ${oldArchive.photos.length} photo records, ${oldArchive.objekts.length} Objekts, ${oldVideo.items.length} videos, ${oldLatest.events.length} dated records`)
+} else {
+  const [objektRaw,signalRaw,calendar,rss,profile,sony,privateArchives]=await Promise.all([
+    snapshot('Objekt · objekt.top',async()=>{
+      const raw=JSON.parse(await webText('objekt-live.json',objektApi))
+      const parsed=normalizeObjects(raw,resolveMember,eras).filter(r=>!r.date || r.date<=day)
+      if (parsed.length<Math.max(10000,Math.floor(oldArchive.objekts.length*.97)) || new Set(parsed.map(r=>r.id)).size!==parsed.length) throw new Error('Invalid coverage or duplicate Objekt slugs')
+      return parsed
+    }),
+    snapshot('SIGNAL · WAV ARCHIVE',()=>upstreamJson('wav-archive',cfg.files.signal)),
+    snapshot('공식 일정 · WAV ARCHIVE',()=>upstreamJson('wav-archive',cfg.files.calendar)),
+    snapshot('tripleS official · YouTube RSS',async()=>parseRss(await webText('yt-feed.xml',ytRss),channel,resolveMember,eras,core.members)),
+    snapshot('tripleS Japan · 공식 프로필',async()=>parseProfilePhotos(await webText('official-profile.html',officialProfile),core)),
+    sonyPhotos(),
+    Promise.all(artists.map(personal)),
+  ])
+  const corrections=normalizeInbox()
+  const objektFallback=objektRaw?[]:await snapshot('Objekt · WAV ARCHIVE 백업',async()=>normalizeObjects(await upstreamJson('wav-archive',cfg.files.objekt),resolveMember,eras).filter(r=>!r.date || r.date<=day))
+  const objektMap=new Map(oldArchive.objekts.map(r=>[r.id,r]))
+  for (const row of objektRaw || objektFallback || []) objektMap.set(row.id,row)
+  const objects=[...objektMap.values()].sort(sortNewest)
+  const photos=mergePhotos([...corrections.photos,...(profile || []),...sony.photos,...initialPhotos,...privateArchives.flatMap(r=>r.photos),...basePhotos(),
+    ...oldArchive.photos.filter(p=>!((profile || []).length && p.origin==='official-profile'))]).filter(r=>!r.date || r.date<=day)
+  const sourceVideos=mergeVideos([...corrections.videos, ...normalizeSignal(signalRaw,eras), ...(rss || []),
+    ...core.releases.flatMap(release=>release.tracks.filter(t=>t.video).map(track=>({id:track.video,title:track.title,kind:'official',official:true,
+      date:release.date,members:track.members.length?track.members:release.members,era:release.title,dimension:release.dimension,channel:'tripleS official'}))),
+    ...featuredVideos.map(v=>({...v,members:[],official:true,channel:'tripleS official'})),...privateArchives.flatMap(r=>r.videos),...oldVideo.items]
+    .filter(r=>!r.date || r.date<=day))
+
+  const known=new Set([...oldArchive.photos,...oldArchive.objekts].flatMap(r=>[r.original,r.image,r.source,r.back]))
+  oldVideo.items.forEach(r=>known.add(`https://i.ytimg.com/vi/${r.id}/hqdefault.jpg`))
+  oldLatest.events?.forEach(r=>known.add(r.source))
+  const audit=skipAudit?{...oldAudit,checked:0,unverified:0,broken:new Set(Object.values(oldAudit.history).filter(r=>r.misses>=2).map(r=>r.href))}:
+    await auditMedia({entries:[...photos.flatMap(r=>[{href:r.original || r.image,image:true,preferred:r.optimize},{href:r.source}]),
+      ...objects.map(r=>({href:r.image,image:true})),...sourceVideos.flatMap(r=>[{href:`https://i.ytimg.com/vi/${r.id}/hqdefault.jpg`,image:true,preferred:r.date && r.date>=day.slice(0,8)+'01'},
+        ...(r.rss?[{href:`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${r.id}&format=json`,preferred:true}]:[])]),
+      ...editorialEvents.map(r=>({href:r.source})),...corrections.events.map(r=>({href:r.source}))],previous:oldAudit.history,
+      known,rotation:oldAudit.rotation,limit:Number.isInteger(limit)&&limit>0?limit:180})
+  const oldPhotos=new Map(oldArchive.photos.map(r=>[r.id,r]))
+  const photoRecords=(await mapLimit(photos,8,async row=>{
+    if (audit.broken.has(row.original || row.image)) {
+      if (local(oldPhotos.get(row.id)?.image)) return oldPhotos.get(row.id)
+      return {...row,image:undefined,high:undefined,unavailable:true}
+    }
+    if (!row.optimize) return row
+    return optimize(row,disk,oldPhotos.get(row.id))
+  })).map(({optimize:_optimize,...record})=>record)
+  const objectRecords=objects.map(row=>audit.broken.has(row.image)?{...row,image:audit.broken.has(row.original)?undefined:row.original,unavailable:true}:row)
+  const videoRecords=sourceVideos.map(row=>audit.broken.has(`https://i.ytimg.com/vi/${row.id}/hqdefault.jpg`)?{...row,unavailable:true}:({...row,unavailable:undefined}))
+
+  const releaseEvents=core.releases.filter(r=>!r.upcoming && r.id!=='baby-flower' && r.kind!=='instrumental')
+    .map(r=>({id:`release-${r.id}`,title:r.title,date:r.date,source:r.source,type:'release',status:'confirmed',members:r.members,dimension:r.dimension,
+      detail:r.tracks.find(t=>t.lead)?.title || r.artist,featured:['andless','i-want-you-to-know','see-you','love-pop-pt1','beyond-beauty'].includes(r.id) || undefined}))
+  const revealEvents=core.members.map(m=>({id:`${m.id.toLowerCase()}-reveal`,title:`${m.id} ${m.ko} 공개`,date:m.reveal,source:m.revealSource,type:'milestone',status:'confirmed',members:[m.id]}))
+  const editorial=editorialEvents.map(r=>{const event=normalizeEvent(r,eras,null,r.type==='tour' && /andless-tour/.test(r.id));
+    return {...event,members:core.dimensions.find(d=>d.id===r.dimension)?.members || []}
+  })
+  const calendarEvents=arr(calendar?.events).map(r=>normalizeEvent(r,eras)).filter(r=>r && !/andless|love\s*&\s*pop|welcome to heaven|see you/i.test(r.title) && !/day 1 출연/i.test(r.title) || r?.id==='wa-2026-12-06-25')
+  const events=mergeEvents([...corrections.events,...editorial,...releaseEvents,...revealEvents,...privateArchives.flatMap(r=>r.events),...calendarEvents,...sony.schedule,
+    ...arr(oldLatest.events).filter(r=>!corrections.events.some(item=>item.id===r.id))])
+  const gravity = [...new Map([...curatedGravity,...arr(inbox.gravity)].map(row=>[row.id,row])).values()].sort(sortNewest)
+  const archive={schema:1,photos:photoRecords,objekts:objectRecords}
+  const videos={schema:1,items:videoRecords}
+  const latest={schema:1,editorialDate:baseline,asOf:sources.some(source=>source.status==='ok')?day:oldLatest.asOf || baseline,events,gravity,
+    photos:photoRecords.filter(r=>r.image && r.date && !r.reference).slice(0,12),
+    officialPortraits:Object.fromEntries(photoRecords.filter(r=>r.origin==='official-profile' && r.image).map(r=>[r.members[0],r])),
+    videos:videoRecords.filter(r=>r.official && r.date && !r.unavailable).slice(0,20),
+    totals:{photos:photoRecords.length,objekts:objectRecords.length,videos:videoRecords.length,signal:videoRecords.filter(r=>r.kind==='signal').length},
+    sources:sources.sort((a,b)=>a.label.localeCompare(b.label,'ko')),
+  }
+  checkData(archive,videos,latest)
+  const products={archive,videos,latest}
+  for (const [name,item] of Object.entries(products)) await atomically(fileURLToPath(dataFile(name)),jsonText(item))
+  await atomically(fileURLToPath(stateFile),jsonText({history:audit.history,rotation:audit.rotation}))
+  await atomically(resolve(disk,'src','data','core.json'),jsonText(core))
+  if (pinned || !await stat(resolve(disk,'src','data','fallback.json')).catch(()=>false)) {
+    const seeds={...latest,events:events.filter(e=>e.featured || e.countdown || e.date.startsWith('2026-12') || e.date.startsWith('2027') || e.id.endsWith('-reveal')),
+      photos:latest.photos.slice(0,6),videos:latest.videos.slice(0,12),sources:[]}
+    const fallbackArchive={schema:1, photos:mergePhotos([...latest.photos,...basePhotos()]),objekts:
+      [...new Map(core.members.flatMap(m=>objectRecords.filter(o=>o.members.includes(m.id)).slice(0,4)).map(o=>[o.id,o])).values()]}
+    const fallbackVideos={schema:1,items:mergeVideos([...seeds.videos,...videoRecords.filter(r=>r.kind==='signal').slice(0,32),
+      ...videoRecords.filter(r=>r.official && r.dimension).slice(0,20)])}
+    await atomically(resolve(disk,'src','data','fallback.json'),jsonText({latest:seeds,archive:fallbackArchive,videos:fallbackVideos}))
+  }
+  const referenced=new Set([...photoRecords.flatMap(r=>[r.image,r.high,r.original]),
+    ...arr((await json(new URL('src/data/fallback.json',root))).latest.photos).flatMap(r=>[r.image,r.high,r.original]),
+    ...Object.values((await json(new URL('src/data/fallback.json',root))).latest.officialPortraits).flatMap(r=>[r.image,r.high])].filter(local).map(p=>basename(p)))
+  const cache=resolve(disk,'public','media','cache')
+  for (const file of await readdir(cache).catch(()=>[])) if (/^[a-z0-9-]+-(384|960)\.webp$/.test(file) && !referenced.has(file)) await rm(resolve(cache,file))
+  console.log(JSON.stringify({coverage:latest.totals,events:events.length,gravity:gravity.length,audited:audit.checked,unverified:audit.unverified,broken:audit.broken.size,sources:latest.sources},null,2))
+}

@@ -1,0 +1,45 @@
+{
+  "id": "dream-dress",
+  "date": "2026-08-01",
+  "artist": "tripleS moon",
+  "kind": "single",
+  "source": "https://www.sonymusic.co.jp/artist/tripleS/info/585567",
+  "secondary": "https://music.apple.com/us/album/dream-dress-single/6793950974",
+  "market": "jp",
+  "durationSource": "https://itunes.apple.com/lookup?id=6793950974&entity=song",
+  "notes": "First digital chapter of the Japanese <LOVE&POP> pt.3 project.",
+  "title": "Dream Dress",
+  "dimension": "moon",
+  "sourceType": "label",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e6/ae/1e/e6ae1ea2-4d88-5572-9902-eb1cb525a086/4547366841626.jpg/100x100bb.jpg",
+  "editionProject": "<LOVE&POP> pt.3",
+  "tracks": [
+    {
+      "title": "Dream Dress",
+      "duration": 189,
+      "source": "https://music.apple.com/us/song/6793950978",
+      "video": "zqUO3zwllhc",
+      "titleTrack": true,
+      "videoKind": "special-visual",
+      "creditSource": "https://www.youtube.com/watch?v=jDheHeO5qYE",
+      "id": "dream-dress-01",
+      "durationSource": "https://music.apple.com/us/song/6793950978",
+      "credits": {
+        "composition": [
+          "Scott Russell Stoddart",
+          "Anna Timgren",
+          "Alexei Viktorovitch"
+        ],
+        "lyrics": [
+          "Kanata Okajima"
+        ],
+        "arrangement": [
+          "Scott Russell Stoddart"
+        ]
+      }
+    }
+  ]
+}

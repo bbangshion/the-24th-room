@@ -1,0 +1,23 @@
+{
+  "stage": "complete-collection",
+  "asOf": "2026-11-28",
+  "members": 24,
+  "dimensions": 21,
+  "namedDimensions": 14,
+  "albums": 46,
+  "tracks": 201,
+  "individuallyAttributedActs": 17,
+  "officialLinkedTrackVideos": 47,
+  "creditedTrackLineups": 25,
+  "timedTracks": 201,
+  "trackCredits": 113,
+  "screenings": 14,
+  "quotes": 24,
+  "selections": 72,
+  "uniqueSelections": 39,
+  "galleryChapters": 12,
+  "events": 13,
+  "pairs": 276,
+  "pairsWithDocumentedSharedReleases": 179,
+  "canonicalSources": 626
+}

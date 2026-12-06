@@ -1,0 +1,16 @@
+{
+  "name": "the-24th-room",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/preview.mjs",
+    "verify:content": "node scripts/content-data.mjs",
+    "test": "node --test scripts/*.test.mjs",
+    "verify:objekt": "node scripts/catalog-tools.mjs --verify public/objekt/catalog"
+  }
+}

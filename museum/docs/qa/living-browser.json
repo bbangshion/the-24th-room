@@ -1,0 +1,185 @@
+{
+  "engine": "Chromium 158.0.8127.0",
+  "results": [
+    {
+      "name": "Entrance and Atrium, original doorway, transparent mark and deferred payloads",
+      "result": "pass",
+      "details": {
+        "height": 126.59375,
+        "atCorner": 0,
+        "background": "http://127.0.0.1:4270/the-24th-room/r437d9ed55750/media/lobby-mobile-768.avif",
+        "entranceBytes": 264942,
+        "portraitRequests": 0
+      }
+    },
+    {
+      "name": "Constellation selections, panning, saved visit and link snapshot",
+      "result": "pass",
+      "details": {
+        "stars": 24,
+        "zoom": true,
+        "touchPan": true,
+        "keyboard": true,
+        "sharedVisitCount": 1
+      }
+    },
+    {
+      "name": "All 276 unordered pairs rendered on real Canvas, then room-scale controls",
+      "result": "pass",
+      "details": {
+        "pairs": 276,
+        "rasterSignatures": 276,
+        "layouts": 4,
+        "representativePortraitPairs": 7,
+        "focusReturn": true
+      }
+    },
+    {
+      "name": "Personal editor, functions, Unicode links and visitor restore from a fresh browser context",
+      "result": "pass",
+      "details": {
+        "created": 1,
+        "stops": 4,
+        "shareRestore": true,
+        "exportImport": true,
+        "draftLocale": true,
+        "duplicateRemove": true
+      }
+    },
+    {
+      "name": "Collector keeps real references, reorders notes and merges a backup",
+      "result": "pass",
+      "details": {
+        "ordered": 3,
+        "jsonBytes": 500,
+        "restored": true
+      }
+    },
+    {
+      "name": "Studio generates eight layouts, six subjects and all five PNG sizes",
+      "result": "pass",
+      "details": {
+        "templates": 8,
+        "subjects": 6,
+        "formats": [
+          [
+            1080,
+            1350
+          ],
+          [
+            1080,
+            1920
+          ],
+          [
+            1080,
+            1080
+          ],
+          [
+            1440,
+            2560
+          ],
+          [
+            1920,
+            1080
+          ]
+        ],
+        "posterSampleBytes": 668571,
+        "shareDownloadFallback": true
+      }
+    },
+    {
+      "name": "Cinema and Time Gallery use official links; player requires a click",
+      "result": "pass",
+      "details": {
+        "films": 6,
+        "chronology": 6,
+        "playerOptIn": true,
+        "officialFallback": true,
+        "offsitePlayback": "not exercised"
+      }
+    },
+    {
+      "name": "Local time, KST programme and legacy night preference",
+      "result": "pass",
+      "details": {
+        "kst": "2026-10-10",
+        "ambient": "morning",
+        "motionControls": true,
+        "persistentLegacyNight": true
+      }
+    },
+    {
+      "name": "Finale requires 24 visits, retains legacy completion and uses real saved data",
+      "result": "pass",
+      "details": {
+        "legacyCompleted": true,
+        "lamps": 24,
+        "knownOrder": 2,
+        "ticket": 1350
+      }
+    },
+    {
+      "name": "Room, book and edition share fallback retains the current audience and route",
+      "result": "pass",
+      "details": {
+        "directLinks": 3,
+        "language": "ja",
+        "keyboard": true
+      }
+    },
+    {
+      "name": "New exhibit surfaces have no idle animation frame loop",
+      "result": "pass",
+      "details": {
+        "idleSamplesMs": 450,
+        "idle": {
+          "constellation": 0,
+          "dual/s20-s21": 0,
+          "studio": 0,
+          "live-museum": 0
+        },
+        "offscreenRequests": 0,
+        "routeVisits": 21,
+        "samples": [
+          {
+            "Documents": 1,
+            "JSEventListeners": 45,
+            "Nodes": 571,
+            "JSHeapUsedSize": 2811852
+          },
+          {
+            "Documents": 1,
+            "JSEventListeners": 45,
+            "Nodes": 571,
+            "JSHeapUsedSize": 2824872
+          },
+          {
+            "Documents": 1,
+            "JSEventListeners": 45,
+            "Nodes": 571,
+            "JSHeapUsedSize": 2836868
+          }
+        ]
+      }
+    },
+    {
+      "name": "Responsive surfaces and WCAG axe probes",
+      "result": "pass",
+      "details": {
+        "widths": [
+          320,
+          360,
+          390,
+          412,
+          430,
+          768,
+          1024,
+          1440
+        ],
+        "routes": 11,
+        "surfaces": 88,
+        "automatedWCAGIssues": 0
+      }
+    }
+  ]
+}

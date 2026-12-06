@@ -1,0 +1,62 @@
+[
+  {
+    "id": "24-lights",
+    "title": "24 Lights",
+    "end": "100",
+    "pixels": "343"
+  },
+  {
+    "id": "endless-frames",
+    "title": "Endless Frames",
+    "end": "100",
+    "pixels": "343"
+  },
+  {
+    "id": "chromatic-wave",
+    "title": "Chromatic Wave",
+    "end": "100",
+    "pixels": "343"
+  },
+  {
+    "id": "floating-portraits",
+    "title": "Floating Portraits",
+    "end": "100",
+    "pixels": "343"
+  },
+  {
+    "id": "architecture",
+    "title": "The Architecture",
+    "end": "100",
+    "pixels": "343"
+  },
+  {
+    "id": "one-universe",
+    "title": "One Universe",
+    "end": "100",
+    "pixels": "343"
+  },
+  {
+    "id": "time-fragments",
+    "title": "Time Fragments",
+    "end": "100",
+    "pixels": "343"
+  },
+  {
+    "id": "between-colors",
+    "title": "Between Colors",
+    "end": "100",
+    "pixels": "343"
+  },
+  {
+    "id": "quiet-motion",
+    "title": "The Quiet Motion",
+    "end": "100",
+    "pixels": "343"
+  },
+  {
+    "id": "24-worlds",
+    "title": "24 Worlds",
+    "end": "100",
+    "pixels": "343"
+  }
+]

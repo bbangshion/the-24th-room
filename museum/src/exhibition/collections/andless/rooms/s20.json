@@ -1,0 +1,125 @@
+{
+  "id": "s20",
+  "layout": "fold",
+  "order": [
+    "sound",
+    "behind",
+    "visual",
+    "voice",
+    "details"
+  ],
+  "palette": [
+    "#443328",
+    "#927554",
+    "#e0c5a0"
+  ],
+  "title": [
+    "천에 번지는 빛",
+    "Light Across the Cloth",
+    "布に広がる光"
+  ],
+  "essay": [
+    "시온을 듣고 싶을 때면 가창 크레딧에 이름이 적힌 〈Dreaming〉과 〈Polaroid〉부터 골랐어요\nNXT와 tripleS ∞!를 지나 moon의 〈Dream Dress〉에서도 만나고, 〈World Wild Women〉에서는 작사로 이름을 올렸어요\n서울 ANDLESS의 Aura 무대는 그날 공연 기록과 함께 열 수 있어요",
+    "I start with “Dreaming” or “Polaroid” when I want to hear ShiOn\nHer name is in the vocal credits of both, and the route also runs from NXT and tripleS ∞! to moon’s “Dream Dress”\n“World Wild Women” lists her as a lyricist, and Aura’s Seoul stage is filed with the concert",
+    "シオンの声が聴きたい日は「Dreaming」か「Polaroid」から\nどちらも歌唱クレジットに名前があり、NXT、tripleS ∞!、moonの「Dream Dress」までたどれる\n「World Wild Women」の作詞と、ソウルでのAuraのステージも別々に残した"
+  ],
+  "frame": [
+    "차가운 무대색이 남은 사진을 따뜻한 받침에 댔다\n색을 맞추는 것보다 두 표면이 각자의 온도를 갖는 편이 중요했다",
+    "A warm mount holds a print that keeps its cool stage color\nEach surface keeps its own temperature",
+    "冷たい舞台色の残る写真を暖色の台紙に載せた\n二つの面がそれぞれの温度を持つようにした"
+  ],
+  "context": [
+    "서울 공연 자료에 연결된 발라드 디멘션은 목소리가 가까이 놓이는 무대의 예다\n이곳의 천도 뒤편의 빛을 바로 앞에 옮겨 오는 역할을 한다",
+    "The ballad Dimension in the Seoul show materials gives an example of voices placed close together\nThe cloth brings a distant light close to the eye",
+    "ソウル公演の資料にあるバラード・ディメンションでは、声が近くに置かれる\nこの布にも、奥の光を手前へ運ぶ役割を持たせた"
+  ],
+  "material": [
+    "크림색 닥종이 · 비치는 직물",
+    "Cream mulberry paper · sheer fabric",
+    "クリーム色の楮紙と透ける布"
+  ],
+  "visual": [
+    "여러 장의 천은 같은 폭으로 끝나지 않는다\n그 때문에 빛이 고르게 퍼져 보여도 가장자리는 차례로 사라진다",
+    "The drapes end at different widths\nEven when the light reads as even, the fabric edges fade one at a time",
+    "布の幅が一枚ずつ違う\n光が均一に広がって見えても、布の縁は一つずつ消えていく"
+  ],
+  "detail": [
+    "확산이 거의 넓어진 지점에서는 한 주름의 회색 끝이 밝은 면보다 늦게 흐려진다",
+    "As the beam nears full diffusion, one grey seam fades later than the bright fabric beside it",
+    "光が十分に広がったあたりで、一つのひだの灰色の先が明るい面より遅く霞む"
+  ],
+  "discovery": [
+    "천 위에 번지는 빛을 한 번 더 넓히기",
+    "Spread the light a little farther across the fabric",
+    "布に広がる光の幅を、もう少し伸ばす"
+  ],
+  "activity": {
+    "title": [
+      "moon 〈Dream Dress〉 싱글",
+      "moon · Dream Dress",
+      "moon「Dream Dress」"
+    ],
+    "url": "https://www.youtube.com/watch?v=jDheHeO5qYE",
+    "date": "2026-08-01",
+    "dateKind": "release",
+    "trackRef": "dream-dress-01"
+  },
+  "songs": [
+    {
+      "track": "dream-dress-01",
+      "purpose": "dimension",
+      "note": [
+        "moon의 싱글을 직물 뒤, 빛이 가장 넓게 퍼진 면에 두었다",
+        "Moon’s single sits beyond the cloth, where the light reaches its widest span",
+        "光が最も広がる布の向こうに、moonのシングルを置いた"
+      ]
+    },
+    {
+      "track": "dreaming-01",
+      "purpose": "participation",
+      "note": [
+        "빛이 천을 지나기 직전의 자리\n〈Dreaming〉에는 시온을 포함한 네 이름이 적혀 있다",
+        "Just before the light passes through the cloth\n“Dreaming” names four performers, including ShiOn",
+        "光が布を通る、その手前で\n「Dreaming」にはシオンを含む四人の名前が記されている"
+      ]
+    },
+    {
+      "track": "polaroid-01",
+      "purpose": "participation",
+      "note": [
+        "같은 이름이 다른 네 명의 조합에 놓이는 두 번째 문서를 펼친다",
+        "The second recording places the same name beside a different set of singers",
+        "二つ目の音源では、同じ名前の隣に別の歌唱者が並ぶ"
+      ]
+    }
+  ],
+  "quote": {
+    "id": "s20-voice-01",
+    "interview": "flanelle",
+    "original": "I am a member of our new ballad unit Aura",
+    "translation": [
+      "저는 새 발라드 유닛 Aura의 멤버예요.",
+      null,
+      "私は新しいバラードユニット、Auraのメンバーです。"
+    ],
+    "context": [
+      "ANDLESS 투어에서 Aura의 곡을 선보인 경험을 설명하는 답변의 첫 부분",
+      "The opening of her answer about performing an Aura song on the ANDLESS tour",
+      "ANDLESSツアーでAuraの曲を披露した経験を語る回答の冒頭"
+    ],
+    "timestamp": null,
+    "verifiedAt": "2026-11-28",
+    "speaker": "s20"
+  },
+  "references": [
+    {
+      "title": [
+        "공식 개인 콘셉트 포토 게시물",
+        "Official individual concept photo post",
+        "公式個人コンセプトフォトの投稿"
+      ],
+      "url": "https://x.com/triplescosmos/status/2110219797069717882"
+    }
+  ],
+  "verifiedAt": "2026-11-28"
+}

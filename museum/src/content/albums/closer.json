@@ -1,0 +1,46 @@
+{
+  "id": "closer",
+  "date": "2024-12-24",
+  "artist": "Kim NaKyoung",
+  "kind": "single",
+  "source": "https://music.apple.com/us/album/closer-single/1786952453",
+  "secondary": "https://www.genie.co.kr/detail/albumInfo?axnm=85898015",
+  "market": "kr",
+  "scope": "solo-credit",
+  "coverSource": "https://music.apple.com/us/album/closer-single/1786952453",
+  "title": "Closer",
+  "dimension": null,
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://music.apple.com/us/album/closer-single/1786952453",
+  "tracks": [
+    {
+      "title": "Closer",
+      "duration": 214,
+      "source": "https://music.apple.com/us/album/closer/1786952453?i=1786952454",
+      "video": "vWrwCtU9-rQ",
+      "titleTrack": true,
+      "durationSource": "https://music.apple.com/us/album/closer/1786952453?i=1786952454",
+      "videoKind": "special-clip",
+      "durationMarket": "USA",
+      "id": "closer-01",
+      "performers": [
+        "s07"
+      ],
+      "participationSource": "https://music.apple.com/us/album/closer-single/1786952453",
+      "participationScope": "named-person"
+    },
+    {
+      "title": "Closer (Inst.)",
+      "duration": 214,
+      "source": "https://music.apple.com/us/album/closer-inst/1786952453?i=1786952456",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/closer-inst/1786952453?i=1786952456",
+      "version": "instrumental",
+      "durationMarket": "USA",
+      "id": "closer-02"
+    }
+  ]
+}

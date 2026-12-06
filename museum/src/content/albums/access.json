@@ -1,0 +1,166 @@
+{
+  "id": "access",
+  "date": "2022-10-28",
+  "artist": "tripleS",
+  "kind": "ep",
+  "source": "https://www.melon.com/album/detail.htm?albumId=11089306",
+  "secondary": "https://www.triples-official.jp/discography/",
+  "market": "kr",
+  "coverSource": "https://music.apple.com/us/album/acid-angel-from-asia-access-ep/1737940296",
+  "title": "Acid Angel from Asia <ACCESS>",
+  "dimension": "aaa",
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://music.apple.com/us/album/acid-angel-from-asia-access-ep/1737940296",
+  "tracks": [
+    {
+      "title": "Access",
+      "duration": 46,
+      "source": "https://www.melon.com/song/detail.htm?songId=35778203",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/access/1737940296?i=1737940608",
+      "durationMarket": "USA",
+      "id": "access-01",
+      "credits": {
+        "composition": [
+          "EL CAPITXN",
+          "Vendors (Nano)"
+        ],
+        "lyrics": [
+          "Sungwoo Kim"
+        ],
+        "arrangement": [
+          "EL CAPITXN",
+          "Vendors (Nano)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11089306"
+    },
+    {
+      "title": "Generation",
+      "duration": 164,
+      "source": "https://music.bugs.co.kr/track/6180349",
+      "video": "0cZ7o0Wn_dc",
+      "titleTrack": true,
+      "durationSource": "https://music.apple.com/us/album/generation/1737940296?i=1737940615",
+      "durationMarket": "USA",
+      "id": "access-02",
+      "videoKind": "official-mv",
+      "credits": {
+        "composition": [
+          "EL CAPITXN",
+          "Vendors (Nano)",
+          "Maria Marcus",
+          "Louise Frick Sveen"
+        ],
+        "lyrics": [
+          "Jaden Jeong",
+          "EL CAPITXN",
+          "Vendors (Nano)",
+          "Sungwoo Kim"
+        ],
+        "arrangement": [
+          "EL CAPITXN",
+          "Vendors (Nano)"
+        ]
+      },
+      "creditSource": "https://music.bugs.co.kr/track/6180349"
+    },
+    {
+      "title": "Rolex",
+      "duration": 193,
+      "source": "https://www.melon.com/song/detail.htm?songId=35778205",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/rolex/1737940296?i=1737940634",
+      "durationMarket": "USA",
+      "id": "access-03",
+      "credits": {
+        "composition": [
+          "BADD",
+          "Stella Jones (153/Joombas)",
+          "G-High",
+          "권애진 (MonoTree)"
+        ],
+        "lyrics": [
+          "Jaden Jeong",
+          "G-High (MonoTree)"
+        ],
+        "arrangement": [
+          "BADD"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11089306"
+    },
+    {
+      "title": "찰나 (Charla)",
+      "ko": "찰나",
+      "en": "Charla",
+      "duration": 183,
+      "source": "https://www.melon.com/song/detail.htm?songId=35778206",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/charla/1737940296?i=1737940728",
+      "durationMarket": "USA",
+      "id": "access-04",
+      "credits": {
+        "composition": [
+          "최영경",
+          "Gionata Caracciolo",
+          "Alex Marton"
+        ],
+        "lyrics": [
+          "최영경",
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "Alex Marton",
+          "Gionata Caracciolo"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11089306"
+    },
+    {
+      "title": "Dimension (AAA Ver.)",
+      "duration": 191,
+      "source": "https://music.bugs.co.kr/track/6180357",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/dimension-aaa-ver/1737940296?i=1737940729",
+      "version": "unit-version",
+      "durationMarket": "USA",
+      "id": "access-05",
+      "credits": {
+        "composition": [
+          "BADD",
+          "San Yoon",
+          "Isa Guerra"
+        ],
+        "lyrics": [
+          "이이진 (153/Joombas)",
+          "Jaden Jeong",
+          "최영경"
+        ],
+        "arrangement": [
+          "BADD"
+        ]
+      },
+      "creditSource": "https://music.bugs.co.kr/track/6180357"
+    },
+    {
+      "title": "+(82)",
+      "duration": 47,
+      "source": "https://www.melon.com/song/detail.htm?songId=35778208",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/82/1737940296?i=1737940731",
+      "durationMarket": "USA",
+      "id": "access-06",
+      "credits": {
+        "composition": [
+          "윤종성",
+          "pdly (MonoTree)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11089306"
+    }
+  ]
+}

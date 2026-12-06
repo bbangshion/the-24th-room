@@ -1,0 +1,482 @@
+[
+  {
+    "id": "the-beginning",
+    "wing": "theme",
+    "title": [
+      "첫 등록",
+      "The Opening Entries",
+      "最初の登録"
+    ],
+    "intro": [
+      "Atom01 100Z부터 보고 싶다면 여기서 시작해요\n2022년 8월 1일 등록된 다섯 점 뒤에 8월, 9월, 11월의 카드가 이어져요\nS01부터 S09까지 같은 코드에 누가 더해졌는지 봐요",
+      "Nine Atom01 entries share the code 100Z\nFive have an August 1, 2022 catalogue date, followed by additions later in August, September and November\nFollow a single code as more names enter the register",
+      "Atom01の100ZをS01からS09まで集めた\n台帳では2022年8月1日の5点に続き、8月後半、9月、11月にも登録がある\n同じコードに名前が加わっていく順をたどる展示"
+    ],
+    "works": [
+      "atom01-seoyeon-100z",
+      "atom01-hyerin-100z",
+      "atom01-jiwoo-100z",
+      "atom01-chaeyeon-100z",
+      "atom01-yooyeon-100z",
+      "atom01-soomin-100z",
+      "atom01-nakyoung-100z",
+      "atom01-yubin-100z",
+      "atom01-kaede-100z"
+    ],
+    "notes": {
+      "atom01-seoyeon-100z": [
+        "S01의 Atom01 100Z\nS02부터 S05까지 같은 날짜가 기재돼 있다",
+        "S01’s Atom01 100Z\nThe same catalogue date appears for S02 through S05",
+        "S01のAtom01 100Z\nS02からS05にも同じ登録日が記されている"
+      ],
+      "atom01-kaede-100z": [
+        "이 전시에서 가장 늦게 등록된 100Z · 2022년 11월 16일",
+        "The last 100Z entry in this selection · November 16, 2022",
+        "この展示で登録日が最も遅い100Z · 2022年11月16日"
+      ]
+    },
+    "music": {
+      "album": "access",
+      "track": "access-02",
+      "reason": [
+        "Acid Angel from Asia의 《ACCESS》에서 고른 첫 시기의 음악\n100Z의 등록 순서 곁에 놓은 별도의 음악 큐레이션",
+        "An early release from Acid Angel from Asia’s ACCESS, chosen as a listening companion to the 100Z register",
+        "Acid Angel from Asiaの『ACCESS』から選んだ初期の一曲\n100Zの登録をたどりながら聴くための選曲"
+      ]
+    }
+  },
+  {
+    "id": "24-colors",
+    "wing": "theme",
+    "title": [
+      "스물네 가지 배경색",
+      "24 Background Colours",
+      "24の背景色"
+    ],
+    "intro": [
+      "멤버마다 방의 색에 가까운 Objekt를 한 장씩 골랐어요\nS01부터 S24까지 같은 배경색은 한 번만 썼어요\n좋아하는 방에서 봤던 색이 어느 카드에 있는지 찾아봐요",
+      "One Objekt for each room, from S01 to S24\nEach catalogue background value is paired to a room colour, and no swatch is repeated\nFollow the sequence to see where the two palettes come close and where they part",
+      "S01からS24まで、各室に1点ずつ選んだ\n部屋の色に近い背景色を台帳から探し、同じ色は一度だけ使っている\n展示室の壁とカードに記録された背景色を見比べる"
+    ],
+    "works": [
+      "atom02-seoyeon-304z",
+      "cream02-hyerin-304a",
+      "binary02-jiwoo-347z",
+      "cream01-chaeyeon-314a",
+      "divine01-yooyeon-304a",
+      "divine02-soomin-305z",
+      "binary02-nakyoung-333a",
+      "atom02-yubin-302a",
+      "ever01-kaede-345a",
+      "atom02-dahyun-326z",
+      "atom02-kotone-353a",
+      "divine01-yeonji-338z",
+      "cream01-nien-310z",
+      "atom02-sohyun-314z",
+      "ever01-xinyu-353z",
+      "binary02-mayu-311z",
+      "atom02-lynn-367z",
+      "divine01-joobin-305a",
+      "binary02-hayeon-353z",
+      "cream02-shion-342z",
+      "binary02-chaewon-353z",
+      "cream02-sullin-358z",
+      "cream02-seoah-101z",
+      "atom02-jiyeon-361z"
+    ],
+    "notes": {
+      "divine01-yeonji-338z": [
+        "Blue Hour의 벽 색에 근접한 목록 배경값을 고른 자리",
+        "The swatch chosen to sit closest to the wall colour of Blue Hour",
+        "Blue Hourの壁の色に近い、台帳の背景色を選んだ箇所"
+      ],
+      "binary02-hayeon-353z": [
+        "Verdant의 연둣빛 벽과 나란히 보도록 고른 배경값",
+        "A catalogue swatch chosen to sit beside the pale green of Verdant",
+        "Verdantの淡い緑の壁と並べて見るために選んだ背景色"
+      ]
+    },
+    "music": {
+      "album": "assemble",
+      "track": "assemble-04",
+      "reason": [
+        "스물네 색을 한 장씩 짚어가는 동안 곁에 둘 《ASSEMBLE》 수록곡",
+        "An ASSEMBLE track to accompany the twenty-four swatches",
+        "24の色を順に見ていくために『ASSEMBLE』から選んだ一曲"
+      ]
+    }
+  },
+  {
+    "id": "the-blue-collection",
+    "wing": "theme",
+    "title": [
+      "세 종류의 파랑",
+      "Three Blues",
+      "三つの青"
+    ],
+    "intro": [
+      "Ever01의 청록, Cream02의 옅은 파랑, Divine02의 남색 순서예요\n시온의 두 장을 번갈아 보면 같은 멤버 뒤로 파랑이 어떻게 달라지는지 잘 보여요",
+      "Bright cyan from Ever01, a softer blue from Cream02 and deep indigo from Divine02\nThree catalogue values are shown in that order\nShiOn appears twice, making it easy to compare the two blue swatches beside the same name",
+      "Ever01の明るいシアン、Cream02の淡い青、Divine02の深い藍\n台帳にある三つの背景色をこの順に並べた\nシオンの2点を行き来すると、同じ名前の脇に置かれた二つの青が見えてくる"
+    ],
+    "works": [
+      "ever01-jiyeon-118z",
+      "cream02-seoah-333z",
+      "cream02-shion-333z",
+      "divine02-yeonji-402z",
+      "divine02-shion-402z",
+      "divine02-dahyun-402z"
+    ],
+    "notes": {
+      "ever01-jiyeon-118z": [
+        "Ever01 · 목록 배경값 #33ECFD",
+        "Ever01 · catalogue swatch #33ECFD",
+        "Ever01 · 台帳の背景色 #33ECFD"
+      ],
+      "cream02-shion-333z": [
+        "Cream02 · 목록 배경값 #7899DD",
+        "Cream02 · catalogue swatch #7899DD",
+        "Cream02 · 台帳の背景色 #7899DD"
+      ],
+      "divine02-shion-402z": [
+        "Divine02 · 목록 배경값 #2E3192",
+        "Divine02 · catalogue swatch #2E3192",
+        "Divine02 · 台帳の背景色 #2E3192"
+      ]
+    }
+  },
+  {
+    "id": "between-worlds",
+    "wing": "theme",
+    "title": [
+      "한 장에 두 이름",
+      "Two Names on One Entry",
+      "一つの登録に二つの名前"
+    ],
+    "intro": [
+      "Divine02 Unit 601Z에서 두 멤버가 함께 적힌 여덟 장을 골랐어요\n마음에 드는 한 장을 보고 나서 두 사람의 ROOM도 차례로 열어 봐요\nUnit은 Objekt 목록에 적힌 클래스 이름이에요",
+      "Eight Divine02 Unit 601Z entries each name two members\nAfter reading an entry, take the short detour through the two rooms it points to\n“Unit” here is the class in the Objekt catalogue",
+      "Divine02のUnit 601Zから、2人の名前を載せた8点を選んだ\n作品を見たあと、ふだんは別々に入る二つの展示室へ続けて寄ってみる\n「Unit」はObjektの台帳で使われているクラス名"
+    ],
+    "works": [
+      "divine02-s1-x-s20-601z",
+      "divine02-s3-x-s9-601z",
+      "divine02-s6-x-s12-601z",
+      "divine02-s7-x-s19-601z",
+      "divine02-s11-x-s18-601z",
+      "divine02-s14-x-s23-601z",
+      "divine02-s15-x-s21-601z",
+      "divine02-s17-x-s24-601z"
+    ],
+    "notes": {
+      "divine02-s1-x-s20-601z": [
+        "S01 윤서연과 S20 박시온이 함께 기재된 601Z",
+        "A 601Z entry listing S01 SeoYeon and S20 ShiOn",
+        "S01 ソヨンとS20 シオンが併記された601Z"
+      ],
+      "divine02-s11-x-s18-601z": [
+        "S11 코토네와 S18 주빈이 함께 기재된 601Z",
+        "A 601Z entry listing S11 Kotone and S18 JooBin",
+        "S11 コトネとS18 ジュビンが併記された601Z"
+      ]
+    }
+  },
+  {
+    "id": "still-and-motion",
+    "wing": "theme",
+    "title": [
+      "멈춘 장과 움직이는 장",
+      "Still and Motion",
+      "静止と動き"
+    ],
+    "intro": [
+      "2026년 9월 말 등록된 Cream02에서 Special 205Z와 Motion 503Z를 한 쌍씩 골랐어요\n같은 날 올라온 네 쌍 중 사진으로 남은 카드와 앞면 영상이 있는 카드를 이어 봐요",
+      "Four pairs from the late September 2026 Cream02 entries\nIn each pair, a Special 205Z image entry sits beside a Motion 503Z with a separate front-media link\nThe two forms meet on the same catalogue date",
+      "2026年9月下旬に登録されたCream02から4組を選んだ\n各組はSpecial 205ZとMotion 503Z\n画像の項目と、別の表面動画がひも付いた項目が、台帳の同じ日に並ぶ"
+    ],
+    "works": [
+      "cream02-chaewon-205z",
+      "cream02-chaewon-503z",
+      "cream02-yeonji-205z",
+      "cream02-yeonji-503z",
+      "cream02-shion-205z",
+      "cream02-shion-503z",
+      "cream02-jiyeon-205z",
+      "cream02-jiyeon-503z"
+    ],
+    "notes": {
+      "cream02-chaewon-205z": [
+        "Special 205Z · 목록에 별도 앞면 영상 표기 없음",
+        "Special 205Z · no separate front-media entry in the catalogue",
+        "Special 205Z · 台帳に表面動画の個別記載なし"
+      ],
+      "cream02-chaewon-503z": [
+        "Motion 503Z · 목록에 별도 앞면 영상이 연결된 항목",
+        "Motion 503Z · a separate front-media link appears in the catalogue",
+        "Motion 503Z · 台帳で表面動画が個別にひも付いている"
+      ]
+    }
+  },
+  {
+    "id": "time-fragments",
+    "wing": "theme",
+    "title": [
+      "돌아오는 100Z",
+      "The Returning 100Z",
+      "繰り返される100Z"
+    ],
+    "intro": [
+      "서연의 Welcome 100Z를 Atom01부터 Divine02까지 아홉 시즌 모았어요\n같은 이름, 코드, 배경색이 다시 돌아오는 걸 달력 넘기듯 봐요\n각 장의 날짜는 카탈로그 등록일이에요",
+      "SeoYeon’s Welcome 100Z appears in nine seasons, from Atom01 to Divine02\nThe name, code and background value stay constant as the catalogue dates advance\nRead those dates as entries in the register",
+      "ソヨンのWelcome 100ZはAtom01からDivine02まで9シーズンに現れる\n名前とコード、背景色はそのままに、台帳の登録日を順に並べた\nカレンダーをめくるように日付を追う"
+    ],
+    "works": [
+      "atom01-seoyeon-100z",
+      "binary01-seoyeon-100z",
+      "cream01-seoyeon-100z",
+      "divine01-seoyeon-100z",
+      "ever01-seoyeon-100z",
+      "atom02-seoyeon-100z",
+      "binary02-seoyeon-100z",
+      "cream02-seoyeon-100z",
+      "divine02-seoyeon-100z"
+    ]
+  },
+  {
+    "id": "stage-couture",
+    "wing": "fashion",
+    "title": [
+      "쇼케이스의 검은 옷",
+      "Black at the Showcase",
+      "ショーケースの黒"
+    ],
+    "intro": [
+      "2024년 5월 8일 ASSEMBLE24 쇼케이스의 검은 옷 네 컷을 모았어요\n지우의 넓은 소매, 나경의 어깨선, 주빈의 지퍼, 지연의 두 손부터 봐요\n같은 날짜에 등록된 Divine01 카드는 각 방으로 들어가는 표지예요",
+      "Four existing room portraits revisit the May 8, 2024 ASSEMBLE24 showcase\nLook for JiWoo’s full sleeves, NaKyoung’s asymmetric shoulder line, the zip on JooBin’s jacket and JiYeon’s clasped hands\nThe Divine01 entries dated the same day serve as doorways to the portraits\nThe clothing notes refer to the room photographs",
+      "2024年5月8日のASSEMBLE24ショーケースを写した、既存のROOM写真4点を見直す\nジウのゆったりした袖、ナギョンの左右で違う肩のライン、ジュビンのジッパー、ジヨンの重ねた手\n同じ日付で登録されたDivine01を各室への入口に選んだ\n衣装の解説はROOMの写真を対象としている"
+    ],
+    "works": [
+      "divine01-jiwoo-100z",
+      "divine01-nakyoung-100z",
+      "divine01-joobin-100z",
+      "divine01-jiyeon-100z"
+    ],
+    "notes": {
+      "divine01-jiwoo-100z": [
+        "S03의 쇼케이스 사진에서 소매가 넓어지는 지점을 따라보기",
+        "In the S03 showcase portrait, look where the sleeves open out",
+        "S03のショーケース写真では、袖の広がりをたどる"
+      ],
+      "divine01-nakyoung-100z": [
+        "S07의 사진에서 한쪽 어깨가 드러나는 선",
+        "The exposed shoulder in S07’s showcase portrait",
+        "S07のショーケース写真で片方の肩が見えるところ"
+      ],
+      "divine01-joobin-100z": [
+        "S18의 사진에서 마이크 아래로 이어지는 지퍼선",
+        "The zip line below the microphone in S18’s portrait",
+        "S18の写真でマイクの下に続くジッパーの線"
+      ],
+      "divine01-jiyeon-100z": [
+        "S24의 어두운 사진에서 마이크를 쥔 두 손 찾아보기",
+        "Find the hands around the microphone in S24’s darker portrait",
+        "S24の暗い写真では、マイクを持つ両手に目を留める"
+      ]
+    },
+    "music": {
+      "album": "assemble24",
+      "track": "assemble24-02",
+      "reason": [
+        "쇼케이스 사진을 다시 볼 때 함께 들을 《ASSEMBLE24》 타이틀곡",
+        "The ASSEMBLE24 title track, chosen to accompany a return to the showcase portraits",
+        "ショーケース写真を見直すために添えた『ASSEMBLE24』のタイトル曲"
+      ]
+    }
+  },
+  {
+    "id": "pink-reverie",
+    "wing": "fashion",
+    "title": [
+      "프레임에 남은 분홍",
+      "Pink Around the Frame",
+      "額装に残るピンク"
+    ],
+    "intro": [
+      "Pink Reverie를 다녀왔다면 채원의 Cream02 117Z도 같이 보고 싶었어요\nROOM의 검은 후드와 분홍 필름을 기억하면서 같은 코럴 배경의 Objekt 네 점을 나란히 봐요",
+      "S21’s Pink Reverie has a pink frame\nIn the showcase photograph inside it, ChaeWon wears a black hoodie\nHere her Cream02 117Z sits beside four entries with the same coral background value, inviting a closer look at what colour belongs to the frame and what belongs to the clothes",
+      "S21「Pink Reverie」の額はピンク\n中のショーケース写真でチェウォンが着ているのは黒いフーディーだ\nここではCream02の117Zを、台帳に同じコーラルの背景色を持つ4点と並べた\n額の色と衣装の色を目で分けてみる"
+    ],
+    "works": [
+      "cream02-chaewon-117z",
+      "cream02-hyerin-117z",
+      "cream02-jiwoo-117z",
+      "cream02-kotone-117z",
+      "cream02-hayeon-117z"
+    ],
+    "notes": {
+      "cream02-chaewon-117z": [
+        "목록 배경값 #FF7477 · S21 쇼케이스 사진에서 검은 후드 확인",
+        "Catalogue swatch #FF7477 · a black hoodie in the S21 showcase portrait",
+        "台帳の背景色 #FF7477 · S21のショーケース写真では黒いフーディー"
+      ],
+      "cream02-hyerin-117z": [
+        "같은 시즌·클래스·코드·배경값으로 이어지는 항목",
+        "The same season, class, code and background value",
+        "同じシーズン、クラス、コード、背景色で続く一項目"
+      ]
+    }
+  },
+  {
+    "id": "24-portraits",
+    "wing": "book",
+    "title": [
+      "스물네 장의 100Z",
+      "24 Portraits",
+      "24の肖像"
+    ],
+    "intro": [
+      "Divine01 Welcome 100Z를 S01부터 S24까지 한 장씩 모았어요\n카탈로그 등록일은 모두 2024년 5월 8일이에요\n같은 날 쇼케이스 사진도 각 ROOM에서 이어 볼 수 있어요",
+      "Twenty-four Divine01 Welcome 100Z entries, bound in room order\nAll carry a catalogue date of May 8, 2024\nThe established room portraits come from the ASSEMBLE24 showcase on that date, giving the reader a second way through the book",
+      "Divine01のWelcome 100Zを、S01からS24の順に綴じた\n24点すべての登録日は2024年5月8日\n既存のROOM写真も同日のASSEMBLE24ショーケースを写しており、台帳と肖像を行き来するための目次にもなる"
+    ],
+    "works": [
+      "divine01-seoyeon-100z",
+      "divine01-hyerin-100z",
+      "divine01-jiwoo-100z",
+      "divine01-chaeyeon-100z",
+      "divine01-yooyeon-100z",
+      "divine01-soomin-100z",
+      "divine01-nakyoung-100z",
+      "divine01-yubin-100z",
+      "divine01-kaede-100z",
+      "divine01-dahyun-100z",
+      "divine01-kotone-100z",
+      "divine01-yeonji-100z",
+      "divine01-nien-100z",
+      "divine01-sohyun-100z",
+      "divine01-xinyu-100z",
+      "divine01-mayu-100z",
+      "divine01-lynn-100z",
+      "divine01-joobin-100z",
+      "divine01-hayeon-100z",
+      "divine01-shion-100z",
+      "divine01-chaewon-100z",
+      "divine01-sullin-100z",
+      "divine01-seoah-100z",
+      "divine01-jiyeon-100z"
+    ],
+    "notes": {
+      "divine01-seoyeon-100z": [
+        "첫 장 · Divine01 Welcome 100Z",
+        "Opening page · Divine01 Welcome 100Z",
+        "最初のページ · Divine01 Welcome 100Z"
+      ],
+      "divine01-yeonji-100z": [
+        "중간 장 · S12에서 S13으로 넘어가는 자리",
+        "At the turn from S12 to S13",
+        "S12からS13に移る折り返し"
+      ],
+      "divine01-jiyeon-100z": [
+        "마지막 장 · S24에서 ROOM의 초상으로 돌아가기",
+        "Final page · return to the S24 room portrait",
+        "最後のページ · S24のROOMに掛かる肖像へ"
+      ]
+    },
+    "music": {
+      "album": "assemble24",
+      "track": "assemble24-07",
+      "reason": [
+        "스물네 장의 목차와 같은 숫자를 제목으로 쓴 《ASSEMBLE24》 수록곡",
+        "An ASSEMBLE24 track whose title echoes the book’s twenty-four entries",
+        "24点を収めたこの目次と同じ数字を題にした、『ASSEMBLE24』の収録曲"
+      ]
+    }
+  },
+  {
+    "id": "seasons",
+    "wing": "book",
+    "title": [
+      "아홉 시즌, 두 권의 100Z",
+      "Seasons, in Two Registers",
+      "二つの100Z、九つのシーズン"
+    ],
+    "intro": [
+      "아홉 시즌의 Welcome 100Z를 서연 한 장, 카에데 한 장씩 짝지었어요\nAtom01만 봐도 서연은 8월, 카에데는 11월에 등록돼 있어요\n같은 코드를 어느 시즌에서 다시 만나게 되는지 넘겨 봐요",
+      "Each season opens with SeoYeon’s Welcome 100Z, followed by Kaede’s\nThe Atom01 entries began in different months: August and November\nAcross nine seasons, the book holds the code steady and lets the date vary",
+      "各シーズンの見開きは、ソヨンのWelcome 100Z、続いてカエデの100Z\nAtom01の登録は8月と11月に分かれている\n九つのシーズンでコードを一つにそろえ、日付の違いを読んでいく"
+    ],
+    "works": [
+      "atom01-seoyeon-100z",
+      "atom01-kaede-100z",
+      "binary01-seoyeon-100z",
+      "binary01-kaede-100z",
+      "cream01-seoyeon-100z",
+      "cream01-kaede-100z",
+      "divine01-seoyeon-100z",
+      "divine01-kaede-100z",
+      "ever01-seoyeon-100z",
+      "ever01-kaede-100z",
+      "atom02-seoyeon-100z",
+      "atom02-kaede-100z",
+      "binary02-seoyeon-100z",
+      "binary02-kaede-100z",
+      "cream02-seoyeon-100z",
+      "cream02-kaede-100z",
+      "divine02-seoyeon-100z",
+      "divine02-kaede-100z"
+    ],
+    "notes": {
+      "atom01-seoyeon-100z": [
+        "Atom01 · 2022년 8월 1일 등록",
+        "Atom01 · catalogue date August 1, 2022",
+        "Atom01 · 登録日2022年8月1日"
+      ],
+      "atom01-kaede-100z": [
+        "Atom01 · 2022년 11월 16일 등록",
+        "Atom01 · catalogue date November 16, 2022",
+        "Atom01 · 登録日2022年11月16日"
+      ]
+    }
+  },
+  {
+    "id": "chromatic-studies",
+    "wing": "book",
+    "title": [
+      "배경색 견본첩",
+      "Chromatic Studies",
+      "背景色の見本帖"
+    ],
+    "intro": [
+      "검정과 갈색부터 코럴과 남색을 지나 밝은 시안까지 여덟 장이에요\n채원의 두 카드처럼 같은 시즌에서 배경색만 달라 보이는 짝도 골랐어요\n각 카드의 사진은 작품 출처에서 볼 수 있어요",
+      "Eight swatches begin in black and brown, pass through coral and indigo and end in bright cyan\nThe card photographs can be found at their sources\nThis book prints the catalogue background values together\nChaeWon’s two entries show how the background varies within one season",
+      "黒と茶から始まり、コーラルと藍を経て明るいシアンへ\n8点の見本帖には台帳の背景色を並べ、カードの画像はそれぞれの出典へ案内する\nチェウォンの2点は、同じシーズンの異なる背景色を見比べる組"
+    ],
+    "works": [
+      "cream02-kotone-301a",
+      "binary02-kaede-329z",
+      "cream02-chaewon-306z",
+      "binary02-sohyun-305a",
+      "cream02-chaewon-117z",
+      "divine02-yeonji-402z",
+      "cream02-shion-333z",
+      "ever01-jiyeon-118z"
+    ],
+    "notes": {
+      "cream02-kotone-301a": [
+        "Cream02 301A · #000000",
+        "Cream02 301A · #000000",
+        "Cream02 301A · #000000"
+      ],
+      "cream02-chaewon-117z": [
+        "Cream02 117Z · #FF7477",
+        "Cream02 117Z · #FF7477",
+        "Cream02 117Z · #FF7477"
+      ],
+      "ever01-jiyeon-118z": [
+        "Ever01 118Z · #33ECFD",
+        "Ever01 118Z · #33ECFD",
+        "Ever01 118Z · #33ECFD"
+      ]
+    }
+  }
+]

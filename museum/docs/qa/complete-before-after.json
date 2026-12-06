@@ -1,0 +1,81 @@
+{
+  "verifiedAt": "2026-11-28",
+  "before": {
+    "members": 24,
+    "distinctSelectedUnitNames": 11,
+    "memberUnitLinks": 59,
+    "albumReferences": 13,
+    "fullAlbumTrackPlacements": 0,
+    "roomSoundtrackSlots": 24,
+    "cinema": 6,
+    "directQuotes": 24,
+    "quotePublications": 11,
+    "licensedPortraits": 24,
+    "andlessOfficialPortraitFiles": 0,
+    "galleryChapters": 6,
+    "confirmedCalendarRecords": 2,
+    "editionsWithEditorialPlateLabels": 0
+  },
+  "after": {
+    "members": 24,
+    "distinctNamedUnitAndCollaborationNames": 15,
+    "memberUnitLinks": 93,
+    "documentedEntities": 21,
+    "albumReferences": 46,
+    "fullAlbumTrackPlacements": 201,
+    "roomSoundtrackSlots": 72,
+    "cinema": 14,
+    "directQuotes": 24,
+    "quotePublications": 11,
+    "licensedPortraits": 24,
+    "andlessOfficialPortraitFiles": 0,
+    "galleryChapters": 12,
+    "confirmedCalendarRecords": 13,
+    "editionEditorialPlateLabels": 24
+  },
+  "measuredChanges": {
+    "rewrittenEditorials": 24,
+    "addedCanonicalAlbumRecords": 46,
+    "distinctAddedAlbumReferences": 33,
+    "addedProgrammeItems": 8,
+    "addedSoundtrackSlots": 48,
+    "addedNamedMemberAssociations": 34,
+    "replacedMirrorUrls": 1,
+    "replacedProfileUnitArrays": 24,
+    "removedDuplicatedLegacyAlbumEntries": 13,
+    "recordingReissuePointers": 3
+  },
+  "sourceCounts": {
+    "priorContentUrlStrings": 126,
+    "currentValidatorCanonicalUrls": 626,
+    "scopes": "The previous count covers raw content URL strings including portraits. The new count covers validated pointers used by the canonical content graph. The counts are descriptive and have different scopes."
+  },
+  "unverifiedOptionalFields": {
+    "trackPlacementsWithoutNamedOrEnsembleVocalCredit": 176,
+    "trackPlacementsWithoutWritingCompositionOrArrangementCredit": 88,
+    "photoNewRedistributionPermissionConfirmed": 0
+  },
+  "overview": {
+    "stage": "complete-collection",
+    "asOf": "2026-11-28",
+    "members": 24,
+    "dimensions": 21,
+    "namedDimensions": 14,
+    "albums": 46,
+    "tracks": 201,
+    "individuallyAttributedActs": 17,
+    "officialLinkedTrackVideos": 47,
+    "creditedTrackLineups": 25,
+    "timedTracks": 201,
+    "trackCredits": 113,
+    "screenings": 14,
+    "quotes": 24,
+    "selections": 72,
+    "uniqueSelections": 39,
+    "galleryChapters": 12,
+    "events": 13,
+    "pairs": 276,
+    "pairsWithDocumentedSharedReleases": 179,
+    "canonicalSources": 626
+  }
+}

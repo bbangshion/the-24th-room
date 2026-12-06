@@ -1,0 +1,31 @@
+{
+  "id": "rising-jp",
+  "date": "2025-04-12",
+  "artist": "tripleS",
+  "kind": "single",
+  "source": "https://www.melon.com/album/detail.htm?albumId=11765552",
+  "secondary": "https://www.sonymusic.co.jp/artist/tripleS/info/572613",
+  "market": "jp",
+  "notes": "Sony Japan confirms this Japanese version. The referenced original Korean release featured the first ten members; the notice does not establish a new individual vocal split for the Japanese recording.",
+  "coverSource": "https://music.apple.com/jp/album/rising-japanese-ver-single/1806616183",
+  "title": "Rising (Japanese Version)",
+  "dimension": "triples",
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://music.apple.com/jp/album/rising-japanese-ver-single/1806616183",
+  "tracks": [
+    {
+      "title": "Rising (Japanese Version)",
+      "ja": "Rising -Japanese Ver.-",
+      "duration": 157,
+      "source": "https://www.melon.com/song/detail.htm?songId=38765957",
+      "titleTrack": true,
+      "durationSource": "https://music.apple.com/jp/album/rising-japanese-ver/1806616183?i=1806616184",
+      "version": "japanese",
+      "durationMarket": "JPN",
+      "id": "rising-jp-01"
+    }
+  ]
+}

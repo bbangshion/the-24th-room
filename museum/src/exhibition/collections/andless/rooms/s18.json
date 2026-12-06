@@ -1,0 +1,115 @@
+{
+  "id": "s18",
+  "layout": "fold",
+  "order": [
+    "details",
+    "visual",
+    "voice",
+    "sound",
+    "behind"
+  ],
+  "palette": [
+    "#34313b",
+    "#8b7187",
+    "#b8aeb2"
+  ],
+  "title": [
+    "흰빛이 흩어지는 순간",
+    "The Instant White Light Splits",
+    "白い光がほどける瞬間"
+  ],
+  "essay": [
+    "NXT부터 zenith의 〈See You〉까지 따라가며 주빈을 다시 봤어요\n서울 ANDLESS에서는 서연, 시온, 서아와 함께 Aura의 〈Dream Drip〉을 무대에서 선보였어요\n같은 투어에서 만난 〈I Want You To Know〉는 따로 나온 24인 음원이라 두 기록을 따로 열 수 있게 했어요",
+    "JooBin moved from NXT to zenith’s See You\nAt the Seoul ANDLESS concert she also performed Dream Drip with SeoYeon, ShiOn and SeoAh as Aura\nThat performance belongs to the concert record\nI Want You To Know is a separate, twenty-four-member release\nThe prism opens those related histories into distinct bands",
+    "ジュビンはNXTを経てzenithの「See You」に参加した\nソウルのANDLESSではソヨン、シオン、ソアとAuraの「Dream Drip」を披露した\nこちらは公演記録で、「I Want You To Know」は別に配信された24人の音源\nプリズムが、同じツアーに結び付く別々の記録をいくつかの帯に分ける"
+  ],
+  "frame": [
+    "인화지를 스펙트럼 곁에 걸었으나 색 띠가 사진 위에 놓이지는 않는다\n두 표면 사이의 짧은 거리가 흰빛과 색을 나눈다",
+    "The print sits beside the spectrum\nA small gap keeps all the colored bands outside the photograph",
+    "プリントをスペクトルの隣に掛けた\n短い間隔があり、色の帯は写真の外にとどまる"
+  ],
+  "context": [
+    "공식 영상의 스물네 명이 만든 한 장면과, 색이 여럿으로 갈라져 보이는 방의 움직임을 나란히 둔다",
+    "Set one image made by twenty-four performers in the official film beside the room's split bands",
+    "公式映像で24人がつくる一つの場面と、この部屋でいくつもに分かれる色を並べてみる"
+  ],
+  "material": [
+    "검푸른 유리 · 자주와 흰빛",
+    "Blue-black glass · mauve and white",
+    "青黒いガラスと藤色、白い光"
+  ],
+  "visual": [
+    "어둠 속 하나의 흰 선이 끝을 기점으로 여러 색으로 벌어진다\n갈라짐을 읽을 수 있는 면적만 남겼다",
+    "A white line in dark glass parts into several colors at its far end\nThe surface is large enough for the split to be legible",
+    "暗いガラスの一本の白線が、その先でいくつもの色に分かれる\n分かれ方が読めるだけの面を残した"
+  ],
+  "detail": [
+    "색 띠 사이의 어두운 홈이 넓어질 때 삼각면의 경계가 또렷해진다",
+    "The triangular edge comes into focus as the dark gaps between bands widen",
+    "帯のあいだの暗い溝が広がると、三角の面の境目がはっきりする"
+  ],
+  "discovery": [
+    "입사각을 가운데 눈금보다 조금 더 크게",
+    "Set the angle just beyond the middle mark",
+    "入射角を中央よりわずかに大きく"
+  ],
+  "activity": {
+    "title": [
+      "Aura 〈Dream Drip〉 서울 공연 보도",
+      "Seoul report · Aura’s Dream Drip",
+      "ソウル公演報道・Aura「Dream Drip」"
+    ],
+    "url": "https://enews.imbc.com/News/ViewAmp/520942",
+    "date": "2026-10-10",
+    "dateKind": "performance",
+    "unitRef": "aura"
+  },
+  "songs": [
+    {
+      "track": "i-want-you-to-know-01",
+      "purpose": "current",
+      "note": [
+        "발매 소개가 밝힌 24명의 편성을 한 줄기의 입구에 둔다",
+        "One incoming line holds the 24-member recording identified by the label",
+        "入ってくる一本の光に、レーベルが24人の音源と記した作品を置く"
+      ]
+    },
+    {
+      "track": "see-you-01",
+      "purpose": "dimension",
+      "note": [
+        "같은 사람의 zenith 활동을 다른 띠로 분리해 읽는다",
+        "Read the same performer’s zenith work in a separate band",
+        "同じ人が参加したzenithの作品を別の帯で読む"
+      ]
+    },
+    {
+      "track": "andless-01",
+      "purpose": "soundtrack",
+      "note": [
+        "한 줄기 빛이 갈라지는 모서리에 이 프로젝트의 싱글 〈Andless〉",
+        "“Andless” at the edge where a single beam splits",
+        "一筋の光が分かれる角に、この企画のシングル「Andless」"
+      ]
+    }
+  ],
+  "quote": {
+    "id": "s18-voice-01",
+    "interview": "billboard",
+    "original": "para criar um efeito dominó",
+    "translation": [
+      "도미노 효과를 만들기 위해서.",
+      "to create a domino effect",
+      "ドミノのような効果を作るために。"
+    ],
+    "context": [
+      "24인 안무의 이동 타이밍을 맞춘 경험을 설명한 대목",
+      "Describing the timing needed for a change in the 24-member choreography",
+      "24人の振り付けで動き出すタイミングを合わせた経験について"
+    ],
+    "timestamp": null,
+    "verifiedAt": "2026-11-28",
+    "speaker": "s18"
+  },
+  "verifiedAt": "2026-11-28"
+}

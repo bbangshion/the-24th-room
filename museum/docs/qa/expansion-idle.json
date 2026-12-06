@@ -1,0 +1,30 @@
+{
+  "laps": [
+    {
+      "Documents": 1,
+      "JSEventListeners": 60,
+      "Nodes": 557,
+      "JSHeapUsedSize": 2782160
+    },
+    {
+      "Documents": 1,
+      "JSEventListeners": 60,
+      "Nodes": 557,
+      "JSHeapUsedSize": 2836428
+    },
+    {
+      "Documents": 1,
+      "JSEventListeners": 60,
+      "Nodes": 557,
+      "JSHeapUsedSize": 2917688
+    }
+  ],
+  "visits": 72,
+  "foliosOpened": 12,
+  "engine": "158.0.8127.0",
+  "room": "S14",
+  "framesRequestedIdle": 0,
+  "idleSampleMs": 450,
+  "requestsAfterGesture": 40,
+  "status": "pass"
+}

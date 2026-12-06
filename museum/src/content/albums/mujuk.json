@@ -1,0 +1,227 @@
+{
+  "id": "mujuk",
+  "date": "2023-10-11",
+  "artist": "tripleS",
+  "kind": "ep",
+  "source": "https://www.melon.com/album/detail.htm?albumId=11341308",
+  "secondary": "https://www.triples-official.jp/discography/",
+  "market": "kr",
+  "coverSource": "https://music.apple.com/us/album/evolution/1737952040",
+  "title": "EVOLution <⟡>",
+  "dimension": "evolution",
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://music.apple.com/us/album/evolution/1737952040",
+  "tracks": [
+    {
+      "title": "⟡",
+      "duration": 52,
+      "source": "https://www.melon.com/song/detail.htm?songId=36859689",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/10209/1737952040?i=1737952059",
+      "durationMarket": "USA",
+      "id": "mujuk-01",
+      "credits": {
+        "composition": [
+          "BADD",
+          "G-high (MonoTree)"
+        ],
+        "arrangement": [
+          "BADD",
+          "G-high (MonoTree)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11341308"
+    },
+    {
+      "title": "Invincible",
+      "duration": 197,
+      "source": "https://music.bugs.co.kr/track/6217971",
+      "video": "KMythzAnNK0",
+      "titleTrack": true,
+      "durationSource": "https://music.apple.com/us/album/invincible/1737952040?i=1737952065",
+      "durationMarket": "USA",
+      "id": "mujuk-02",
+      "videoKind": "official-mv",
+      "credits": {
+        "composition": [
+          "G-high (MonoTree)",
+          "Justin Reinstein",
+          "Suhyppy",
+          "Anna Timgren"
+        ],
+        "lyrics": [
+          "G-high (MonoTree)",
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "G-high (MonoTree)",
+          "Justin Reinstein"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11341308"
+    },
+    {
+      "title": "Rhodanthe",
+      "duration": 227,
+      "source": "https://www.melon.com/song/detail.htm?songId=36859691",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/rhodanthe/1737952040?i=1737952251",
+      "durationMarket": "USA",
+      "id": "mujuk-03",
+      "credits": {
+        "composition": [
+          "Choi Hyun Jun (V.O.S)",
+          "Kim Seung Soo"
+        ],
+        "lyrics": [
+          "Choi Hyun Jun (V.O.S)",
+          "Kim Seung Soo"
+        ],
+        "arrangement": [
+          "Choi Hyun Jun (V.O.S)",
+          "Kim Seung Soo"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11341308"
+    },
+    {
+      "title": "Heavy Metal Wings",
+      "duration": 196,
+      "source": "https://www.melon.com/song/detail.htm?songId=36859692",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/heavy-metal-wings/1737952040?i=1737952260",
+      "durationMarket": "USA",
+      "id": "mujuk-04",
+      "credits": {
+        "composition": [
+          "KZ",
+          "김태영",
+          "Sofia Vivere",
+          "DINT"
+        ],
+        "lyrics": [
+          "Jaden Jeong",
+          "전지은"
+        ],
+        "arrangement": [
+          "KZ",
+          "김태영"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11341308"
+    },
+    {
+      "title": "미열 37.5",
+      "en": "37.5 Celsius",
+      "duration": 222,
+      "source": "https://www.melon.com/song/detail.htm?songId=36859693",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/37-5-celsius/1737952040?i=1737952263",
+      "durationMarket": "USA",
+      "id": "mujuk-05",
+      "credits": {
+        "composition": [
+          "GDLO(MonoTree)",
+          "김연서"
+        ],
+        "lyrics": [
+          "김연서",
+          "GDLO (MonoTree)"
+        ],
+        "arrangement": [
+          "GDLO(MonoTree)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11341308"
+    },
+    {
+      "title": "Moto Princess",
+      "duration": 195,
+      "source": "https://music.bugs.co.kr/track/6217975",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/moto-princess/1737952040?i=1737952269",
+      "durationMarket": "USA",
+      "id": "mujuk-06",
+      "credits": {
+        "composition": [
+          "BADD",
+          "San Yoon",
+          "Maria Marcus",
+          "MLC"
+        ],
+        "lyrics": [
+          "Park SoHyun",
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "BADD"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11341308",
+      "participations": [
+        {
+          "memberId": "s14",
+          "roles": [
+            "lyrics"
+          ],
+          "source": "https://www.melon.com/album/detail.htm?albumId=11341308"
+        }
+      ]
+    },
+    {
+      "title": "Oui",
+      "duration": 159,
+      "source": "https://www.melon.com/song/detail.htm?songId=36859695",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/oui/1737952040?i=1737952582",
+      "durationMarket": "USA",
+      "id": "mujuk-07",
+      "credits": {
+        "composition": [
+          "G-high (MonoTree)",
+          "Janet Suhh (THE HUB)",
+          "Liam J Dowell"
+        ],
+        "lyrics": [
+          "G-high (MonoTree)",
+          "Janet Suhh (THE HUB)"
+        ],
+        "arrangement": [
+          "G-high (MonoTree)",
+          "Liam J Dowell"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11341308"
+    },
+    {
+      "title": "Enhanced Flower",
+      "duration": 114,
+      "source": "https://www.melon.com/song/detail.htm?songId=36859696",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/enhanced-flower/1737952040?i=1737952602",
+      "durationMarket": "USA",
+      "id": "mujuk-08",
+      "credits": {
+        "composition": [
+          "G-high (MonoTree)",
+          "Shannon"
+        ],
+        "arrangement": [
+          "G-high (MonoTree)"
+        ],
+        "lyrics": [
+          "G-high"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11341308",
+      "performers": [
+        "s03"
+      ],
+      "participationSource": "https://www.melon.com/album/detail.htm?albumId=11341308",
+      "participationScope": "named-person"
+    }
+  ]
+}

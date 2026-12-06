@@ -1,0 +1,115 @@
+{
+  "id": "s04",
+  "layout": "plate",
+  "order": [
+    "behind",
+    "details",
+    "visual",
+    "sound",
+    "voice"
+  ],
+  "palette": [
+    "#453528",
+    "#ad805d",
+    "#dec19a"
+  ],
+  "title": [
+    "모서리 하나를 더하면",
+    "One More Edge",
+    "もうひとつの角"
+  ],
+  "essay": [
+    "채연의 +(KR)ystal Eyes 활동을 다시 볼 때는 〈Touch〉와 〈Touch+〉를 나란히 들어 봐요\n피처링으로 소현이 더해진 〈Touch+〉는 별도 발매예요\nsun의 〈DNA〉에서도 채연을 만날 수 있어서 이 방 선곡을 거기까지 이었어요",
+    "ChaeYeon appears on both +(KR)ystal Eyes’ AESTHETIC and sun’s DNA\nTouch and Touch+ come from separate releases, and the latter adds a Park SoHyun feature\nLeave a gap between paper and curve and consider how one additional surface can change the outline of the whole",
+    "チェヨンの名前は+(KR)ystal Eyesの『AESTHETIC』とsunの「DNA」の両方にある\n「Touch」と「Touch+」は別々に配信された作品で、後者にはソヒョンが参加している\n紙と曲面の間を空け、面が一つ加わると輪郭がどこから変わるかを比べる"
+  ],
+  "frame": [
+    "인화지의 넓은 세로 비율이 왼쪽 받침을 눌러 준다\n반대편 곡선이 넓어져도 사진을 미는 힘은 느껴지지 않는다",
+    "The wider portrait holds the left-hand mount down\nThe curve can expand without giving the impression that it is pushing the print",
+    "幅のある縦写真が左の台紙に重みを与える\n反対側の曲線が広がっても、写真が押されるようには見えない"
+  ],
+  "context": [
+    "〈Andless〉의 단체 대형을 곡선과 간격으로 기억해 보는 자리다\n여기서는 구부러진 한 면만으로 그 간격을 바꾼다",
+    "Think of the group formations in “Andless” in terms of curves and gaps\nHere a single bent surface changes the gap",
+    "「Andless」の隊形を曲線と間隔として思い出す\nこの部屋で間隔を変えるのは、曲がった一つの面だ"
+  ],
+  "material": [
+    "갈색 종이 · 황토 곡면",
+    "Brown stock · ochre curve",
+    "茶色の紙と黄土色の曲面"
+  ],
+  "visual": [
+    "두꺼운 곡면의 가장자리 옆에 얇은 종이를 두면, 둥근 부분에도 잘린 단면이 있다는 사실이 보인다",
+    "Next to the thin paper, the thick curved board shows a cut edge of its own",
+    "薄い紙の傍らでは、厚い曲面にも切り口が見える"
+  ],
+  "detail": [
+    "곡면이 가장 넓게 퍼지기 직전, 종이 위에 작은 삼각형 여백이 남는다",
+    "Just before the curve reaches its widest point, a small triangle of space remains on the paper",
+    "曲面がいちばん広がる少し手前で、紙に小さな三角の余白が残る"
+  ],
+  "discovery": [
+    "곡선을 넓히다가 끝에 닿기 직전 멈추기",
+    "Widen the curve and stop just short of the end",
+    "曲線を広げて、端の少し手前で止める"
+  ],
+  "activity": {
+    "title": [
+      "〈Touch+〉 참여·피처링 크레딧",
+      "Touch+ · ensemble and feature credits",
+      "「Touch+」参加・フィーチャリング"
+    ],
+    "url": "https://music.bugs.co.kr/track/6204313",
+    "date": "2023-06-27",
+    "dateKind": "release",
+    "trackRef": "touch-plus-01"
+  },
+  "songs": [
+    {
+      "track": "aesthetic-03",
+      "purpose": "dimension",
+      "note": [
+        "사진과 맞닿기 직전의 곡면에서 첫 버전을 꺼내 듣는다",
+        "Listen to the first version as the curve comes close to the print",
+        "曲面が写真に触れる寸前で、最初の版を聴く"
+      ]
+    },
+    {
+      "track": "touch-plus-01",
+      "purpose": "participation",
+      "note": [
+        "피처링이 더해진 〈Touch+〉\n두 버전의 차이를 종이 한 장의 두께에 비겼다",
+        "“Touch+” adds a guest feature\nThink of the difference between the versions as one extra sheet of paper",
+        "フィーチャリングが加わった「Touch+」\n二つの版の違いを、重ねた紙一枚の厚さに見立てた"
+      ]
+    },
+    {
+      "track": "dna-01",
+      "purpose": "dimension",
+      "note": [
+        "새로운 편성의 음원을 펼치며 같은 곡면의 끝을 다시 본다",
+        "Open a release from a different formation and look back at the same curve",
+        "別の編成の音源を開いて、同じ曲面の端をもう一度見る"
+      ]
+    }
+  ],
+  "quote": {
+    "id": "s04-voice-01",
+    "interview": "euphoria",
+    "original": "Everybody’s youth is different",
+    "translation": [
+      "사람마다 청춘은 달라요.",
+      null,
+      "青春は人それぞれです。"
+    ],
+    "context": [
+      "tripleS ∞!의 〈Untitled〉에 담고자 한 청춘의 모습",
+      "On the side of youth tripleS ∞! wanted to show in “Untitled.”",
+      "tripleS ∞!の「アンタイトル」で描きたかった青春の姿について"
+    ],
+    "timestamp": null,
+    "verifiedAt": "2026-11-28",
+    "speaker": "s04"
+  },
+  "verifiedAt": "2026-11-28"
+}

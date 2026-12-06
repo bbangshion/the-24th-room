@@ -1,0 +1,26 @@
+{
+  "id": "s18",
+  "birth": "2009-01-16",
+  "profileSource": "https://www.triples-official.jp/profile/",
+  "reveal": {
+    "date": "2023-12-22",
+    "video": "https://www.youtube.com/watch?v=Tig5Lt8N12Y",
+    "timeZone": "Asia/Seoul",
+    "method": "member-announcement",
+    "support": {
+      "title": [
+        "공개일 확인 자료",
+        "Reveal date reference",
+        "公開日の確認資料"
+      ],
+      "url": "https://triplesfans.com/members/joobin"
+    },
+    "announcedAt": "2023-12-22",
+    "announcementSource": "https://www.etnews.com/20231223000004",
+    "introductionPublishedAtKst": "2023-12-27T21:00:31+09:00",
+    "videoTitle": "tripleS 트리플에스 : JooBin.SSS",
+    "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q"
+  },
+  "verifiedOn": "2026-11-28",
+  "verificationStatus": "VERIFIED"
+}

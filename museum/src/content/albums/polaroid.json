@@ -1,0 +1,61 @@
+{
+  "id": "polaroid",
+  "date": "2024-11-15",
+  "artist": "tripleS",
+  "kind": "ost",
+  "source": "https://www.melon.com/album/detail.htm?albumId=11641901",
+  "secondary": "https://music.bugs.co.kr/album/4109792",
+  "market": "kr",
+  "coverSource": "https://music.apple.com/us/album/polaroid-single/1779626240",
+  "title": "Polaroid",
+  "dimension": null,
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://music.apple.com/us/album/polaroid-single/1779626240",
+  "tracks": [
+    {
+      "title": "Polaroid (by 나경, 마유, 시온, 채원)",
+      "en": "Polaroid (by NaKyoung, Mayu, ShiOn, ChaeWon)",
+      "duration": 180,
+      "source": "https://music.apple.com/us/song/1779626241",
+      "video": "l92n7bMY2tY",
+      "titleTrack": true,
+      "durationSource": "https://music.apple.com/us/album/polaroid-by-nakyoung-mayu-shion-chaewon/1779626240?i=1779626241",
+      "durationMarket": "USA",
+      "id": "polaroid-01",
+      "credits": {
+        "composition": [
+          "정호현(e.one)"
+        ],
+        "lyrics": [
+          "정호현(e.one)"
+        ],
+        "arrangement": [
+          "정호현(e.one)"
+        ]
+      },
+      "creditSource": "https://music.bugs.co.kr/album/4109792",
+      "performers": [
+        "s07",
+        "s16",
+        "s20",
+        "s21"
+      ],
+      "participationSource": "https://music.bugs.co.kr/album/4109792",
+      "participationScope": "named-person"
+    },
+    {
+      "title": "Polaroid (by 나경, 마유, 시온, 채원) (Inst.)",
+      "en": "Polaroid (by NaKyoung, Mayu, ShiOn, ChaeWon) [Instrumental]",
+      "duration": 180,
+      "source": "https://www.melon.com/song/detail.htm?songId=38216439",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/polaroid-by-nakyoung-mayu-shion-chaewon-instrumental/1779626240?i=1779626242",
+      "version": "instrumental",
+      "durationMarket": "USA",
+      "id": "polaroid-02"
+    }
+  ]
+}

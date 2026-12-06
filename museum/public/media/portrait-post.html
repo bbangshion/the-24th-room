@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Official tripleS post</title>
+<style>html{background:transparent;color:#e9e2d4;font:14px system-ui}body{margin:0}a{color:inherit}#post{width:100%}#post iframe{max-width:100%}</style>
+</head>
+<body>
+<div id="post"></div>
+<script>
+  const params = new URLSearchParams(location.search)
+  const id = params.get('id')
+  const language = ['ko','en','ja'].includes(params.get('lang')) ? params.get('lang') : 'en'
+  const holder = document.querySelector('#post')
+  document.documentElement.lang = language
+  function report(status) {
+    parent.postMessage({type:'portrait-post',status,height:holder.scrollHeight+8},'*')
+  }
+  if (/^\d{19}$/.test(id || '')) {
+    const widget = document.createElement('script')
+    widget.src = 'https://platform.twitter.com/widgets.js'
+    widget.async = true
+    widget.onerror = ()=>report('error')
+    widget.onload = async ()=>{
+      try {
+        const post = await window.twttr.widgets.createTweet(id,holder,{
+          lang:language, theme:'dark', dnt:true, conversation:'none', width:Math.min(540,holder.clientWidth),
+        })
+        report(post ? 'ready' : 'error')
+      } catch { report('error') }
+    }
+    document.head.append(widget)
+    if ('ResizeObserver' in window) new ResizeObserver(()=>report('resize')).observe(holder)
+  } else report('error')
+</script>
+</body>
+</html>

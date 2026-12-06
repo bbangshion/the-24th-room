@@ -1,0 +1,115 @@
+{
+  "id": "s08",
+  "layout": "register",
+  "order": [
+    "sound",
+    "details",
+    "behind",
+    "voice",
+    "visual"
+  ],
+  "palette": [
+    "#203431",
+    "#527a70",
+    "#86ad9b"
+  ],
+  "title": [
+    "다시 돌아오는 굴곡",
+    "The Bend Comes Back",
+    "戻ってくるうねり"
+  ],
+  "essay": [
+    "LOVElution의 〈Speed Love〉에서 유빈이 함께한 〈PainDrop〉으로 넘어가 봐요\n〈PainDrop〉의 네 명 가창 표기와 zenith의 〈See You〉를 나란히 두면 유빈 옆 이름들이 바뀌어요\n사진 옆 물결도 잠시 겹쳤다가 다시 멀어져요",
+    "Resonance places LOVElution’s Speed Love next to the four-name credit for PainDrop\nIn 2026, YuBin also appears in the zenith lineup for See You\nThe change of formation can be read against two waves that share a trough and then separate\nOnly a few teal lines are needed to see the interval",
+    "LOVElutionの「Speed Love」の次に、「PainDrop」に載る四人の名前を開く\n2026年には、ユビンが参加したzenithの「See You」もある\n編成が変わるときの人の移動を、二本の波が同じ谷を通ってまた離れる一瞬に重ねた"
+  ],
+  "frame": [
+    "인화지를 왼쪽에 둔 것은 선이 오른쪽에서 되돌아오는 구간을 비워 두기 위해서다\n선을 세지 않아도 간격이 눈에 잡힌다",
+    "Placing the print to the left leaves the bend on the right open\nThe spacing reads without having to count lines",
+    "プリントを左に置き、右で線が折り返す場所を空けた\n何本かを数えなくても間隔が読める"
+  ],
+  "context": [
+    "서울 ANDLESS 공연에서 LOVElution이 다시 한 무대에 섰다\n함께 움직였던 편성이 돌아오듯, 이 방에서도 같은 굴곡이 조금 다른 폭으로 돌아온다",
+    "LOVElution reunited onstage at the Seoul ANDLESS show\nHere, too, the same bend returns with a slightly different span",
+    "ANDLESS ソウル公演でLOVElutionが同じ舞台に再び立った\nこの部屋でも、同じうねりが少し違う幅で戻る"
+  ],
+  "material": [
+    "청록 실선 · 어두운 면",
+    "Green-blue rules · dark plane",
+    "青緑の線と暗い面"
+  ],
+  "visual": [
+    "가는 선과 바탕의 밝기 차이만으로 얼마나 많은 층이 움직이는지 읽을 수 있다",
+    "The difference in value between the lines and the ground tells you how many layers are moving",
+    "線と地の明るさの差だけで、幾層が動くかが読める"
+  ],
+  "detail": [
+    "파동이 촘촘해지면 두 줄이 거의 같은 골을 지나가다가 다시 벌어진다",
+    "With tighter waves, two lines nearly share a trough before separating",
+    "波を詰めると、二本がほぼ同じ谷を通ってからまた離れる"
+  ],
+  "discovery": [
+    "가운데에서 파장 간격을 한 번 더 좁혀 보기",
+    "Start halfway and bring the waves a little closer",
+    "中ほどから波の間隔をもう少し詰める"
+  ],
+  "activity": {
+    "title": [
+      "〈PainDrop〉 가창 크레딧",
+      "PainDrop · named vocal credits",
+      "「PainDrop」歌唱クレジット"
+    ],
+    "url": "https://music.bugs.co.kr/album/4115768",
+    "date": "2025-03-04",
+    "dateKind": "release",
+    "trackRef": "paindrop-01"
+  },
+  "songs": [
+    {
+      "track": "muhan-07",
+      "purpose": "dimension",
+      "note": [
+        "파동의 간격을 바꿀 때 LOVElution 수록곡을 함께 펼친다",
+        "Open the LOVElution track while changing the spacing between the waves",
+        "波の間隔を動かしながらLOVElutionの曲を開く"
+      ]
+    },
+    {
+      "track": "paindrop-01",
+      "purpose": "participation",
+      "note": [
+        "개별 이름이 적힌 네 사람을 파동의 각 선처럼 따라 읽는다",
+        "Follow the four named voices as you would the individual lines",
+        "四人の名前を波の一本ずつを追うように読む"
+      ]
+    },
+    {
+      "track": "beyond-beauty-05",
+      "purpose": "dimension",
+      "note": [
+        "다시 벌어진 파동 사이, 짧은 제목 〈Q&A〉",
+        "Between the waves as they separate again, the short title “Q&A”",
+        "再び離れていく波のあいだに、短い題名「Q&A」"
+      ]
+    }
+  ],
+  "quote": {
+    "id": "s08-voice-01",
+    "interview": "vv",
+    "original": "we focused heavily on performance.",
+    "translation": [
+      "퍼포먼스에 특히 집중했어요.",
+      null,
+      "パフォーマンスに特に力を入れました。"
+    ],
+    "context": [
+      "Visionary Vision의 안무 수정과 준비 과정에 대한 답변",
+      "On preparation and revisions to the choreography for Visionary Vision",
+      "Visionary Visionの準備と振り付けの調整について"
+    ],
+    "timestamp": null,
+    "verifiedAt": "2026-11-28",
+    "speaker": "s08"
+  },
+  "verifiedAt": "2026-11-28"
+}

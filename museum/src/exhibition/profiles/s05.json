@@ -1,0 +1,26 @@
+{
+  "id": "s05",
+  "birth": "2001-02-09",
+  "profileSource": "https://www.triples-official.jp/profile/",
+  "reveal": {
+    "date": "2022-07-15",
+    "video": "https://www.youtube.com/watch?v=9MmAfgGp5kY",
+    "timeZone": "Asia/Seoul",
+    "method": "individual-reveal",
+    "support": {
+      "title": [
+        "공개일 확인 자료",
+        "Reveal date reference",
+        "公開日の確認資料"
+      ],
+      "url": "https://kprofiles.com/triples-atom-01-season-information-facts/"
+    },
+    "announcedAt": "2022-07-11",
+    "announcementSource": "https://www.starnewskorea.com/music/2022/07/12/2022071207512946391",
+    "introductionPublishedAtKst": "2022-07-15T21:00:15+09:00",
+    "videoTitle": "tripleS 트리플에스 : KimYooYeon.SSS",
+    "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q"
+  },
+  "verifiedOn": "2026-11-28",
+  "verificationStatus": "VERIFIED"
+}

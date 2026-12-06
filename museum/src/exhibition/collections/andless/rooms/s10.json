@@ -1,0 +1,115 @@
+{
+  "id": "s10",
+  "layout": "register",
+  "order": [
+    "sound",
+    "visual",
+    "behind",
+    "details",
+    "voice"
+  ],
+  "palette": [
+    "#553628",
+    "#a36840",
+    "#daa66c"
+  ],
+  "title": [
+    "색은 자리에서 바뀐다",
+    "Color Changes with Placement",
+    "色は置く場所で変わる"
+  ],
+  "essay": [
+    "Aria의 타이틀 〈Door〉를 듣고 〈Dreaming〉의 가창 네 명을 다시 보면 두 쪽에 다 다현이 있어요\nneptune의 〈Welcome to Heaven〉에서도 만나는 이름이라 세 곡을 같이 골랐어요\n색판 세 장을 밀어가며 한 곡씩 걸어 보세요",
+    "DaHyun’s record can be opened on two different pages, Aria’s lineup and the individual vocal credits for Dreaming\nDoor leads the Aria release, while Dreaming lists the four singers by name\nNeptune’s Welcome to Heaven adds a third face\nThis room begins where the copper plate slips against pale yellow",
+    "ダヒョンの活動は、Ariaの編成と「Dreaming」の歌唱クレジットを別々に見ると分かりやすい\n「Door」はAriaのタイトル曲で、「Dreaming」にはダヒョンを含む四人が記される\nneptuneの「Welcome to Heaven」が三つ目の面になる\n銅色と淡い黄がずれる場所から入る部屋だ"
+  ],
+  "frame": [
+    "사진은 세로 비율 그대로 판 사이에 꽂았다\n사진에서 따오지 않은 색들이 얼굴 옆의 빈 면을 차지한다",
+    "The print slots between the plates at its original proportions\nColors outside the photograph take up the open field beside the face",
+    "プリントは縦横比を保って版のあいだに差した\n写真から取っていない色が顔の脇の余白を占める"
+  ],
+  "context": [
+    "〈Andless〉의 두꺼운 전자음과 〈Door〉의 곁에 붙는 목소리는 서로 다른 방식으로 층을 만든다\n색판의 겹침은 그 차이를 눈으로 읽는 방법이다",
+    "The dense electronics of “Andless” and the close voices in “Door” build layers differently\nPlate overlap is a way to see that difference",
+    "「Andless」の厚い電子音と「Door」の寄り添う声は別の方法で層をつくる\n版の重なりで、その違いを目で読む"
+  ],
+  "material": [
+    "구리색 판 · 옅은 황색",
+    "Copper plate · pale yellow",
+    "銅色の版と淡い黄"
+  ],
+  "visual": [
+    "색을 바꾸는 대신 판이 포개지는 면적을 바꿨다\n면적이 클 때도 인화지는 분리되어 보인다",
+    "The tint stays in place while the area of overlap changes\nEven at its widest, the print remains separate",
+    "色そのものを変えず、版の重なる面積を変える\n広く重なってもプリントは独立して見える"
+  ],
+  "detail": [
+    "황색과 구리색이 어긋나기 시작하면, 두 판 사이에 작은 어두운 모서리가 잡힌다",
+    "As yellow and copper drift out of register, a little dark corner forms between the plates",
+    "黄と銅の版がずれ始めると、そのあいだに小さな暗い角が現れる"
+  ],
+  "discovery": [
+    "색판 맞춤점을 가운데보다 조금 낮은 값에 두기",
+    "Set the registration just below its midpoint",
+    "色版の見当を中間より少し低めに合わせる"
+  ],
+  "activity": {
+    "title": [
+      "〈Dreaming〉 가창 크레딧",
+      "Dreaming · named vocal credits",
+      "「Dreaming」歌唱クレジット"
+    ],
+    "url": "https://www.melon.com/album/detail.htm?albumId=11650131",
+    "date": "2024-11-26",
+    "dateKind": "release",
+    "trackRef": "dreaming-01"
+  },
+  "songs": [
+    {
+      "track": "aria-01",
+      "purpose": "dimension",
+      "note": [
+        "〈Door〉를 먼저 열고 같은 색이 두 면에서 어떻게 달라지는지 본다",
+        "Open Door first and watch the same color read differently on two surfaces",
+        "まず「Door」を開き、同じ色が二つの面でどう変わるかを見る"
+      ]
+    },
+    {
+      "track": "dreaming-01",
+      "purpose": "participation",
+      "note": [
+        "다현의 목소리가 개별 크레딧에 남은 기록을 한 면 더 맞댄다",
+        "A third surface carries a recording that names DaHyun as a singer",
+        "ダヒョンが歌唱で記された音源を、もう一面に重ねる"
+      ]
+    },
+    {
+      "track": "aria-02",
+      "purpose": "dimension",
+      "note": [
+        "두 색판을 떼어 보고 Aria의 두 번째 곡 〈첫 이별 (Farewell My First)〉 듣기",
+        "Separate the color plates and hear Aria’s second track, “Farewell My First”",
+        "色版を二つに離してから、Ariaの二曲目「첫 이별 (Farewell My First)」を聴く"
+      ]
+    }
+  ],
+  "quote": {
+    "id": "s10-voice-01",
+    "interview": "andle",
+    "original": "a genre of its own.",
+    "translation": [
+      "그 자체로 하나의 장르.",
+      null,
+      "それ自体が一つのジャンル。"
+    ],
+    "context": [
+      "트리플에스의 이름이 앞으로 어떻게 기억되기를 바라는지 답한 대목",
+      "On how she would like the name tripleS to be remembered",
+      "tripleSの名前を将来どう覚えてほしいかについて"
+    ],
+    "timestamp": null,
+    "verifiedAt": "2026-11-28",
+    "speaker": "s10"
+  },
+  "verifiedAt": "2026-11-28"
+}

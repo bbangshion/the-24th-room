@@ -1,0 +1,67 @@
+{
+  "id": "dreaming",
+  "date": "2024-11-26",
+  "artist": "tripleS",
+  "kind": "ost",
+  "source": "https://www.melon.com/album/detail.htm?albumId=11650131",
+  "secondary": "https://music.bugs.co.kr/album/4110804",
+  "market": "kr",
+  "coverSource": "https://music.apple.com/us/album/dreaming-shooting-stars-single/1780671781",
+  "title": "Dreaming (골 때리는 그녀들 X tripleS (트리플에스))",
+  "dimension": "dreaming-lineup",
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://music.apple.com/us/album/dreaming-shooting-stars-single/1780671781",
+  "tracks": [
+    {
+      "title": "Dreaming (by 유연, 유빈, 다현, 시온)",
+      "en": "Dreaming (by YooYeon, YuBin, DaHyun, ShiOn)",
+      "duration": 186,
+      "source": "https://www.melon.com/song/detail.htm?songId=38252974",
+      "titleTrack": true,
+      "durationSource": "https://music.apple.com/us/album/dreaming-by-yooyeon-yubin-dahyun-shion/1780671781?i=1780671782",
+      "durationMarket": "USA",
+      "id": "dreaming-01",
+      "credits": {
+        "lyrics": [
+          "도연 (wavecloud)",
+          "이경 (wavecloud)",
+          "Vendors (CHILLER)"
+        ],
+        "composition": [
+          "EL CAPITXN",
+          "Vendors (Louis)",
+          "Jonna Hall",
+          "Vendors (CHILLER)",
+          "Vendors (Owl)"
+        ],
+        "arrangement": [
+          "Vendors (Louis)",
+          "EL CAPITXN"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11650131",
+      "performers": [
+        "s05",
+        "s08",
+        "s10",
+        "s20"
+      ],
+      "participationSource": "https://www.melon.com/album/detail.htm?albumId=11650131",
+      "participationScope": "named-person"
+    },
+    {
+      "title": "Dreaming (by 유연, 유빈, 다현, 시온) (Inst.)",
+      "en": "Dreaming (by YooYeon, YuBin, DaHyun, ShiOn) [Instrumental]",
+      "duration": 186,
+      "source": "https://www.melon.com/song/detail.htm?songId=38252975",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/dreaming-by-yooyeon-yubin-dahyun-shion-instrumental/1780671781?i=1780671784",
+      "version": "instrumental",
+      "durationMarket": "USA",
+      "id": "dreaming-02"
+    }
+  ]
+}

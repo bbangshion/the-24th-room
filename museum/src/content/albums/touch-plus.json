@@ -1,0 +1,57 @@
+{
+  "id": "touch-plus",
+  "date": "2023-06-27",
+  "artist": "tripleS",
+  "kind": "single",
+  "source": "https://www.melon.com/album/detail.htm?albumId=11273352",
+  "secondary": "https://www.triples-official.jp/discography/",
+  "market": "kr",
+  "notes": "The digital label date is June 27. The label credits Park SoHyun with the four +(KR)ystal Eyes vocalists for the lead track.",
+  "coverSource": "https://music.apple.com/us/album/touch-single/1737938743",
+  "title": "+(KR)ystal Eyes <Touch+>",
+  "dimension": "kre",
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://music.apple.com/us/album/touch-single/1737938743",
+  "tracks": [
+    {
+      "title": "Touch+",
+      "duration": 188,
+      "source": "https://music.bugs.co.kr/track/6204313",
+      "video": "xYXqVV4biGY",
+      "titleTrack": true,
+      "durationSource": "https://music.apple.com/us/album/touch/1737938743?i=1737938745",
+      "durationMarket": "USA",
+      "id": "touch-plus-01",
+      "credits": {
+        "lyrics": [
+          "Jaden Jeong"
+        ],
+        "composition": [
+          "HYMAX",
+          "홍di(stardust)",
+          "LIMZY"
+        ],
+        "arrangement": [
+          "HYMAX",
+          "홍di(stardust)"
+        ]
+      },
+      "creditSource": "https://music.bugs.co.kr/track/6204313",
+      "performers": [
+        "s01",
+        "s03",
+        "s04",
+        "s06",
+        "s14"
+      ],
+      "participationSource": "https://www.melon.com/album/detail.htm?albumId=11273352",
+      "participationScope": "named-person",
+      "featured": [
+        "s14"
+      ]
+    }
+  ]
+}

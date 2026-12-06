@@ -1,0 +1,13 @@
+{
+  "engine": "26.5",
+  "device": "iPhone 13 viewport emulation",
+  "checks": [
+    "root alias",
+    "JA locale",
+    "focus mode, keyboard and Back",
+    "SVG link",
+    "orientation",
+    "PNG"
+  ],
+  "result": "pass"
+}

@@ -1,0 +1,115 @@
+{
+  "id": "s15",
+  "layout": "fold",
+  "order": [
+    "sound",
+    "behind",
+    "details",
+    "visual",
+    "voice"
+  ],
+  "palette": [
+    "#26302a",
+    "#637a6d",
+    "#a6b7ab"
+  ],
+  "title": [
+    "반복이 달라질 때",
+    "What Changes in Repetition",
+    "反復の間に変わるもの"
+  ],
+  "essay": [
+    "LOVElution의 〈복합성 (Complexity)〉을 먼저 놓고 Visionary Vision을 지나 sun의 〈DNA〉까지 이어 붙였어요\n신위는 세 편성에 함께하지만 옆에 서는 멤버들은 달라요\n방 오른쪽에서 비슷한 틀을 조금 벌리면 뒤쪽 간격도 한눈에 들어와요",
+    "Xinyu’s recordings span LOVElution’s Complexity, Visionary Vision and sun’s DNA\nFollow the recurrence of one name while noting the changing lineup around it\nEcho’s frames repeat an edge several times\nOnce the nearer frame moves, the gap between the two farther edges becomes visible",
+    "シンウィの活動はLOVElutionの「복합성 (Complexity)」、Visionary Vision、sunの「DNA」へと続く\n同じ名前が現れるたび、その周りの編成を見る\nEchoにも似た角が何度か出てくる\n手前の枠をずらすと、奥の二枚の間隔が見えてくる"
+  ],
+  "frame": [
+    "의상의 곧은 선을 인화지 밖의 격자와 이어 붙여 읽을 수 있다\n맞닿는 줄은 하나이고 이어지는 틀은 여러 겹이다",
+    "A straight line in the costume can read through to the grid beyond the print\nOne edge meets many receding frames",
+    "衣装の直線をプリントの外の格子へつなげて読める\n出会う線は一本、続く枠は幾重にもある"
+  ],
+  "context": [
+    "서울에서 다시 선보인 〈Complexity〉는 2023년 곡이 다른 순서 안에 들어온 예다\n이 방에서 바뀌는 순서와 간격도 같은 방식으로 살핀다",
+    "“Complexity,” performed again in Seoul, puts a 2023 track in a new sequence\nWatch for a similar change of interval in this room",
+    "ソウルで再び披露された「Complexity」は、2023年の曲が別の曲順に入る例だ\nこの部屋でも順番と間隔の変化を見る"
+  ],
+  "material": [
+    "청자빛 프레임 · 얇은 모서리",
+    "Celadon frames · fine edges",
+    "青磁色の枠と細い縁"
+  ],
+  "visual": [
+    "첫 틀은 넓은 면으로, 뒤쪽 틀은 점점 얇은 선으로 보이게 설계했다\n바탕색은 같은 방향으로 이어진다",
+    "The first frame reads as a broad surface; the later ones thin into lines\nThe ground holds its tone through the sequence",
+    "手前の枠は面として、奥の枠ほど細い線として見える\n地の色は一つの方向へ続く"
+  ],
+  "detail": [
+    "가까운 모서리가 멀리 있는 두 모서리를 잠깐 가리는 구간이 있다",
+    "There is an interval where the nearest corner briefly hides two farther corners",
+    "手前の角が、奥の二つの角を短く隠す位置がある"
+  ],
+  "discovery": [
+    "틀의 간격을 여덟 번째 눈금에",
+    "Set the frame spacing to the eighth mark",
+    "枠の間隔を八つ目の目盛りへ"
+  ],
+  "activity": {
+    "title": [
+      "sun 〈DNA〉 발매",
+      "sun · DNA release",
+      "sun「DNA」配信"
+    ],
+    "url": "https://www.youtube.com/watch?v=1AzgSkwghBk",
+    "date": "2026-09-01",
+    "dateKind": "release",
+    "trackRef": "dna-01"
+  },
+  "songs": [
+    {
+      "track": "muhan-03",
+      "purpose": "dimension",
+      "note": [
+        "여러 모서리의 출발점에 LOVElution의 첫 음반을 놓았다",
+        "A track from LOVElution’s first record sits where the edges begin",
+        "角が始まる場所にLOVElutionの最初の音盤を置いた"
+      ]
+    },
+    {
+      "track": "dna-01",
+      "purpose": "dimension",
+      "note": [
+        "LOVElution의 첫 음반에서 sun의 2026년 싱글 〈DNA〉로 돌아오는 이름, 신위",
+        "From LOVElution’s first record to sun’s 2026 single “DNA”, Xinyu’s name comes around again",
+        "LOVElutionの最初の音盤からsunの2026年のシングル「DNA」へ、再び現れるシンウィーの名前"
+      ]
+    },
+    {
+      "track": "assemble25-10",
+      "purpose": "soundtrack",
+      "note": [
+        "한 장씩 뒤로 밀리던 모서리를 마지막 제목과 함께 되돌려 본다",
+        "Take the receding edges back to the start with the last title",
+        "一枚ずつ遠ざかった角を、最後の題と一緒に巻き戻す"
+      ]
+    }
+  ],
+  "quote": {
+    "id": "s15-voice-01",
+    "interview": "broadway",
+    "original": "The choreography is pretty too.",
+    "translation": [
+      "안무도 예뻐요.",
+      null,
+      "振り付けもきれいです。"
+    ],
+    "context": [
+      "〈Complexity〉를 가장 좋아하는 수록곡으로 고르며 선율과 함께 언급했다",
+      "On choosing “Complexity” as her favorite track, alongside a mention of its melody",
+      "お気に入りの収録曲に「Complexity」を選び、旋律とあわせて触れた言葉"
+    ],
+    "timestamp": null,
+    "verifiedAt": "2026-11-28",
+    "speaker": "s15"
+  },
+  "verifiedAt": "2026-11-28"
+}

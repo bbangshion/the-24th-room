@@ -1,0 +1,115 @@
+{
+  "id": "s11",
+  "layout": "standard",
+  "order": [
+    "visual",
+    "voice",
+    "details",
+    "behind",
+    "sound"
+  ],
+  "palette": [
+    "#26343a",
+    "#587681",
+    "#a8c1c6"
+  ],
+  "title": [
+    "선을 두 번 긋는 법",
+    "The Line Drawn Twice",
+    "線を二度引く"
+  ],
+  "essay": [
+    "〈Invincible〉과 〈Hit the Floor〉에서 코토네를 보고 나면 일본 발매 〈Password〉를 이어서 들어 봐요\nneptune의 싱글까지 따라가면 EVOLution, Visionary Vision, tripleS ∞!에서 만난 편성이 또 달라져요\n이 방에서 움직이는 건 사진 앞의 유리 한 장이에요",
+    "Kotone’s name carries from EVOLution and Visionary Vision into records by tripleS ∞! and neptune\nPassword is one page of the Japanese discography to open on its own\nThe photograph stays fixed here while the glass tilts\nA different formation is suggested where the line breaks beyond the photograph",
+    "コトネはEVOLutionとVisionary Visionに参加し、tripleS ∞!の日本作品やneptuneのシングルにも名を連ねる\n「Password」はその中から一枚だけ開いて聴きたい日本での作品だ\nこの部屋では写真を固定し、手前のガラス面だけを傾ける\n線が写真の外で途切れる場所に、別の編成が入る余地がある"
+  ],
+  "frame": [
+    "사진과 은판을 거의 같은 축 위에 놓고 평행한 한 줄을 남겼다\n은판만 기울일 수 있으므로 어느 면이 움직였는지 남는다",
+    "A parallel line ties the print and silver sheet to almost the same axis\nOnly the sheet tilts, so the movement has a reference",
+    "写真と銀の板をほぼ同じ軸に置き、平行な線を残した\n傾くのは板だけなので、どちらが動いたかがわかる"
+  ],
+  "context": [
+    "〈Andless〉에서 한 화면을 붙드는 대형이 바뀌는 순간을 보고, 여기서는 은판에 비친 가로선이 어긋나는 순간을 본다",
+    "Look for the moment when a formation changes in “Andless,” then the moment when the reflected horizontal in this room slips out of line",
+    "「Andless」で画面を支える隊形が変わる瞬間を見て、この部屋では銀の板の横線がずれる瞬間を見る"
+  ],
+  "material": [
+    "무광 은 · 청회색 유리",
+    "Matte silver · blue-grey glass",
+    "艶消しの銀と青灰色のガラス"
+  ],
+  "visual": [
+    "푸른 회색은 빛을 그대로 밝히기보다 거울에서 돌아온 색처럼 보인다",
+    "The blue-grey feels like light returned by a mirror, with some of its brightness left behind",
+    "青灰色はそのままの光より、少し明るさを置いて鏡から戻った色に見える"
+  ],
+  "detail": [
+    "기울인 판에서 돌아온 선은 사진 앞이 아니라 판의 가장자리에서 끊긴다",
+    "The returned line breaks at the edge of the tilted sheet instead of crossing the print",
+    "傾けた板から戻る線は、写真を横切らずに板の縁で切れる"
+  ],
+  "discovery": [
+    "거울을 깊이 기울인 뒤 은판 끝 살펴보기",
+    "Tilt the mirror further and inspect the edge of the silver sheet",
+    "鏡を深く傾け、銀の板の端を見る"
+  ],
+  "activity": {
+    "title": [
+      "tripleS ∞! 〈Password〉 발매",
+      "tripleS ∞! · Password",
+      "tripleS ∞!「Password」配信"
+    ],
+    "url": "https://www.melon.com/album/detail.htm?albumId=12100877",
+    "date": "2025-09-17",
+    "dateKind": "release",
+    "trackRef": "password-01"
+  },
+  "songs": [
+    {
+      "track": "password-01",
+      "purpose": "dimension",
+      "note": [
+        "은판의 짧은 반사선과 함께 듣는 일본 싱글 〈Password〉",
+        "The Japanese single “Password” beside the brief line of reflection",
+        "銀板の短い反射線と、日本で発表されたシングル「Password」"
+      ]
+    },
+    {
+      "track": "mujuk-04",
+      "purpose": "dimension",
+      "note": [
+        "오래된 편성은 유리판 한 장을 더 기울인 곳으로 배치했다",
+        "The earlier lineup sits at the tilt of a second glass plate",
+        "前の編成を、もう一枚のガラスを傾けた先に置く"
+      ]
+    },
+    {
+      "track": "performante-02",
+      "purpose": "dimension",
+      "note": [
+        "두 면이 하나의 선처럼 보인 뒤 Visionary Vision의 자료로 이어진다",
+        "When the two surfaces briefly read as one line, move on to Visionary Vision",
+        "二つの面が一本の線に見えたら、Visionary Visionの作品へ"
+      ]
+    }
+  ],
+  "quote": {
+    "id": "s11-voice-01",
+    "interview": "vv",
+    "original": "I want to show everything I’ve always wanted to.",
+    "translation": [
+      "늘 보여주고 싶었던 것을 전부 보여주고 싶어요.",
+      null,
+      "ずっと見せたかったものを、全部見せたいです。"
+    ],
+    "context": [
+      "〈Performante〉를 듣는 팬들에게 전하고 싶은 말",
+      "On what she wanted listeners to take from Performante",
+      "『Performante』を聴くファンへ伝えたいこと"
+    ],
+    "timestamp": null,
+    "verifiedAt": "2026-11-28",
+    "speaker": "s11"
+  },
+  "verifiedAt": "2026-11-28"
+}

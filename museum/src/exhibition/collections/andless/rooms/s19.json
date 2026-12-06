@@ -1,0 +1,125 @@
+{
+  "id": "s19",
+  "layout": "register",
+  "order": [
+    "visual",
+    "behind",
+    "details",
+    "voice",
+    "sound"
+  ],
+  "palette": [
+    "#2d3525",
+    "#697a4b",
+    "#a4b38a"
+  ],
+  "title": [
+    "잎 뒤에서 건너오는 빛",
+    "Light Through the Leaves",
+    "葉の向こうから渡る光"
+  ],
+  "essay": [
+    "하연 방에서는 NXT의 〈Just Do It〉을 시작으로 zenith의 〈Q&A〉와 〈See You〉까지 이어 들을 수 있어요\n〈Q&A〉를 좋아한다면 같은 유닛의 〈See You〉도 같이 틀어 봐요\n잎이 움직일 때마다 사진 옆에 작은 햇빛이 다른 자리에 남아요",
+    "Start with HaYeon in NXT’s “Just Do It”, then move to zenith’s “Q&A” and “See You”\nIf “Q&A” is already in your rotation, queue “See You” next\nTurn the leaves while the music is on and watch the light drift across the wall",
+    "ハヨンのNXTでの「Just Do It」から、zenithの「Q&A」と「See You」へ\n「Q&A」をよく聴くなら、同じユニットの「See You」も続けて\n葉を動かしながら、壁に落ちた光を追ってみる"
+  ],
+  "frame": [
+    "무대 사진에는 차가운 빛이 남아 있다\n연두색을 받침 종이와 벽에만 올리면 사진의 푸른 기운이 옆에서 더 분명해진다",
+    "Cool stage light remains in the print\nLaying green only on the mount and the wall makes the photograph's blue easier to see",
+    "舞台の冷たい光は写真に残っている\n緑を台紙と壁にだけ置くと、写真の青みがよく見える"
+  ],
+  "context": [
+    "하연은 ANDLESS 인터뷰에서 여러 나라의 WAV에게 새로운 에너지를 전하고 싶다고 했다\n이 방에서는 흩어진 빛이 어디로 이동하는지 살핀다",
+    "HaYeon spoke in an ANDLESS interview about sharing new energy with WAV in different countries\nHere, look at where patches of light travel",
+    "ANDLESSのインタビューでハヨンは、国を越えてWAVに新しいエネルギーを届けたいと話した\nここでは散った光がどこへ移るかを見る"
+  ],
+  "material": [
+    "올리브 종이 · 엷은 잎 그림자",
+    "Olive stock · pale leaf shadow",
+    "オリーブ色の紙と淡い葉の影"
+  ],
+  "visual": [
+    "잎 모양보다 벽에 뚫린 밝은 면의 모양이 먼저 보인다\n빛이 닿는 곳에서만 녹색이 한 단계 연해진다",
+    "Open light reads sooner than the leaves themselves\nGreen becomes paler only where the light falls",
+    "葉の形より、壁で抜けた明るい面が先に見える\n光の当たるところでだけ緑が淡くなる"
+  ],
+  "detail": [
+    "잎 그림자가 기울어지면 작은 타원이 사진 옆 벽을 건넌다",
+    "Tilt the shadow and a small oval of light crosses the wall beside the print",
+    "影を傾けると、小さな光の楕円がプリントの脇の壁を渡る"
+  ],
+  "discovery": [
+    "원호의 낮은 쪽에서 잎 그림자를 천천히 옮기기",
+    "Move the leaf shadow slowly along the lower arc",
+    "弧の低いところで葉の影をゆっくり動かす"
+  ],
+  "activity": {
+    "title": [
+      "zenith 〈See You〉 싱글",
+      "zenith · See You",
+      "zenith「See You」"
+    ],
+    "url": "https://www.joysound.com/web/search/song/1216963",
+    "date": "2026-11-01",
+    "dateKind": "release",
+    "trackRef": "see-you-01"
+  },
+  "songs": [
+    {
+      "track": "see-you-01",
+      "purpose": "dimension",
+      "note": [
+        "타원형 빛이 벽을 건넌 뒤 듣는 zenith의 2026년 싱글 〈See You〉",
+        "After the oval of light crosses the wall, zenith’s 2026 single “See You”",
+        "楕円の光が壁を渡ったあとに、zenithの2026年のシングル「See You」"
+      ]
+    },
+    {
+      "track": "beyond-beauty-05",
+      "purpose": "dimension",
+      "note": [
+        "같은 편성의 앞선 앨범 수록곡을 타원이 지나간 자리에서 읽는다",
+        "Find the earlier album track by that lineup where the oval has passed",
+        "楕円が通り過ぎた場所で、同じ編成の前のアルバム曲を読む"
+      ]
+    },
+    {
+      "track": "nxt-01",
+      "purpose": "dimension",
+      "note": [
+        "잎의 구멍을 작게 좁히고, 시작을 기록한 NXT의 음원으로 돌아간다",
+        "Close the opening in the leaves and return to NXT’s first record",
+        "葉の隙間を狭め、出発点になったNXTの音源に戻る"
+      ]
+    }
+  ],
+  "quote": {
+    "id": "s19-voice-01",
+    "interview": "billboard",
+    "original": "dividir a nossa nova energia com o WAV",
+    "translation": [
+      "우리의 새로운 에너지를 WAV와 나누는 것.",
+      "to share our new energy with WAV",
+      "新しいエネルギーをWAVと分かち合うこと。"
+    ],
+    "context": [
+      "여러 나라에서 ANDLESS 무대를 선보이는 기대를 말하며",
+      "On looking forward to bringing ANDLESS to audiences in different countries",
+      "各国でANDLESSの舞台を披露する楽しみについて"
+    ],
+    "timestamp": null,
+    "verifiedAt": "2026-11-28",
+    "speaker": "s19"
+  },
+  "references": [
+    {
+      "title": [
+        "공식 개인 콘셉트 포토 게시물",
+        "Official individual concept photo post",
+        "公式個人コンセプトフォトの投稿"
+      ],
+      "url": "https://x.com/triplescosmos/status/2110219545415958976"
+    }
+  ],
+  "verifiedAt": "2026-11-28"
+}

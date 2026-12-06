@@ -1,0 +1,6 @@
+node_modules/
+dist/
+museum/dist/
+playwright-report/
+test-results/
+.sync-work/

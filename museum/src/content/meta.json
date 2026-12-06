@@ -1,0 +1,33 @@
+{
+  "asOf": "2026-11-28",
+  "verifiedAt": "2026-11-28",
+  "timeZone": "Asia/Seoul",
+  "scope": "Public label and distributor editions through 2026-11-28, including checked solo-credit releases. Editions and ordered positions, not a count of unique recordings.",
+  "primaryCatalogues": [
+    {
+      "title": "tripleS official Korea discography",
+      "url": "https://www.triples-official.jp/discography/",
+      "sourceType": "label"
+    },
+    {
+      "title": "Sony Music Japan artist news",
+      "url": "https://www.sonymusic.co.jp/artist/tripleS/info/",
+      "sourceType": "label"
+    },
+    {
+      "title": "Bugs artist release listing",
+      "url": "https://music.bugs.co.kr/artist/20171256/albums?type=RELEASE",
+      "sourceType": "distributor"
+    },
+    {
+      "title": "tripleS original artist channel",
+      "url": "https://www.youtube.com/@triplescosmos",
+      "sourceType": "artist-channel"
+    },
+    {
+      "title": "tripleS Japanese official member profile",
+      "url": "https://www.triples-official.jp/profile/",
+      "sourceType": "label"
+    }
+  ]
+}

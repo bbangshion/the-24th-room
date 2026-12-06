@@ -1,0 +1,82 @@
+[
+  {
+    "page": "entrance",
+    "url": "http://127.0.0.1:4173/the-24th-room/?lang=ko#/entrance",
+    "version": "13.6.0",
+    "date": "2026-11-28T01:20:12.787Z",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+    "performance": 99,
+    "accessibility": 100,
+    "LCP_ms": 2260,
+    "FCP_ms": 904,
+    "CLS": 0.001,
+    "TBT_ms": 0,
+    "totalBytes": 191357,
+    "settings": "simulate",
+    "low": [
+      [
+        "lcp-discovery-insight",
+        null
+      ],
+      [
+        "network-dependency-tree-insight",
+        null
+      ],
+      [
+        "render-blocking-insight",
+        "Est savings of 300 ms"
+      ],
+      [
+        "unminified-css",
+        "Est savings of 6 KiB"
+      ],
+      [
+        "unused-css-rules",
+        "Est savings of 21 KiB"
+      ]
+    ],
+    "accessibilityViolations": []
+  },
+  {
+    "page": "S21",
+    "url": "http://127.0.0.1:4173/the-24th-room/?lang=ko#/s21",
+    "version": "13.6.0",
+    "date": "2026-11-28T01:20:18.725Z",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+    "performance": 99,
+    "accessibility": 100,
+    "LCP_ms": 1959,
+    "FCP_ms": 905,
+    "CLS": 0.007,
+    "TBT_ms": 0,
+    "totalBytes": 164753,
+    "settings": "simulate",
+    "low": [
+      [
+        "image-delivery-insight",
+        "Est savings of 24 KiB"
+      ],
+      [
+        "lcp-discovery-insight",
+        null
+      ],
+      [
+        "network-dependency-tree-insight",
+        null
+      ],
+      [
+        "render-blocking-insight",
+        "Est savings of 290 ms"
+      ],
+      [
+        "unminified-css",
+        "Est savings of 6 KiB"
+      ],
+      [
+        "unused-css-rules",
+        "Est savings of 16 KiB"
+      ]
+    ],
+    "accessibilityViolations": []
+  }
+]

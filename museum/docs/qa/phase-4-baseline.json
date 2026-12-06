@@ -1,0 +1,897 @@
+{
+  "scope": "PHASE 4 baseline. Source and prior report audit. No Phase 5 feature certification.",
+  "baseline": {
+    "archive": "the-24th-room-complete-collection.zip",
+    "sha256": "97d94e97391405705a581b2e2e07f9ac553efbe7f09374ecdeefbf02c28b1541",
+    "release": "r3ec4b8041ea1",
+    "pagesBase": "/the-24th-room",
+    "sourceAudit": "complete-work/project/the-24th-room",
+    "liveDeploymentChecked": false,
+    "reportedContent": {
+      "stage": "complete-collection",
+      "asOf": "2026-11-28",
+      "members": 24,
+      "dimensions": 21,
+      "namedDimensions": 14,
+      "albums": 46,
+      "tracks": 201,
+      "individuallyAttributedActs": 17,
+      "officialLinkedTrackVideos": 47,
+      "creditedTrackLineups": 25,
+      "timedTracks": 201,
+      "trackCredits": 113,
+      "screenings": 14,
+      "quotes": 24,
+      "selections": 72,
+      "uniqueSelections": 39,
+      "galleryChapters": 12,
+      "events": 13,
+      "pairs": 276,
+      "pairsWithDocumentedSharedReleases": 179,
+      "canonicalSources": 626
+    },
+    "isolatedBuild": {
+      "status": "re-run completed on extracted Phase 4 source in fresh isolated directory",
+      "node": "24.22.3",
+      "commands": [
+        "PAGES_BASE=/the-24th-room npm run build",
+        "npm test"
+      ],
+      "release": "r3ec4b8041ea1",
+      "tests": {
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0
+      },
+      "distFiles": 329,
+      "distUncompressedBytes": 3029024,
+      "distUncompressedFileBytes": {
+        "index.html": 8526,
+        "sw.js": 3924,
+        "r3ec4b8041ea1/src/app.js": 38132,
+        "r3ec4b8041ea1/src/style.css": 41791,
+        "r3ec4b8041ea1/media/triples-mark.webp": 18342,
+        "r3ec4b8041ea1/media/lobby-mobile-560.avif": 21397,
+        "r3ec4b8041ea1/media/lobby-mobile-768.avif": 42365
+      },
+      "newBrowserAuditThisDelegation": false
+    }
+  },
+  "existingFeatures": [
+    {
+      "feature": "Main entrance and logo",
+      "status": "implemented",
+      "routeOrEntry": [
+        "#/entrance",
+        "root without prior visit"
+      ],
+      "sourceFiles": [
+        "src/app.js",
+        "src/style.css",
+        "src/museum-entry.js",
+        "index.html",
+        "public/media/triples-mark.webp"
+      ],
+      "behavior": "The 24th Room serif/italic title, exact brand slogan, responsive architectural AVIF/WebP picture, first entrance sequence, visible independent fan exhibition/creator, accessible route to last room or S01, map and atrium. Supplied mark is displayed with screen blending, opacity .25 and CSS height 110–137 mobile and 160–200 desktop."
+    },
+    {
+      "feature": "ANDLESS context",
+      "status": "implemented",
+      "routeOrEntry": [
+        "#/exhibition/andless",
+        "S01–S24 folio",
+        "#/book/andless",
+        "#/room00"
+      ],
+      "sourceFiles": [
+        "src/museum-entry.js",
+        "src/exhibition/collections/andless/edition.json",
+        "src/portraits.json"
+      ],
+      "behavior": "The published edition links official release, MV, Seoul day 1/day 2 and group photo posts. Existing S01–S24 image files are credited 2024 ASSEMBLE24 photos.",
+      "limits": "No authorized ANDLESS source image included. Portrait mark flag false. Exhibition title identifies editorial theme, not the provenance of the displayed portraits."
+    },
+    {
+      "feature": "24 Rooms and individual artworks",
+      "status": "implemented",
+      "routeOrEntry": [
+        "#/s01 … #/s24",
+        "#/room/s01 … #/room/s24",
+        "room/s01/ … room/s24/"
+      ],
+      "sourceFiles": [
+        "src/registry.js",
+        "src/app.js",
+        "src/art-direction.js",
+        "src/stage.js",
+        "src/rooms/s01.js … src/rooms/s24.js",
+        "src/style.css"
+      ],
+      "behavior": "24 canvas scenes, art direction and unique captions. Lazy scene modules, role=slider stage handle plus native range alternative, pointer/touch/keyboard parameter control, per-room cue and transition, original image ratio and fallback WebP, art-only mode exits by visible control, Escape or Back. Touch swipe accepts primary gesture with duration <850 ms, dx >=52 px and dx >1.65·dy. Arrow keys outside active controls and previous/next rail use the same neighbor behavior."
+    },
+    {
+      "feature": "Map, progress, random and route recovery",
+      "status": "implemented",
+      "routeOrEntry": [
+        "#/map",
+        "invalid hash or direct 404"
+      ],
+      "sourceFiles": [
+        "src/app.js",
+        "src/journey.js",
+        "src/floor-plan.js",
+        "scripts/build.mjs"
+      ],
+      "behavior": "Plan SVG, zoom control, accessible room list, last/visited/unvisited states, progress 0–24, random unused room priority, invalid hash loads localized map recovery. Local hash navigation uses History API and supports back/forward."
+    },
+    {
+      "feature": "Journey and entry restoration",
+      "status": "implemented",
+      "routeOrEntry": [
+        "root without explicit hash",
+        "explicit room hash",
+        "#/entrance"
+      ],
+      "sourceFiles": [
+        "src/journey.js",
+        "src/app.js",
+        "src/museum-entry.js",
+        "index.html"
+      ],
+      "behavior": "Visit once per room ID for count, update last and visit date, preserve meaningful first-visit order, restore last only on unqualified root entry, respect explicit links, 24 unique valid visits for ending. Storage can fall back to current tab."
+    },
+    {
+      "feature": "Room editorial panels and curator note",
+      "status": "implemented",
+      "routeOrEntry": [
+        "S01–S24 #work-folio",
+        "#folio-detail discovery"
+      ],
+      "sourceFiles": [
+        "src/app.js",
+        "src/exhibition/folio.js",
+        "src/exhibition/labels.js",
+        "src/exhibition/collections/andless/rooms/*.json",
+        "src/exhibition/profiles/*.json",
+        "src/exhibition/sources.json",
+        "scripts/content-data.mjs"
+      ],
+      "behavior": "Persistent curator wall text plus on-demand The Portrait, Behind the Frame, Visual Identity, The Voice, The Sound and Details. One room record plus its profile, edition and common source data. Verifiable quotation attribution, original/translation labels, official service links, three per-room song slots; user gesture required to load any separate official embed or music."
+    },
+    {
+      "feature": "Exhibition book, editions and tours",
+      "status": "implemented",
+      "routeOrEntry": [
+        "#/exhibitions",
+        "#/exhibition/andless",
+        "#/book/andless",
+        "#/book/andless/1 … 4",
+        "#/book/andless/colophon",
+        "#/tours/andless",
+        "?tour=light|texture|motion|andless#/sNN"
+      ],
+      "sourceFiles": [
+        "src/exhibition/index.js",
+        "src/exhibition/collections/index.js",
+        "src/exhibition/collections/editions.json",
+        "src/exhibition/collections/andless/edition.json",
+        "src/tour-routes.js"
+      ],
+      "behavior": "Published ANDLESS edition, 24 credited photo plates in four chapters, colophon, four opt-in guided routes, clear exit, information and optional edition parameters on room links."
+    },
+    {
+      "feature": "Ending and ROOM 00",
+      "status": "implemented",
+      "routeOrEntry": [
+        "#/ending",
+        "#/room00",
+        "#/s00",
+        "#/00"
+      ],
+      "sourceFiles": [
+        "src/app.js",
+        "src/journey.js",
+        "src/exhibition/index.js",
+        "src/exhibition/room-zero-art.js"
+      ],
+      "behavior": "Ending and ROOM 00 open with 24 unique visits. First is 24-color screening and persists endingSeen. ROOM 00 is an SVG arrangement of 24 room colors and offers completion ticket and book/finale links.",
+      "limits": "ROOM 00 does not display a locally bundled ANDLESS group portrait."
+    },
+    {
+      "feature": "Atrium",
+      "status": "implemented",
+      "routeOrEntry": [
+        "#/atrium"
+      ],
+      "sourceFiles": [
+        "src/museum-entry.js",
+        "src/museum/index.js",
+        "src/museum/atrium.js",
+        "src/museum/programme.js"
+      ],
+      "behavior": "Current edition, daily room selected in KST, last-room link, curator room reference save and routes for other museum programs, projects and previous records. Lazy museum stylesheet and code."
+    },
+    {
+      "feature": "Constellation",
+      "status": "implemented",
+      "routeOrEntry": [
+        "#/constellation",
+        "#/constellation/<base36 24-bit mask>"
+      ],
+      "sourceFiles": [
+        "src/museum/index.js",
+        "src/museum/sky.js",
+        "src/museum/sky-art.js",
+        "src/museum/model.js"
+      ],
+      "behavior": "24 SVG stars, states, progress, drag and button zoom, accessible list, keyboard navigation and enter links. Shared-snapshot bitmask is read-only relative to the recipient’s visit history. Completion links ROOM 00 and studio."
+    },
+    {
+      "feature": "Dual exhibition",
+      "status": "implemented",
+      "routeOrEntry": [
+        "#/dual",
+        "#/dual/s12-s19",
+        "#/dual/s19-s12"
+      ],
+      "sourceFiles": [
+        "src/museum/dual.js",
+        "src/museum/pair-art.js",
+        "src/museum/model.js",
+        "scripts/content-data.mjs"
+      ],
+      "behavior": "Unordered stable unique room pair ID; 276 pairs and four compositions. Active pair lazy loads shared official release evidence by canonical first room. Swap frames, alter dial, art dialog, save reference, share and open studio; duplicate room rejected."
+    },
+    {
+      "feature": "Personal exhibition",
+      "status": "implemented",
+      "routeOrEntry": [
+        "#/personal",
+        "#/personal/saved/<24 lowercase hex>",
+        "#/personal/view/<token>[/<page>]"
+      ],
+      "sourceFiles": [
+        "src/museum/personal.js",
+        "src/museum/model.js",
+        "src/museum/store.js",
+        "src/museum/shared.js"
+      ],
+      "behavior": "1–12 unique valid room or room-pair stops, text-safe title and intro, reorder, choose paper and related official music, preview, save, duplicate, delete, read structured JSON import/export and share via URL snapshot."
+    },
+    {
+      "feature": "Collector",
+      "status": "implemented",
+      "routeOrEntry": [
+        "#/collector",
+        "[data-action=museum-save]"
+      ],
+      "sourceFiles": [
+        "src/museum/collector.js",
+        "src/museum/store.js",
+        "src/museum/shared.js"
+      ],
+      "behavior": "Stores validated work references (room, curator, dual, personal, poster, season, ticket, note); title, notes, ordering, removal, JSON export and bounded merge restore. No full image blobs stored."
+    },
+    {
+      "feature": "Studio",
+      "status": "implemented",
+      "routeOrEntry": [
+        "#/studio",
+        "#/studio/s21",
+        "#/studio/s12-s19",
+        "#/studio/andless",
+        "#/studio/constellation",
+        "#/studio/finale",
+        "#/studio/view/<token>"
+      ],
+      "sourceFiles": [
+        "src/museum/studio.js",
+        "src/museum/poster-art.js",
+        "src/museum/model.js"
+      ],
+      "behavior": "Canvas preview and output across 6 work types, 8 compositions and 5 sizes. Supports abstract output and CC BY 3.0 portrait images with proper credit when explicitly selected. Save settings reference, share URL, PNG download/share."
+    },
+    {
+      "feature": "Exhibition ticket",
+      "status": "implemented",
+      "routeOrEntry": [
+        "map ticket",
+        "room ticket",
+        "ending ticket",
+        "ROOM 00 completion ticket"
+      ],
+      "sourceFiles": [
+        "src/app.js",
+        "src/ticket.js",
+        "src/journey.js"
+      ],
+      "behavior": "Lazy ticket module, room selection, generated image, image save, native file share where available, download and link fallback, optional ticket reference saved in collector. Completion ticket gated by completed room records."
+    },
+    {
+      "feature": "Cinema",
+      "status": "implemented",
+      "routeOrEntry": [
+        "#/cinema"
+      ],
+      "sourceFiles": [
+        "src/museum/programme-view.js",
+        "src/museum/programme-data.js",
+        "src/museum/programme.js",
+        "scripts/content-data.mjs"
+      ],
+      "behavior": "14 screenings in audited Phase 4 data, curated source links and local captions. Loads youtube-nocookie iframe only after selecting the player, autoplay=0, removed on close or route exit. Official web link preserved."
+    },
+    {
+      "feature": "Time Gallery",
+      "status": "implemented",
+      "routeOrEntry": [
+        "#/time-gallery"
+      ],
+      "sourceFiles": [
+        "src/museum/programme-view.js",
+        "src/museum/programme-data.js",
+        "scripts/content-data.mjs"
+      ],
+      "behavior": "12 audited chapters with dated official releases, related original rooms and sources; linked ANDLESS book. Where assets exist credits retained."
+    },
+    {
+      "feature": "Live museum and dark settings",
+      "status": "implemented",
+      "routeOrEntry": [
+        "#/live-museum",
+        "room night toggle"
+      ],
+      "sourceFiles": [
+        "src/museum/atrium.js",
+        "src/museum/programme.js",
+        "src/museum-entry.js",
+        "src/app.js"
+      ],
+      "behavior": "KST schedule boundaries and date-based local rooms, separate visitor-device hour for illumination, manual night toggle, performance toggle and motion reduction. Optional auto lighting timer runs only on entrance/atrium/live hub, when tab visible and night not overridden."
+    },
+    {
+      "feature": "Personal finale",
+      "status": "implemented",
+      "routeOrEntry": [
+        "#/finale"
+      ],
+      "sourceFiles": [
+        "src/museum/finale.js",
+        "src/museum/store.js",
+        "src/museum/sky-art.js",
+        "src/museum-entry.js",
+        "src/app.js"
+      ],
+      "behavior": "24-visit gate; real known visit order, works/editions/private shows, complete constellation, ticket, poster and ROOM 00 links. No fabricated visit history."
+    },
+    {
+      "feature": "Ambient audio",
+      "status": "implemented",
+      "routeOrEntry": [
+        "room sound [data-action=sound]",
+        "volume input #volume"
+      ],
+      "sourceFiles": [
+        "src/app.js",
+        "src/audio.js"
+      ],
+      "behavior": "Session-only synthesis via Web Audio, default off, one sound setting per room, user gesture only, fades between rooms, stops when disabled or document hidden; source and output cleanup. Separate from external official recordings."
+    },
+    {
+      "feature": "Language preference and focus",
+      "status": "implemented",
+      "routeOrEntry": [
+        "?lang=ko|en|ja",
+        "header [data-language]"
+      ],
+      "sourceFiles": [
+        "src/app.js",
+        "src/i18n.js",
+        "src/journey.js",
+        "src/exhibition/labels.js",
+        "src/museum/copy.js"
+      ],
+      "behavior": "Valid URL locale, then stored, then device language, English fallback. Existing route and museum draft Map retained on locale change; document lang reflects selection, artwork labels and original metadata retain valid language tags."
+    },
+    {
+      "feature": "Share, network fallback and static deployment",
+      "status": "implemented",
+      "routeOrEntry": [
+        "room hash / book / edition / constellation / dual / personal share links",
+        "room/sNN/",
+        "404.html",
+        "sw.js"
+      ],
+      "sourceFiles": [
+        "src/app.js",
+        "src/museum/shared.js",
+        "src/museum/model.js",
+        "scripts/build.mjs",
+        "scripts/worker.js",
+        ".github/workflows/pages.yml"
+      ],
+      "behavior": "Static GitHub Pages, release fingerprint assets, root fallback to map, member path aliases, existing hash grammar, validated UTF-8 base64url share snapshots, native share or clipboard or selectable URL. Service worker scope inherited from root, build-bound core precache, old cache retained for previous version, visited artwork read caching and offline shell fallback."
+    }
+  ],
+  "persistence": {
+    "the-24th-room:journey:1": {
+      "source": "src/journey.js",
+      "storage": "localStorage",
+      "schema": {
+        "visited": "s01–s24 keys to YYYY-MM-DD strings",
+        "last": "valid room ID or null",
+        "language": "ko/en/ja or null",
+        "endingSeen": "boolean true only when 24 visited"
+      }
+    },
+    "the-24th-room:museum:1": {
+      "source": "src/museum/store.js",
+      "storage": "localStorage",
+      "schema": {
+        "v": 1,
+        "title": "max 60 Unicode code points",
+        "works": "max 120 validated reference items with {id,type,ref,note}; notes max 200 Unicode code points",
+        "shows": "max 28 entries {id,show}; v1 show has title/intro/stops/paper/music",
+        "editions": "max 24 unique edition IDs"
+      },
+      "types": [
+        "room",
+        "curator",
+        "dual",
+        "personal",
+        "poster",
+        "season",
+        "ticket",
+        "note"
+      ],
+      "id": "24 lowercase hex"
+    },
+    "the-24th-room:museum-order:1": {
+      "source": "src/museum-entry.js and src/app.js",
+      "storage": "localStorage",
+      "schema": "first-visit ordered unique room IDs up to 24, no timestamp inference"
+    },
+    "the-24th-room:lighting:1": {
+      "source": "src/app.js",
+      "storage": "localStorage",
+      "schema": "literal day or night"
+    },
+    "the-24th-room:museum-light:1": {
+      "source": "src/museum-entry.js",
+      "storage": "localStorage",
+      "schema": {
+        "mode": "basic or auto",
+        "less": "boolean",
+        "still": "boolean"
+      }
+    },
+    "ephemeral": {
+      "appearanceOnBlockedStorage": "current tab",
+      "artMode": "history.state.artRoom",
+      "museumDrafts": "in-memory Map for form/view controls",
+      "audio": "in-memory Web Audio director",
+      "indexedDB": "not used in baseline"
+    }
+  },
+  "portraits": {
+    "authoredBy": "K-POPIT 케이팝잇",
+    "displayedEvent": "ASSEMBLE24 · 2024.05.08",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "manifest": "src/portraits.json",
+    "portraitCount": 24,
+    "variantCount": 96,
+    "assetUncompressedBytes": 1712088,
+    "locallyBundledANDLESSImages": 0,
+    "hasAndlessPortraits": false,
+    "andlessEvidence": "edition.json photoPolicy and artCollection. Official COSMO photo and associated image references marked LINK_ONLY.",
+    "roomZeroImage": "24 conceptual color bands",
+    "portraitPosterScope": "src/museum/poster-art.js eligiblePortrait matches CC BY 3.0 Wikimedia photo with author/original. Existing rule is specific to ASSEMBLE24 photos. Apply separately proven rights checks to Objekt media."
+  },
+  "phase4Measurement": {
+    "source": "docs/qa/complete-browser.json",
+    "checkedAt": "2026-11-28",
+    "engine": "Chrome managed development preview",
+    "method": "Resource Timing in a same-origin test viewport, read after visible elements appeared. Encoded body bytes include cache-served resources. Load timings are individual warm preview samples, not LCP or repeated throughput measurements.",
+    "baselineRelease": "r437d9ed55750",
+    "finalRelease": "r3ec4b8041ea1",
+    "widths": {
+      "framesCssPx": [
+        320,
+        390,
+        430,
+        768,
+        1200
+      ],
+      "contentClientWidths": [
+        305,
+        375,
+        415,
+        753,
+        1185
+      ],
+      "horizontalOverflowObserved": false
+    },
+    "comparisonAt390CssPx": {
+      "entrance": {
+        "previousEncodedBytes": 239786,
+        "currentEncodedBytes": 239786,
+        "previousRequestCount": 17,
+        "currentRequestCount": 17,
+        "previousLoadEventMs": 84,
+        "currentLoadEventMs": 213,
+        "wholeAlbumRequests": 0,
+        "folioRequests": 0,
+        "portraitRequests": 0
+      },
+      "s21": {
+        "previousEncodedBytes": 227664,
+        "currentEncodedBytes": 203254,
+        "previousRequestCount": 20,
+        "currentRequestCount": 19,
+        "previousPortraitRequests": 2,
+        "currentPortraitRequests": 1,
+        "wholeAlbumRequests": 0,
+        "folioRequests": 0
+      },
+      "s21AfterFolio": {
+        "previousEncodedBytes": 299846,
+        "currentEncodedBytes": 288176,
+        "previousRequestCount": 29,
+        "currentRequestCount": 28,
+        "priorTrackCount": 1,
+        "currentTrackCount": 3,
+        "wholeAlbumRequests": 0,
+        "folioRequests": 1,
+        "priorOptionalPortraits": 2,
+        "currentOptionalPortraits": 1
+      },
+      "cacheNote": "The browser did not reach the same adjacent room preloads before every sample. The smaller S21 totals do not establish a site-wide speed gain."
+    },
+    "visibleInteractionChecks": {
+      "koreanRoomsWithPortraitAndThreeSelections": 24,
+      "languageViews": [
+        "ko",
+        "en",
+        "ja"
+      ],
+      "jp320TrackNames": [
+        "Polaroid (by NaKyoung, Mayu, ShiOn, ChaeWon)",
+        "Inner Dance",
+        "DNA"
+      ],
+      "bookChapterFourPlates": 6,
+      "s20S21DocumentedSharedReleaseLinks": 2,
+      "personalExhibitionSongLink": "Polaroid (by 나경, 마유, 시온, 채원)",
+      "studioCanvasWidth": 576,
+      "ticketImage": "선택한 방의 전시 티켓 이미지",
+      "roomZeroVisibleBands": 24,
+      "cinemaScreenings": 14,
+      "iframeBeforeOpeningPlayer": 0,
+      "iframeWhenOpened": "https://www.youtube-nocookie.com/embed/mD16OVDyLQU?autoplay=0&playsinline=1",
+      "iframeAfterClosingPlayer": 0,
+      "timeGalleryChapters": 12,
+      "liveMuseumFutureRecordsAtCheck": 3,
+      "liveMuseumKoreanDate": "2026-11-28",
+      "finalPreviewApplicationConsoleErrors": 0,
+      "lastVisualInspection": "Japanese folio and three-song panel at 320 CSS px"
+    },
+    "limitations": [
+      "No instrumented Lighthouse LCP, CLS or device battery measurement in this run",
+      "YouTube iframe was created and removed; media playback was not verified",
+      "No real mobile device or offline browser navigation in this run",
+      "Same-origin preview refreshed from prior release; worker source identity and new precache paths verified in build"
+    ]
+  },
+  "performanceComparisonGuidance": [
+    "Distinguish uncompressed on-disk file bytes, Resource Timing encodedBodySize and transferSize. Prior encoded total counted cache-served payloads.",
+    "Run Phase 4 and Phase 5 with same browser, origin setup and same 390 CSS px width; dispose caches or compare like warm-cache conditions. Align milestones and background preloads. Report same viewport, browser version, cache policy, sample count and raw resource dimensions before writing deltas.",
+    "Compare entrance and a fixed room/S21 folio with primary resource requests separately. Only compare LCP, INP or substitute latency, CLS, rendered frame durations, memory, battery and heat when that metric was actually measured in both releases. New Infinite Wall/Objekt personal streams get standalone Phase 5 measures.",
+    "Previous historical Lighthouse and mobile results in the archive belong to earlier phases and are excluded from Phase 4 performance claims."
+  ],
+  "bytePreservation": {
+    "rule": "Public assets, display-ready photo manifest, render algorithms, original curated/source data and data contracts are preservation targets. Where deliberate editorial copy is in a protected source file, report reviewed/approved string-only changes and ensure duration, identifiers, sources, positions, controls and displayed legal terms still match. Do not leave a stale exact-byte claim after a deliberate change.",
+    "groups": {
+      "portraitVariants": {
+        "files": 96,
+        "sha256": "fdb27dfaf8ce82566c7e2f49ebf40fb210295665fda1ab3996e4203109adb1fc"
+      },
+      "entranceAndPublicMedia": {
+        "files": 12,
+        "sha256": "82c1c06aa9466c19ae74a1fda09cee90056470e5dd09f40e13722a4d5be85705"
+      },
+      "fonts": {
+        "files": 3,
+        "sha256": "a24d92ce3931dc518ff70b544b1c107ca1c281290cba2e76109a9a55950eccab"
+      },
+      "roomRenderers": {
+        "files": 25,
+        "sha256": "a5bd6986d40b5827364400194299b98fb7f6514066c88f22a75e4897aa08e0d1"
+      },
+      "phase4CanonicalContent": {
+        "files": 49,
+        "sha256": "a70db34aabe3a431a119ae7ddb7edde5443f33d93c867dc804b4d56246759016"
+      },
+      "seasonalEditions": {
+        "files": 27,
+        "sha256": "b07e805cc20038fc0fd45e27a4aba5bdd8f02e97e61806b5962535321b4b93b1"
+      },
+      "portraitProfiles": {
+        "files": 24,
+        "sha256": "be70150da0f53a8d89ad40e8aa7e910f3174d7de73c9da6d70c96ccb79c60434"
+      }
+    },
+    "aggregateHashAlgorithm": "SHA-256 of lexicographic sequence of each UTF-8 slash-relative path, NUL and binary SHA-256 of that file",
+    "files": {
+      "public/fonts/OFL-Instrument-Serif.txt": "129ed7618959716959f2941fdd5b49e0ad6e6c1d78726761786a00253d865521",
+      "public/fonts/instrument-italic.woff2": "5a51946dfffa82972bc98745359c46761515641fda557c25116459a9f83da4a7",
+      "public/fonts/instrument.woff2": "5eb09b5ac0e28b67c2f041c8ba6d244604ca0c0980d65912ab2d47fed84ddc31",
+      "public/media/grain.png": "359b8aab2c883727cb33dc1a65aa68207915b9120d4eb032d306e9ef33339b6c",
+      "public/media/lobby-1536.avif": "01cd506f6d4b1772103f6a12cb56b961bfe0319c65f1a14a3305561c792edd00",
+      "public/media/lobby-1536.webp": "54753b1dbf81741c1fafab568730980cbb74a07691306719d056f5ea7d057668",
+      "public/media/lobby-960.avif": "ed8a8be0c0d39a8b7476c1b64c708625599ae9a464a81450cac9365e4a746f96",
+      "public/media/lobby-960.webp": "331d2790f1ee99865c1031085759e0fcc006eb5853c2a858f652cc939ffe1309",
+      "public/media/lobby-mobile-560.avif": "0a66812ca90be8b372df12b34e86c06c40a2eb9334d8117fa1a15ba7ba36a0b5",
+      "public/media/lobby-mobile-560.webp": "f8722523cfd9c7f0e0872b80bdc3de32ccbc8aa1e7d88056ac503c3f252cba7d",
+      "public/media/lobby-mobile-768.avif": "d7dc0d9455c854b7941dfb52ab439acc0eeed42008a730835a3183aeb0364005",
+      "public/media/lobby-mobile-768.webp": "1a6a6ca5e5813904027cb9706f650d5e8925ef46253537803c0ebd3e25c7d24c",
+      "public/media/mark.png": "073827b09d93be324c0c67ffd499d9f75cc94a49e060c4a808ded21639e28353",
+      "public/media/sharing.jpg": "bdd5810e4e72e6e201ce920dfeb8bd1a525fb00b765195827ced0d5f3cbdf4aa",
+      "public/media/triples-mark.webp": "34985e9151b1bea3ea8179df789f4ffdb939b55d174e20d5a5c71b677c892ffd",
+      "public/portraits/s01-320.avif": "2e13c4322facf7b0532f28f2b5b354aa3135d459f5e16974a45d342fd9deb03c",
+      "public/portraits/s01-320.webp": "5e15744743df6b46b817fff7e41f1db3c9226b4925e6f304cef569b1e3b806b0",
+      "public/portraits/s01-585.avif": "b792f3dad98bb5b60ba53face8867fb30abbbc44531e27890397562890e1ae13",
+      "public/portraits/s01-585.webp": "920aa3b0229defacfdbedfcf3aeb1a701edd08415cbdac5291420dfd3013a390",
+      "public/portraits/s02-320.avif": "9609251949f5d3b5062f63366fa784fb034a4b32e0031283e2e5a12999c89e37",
+      "public/portraits/s02-320.webp": "5b643636d2af3e989899c28622358dd198c27d5ec5c0e9439f50c53c6667b72e",
+      "public/portraits/s02-540.avif": "830b27dfa8570fdb4e625ed4c8c420a6d0c794f48419388bae333a7aaf6b710c",
+      "public/portraits/s02-540.webp": "e0bd1f57852c4e1a799742f5707cedaac6e7be0a5a78d25803b4b5a73096bcba",
+      "public/portraits/s03-320.avif": "39be670683c8f3ac51c40693d5fd44da047e248525a0e8e563944d43b8d01e84",
+      "public/portraits/s03-320.webp": "740a4c27ffc8adfb7a7d0c35d7987fb64e585cd694f8234bbcabbe7531da13d5",
+      "public/portraits/s03-640.avif": "4d693f5b3dc4b46cef4feee5516adaf42d65f8db0de1542d1c479731402ba610",
+      "public/portraits/s03-640.webp": "076f02bb4e08823a3cc225326959027cac63b3a7ff4062ac45b4fa03a6afb4b8",
+      "public/portraits/s04-320.avif": "79aae1fcf62a2c5325d53cafb4593a2fde291a25d34e5291828f2273f661ebc3",
+      "public/portraits/s04-320.webp": "a70ed3474b5a0613685abc596a16d144ec88b39564e01949ee79d9d713f972b1",
+      "public/portraits/s04-640.avif": "b450a210a20039cf0a6ddc14e1cd93d89daca0b1764c7a9164a0242823a42d1a",
+      "public/portraits/s04-640.webp": "9380f5fae18e2de9a2febb326f690b2740bb32747abe4fa4b93d074a0550a7a2",
+      "public/portraits/s05-320.avif": "35ef9b9846307aa096794c550adcb67b9f4f01565e4dadf1eb4eacf6dbfb47f5",
+      "public/portraits/s05-320.webp": "9812557af19ccc1121239ab872b685ee9171a2a2b8499b0f2b7b48d7604f2d28",
+      "public/portraits/s05-622.avif": "4f67090d575d68fe92f8059382586aebcd4af467ea4d29eb183ad8d67f615d5d",
+      "public/portraits/s05-622.webp": "998da6d7157fe936007341fb61acf85e1043ffa37b91e6d1e3ab408f409360ca",
+      "public/portraits/s06-320.avif": "63c3c51b3ca451af1f030855523f35d7328084e3c2c206e0e0f1625997aba253",
+      "public/portraits/s06-320.webp": "1db1ccb88b47097e478d2c7e73db9fafcd5ef6bfdc2deaa2e8754df65c7286c0",
+      "public/portraits/s06-520.avif": "6777c85e85665af53442cf5065824fe73ef6a91aa3872d5b8100221127d333b3",
+      "public/portraits/s06-520.webp": "50908c82d32be4280f3e7940be4cf97a87ced23f985c581ba38ba4d9407c86dc",
+      "public/portraits/s07-320.avif": "15db0714399e8e1db2ed1d9b749984e408dd736e8bfcd7a6ba3bf7dd522e32f3",
+      "public/portraits/s07-320.webp": "fd7c95480bb29aa1ea30539128ff2566b22a82d1f67c41a1e10ee854066171d4",
+      "public/portraits/s07-459.avif": "51f079fe7e1eb3c4176eb03ec57306a2125aec96770b94953848ab741849cf92",
+      "public/portraits/s07-459.webp": "ed5c438a191234e4551b6051d07bdfe9504d62daeda8cf1673787cea8321b4b9",
+      "public/portraits/s08-320.avif": "9a0dd1e4ab05415aa0d5441224f020f24fedec276ad25e4311107c24febb8c89",
+      "public/portraits/s08-320.webp": "b521b51d10c36fd428e7e9e1385166de0cf120a2518ce574c19fc8df335e9962",
+      "public/portraits/s08-488.avif": "f7e2d6dc66110967d1bea70aaccb102849fe5900dc4539660cc8af8c539eedd0",
+      "public/portraits/s08-488.webp": "fd326a05e93bb19cc5dbd42bf4e33c40b8a763bfb2f6fdb02947f6dba64ffcc9",
+      "public/portraits/s09-320.avif": "4a46bdf48bf64cf865f4ee158e791fa8a703270938584be2dfcfebadae1a0284",
+      "public/portraits/s09-320.webp": "a37cb3a0a526a634be1cbf1e4093878bc46d665cb005d1dd8e567cb6ace733de",
+      "public/portraits/s09-410.avif": "27f4841bc713709eb90b86607448c837333f1cf94696b4ec4714276dfe650358",
+      "public/portraits/s09-410.webp": "f42d96565c6a9d7bf838a49adfc84345417a577b5e7520149184df2bc197a326",
+      "public/portraits/s10-320.avif": "053271a7b06443f0f5903e6982c18b86c0ee7e659710a2c211c5bd0591546478",
+      "public/portraits/s10-320.webp": "df58bc5b80f9262311e6ae560e182f40944e18f3e5f0f1286d019f900686e31d",
+      "public/portraits/s10-451.avif": "d7c0e21f0d7487b37a318a30af0f4a31fcc3581940946f07c1e2a4ec9c6be35d",
+      "public/portraits/s10-451.webp": "27c018feeb5bfb8dba2bef595ff52afcce11e5fa60035601df1799ef9bb3e737",
+      "public/portraits/s11-320.avif": "71fb7a3f41e92427b0409f7c63aff22d90c38fafa29b1e60fd1678060a6738af",
+      "public/portraits/s11-320.webp": "2e41eb2aec86dfd94756c433ba2d968a9672811e1c663a977e7b3bfbb481fa5c",
+      "public/portraits/s11-470.avif": "1112b9c88d12ed804f84de6427c0fce64fd9de879c7677ec9fbbaecc7aa08c90",
+      "public/portraits/s11-470.webp": "f15f011aea26fed959ba73201d0318e9fe3a3f33a38b63af403cb00c78b1e7d7",
+      "public/portraits/s12-320.avif": "ed4dfe6f41d0f497a2e90c689fc013b1c19f2e50c5be89a3ff618d4d8475238f",
+      "public/portraits/s12-320.webp": "bf6bc77b149f18aed781d55c6d46377ebe39f36b23a3dbf2ada3036725cfd7c2",
+      "public/portraits/s12-508.avif": "2bdb4154ff9dfc3d2a423541b2b9fabc8220db64d9cf9685a58267f9785f675f",
+      "public/portraits/s12-508.webp": "862f5f5489d32385db43bbc12045087760e76f9c1c2e21dcdb33cb287d094008",
+      "public/portraits/s13-320.avif": "e7ca1a34f0ed4b0bc521ff624eb327d30680f8031f40ed32f43a3676bbb873d8",
+      "public/portraits/s13-320.webp": "f5ecd3b8cf4a995d6f307efb0858b083ea74fc0a4b3a7fa6502d81e771835867",
+      "public/portraits/s13-556.avif": "438eb38f386d72e444e50a2e6db8c89c27a14d1a6d18f744a5433ae9660a75a8",
+      "public/portraits/s13-556.webp": "dee02533e92ca86856a474727804471a8f38461e22a76a02937b55cba16e1904",
+      "public/portraits/s14-320.avif": "758c1875bf3c0d3a865d70b98a6fcb9a92a4bc3c83dfea01b74ff75fd2c2f587",
+      "public/portraits/s14-320.webp": "86d732e93e1b1634aa57aa530231b49cff5a9a13fd0cf77866adcfc5aff52f78",
+      "public/portraits/s14-534.avif": "f4269081602cfd05cd6530b4d93f15472ac522b13b6471036b6e841fb501be2e",
+      "public/portraits/s14-534.webp": "7215693a55c5c4cb277ae6633b79cb7cf564ae760f2d644f4ed95faa3a07e96c",
+      "public/portraits/s15-320.avif": "6844ee355af918bf193edf39e14898598961a48e176a294657865a6b2326910e",
+      "public/portraits/s15-320.webp": "60bd5d715b9d587b3500c5dfdfec7dcd88823f49edfecab18af7839ea6774933",
+      "public/portraits/s15-625.avif": "cda5611484afc5ad54f1bbbdaef747b4091dca2ecb2f93c00fea0205b6002037",
+      "public/portraits/s15-625.webp": "9949c973fc5edd2369b040fe262d3860620ec32618572027f1e396919c750d4c",
+      "public/portraits/s16-320.avif": "48dc05a8f55dcde851ef98801ac91f6331e3f45dfd774d2e44cae03c6fc71929",
+      "public/portraits/s16-320.webp": "c34b9ffcae8ae8476197d758d75598fa3a43dfc3cdd640fc70ee8aff5ab1d92b",
+      "public/portraits/s16-456.avif": "f749749b54b75fcbb7f2fe1836837598e7bf7e988fab85a56fa5254bcedff75c",
+      "public/portraits/s16-456.webp": "53c1dd82af2b63041a45398bddfb9f26abb3cd7111ccdac4ae3fc78ae5b72c9a",
+      "public/portraits/s17-320.avif": "9f53eb6d1ced9683232518d9f2e97f01eaa28269edd66ecbe25a5bd6d6b78bc1",
+      "public/portraits/s17-320.webp": "c0b7efa9007e3a91f477553f735a2379f542b7bcf782f0503466c67cdd1fc98c",
+      "public/portraits/s17-640.avif": "9da1b95139e24f26c60882b93ccd62349d833737f8dafd453315d7b218a2d0d1",
+      "public/portraits/s17-640.webp": "ad8ecd5d28e17988fb85244d1d48adc61e08c642f513af3dffa0d237d194a952",
+      "public/portraits/s18-320.avif": "8dfd70519dfb88ef609099faade4006ea8fb343b730c5265011a1f447340de9a",
+      "public/portraits/s18-320.webp": "e627e14bbfead25d5df4893803a112cede8633ebe57a04267b2eceab5ea4d55f",
+      "public/portraits/s18-640.avif": "48b57732e94bd972a4942ff3a14a2364ac9e85a64fa788d34ca78384b48dee5c",
+      "public/portraits/s18-640.webp": "ebbd412e2e5607017e91458c4f4c7dccfffca24178e274e327fd07a2b1ce1aa3",
+      "public/portraits/s19-320.avif": "b4ae4868cc230645b3c758a90e2c57faaae2e671d21dad4e8bd54f33914d80ad",
+      "public/portraits/s19-320.webp": "f1fab086c449c6d1d7dfd533fd656e84774adc3224ab7b7c51264cf53057cc04",
+      "public/portraits/s19-594.avif": "51664dd5abf63987f643fe630817cd08bc28be78a77e46d67f00c37546ce3326",
+      "public/portraits/s19-594.webp": "38215c36246dc7bb73622324fcc5a8b84dc483fc084d5c9d63f595010483e54c",
+      "public/portraits/s20-320.avif": "59c976070884ca8fb0870d7e404b1387a5963e1072e9166bde0ee2f564f06b67",
+      "public/portraits/s20-320.webp": "2d74dbc0b4e98696d1ebd7f1ea67fcc151f34020fa295e8ce324e6557fd7d7c9",
+      "public/portraits/s20-593.avif": "019fcfd1d5229ec8ee0ceacfd5df234f75395b6993b2b66cabe81a1624097d35",
+      "public/portraits/s20-593.webp": "9b35dbf931f118140455e801eb723d7bff4993ac110a747130e0a7453cad454d",
+      "public/portraits/s21-320.avif": "c1c2d58518224573a969d8b7e226d8a07accc92120273c07fe0f91ea80e173cb",
+      "public/portraits/s21-320.webp": "986668d88720d88e676b01e397b2d6eb79db02004ac889c021abab8a1cb4c3a7",
+      "public/portraits/s21-519.avif": "f89abaa78f0d250bf98b81808569f18c10d3ca35645d4ea1351e54e5c220008c",
+      "public/portraits/s21-519.webp": "a0427ec5c2f37b84b77188157074fdffdda03a79e597470015fbb2b489b406db",
+      "public/portraits/s22-320.avif": "37dc25719c5fafd6a36251687275f7de693daa2e12addddacf613ceb4e99cf77",
+      "public/portraits/s22-320.webp": "e2b576f2fe90f33f18d48117f3d333840586441f0df0a6e77b79399193aa010a",
+      "public/portraits/s22-470.avif": "4b1ea143556ab91ab2917c415c212609eb96c8a1e4d91846a832771172ecb101",
+      "public/portraits/s22-470.webp": "ddb287e54b179992b181689668e178baabf6e3dd0ab31703963e6e04dd0e4218",
+      "public/portraits/s23-320.avif": "d82640f76c13a64b72b20fa03c44780fb751e3677a99b823e2321e2bc931a146",
+      "public/portraits/s23-320.webp": "e7b454c6f9529553b18875d7946750ec5ce966a2bdf81917dc56ca79fad266db",
+      "public/portraits/s23-462.avif": "f2d099e270677a7d88ef4efd04688090a59896af7e43a3e8eceaee7b6b631e8a",
+      "public/portraits/s23-462.webp": "ec8d880f368bd39b13b7872b9a2181851d5a52450528193c8c55a7933c4306d4",
+      "public/portraits/s24-320.avif": "ee984108f8d37693ec87c97181021f56ce35aade006c7c77ef633920ccc55ad9",
+      "public/portraits/s24-320.webp": "54a782afb6bd5d195c8c543a27c3b8a03d6d5a915d28c10be032ae19dca2d112",
+      "public/portraits/s24-636.avif": "914b79c27e231729ed3c614d177fe3f65809f000b02dea52c40343b0dc62c77a",
+      "public/portraits/s24-636.webp": "1b3e0c9e5814dd404b785c5e026bd5e715eae66bf5b0f50eb3ab6f4dc7947035",
+      "src/art-direction.js": "d44601230b3e7bc1d2cc33bf57ab52dd78029388431ef06fc8ee1353e0a156d1",
+      "src/audio.js": "f833041457b5b4657de4db02909eb277d257b553d54c8a7a41cdb61590a49c0d",
+      "src/content/albums/4study4work4inst-1.json": "0e2a5888124e55ce9f51fc3c1360ad22880147c9c596584776588812664325da",
+      "src/content/albums/4study4work4inst-2.json": "90ebfd54c9c5f17eb1754ddeb86e393a2a806377b80e90169f92bc3f15279363",
+      "src/content/albums/4study4work4inst-vol-3.json": "24a54b60ee31bae48fee31e649033edf930d4c3c1e785be68b93060859abb14e",
+      "src/content/albums/access.json": "7fe52615cbf3d31fe5ba70a5a7c0fc3747a356f29b5196dbd844228ca6adc7cd",
+      "src/content/albums/aesthetic.json": "0fa1f2e3214d7bfd0d24650ed996ec3e2e244fb8234617e77f923827e3a33bab",
+      "src/content/albums/andless.json": "2d7cf5c6ed17652a01697f6ed9fb4b9ffcf507bdf3c92bd07d7c6f14969af262",
+      "src/content/albums/aria.json": "a760bc8dd198baaeb1f8d484c219e4e70d1820b47c89fefebf2fcf7dda98402c",
+      "src/content/albums/assemble.json": "7a6e54fe33569aba1149b752f0a32c237d2d4372fc348857b6a37ad6a40ad6e0",
+      "src/content/albums/assemble24.json": "a4d5e26d855db301c81e7588cf3ff073ebacdfc908d6c4ccc328c58a018b3a8f",
+      "src/content/albums/assemble25.json": "f7c0e10ac07fc8479d46510767452c7ce040f6f904a32edab7e57894064456e5",
+      "src/content/albums/baby-flower-city-remixes.json": "b3497c4f16c0bf6e7684ac75aecae61e8add54251604bd45f735dbb5d7dfaf1a",
+      "src/content/albums/baby-flower-jp.json": "af041920eff16c0b17a29b3e139af601c4ee2677fea901e8654fa8390a9aae12",
+      "src/content/albums/baby-flower.json": "626b7f6885869d5665b500cef52aabf21e8710cb58654d7647cceae40ae7c8ca",
+      "src/content/albums/beyond-beauty.json": "0376c7f657e454410415dcc00080d36b3d3a12cf3feed26d87393710ee90889f",
+      "src/content/albums/bon-appetit-ost-4.json": "f6cf615cecf1fcf01098a4e2de4366180aa56621183f956d6f49e091c2374c1f",
+      "src/content/albums/cherry-gene.json": "61db1f0e273663d0854cb379e86e98835d4d128cdf8975f4207cfec9acda67ad",
+      "src/content/albums/closer.json": "d1a33afe73aa13845a454fa445b2e7bb276138ae2d69ad7110617c5b7b1a4897",
+      "src/content/albums/dna.json": "d0f5960f9264f18d3e67ae7e2fc6742660da53be7424f38464ffe1bed1b6ca55",
+      "src/content/albums/dr-romantic-3-ost-7.json": "c5edaa0f257e342a485ccb851e35d58da1bdeca71e9abaac594393c977fb5206",
+      "src/content/albums/dream-dress.json": "50f529d8005c9d76af52433442bd9d482816ccb57c0818f34ab12062eb0604c1",
+      "src/content/albums/dreaming.json": "dd5ad8276aef712f981cec9569e5edb1b60080e7082004e1bc9bad1c4bb77171",
+      "src/content/albums/first-night-of-snow.json": "62503c18dfaf4fd2ddab0d06795fc4f3af84871bdc18ae48c9a100740793badb",
+      "src/content/albums/girls-never-die-jp.json": "ca8d71b580b7cbd4c548dd6fc5b9abc3c366621b37046aa4cb44807e6f0e9b05",
+      "src/content/albums/glow.json": "c9bbaa2bdd8e30a9bae7f66a6444b4bfcb0c3da69835d11ab1ddca5ba59bc0ac",
+      "src/content/albums/hash.json": "d8fdd67d8faca7857603ac596cb161559a273765982905f3bb78d6655ce067ee",
+      "src/content/albums/i-want-you-to-know.json": "cbb775337265b8b189fc2706a40270f6d62b51414a654ee657650544931886f0",
+      "src/content/albums/knight-flower-ost-4.json": "501f38e984baa0fd3bc84cf5db2534c1b9902d8792d76ed50c771c7509028340",
+      "src/content/albums/love-pop-pt1.json": "1d72f622c52491d7bb200cfb39f453a75a9c3d24b10d029242a1c3b3b4b820d3",
+      "src/content/albums/muhan.json": "4d0b7abd903646b8fea32b45b89c1de58f563270011ae099f7c5ab8a083c1519",
+      "src/content/albums/mujuk.json": "793493ff845755ff10f943dddd0fdfaf586bc4316e95462b7c892a1328a7c072",
+      "src/content/albums/nxt.json": "48590a0e4c4137541368dc3e4f0b9eebc5b25ccb708cb06156d252ddb7cce899",
+      "src/content/albums/paindrop.json": "466d46f2fc27cd327855e4eec7de775de7cce73304bcdf87358da0345aca8565",
+      "src/content/albums/password.json": "91ca67a06e63f51b0fa4b560f8d9d7644bc41031fcf65afb93f076381e0a974c",
+      "src/content/albums/performante.json": "a50d903d249a4604ca9552ab7584c96e49098483a6b05232b5b80ef94f27f0db",
+      "src/content/albums/pink-power.json": "8ceabbcf7c26befe1ffb787d1e032348d11f7282753edc38803b9657edcf0d7a",
+      "src/content/albums/polaroid.json": "2747bd54d02a65604439ba3ea19e2ef7ac21acf353229830c7394b64d2013d93",
+      "src/content/albums/reborn-rich-ost-3.json": "ea2dc61109b8748bdff1b1c21082f2deb115c4b14cc06f59b6d6cbe3ab854f09",
+      "src/content/albums/rising-jp.json": "ded481d8c365238503c261b69919293774c76259ec812febb95f908c9057fee9",
+      "src/content/albums/secrethimitsubimil.json": "34351c861e9beaf0f16b5780b602b1ee65e6c1ba2c95b7d0f6fd6e5fe210018f",
+      "src/content/albums/see-you.json": "6e2b6bd22cddb99a0f000453a036da91e1355a2f658302135d08a5bbb5de5452",
+      "src/content/albums/tokimetique.json": "a3a9e0e5b8ac8bf347495db1deadf3c284d52671c9949d1438810740c55c90a5",
+      "src/content/albums/touch-plus.json": "e7bc2bf177874b3d98be65bb5624a61b9ee5ab4a5f7c0e153aad761ab9956bfa",
+      "src/content/albums/untitled.json": "6e48e76701d42380b02ebe19d5a9a49026bc2139f3974f2d64fc2dd27d7ec5c6",
+      "src/content/albums/we-are-the-one.json": "f5c7829fab21d9df8c68e4e1ee5df3f50ca984b8c3908502a3f66186491d57f3",
+      "src/content/albums/welcome-to-heaven.json": "6925d7155689c90e7c9c4610e07900bdc3b1237677b805a9a9cf5c41c5d3b82d",
+      "src/content/albums/world-wild-women.json": "1b50e92ad1ad7f3ae9d3006d166e0cac7da18d4d4e239bf1a577655c6414816e",
+      "src/content/dimensions.json": "0ffe49ae2d7aea91cc5be8e50ee5586461904a82c423a7f1968d9137161da04f",
+      "src/content/meta.json": "317959a383a68873a9da8cd63de318939655eb89dbe75f67c911e4601822622e",
+      "src/content/programme.json": "132bee0b0e701192f5bbf4a33448c6c4fd9d0078ceffb6c9fcdbfa5498bd92fe",
+      "src/exhibition/collections/andless/edition.json": "811305e0d317a1ca7125336010c0e1cb8f886a1f372c12122c5416e48e4f78e4",
+      "src/exhibition/collections/andless/rooms/s01.json": "7975a3d3478c1c31f7939971188c1fc52eeaa5187ce8c06dca5631f3924b0817",
+      "src/exhibition/collections/andless/rooms/s02.json": "66f9aa896c227df2b445ad061e81cde17952c3e64742361c1b0ef2b2fe747c6a",
+      "src/exhibition/collections/andless/rooms/s03.json": "5ee065d1fb19bdfde29aa2fd50f21f1570db44bae3bbd760b4cee19d002735b4",
+      "src/exhibition/collections/andless/rooms/s04.json": "67fd564a16a02c3483ace694ff169447bbfd2b4960ba8ecd09ed5a3b161035d2",
+      "src/exhibition/collections/andless/rooms/s05.json": "31e7093e76d77dcd8d56393c1cbd587e194f9e1924c269099970c7dc13f18158",
+      "src/exhibition/collections/andless/rooms/s06.json": "9877b3dde568816c4b914ffdb5c8b8a4545b42c3375302df5e74605a64fa0d7c",
+      "src/exhibition/collections/andless/rooms/s07.json": "8121f1a422b6b951d1c58e64d09d5adcf15f4d0574d63ab699153a06c97db1e6",
+      "src/exhibition/collections/andless/rooms/s08.json": "81908a82f3464e0fd7cf2c374b4cb55d1da0b94d88d727c5f84563ec97b34f53",
+      "src/exhibition/collections/andless/rooms/s09.json": "993bcd3fc674dc7265b28c46e5baef420ba3bf71794a7f4bbe810fb23f9fe106",
+      "src/exhibition/collections/andless/rooms/s10.json": "b9effaad3a079526b1f078304df8351d1384d41af8c4d8b0271741bd76a2eec1",
+      "src/exhibition/collections/andless/rooms/s11.json": "1fc7fb9a9ec9a8961cb1a65f90e1fa46dad5d16ac246acced7e95b8bd43c9187",
+      "src/exhibition/collections/andless/rooms/s12.json": "04c6aa3f3dc94406b57704e4f0461666df97267440e6c5a9ef297851cc8f6197",
+      "src/exhibition/collections/andless/rooms/s13.json": "0fc20302367ca7c997d41fec7743db0500a2ce3393d866aaff2f019dedac4ec6",
+      "src/exhibition/collections/andless/rooms/s14.json": "8f929e43d9dc36f5a78b40a83cfe105b768826e7f4704133240602f4815e4797",
+      "src/exhibition/collections/andless/rooms/s15.json": "9d32446a4c2af846dddebaf8595ce4bbb6cdb3f0cb9fa39f3ba053bc4b337188",
+      "src/exhibition/collections/andless/rooms/s16.json": "e3d7af8e50b6126456452f3738a6af57d682c72113199d688a0639d8a4753944",
+      "src/exhibition/collections/andless/rooms/s17.json": "d0ef2765aab45ce34a088311b16b43c191ca3679661ca97b96d59d3399eab095",
+      "src/exhibition/collections/andless/rooms/s18.json": "fe3414339099cd405389206a46917b943c3e3e3f48c84256e317b843fec79e26",
+      "src/exhibition/collections/andless/rooms/s19.json": "f500d433be0e7ddff34e9425cc13f3a6c3fffa1f547332b939a1c5bd7a963cf3",
+      "src/exhibition/collections/andless/rooms/s20.json": "b5fa6902a1debbf4dbb056d8ffa2dc451f4cab7bd2e1ce244704cfd02bb7bfcc",
+      "src/exhibition/collections/andless/rooms/s21.json": "0294458d814dc17fcb66970678ea4a1aabe15f6724488459f30ae1974de95460",
+      "src/exhibition/collections/andless/rooms/s22.json": "a1e4473c8e77125bcddf5fbf31183b888a4b5b92b5bce3f3db6e9e8d6b94a92b",
+      "src/exhibition/collections/andless/rooms/s23.json": "8f70d09a1a1ee98c1da5ef3c34c27232103baa3ef41b26c12fda40d49b8da59a",
+      "src/exhibition/collections/andless/rooms/s24.json": "321711fb2792306cbca7dddffe4840f7f15e89feb29e1edb525f54c68a95b0e1",
+      "src/exhibition/collections/editions.json": "ddbb9440cf8ec65e83211b6bc7f108356a904e6dc3c31b2744717ebe355fdfc6",
+      "src/exhibition/collections/index.js": "d6588522b48e59e9190142f4aaab5366e730647899592bc010cd76716e7e3f29",
+      "src/exhibition/profiles/s01.json": "c75c27ff998bf0e61bba2617aee55df51da106ae43d6ca8832a6883ff1d22b93",
+      "src/exhibition/profiles/s02.json": "4a05ae5b365a85c56629974a9003803201ccca2a29d3c2270001c1dcf6e77898",
+      "src/exhibition/profiles/s03.json": "dae5655b78b048ddfbca3dc5bc1d11494c63b6e8a4306e2d1a0c242eee8aa6b1",
+      "src/exhibition/profiles/s04.json": "f1891f31de31a2e505f83a46cf928566511be2142ae8f213fa6a3d0e9188d532",
+      "src/exhibition/profiles/s05.json": "4b289a3fe8cce8c4788ae7360d3987115d0781c6d4acd75a8d908b4a4828a9cd",
+      "src/exhibition/profiles/s06.json": "1b342a0b04e014b306cf1961cefbfe7986b504ad2e203dc65563ad6442c77fd1",
+      "src/exhibition/profiles/s07.json": "5db5b650778ff38cc21d1114877326bf968346863cc2be8cdcf42069c4ba3b62",
+      "src/exhibition/profiles/s08.json": "05964ee99ddd1fc419e1eecc67746ee0db7518f1e9150600cc04e7fb16243d5d",
+      "src/exhibition/profiles/s09.json": "40fdfae0b04af8ac4130b984ed9d1a9774891d9483962d6cccc6035a4d2250e4",
+      "src/exhibition/profiles/s10.json": "82c4403ab670b7a588ac1e392e5d78c570568f64aa37270b339d77be130e326a",
+      "src/exhibition/profiles/s11.json": "7f436fd0e4e7d858ff4b5802e743c6dfb8eb4f5be45e572939b6b0335d156b7d",
+      "src/exhibition/profiles/s12.json": "8a2d07f7a69aafe4279f35116332e5cba7689fd69403642b2a89b784eb094e7e",
+      "src/exhibition/profiles/s13.json": "099dbefaa6f8e73a6077c40dc5734a1cd105b5ab829b5a4ba70a693563aea2ae",
+      "src/exhibition/profiles/s14.json": "ea273e4e5f49893fdeeeb94755530b2a1c894e7674cfcd688349c298edbf3b03",
+      "src/exhibition/profiles/s15.json": "1563c0e90520bf751081d44de9429f29b863c96cb2fd3fe82660b39c006adc3b",
+      "src/exhibition/profiles/s16.json": "33d191e04c3cc5d5f59d6c9ec8478cd74425c0ffbf7fb9f5d16aa4faf5ed8f84",
+      "src/exhibition/profiles/s17.json": "8b19b8906497a0f19b1a34573c682028a37c532d3ca54f81380abcbbff1e2684",
+      "src/exhibition/profiles/s18.json": "9b11af405c53b577eb1ed5126ddc2128c08e4ba28689aef80bbc598b192d023f",
+      "src/exhibition/profiles/s19.json": "4a4ab745b2237298b206ce2a45be2857f26c3f5f5dfe537f6489610da6055fd8",
+      "src/exhibition/profiles/s20.json": "13f20fc23de9756930449199629b16f9b9fe91a5649b0ac953131182e3e0970d",
+      "src/exhibition/profiles/s21.json": "46184760f6bd6fb624a9a363eef3338551eca0fdf4cd64a62f1c82ce92a49875",
+      "src/exhibition/profiles/s22.json": "7869fb9f3f8b636720955a94b26ed973c4906dfd3970a9e24437e9e04943e162",
+      "src/exhibition/profiles/s23.json": "0346e31e5d260cc6f6c645d7bda795da07d706f892592e53d0687cc0ff430cca",
+      "src/exhibition/profiles/s24.json": "7ef9c927442d93611c4dc86e1a0e77b3c63f666eb5c0df3d80e9d331f92189bd",
+      "src/exhibition/room-zero-art.js": "bc4db49a9f4ee8ac0c9433f3275a01cca939fbf8f1b5057bd4e032f2b36453ec",
+      "src/floor-plan.js": "2d4ddf165d2505c57853dc1ee3ecc5f78d3d6575368cdb7c5b91cc8bb294989a",
+      "src/journey.js": "87b8a66d449f8e158297d1abb3c3eb0b59139290706df4e2ad8f3aee1442a66a",
+      "src/museum/model.js": "51a8e3204e7cb22ba46d469bb465640ffc7d6b09b39c661578b6d1058238f358",
+      "src/museum/pair-art.js": "1dde172efb338e668d53e047017195d283d123c430b7a57cfcac6adbe868aea6",
+      "src/museum/poster-art.js": "c970e3de239137c5e151a335c43e69f60b4e7a37cda2aef93bba46c5c624c09b",
+      "src/museum/sky-art.js": "e239921c9933506dd9c898252af9282d20f8cd3522a981a0d2af42e655c0a7e8",
+      "src/museum/store.js": "ec6426160bb90c8e5d2d3b256d8f837d54329ab2d1c509033942609fc98764e5",
+      "src/portraits.json": "45207ba352dede8e59292de7672907ada8cbbf23e990c4219fbe545e550814ea",
+      "src/registry.js": "4913062b8a8fcc4e3af3fe795ab7b31bb96ba43d120f7eddf9029e28f5efc628",
+      "src/rooms/draw.js": "614b64a16cc4275ce3e6895e0dd233150328281a9c2a22052df838fbed6bd77d",
+      "src/rooms/s01.js": "128c25adedf47571fd834988419837fc78490b4c4ae1e977d427c1394071f636",
+      "src/rooms/s02.js": "1a8fb8c1c82aa95b37aa3a325ff485ebc66613ae9272e426ba9e8b5d37265527",
+      "src/rooms/s03.js": "18209739267410fdf94ea10345c24773c6950c8e77b30e103e570afbf5b02566",
+      "src/rooms/s04.js": "07f89b0f6c52adbc55234524faad88f685af821b15c5db6913cf3829db86a3aa",
+      "src/rooms/s05.js": "9bfa23c3795317724144e24eac741e1897a94b3331ff511e3a0cc441cd803889",
+      "src/rooms/s06.js": "157d94084753006ae31f355d94ed55a858ba39e57194a9a15e1a47a0ff713258",
+      "src/rooms/s07.js": "1542eacd51c6664bafb23bdb7320138b04c7335998b65cfcb5015c175162a034",
+      "src/rooms/s08.js": "ce505ee2f131356fb1fb348b5967ad54ace3d874d6197b7ece47d49248ac6b90",
+      "src/rooms/s09.js": "bdce481f07d6dccafbf20520420f05730e4790ae23a204fb1f549168dd38af88",
+      "src/rooms/s10.js": "609f0326567c43c0d52d70e4e25a47a2fcfd74fa709f84ec94587068a3a37a88",
+      "src/rooms/s11.js": "eb3b5f2f0ab7c6f58035889aa96aee5082b00c70799a1f74fd4134c4d16f27c4",
+      "src/rooms/s12.js": "c57c434a71ed56c6e481636edcb385b4afb4751efbbd08851a8e768f2c80a329",
+      "src/rooms/s13.js": "b12f199c449a761662e9b496f6afcd92eb2b89024a9a0b50a75c39ee7d524443",
+      "src/rooms/s14.js": "ec4b5522e0b2877b479b7d1c742962fd7b0a6cb8cdac4798cccff95802a3e32d",
+      "src/rooms/s15.js": "d4ffd118f67fb9a2569e9c043a1992c4bcb84b4c02323f7f702db2ea6824a24c",
+      "src/rooms/s16.js": "a5697b5efb8440960de5bed7d6b15655d4d30a4ce1483ee2f7ae54c2f3b43b72",
+      "src/rooms/s17.js": "fe364559e95dd849c7350339302bbefc291f4e63a17d7cf02260d4a4404baf9c",
+      "src/rooms/s18.js": "251ff804609f5763da66e8749a035ed873aef514d37b2c7dcba022d0e2e18362",
+      "src/rooms/s19.js": "37e59ea9770467443292847ee07bca87c626bcb4c641ab9b27a34288861d63e6",
+      "src/rooms/s20.js": "4a705fd131394e7d18f32bfedcf72ea61a3bd45732d25055beffa846e13473bd",
+      "src/rooms/s21.js": "ec6b12f7aa9e0c6cd147a168ed447a3c747ce1887308515d159c1fc59a891240",
+      "src/rooms/s22.js": "f6e88653739f39d7df0019b890759ce0f90777df39067eae3074d168bc11f0cb",
+      "src/rooms/s23.js": "513f4b3bb584486e4b0587eaf60ba34c64197eb778e856d34a152bfb2de3d6d5",
+      "src/rooms/s24.js": "ea6d3d23a3818fbc2c921a62efda9ccca2290cd6f3df43fc9d1075afa6dcfba1",
+      "src/stage.js": "da5a0ba6817d95ced893327870a17bd812c81da5a08c980f7dd30e70bc831a8f",
+      "src/ticket.js": "58fa2decb9d43ad5ee4b9169b428d2a027028d74e3d100e82c56ee2863c9ec76",
+      "src/tour-routes.js": "6a7942157abf616b45714bd886a604c84269ce8935d37947dc9c41236e6278ca"
+    },
+    "integrationGuidance": [
+      "Keep five baseline storage keys and data schemas. Avoid assigning Objekt-specific types or v2 fields to the old cabinet cleaner, which drops unknown values. New local storage or future migration must keep historical v1 links, import formats and serialization roundtripping.",
+      "Keep canonical unordered pair IDs, locale and route semantics as strings. Extend museum-route parsing and module dispatch additively. Signal guards and cleanup should cover all lazy work.",
+      "Keep original ANDLESS edition/titles/date/source URLs and original ASSEMBLE24 images/credits separate. Keep the independent mark disclaimer and use the supplied mark only in its existing entrance context.",
+      "Use stable Objekt IDs for independent feature state; keep legacy journey progress and date logic independent of new gallery route visits.",
+      "Keep English, Korean and Japanese copy/assets keyed by the same member/room IDs. Preserve official names, source text punctuation and brand slogan.",
+      "Do not precache the Objekt catalogue or thumbnails in the baseline shell; choose an explicit lazy request/optional cache policy. Keep cache versioning and room module retention behavior."
+    ]
+  },
+  "phase5RecommendedRegressionChecks": [
+    "From fresh storage enter, explicit map and explicit entrance. Run S01–S24 direct links with room identity, portrait source, control, aria and transition checks; sample stage pointer/keyboard and swipe plus Back/Forward. New hash typo should reach usable recovery.",
+    "Seed valid legacy v1 partial record and personal/cabinet settings, malformed JSON and unavailable/quota storage in separate contexts. Check exactly 23 rooms lock both ending routes, visiting actual 24th unlocks and preserves last/day/language/order; room00 aliases keep gate.",
+    "Open map zoom and accessible list. Start/exit a tour, verify room URL with tour and restore navigation. Enter/escape old art-only mode and Back restore UI.",
+    "Toggle 3 locales on clicked room with folio open, exercise direct reading of all 3 chosen music items, click citations, test no entire Phase 4 album catalogue or new Objekt metadata on initial entrance/room.",
+    "Load existing reverse dual URL and saved/share personal/existing studio data. Assert unsupported tokens safely fail, share snapshot never appends visits, poster dimensions and ticket evidence appear. Run old 21 tests plus new integration cases.",
+    "Cinema has zero iframe before request/after close and navigation; watch for failed late network events. Verify Ambient quiet on fresh load, input mute enabled after explicit click, for unsupported AudioContext fallback and hidden tab suspend where testable.",
+    "Run clean root and subpath builds sequentially, inspect versioned SW and static aliases, exercise service-worker fresh install/offline cached room/old worker controlled paths. Compare measured Phase 4 and Phase 5 under the same warm/cold and prefetch policy.",
+    "Preserve per-file artwork, portrait, font and architectural assets byte-for-byte. If visual content consciously changes around them, document and regression-test independently. New room Objekt links must keep current photoprint and note rendering."
+  ]
+}

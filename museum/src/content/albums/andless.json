@@ -1,0 +1,80 @@
+{
+  "id": "andless",
+  "date": "2026-10-16",
+  "artist": "tripleS",
+  "kind": "single",
+  "source": "https://www.melon.com/album/detail.htm?albumId=14758989",
+  "secondary": "https://music.apple.com/us/album/andless-single/6820082427",
+  "market": "kr",
+  "durationSource": "https://itunes.apple.com/lookup?id=6820082427&entity=song",
+  "notes": "Korean distributor titles this one-track release <LOVE&POP> pt.2. Apple and the official Japanese discography list Andless. The other pt.2 single has its own release.",
+  "title": "Andless",
+  "dimension": "triples",
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/e0/bc/30/e0bc305e-ea65-5d5b-cd69-1c1489d51ae0/885288825732.jpg/100x100bb.jpg",
+  "editionProject": "<LOVE&POP> pt.2",
+  "tracks": [
+    {
+      "title": "Andless",
+      "duration": 166,
+      "source": "https://music.apple.com/us/song/6820082431",
+      "video": "uqJ6GDJSyfY",
+      "titleTrack": true,
+      "videoKind": "mv",
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=14758989",
+      "id": "andless-01",
+      "durationSource": "https://music.apple.com/us/song/6820082431",
+      "credits": {
+        "composition": [
+          "Melanie Fontana",
+          "Lindgren",
+          "Ilja Krut",
+          "Jaro",
+          "A-Dee"
+        ],
+        "lyrics": [
+          "Christian Fast",
+          "유지상",
+          "Melanie Fontana",
+          "Lindgren",
+          "Ilja Krut",
+          "Jaro"
+        ],
+        "arrangement": [
+          "Lindgren"
+        ]
+      },
+      "participationScope": "ensemble",
+      "performers": [
+        "s01",
+        "s02",
+        "s03",
+        "s04",
+        "s05",
+        "s06",
+        "s07",
+        "s08",
+        "s09",
+        "s10",
+        "s11",
+        "s12",
+        "s13",
+        "s14",
+        "s15",
+        "s16",
+        "s17",
+        "s18",
+        "s19",
+        "s20",
+        "s21",
+        "s22",
+        "s23",
+        "s24"
+      ],
+      "participationSource": "https://www.triplescosmos.com/channels/L2NoYW5uZWxzLzIyODk2/pages/710373505031126"
+    }
+  ]
+}

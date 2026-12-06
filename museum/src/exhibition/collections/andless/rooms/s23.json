@@ -1,0 +1,115 @@
+{
+  "id": "s23",
+  "layout": "standard",
+  "order": [
+    "behind",
+    "visual",
+    "details",
+    "sound",
+    "voice"
+  ],
+  "palette": [
+    "#412820",
+    "#a06148",
+    "#da9a73"
+  ],
+  "title": [
+    "마지막 층에 있는 빛",
+    "Light on the Last Layer",
+    "最後の層に残る光"
+  ],
+  "essay": [
+    "Glow의 〈내적 댄스 (Inner Dance)〉, Aura가 서울 ANDLESS에서 보여준 무대, neptune의 〈Welcome to Heaven〉까지 서아를 따라왔어요\nAura는 서울 공연 기록이고 neptune의 곡은 발매 음원이라 아래에서 따로 열어 볼 수 있어요\n해를 다 내리기 직전엔 사진 옆에 주황빛 한 줄이 남아요",
+    "SeoAh appears on Glow’s Inner Dance\nThe four-person Aura stage at ANDLESS in Seoul is a concert record, while neptune’s Welcome to Heaven has its own release\nPlace those records along a darkening plane and the brighter edge behind it\nStop before the end of the slide to see the narrow orange line",
+    "ソアはGlowの「내적 댄스 (Inner Dance)」に参加した\nソウルのANDLESSで披露したAuraは四人の公演記録で、neptuneの「Welcome to Heaven」は別に配信された音源\n暗くなる面と奥に残る明るい断面に、それぞれを置いた\n最後まで動かす手前で、細いオレンジの線が残る"
+  ],
+  "frame": [
+    "인화지는 해의 원이 지는 자리와 마주 놓았다\n빛이 물러나도 사진과 그 주변 사이 작은 거리는 남는다",
+    "The print faces the place where the disk sets\nA small distance remains between the photograph and its surroundings after the light withdraws",
+    "プリントを太陽が沈む場所と向かい合わせにした\n光が引いたあとも、写真と周囲のあいだの短い距離は残る"
+  ],
+  "context": [
+    "서울 공연의 마지막에 관객 투표곡이 이어졌다\n끝이 정해져 있어도, 마지막 한 곡이 남기는 자리는 매번 달라질 수 있다",
+    "Songs chosen by the audience closed the Seoul show\nEven with an ending in place, its last song can leave a different kind of space",
+    "ソウル公演の終わりには、観客が選んだ曲が続いた\n終わる場所は同じでも、最後の一曲が残す余白は違いうる"
+  ],
+  "material": [
+    "구운 점토 · 주황색 가는 단면",
+    "Fired clay · thin orange edge",
+    "焼いた土と細い橙の断面"
+  ],
+  "visual": [
+    "붉은 겹은 멀어질수록 색 면보다 얇은 단면으로 보인다\n가장 밑의 선은 그중에서도 끝까지 빛을 머금는다",
+    "The red layers read as thinner edges as they recede\nThe lowest line holds the color the longest",
+    "赤い層は遠ざかるほど面よりも細い断面として見える\nいちばん下の線が最後まで色を留める"
+  ],
+  "detail": [
+    "해가 거의 내려갔을 때, 얇은 층 한 줄에 조금 더 밝은 주황이 남는다",
+    "With the sun almost down, one thin layer holds a little more orange than the rest",
+    "日がほとんど沈むと、一枚の薄い層に少し明るい橙が残る"
+  ],
+  "discovery": [
+    "둥근 해를 지평선 바로 위까지 내리기",
+    "Lower the sun until it sits just above the horizon",
+    "丸い太陽を地平線のすぐ上まで下げる"
+  ],
+  "activity": {
+    "title": [
+      "Aura 〈Dream Drip〉 서울 공연 보도",
+      "Seoul report · Aura’s Dream Drip",
+      "ソウル公演報道・Aura「Dream Drip」"
+    ],
+    "url": "https://enews.imbc.com/News/ViewAmp/520942",
+    "date": "2026-10-10",
+    "dateKind": "performance",
+    "unitRef": "aura"
+  },
+  "songs": [
+    {
+      "track": "welcome-to-heaven-01",
+      "purpose": "dimension",
+      "note": [
+        "neptune의 싱글을 마지막으로 밝은 단면에 둔다",
+        "Neptune’s single sits on the last bright section",
+        "neptuneのシングルを、最後に明るく残る断面に置く"
+      ]
+    },
+    {
+      "track": "glow-01",
+      "purpose": "dimension",
+      "note": [
+        "처음 빛이 추슬러지는 넓은 면에는 Glow의 음원을 펼친다",
+        "Glow’s release sits on the wider plane, where light is first gathered",
+        "初めに光が集まる広い面に、Glowの音源を開く"
+      ]
+    },
+    {
+      "track": "assemble24-07",
+      "purpose": "soundtrack",
+      "note": [
+        "스물네 방의 인화지가 찍힌 시기로 돌아가, ASSEMBLE24의 〈24〉",
+        "Back to the period of the 24 portraits, with “24” from ASSEMBLE24",
+        "24室の写真が撮られた時期に戻り、ASSEMBLE24の「24」を"
+      ]
+    }
+  ],
+  "quote": {
+    "id": "s23-voice-01",
+    "interview": "flanelle",
+    "original": "I want to continue improving",
+    "translation": [
+      "계속 발전하고 싶어요.",
+      null,
+      "これからも成長していきたいです。"
+    ],
+    "context": [
+      "〈LOVE&POP〉의 두 파트를 비교하며 무대에서 달라진 점을 이야기했다",
+      "On how she has changed as a performer, while reflecting on the two parts of LOVE&POP",
+      "『LOVE&POP』の二つのパートを振り返り、表現する自分の変化について"
+    ],
+    "timestamp": null,
+    "verifiedAt": "2026-11-28",
+    "speaker": "s23"
+  },
+  "verifiedAt": "2026-11-28"
+}

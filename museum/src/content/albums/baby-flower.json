@@ -1,0 +1,52 @@
+{
+  "id": "baby-flower",
+  "date": "2026-06-01",
+  "artist": "tripleS",
+  "kind": "single",
+  "source": "https://open.spotify.com/album/4etBqPICMIg0tfH3q0se0d",
+  "market": "kr",
+  "relatedAlbums": [
+    "love-pop-pt1"
+  ],
+  "notes": "Label-supplied one-track Spotify listing for the EP title. It is the same song; retail runtimes differ, so recording identity is not inferred.",
+  "title": "Baby Flower",
+  "dimension": "triples",
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://open.spotify.com/album/4etBqPICMIg0tfH3q0se0d",
+  "tracks": [
+    {
+      "title": "Baby Flower",
+      "duration": 191,
+      "video": "6q8UMVXhXsE",
+      "titleTrack": true,
+      "videoKind": "mv",
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=13693526",
+      "id": "baby-flower-01",
+      "source": "https://music.apple.com/us/song/6767454528",
+      "durationSource": "https://music.apple.com/us/song/6767454528",
+      "credits": {
+        "composition": [
+          "EL CAPITXN",
+          "Vendors (KAYTZ)",
+          "Vendors (Zenur)",
+          "Vendors (Kyaku)",
+          "Vendors (Louis)",
+          "Jongsoo Kim"
+        ],
+        "lyrics": [
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "EL CAPITXN",
+          "Vendors (KAYTZ)",
+          "Vendors (Zenur)",
+          "Vendors (Kyaku)",
+          "Vendors (Louis)"
+        ]
+      }
+    }
+  ]
+}

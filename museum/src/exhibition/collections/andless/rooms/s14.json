@@ -1,0 +1,115 @@
+{
+  "id": "s14",
+  "layout": "plate",
+  "order": [
+    "behind",
+    "voice",
+    "visual",
+    "sound",
+    "details"
+  ],
+  "palette": [
+    "#312326",
+    "#765056",
+    "#b88480"
+  ],
+  "title": [
+    "스치는 면의 결",
+    "The Nap in Grazing Light",
+    "斜めの光で現れる毛並み"
+  ],
+  "essay": [
+    "〈Black Soul Dress〉는 작사·작곡, 〈Sleek〉은 작사·작곡·편곡에서 소현 이름을 찾을 수 있어요\n〈World Wild Women〉에서는 여러 멤버와 함께 가사를 썼어요\n이 방에서는 세 곡을 들을 때 곡마다 소현이 어떤 작업으로 이름을 남겼는지 같이 읽었어요",
+    "SoHyun is credited as a lyricist and composer on Black Soul Dress and for lyrics, composition and arrangement on Sleek\nWorld Wild Women also lists her among its writers\nRead the roles individually, as you would the grain of velvet\nStart with the dark band just beneath the brightest fold",
+    "ソヒョンは「Black Soul Dress」で作詞・作曲、「Sleek」で作詞・作曲・編曲に名前がある\n「World Wild Women」には複数のメンバーとともに作詞で参加した\n役割を一つの言葉でまとめず、ベルベットの毛並みを読むように分けて見る\n明るい折り目の下の暗い帯から始めたい"
+  ],
+  "frame": [
+    "검은 의상 위의 빛과 천의 밝은 마루가 붙지 않게 두 면을 살짝 떼었다",
+    "The two surfaces stand apart so the light on the dark costume never merges with the crest of a fabric fold",
+    "暗い衣装の光と布のひだの明部がつながらないよう、少し離した"
+  ],
+  "context": [
+    "〈Andless〉의 녹음 과정에 관한 소현의 인터뷰는 강한 소리를 여러 차례 다시 맞춘 과정을 짚는다\n방에서는 한 줄의 결을 여러 각도에서 살핀다",
+    "In an “Andless” interview, SoHyun described re-recording to settle into a strong new vocal sound\nHere you can revisit a single seam of fabric from several angles",
+    "「Andless」のインタビューで、ソヒョンは強い歌声を形にするための録り直しを振り返った\nここでは布の一本の線を、角度を変えて見直す"
+  ],
+  "material": [
+    "말린 장밋빛 벨벳 · 마룻결",
+    "Dried-rose velvet · raised nap",
+    "くすんだばら色のベルベットと立った毛並み"
+  ],
+  "visual": [
+    "같은 색이 밝고 어둡게 보이는 까닭은 서로 다른 높이에서 섬유가 빛을 받기 때문이다",
+    "One color can look brighter or darker as the fibers catch the light at different heights",
+    "繊維が高さの違う位置で光を受けると、同じ色でも明暗が分かれる"
+  ],
+  "detail": [
+    "빛이 비껴갈 때 한때 밝았던 접힌 면 바로 밑에 어두운 띠가 남는다",
+    "As the light moves past, a dark strip stays beneath the fold that was just bright",
+    "光がそれると、さっき明るかったひだのすぐ下に暗い帯が残る"
+  ],
+  "discovery": [
+    "빛을 오른쪽으로 보내고 천이 접힌 부분 보기",
+    "Sweep the light right, then look at the fold",
+    "光を右へ送ったら、布のひだに目を向ける"
+  ],
+  "activity": {
+    "title": [
+      "〈Sleek〉 작사·작곡·편곡",
+      "Sleek · writing, music and arrangement",
+      "「Sleek」作詞・作曲・編曲"
+    ],
+    "url": "https://www.melon.com/album/detail.htm?albumId=13693526",
+    "date": "2026-06-01",
+    "dateKind": "release",
+    "trackRef": "love-pop-pt1-05"
+  },
+  "songs": [
+    {
+      "track": "muhan-04",
+      "purpose": "dimension",
+      "note": [
+        "작사와 작곡의 두 줄을 벨벳의 앞·뒷면처럼 펼친다",
+        "Open the writing and composition credits like the two sides of velvet",
+        "作詞と作曲の二行を、ベルベットの表裏のように開く"
+      ]
+    },
+    {
+      "track": "love-pop-pt1-05",
+      "purpose": "curator",
+      "note": [
+        "〈Sleek〉의 작사·작곡·편곡에 이어지는 소현의 이름",
+        "SoHyun’s name across the lyric, composition and arrangement credits for “Sleek”",
+        "「Sleek」の作詞・作曲・編曲を通して並ぶソヒョンの名前"
+      ]
+    },
+    {
+      "track": "beyond-beauty-03",
+      "purpose": "dimension",
+      "note": [
+        "〈Cameo Love〉에는 소현의 개별 작사 표기가 있다\n작사 기록을 모아 읽는 세 번째 면이다",
+        "Cameo Love names SoHyun in its lyric credit, a third surface in this reading of her writing",
+        "「Cameo Love」にはソヒョン個人の作詞表記がある\n作詞の記録を読む三つ目の面"
+      ]
+    }
+  ],
+  "quote": {
+    "id": "s14-voice-01",
+    "interview": "et",
+    "original": "멤버들 사이에서의 투표도 압도적으로 지지를 받았던 곡이다",
+    "translation": [
+      null,
+      "The song got overwhelming support in the vote among the members as well.",
+      "メンバー同士の投票でも圧倒的な支持を得た曲です。"
+    ],
+    "context": [
+      "ASSEMBLE24 쇼케이스에서 〈Girls Never Die〉를 소개하며",
+      "Introducing “Girls Never Die” at the ASSEMBLE24 showcase",
+      "ASSEMBLE24のショーケースで「Girls Never Die」を紹介して"
+    ],
+    "timestamp": null,
+    "verifiedAt": "2026-11-28",
+    "speaker": "s14"
+  },
+  "verifiedAt": "2026-11-28"
+}

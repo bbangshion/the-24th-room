@@ -1,0 +1,129 @@
+# THE OBJEKT MUSEUM 변경 파일
+
+기준은 `the-24th-room-complete-collection.zip`의 `the-24th-room/`입니다.
+삭제 파일 0개 · 이동 파일 0개 · WAV ARCHIVE 변경 파일 0개
+
+## 신규 75개
+
+- `.github/workflows/verify-objekt.yml`
+- `docs/OBJEKT-CATALOG-AUDIT-KO.md`
+- `docs/OBJEKT-CURATION-SOURCES-KO.md`
+- `docs/OBJEKT-FILES-KO.md`
+- `docs/OBJEKT-INSTALLATIONS-KO.md`
+- `docs/OBJEKT-MEDIA-SOURCES-KO.md`
+- `docs/OBJEKT-RELEASE-REPORT-KO.md`
+- `docs/OBJEKT-UPDATE-KO.md`
+- `docs/PHASE-5-EDITORIAL-QA-KO.md`
+- `docs/qa/PHASE-4-BASELINE-KO.md`
+- `docs/qa/objekt-browser-final.json`
+- `docs/qa/objekt-browser-release.json`
+- `docs/qa/objekt-catalog.json`
+- `docs/qa/objekt-editorial-changes.json`
+- `docs/qa/objekt-export-browser.json`
+- `docs/qa/objekt-installations-browser.json`
+- `docs/qa/objekt-legacy-browser.json`
+- `docs/qa/objekt-media-tests.txt`
+- `docs/qa/objekt-new-browser.json`
+- `docs/qa/objekt-node-final.txt`
+- `docs/qa/objekt-node-source.txt`
+- `docs/qa/objekt-node-standalone.txt`
+- `docs/qa/objekt-preserved.json`
+- `docs/qa/objekt-room-checks.json`
+- `docs/qa/objekt-wall-index.json`
+- `docs/qa/phase-4-baseline.json`
+- `public/objekt/catalog/group.json`
+- `public/objekt/catalog/manifest.json`
+- `public/objekt/catalog/s01.json`
+- `public/objekt/catalog/s02.json`
+- `public/objekt/catalog/s03.json`
+- `public/objekt/catalog/s04.json`
+- `public/objekt/catalog/s05.json`
+- `public/objekt/catalog/s06.json`
+- `public/objekt/catalog/s07.json`
+- `public/objekt/catalog/s08.json`
+- `public/objekt/catalog/s09.json`
+- `public/objekt/catalog/s10.json`
+- `public/objekt/catalog/s11.json`
+- `public/objekt/catalog/s12.json`
+- `public/objekt/catalog/s13.json`
+- `public/objekt/catalog/s14.json`
+- `public/objekt/catalog/s15.json`
+- `public/objekt/catalog/s16.json`
+- `public/objekt/catalog/s17.json`
+- `public/objekt/catalog/s18.json`
+- `public/objekt/catalog/s19.json`
+- `public/objekt/catalog/s20.json`
+- `public/objekt/catalog/s21.json`
+- `public/objekt/catalog/s22.json`
+- `public/objekt/catalog/s23.json`
+- `public/objekt/catalog/s24.json`
+- `public/objekt/editions.json`
+- `public/objekt/walls.json`
+- `scripts/catalog-tools.mjs`
+- `scripts/catalog-tools.test.mjs`
+- `scripts/objekt-index.mjs`
+- `scripts/objekt.test.mjs`
+- `scripts/prepare-objekt-media.py`
+- `scripts/test-prepare-objekt-media.py`
+- `src/objekt/art.js`
+- `src/objekt/browse.js`
+- `src/objekt/catalog.js`
+- `src/objekt/copy.js`
+- `src/objekt/frame.js`
+- `src/objekt/gallery.js`
+- `src/objekt/index.js`
+- `src/objekt/infinite.js`
+- `src/objekt/installation-art.js`
+- `src/objekt/jump.js`
+- `src/objekt/model.js`
+- `src/objekt/objekt.css`
+- `src/objekt/programme.js`
+- `src/objekt/shared.js`
+- `src/objekt/state.js`
+
+## 변경 42개
+
+- `README.md`
+- `index.html`
+- `package.json`
+- `scripts/build.mjs`
+- `scripts/worker.js`
+- `src/app.js`
+- `src/content/programme.json`
+- `src/exhibition/collections/andless/edition.json`
+- `src/exhibition/collections/andless/rooms/s01.json`
+- `src/exhibition/collections/andless/rooms/s02.json`
+- `src/exhibition/collections/andless/rooms/s03.json`
+- `src/exhibition/collections/andless/rooms/s04.json`
+- `src/exhibition/collections/andless/rooms/s05.json`
+- `src/exhibition/collections/andless/rooms/s06.json`
+- `src/exhibition/collections/andless/rooms/s07.json`
+- `src/exhibition/collections/andless/rooms/s08.json`
+- `src/exhibition/collections/andless/rooms/s09.json`
+- `src/exhibition/collections/andless/rooms/s10.json`
+- `src/exhibition/collections/andless/rooms/s11.json`
+- `src/exhibition/collections/andless/rooms/s12.json`
+- `src/exhibition/collections/andless/rooms/s13.json`
+- `src/exhibition/collections/andless/rooms/s14.json`
+- `src/exhibition/collections/andless/rooms/s15.json`
+- `src/exhibition/collections/andless/rooms/s16.json`
+- `src/exhibition/collections/andless/rooms/s17.json`
+- `src/exhibition/collections/andless/rooms/s18.json`
+- `src/exhibition/collections/andless/rooms/s19.json`
+- `src/exhibition/collections/andless/rooms/s20.json`
+- `src/exhibition/collections/andless/rooms/s21.json`
+- `src/exhibition/collections/andless/rooms/s22.json`
+- `src/exhibition/collections/andless/rooms/s23.json`
+- `src/exhibition/collections/andless/rooms/s24.json`
+- `src/exhibition/labels.js`
+- `src/i18n.js`
+- `src/museum-entry.js`
+- `src/museum/atrium.js`
+- `src/museum/collector.js`
+- `src/museum/copy.js`
+- `src/museum/finale.js`
+- `src/museum/index.js`
+- `src/registry.js`
+- `src/style.css`
+
+소스 ZIP에는 빌드 시 만들어지는 dist와 타일을 넣지 않습니다. GitHub Actions가 원본 샤드에서 공개 경로와 타일을 다시 생성합니다.

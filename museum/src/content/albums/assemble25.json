@@ -1,0 +1,315 @@
+{
+  "id": "assemble25",
+  "date": "2025-05-12",
+  "artist": "tripleS",
+  "kind": "album",
+  "source": "https://www.melon.com/album/detail.htm?albumId=11802897",
+  "secondary": "https://www.triples-official.jp/discography/",
+  "market": "kr",
+  "coverSource": "https://music.apple.com/us/album/assemble25/1813833584",
+  "title": "<ASSEMBLE25>",
+  "dimension": "triples",
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://music.apple.com/us/album/assemble25/1813833584",
+  "tracks": [
+    {
+      "title": "@% (Alpha Percent)",
+      "duration": 63,
+      "source": "https://www.melon.com/song/detail.htm?songId=38920506",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/alpha-percent/1813833584?i=1813833592",
+      "durationMarket": "USA",
+      "id": "assemble25-01",
+      "credits": {
+        "composition": [
+          "HARING (MonoTree)",
+          "Revin"
+        ],
+        "lyrics": [
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "HARING (MonoTree)",
+          "Revin"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11802897"
+    },
+    {
+      "title": "깨어 (Are You Alive)",
+      "ko": "깨어",
+      "en": "Are You Alive",
+      "duration": 187,
+      "source": "https://music.apple.com/us/song/1809896517",
+      "video": "pTycfmVzdl8",
+      "titleTrack": true,
+      "durationSource": "https://music.apple.com/us/album/%EA%B9%A8%EC%96%B4-are-you-alive/1813833584?i=1813833601",
+      "durationMarket": "USA",
+      "id": "assemble25-02",
+      "credits": {
+        "composition": [
+          "HARING (MonoTree)",
+          "IKKI",
+          "권애진 (MonoTree)",
+          "Lyd"
+        ],
+        "lyrics": [
+          "Jaden Jeong",
+          "장다인",
+          "리라",
+          "IKKI"
+        ],
+        "arrangement": [
+          "HARING (MonoTree)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11802897"
+    },
+    {
+      "title": "추리소설 (Detective Soseol)",
+      "ko": "추리소설",
+      "en": "Detective Soseol",
+      "duration": 200,
+      "source": "https://music.apple.com/us/song/1809896518",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/%EC%B6%94%EB%A6%AC%EC%86%8C%EC%84%A4-detective-soseol/1813833584?i=1813833844",
+      "durationMarket": "USA",
+      "id": "assemble25-03",
+      "credits": {
+        "composition": [
+          "영광의 얼굴들 (Full8loom)",
+          "진리 (Full8loom)",
+          "KEEJUN (Full8loom)"
+        ],
+        "lyrics": [
+          "진리 (Full8loom)",
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "영광의 얼굴들 (Full8loom)",
+          "KEEJUN (Full8loom)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11802897"
+    },
+    {
+      "title": "어제 우리 불꽃놀이 (Firework Diary)",
+      "ko": "어제 우리 불꽃놀이",
+      "en": "Firework Diary",
+      "duration": 189,
+      "source": "https://www.melon.com/song/detail.htm?songId=38920509",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/%EC%96%B4%EC%A0%9C-%EC%9A%B0%EB%A6%AC-%EB%B6%88%EA%BD%83%EB%86%80%EC%9D%B4-firework-diary/1813833584?i=1813833901",
+      "durationMarket": "USA",
+      "id": "assemble25-04",
+      "credits": {
+        "composition": [
+          "GDLO",
+          "Moonkyo (MonoTree)",
+          "C’SA"
+        ],
+        "lyrics": [
+          "GDLO (MonoTree)"
+        ],
+        "arrangement": [
+          "Moonkyo",
+          "GDLO (MonoTree)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11802897"
+    },
+    {
+      "title": "Love Child",
+      "duration": 181,
+      "source": "https://music.apple.com/us/song/1809896526",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/love-child/1813833584?i=1813833903",
+      "durationMarket": "USA",
+      "id": "assemble25-05",
+      "credits": {
+        "composition": [
+          "Junhyuk",
+          "LUKE (MonoTree)",
+          "Arineh Karimi",
+          "BB Elliot"
+        ],
+        "lyrics": [
+          "Jaden Jeong"
+        ],
+        "arrangement": [
+          "Junhyuk",
+          "LUKE (MonoTree)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11802897"
+    },
+    {
+      "title": "Persona",
+      "duration": 182,
+      "source": "https://music.apple.com/us/song/1809896530",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/persona/1813833584?i=1813834135",
+      "durationMarket": "USA",
+      "id": "assemble25-06",
+      "credits": {
+        "composition": [
+          "Park SoHyun",
+          "BADD",
+          "IKKI",
+          "NILD (MonoTree)",
+          "Frankie Day (THE HUB)",
+          "Awrii (THE HUB)",
+          "HYUN"
+        ],
+        "lyrics": [
+          "Park SoHyun"
+        ],
+        "arrangement": [
+          "Park SoHyun",
+          "BADD"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11802897",
+      "participations": [
+        {
+          "memberId": "s14",
+          "roles": [
+            "lyrics",
+            "composition",
+            "arrangement",
+            "vocal-direction"
+          ],
+          "source": "https://www.melon.com/album/detail.htm?albumId=11802897"
+        }
+      ]
+    },
+    {
+      "title": "Too Hot",
+      "duration": 201,
+      "source": "https://www.melon.com/song/detail.htm?songId=38920512",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/too-hot/1813833584?i=1813834137",
+      "durationMarket": "USA",
+      "id": "assemble25-07",
+      "credits": {
+        "composition": [
+          "Didrik Thott",
+          "Andreas Öhrn",
+          "hymax"
+        ],
+        "lyrics": [
+          "정일권 (MUMW)",
+          "MUHA (MUMW)",
+          "이보배 (MUMW)",
+          "김루키 (MUMW)",
+          "김바다 (MUMW)",
+          "che-che (MUMW)",
+          "카리스 (MUMW)",
+          "아란 (MUMW)",
+          "현유월 (MUMW)",
+          "채리하 (MUMW)",
+          "도화윤 (MUMW)"
+        ],
+        "arrangement": [
+          "hymax"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11802897"
+    },
+    {
+      "title": "Diablo",
+      "duration": 200,
+      "source": "https://music.apple.com/us/song/1809896664",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/diablo/1813833584?i=1813834142",
+      "durationMarket": "USA",
+      "id": "assemble25-08",
+      "credits": {
+        "composition": [
+          "KZ",
+          "HONEYSWEAT",
+          "DINT",
+          "MLC",
+          "Maria Marcus"
+        ],
+        "lyrics": [
+          "Park SoHyun",
+          "Jaden Jeong",
+          "D'DAY"
+        ],
+        "arrangement": [
+          "HONEYSWEAT"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11802897",
+      "participations": [
+        {
+          "memberId": "s14",
+          "roles": [
+            "lyrics"
+          ],
+          "source": "https://www.melon.com/album/detail.htm?albumId=11802897"
+        }
+      ]
+    },
+    {
+      "title": "Friend Zone",
+      "duration": 197,
+      "source": "https://www.melon.com/song/detail.htm?songId=38920514",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/friend-zone/1813833584?i=1813834151",
+      "durationMarket": "USA",
+      "id": "assemble25-09",
+      "credits": {
+        "composition": [
+          "Artronic Waves",
+          "Mayday (AW:crew)"
+        ],
+        "lyrics": [
+          "Artronic Waves",
+          "해나현 (MUMW)",
+          "yeon (ARTiffect music)"
+        ],
+        "arrangement": [
+          "Artronic Waves",
+          "Mayday (AW:crew)"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11802897"
+    },
+    {
+      "title": "Love2Love",
+      "duration": 191,
+      "source": "https://music.apple.com/us/song/1809896670",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/love2love/1813833584?i=1813834154",
+      "durationMarket": "USA",
+      "id": "assemble25-10",
+      "credits": {
+        "composition": [
+          "imsuho",
+          "Naasim",
+          "LuckyJang",
+          "MLC",
+          "Maria Marcus"
+        ],
+        "lyrics": [
+          "MLC",
+          "Maria Marcus",
+          "imsuho",
+          "Naasim",
+          "LuckyJang"
+        ],
+        "arrangement": [
+          "LuckyJang",
+          "Naasim",
+          "imsuho"
+        ]
+      },
+      "creditSource": "https://www.melon.com/album/detail.htm?albumId=11802897"
+    }
+  ]
+}

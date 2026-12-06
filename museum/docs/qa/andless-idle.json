@@ -1,0 +1,8 @@
+{
+  "engine": "158.0.8127.0",
+  "room": "S14",
+  "framesRequestedIdle": 0,
+  "idleSampleMs": 450,
+  "requestsAfterGesture": 40,
+  "status": "pass"
+}

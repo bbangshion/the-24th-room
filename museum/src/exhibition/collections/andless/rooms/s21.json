@@ -1,0 +1,125 @@
+{
+  "id": "s21",
+  "layout": "margin",
+  "order": [
+    "visual",
+    "details",
+    "behind",
+    "voice",
+    "sound"
+  ],
+  "palette": [
+    "#352531",
+    "#995f77",
+    "#dc9eb7"
+  ],
+  "title": [
+    "핑크 필름 옆 〈Polaroid〉",
+    "Polaroid Beside the Pink Film",
+    "ピンクのフィルムのそばに「Polaroid」"
+  ],
+  "essay": [
+    "핑머 채원이 떠오르는 필름 옆에 〈Polaroid〉를 골랐어요\n네 명의 가창 크레딧에 채원 이름이 있고, Glow의 〈내적 댄스 (Inner Dance)〉와 sun의 〈DNA〉에서도 채원을 만나요\n필름 밝기를 천천히 올리면 사진과 맞닿은 어두운 선이 먼저 보여요",
+    "ChaeWon’s pink hair is why I picked the film and put “Polaroid” next to it\nHer name is among the four vocal credits, and she’s also in Glow’s “Inner Dance” and sun’s “DNA”\nAs you lift the exposure, look for the dark line just where the film meets the photo",
+    "ピンク髪のチェウォンを思い出して、フィルムの横に「Polaroid」を置いた\n歌唱クレジットの四人にチェウォンの名前があり、Glowの「내적 댄스 (Inner Dance)」とsunの「DNA」でも出会える\n露光を上げるとき、フィルムと写真の間の細い影も見てほしい"
+  ],
+  "frame": [
+    "원본의 머리와 피부, 무대 조명을 그대로 두었다\n사진을 분홍색으로 칠하는 대신, 작은 인화지 바깥의 필름에 색을 넣었다",
+    "Hair, skin and stage light stay as they are in the source\nThe tint is carried by the film around the small print",
+    "髪、肌、舞台の光は元のまま\nピンクは小さなプリントの周りのフィルムに入れた"
+  ],
+  "context": [
+    "〈Andless〉의 공식 콘셉트 포토 후보는 별도의 게시물에서 볼 수 있다\n이 방에 걸린 사진은 2024년 쇼케이스의 한 컷이다",
+    "The “Andless” concept photograph can be found in a separate official post\nThe print hanging here comes from the 2024 showcase",
+    "「Andless」のコンセプトフォトは公式の個人投稿へ\nこの部屋のプリントは2024年のショーケースの一コマだ"
+  ],
+  "material": [
+    "장밋빛 접촉 인화 필름",
+    "Rose contact-print film",
+    "ばら色のコンタクトプリント"
+  ],
+  "visual": [
+    "분홍보다 어두운 자주색을 바탕에 넓게 놓았다\n노출을 바꾸면 필름의 색이 얼마나 얇은 층인지 드러난다",
+    "A deeper mauve surrounds the pink\nAs exposure shifts, the tint can be seen as a very thin layer",
+    "ピンクの周囲には濃い藤色を広く置いた\n露光を動かすと、色がごく薄い層だとわかる"
+  ],
+  "detail": [
+    "밝은 쪽에서 분홍빛이 퍼져도 사진과 필름 사이 가는 어두운 선은 남아 있다",
+    "Even as pink spreads in the brighter range, a thin dark line stays between the print and film",
+    "明るい側でピンクが広がっても、プリントとフィルムのあいだの細い暗線は残る"
+  ],
+  "discovery": [
+    "노출을 높인 자리에서 필름 가장자리 살펴보기",
+    "Raise the exposure and look along the film edge",
+    "露光を上げて、フィルムの縁を見る"
+  ],
+  "activity": {
+    "title": [
+      "〈Polaroid〉 가창 크레딧",
+      "Polaroid · named vocal credits",
+      "「Polaroid」歌唱クレジット"
+    ],
+    "url": "https://music.bugs.co.kr/album/4109792",
+    "date": "2024-11-15",
+    "dateKind": "release",
+    "trackRef": "polaroid-01"
+  },
+  "songs": [
+    {
+      "track": "polaroid-01",
+      "purpose": "participation",
+      "note": [
+        "이 방을 만들 때 가장 먼저 고른 곡 · 채원 가창 크레딧도 같이 보기",
+        "The first pick for this room · Check ChaeWon’s vocal credit while you listen",
+        "この部屋で最初に選んだ曲 · チェウォンの歌唱クレジットも一緒に"
+      ]
+    },
+    {
+      "track": "glow-01",
+      "purpose": "dimension",
+      "note": [
+        "이 방의 인물과 연결되는 네 사람의 첫 Glow 음원이다",
+        "Glow’s debut recording joins the room’s portrait to its first four-person lineup",
+        "この肖像を、最初の四人組Glowの音源へつなぐ"
+      ]
+    },
+    {
+      "track": "dna-01",
+      "purpose": "dimension",
+      "note": [
+        "Glow에서 보던 채원을 sun의 편성에서 다시 듣기",
+        "Hear ChaeWon again in sun’s lineup after Glow",
+        "Glowで出会ったチェウォンを、sunの編成でもう一度"
+      ]
+    }
+  ],
+  "quote": {
+    "id": "s21-voice-01",
+    "interview": "andle",
+    "original": "Infinite, Untitled, Possibilities!",
+    "translation": [
+      "무한, 무제, 가능성!",
+      null,
+      "無限、無題、可能性！"
+    ],
+    "context": [
+      "처음 듣는 사람에게 트리플에스를 세 단어로 소개해 달라는 질문에 답했다",
+      "Three words for introducing tripleS to a first-time listener",
+      "初めて聴く人に、tripleSを三つの言葉で紹介してほしいという質問から"
+    ],
+    "timestamp": null,
+    "verifiedAt": "2026-11-28",
+    "speaker": "s21"
+  },
+  "references": [
+    {
+      "title": [
+        "공식 개인 콘셉트 포토 게시물",
+        "Official individual concept photo post",
+        "公式個人コンセプトフォトの投稿"
+      ],
+      "url": "https://x.com/triplescosmos/status/2110220048744825032"
+    }
+  ],
+  "verifiedAt": "2026-11-28"
+}

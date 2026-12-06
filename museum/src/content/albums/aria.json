@@ -1,0 +1,72 @@
+{
+  "id": "aria",
+  "date": "2024-01-15",
+  "artist": "tripleS",
+  "kind": "single",
+  "source": "https://www.melon.com/album/detail.htm?albumId=11398406",
+  "secondary": "https://www.triples-official.jp/discography/",
+  "market": "kr",
+  "coverSource": "https://music.apple.com/us/album/aria-structure-of-sadness-single/1737936204",
+  "title": "Aria <Structure Of Sadness>",
+  "dimension": "aria",
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://music.apple.com/us/album/aria-structure-of-sadness-single/1737936204",
+  "tracks": [
+    {
+      "title": "Door",
+      "duration": 188,
+      "source": "https://music.bugs.co.kr/track/6229477",
+      "video": "PqKZctzEW1o",
+      "titleTrack": true,
+      "durationSource": "https://music.apple.com/us/album/door/1737936204?i=1737936206",
+      "durationMarket": "USA",
+      "id": "aria-01",
+      "videoKind": "official-mv",
+      "credits": {
+        "lyrics": [
+          "헤이즈(Heize)"
+        ],
+        "composition": [
+          "KZ",
+          "김태영",
+          "DINT",
+          "Charlotte Wilson",
+          "Rachael Chevlin"
+        ],
+        "arrangement": [
+          "KZ",
+          "김태영"
+        ]
+      },
+      "creditSource": "https://music.bugs.co.kr/album/4095214"
+    },
+    {
+      "title": "첫 이별 (Farewell My First)",
+      "ko": "첫 이별",
+      "en": "Farewell My First",
+      "duration": 209,
+      "source": "https://music.apple.com/us/song/1737936224",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/farewell-my-first/1737936204?i=1737936224",
+      "durationMarket": "USA",
+      "id": "aria-02",
+      "credits": {
+        "lyrics": [
+          "이주형(MonoTree)"
+        ],
+        "composition": [
+          "이주형",
+          "IRIS(MonoTree)",
+          "Janet Suhh"
+        ],
+        "arrangement": [
+          "이주형(MonoTree)"
+        ]
+      },
+      "creditSource": "https://music.bugs.co.kr/album/4095214"
+    }
+  ]
+}

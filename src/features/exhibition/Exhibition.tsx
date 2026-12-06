@@ -1,0 +1,153 @@
+import { ArrowLeft, ArrowRight, Check, Download, Headphones, Map, Shuffle, Ticket, VolumeX } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { byId } from '../../../museum/src/registry.js'
+import { createAudioDirector } from '../../../museum/src/audio.js'
+import { attachStage } from '../../../museum/src/stage.js'
+import { dateText } from '../../app/dates'
+import { savePrint } from '../../app/export'
+import { href } from '../../app/routes'
+import type { IntranetRoute } from '../../app/routes'
+import { flagRoom, issueTicket, useWav } from '../../app/wavState'
+import type { VisitorTicket } from '../../app/wavState'
+import { MemberPortrait, PhotoCard, PhotoModal, PortraitCredit } from '../../components/Cards'
+import { Empty, External, Eyebrow, Heading, Modal, SectionTitle, TextLink, styleVar } from '../../components/ui'
+import { memberIndex, members } from '../../data/catalog'
+import { asset, useFeed } from '../../data/DataSyncService'
+import type { Member, MemberId, Photo } from '../../data/model'
+
+const artworks = import.meta.glob('../../../museum/src/rooms/s[0-9][0-9].js')
+let ambient: ReturnType<typeof createAudioDirector> | undefined
+const zones=[['FIRST LIGHT','S01–S06'],['RESONANCE','S07–S12'],['ORBIT','S13–S18'],['AFTERGLOW','S19–S24']]
+const memoryName = (id?:MemberId) => id?memberIndex.get(id)?.ko || id:'전체 전시'
+const museum = (path: string) => `${asset('museum/index.html')}#/${path}`
+
+function TicketDesk({member,onClose}:{member?:Member;onClose:()=>void}) {
+  const wav=useWav()
+  const [nickname,setNickname]=useState(wav.tickets[0]?.nickname || '')
+  const [ticket,setTicket]=useState<VisitorTicket|null>(null)
+  const [error,setError]=useState('')
+  const [saved,setSaved]=useState(false)
+  return <Modal label="전시 관람권" onClose={onClose}>
+    {ticket ? <><div className="ticket-paper"><Eyebrow>THE 24TH ROOM · ADMISSION</Eyebrow><h3>{ticket.nickname}</h3><dl><div><dt>관람일</dt><dd>{dateText(ticket.date)}</dd></div><div><dt>전시실</dt><dd>{memoryName(ticket.room)}</dd></div><div><dt>티켓 번호</dt><dd>{ticket.id}</dd></div></dl></div>
+      <div className="inline-actions"><button type="button" className="button primary" onClick={async()=>{
+        const ok=await savePrint(`${ticket.id}.png`,'The 24th Room','VISITOR ADMISSION',[
+          ['관람자',ticket.nickname],['관람일',dateText(ticket.date)],['전시실',memoryName(ticket.room)],['티켓 번호',ticket.id],['관람 스탬프',`${ticket.visits} / 24`],
+        ],'CREATED BY @bbangshion')
+        setSaved(ok);setError(ok?'':'이 기기에서 PNG를 만들 수 없어요')
+      }}><Download size={17} aria-hidden/>PNG 저장</button><a className="text-link" href={href('my')} onClick={onClose}>MY WAV에서 보기<ArrowRight size={16} aria-hidden/></a></div>
+      {saved && <p className="feed-note" role="status">관람권 PNG를 만들었어요</p>}</> :
+      <form className="stacked-form" onSubmit={event=>{event.preventDefault();const newTicket=issueTicket(nickname,member?.id);if(newTicket){setTicket(newTicket);setError('')} else setError('닉네임을 입력해 주세요')}}>
+        <label className="field"><span>관람자 닉네임</span><input value={nickname} onChange={event=>setNickname(event.target.value)} maxLength={32} required autoComplete="nickname"/></label>
+        <div className="inline-actions"><span>{member?`${member.id} · ${member.room.title}`:'스물네 개의 전시실'}</span><button className="button primary" type="submit"><Ticket size={17} aria-hidden/>관람권 발급</button></div>
+      </form>}
+    {error && <p role="alert">{error}</p>}
+  </Modal>
+}
+
+function RoomStage({member}: {member:Member}) {
+  const area=useRef<HTMLDivElement>(null)
+  const range=useRef<HTMLInputElement>(null)
+  const [failed,setFailed]=useState(false)
+  const [sound,setSound]=useState(ambient?.enabled || false)
+  const [busy,setBusy]=useState(false)
+  const [volume,setVolume]=useState(ambient?.volume || .46)
+  const [audioError,setAudioError]=useState(false)
+  const letter=member.room.action
+  useEffect(()=>{
+    const controller=new AbortController()
+    const section=area.current
+    const control=range.current
+    const studio=byId[member.id.toLowerCase()]
+    const load = artworks[`../../../museum/src/rooms/${studio.id}.js`]
+    void load().then(scene=>{
+      if (controller.signal.aborted || !section || !control) return
+      attachStage({area:section,range:control,room:studio,scene,signal:controller.signal,onError:()=>setFailed(true),onValue:undefined})
+    }).catch(()=>{if(!controller.signal.aborted) setFailed(true)})
+    ambient?.setRoom(member.index-1)
+    return ()=>{controller.abort();ambient?.setRoom(null)}
+  },[member])
+  return <div className="room-stage-wrap">
+    <div className="room-stage" ref={area} style={styleVar('--room-accent',member.room.accent)}>
+      <canvas aria-hidden="true" hidden={failed}/><div className="stage-picture"><MemberPortrait member={member} high/></div>
+      <button type="button" className="stage-handle" aria-label={`${letter} 조절점`} hidden tabIndex={-1}><span/></button>
+    </div>
+    <div className="stage-controls">
+      <label className="field range-field"><span>{letter}</span><input ref={range} type="range" min={0} max={byId[member.id.toLowerCase()].artwork==='shutter'?11:100}
+        defaultValue={Math.round(member.room.rest*(byId[member.id.toLowerCase()].artwork==='shutter'?11:100))} disabled={failed}/></label>
+      <button type="button" className="button outline sound-button" aria-pressed={sound} disabled={busy} onClick={async()=>{
+        setBusy(true);setAudioError(false)
+        try { ambient ||= createAudioDirector();ambient.setRoom(member.index-1);setSound(await ambient.toggle()) }
+        catch {setAudioError(true)} finally {setBusy(false)}
+      }}>{sound?<Headphones size={16} aria-hidden/>:<VolumeX size={16} aria-hidden/>}{sound?'공간음 켜짐':'공간음 켜기'}</button>
+      {sound && <label className="field range-field volume-field"><span>공간음 크기</span><input type="range" min="0" max="1" step="0.01" value={volume} onChange={event=>{const value=Number(event.target.value);setVolume(value);ambient?.setVolume(value)}}/></label>}
+    </div>
+    {failed && <p className="feed-note" role="status">전시 사진을 정지 화면으로 표시 중</p>}{audioError && <p className="feed-note" role="status">이 브라우저에서 공간음을 재생할 수 없어요</p>}
+  </div>
+}
+
+function IndividualRoom({member,openTicket}:{member:Member;openTicket:()=>void}) {
+  const wav=useWav()
+  const latest=useFeed('latest').value
+  const [selection,setSelection]=useState<Photo|null>(null)
+  const swipe=useRef<{x:number;y:number}|null>(null)
+  const prev=members[(member.index+22)%24]
+  const next=members[member.index%24]
+  const photos=latest.photos.filter(p=>p.members.includes(member.id)).slice(0,3)
+  const fallback:Photo={id:`room-portrait-${member.id}`,title:`${member.ko} · ASSEMBLE24`,kind:'photo',date:'2024-05-08',era:'ASSEMBLE24',members:[member.id],...member.portrait}
+  const record:Photo[]=[...photos]
+  if (member.officialPost) record.push({id:`room-post-${member.id}`,title:`${member.ko} · ANDLESS 콘셉트 포토`,kind:'photo',members:[member.id],date:member.officialDate,era:'ANDLESS',source:member.officialPost,credit:'tripleS official'})
+  record.push(fallback)
+  const stamped=!!wav.stamps[member.id]
+  useEffect(()=>{flagRoom(member.id)},[member.id])
+  return <div className="wrap page exhibition-room" style={styleVar('--room-accent',member.room.accent)}>
+    <div className="room-navigation"><a className="text-link" href={href('exhibition')}><Map aria-hidden size={17}/>전시 평면도</a><span>ROOM {member.id.slice(1)} / 24</span><div>
+      <a className="icon-button" aria-label={`이전 방 ${prev.ko}`} href={href('exhibition',prev.id)}><ArrowLeft aria-hidden size={18}/></a>
+      <a className="icon-button" aria-label={`다음 방 ${next.ko}`} href={href('exhibition',next.id)}><ArrowRight aria-hidden size={18}/></a></div></div>
+    <div className="room-layout" onTouchStart={event=>{if((event.target as HTMLElement).closest('button,input,a'))return;const p=event.touches[0];swipe.current={x:p.clientX,y:p.clientY}}}
+      onTouchCancel={()=>{swipe.current=null}} onTouchEnd={event=>{const start=swipe.current;swipe.current=null;if(!start)return;const p=event.changedTouches[0];const dx=p.clientX-start.x;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(p.clientY-start.y)*1.6) window.location.hash=href('exhibition',(dx<0?next:prev).id)}}>
+      <RoomStage member={member}/>
+      <article className="room-copy"><Eyebrow>{member.id} · {member.ko}</Eyebrow><h1 tabIndex={-1}>{member.room.title}</h1><div className="room-note">{member.room.note.split('\n').map(line=><p key={line}>{line}</p>)}</div>
+        {member.room.material && <p className="room-material">{member.room.material}</p>}
+        <div className="inline-actions"><button type="button" className="button primary" aria-pressed={stamped} onClick={()=>flagRoom(member.id,true)}><Check size={17} aria-hidden/>{stamped?'관람 완료':'관람 스탬프 찍기'}</button>
+          <button type="button" className="button outline" onClick={openTicket}><Ticket size={17} aria-hidden/>관람권</button></div>
+        <div className="inline-actions"><TextLink href={href('members',member.id)}>멤버 아카이브</TextLink><PortraitCredit member={member}/></div>
+      </article>
+    </div>
+    <section className="room-collection"><SectionTitle tag="ROOM COLLECTION" title="전시 자료"><TextLink href={museum(member.id.toLowerCase())}>원본 전시판</TextLink></SectionTitle>
+      <div className="room-gallery media-grid">{record.map(photo=><PhotoCard key={photo.id} photo={photo} open={()=>setSelection(photo)}/>)}</div>
+      {member.room.essay.length>0&&<details className="outline-details"><summary>큐레이터 노트</summary>{member.room.essay.map(line=><p key={line}>{line}</p>)}</details>}
+    </section>
+    {selection && <PhotoModal photo={selection} onClose={()=>setSelection(null)}/>}
+  </div>
+}
+
+export default function Exhibition({route}: {route:IntranetRoute}) {
+  const wav=useWav()
+  const [desk,setDesk]=useState(false)
+  const [mode,setMode]=useState<'plan'|'portraits'>('plan')
+  const current=memberIndex.get(route.part?.toUpperCase() as MemberId)
+  const visited=Object.keys(wav.stamps).length
+  const randomRoom=()=>{
+    const unseen=members.filter(member=>!wav.stamps[member.id])
+    const candidates=unseen.length?unseen:members
+    window.location.hash=href('exhibition',candidates[Math.floor(Math.random()*candidates.length)].id)
+  }
+  if (current) return <><IndividualRoom key={current.id} member={current} openTicket={()=>setDesk(true)}/>{desk && <TicketDesk member={current} onClose={()=>setDesk(false)}/>}</>
+  return <div className="wrap page exhibition-index">
+    <Heading tag="DIGITAL EXHIBITION" title="The Exhibition" description="각자의 빛과 움직임을 담은 스물네 개의 전시실">
+      <button type="button" className="button outline" onClick={()=>setDesk(true)}><Ticket size={17} aria-hidden/>관람권 발급</button>
+    </Heading>
+    {route.part && <Empty action={<a className="text-link" href={href('exhibition')}>평면도로 돌아가기</a>}>해당 전시실을 찾을 수 없어요</Empty>}
+    <div className="exhibition-bar"><div className="progress-block"><label htmlFor="room-progress">관람 스탬프 <strong>{visited} / 24</strong></label><progress id="room-progress" value={visited} max={24}/></div>
+      <div className="inline-actions"><button type="button" className="button outline" onClick={randomRoom}><Shuffle size={16} aria-hidden/>무작위 입장</button>
+        {wav.lastRoom && <a className="button primary" href={href('exhibition',wav.lastRoom)}>이어서 관람<ArrowRight size={16} aria-hidden/></a>}</div></div>
+    {visited===24 && <div className="completion"><Check size={25} aria-hidden/><div><h2>스물네 개의 방을 모두 둘러봤어요</h2><TextLink href={museum('ending')}>완주 전시 보기</TextLink></div></div>}
+    <div className="section-heading plan-heading"><div><Eyebrow>FLOOR PLAN</Eyebrow><h2>전시 평면도</h2></div><div className="tabs" role="group" aria-label="전시실 보기 방식"><button type="button" onClick={()=>setMode('plan')} aria-pressed={mode==='plan'}>평면도</button><button type="button" onClick={()=>setMode('portraits')} aria-pressed={mode==='portraits'}>초상 보기</button></div></div>
+    {mode==='plan' ? <div className="floor-plan">{zones.map(([name,range],index)=><section className="plan-wing" aria-label={`${range} ${name}`} key={name}>
+      <div className="plan-wing-label"><span>{name}</span><span>{range}</span></div><div className="plans">{members.slice(index*6,index*6+6).map(member=><a key={member.id} className="plan-room" href={href('exhibition',member.id)} style={styleVar('--room-accent',member.room.accent)}>
+        <span className="plan-code">{member.id}{wav.stamps[member.id] && <Check size={13} aria-label="관람 완료"/>}</span><strong>{member.room.title}</strong><small>{member.ko}</small>
+      </a>)}</div></section>)}</div> : <div className="member-grid">{members.map(member=><a href={href('exhibition',member.id)} key={member.id} className="member-card"><MemberPortrait member={member}/><div className="member-card-info"><span className="eyebrow">{member.id}</span><strong>{member.room.title}</strong><span>{member.ko}</span></div></a>)}</div>}
+    <div className="exhibit-footer"><TextLink href={museum('exhibition/andless')}>ANDLESS 원본 전시판</TextLink><TextLink href={museum('atrium')}>기존 특별전 및 소장 컬렉션</TextLink><External href="https://www.triples-official.jp/profile/" className="credit">공식 프로필</External></div>
+    {desk && <TicketDesk onClose={()=>setDesk(false)}/>}
+  </div>
+}

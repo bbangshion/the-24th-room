@@ -1,0 +1,49 @@
+{
+  "id": "reborn-rich-ost-3",
+  "date": "2022-12-03",
+  "artist": "서다현",
+  "kind": "ost",
+  "source": "https://www.genie.co.kr/detail/albumInfo?axnm=83251200",
+  "secondary": "https://music.bugs.co.kr/album/20532141",
+  "market": "kr",
+  "scope": "solo-credit",
+  "notes": "The Korean release and Apple song metadata both give December 3, 2022. The US storefront album card is stamped one day later.",
+  "coverSource": "https://music.apple.com/us/album/reborn-rich-original-soundtrack-pt-3-single/1657547377",
+  "title": "재벌집 막내아들 OST Part 3",
+  "dimension": null,
+  "sourceType": "distributor",
+  "verifiedAt": "2026-11-28",
+  "verificationStatus": "VERIFIED",
+  "rightsStatus": "LINK_ONLY",
+  "cover": "https://music.apple.com/us/album/reborn-rich-original-soundtrack-pt-3-single/1657547377",
+  "tracks": [
+    {
+      "title": "너를 사랑하고 있어",
+      "en": "I'm In Love You",
+      "duration": 239,
+      "source": "https://music.bugs.co.kr/track/32719889",
+      "video": "HR4DVnI2JQs",
+      "titleTrack": true,
+      "durationSource": "https://music.apple.com/us/album/im-in-love-you/1657547377?i=1657547379",
+      "videoKind": "official-audio",
+      "durationMarket": "USA",
+      "id": "reborn-rich-ost-3-01",
+      "performers": [
+        "s10"
+      ],
+      "participationSource": "https://www.genie.co.kr/detail/albumInfo?axnm=83251200",
+      "participationScope": "named-person"
+    },
+    {
+      "title": "너를 사랑하고 있어 (Inst.)",
+      "en": "I'm in Love You (Inst.)",
+      "duration": 239,
+      "source": "https://music.bugs.co.kr/track/32719890",
+      "titleTrack": false,
+      "durationSource": "https://music.apple.com/us/album/im-in-love-you-inst/1657547377?i=1657547899",
+      "version": "instrumental",
+      "durationMarket": "USA",
+      "id": "reborn-rich-ost-3-02"
+    }
+  ]
+}

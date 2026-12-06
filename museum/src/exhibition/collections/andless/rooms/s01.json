@@ -1,0 +1,115 @@
+{
+  "id": "s01",
+  "layout": "margin",
+  "order": [
+    "behind",
+    "visual",
+    "details",
+    "sound",
+    "voice"
+  ],
+  "palette": [
+    "#211c15",
+    "#a37c55",
+    "#d8b082"
+  ],
+  "title": [
+    "한 사람으로 열린 문",
+    "A Door Opened by One",
+    "一人から開いた扉"
+  ],
+  "essay": [
+    "S01 서연의 첫 공개 영상부터 +(KR)ystal Eyes, LOVElution, neptune의 〈Welcome to Heaven〉까지 따라가 봤어요\n〈PainDrop〉을 열면 네 명의 가창 크레딧에 서연 이름도 있어요\n처음 영상과 이 곡을 번갈아 보면서 첫 방의 문을 열어 봐요",
+    "SeoYeon was the first member introduced\nAfter +(KR)ystal Eyes and LOVElution came neptune’s Welcome to Heaven\nPainDrop names each of its four singers\nSet that record beside her introduction film\nA solo entrance and four people sharing a song offer two kinds of beginning, like the different intensities caught in this room’s narrow doorway",
+    "最初に紹介されたソヨンは、+(KR)ystal EyesとLOVElutionを経てneptuneの「Welcome to Heaven」に参加した\n「PainDrop」には歌唱した四人の名前が並ぶ\n個人紹介映像と聴き比べると、一人の登場と四人で歌うことに違う始まりがある\n扉の細い隙間に集まる二種類の明るさから部屋を見てほしい"
+  ],
+  "frame": [
+    "길게 선 인화지 덕분에 바닥을 가로지르는 빛에 자리를 내줄 수 있었다\n눈은 인물보다 낮은 곳에서 먼저 밝아진다",
+    "The narrow print leaves room for a line of light across the floor\nThe first bright patch sits well below the figure",
+    "細長いプリントの脇に、床を横切る光の場所を残した\n最初に明るくなるのは人物より低い位置だ"
+  ],
+  "context": [
+    "〈Andless〉 서울 공연의 인사도 S1에서 시작한 순서를 따라갔다\n출발점을 가진다는 사실은 한 번 더 이 문의 폭을 보게 한다",
+    "The Seoul ANDLESS show also began its introductions with S1\nKnowing where the sequence begins is one reason to look again at this doorway",
+    "ANDLESS ソウル公演の挨拶もS1から始まった\n順序の始まりを知ると、この扉の幅がもう一度目に入る"
+  ],
+  "material": [
+    "숯빛 콘크리트 · 호박빛 틈",
+    "Charcoal concrete · amber opening",
+    "炭色のコンクリートと琥珀の隙間"
+  ],
+  "visual": [
+    "면은 검게 두고, 바닥은 모서리 하나만 드러냈다\n황색은 사진 밖의 통로에서만 나온다",
+    "The wall stays dark\nA single edge gives the floor away, and the amber belongs to the passage around the print",
+    "壁は暗いまま、床は一つの縁だけを見せる\n琥珀色が現れるのはプリントの外の通路だ"
+  ],
+  "detail": [
+    "바닥의 긴 대각선 끝을 보면 두 벽이 서로 다른 각으로 서 있음을 알 수 있다",
+    "The end of the long diagonal shows that the two walls stand at different angles",
+    "長い斜線の先を見ると、二つの壁が異なる角度で立っていることがわかる"
+  ],
+  "discovery": [
+    "빛의 틈을 오른쪽 끝 가까이 밀기",
+    "Slide the aperture almost to the right edge",
+    "光の隙間を右端の近くまで動かす"
+  ],
+  "activity": {
+    "title": [
+      "네 이름이 적힌 〈PainDrop〉",
+      "Four names on PainDrop",
+      "四人の名が載る「PainDrop」"
+    ],
+    "url": "https://music.bugs.co.kr/album/4115768",
+    "date": "2025-03-04",
+    "dateKind": "release",
+    "trackRef": "paindrop-01"
+  },
+  "songs": [
+    {
+      "track": "welcome-to-heaven-01",
+      "purpose": "dimension",
+      "note": [
+        "문이 열리기 전의 광량을 먼저 고른 뒤 neptune의 싱글을 재생해 보세요",
+        "Set the width of the opening before following neptune’s single",
+        "扉の隙間の幅を決めてから、neptuneのシングルを聴く"
+      ]
+    },
+    {
+      "track": "paindrop-01",
+      "purpose": "participation",
+      "note": [
+        "한 사람의 첫 소개를 본 뒤, 네 이름이 나란히 적힌 〈PainDrop〉으로",
+        "From one member’s introduction to the four names credited on “PainDrop”",
+        "一人の紹介映像から、四人の名前が並ぶ「PainDrop」へ"
+      ]
+    },
+    {
+      "track": "assemble-03",
+      "purpose": "soundtrack",
+      "note": [
+        "2023년 열 사람이 만든 첫 그룹 음반으로 입구의 시간 단위를 바꿔 본다",
+        "The ten-member release gives the entrance a different measure of time",
+        "十人が参加した2023年の音盤で、入口の時間を測り直す"
+      ]
+    }
+  ],
+  "quote": {
+    "id": "s01-voice-01",
+    "interview": "et",
+    "original": "이렇게 완전체로 무대에 선 이 순간이 감격스럽다",
+    "translation": [
+      null,
+      "It's moving to be standing onstage as the full group.",
+      "完全体でこうして舞台に立つこの瞬間に感動しています。"
+    ],
+    "context": [
+      "24명이 모인 첫 정규 앨범 쇼케이스 소감",
+      "On taking the stage with all 24 members at their first full-group album showcase",
+      "24人がそろった初のフルアルバムのショーケースでの感想"
+    ],
+    "timestamp": null,
+    "verifiedAt": "2026-11-28",
+    "speaker": "s01"
+  },
+  "verifiedAt": "2026-11-28"
+}

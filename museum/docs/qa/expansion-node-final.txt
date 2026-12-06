@@ -1,0 +1,19 @@
+✔ S01 through S24 have complete trilingual names and exhibition text (2.309347ms)
+✔ direct URLs, explicit entrance, restoration and unknown-room recovery (0.434222ms)
+✔ journey persists visits, ending and language, including updates from another tab (2.829198ms)
+✔ corrupt or unavailable storage leaves an in-memory timeline (0.465939ms)
+✔ each installation is executable and responds to its own control (35.08006ms)
+✔ every enabled photograph has a complete attribution and local variants (13.754951ms)
+✔ built app shell, worker and room aliases use static, versioned paths (5.43516ms)
+✔ each installed control maps the visible handle back to its artwork parameter (0.730617ms)
+✔ catalogue editions retain their own chapters, credits, and authentic room references (7.990256ms)
+✔ 24 independent trilingual articles, public member records, verified citations and track sources (19.419116ms)
+✔ guide URLs remain independent of the S01–S24 journey and discoveries can be reached with range controls (1.536026ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 170.117359

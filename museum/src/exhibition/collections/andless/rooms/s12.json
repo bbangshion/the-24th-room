@@ -1,0 +1,115 @@
+{
+  "id": "s12",
+  "layout": "margin",
+  "order": [
+    "visual",
+    "details",
+    "behind",
+    "voice",
+    "sound"
+  ],
+  "palette": [
+    "#172a43",
+    "#4d708f",
+    "#8aaac8"
+  ],
+  "title": [
+    "유리 끝에 남은 파랑",
+    "Blue at the Edge of the Glass",
+    "ガラスの縁に残る青"
+  ],
+  "essay": [
+    "〈치유 (Chiyu)〉를 이 파란 방에서 다시 듣고 싶었어요\n연지는 EVOLution과 Visionary Vision을 거쳐 zenith의 〈See You〉에도 참여했어요\n완전체 수록곡과 다른 편성의 싱글을 번갈아 틀면 같은 이름이 새롭게 들려요",
+    "I wanted “Chiyu” playing in this blue room\nFollow YeonJi from EVOLution and Visionary Vision to zenith’s “See You”\nKeep the ASSEMBLE24 track handy and try it beside the later single",
+    "この青い部屋では、まず「치유 (Chiyu)」を流したかった\nEVOLutionとVisionary Visionを経て、zenithの「See You」までヨンジを追う\nASSEMBLE24の全員曲と後のシングル、聴き比べてみてほしい"
+  ],
+  "frame": [
+    "가장 뒤편의 유리에 가깝게 인화지를 걸었다\n유리는 사진 앞을 파랗게 덮지 않고, 사진 바깥에서만 깊이를 만든다",
+    "The print hangs near the far pane\nThe glass gives depth around it and leaves its color clear",
+    "一番奥のガラス近くにプリントを掛けた\nガラスの青は写真の周りだけに奥行きをつくる"
+  ],
+  "context": [
+    "서울 공연의 밝은 무대에서 잠시 돌아오면, 여기서는 오래 남는 한 줄의 테두리에 눈이 적응할 시간을 갖는다",
+    "On returning from the bright Seoul stage, give your eyes time to adjust to the single line that stays here",
+    "明るいソウル公演の舞台から戻って、ここに長く残る一本の縁に目が慣れるまで待つ"
+  ],
+  "material": [
+    "남청 유리 · 푸른 테두리",
+    "Indigo glass · blue edge",
+    "藍色のガラスと青い縁"
+  ],
+  "visual": [
+    "광원의 온도를 낮추면 가장 먼 면은 밝아서가 아니라 이웃한 면과의 대비로 남는다",
+    "As the light cools, the farthest pane stays legible through its contrast with the pane beside it",
+    "光が冷えると、最も遠い面は隣の面との差で最後まで見える"
+  ],
+  "detail": [
+    "가장 뒤의 유리 테두리와 바로 앞의 모서리 중 어느 쪽이 늦게까지 보이는지 비교한다",
+    "Compare the back pane with the nearest corner to see which edge lingers longest",
+    "一番奥のガラスの縁と手前の角\nどちらが最後まで見えるか、比べてみる"
+  ],
+  "discovery": [
+    "저녁 조명을 가장 어두운 쪽 가까이 낮추기",
+    "Dim the evening light almost all the way",
+    "夕方の光を、いちばん暗いところの手前まで落とす"
+  ],
+  "activity": {
+    "title": [
+      "zenith 〈See You〉 싱글",
+      "zenith · See You",
+      "zenith「See You」"
+    ],
+    "url": "https://www.joysound.com/web/search/song/1216963",
+    "date": "2026-11-01",
+    "dateKind": "release",
+    "trackRef": "see-you-01"
+  },
+  "songs": [
+    {
+      "track": "see-you-01",
+      "purpose": "dimension",
+      "note": [
+        "남청색이 가장 깊어지는 자리에서 zenith의 〈See You〉",
+        "zenith’s “See You” at the deepest shade of blue",
+        "藍色がいちばん深くなるところで、zenithの「See You」"
+      ]
+    },
+    {
+      "track": "assemble24-06",
+      "purpose": "soundtrack",
+      "note": [
+        "테두리의 밝기가 낮아지는 구간에 첫 완전체 음반의 수록곡을 놓았다",
+        "A track from the first full-lineup album sits where the edges begin to dim",
+        "縁の光が落ちるところに、初の24人アルバムから一曲を置く"
+      ]
+    },
+    {
+      "track": "performante-02",
+      "purpose": "dimension",
+      "note": [
+        "가장 앞쪽의 유리로 돌아오며 Visionary Vision의 타이틀을 고른다",
+        "Return to the nearest pane with the Visionary Vision lead track",
+        "手前のガラスへ戻りながらVisionary Visionのタイトル曲を選ぶ"
+      ]
+    }
+  ],
+  "quote": {
+    "id": "s12-voice-01",
+    "interview": "nocut",
+    "original": "24명의 생각과 말과 의견이 다 다르다 보니까",
+    "translation": [
+      null,
+      "Because all 24 of us have different thoughts, ways of speaking and opinions.",
+      "24人それぞれ、考えも言葉も意見も違うので。"
+    ],
+    "context": [
+      "〈LOVE&POP〉 Part 1 발표 현장에서 24인 활동의 재미를 설명한 대목",
+      "On what makes 24-member activities enjoyable, at the launch of LOVE&POP Part 1",
+      "『LOVE&POP』パート1の発表で、24人で活動する面白さについて"
+    ],
+    "timestamp": null,
+    "verifiedAt": "2026-11-28",
+    "speaker": "s12"
+  },
+  "verifiedAt": "2026-11-28"
+}

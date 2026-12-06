@@ -1,0 +1,16 @@
+{
+  "id": "s04",
+  "birth": "2004-12-04",
+  "profileSource": "https://www.triples-official.jp/profile/",
+  "reveal": {
+    "date": "2022-06-22",
+    "video": "https://www.youtube.com/watch?v=SHEG7dGmQNs",
+    "timeZone": "Asia/Seoul",
+    "method": "individual-reveal",
+    "introductionPublishedAtKst": "2022-06-22T21:00:15+09:00",
+    "videoTitle": "tripleS 트리플에스 : KimChaeYeon.SSS",
+    "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q"
+  },
+  "verifiedOn": "2026-11-28",
+  "verificationStatus": "VERIFIED"
+}

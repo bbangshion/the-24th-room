@@ -1,0 +1,40 @@
+{
+  "baseline": "the-24th-room-exhibition-expansion.zip",
+  "sha256": "ae3a2e67d41f38951b9ddbdd10edcf21ba5b3e6d9c293e72001b21d3fd1b3c31",
+  "groups": {
+    "portraits": {
+      "count": 96,
+      "bytes": 1712088,
+      "sameBytes": true
+    },
+    "entrance-art": {
+      "count": 8,
+      "bytes": 314134,
+      "sameBytes": true
+    },
+    "room-painters": {
+      "count": 25,
+      "bytes": 19365,
+      "sameBytes": true
+    },
+    "season-and-room-editorial": {
+      "count": 27,
+      "bytes": 120284,
+      "sameBytes": true
+    },
+    "preserved-exhibit-systems": {
+      "count": 6,
+      "bytes": 30503,
+      "sameBytes": true
+    }
+  },
+  "andlessPortraitsFromBaseline": 0,
+  "addedLogo": {
+    "path": "public/media/triples-mark.webp",
+    "bytes": 18342,
+    "pixelWidth": 264,
+    "pixelHeight": 440,
+    "mode": "lossless-webp-luminance-alpha",
+    "pixelDifferencesFromExtractedPNG": 0
+  }
+}

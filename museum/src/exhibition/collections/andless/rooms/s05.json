@@ -1,0 +1,115 @@
+{
+  "id": "s05",
+  "layout": "margin",
+  "order": [
+    "visual",
+    "behind",
+    "sound",
+    "voice",
+    "details"
+  ],
+  "palette": [
+    "#3d3a32",
+    "#89816b",
+    "#c8c2a8"
+  ],
+  "title": [
+    "문장 바깥의 자리",
+    "In the Margin of a Sentence",
+    "文の外側"
+  ],
+  "essay": [
+    "유연이 참여한 〈Dimension (AAA Ver.)〉과 〈Dreaming〉을 붙여 들었어요\n두 곡에 적힌 네 명을 하나씩 읽어 보면 유연 옆에 자리한 이름이 달라요\n이 방의 글줄도 눈금을 움직이는 만큼 서로 다른 사이를 두고 놓여요",
+    "YooYeon was one of four on Acid Angel from Asia’s Dimension (AAA Ver.)\nDreaming also credits her among four, in a different lineup\nPut the names on two separate lines and pay attention to the spacing\nAs the lines in this room close in, their individual letters briefly read as a single gray surface",
+    "ユヨンはAcid Angel from Asiaの「Dimension (AAA Ver.)」に続き、「Dreaming」でも四人の一人に名を連ねる\n二つは違う四人組だ\nそれぞれの名前を別の一行として読んでみる\n部屋の行間が狭まると、一文字ずつ見えていた線が一枚の灰色に見える"
+  ],
+  "frame": [
+    "가느다란 글줄이 사진의 빈 부분까지 침범하지 않도록 오른쪽 끝에 인화지를 붙였다\n활자의 폭보다 두 면의 거리가 중요했다",
+    "The print sits at the right edge so the fine rules stop before its open space\nThe span between fields mattered more than the width of the type",
+    "細い罫線が写真の余白に入り込まないよう、プリントを右端に据えた\n活字の幅より二つの面の距離を取った"
+  ],
+  "context": [
+    "〈Andless〉에서는 스물네 명이 한 화면을 채운다\n여기서는 사이가 넓어져야 앞서 붙어 보였던 선들이 읽힌다",
+    "Twenty-four performers fill the frame in “Andless.” On this proof, spacing opens up until lines that once seemed joined can be read separately",
+    "「Andless」では24人が一つの画面を満たす\n校正刷りでは間隔を広げると、くっついていた線が別々に読める"
+  ],
+  "material": [
+    "잉크 회색 · 아이보리 교정지",
+    "Ink grey · ivory proof paper",
+    "墨色と生成りの校正紙"
+  ],
+  "visual": [
+    "낮은 채도의 두 면은 활자와 인화지 사이가 열리고 닫힐 때도 서로 빛을 빼앗지 않는다",
+    "Low saturation lets the type and print keep their own light as the space between them opens and closes",
+    "彩度を落としたことで、あいだが開閉しても活字とプリントは互いの光を奪わない"
+  ],
+  "detail": [
+    "행간이 좁아지면 줄들이 먼저 하나의 회색 면처럼 보인다",
+    "Close up the leading and the rules begin to read as a single grey surface",
+    "行間を詰めると、罫線が先に一枚の灰色の面に見えてくる"
+  ],
+  "discovery": [
+    "왼쪽 눈금을 올려 행간을 가장 좁게",
+    "Raise the left marker to close the space between the lines",
+    "左の目盛りを上げて、行間をいちばん狭くする"
+  ],
+  "activity": {
+    "title": [
+      "〈Dreaming〉 가창 크레딧",
+      "Dreaming · named vocal credits",
+      "「Dreaming」歌唱クレジット"
+    ],
+    "url": "https://www.melon.com/album/detail.htm?albumId=11650131",
+    "date": "2024-11-26",
+    "dateKind": "release",
+    "trackRef": "dreaming-01"
+  },
+  "songs": [
+    {
+      "track": "access-05",
+      "purpose": "dimension",
+      "note": [
+        "〈Dimension〉의 여러 발매 중 이 줄에는 AAA 버전을 인쇄했다",
+        "This line is set in the AAA version of Dimension",
+        "「Dimension」の中で、この一行に置いたのはAAA版"
+      ]
+    },
+    {
+      "track": "dreaming-01",
+      "purpose": "participation",
+      "note": [
+        "〈Dreaming〉의 네 이름을 두 줄로 나눠 읽기",
+        "Read the four names on “Dreaming” across two lines",
+        "「Dreaming」に並ぶ四人の名前を、二行に分けて読む"
+      ]
+    },
+    {
+      "track": "beyond-beauty-04",
+      "purpose": "dimension",
+      "note": [
+        "촘촘한 교정지 사이로 새 제목을 한 줄 끼워 넣는다",
+        "Slip one more title into the tight setting of the proof",
+        "詰まった校正刷りに新しい題を一行差し込む"
+      ]
+    }
+  ],
+  "quote": {
+    "id": "s05-voice-01",
+    "interview": "nocut",
+    "original": "모두가 함께 즐길 수 있고 쉽게 느낄 수 있는 음악을 하고 싶다",
+    "translation": [
+      null,
+      "I want to make music that everyone can enjoy together and connect to easily.",
+      "みんなで楽しめて、すっと感じ取れる音楽をやりたいです。"
+    ],
+    "context": [
+      "〈Baby Flower〉의 후렴과 노래 방향에 관한 질문에서",
+      "On the chorus and musical direction of “Baby Flower.”",
+      "「Baby Flower」のサビと音楽の方向についての質問から"
+    ],
+    "timestamp": null,
+    "verifiedAt": "2026-11-28",
+    "speaker": "s05"
+  },
+  "verifiedAt": "2026-11-28"
+}

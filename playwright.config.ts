@@ -1,0 +1,13 @@
+import { defineConfig, devices } from '@playwright/test'
+
+const chrome = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
+export default defineConfig({
+  testDir: './tests/browser', workers: 1, timeout: 45_000,
+  use: { baseURL:'http://127.0.0.1:4173', serviceWorkers:'block',
+    launchOptions:chrome?{executablePath:chrome,args:['--no-sandbox','--disable-dev-shm-usage']}:undefined },
+  projects: [
+    { name:'desktop', use:{...devices['Desktop Chrome'],viewport:{width:1440,height:980}} },
+    { name:'mobile', use:{...devices['Pixel 7'],browserName:'chromium'} },
+  ],
+  webServer: { command: 'npm run preview -- --host 127.0.0.1 --port 4173 --strictPort', url:'http://127.0.0.1:4173', reuseExistingServer:true },
+})

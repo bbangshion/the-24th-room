@@ -1,0 +1,45 @@
+import type { Dataset, Datasets } from './model'
+
+type Unknown = Record<string, unknown>
+export function object(value: unknown): value is Unknown {
+  return !!value && typeof value === 'object' && !Array.isArray(value)
+}
+export const text = (value: unknown): value is string => typeof value === 'string' && value.length > 0
+export function publicUrl(value: unknown): value is string {
+  if (typeof value !== 'string' || !value.startsWith('https://')) return false
+  try { const parsed = new URL(value); return !parsed.username && !parsed.password && !parsed.port } catch { return false }
+}
+export const mediaPath = (value: unknown): value is string => typeof value === 'string' &&
+  ((/^(?:media|portraits)\/[\w./-]+\.(?:png|webp|avif|jpe?g)$/i.test(value) && !value.includes('..')) || publicUrl(value))
+const validDay = (value: unknown) => typeof value === 'string' && /^\d{4}-\d\d-\d\d$/.test(value) && Number.isFinite(Date.parse(value))
+const record = (value: unknown): value is Unknown => object(value) && text(value.id) && text(value.title) &&
+  (value.date === undefined || value.date === null || validDay(value.date)) && Array.isArray(value.members) &&
+  value.members.every(id => typeof id === 'string' && /^S(?:0[1-9]|1\d|2[0-4])$/.test(id))
+const onlyFields = (value: Unknown, fields: string[], check: (value: unknown) => boolean) => fields.every(field => value[field] === undefined || value[field] === null || check(value[field]))
+const image = (row: unknown) => record(row) && publicUrl(row.source) && onlyFields(row, ['image', 'high', 'original', 'back'], mediaPath)
+const photo = (row: unknown) => image(row) && (row as Unknown).kind === 'photo'
+const objekt = (row: unknown) => image(row) && (row as Unknown).kind === 'objekt' && ['season', 'klass', 'serial'].every(field => text((row as Unknown)[field]))
+const video = (row: unknown) => record(row) && /^[a-zA-Z\d_-]{11}$/.test(String(row.id)) &&
+  ['signal','stage','fancam','official','fan'].includes(String(row.kind)) && typeof row.official === 'boolean' &&
+  (row.tagged === undefined || Array.isArray(row.tagged))
+const event = (row: unknown) => record(row) && publicUrl(row.source) && validDay(row.date) &&
+  ['release','tour','broadcast','award','event','milestone','objekt','photo','birthday','notice'].includes(String(row.type)) &&
+  ['confirmed','announced','cancelled','postponed'].includes(String(row.status))
+const gravity = (row: unknown) => object(row) && text(row.id) && text(row.title) && text(row.topic) && text(row.result) &&
+  ['grand','event'].includes(String(row.type)) && /^\d{4}(?:-\d\d)?$/.test(String(row.date)) && publicUrl(row.source) && Array.isArray(row.candidates) && row.candidates.every(text)
+const list = (value: unknown, check: (value: unknown) => boolean) => {
+  if (!Array.isArray(value) || !value.every(check)) return false
+  return new Set(value.map(row => row.id)).size === value.length
+}
+const totals = (value: unknown) => object(value) && ['photos','objekts','videos','signal'].every(key => Number.isSafeInteger(value[key]) && Number(value[key]) >= 0)
+const validators: Record<Dataset, (value: Unknown) => boolean> = {
+  archive: value => list(value.photos, photo) && list(value.objekts, objekt) && !!((value.photos as []).length || (value.objekts as []).length),
+  videos: value => list(value.items, video) && !!(value.items as []).length,
+  latest: value => validDay(value.asOf) && validDay(value.editorialDate) && list(value.events, event) && list(value.gravity, gravity) &&
+    list(value.photos, photo) && list(value.videos, video) && object(value.officialPortraits) && Object.values(value.officialPortraits).every(photo) &&
+    totals(value.totals) && Array.isArray(value.sources) && value.sources.every(row => object(row) && text(row.label) && ['ok','retained'].includes(String(row.status))),
+}
+export function fromFeed<K extends Dataset>(key: K, value: unknown): Datasets[K] {
+  if (!object(value) || value.schema !== 1 || !validators[key](value)) throw new Error(`Invalid ${key} snapshot`)
+  return value as unknown as Datasets[K]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "s17",
+  "birth": "2006-04-12",
+  "profileSource": "https://www.triples-official.jp/profile/",
+  "reveal": {
+    "date": "2023-12-21",
+    "video": "https://www.youtube.com/watch?v=S33GV97KXGk",
+    "timeZone": "Asia/Seoul",
+    "method": "member-announcement",
+    "support": {
+      "title": [
+        "공개일 확인 자료",
+        "Reveal date reference",
+        "公開日の確認資料"
+      ],
+      "url": "https://triplesfans.com/members/lynn"
+    },
+    "announcedAt": "2023-12-21",
+    "announcementSource": "https://www.mk.co.kr/news/hot-issues/10905627",
+    "introductionPublishedAtKst": "2023-12-26T21:02:02+09:00",
+    "videoTitle": "tripleS 트리플에스 : Lynn.SSS",
+    "videoChannelId": "UCJnL-TBcsYrF2SLs7tmiC8Q"
+  },
+  "verifiedOn": "2026-11-28",
+  "verificationStatus": "VERIFIED"
+}

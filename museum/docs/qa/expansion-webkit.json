@@ -1,0 +1,17 @@
+{
+  "engine": "26.5",
+  "device": "iPhone 13 viewport emulation",
+  "checks": [
+    "root alias",
+    "JA editorial with source-language quote",
+    "focus, keyboard and Back",
+    "SVG map",
+    "rotation",
+    "PNG",
+    "optional night",
+    "chapter with six plates",
+    "guide navigation",
+    "locked ROOM 00"
+  ],
+  "result": "pass"
+}
