@@ -5,12 +5,15 @@ import { href } from '../../app/routes'
 import type { IntranetRoute } from '../../app/routes'
 import { ObjektModal, PhotoModal, VideoModal } from '../../components/Cards'
 import { ReleaseList } from '../../components/Statistics'
-import { Empty, Eyebrow, FeedNote, Heading, Pagination, SectionTitle, Select, Tabs, TextLink, TextSearch, formatted, usePagination } from '../../components/ui'
+import { Empty, Eyebrow, FeedNote, Heading, Pagination, SectionTitle, Select, TextLink, TextSearch, formatted, usePagination } from '../../components/ui'
 import { core, dimensionIndex, dimensionOptions, dimensions, eventLabels, memberIndex, memberOptions, members, namesOf, releases, videoLabels } from '../../data/catalog'
 import { useFeed } from '../../data/DataSyncService'
 import type { MemberId, Objekt, Photo, Video } from '../../data/model'
 import { matchWords, recordIndex, searchText, sortedOptions } from '../../data/search'
 import Schedule from './Schedule'
+import Gravity from '../gravity/Gravity'
+import { useGravityFeed } from '../../data/CompetitionFeeds'
+import type { GravityRecord } from '../../data/competitions'
 
 const archiveTabs=[['search','통합 검색'],['dimensions','디멘션'],['gravity','Gravity'],['schedule','캘린더'],['discography','디스코그래피'],['sources','자료 출처']] as const
 const tabs = new Map<string,string>(archiveTabs)
@@ -67,8 +70,32 @@ function Search({ params }: {params:URLSearchParams}) {
   </section>
 }
 
-function Dimensions({ initial }: {initial:string|null}) {
+function GravityBacklinks({ items, selected }: { items?:GravityRecord[]; selected?:string|null }) {
+  if (!items?.length) return null
+  const prioritized=selected ? [...items].sort((a,b)=>Number(b.id===selected)-Number(a.id===selected)) : items
+  return <details className="related-gravities" open={selected ? true : undefined}>
+    <summary>관련 Gravity · {prioritized.length}건</summary>
+    <div className="competition-links">{prioritized.map(row=><TextLink key={row.id} href={href('archive','gravity',undefined,row.id)}>{row.title}</TextLink>)}</div>
+  </details>
+}
+function useGravityBacklinks() {
+  const items=useGravityFeed().value?.items
+  return useMemo(()=>{
+    const result=new Map<string,GravityRecord[]>()
+    for (const row of items ?? []) {
+      const keys=new Set(row.targets.map(target=>`${target.type}:${target.id}`))
+      for (const key of keys) {
+        const group=result.get(key) ?? []
+        group.push(row)
+        result.set(key,group)
+      }
+    }
+    return result
+  },[items])
+}
+function Dimensions({ initial, gravity }: {initial:string|null;gravity:string|null}) {
   const [selected,setSelected]=useState(initial || 'all')
+  const backlinks=useGravityBacklinks()
   const [q,setQ]=useState('')
   const filtered=[...dimensions].reverse().filter(row=>(selected==='all'||row.id===selected)&&matchWords(recordIndex({...row,detail:row.highlight}),q))
   const labels:Record<string,string>={dimension:'유닛 디멘션',project:'프로젝트',group:'그룹',collaboration:'합작',performance:'투어 유닛','release-lineup':'가창 조합'}
@@ -77,38 +104,30 @@ function Dimensions({ initial }: {initial:string|null}) {
       <div className="dimension-title"><Eyebrow>{labels[row.kind] || row.kind} · {dateText(row.date)}</Eyebrow><h2>{row.title}</h2>{row.highlight&&<p>{row.highlight}</p>}</div>
       <div className="dimension-roster">{row.members.map(id=><a key={id} className="small-link" href={href('members',id)}>{memberIndex.get(id)?.ko || id}</a>)}</div>
       <TextLink href={row.source} external>출처 보기</TextLink>
+      <GravityBacklinks items={backlinks.get(`dimension:${row.id}`)} selected={selected===row.id ? gravity : undefined}/>
     </article>)}</div></section>
 }
-function Gravity() {
-  const feed=useFeed('latest')
-  const [kind,setKind]=useState('all')
-  const [year,setYear]=useState('all')
-  const [q,setQ]=useState('')
-  const rows=feed.value.gravity.filter(row=>(kind==='all'||row.type===kind)&&(year==='all'||row.date.startsWith(year))&&matchWords(searchText([row.title,row.topic,row.result,...row.candidates].join(' ')),q))
-  return <section aria-label="Gravity 결과 아카이브"><div className="filters"><TextSearch label="Gravity 검색" value={q} onChange={setQ}/><Select label="연도" value={year} onChange={setYear} choices={[all,...sortedOptions(feed.value.gravity.map(row=>row.date.slice(0,4)),'desc')]}/></div>
-    <Tabs label="Gravity 유형" value={kind} onChange={setKind} choices={[["all","전체"],["grand","Grand Gravity"],["event","Event Gravity"]]}/>
-    <div className="gravity-list">{rows.map(row=><details key={row.id}><summary><span>{dateText(row.date)} · {row.type==='grand'?'Grand':'Event'}</span><strong>{row.title}</strong><small>{row.result}</small></summary>
-      <div><p>{row.topic}</p>{row.candidates.length>0&&<><Eyebrow>투표 후보</Eyebrow><ul>{row.candidates.map(option=><li key={option}>{option}</li>)}</ul></>}
-      <TextLink href={row.source} external>투표 기록 원문</TextLink></div></details>)}</div>
-    {!rows.length&&<Empty>검색 조건에 맞는 Gravity 기록이 없어요</Empty>}
-  </section>
-}
-function Discography() {
+function Discography({ release, track, gravity }: {release:string|null;track?:string;gravity:string|null}) {
+  const [selection,setSelection]=useState(release || 'all')
+  const backlinks=useGravityBacklinks()
   const [year,setYear]=useState('all')
   const [dim,setDim]=useState('all')
   const [q,setQ]=useState('')
-  const rows=releases.filter(row=>(year==='all'||row.date.startsWith(year))&&(dim==='all'||row.dimension===dim)&&matchWords(recordIndex({...row,detail:row.tracks.map(track=>track.title).join(' ')}),q))
-  return <section><div className="filters"><TextSearch label="앨범 · 곡 검색" value={q} onChange={setQ}/><Select label="연도" value={year} onChange={setYear} choices={[all,...sortedOptions(releases.map(r=>r.date.slice(0,4)),'desc')]}/><Select label="디멘션" value={dim} onChange={setDim} choices={[all,...dimensionOptions]}/></div>
-    {rows.length?<ReleaseList list={rows}/>:<Empty>검색 조건에 맞는 앨범이 없어요</Empty>}</section>
+  const rows=releases.filter(row=>(selection==='all'||row.id===selection)&&(year==='all'||row.date.startsWith(year))&&(dim==='all'||row.dimension===dim)&&matchWords(recordIndex({...row,detail:row.tracks.map(track=>track.title).join(' ')}),q))
+  return <section><div className="filters"><TextSearch label="앨범 · 곡 검색" value={q} onChange={setQ}/><Select label="연도" value={year} onChange={setYear} choices={[all,...sortedOptions(releases.map(r=>r.date.slice(0,4)),'desc')]}/><Select label="디멘션" value={dim} onChange={setDim} choices={[all,...dimensionOptions]}/>
+      {selection!=='all' && <button className="button outline reset-button" type="button" onClick={()=>setSelection('all')}>전체 앨범</button>}</div>
+    {rows.length?<ReleaseList list={rows} activeId={selection} activeTrack={track} related={id=><GravityBacklinks items={backlinks.get(`release:${id}`)} selected={selection===id ? gravity : undefined}/>}/>:<Empty>검색 조건에 맞는 앨범이 없어요</Empty>}</section>
 }
 function Sources() {
   const data=useFeed('latest')
+  const coverage=data.value.coverage
   const links=[['tripleS 공식 채널','https://www.youtube.com/channel/UCJnL-TBcsYrF2SLs7tmiC8Q'],['tripleS Japan 공식 프로필',core.officialProfile],
-    ['Sony Music Japan','https://www.sonymusic.co.jp/artist/tripleS/'],['WAV ARCHIVE 공개 저장소','https://github.com/bbangshion/wav-archive'],
+    ['Sony Music Japan','https://www.sonymusic.co.jp/artist/tripleS/'],['WAV ARCHIVE 공개 저장소','https://github.com/bbangshion/wav-archive'],['Apollo · COSMO Gravity','https://apollo.cafe/gravity'],
     ['Objekt 공개 카탈로그','https://objekt.top/'],['멤버 대표 컬러 자료',core.colorSource]]
   return <section className="sources-page"><SectionTitle tag="SOURCE INDEX" title="자료 출처"/><p className="feed-note">등록일·공개일·공연일은 항목별 출처를 기준으로 표기</p>
     <div className="dimension-links">{links.map(([label,url])=><TextLink key={label} href={url} external>{label}</TextLink>)}</div>
     <div className="sources-state"><h3>동기화 상태</h3><p>데이터 기준일 {dateText(data.value.asOf)}</p>{data.value.sources.map(item=><div key={item.label}><span>{item.label}</span><span>{item.status==='ok'?`수신${typeof item.count==='number'?` · ${formatted(item.count)}건`:''}`:'이전 자료 유지'}</span></div>)}</div>
+    {coverage && <div className="sources-state"><h3>S01–S24 연결 검증</h3><p>프로필 · 디멘션 · 사진 · 영상 연결 누락 {formatted(coverage.issues.length)}건</p>{coverage.members.map(row=><div key={row.id}><span>{row.id} {memberIndex.get(row.id)?.ko}</span><span>디멘션 {row.dimensions} · 사진 {row.photos} · 영상 {row.videos}</span></div>)}</div>}
   </section>
 }
 
@@ -117,8 +136,8 @@ export default function Archive({route}:{route:IntranetRoute}) {
   return <div className="wrap page archive-page"><Heading tag="WAV ARCHIVE" title="The Archive" description="멤버, 디멘션, 영상과 활동 기록을 한곳에서"/>
     <nav className="tabs route-tabs" aria-label="WAV ARCHIVE 메뉴">{archiveTabs.map(([id,title])=><a key={id} href={href('archive',id)} aria-current={id===panel?'page':undefined}>{title}</a>)}</nav>
     <div className="feature-body" key={panel+route.query.toString()}>
-      {panel==='search'?<Search params={route.query}/>:panel==='schedule'?<Schedule initial={route.query.get('date')}/>:panel==='gravity'?<Gravity/>:
-        panel==='dimensions'?<Dimensions initial={route.query.get('dimension')}/>:panel==='discography'?<Discography/>:<Sources/>}
+      {panel==='search'?<Search params={route.query}/>:panel==='schedule'?<Schedule initial={route.query.get('date')}/>:panel==='gravity'?<Gravity params={route.query} detail={route.detail}/>:
+        panel==='dimensions'?<Dimensions initial={route.query.get('dimension')} gravity={route.query.get('gravity')}/>:panel==='discography'?<Discography release={route.query.get('release')} track={route.detail} gravity={route.query.get('gravity')}/>:<Sources/>}
     </div>
   </div>
 }

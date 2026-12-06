@@ -103,7 +103,13 @@ function IndividualRoom({member,openTicket}:{member:Member;openTicket:()=>void})
     <div className="room-navigation"><a className="text-link" href={href('exhibition')}><Map aria-hidden size={17}/>전시 평면도</a><span>ROOM {member.id.slice(1)} / 24</span><div>
       <a className="icon-button" aria-label={`이전 방 ${prev.ko}`} href={href('exhibition',prev.id)}><ArrowLeft aria-hidden size={18}/></a>
       <a className="icon-button" aria-label={`다음 방 ${next.ko}`} href={href('exhibition',next.id)}><ArrowRight aria-hidden size={18}/></a></div></div>
-    <div className="room-layout" onTouchStart={event=>{if((event.target as HTMLElement).closest('button,input,a'))return;const p=event.touches[0];swipe.current={x:p.clientX,y:p.clientY}}}
+    <div className="room-layout" onTouchStart={event=>{
+      swipe.current=null
+      if (event.touches.length!==1 || (event.target instanceof Element && event.target.closest('button,input,a,select,summary'))) return
+      const point=event.touches[0]
+      if (point.clientX<22 || point.clientX>window.innerWidth-22 || point.clientY>window.innerHeight-68 && window.innerWidth<=700) return
+      swipe.current={x:point.clientX,y:point.clientY}
+    }}
       onTouchCancel={()=>{swipe.current=null}} onTouchEnd={event=>{const start=swipe.current;swipe.current=null;if(!start)return;const p=event.changedTouches[0];const dx=p.clientX-start.x;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(p.clientY-start.y)*1.6) window.location.hash=href('exhibition',(dx<0?next:prev).id)}}>
       <RoomStage member={member}/>
       <article className="room-copy"><Eyebrow>{member.id} · {member.ko}</Eyebrow><h1 tabIndex={-1}>{member.room.title}</h1><div className="room-note">{member.room.note.split('\n').map(line=><p key={line}>{line}</p>)}</div>

@@ -8,6 +8,8 @@ import {
   parseProfilePhotos, parseRss, parseSonyPhotos, resource, sortNewest, url, videoId,
 } from './lib/records.mjs'
 import { atomically, auditMedia, fetchBody, mapLimit, optimize } from './lib/network.mjs'
+import { assertCoverage, checkCoverage, repairCoverage } from './lib/coverage.mjs'
+import { badgeChannel, badgeRss, badgeVideos, liveGravities, mergeGravities, updateBadgeWar, verifyCompetitions } from './lib/competitions.mjs'
 import {
   baseline, channel, editorialEvents, featuredVideos, gravity as curatedGravity, initialPhotoNotices,
   objektApi, officialProfile, ytRss,
@@ -37,6 +39,10 @@ const eras=makeEras(core)
 const oldArchive=await existing('archive',{photos:[],objekts:[]})
 const oldVideo=await existing('videos',{items:[]})
 const oldLatest=await existing('latest',{})
+const gravitySeed=await json(new URL('content/competitions/gravity.json',root))
+const badgeSeed=await json(new URL('content/competitions/badge-war.json',root))
+const oldGravity=await existing('gravity',gravitySeed)
+const oldBadgeWar=await existing('badge-war',badgeSeed)
 const stateFile=new URL('content/sync-audit.json',root)
 const oldAudit=await json(stateFile).catch(error=>{if(error.code==='ENOENT') return {history:{},rotation:0}; throw error})
 const artists=core.members.filter(m=>m.feature)
@@ -193,13 +199,19 @@ function checkData(archive,videos,latest) {
 
 if (verifyOnly) {
   checkData(oldArchive,oldVideo,oldLatest)
+  verifyCompetitions(oldGravity,oldBadgeWar,core,oldVideo)
+  const report=await checkCoverage(core,oldArchive,oldVideo,resolve(disk,'public'))
+  assertCoverage(report)
+  if (JSON.stringify(oldLatest.coverage)!==JSON.stringify(report)) throw new Error('Member coverage report is out of date')
+  if (oldLatest.syncedAt && (!/^\d{4}-\d\d-\d\dT/.test(oldLatest.syncedAt) || !Number.isFinite(Date.parse(oldLatest.syncedAt)))) throw new Error('Invalid sync timestamp')
+  console.log(`Verified ${report.members.length}/24 profiles, dimensions, photos and videos, ${oldGravity.items.length} Gravity records and ${oldBadgeWar.seasons.reduce((n,season)=>n+season.episodes.length,0)} Badge War videos`)
   const assets=[...oldArchive.photos.flatMap(r=>[r.image,r.high,r.original]),...oldArchive.objekts.flatMap(r=>[r.image,r.high])].filter(local)
   await mapLimit([...new Set(assets)],20,async path=>{
     if (!(await stat(resolve(disk,'public',path))).size) throw new Error(`Empty media asset: ${path}`)
   })
   console.log(`Verified ${oldArchive.photos.length} photo records, ${oldArchive.objekts.length} Objekts, ${oldVideo.items.length} videos, ${oldLatest.events.length} dated records`)
 } else {
-  const [objektRaw,signalRaw,calendar,rss,profile,sony,privateArchives]=await Promise.all([
+  const [objektRaw,signalRaw,calendar,rss,profile,sony,privateArchives,freshGravity,badgeRssEntries]=await Promise.all([
     snapshot('Objekt · objekt.top',async()=>{
       const raw=JSON.parse(await webText('objekt-live.json',objektApi))
       const parsed=normalizeObjects(raw,resolveMember,eras).filter(r=>!r.date || r.date<=day)
@@ -212,7 +224,12 @@ if (verifyOnly) {
     snapshot('tripleS Japan · 공식 프로필',async()=>parseProfilePhotos(await webText('official-profile.html',officialProfile),core)),
     sonyPhotos(),
     Promise.all(artists.map(personal)),
+    snapshot('COSMO Gravity · Apollo',()=>liveGravities(mergeGravities(gravitySeed,oldGravity,[]),core.members,day,
+      fixture?href=>webText(href.endsWith('/gravity')?'apollo-index.html':`apollo-${href.split('/').pop()}.html`,href):undefined)),
+    snapshot('배지전쟁 · 1theK Originals RSS',async()=>parseRss(await webText('badge-rss.xml',badgeRss),badgeChannel,resolveMember,eras,core.members)),
   ])
+  const gravities=mergeGravities(gravitySeed,oldGravity,freshGravity || [],core)
+  const badgeWar=updateBadgeWar(badgeSeed,oldBadgeWar,badgeRssEntries || [],day)
   const corrections=normalizeInbox()
   const objektFallback=objektRaw?[]:await snapshot('Objekt · WAV ARCHIVE 백업',async()=>normalizeObjects(await upstreamJson('wav-archive',cfg.files.objekt),resolveMember,eras).filter(r=>!r.date || r.date<=day))
   const objektMap=new Map(oldArchive.objekts.map(r=>[r.id,r]))
@@ -220,7 +237,7 @@ if (verifyOnly) {
   const objects=[...objektMap.values()].sort(sortNewest)
   const photos=mergePhotos([...corrections.photos,...(profile || []),...sony.photos,...initialPhotos,...privateArchives.flatMap(r=>r.photos),...basePhotos(),
     ...oldArchive.photos.filter(p=>!((profile || []).length && p.origin==='official-profile'))]).filter(r=>!r.date || r.date<=day)
-  const sourceVideos=mergeVideos([...corrections.videos, ...normalizeSignal(signalRaw,eras), ...(rss || []),
+  const sourceVideos=mergeVideos([...corrections.videos,...badgeVideos(badgeWar), ...normalizeSignal(signalRaw,eras), ...(rss || []),
     ...core.releases.flatMap(release=>release.tracks.filter(t=>t.video).map(track=>({id:track.video,title:track.title,kind:'official',official:true,
       date:release.date,members:track.members.length?track.members:release.members,era:release.title,dimension:release.dimension,channel:'tripleS official'}))),
     ...featuredVideos.map(v=>({...v,members:[],official:true,channel:'tripleS official'})),...privateArchives.flatMap(r=>r.videos),...oldVideo.items]
@@ -229,11 +246,14 @@ if (verifyOnly) {
   const known=new Set([...oldArchive.photos,...oldArchive.objekts].flatMap(r=>[r.original,r.image,r.source,r.back]))
   oldVideo.items.forEach(r=>known.add(`https://i.ytimg.com/vi/${r.id}/hqdefault.jpg`))
   oldLatest.events?.forEach(r=>known.add(r.source))
+  oldGravity.items.forEach(r=>known.add(r.source))
+  const badgeIds=new Set(badgeVideos(badgeWar).map(row=>row.id))
   const audit=skipAudit?{...oldAudit,checked:0,unverified:0,broken:new Set(Object.values(oldAudit.history).filter(r=>r.misses>=2).map(r=>r.href))}:
     await auditMedia({entries:[...photos.flatMap(r=>[{href:r.original || r.image,image:true,preferred:r.optimize},{href:r.source}]),
       ...objects.map(r=>({href:r.image,image:true})),...sourceVideos.flatMap(r=>[{href:`https://i.ytimg.com/vi/${r.id}/hqdefault.jpg`,image:true,preferred:r.date && r.date>=day.slice(0,8)+'01'},
-        ...(r.rss?[{href:`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${r.id}&format=json`,preferred:true}]:[])]),
-      ...editorialEvents.map(r=>({href:r.source})),...corrections.events.map(r=>({href:r.source}))],previous:oldAudit.history,
+        ...(r.rss||badgeIds.has(r.id)?[{href:`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${r.id}&format=json`,preferred:true}]:[])]),
+      ...editorialEvents.map(r=>({href:r.source})),...corrections.events.map(r=>({href:r.source})),
+      ...gravities.items.map(row=>({href:row.source})),...badgeWar.seasons.map(row=>({href:row.source}))],previous:oldAudit.history,
       known,rotation:oldAudit.rotation,limit:Number.isInteger(limit)&&limit>0?limit:180})
   const oldPhotos=new Map(oldArchive.photos.map(r=>[r.id,r]))
   const photoRecords=(await mapLimit(photos,8,async row=>{
@@ -260,15 +280,21 @@ if (verifyOnly) {
   const gravity = [...new Map([...curatedGravity,...arr(inbox.gravity)].map(row=>[row.id,row])).values()].sort(sortNewest)
   const archive={schema:1,photos:photoRecords,objekts:objectRecords}
   const videos={schema:1,items:videoRecords}
-  const latest={schema:1,editorialDate:baseline,asOf:sources.some(source=>source.status==='ok')?day:oldLatest.asOf || baseline,events,gravity,
-    photos:photoRecords.filter(r=>r.image && r.date && !r.reference).slice(0,12),
-    officialPortraits:Object.fromEntries(photoRecords.filter(r=>r.origin==='official-profile' && r.image).map(r=>[r.members[0],r])),
-    videos:videoRecords.filter(r=>r.official && r.date && !r.unavailable).slice(0,20),
-    totals:{photos:photoRecords.length,objekts:objectRecords.length,videos:videoRecords.length,signal:videoRecords.filter(r=>r.kind==='signal').length},
+  const {report:coverage,repaired}=await repairCoverage(core,archive,videos,resolve(disk,'public'))
+  assertCoverage(coverage)
+  if (repaired.length) console.log('Repaired member media links:',repaired)
+  const received=sources.some(source=>source.status==='ok')
+  const syncedAt=received && !fixture && !pinned ? new Date().toISOString() : oldLatest.syncedAt
+  const latest={schema:1,editorialDate:baseline,asOf:received?day:oldLatest.asOf || baseline,syncedAt,coverage,events,gravity,
+    photos:archive.photos.filter(r=>r.image && r.date && !r.reference).slice(0,12),
+    officialPortraits:Object.fromEntries(archive.photos.filter(r=>r.origin==='official-profile' && r.image).map(r=>[r.members[0],r])),
+    videos:videos.items.filter(r=>r.official && r.date && !r.unavailable).slice(0,20),
+    totals:{photos:archive.photos.length,objekts:archive.objekts.length,videos:videos.items.length,signal:videos.items.filter(r=>r.kind==='signal').length},
     sources:sources.sort((a,b)=>a.label.localeCompare(b.label,'ko')),
   }
   checkData(archive,videos,latest)
-  const products={archive,videos,latest}
+  verifyCompetitions(gravities,badgeWar,core,videos)
+  const products={archive,videos,gravity:gravities,'badge-war':badgeWar,latest}
   for (const [name,item] of Object.entries(products)) await atomically(fileURLToPath(dataFile(name)),jsonText(item))
   await atomically(fileURLToPath(stateFile),jsonText({history:audit.history,rotation:audit.rotation}))
   await atomically(resolve(disk,'src','data','core.json'),jsonText(core))
@@ -281,10 +307,19 @@ if (verifyOnly) {
       ...videoRecords.filter(r=>r.official && r.dimension).slice(0,20)])}
     await atomically(resolve(disk,'src','data','fallback.json'),jsonText({latest:seeds,archive:fallbackArchive,videos:fallbackVideos}))
   }
-  const referenced=new Set([...photoRecords.flatMap(r=>[r.image,r.high,r.original]),
+  const seedPath=resolve(disk,'src','data','fallback.json')
+  const fallback=await json(seedPath)
+  const offlineIds=new Set([...badgeIds,...gravities.items.flatMap(row=>row.targets.filter(target=>target.type==='video').map(target=>target.id))])
+  const mergedFallback={
+    ...fallback,
+    latest:{...fallback.latest,syncedAt,coverage},
+    videos:{schema:1,items:mergeVideos([...videos.items.filter(row=>offlineIds.has(row.id)),...fallback.videos.items])},
+  }
+  if (jsonText(fallback)!==jsonText(mergedFallback)) await atomically(seedPath,jsonText(mergedFallback))
+  const referenced=new Set([...archive.photos.flatMap(r=>[r.image,r.high,r.original]),
     ...arr((await json(new URL('src/data/fallback.json',root))).latest.photos).flatMap(r=>[r.image,r.high,r.original]),
     ...Object.values((await json(new URL('src/data/fallback.json',root))).latest.officialPortraits).flatMap(r=>[r.image,r.high])].filter(local).map(p=>basename(p)))
   const cache=resolve(disk,'public','media','cache')
   for (const file of await readdir(cache).catch(()=>[])) if (/^[a-z0-9-]+-(384|960)\.webp$/.test(file) && !referenced.has(file)) await rm(resolve(cache,file))
-  console.log(JSON.stringify({coverage:latest.totals,events:events.length,gravity:gravity.length,audited:audit.checked,unverified:audit.unverified,broken:audit.broken.size,sources:latest.sources},null,2))
+  console.log(JSON.stringify({coverage:latest.totals,events:events.length,gravity:gravities.items.length,badgeWar:badgeIds.size,coverageIssues:coverage.issues.length,syncedAt,audited:audit.checked,unverified:audit.unverified,broken:audit.broken.size,sources:latest.sources},null,2))
 }

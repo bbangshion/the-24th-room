@@ -70,6 +70,7 @@ export const featuredArchives = {
 }
 
 export const featuredVideos = [
+  { id:'y4Tq5gU44zc', date:'2026-09-24', title:'ANDLESS 서울 오프닝 의상 콘셉트 투표', dimension:'assemble26', era:'ANDLESS', kind:'official' },
   { id:'swRnA365whY', date:'2026-10-23', title:'Andless · Official Performance Stage @ ANDLESS in Seoul', dimension:'assemble26', era:'ANDLESS', kind:'stage' },
   { id:'hR_p621QYcw', date:'2026-10-20', title:'Andless · Official Dance Ver', dimension:'assemble26', era:'Andless', kind:'stage' },
 ]

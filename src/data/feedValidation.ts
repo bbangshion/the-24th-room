@@ -31,11 +31,18 @@ const list = (value: unknown, check: (value: unknown) => boolean) => {
   if (!Array.isArray(value) || !value.every(check)) return false
   return new Set(value.map(row => row.id)).size === value.length
 }
+const optionalSync = (value: unknown) => value === undefined || typeof value === 'string' &&
+  /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(value) && Number.isFinite(Date.parse(value))
+const count = (value: unknown) => Number.isSafeInteger(value) && Number(value) >= 0
+const coverage = (value: unknown) => value === undefined || object(value) && value.schema===1 && Array.isArray(value.members) &&
+  value.members.length===24 && value.members.every(row=>object(row) && /^S(?:0[1-9]|1\d|2[0-4])$/.test(String(row.id)) &&
+    typeof row.profile==='boolean' && count(row.photos) && count(row.videos) && count(row.dimensions)) &&
+  Array.isArray(value.issues)
 const totals = (value: unknown) => object(value) && ['photos','objekts','videos','signal'].every(key => Number.isSafeInteger(value[key]) && Number(value[key]) >= 0)
 const validators: Record<Dataset, (value: Unknown) => boolean> = {
   archive: value => list(value.photos, photo) && list(value.objekts, objekt) && !!((value.photos as []).length || (value.objekts as []).length),
   videos: value => list(value.items, video) && !!(value.items as []).length,
-  latest: value => validDay(value.asOf) && validDay(value.editorialDate) && list(value.events, event) && list(value.gravity, gravity) &&
+  latest: value => optionalSync(value.syncedAt) && coverage(value.coverage) && validDay(value.asOf) && validDay(value.editorialDate) && list(value.events, event) && list(value.gravity, gravity) &&
     list(value.photos, photo) && list(value.videos, video) && object(value.officialPortraits) && Object.values(value.officialPortraits).every(photo) &&
     totals(value.totals) && Array.isArray(value.sources) && value.sources.every(row => object(row) && text(row.label) && ['ok','retained'].includes(String(row.status))),
 }

@@ -10,7 +10,7 @@ const knownHosts = [
   'www.triples-official.jp','www.sonymusic.co.jp','www.ticketlink.co.kr','hellolive.tv',
   'linktr.ee','www.asiaartistawards.com','program.kbs.co.kr','world.kbs.co.kr','www.etnews.com',
   'sports.khan.co.kr','commons.wikimedia.org','upload.wikimedia.org','music.apple.com','www.melon.com',
-  'x.com','www.instagram.com','triples.fandom.com','static.wikia.nocookie.net','triplesfans.com','www.sina.cn',
+  'apollo.cafe','namu.moe','www.namu.moe','x.com','www.instagram.com','triples.fandom.com','static.wikia.nocookie.net','triplesfans.com','www.sina.cn',
 ]
 export const canFetch = href => {
   try {

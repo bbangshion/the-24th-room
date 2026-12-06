@@ -1,0 +1,56 @@
+import { useEffect, useRef } from 'react'
+import { href } from '../app/routes'
+import type { Section } from '../app/routes'
+import { navigation } from '../app/navigation'
+import { useFeed } from '../data/DataSyncService'
+import { kstTimestamp } from '../app/dates'
+
+const bottom = [
+  ['home','홈'],['exhibition','전시'],['archive','아카이브'],['media','미디어'],['my','MY WAV'],
+] as const
+
+export function MobileNavigation({ section }: { section:Section }) {
+  return <nav className="mobile-dock" aria-label="모바일 주 메뉴">
+    {bottom.map(([id,label])=>{
+      const Icon = navigation.find(item=>item.id===id)!.icon
+      return <a key={id} href={href(id)} aria-current={id===section?'page':undefined}><Icon size={19} strokeWidth={1.65} aria-hidden/><span>{label}</span></a>
+    })}
+  </nav>
+}
+
+export function LastUpdated() {
+  const { value } = useFeed('latest')
+  const display = kstTimestamp(value.syncedAt)
+  return <div className="last-updated">
+    <span>LAST UPDATED</span>{' '}<span aria-hidden>·</span>{' '}
+    {display ? <time dateTime={value.syncedAt}>{display}</time> : <span>동기화 시각 미확인</span>}
+  </div>
+}
+
+export function ScrollProgress() {
+  const bar = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    let frame = 0
+    function update() {
+      frame = 0
+      const root = document.scrollingElement
+      if (!root || !bar.current) return
+      const distance = root.scrollHeight - root.clientHeight
+      const ratio = distance > 0 ? Math.max(0, Math.min(root.scrollTop / distance,1)) : 0
+      bar.current.style.setProperty('--scroll-ratio',String(ratio))
+    }
+    const schedule = () => { if (!frame) frame=window.requestAnimationFrame(update) }
+    const layout = 'ResizeObserver' in window ? new ResizeObserver(schedule) : undefined
+    layout?.observe(document.body)
+    window.addEventListener('scroll',schedule,{passive:true})
+    window.addEventListener('resize',schedule,{passive:true})
+    schedule()
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame)
+      layout?.disconnect()
+      window.removeEventListener('scroll',schedule)
+      window.removeEventListener('resize',schedule)
+    }
+  },[])
+  return <div className="scroll-progress" aria-hidden="true"><span ref={bar}/></div>
+}

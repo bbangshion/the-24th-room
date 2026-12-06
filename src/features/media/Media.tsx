@@ -9,7 +9,9 @@ import { memberOptions } from '../../data/catalog'
 import { useFeed } from '../../data/DataSyncService'
 import type { MemberId, Video } from '../../data/model'
 import { recordIndex, searchText, sortedOptions } from '../../data/search'
-const tabs=[['all','전체'],['signal','SIGNAL'],['stage','음악방송 · 무대'],['fancam','직캠'],['official','공식 콘텐츠'],['latest','공식 최신 피드'],['saved','보관함'],['watched','시청 완료']] as const
+import { useGravityFeed } from '../../data/CompetitionFeeds'
+import BadgeWar from '../badgewar/BadgeWar'
+const tabs=[['all','전체'],['signal','SIGNAL'],['stage','음악방송 · 무대'],['fancam','직캠'],['official','공식 콘텐츠'],['latest','공식 최신 피드'],['badge-war','BADGE WAR'],['saved','보관함'],['watched','시청 완료']] as const
 const all = ['all','전체'] as const
 function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
   const feed=useFeed('videos')
@@ -19,6 +21,14 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
   const [year,setYear]=useState('all')
   const [kind,setKind]=useState('all')
   const [focus,setFocus]=useState<Video|null>(null)
+  const requestId=params.get('video')
+  const linkedId=requestId && /^[A-Za-z0-9_-]{11}$/.test(requestId) ? requestId : null
+  const requestedGravity=params.get('gravity')
+  const [linkedOpen,setLinkedOpen]=useState(Boolean(linkedId))
+  const liveGravity=useGravityFeed(Boolean(focus || (linkedId && linkedOpen)))
+  const linked=linkedId && feed.value.items.find(row=>row.id===linkedId)
+  const selection=focus || (linkedOpen ? linked || null : null)
+  const related=selection && liveGravity.value?.items.filter(row=>row.id===requestedGravity || row.targets.some(target=>target.type==='video' && target.id===selection.id))
   const deferred=useDeferredValue(q)
   const source=useMemo(()=>feed.value.items.filter(row=>mode==='all'||(mode==='latest'?row.rss:mode==='official'?row.official:mode==='saved'?wav.saved[row.id]:mode==='watched'?wav.watched[row.id]:row.kind===mode)),[feed.value,mode,wav.saved,wav.watched])
   const indexed=useMemo(()=>source.map(row=>({row,index:recordIndex(row)})),[source])
@@ -37,13 +47,16 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
     <FeedNote fallback={feed.status==='fallback'}/><p className="result-count" aria-live="polite"><Clapperboard size={15} aria-hidden/>영상 {formatted(items.length)}개</p>
     {items.length?<div className="media-grid" ref={page.section}>{page.rows.map(video=><VideoCard key={video.id} video={video} open={()=>setFocus(video)}/>)}</div>:<Empty>조건에 맞는 영상이 없어요</Empty>}
     <Pagination page={page.page} size={page.size} total={items.length} change={page.move}/>
-    {focus&&<VideoModal video={focus} onClose={()=>setFocus(null)}/>}
+    {linkedOpen && linkedId && !linked && <Empty action={<TextLink href={`https://www.youtube.com/watch?v=${encodeURIComponent(linkedId)}`} external>공식 영상</TextLink>}>이 영상은 원문에서 볼 수 있어요</Empty>}
+    {selection && <VideoModal video={selection} onClose={()=>{setFocus(null);setLinkedOpen(false)}}>
+      {related?.length ? <div className="competition-links">{related.map(row=><TextLink key={row.id} href={href('archive','gravity',undefined,row.id)}>Gravity · {row.title}</TextLink>)}</div> : requestedGravity ? <TextLink href={href('archive','gravity',undefined,requestedGravity)}>Gravity로 돌아가기</TextLink> : null}
+    </VideoModal>}
   </section>
 }
 export default function Media({route}:{route:IntranetRoute}) {
   const mode=tabs.some(([id])=>id===route.part)?route.part!:'all'
   return <div className="wrap page media-page"><Heading tag="SCREENING ROOM" title="Signal & Media" description="SIGNAL, 무대, 직캠과 tripleS 공식 채널의 새 영상"/>
     <nav className="tabs route-tabs" aria-label="미디어 메뉴">{tabs.map(([id,label])=><a key={id} aria-current={id===mode?'page':undefined} href={href('media',id)}>{label}</a>)}</nav>
-    <div className="feature-body"><MediaIndex key={mode+route.query.toString()} mode={mode} params={route.query}/></div>
+    <div className="feature-body">{mode==='badge-war'?<BadgeWar params={route.query}/>:<MediaIndex key={mode+route.query.toString()} mode={mode} params={route.query}/>}</div>
   </div>
 }

@@ -130,10 +130,17 @@ export interface Videos {
   schema: 1
   items: Video[]
 }
+export interface Coverage {
+  schema: 1
+  members: { id:MemberId; profile:boolean; dimensions:number; photos:number; videos:number }[]
+  issues: { id:MemberId; field:'profile'|'dimension'|'photo'|'video' }[]
+}
 export interface Latest {
   schema: 1
   editorialDate: string
   asOf: string
+  syncedAt?: string
+  coverage?: Coverage
   events: Activity[]
   gravity: Gravity[]
   photos: Photo[]

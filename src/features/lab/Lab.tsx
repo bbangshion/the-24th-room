@@ -1,10 +1,14 @@
 import { useMemo, useState } from 'react'
+import { href } from '../../app/routes'
 import type { IntranetRoute } from '../../app/routes'
 import { useToday } from '../../app/dates'
 import { Bars } from '../../components/Statistics'
-import { Eyebrow, FeedNote, Heading, Select, Tabs, formatted } from '../../components/ui'
+import { Eyebrow, FeedNote, Heading, Select, Tabs, TextLink, formatted } from '../../components/ui'
 import { dimensions, members, releases, videoLabels } from '../../data/catalog'
 import { useFeed } from '../../data/DataSyncService'
+import { useBadgeFeed, useGravityFeed } from '../../data/CompetitionFeeds'
+import { badgeTotals } from '../../data/competitions'
+import { CompetitionLoading } from '../../components/Competition'
 import { shuffle } from '../objekt/bracket'
 
 interface Question { question:string; options:string[]; answer:string }
@@ -35,6 +39,37 @@ function Quiz() {
     </div>{selected&&<div className="inline-actions"><p role="status">{selected===current.answer?'정답':`정답은 ${current.answer}`}</p><button type="button" className="button primary" onClick={()=>setPosition(position+1)}>{position===items.length-1?'결과 보기':'다음 문제'}</button></div>}</>}
   </section>
 }
+function CompetitionStatistics() {
+  const gravity=useGravityFeed()
+  const badge=useBadgeFeed()
+  const gravityBars=useMemo(()=>{
+    const rows=gravity.value?.items
+    return rows ? members.map(member=>({label:`${member.id} ${member.ko}`,count:rows.filter(row=>row.members.includes(member.id)).length,color:member.room.accent}))
+      .sort((a,b)=>b.count-a.count) : undefined
+  },[gravity.value])
+  const badgeBars=useMemo(()=>{
+    if (!badge.value) return
+    const counts=badgeTotals(badge.value.seasons)
+    return members.flatMap(member=>{
+      const row=counts.get(member.id)
+      return row ? [{label:`${member.id} ${member.ko}`,count:row.badges,color:member.room.accent,hint:`${row.seasons}시즌`}] : []
+    }).sort((a,b)=>b.count-a.count)
+  },[badge.value])
+  return <div className="statistics-grid lab-grid competition-lab">
+    <section className="stat-panel"><Eyebrow>GRAVITY</Eyebrow><h2>멤버별 Gravity 참여</h2>
+      <p className="feed-note">참여가 확인된 투표 기록마다 1회 집계</p>
+      {gravityBars ? <Bars data={gravityBars} label="Gravity 기록별 멤버 참여 횟수"/> :
+        <CompetitionLoading failed={gravity.status==='unavailable'} retry={gravity.retry}/>}
+      <TextLink href={href('archive','gravity')}>Gravity 기록</TextLink>
+    </section>
+    <section className="stat-panel"><Eyebrow>BADGE WAR</Eyebrow><h2>멤버별 배지 보유 합계</h2>
+      <p className="feed-note">시즌 종료 시점의 게임 배지 합계 · 기본 지급과 게임 정산 포함 · 베네핏과 외전 제외</p>
+      {badgeBars ? <Bars data={badgeBars} label="배지전쟁 게임 배지 누적"/> :
+        <CompetitionLoading failed={badge.status==='unavailable'} retry={badge.retry}/>}
+      <TextLink href={href('media','badge-war')}>배지전쟁 기록</TextLink>
+    </section>
+  </div>
+}
 function Dashboard() {
   const archive=useFeed('archive'),videos=useFeed('videos')
   const [scope,setScope]=useState('dimension')
@@ -63,6 +98,7 @@ function Dashboard() {
         <section className="stat-panel"><Eyebrow>MEDIA COVERAGE</Eyebrow><h2>영상 수집 현황</h2><Bars data={media} label="분류별 영상 수"/></section>
         <section className="stat-panel"><Eyebrow>CATALOG COVERAGE</Eyebrow><h2>사진 · Objekt</h2><Bars data={[{label:'사진',count:photoCount},{label:'Objekt',count:objektCount}]} label="사진 및 Objekt 수"/></section>
       </div></div>
+    <CompetitionStatistics/>
   </>
 }
 export default function Lab(_props:{route:IntranetRoute}) {

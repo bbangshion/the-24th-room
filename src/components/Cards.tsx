@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Bookmark, Check, Heart, Play } from 'lucide-react'
 import { useState } from 'react'
 import { dateText } from '../app/dates'
@@ -65,7 +66,7 @@ export function VideoCard({ video, open, interactive = true }: {video:Video;open
     </div>
   </article>
 }
-export function VideoModal({ video,onClose }: {video:Video;onClose:()=>void}) {
+export function VideoModal({ video,onClose,children }: {video:Video;onClose:()=>void;children?:ReactNode}) {
   const [loaded,setLoaded]=useState(false)
   const wav=useWav()
   return <Modal label={video.title} onClose={onClose} className="video-modal">
@@ -76,6 +77,7 @@ export function VideoModal({ video,onClose }: {video:Video;onClose:()=>void}) {
       <TextLink href={watchAt(video.id)} external>YouTube 원문</TextLink></div>
     <div className="card-actions"><button type="button" aria-pressed={!!wav.watched[video.id]} onClick={()=>toggleItem('watched',video.id)}><Check size={16} aria-hidden/>시청 완료 체크</button>
       <button type="button" aria-pressed={!!wav.saved[video.id]} onClick={()=>toggleItem('saved',video.id)}><Bookmark size={16} aria-hidden/>즐겨찾기</button></div>
+    {children}
   </Modal>
 }
 export function ObjektActions({ item }: {item:Objekt}) {

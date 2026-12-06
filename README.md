@@ -4,6 +4,8 @@ tripleS 24인의 독립 전시관, WAV ARCHIVE, YEONJI · HAYEON · SHION · CHA
 
 CREATED BY @bbangshion
 
+[버전 2.0 변경 사항과 검증 결과](./V2-VERIFICATION.md)
+
 ## 프로젝트 구조
 
 | 경로 | 내용 |
@@ -12,7 +14,7 @@ CREATED BY @bbangshion
 | `src/app/`, `src/components/` | 내비게이션, KST 날짜 계산, 개인 기록·백업, 공통 UI |
 | `src/data/` | `DataSyncService`, Web Worker, 검증 함수, 내장 기본 자료 |
 | `museum/` | 첨부본의 전시 소스, 24개 작품, 초상, 특별전, 오리지널 Objekt 컬렉션 |
-| `public/data/` | `archive.json`, `videos.json`, `latest.json` 배포 스냅샷 |
+| `public/data/` | `archive.json`, `videos.json`, `latest.json`, `gravity.json`, `badge-war.json` 배포 스냅샷 |
 | `public/media/` | 원본 표지 사진의 반응형 WebP와 출처가 있는 썸네일 |
 | `content/` | 멤버 컬러, 편집 기록, 신규 JSON 입력, 원본 경로, 링크 검사 상태 |
 | `scripts/` | 데이터 반입·정규화·검증·이미지 최적화, 전시와 PWA 빌드 |
@@ -26,11 +28,21 @@ CREATED BY @bbangshion
 | Home | 최근 활동과 새 사진·영상, 다음 발매와 멤버 기념일 D-DAY, ON THIS DAY, 8개 서비스 이동 |
 | Exhibition | 방 24개의 평면도와 초상 목록, 원본 작품 조작, 공간음, 스와이프·무작위·이어보기, 스탬프, 고유 번호와 PNG 관람권 |
 | Members | 24인 프로필, 연대기, 활동기별 사진·영상, Objekt, 디스코그래피, DNA. 기존 개인 아카이브 4인은 멤버 명단에서 바로 열 수 있습니다 |
-| WAV Archive | 멤버·디멘션·활동기·연도 검색, Gravity 후보와 결과, KST 캘린더, 음반·곡 검색, 출처 |
+| WAV Archive | 멤버·디멘션·활동기·연도 검색, Gravity 회차·후보·COMO·연결 자료, KST 캘린더, 음반·곡 검색, 출처 |
 | Objekt | 시즌·클래스·멤버 복수 필터, 앞뒷면, 소장과 위시, 수집률, 24인 토너먼트 |
-| Signal & Media | SIGNAL, 무대, 직캠, 공식 영상, YouTube RSS, 시청 체크와 보관함 |
-| WAV Lab | 디멘션 참여, 연도별 앨범·음원, 사진·Objekt·영상 수, 실데이터 퀴즈 |
+| Signal & Media | SIGNAL, 무대, 직캠, 공식 영상, YouTube RSS, 배지전쟁 시즌과 외전, 시청 체크와 보관함 |
+| WAV Lab | 디멘션 참여, 연도별 앨범·음원, 사진·Objekt·영상 수, Gravity 참여와 배지 보유량, 실데이터 퀴즈 |
 | My WAV | 최애 복수 저장, 입덕일, 연도별 PNG RECAP, 관람권, JSON 합치기·교체 복원 |
+
+## 휴대폰에서 v2 설치
+
+현재 기본 브랜치에 v1의 `package.json`이 있는 저장소에서는 압축을 푸는 과정 없이 아래 순서로 적용합니다
+
+1. `THE-24TH-ROOM-v2.zip`을 `main`의 최상단에 업로드하고 커밋
+2. 기존 `.github/workflows/auto-sync.yml`의 내용을 새 파일과 교체하고 커밋
+3. Actions의 **THE 24TH ROOM · Sync and Publish** 실행을 열어 빌드 및 배포 결과 확인
+
+워크플로우는 ZIP의 체크섬 목록으로 변경된 소스를 검증한 뒤 적용합니다. v1 설치 뒤 직접 수정한 파일과 겹치는 내용이 있으면 파일 경로를 표시하고 작업을 멈춥니다. 직접 덮어쓰는 경우 ZIP 안의 프로젝트 폴더 내용을 작업 브랜치의 저장소 루트에 올리면 됩니다
 
 ## 데이터 기준
 
@@ -53,7 +65,7 @@ CREATED BY @bbangshion
 ## 자동 동기화
 
 1. GitHub Actions는 매일 KST 03:17, 09:17, 15:17, 21:17에 예약 실행됩니다. `main`에 새 JSON이나 코드가 올라오거나 `Run workflow`를 실행해도 동작합니다. 서비스 상태에 따라 시작 시각이 늦어질 수 있습니다.
-2. `sync-media.mjs`가 YouTube 공식 Atom, WAV SIGNAL·일정 스냅샷, 공개 Objekt 카탈로그, 4인 GitHub 자료, tripleS Japan 프로필, Sony Music Japan 새 공지를 읽습니다. YouTube RSS의 짧은 보관 범위는 WAV의 SIGNAL 기록으로 보완합니다.
+2. `sync-media.mjs`가 YouTube 공식 Atom, WAV SIGNAL·일정 스냅샷, 공개 Objekt 카탈로그, 4인 GitHub 자료, tripleS Japan 프로필, Sony Music Japan 새 공지를 읽습니다. YouTube RSS의 짧은 보관 범위는 WAV의 SIGNAL 기록으로 보완합니다. Apollo의 공개 COSMO 투표와 1theK Originals의 배지전쟁 본편도 확인합니다.
 3. GitHub에 새 자료를 직접 추가할 때는 `content/inbox.json`을 편집합니다. 영상은 YouTube ID, Objekt는 슬러그, 사진은 콘텐츠 해시 또는 원문 URL, 일정은 ID와 날짜·제목으로 합칩니다. 운영 원본 `public/data/`도 빌드 전에 검증합니다. 잘못된 스키마나 빈 도감은 발행을 중단하고 이전 배포를 보존합니다.
 4. 새 사진, 최근 영상, 일정 링크를 우선 검사합니다. 이전 항목도 실행마다 범위를 돌려 검사합니다. 일시 오류는 유지하고 반복된 404·410은 누락 상태로 표시합니다. 원본이 있는 이미지에만 384px 및 960px WebP를 생성합니다. 외부 카탈로그가 제공하는 썸네일은 그대로 연결합니다.
 5. 검증된 스냅샷으로 정적 사이트를 빌드합니다. 같은 워크플로에서 스냅샷을 보관한 뒤 Pages에 배포하므로 GitHub 토큰으로 만든 커밋이 별도 워크플로를 시작하는 동작에 의존하지 않습니다.

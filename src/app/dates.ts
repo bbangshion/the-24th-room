@@ -14,6 +14,13 @@ export const ddi = (from: string, to: string) => {
   const delta = dayDistance(from, to)
   return delta === 0 ? 'D-DAY' : `D${delta > 0 ? '−' : '+'}${Math.abs(delta)}`
 }
+export function kstTimestamp(value?: string) {
+  if (!value) return
+  const epoch = Date.parse(value)
+  if (!Number.isFinite(epoch)) return
+  const local = new Date(epoch + 9 * 3_600_000).toISOString()
+  return `${local.slice(0,10).replaceAll('-','.')} ${local.slice(11,16)} KST`
+}
 export const dateText = (value?: string) => value ? value.replaceAll('-', '.') : '날짜 미상'
 export const upcomingOn = (events: Activity[], today: string) => events.filter(event => event.date >= today && !['cancelled','postponed'].includes(event.status)).sort((a,b) => a.date.localeCompare(b.date))
 export function useToday() {

@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, CalendarDays, MoveUpRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, CalendarDays, CircleDot, MoveUpRight, Swords } from 'lucide-react'
 import { useState } from 'react'
 import { dateText, ddi, upcomingOn, useToday } from '../../app/dates'
 import { navigation } from '../../app/navigation'
@@ -45,6 +45,10 @@ export default function Home(_props: {route:IntranetRoute}) {
     <nav className="wrap quick" aria-label="빠른 이동">{navigation.map(item=><a key={item.id} href={href(item.id)} className="quick-item">
       <item.icon aria-hidden size={20} strokeWidth={1.5}/><strong>{item.label}</strong><span>{item.korean}</span>
     </a>)}</nav>
+    <nav className="wrap archive-shortcuts" aria-label="기획 아카이브 바로가기">
+      <a href={href('archive','gravity')}><CircleDot size={18} aria-hidden/><span>GRAVITY</span><span>투표 아카이브</span><ArrowUpRight size={15} aria-hidden/></a>
+      <a href={href('media','badge-war')}><Swords size={18} aria-hidden/><span>BADGE WAR</span><span>시즌별 회차와 게임 기록</span><ArrowUpRight size={15} aria-hidden/></a>
+    </nav>
     <div className="wrap home-content">
       <section className="home-overview" aria-label="최근 활동 및 다음 일정">
         <div><SectionTitle tag="TIMELINE" title="최근 활동"><TextLink href={href('archive','schedule')}>전체 일정</TextLink></SectionTitle>
