@@ -1,0 +1,21 @@
+.optical-viewer{display:grid;gap:10px}
+.optical-scene{position:relative;display:block;aspect-ratio:3/4;width:min(100%,300px);margin-inline:auto;padding:0;border:0;background:transparent;perspective:1050px;touch-action:pan-y;user-select:none;cursor:grab;--optical-spin:0deg;--pointer-x:50%;--pointer-y:46%;--lenticular:0;--holo-A:#d6a675;--holo-B:#a6b9b4;--holo-C:#ac8db8;--foil-stripe:8px}
+.optical-scene:active{cursor:grabbing}
+.optical-rotor{position:absolute;inset:0;display:block;pointer-events:none;transform:rotateY(var(--optical-spin));transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+.optical-scene[data-spinning] .optical-rotor{will-change:transform}
+.optical-side{position:absolute;inset:0;display:block;overflow:hidden;border-radius:6px;isolation:isolate;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--panel-top);border:1px solid var(--line)}
+.optical-front{transform:translateZ(.15px)}
+.optical-back{transform:rotateY(180deg) translateZ(.15px)}
+.objekt-modal .optical-side .image-frame,.objekt-modal .optical-side .image-frame img{width:100%;height:100%;max-height:none;object-fit:contain;pointer-events:none}
+.optical-lenticular{position:absolute;inset:0;display:block;opacity:var(--lenticular);pointer-events:none}
+.optical-scene[data-spinning] .holo-foil{opacity:.38}
+.optical-scene[data-spinning] .holo-glare{opacity:.24}
+.optical-paper{display:flex;height:100%;flex-direction:column;justify-content:center;align-items:center;gap:22px;padding:16px;color:var(--ink);background:var(--panel)}
+.optical-paper strong{font:400 clamp(2.4rem,10vw,5rem) Instrument,Georgia,serif}
+.optical-mark{position:absolute;display:grid;gap:5px;inset:auto 8px 8px;background:#251c19ed;color:#ffeed8;text-align:start;padding:9px;border:1px solid #c4a788;overflow-wrap:anywhere;line-height:1.3}
+.optical-mark strong{font-size:.75rem;letter-spacing:.08em}
+.optical-mark span{font-size:.76rem}
+.optical-actions small,.optical-engraving small{color:var(--soft)}
+.optical-engraving{display:grid;gap:8px;padding:12px;border:1px solid var(--line)}
+.optical-engraving .button{justify-self:start}
+@media(prefers-reduced-motion:reduce){.optical-scene[data-back=false] .optical-rotor{transform:rotateY(0deg)}.optical-scene[data-back=true] .optical-rotor{transform:rotateY(180deg)}.optical-lenticular,.optical-scene .holo-foil,.optical-scene .holo-glare{display:none}}

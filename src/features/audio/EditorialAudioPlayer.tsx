@@ -1,7 +1,10 @@
+import './mixCopy'
 import { ChevronDown, Pause, Play, Volume2, VolumeX } from 'lucide-react'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import type { ReactNode, RefObject } from 'react'
-import { createAudioDirector } from '../../../museum/src/audio.js'
+import { useRoomSound } from './useRoomSound'
+import { mixChannels } from './mixState'
+import type { MixChannel,RoomMix } from './mixState'
 import { memberIndex, watchAt } from '../../data/catalog'
 import type { MemberId } from '../../data/model'
 import { t } from '../../i18n/locale'
@@ -21,6 +24,9 @@ interface EditorialAudio {
   volume: number
   error: boolean
   analyser?: AnalyserNode
+  mix: RoomMix
+  setMix: (channel: MixChannel, value: number) => void
+  playStamp: (roomId: MemberId) => void
   panelOpen: boolean
   openPanel: (trigger: HTMLElement | null) => void
   hidePanel: () => void
@@ -38,82 +44,28 @@ export function useEditorialAudio() {
 
 export function EditorialAudioProvider({ currentRoom, children }: {currentRoom?: MemberId; children: ReactNode}) {
   const [room,setRoom] = useState<MemberId>(currentRoom ?? 'S01')
-  const [playing,setPlaying] = useState(false)
-  const [pending,setPending] = useState(false)
-  const [volume,updateVolume] = useState(.46)
-  const [error,setError] = useState(false)
   const [panelOpen,setPanelOpen] = useState(false)
   const [source,setSource] = useState<PlayerSource>('inst')
   const [track,setTrack] = useState<Instrumental>(instrumentals[0])
   const opener = useRef<HTMLElement | null>(null)
-  const director = useRef<ReturnType<typeof createAudioDirector> | null>(null)
-  const toggling = useRef<ReturnType<typeof createAudioDirector> | null>(null)
   const selected = currentRoom ?? room
-
-  useEffect(() => {
-    if (currentRoom) setRoom(currentRoom)
-    director.current?.setRoom((memberIndex.get(selected)?.index ?? 1) - 1)
-  }, [currentRoom, selected])
-  useEffect(() => () => {
-    director.current?.dispose()
-    director.current = null
-    toggling.current = null
-  }, [])
-
+  const sound=useRoomSound((memberIndex.get(selected)?.index ?? 1)-1)
+  useEffect(()=>{if (currentRoom) setRoom(currentRoom)},[currentRoom])
   function openPanel(trigger: HTMLElement | null) {
     opener.current = trigger
     setPanelOpen(true)
   }
-
   function hidePanel() {
     setPanelOpen(false)
     opener.current?.focus({preventScroll:true})
     opener.current = null
   }
-
-  function stopRoomTone() {
-    const device = director.current
-    if (!device) return
-    director.current = null
-    toggling.current = null
-    device.dispose()
-    setPlaying(false)
-    setPending(false)
+  const audio:EditorialAudio = { ...sound,room:selected,panelOpen,openPanel,hidePanel,
+    toggle:()=>{setSource('room');return sound.toggle()},
+    playStamp:roomId=>{const member=memberIndex.get(roomId);if(member)sound.playStamp(member.index-1)},
   }
-
-  async function toggle() {
-    if (toggling.current) return
-    setSource('room')
-    const device = director.current ??= createAudioDirector({ visualize:true })
-    toggling.current = device
-    device.setVolume(volume)
-    device.setRoom((memberIndex.get(selected)?.index ?? 1) - 1)
-    setPending(true)
-    setError(false)
-    try {
-      const next = await device.toggle()
-      if (director.current === device) setPlaying(next)
-    } catch {
-      if (director.current === device) {
-        setError(true)
-        setPlaying(false)
-      }
-    } finally {
-      if (toggling.current === device) toggling.current = null
-      if (director.current === device) setPending(false)
-    }
-  }
-
-  function setVolume(value: number) {
-    if (!Number.isFinite(value)) return
-    const next = Math.min(1, Math.max(0, value))
-    updateVolume(next)
-    director.current?.setVolume(next)
-  }
-
-  const audio = { room:selected, playing, pending, error, volume, analyser:director.current?.analyser, panelOpen, openPanel, hidePanel, toggle, setVolume }
   return <Audio.Provider value={audio}>{children}
-    {panelOpen && <EditorialAudioPlayer source={source} changeSource={setSource} track={track} changeTrack={setTrack} stopRoomTone={stopRoomTone}/>}
+    {panelOpen && <EditorialAudioPlayer source={source} changeSource={setSource} track={track} changeTrack={setTrack} stopRoomTone={sound.stop}/>}
   </Audio.Provider>
 }
 
@@ -163,6 +115,8 @@ function useSpectrum(canvas: RefObject<HTMLCanvasElement | null>, analyser: Anal
   }, [canvas,analyser,playing])
 }
 
+const channelNames:Record<MixChannel,string>={pad:'신스 패드',crackle:'LP 크래클',rain:'빗소리',reverb:'공간 리버브'}
+
 function RoomToneControls() {
   const audio = useEditorialAudio()
   const [controls,setControls] = useState(false)
@@ -183,6 +137,18 @@ function RoomToneControls() {
     </div>
     <div id="editorial-audio-controls" hidden={!controls}>
       <label className="field range-field"><span>{t('공간음 크기')}</span><input type="range" min={0} max={1} step={.01} value={audio.volume} onChange={event => audio.setVolume(Number(event.target.value))}/></label>
+      <fieldset className="editorial-mixer"><legend>{t('공간음 믹서')}</legend>
+        {mixChannels.map(channel=><label className="field range-field" key={channel}>
+          <span>{t(channelNames[channel])} <output>{Math.round(audio.mix[channel]*100)}%</output></span>
+          <input type="range" aria-label={t(channelNames[channel])} min={0} max={1} step={.01} value={audio.mix[channel]}
+            onChange={event=>audio.setMix(channel,Number(event.target.value))}
+            onKeyDown={event=>{
+              if(event.key!=='Home' && event.key!=='End') return
+              event.preventDefault()
+              audio.setMix(channel,event.key==='Home'?0:1)
+            }}/>
+        </label>)}
+      </fieldset>
     </div>
     {audio.error && <p className="feed-note" role="status">{t('이 브라우저에서 공간음을 재생할 수 없어요')}</p>}
   </section>

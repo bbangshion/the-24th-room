@@ -60,7 +60,7 @@ export default function ChemistryAnalyzer({ initialLeft,initialRight }: { initia
   }
 
   return <section className="chemistry" aria-label={t('케미스트리 분석')}>
-    <SectionTitle tag="CHEMISTRY STUDY" title={t('두 멤버의 공동 기록')}/>
+    <SectionTitle tag="CHEMISTRY STUDY" title={t('두 멤버의 공동 기록')}><TextLink href={href('lab','dimension')}>{t('가상 디멘션 스튜디오')}</TextLink></SectionTitle>
     <div className="filters chemistry-controls">
       <Select label={t('첫 번째 멤버')} value={left} choices={flags.filter(([id])=>id!==right)} onChange={id=>{setLeft(id as MemberId);setPrint('idle')}}/>
       <Select label={t('두 번째 멤버')} value={right} choices={flags.filter(([id])=>id!==left)} onChange={id=>{setRight(id as MemberId);setPrint('idle')}}/>

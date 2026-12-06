@@ -24,7 +24,11 @@ const portraits=new Map<string,Promise<HTMLImageElement|null>>()
 export function portraitFor(member:Member) {
   const [high,small]=[localPortrait(member.portrait.high),localPortrait(member.portrait.image)]
   let pending=portraits.get(member.id)
-  if (pending) return pending
+  if (pending) {
+    portraits.delete(member.id)
+    portraits.set(member.id,pending)
+    return pending
+  }
   pending=(async()=>{
     for(const source of [...new Set([high,small,asset(`portraits/${member.id.toLowerCase()}-320.webp`)])]) {
       if(!source)continue
@@ -36,6 +40,10 @@ export function portraitFor(member:Member) {
     return null
   })()
   portraits.set(member.id,pending)
+  if(portraits.size>4){
+    const oldest=portraits.keys().next().value
+    if(oldest)portraits.delete(oldest)
+  }
   return pending
 }
 

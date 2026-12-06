@@ -8,6 +8,11 @@ export type Locale = typeof locales[number]
 const key = 'the-24th-archive.locale'
 type Copy = Record<string, [string, string, string?]>
 const dictionary: Copy = {...messages as unknown as Copy, ...recordCopy as unknown as Copy, ...v5Copy as unknown as Copy}
+export function registerCopy(copy: Record<string,string[]>) {
+  for(const [key,[en,ja,ko]] of Object.entries(copy)) {
+    if (en && ja) dictionary[key] ??= [en,ja,ko]
+  }
+}
 function normalizeLocale(value: unknown): Locale | undefined {
   return locales.find(lang=>lang===value)
 }

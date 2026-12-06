@@ -16,3 +16,32 @@
 .atelier-preview .holo-card{height:auto}
 .atelier-preview .holo-face{line-height:0}
 @media(prefers-reduced-motion:reduce){.holo-face{transform:none!important;will-change:auto!important}.holo-card[data-moving] .holo-foil{opacity:.10}.holo-glare{display:none}}
+
+/* Class coatings are painted only during interaction */
+.holo-card[data-moving]:not([data-interpolating]) .holo-face{will-change:auto}
+.holo-card[data-foil=first] .holo-foil,.optical-scene[data-foil=first] .holo-foil{
+  background:linear-gradient(125deg,#70401833,#ffe4a2dd,#b47b30a0,#ffe1accc,#4a301e44);
+  background-size:220% 220%;background-position:var(--pointer-x) var(--pointer-y);
+  mix-blend-mode:soft-light
+}
+.holo-card[data-foil=special] .holo-foil,.optical-scene[data-foil=special] .holo-foil{
+  background:repeating-linear-gradient(112deg,#fff0 0px,#fff5 2px,#fff0 4px,#fff0 11px),
+    linear-gradient(132deg,#231c2560,#eef8ffde,#919aaa88,#fff);
+  background-size:auto,230% 230%;background-position:center,var(--pointer-x) var(--pointer-y);
+  mix-blend-mode:screen
+}
+.holo-card[data-foil=double] .holo-foil,.optical-scene[data-foil=double] .holo-foil{
+  background:linear-gradient(125deg,#3c72b2,#be5b9a,#f4d081,#74d6ba,#506bd9);
+  background-size:250% 250%;background-position:var(--pointer-x) var(--pointer-y);mix-blend-mode:screen
+}
+.holo-card[data-foil=premier] .holo-foil,.optical-scene[data-foil=premier] .holo-foil{
+  background:repeating-linear-gradient(108deg,#ffffff34 0 1px,#0000 1px 6px),
+    linear-gradient(108deg,#d677a432,#f4d181,#77d9cc,#9847beaa,#fbe2a1);
+  background-size:auto,240% 240%;background-position:center,var(--pointer-x) var(--pointer-y);
+  mix-blend-mode:screen
+}
+.holo-card[data-foil=premier] .holo-face::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(105deg,#e8d69b65 0 2px,#0000 2px 9px);
+  mix-blend-mode:screen;opacity:var(--lenticular,0)
+}

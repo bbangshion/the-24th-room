@@ -1,5 +1,5 @@
 import { Check, Heart } from 'lucide-react'
-import { useState } from 'react'
+import { lazy, Suspense } from 'react'
 import { dateText } from '../../app/dates'
 import { toggleItem, useWav } from '../../app/wavState'
 import { memberIndex } from '../../data/catalog'
@@ -9,6 +9,8 @@ import { t } from '../../i18n/locale'
 import { memberNames, recordText } from '../../i18n/records'
 import { LazyImage, Modal, TextLink } from '../../components/ui'
 import { HolographicObjektCard } from '../hologram/HolographicObjektCard'
+
+const OpticalViewer=lazy(()=>import('../hologram/OpticalObjektViewer'))
 
 function ObjektActions({ item }: {item:Objekt}) {
   const state=useWav(), owned=!!state.owned[item.id], wish=!!state.wish[item.id]
@@ -24,11 +26,10 @@ export function ObjektCard({ item, open, readOnly=false }: {item:Objekt;open:()=
   </article>
 }
 export function ObjektModal({ item,onClose,readOnly=false }: {item:Objekt;onClose:()=>void;readOnly?:boolean}) {
-  const [back,setBack]=useState(false)
   const origin=media(item.original || item.image)
-  return <Modal label={recordText(item.title)} onClose={onClose} className="objekt-modal"><HolographicObjektCard klass={item.klass}><LazyImage as="span" src={back?item.back:item.original || item.image} backup={back?undefined:item.image} alt={`${recordText(item.title)} ${back?t('뒷면'):t('앞면')}`} label={item.serial} accent={item.colour}/></HolographicObjektCard>
-    <div className="photo-caption"><div><p>{item.season} · {item.klass} · {item.serial}</p><small>{memberNames(item.members) || t('단체 Objekt')}{item.date?t(' · 등록 {0}',dateText(item.date)):''}</small></div>
-    {item.back && <button className="button outline" type="button" onClick={()=>setBack(!back)}>{back?t('앞면 보기'):t('뒷면 보기')}</button>}</div>
+  return <Modal label={recordText(item.title)} onClose={onClose} className="objekt-modal">
+    <Suspense fallback={<LazyImage src={item.image} alt={recordText(item.title)} label={item.serial}/>}><OpticalViewer key={item.id} item={item} readOnly={readOnly}/></Suspense>
+    <div className="photo-caption"><div><p>{item.season} · {item.klass} · {item.serial}</p><small>{memberNames(item.members) || t('단체 Objekt')}{item.date?t(' · 등록 {0}',dateText(item.date)):''}</small></div></div>
     {!readOnly&&<ObjektActions item={item}/>}<div className="inline-actions"><TextLink href={item.source} external>{t('카탈로그 출처')}</TextLink>{origin && <TextLink href={origin} external>{t('고화질 원본')}</TextLink>}</div>
   </Modal>
 }

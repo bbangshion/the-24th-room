@@ -98,6 +98,7 @@ function IndividualRoom({member,openTicket}:{member:Member;openTicket:()=>void})
   if (member.officialPost) record.push({id:`room-post-${member.id}`,title:t('{0} · ANDLESS 콘셉트 포토',memberName(member)),kind:'photo',members:[member.id],date:member.officialDate,era:'ANDLESS',source:member.officialPost,credit:'tripleS official'})
   record.push(fallback)
   const stamped=!!wav.stamps[member.id]
+  const roomAudio=useEditorialAudio()
   useEffect(()=>{flagRoom(member.id)},[member.id])
   return <div className="wrap page exhibition-room" style={styleVar('--room-accent',member.room.accent)}>
     <div className="room-navigation"><a className="text-link" href={href('exhibition')}><Map aria-hidden size={17}/>{t('전시 평면도')}</a><span>ROOM {member.id.slice(1)} / 24</span><div>
@@ -114,7 +115,7 @@ function IndividualRoom({member,openTicket}:{member:Member;openTicket:()=>void})
       <RoomStage member={member}/>
       <article className="room-copy"><Eyebrow>{member.id} · {memberName(member)}</Eyebrow><h1 tabIndex={-1}>{member.room.title}</h1><div className="room-note">{note.split('\n').map(line=><p key={line}>{recordText(line)}</p>)}</div>
         {material && <p className="room-material">{recordText(material)}</p>}
-        <div className="inline-actions"><button type="button" className="button primary" aria-pressed={stamped} onClick={()=>flagRoom(member.id,true)}><Check size={17} aria-hidden/>{stamped?t('관람 완료'):t('관람 스탬프 찍기')}</button>
+        <div className="inline-actions"><button type="button" className="button primary" aria-pressed={stamped} onClick={()=>{flagRoom(member.id,true);if(!stamped)roomAudio.playStamp(member.id)}}><Check size={17} aria-hidden/>{stamped?t('관람 완료'):t('관람 스탬프 찍기')}</button>
           <button type="button" className="button outline" onClick={openTicket}><Ticket size={17} aria-hidden/>{t('관람권')}</button></div>
         <div className="inline-actions"><TextLink href={href('members',member.id)}>{t('멤버 아카이브')}</TextLink><PortraitCredit member={member}/></div>
       </article>

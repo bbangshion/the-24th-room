@@ -2,61 +2,14 @@ import { useEffect, useRef } from 'react'
 import type { PointerEvent } from 'react'
 import { observeOrientation } from './orientation'
 
-type Tick = (now: number) => boolean
-type Visibility = (visible: boolean) => void
+import { animateOptical, cancelOptical, observeOptical } from './opticalFrames'
+
 const motion = '(prefers-reduced-motion: reduce)'
-const observers = new Map<HTMLElement, Visibility>()
-const ticks = new Set<Tick>()
-let intersection: IntersectionObserver | undefined
-let frame = 0
-
-function step(now: number) {
-  frame = 0
-  for (const tick of ticks) {
-    if (!tick(now)) ticks.delete(tick)
-  }
-  if (ticks.size) frame = requestAnimationFrame(step)
-}
-
-function resume(tick: Tick) {
-  ticks.add(tick)
-  if (!frame) frame = requestAnimationFrame(step)
-}
-
-function stop(tick: Tick) {
-  ticks.delete(tick)
-  if (frame && !ticks.size) {
-    cancelAnimationFrame(frame)
-    frame = 0
-  }
-}
-
-function observe(element: HTMLElement, callback: Visibility) {
-  if (typeof IntersectionObserver !== 'function') {
-    // Unsupported browsers keep a static foil treatment.
-    return () => callback(false)
-  }
-  intersection ??= new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      observers.get(entry.target as HTMLElement)?.(entry.isIntersecting && entry.intersectionRatio > 0)
-    }
-  })
-  intersection.observe(element)
-  observers.set(element, callback)
-  return () => {
-    intersection?.unobserve(element)
-    observers.delete(element)
-    if (!observers.size) {
-      intersection?.disconnect()
-      intersection = undefined
-    }
-  }
-}
-
 const clamp = (number: number) => Math.min(1, Math.max(-1, number))
 
 export function useHolographicTilt() {
   const root = useRef<HTMLSpanElement>(null)
+  const bounds = useRef<DOMRect | null>(null)
   const handle = useRef<{ pointer: (event: PointerEvent<HTMLSpanElement>) => void; rest: () => void }>(null)
 
   useEffect(() => {
@@ -73,6 +26,7 @@ export function useHolographicTilt() {
       node!.style.setProperty('--pointer-y', `${(y * 50 + 50).toFixed(2)}%`)
       node!.style.setProperty('--tilt-x', `${(-y * 10).toFixed(2)}deg`)
       node!.style.setProperty('--tilt-y', `${(x * 11).toFixed(2)}deg`)
+      node!.style.setProperty('--lenticular', `${Math.max(0,(Math.abs(x)-.24)*.92).toFixed(3)}`)
     }
 
     function animate(now: number) {
@@ -92,6 +46,7 @@ export function useHolographicTilt() {
       }
       if (Math.max(Math.abs(x - targetX), Math.abs(y - targetY), Math.abs(velocityX), Math.abs(velocityY)) < .002) {
         x = targetX; y = targetY; velocityX = 0; velocityY = 0; previous = 0
+        node!.removeAttribute('data-interpolating')
         draw()
         if (!hovered && x === 0 && y === 0) node!.removeAttribute('data-moving')
         return false
@@ -101,10 +56,11 @@ export function useHolographicTilt() {
     }
 
     function clear() {
-      stop(animate)
+      cancelOptical(animate)
       hovered = false
       x = 0; y = 0; targetX = 0; targetY = 0; velocityX = 0; velocityY = 0; previous = 0
       node!.removeAttribute('data-moving')
+      node!.removeAttribute('data-interpolating')
       draw()
     }
 
@@ -112,7 +68,10 @@ export function useHolographicTilt() {
       if (!visible || preference.matches || document.hidden) return
       targetX = clamp(nextX); targetY = clamp(nextY)
       if (targetX !== 0 || targetY !== 0) node!.setAttribute('data-moving', '')
-      if (targetX !== x || targetY !== y || velocityX || velocityY) resume(animate)
+      if (targetX !== x || targetY !== y || velocityX || velocityY) {
+        node!.setAttribute('data-interpolating','')
+        animateOptical(animate,hovered?2:0,clear)
+      }
       else if (!hovered && x===0 && y===0) node!.removeAttribute('data-moving')
     }
 
@@ -126,17 +85,18 @@ export function useHolographicTilt() {
     handle.current = {
       pointer(event) {
         if (event.pointerType === 'touch' || !visible || preference.matches) return
-        const bounds = event.currentTarget.getBoundingClientRect()
-        if (!bounds.width || !bounds.height) return
+        const rect = bounds.current ??= event.currentTarget.getBoundingClientRect()
+        if (!rect.width || !rect.height) return
         hovered = true
-        aim((event.clientX - bounds.left) * 2 / bounds.width - 1, (event.clientY - bounds.top) * 2 / bounds.height - 1)
+        aim((event.clientX - rect.left) * 2 / rect.width - 1, (event.clientY - rect.top) * 2 / rect.height - 1)
       },
       rest() {
+        bounds.current=null
         hovered = false
         aim(0, 0)
       },
     }
-    const unobserve = observe(node, next => { visible = next; syncSensor() })
+    const unobserve = observeOptical(node, next => { visible = next; bounds.current=null; syncSensor() })
     preference.addEventListener('change', syncSensor)
     return () => {
       unobserve()

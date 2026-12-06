@@ -79,7 +79,7 @@ export default function WavShare({ token, exhibitionId }: {token?:string|null;ex
     </div>
   }
   return <section className="share-composer">
-    <SectionTitle tag="PORTABLE EXHIBITION" title={t('내 전시와 컬렉션 공유')}/>
+    <SectionTitle tag="PORTABLE EXHIBITION" title={t('내 전시와 컬렉션 공유')}><TextLink href={href('my','trade')}>{t('Objekt 교환표')}</TextLink></SectionTitle>
     <p className="feed-note">{t('공유 링크를 받은 사람은 선택한 기록의 사본을 볼 수 있어요')}</p>
     <div className="share-options">
       <fieldset><legend>{t('공유할 기록')}</legend>{Object.entries(toggles).map(([key,label])=>{

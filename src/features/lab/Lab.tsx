@@ -1,3 +1,4 @@
+import '../../i18n/v6-copy'
 import { memberName, nameFor, recordText } from '../../i18n/records'
 import { t, useLocale } from '../../i18n/locale'
 import { lazy, Suspense, useMemo, useState } from 'react'
@@ -16,6 +17,7 @@ import { shuffle } from '../objekt/bracket'
 
 const Cosmos=lazy(()=>import('../cosmos/Cosmos'))
 const Heatmap=lazy(()=>import('../heatmap/Heatmap'))
+const DimensionStudio=lazy(()=>import('../dimension/DimensionStudio'))
 const Chemistry=lazy(()=>import('../chemistry/ChemistryAnalyzer'))
 
 interface Question { question:string; subject:string; options:MemberId[]; answer:MemberId }
@@ -113,12 +115,12 @@ function Dashboard() {
   </>
 }
 export default function Lab({route}:{route:IntranetRoute}) {
-  const mode=route.part==='quiz'||route.part==='cosmos'||route.part==='heatmap'||route.part==='chemistry'?route.part:'stats'
-  const choices=[['stats',t('통계')],['quiz',t('WAV 퀴즈')],['cosmos','COSMOS NETWORK'],['heatmap',t('교차 통계')],['chemistry',t('케미스트리')]] as const
+  const mode=route.part==='quiz'||route.part==='cosmos'||route.part==='heatmap'||route.part==='chemistry'||route.part==='dimension'?route.part:'stats'
+  const choices=[['stats',t('통계')],['quiz',t('WAV 퀴즈')],['cosmos','COSMOS NETWORK'],['heatmap',t('교차 통계')],['chemistry',t('케미스트리')],['dimension',t('가상 디멘션')]] as const
   return <div className="wrap page lab-page"><Heading tag="WAV LAB" title="The Data Room" description={t('수록된 기록으로 보는 tripleS의 디멘션과 활동')}/>
     <Tabs label={t('WAV LAB 기능')} choices={choices} value={mode} onChange={next=>{window.location.hash=href('lab',next==='stats'?undefined:next)}}/>
     <div className="feature-body"><Suspense fallback={<p className="feed-note">{t('기록을 불러오는 중')}</p>}>
-      {mode==='stats'?<Dashboard/>:mode==='quiz'?<Quiz/>:mode==='heatmap'?<Heatmap/>:mode==='chemistry'?<Chemistry key={route.query.toString()} initialLeft={route.query.get('left')} initialRight={route.query.get('right')}/>:<Cosmos initial={route.query.get('member')}/>}
+      {mode==='stats'?<Dashboard/>:mode==='quiz'?<Quiz/>:mode==='heatmap'?<Heatmap/>:mode==='dimension'?<DimensionStudio/>:mode==='chemistry'?<Chemistry key={route.query.toString()} initialLeft={route.query.get('left')} initialRight={route.query.get('right')}/>:<Cosmos initial={route.query.get('member')}/>}
     </Suspense></div>
   </div>
 }

@@ -37,11 +37,11 @@ export interface ChemistryIndex {
   entries: Indexed<JointEntry>[]
 }
 
-function memberBit(id: MemberId) {
+export function memberBit(id: MemberId) {
   const number = /^S(0[1-9]|1\d|2[0-4])$/.exec(id)
   return number ? 1 << (Number(number[1]) - 1) : 0
 }
-function mask(ids: Iterable<MemberId>) {
+export function mask(ids: Iterable<MemberId>) {
   let result = 0
   for (const id of ids) result |= memberBit(id)
   return result
