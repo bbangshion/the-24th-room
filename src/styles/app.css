@@ -184,6 +184,9 @@ input[type='checkbox'],input[type='range']{accent-color:var(--accent)}
 .objekt-card .image-frame img{object-fit:contain}
 .media-hit img,.member-card img{transition:transform .24s ease}
 .media-hit:hover img,.member-card:hover img{transform:scale(1.027)}
+.image-frame.video-thumbnail img{position:absolute;inset:0;object-fit:contain;transform:none}
+.media-hit:hover .video-thumbnail img{transform:none}
+.video-thumbnail[data-image-backdrop]::before{content:'';position:absolute;z-index:-1;inset:-18px;background:var(--image-backdrop) center / cover no-repeat;filter:blur(13px) brightness(.55)}
 .media-info{padding:12px;border-top:1px solid var(--line);min-width:0}
 .media-info h3{font-size:.93rem;font-weight:665;line-height:1.42;margin:4px 0 0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .media-info h3 button{text-align:left}
@@ -214,9 +217,10 @@ input[type='checkbox'],input[type='range']{accent-color:var(--accent)}
 .video-embed,.video-preview{width:100%;aspect-ratio:16 / 9;border:0;position:relative;display:block}
 .video-preview>.image-frame{height:100%}
 .video-preview>.button{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
-.menu-list a{display:grid;grid-template-columns:24px 1fr 20px;align-items:center;gap:14px;padding:10px;border-bottom:1px solid var(--line)}
-.menu-list a[aria-current],.menu-list a:hover{color:var(--accent)}
-.menu-list a div{display:grid;gap:3px}
+.menu-list a,.menu-list .menu-music{display:grid;grid-template-columns:24px 1fr 20px;align-items:center;gap:14px;padding:10px;border-bottom:1px solid var(--line)}
+.menu-list .menu-music{width:100%;text-align:start}
+.menu-list a[aria-current],.menu-list a:hover,.menu-list .menu-music:hover{color:var(--accent)}
+.menu-list a div,.menu-list .menu-music div{display:grid;gap:3px}
 .menu-list strong{font-size:.89rem;letter-spacing:.055em}
 .menu-list span{font-size:.73rem;color:var(--muted)}
 .global-search,.stacked-form{display:grid;gap:14px}
@@ -661,7 +665,6 @@ html{scroll-behavior:smooth}
 .badge-episode{border:1px solid var(--line);background:var(--panel);min-width:0;display:flex;flex-direction:column;align-self:start}
 .badge-thumbnail{position:relative;display:block;overflow:hidden}
 .badge-thumbnail .image-frame{border-width:0 0 1px}
-.badge-thumbnail .image-frame img{object-fit:cover}
 .badge-thumbnail>svg{display:none}
 .badge-play{display:flex;align-items:center;gap:7px;position:absolute;inset:auto auto 10px 10px;padding:5px 9px;color:#f5f2eb;background:#0e0e10;font-size:.73rem}
 .badge-episode-body{padding:19px;display:grid;gap:8px}

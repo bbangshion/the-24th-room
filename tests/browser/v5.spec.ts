@@ -1,8 +1,21 @@
 import { readFile } from 'node:fs/promises'
 import { expect,test } from '@playwright/test'
+import type { Page } from '@playwright/test'
 
 const key='the-24th-room:platform:1'
 const a='divine02-chaewon-306z', b='divine02-chaeyeon-306z'
+
+async function openMusic(page: Page) {
+  const menu=page.getByRole('button',{name:'메뉴 열기'})
+  if (await menu.isVisible()) {
+    await menu.click()
+    await page.getByRole('dialog',{name:'전체 메뉴'}).getByRole('button',{name:/^음악/}).click()
+    return menu
+  }
+  const opener=page.getByRole('button',{name:'음악 플레이어 열기'})
+  await opener.click()
+  return opener
+}
 
 test('hologram follows pointer or permitted orientation and respects reduced motion',async({page,isMobile})=>{
   if (isMobile) await page.addInitScript(()=>{
@@ -104,7 +117,10 @@ test('share file opens read-only and invalid token recovers without modifying lo
 
 test('ambient vinyl starts by gesture and follows room navigation without resetting playback',async({page})=>{
   await page.goto('/#/exhibition/S01')
-  const player=page.getByRole('complementary',{name:'앰비언트 플레이어'})
+  await openMusic(page)
+  const panel=page.getByRole('complementary',{name:'음악 플레이어'})
+  await panel.getByRole('button',{name:'전시 공간음'}).click()
+  const player=panel.getByRole('region',{name:'앰비언트 플레이어'})
   await expect(player).toContainText('S01')
   await player.getByRole('button',{name:'앰비언트 재생'}).click()
   await expect(player.getByRole('button',{name:'앰비언트 정지'})).toHaveAttribute('aria-pressed','true')
@@ -114,11 +130,79 @@ test('ambient vinyl starts by gesture and follows room navigation without resett
     for (let index=3;index<pixels.length;index+=4) if (pixels[index]>0) return true
     return false
   })).toBe(true)
+  await panel.getByRole('button',{name:'플레이어 숨기기'}).click()
+  await expect(panel).toHaveCount(0)
   await page.evaluate(()=>{location.hash='/exhibition/S24'})
+  await openMusic(page)
   await expect(player).toContainText('S24')
   await expect(player.getByRole('button',{name:'앰비언트 정지'})).toBeVisible()
   await player.getByRole('button',{name:'볼륨 조절 열기'}).click()
   await expect(player.getByRole('slider',{name:'공간음 크기'})).toBeVisible()
   await player.getByRole('button',{name:'앰비언트 정지'}).click()
   await expect(player.getByRole('button',{name:'앰비언트 재생'})).toHaveAttribute('aria-pressed','false')
+})
+
+test('official instrumentals are opt-in, selectable and removed when the music panel is hidden',async({page,isMobile})=>{
+  if (isMobile) await page.setViewportSize({width:320,height:695})
+  await page.route('https://www.youtube-nocookie.com/embed/**',route=>route.fulfill({
+    contentType:'text/html',body:'<!doctype html><title>Official player</title>',
+  }))
+  await page.goto('/#/media')
+  const panel=page.getByRole('complementary',{name:'음악 플레이어'})
+  await expect(panel).toHaveCount(0)
+  const opener=await openMusic(page)
+  await expect(panel).toBeVisible()
+  await expect(panel.locator('iframe')).toHaveCount(0)
+  await panel.getByRole('combobox',{name:'INST 곡 선택'}).selectOption({label:'Midnight Flower'})
+  await expect(panel.getByRole('link',{name:'YouTube에서 듣기'})).toHaveAttribute('href','https://www.youtube.com/watch?v=0TiGNAjGs6k')
+  await panel.getByRole('button',{name:'INST 재생'}).click()
+  const video=panel.getByTitle('tripleS · Midnight Flower (Instrumental)')
+  await expect(video).toBeVisible()
+  await expect(video).toHaveAttribute('src',/\/embed\/0TiGNAjGs6k\?autoplay=1&playsinline=1$/)
+  const frame=await video.boundingBox()
+  expect(frame?.width).toBeGreaterThanOrEqual(200)
+  expect(frame?.height).toBeGreaterThanOrEqual(200)
+  if (isMobile) {
+    const bounds=await panel.boundingBox()
+    const dock=await page.locator('.mobile-dock').boundingBox()
+    expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(320)
+    expect(bounds!.y+bounds!.height).toBeLessThanOrEqual(dock!.y)
+  }
+  await panel.getByRole('button',{name:'플레이어 숨기기'}).click()
+  await expect(panel).toHaveCount(0)
+  await expect(page.locator('iframe')).toHaveCount(0)
+  await expect(opener).toBeFocused()
+  await openMusic(page)
+  await expect(panel.getByRole('combobox',{name:'INST 곡 선택'})).toHaveValue('0TiGNAjGs6k')
+  await expect(panel.locator('iframe')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(panel).toHaveCount(0)
+})
+
+test('media thumbnails preserve the whole frame and fall back to a filled 4:3 preview',async({page,isMobile})=>{
+  await page.route('https://i.ytimg.com/vi/**',route=>{
+    if (route.request().url().endsWith('/mqdefault.jpg')) return route.fulfill({status:404,body:''})
+    return route.fulfill({
+      contentType:'image/svg+xml',
+      body:'<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="480" height="360" fill="#bc8760"/></svg>',
+    })
+  })
+  await page.goto('/#/media?q=Christmas+is+Andless')
+  const hit=page.getByRole('button',{name:'Christmas is Andless 재생',exact:true}).first()
+  await hit.scrollIntoViewIfNeeded()
+  const thumbnail=hit.locator('.video-thumbnail')
+  const image=thumbnail.locator('img')
+  await expect(image).toHaveAttribute('src',/\/hqdefault\.jpg$/)
+  await expect(image).toHaveAttribute('loading','lazy')
+  await expect(thumbnail).toHaveAttribute('data-image-backdrop','')
+  if (!isMobile) await hit.hover()
+  await expect(image).toHaveCSS('object-fit','contain')
+  await expect(image).toHaveCSS('transform','none')
+  const {width,height}=await thumbnail.boundingBox() ?? {width:0,height:1}
+  expect(width/height).toBeCloseTo(16/9,1)
+  const imageBounds=await image.boundingBox()
+  expect(imageBounds?.width).toBeCloseTo(width)
+  expect(imageBounds?.height).toBeCloseTo(height)
+  await hit.click()
+  await expect(page.getByRole('dialog').locator('.video-thumbnail img')).toHaveCSS('object-fit','contain')
 })

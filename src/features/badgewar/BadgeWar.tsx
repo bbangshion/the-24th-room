@@ -7,7 +7,8 @@ import { href } from '../../app/routes'
 import { toggleItem, useWav } from '../../app/wavState'
 import { CompetitionLoading, MemberLinks } from '../../components/Competition'
 import { Bars } from '../../components/Statistics'
-import { Empty, External, Eyebrow, FeedNote, LazyImage, SectionTitle, Tabs, TextLink, formatted } from '../../components/ui'
+import { Empty, External, Eyebrow, FeedNote, SectionTitle, Tabs, TextLink, formatted } from '../../components/ui'
+import { VideoThumbnail } from '../../components/VideoThumbnail'
 import { memberIndex } from '../../data/catalog'
 import { useBadgeFeed } from '../../data/CompetitionFeeds'
 import { badgeTotals } from '../../data/competitions'
@@ -20,7 +21,7 @@ const rankLabel = (id: string) => `${id} ${nameFor(id as `S${string}`)}`
 function Episode({ episode, watched }: { episode:BadgeEpisode; watched:boolean }) {
   return <article className="badge-episode" id={`episode-${episode.id}`} tabIndex={-1} data-reveal>
     <External href={clip(episode.id)} className="badge-thumbnail">
-      <LazyImage src={`https://i.ytimg.com/vi/${episode.id}/hqdefault.jpg`} alt="" label="BADGE WAR" aspect="16 / 9" />
+      <VideoThumbnail id={episode.id} label="BADGE WAR"/>
       <span className="badge-play"><Play size={16} aria-hidden/>{t('공식 본편')}</span>
     </External>
     <div className="badge-episode-body">

@@ -10,7 +10,7 @@ export const dimensionOptions = [...dimensions].reverse().map(dimension => [dime
 export const studioMembers = members.filter(member => member.feature)
 export const columns = dimensions.filter(dimension => ['moon', 'sun', 'neptune', 'zenith'].includes(dimension.id))
 export const namesOf = (ids: MemberId[]) => ids.length === 24 ? 'tripleS 24인' : ids.map(id => memberIndex.get(id)?.ko || id).join(' · ')
-export const thumbOf = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`
+export const thumbOf = (id: string, quality: 'mqdefault' | 'hqdefault' = 'mqdefault') => `https://i.ytimg.com/vi/${id}/${quality}.jpg`
 export const watchAt = (id: string) => `https://www.youtube.com/watch?v=${id}`
 export const eventLabels: Record<EventKind, string> = {
   release: '발매', tour: '공연', broadcast: '방송', award: '시상식', event: '행사', milestone: '기록', objekt: 'Objekt', photo: '사진', birthday: '생일', notice: '공지',

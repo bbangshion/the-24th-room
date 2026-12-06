@@ -6,10 +6,11 @@ import { useState } from 'react'
 import { dateText } from '../app/dates'
 import { href } from '../app/routes'
 import { toggleItem, useWav } from '../app/wavState'
-import { eventLabels, memberIndex, thumbOf, videoLabels, watchAt } from '../data/catalog'
+import { eventLabels, memberIndex, videoLabels, watchAt } from '../data/catalog'
 import { useFeed } from '../data/DataSyncService'
 import type { Activity, Member, Photo, Video } from '../data/model'
 import { External, LazyImage, Modal, TextLink, styleVar } from './ui'
+import { VideoThumbnail } from './VideoThumbnail'
 
 export function MemberPortrait({ member, className = '', high=false }: { member: Member; className?:string; high?:boolean }) {
   const { value }=useFeed('latest')
@@ -57,7 +58,7 @@ export function VideoCard({ video, open, interactive = true }: {video:Video;open
   const watched=!!state.watched[video.id]
   return <article className="media-card video-card">
     <button type="button" className="media-hit" onClick={open} aria-label={t('{0} 재생',recordText(video.title))}>
-      <LazyImage src={video.unavailable?undefined:thumbOf(video.id)} alt="" label="VIDEO" />
+      <VideoThumbnail id={video.id} unavailable={video.unavailable}/>
       <span className="video-play"><Play aria-hidden size={17} fill="currentColor"/></span>
     </button>
     <div className="media-info"><div className="mini-meta">{t(videoLabels[video.kind])}<span>{video.date?dateText(video.date):''}</span></div><h3><button type="button" onClick={open}>{recordText(video.title)}</button></h3>
@@ -73,7 +74,7 @@ export function VideoModal({ video,onClose,children }: {video:Video;onClose:()=>
   const wav=useWav()
   return <Modal label={recordText(video.title)} onClose={onClose} className="video-modal">
     {loaded?<iframe className="video-embed" title={recordText(video.title)} src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>:
-      <button type="button" className="video-preview" onClick={()=>setLoaded(true)}><LazyImage src={video.unavailable?undefined:thumbOf(video.id)} alt="" label="VIDEO"/><span className="button primary"><Play size={16} aria-hidden/>{t('YouTube 영상 불러오기')}</span></button>}
+      <button type="button" className="video-preview" onClick={()=>setLoaded(true)}><VideoThumbnail id={video.id} unavailable={video.unavailable}/><span className="button primary"><Play size={16} aria-hidden/>{t('YouTube 영상 불러오기')}</span></button>}
     <div className="photo-caption"><div><p>{video.channel || videoLabels[video.kind]}{video.date?` · ${dateText(video.date)}`:''}</p>
       {video.members.length>0 && <small>{memberNames(video.members)}</small>}{!video.members.length && !!video.tagged?.length && <small>{t('출연 확인 전 ·')+ ' '}{memberNames(video.tagged)}</small>}</div>
       <TextLink href={watchAt(video.id)} external>{t('YouTube 원문')}</TextLink></div>

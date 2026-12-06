@@ -1,4 +1,4 @@
-import { ArrowUpRight, Menu, Moon, Search, Sun } from 'lucide-react'
+import { ArrowUpRight, Menu, Moon, Music2, Search, Sun } from 'lucide-react'
 import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { ErrorInfo, ReactNode } from 'react'
 import { useScrollReveal } from './useScrollReveal'
@@ -13,7 +13,7 @@ import Home from '../features/home/Home'
 import { locales, setLocale, useLocale, t } from '../i18n/locale'
 import { memberIndex } from '../data/catalog'
 import type { MemberId } from '../data/model'
-import { EditorialAudioProvider } from '../features/audio/EditorialAudioPlayer'
+import { EditorialAudioProvider, useEditorialAudio } from '../features/audio/EditorialAudioPlayer'
 
 const CommandPalette=lazy(()=>import('../features/command/CommandPalette'))
 
@@ -45,7 +45,9 @@ function Wordmark() {
 }
 function Header({ section }: {section:Section}) {
   const {theme}=useWav()
+  const audio=useEditorialAudio()
   const [modal,setModal]=useState<'menu'|'search'|null>(null)
+  const menuButton=useRef<HTMLButtonElement>(null)
   const locale=useLocale()
   const next=theme==='dark'?'light':'dark'
   const themeLabel=theme==='dark'?t('라이트 모드'):t('다크 모드')
@@ -67,19 +69,28 @@ function Header({ section }: {section:Section}) {
         <button key={lang} type="button" aria-pressed={locale===lang} aria-label={({ko:'한국어',en:'English',ja:'日本語'})[lang]} onClick={()=>setLocale(lang)}>{lang.toUpperCase()}</button>)}</div>
       <button type="button" className="icon-button" aria-label={t('통합 검색 열기')} aria-keyshortcuts="Meta+K Control+K" title={t('통합 검색')} onClick={()=>setModal('search')}><Search size={18} aria-hidden/></button>
       <button type="button" className="icon-button" aria-label={themeLabel} title={themeLabel} onClick={()=>setTheme(next)}><ThemeIcon size={18} aria-hidden/></button>
-      <button type="button" className="icon-button menu-toggle" aria-label={t('메뉴 열기')} onClick={()=>setModal('menu')}><Menu size={21} aria-hidden/></button>
+      <button type="button" className="icon-button audio-open-desktop" aria-label={t(audio.panelOpen?'플레이어 숨기기':'음악 플레이어 열기')}
+        title={t('음악')} aria-expanded={audio.panelOpen} onClick={event=>audio.panelOpen?audio.hidePanel():audio.openPanel(event.currentTarget)}><Music2 size={18} aria-hidden/></button>
+      <button type="button" ref={menuButton} className="icon-button menu-toggle" aria-label={t('메뉴 열기')} onClick={()=>setModal('menu')}><Menu size={21} aria-hidden/></button>
     </div>
   </div><div className="header-edition wrap"><LastUpdated/></div>
   {modal==='search' && <Suspense fallback={<Modal label={t('통합 검색')} onClose={()=>setModal(null)}><p role="status">{t('기록을 불러오는 중')}</p></Modal>}>
     <CommandPalette close={()=>setModal(null)}/></Suspense>}
   {modal==='menu' && <Modal label={t('전체 메뉴')} onClose={()=>setModal(null)}><nav className="menu-list" aria-label={t('전체 메뉴')}>
     {navigation.map(item=><a key={item.id} href={href(item.id)} onClick={()=>setModal(null)} aria-current={item.id===section?'page':undefined}><item.icon size={21} aria-hidden/><div><strong>{item.label}</strong><span>{t(item.korean)}</span></div><ArrowUpRight size={16} aria-hidden/></a>)}
+    <button type="button" className="menu-music" onClick={()=>{
+      setModal(null)
+      audio.openPanel(menuButton.current)
+    }}><Music2 size={21} aria-hidden/><div><strong>{t('음악')}</strong><span>tripleS INST</span></div><ArrowUpRight size={16} aria-hidden/></button>
   </nav></Modal>}
   </header>
 }
 function Footer() {
+  const audio=useEditorialAudio()
   return <footer className="site-footer"><div className="wrap footer-inner"><Wordmark/><div className="footer-text"><p>{t('tripleS 비공식 팬 아카이브')}</p><LastUpdated/></div><div className="footer-links">
     <External className="text-link" href="https://www.instagram.com/bbangshion/">CREATED BY @bbangshion</External><a className="text-link" href={href('archive','sources')}>{t('자료 출처')}</a>
+    <button type="button" className="text-link" aria-expanded={audio.panelOpen}
+      onClick={event=>audio.panelOpen?audio.hidePanel():audio.openPanel(event.currentTarget)}><Music2 size={15} aria-hidden/>{t('음악')}</button>
   </div></div></footer>
 }
 export default function App() {
