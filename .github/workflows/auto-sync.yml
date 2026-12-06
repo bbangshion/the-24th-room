@@ -1,9 +1,10 @@
-name: Install and Publish THE 24TH ROOM
+name: THE 24TH ROOM · Sync and Publish
 
 on:
   push:
     branches: [main]
     paths:
+      - 'THE-24TH-ROOM-v2.zip'
       - '.github/workflows/auto-sync.yml'
       - 'src/**'
       - 'public/**'
@@ -13,6 +14,7 @@ on:
       - 'tests/**'
       - 'index.html'
       - 'package*.json'
+      - 'playwright.config.ts'
       - 'vite.config.ts'
       - 'tsconfig.json'
   schedule:
@@ -30,82 +32,102 @@ jobs:
   prepare-and-build:
     if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     permissions:
       contents: write
       pages: read
     steps:
-      - name: Check out the latest main branch
+      - name: Check out the current default branch
         uses: actions/checkout@v6
         with:
           ref: ${{ github.event.repository.default_branch }}
 
-      - name: Install source from the uploaded ZIP if needed
-        id: install
+      - name: Apply the v2 source update if needed
+        id: upgrade
         shell: bash
         run: |
           python3 - <<'PY'
-          import json
-          import os
-          import shutil
-          import stat
+          from hashlib import sha256
           from pathlib import Path, PurePosixPath
           from zipfile import ZipFile
+          import json
+          import os
+          import re
+          import stat
 
-          app = 'the-24th-room-platform'
-          roots = set('.gitignore README.md content index.html museum package-lock.json package.json playwright.config.ts public scripts src tests tsconfig.json vite.config.ts'.split())
-          required = set('package.json package-lock.json index.html src/main.tsx scripts/sync-media.mjs scripts/build-museum.mjs museum/index.html public/data/archive.json public/data/videos.json public/data/latest.json'.split())
           work = Path.cwd().resolve()
-          output = Path(os.environ['GITHUB_OUTPUT'])
-          if all((work / name).is_file() for name in required):
-              if json.loads((work / 'package.json').read_text(encoding='utf-8'))['name'] != app:
-                  raise SystemExit('The existing package.json belongs to a different project')
-              with output.open('a', encoding='utf-8') as stream:
-                  stream.write('first_install=false\n')
-              print('Platform source is already installed')
+          output = Path(os.environ["GITHUB_OUTPUT"])
+          mask = Path(os.environ["RUNNER_TEMP"]) / "24th-room-upgrade-paths"
+          package = work / "package.json"
+          if not package.is_file():
+              raise SystemExit("Install the v1 source in the repository root before applying the v2 upgrade")
+          current = json.loads(package.read_text(encoding="utf-8"))
+          if current.get("name") != "the-24th-room-platform":
+              raise SystemExit("The repository package belongs to a different project")
+          if current.get("version") == "2.0.0":
+              with output.open("a") as out:
+                  out.write("installed=false\n")
+              print("Version 2.0.0 source is installed")
               raise SystemExit(0)
+          if current.get("version") != "1.0.0":
+              raise SystemExit("The v2 mobile upgrade expects version 1.0.0")
 
-          archive = work / 'THE-24TH-ROOM-Platform.zip'
-          if not archive.is_file():
-              raise SystemExit('Upload THE-24TH-ROOM-Platform.zip to the root of main')
+          uploaded = work / "THE-24TH-ROOM-v2.zip"
+          if not uploaded.is_file():
+              raise SystemExit("Upload THE-24TH-ROOM-v2.zip to the root of main")
+          prefix = "the-24th-room-platform/"
+          allow = ("src/", "scripts/", "tests/", "content/competitions/")
+          root_files = {"package.json", "package-lock.json", "README.md", "V2-VERIFICATION.md", "content/curation.mjs"}
+          required = {"package.json", "package-lock.json", "src/app/App.tsx", "src/features/gravity/Gravity.tsx",
+                      "src/features/badgewar/BadgeWar.tsx", "scripts/sync-media.mjs", "content/competitions/gravity.json",
+                      "content/competitions/badge-war.json"}
+          generated = {"src/data/core.json", "src/data/fallback.json"}
+          fingerprint = re.compile(r"^[a-f0-9]{64}$")
+          updates = {}
+          with ZipFile(uploaded) as bundle:
+              manifest = json.loads(bundle.read(prefix + "upgrade-manifest.json"))
+              if manifest.get("version") != "2.0.0" or not isinstance(manifest.get("files"), list):
+                  raise SystemExit("The ZIP upgrade manifest is invalid")
+              counts = {}
+              for entry in bundle.infolist():
+                  counts[entry.filename] = 1 + counts.get(entry.filename, 0)
+              for row in manifest["files"]:
+                  name = row.get("path", "")
+                  rel = PurePosixPath(name)
+                  valid = bool(re.fullmatch(r"[A-Za-z0-9._/-]+", name)) and str(rel) == name
+                  allowed = (name in root_files or name.startswith(allow)) and name not in generated
+                  if not valid or not allowed or rel.is_absolute() or ".." in rel.parts or name in updates:
+                      raise SystemExit(f"Invalid upgrade path: {name}")
+                  if counts.get(prefix + name) != 1:
+                      raise SystemExit(f"Missing or duplicate ZIP member: {name}")
+                  entry = bundle.getinfo(prefix + name)
+                  if entry.is_dir() or stat.S_ISLNK(entry.external_attr >> 16) or entry.file_size > 3_000_000:
+                      raise SystemExit(f"Invalid ZIP member: {name}")
+                  before, expected = row.get("base"), row.get("sha256")
+                  if not isinstance(expected, str) or not fingerprint.fullmatch(expected):
+                      raise SystemExit(f"Missing upgrade checksum: {name}")
+                  if before is not None and (not isinstance(before, str) or not fingerprint.fullmatch(before)):
+                      raise SystemExit(f"Invalid baseline checksum: {name}")
+                  data = bundle.read(entry)
+                  if sha256(data).hexdigest() != expected:
+                      raise SystemExit(f"ZIP checksum mismatch: {name}")
+                  dest = work.joinpath(*rel.parts)
+                  if dest.resolve() != dest or (dest.exists() and not dest.is_file()):
+                      raise SystemExit(f"Unsafe working path: {name}")
+                  existing = sha256(dest.read_bytes()).hexdigest() if dest.is_file() else None
+                  if existing != before and existing != expected:
+                      raise SystemExit(f"The current branch has changes that overlap with v2: {name}")
+                  updates[name] = (dest, data)
 
-          entries = {}
-          with ZipFile(archive) as package:
-              for entry in package.infolist():
-                  origin = PurePosixPath(entry.filename)
-                  if entry.is_dir() or len(origin.parts) < 2 or origin.parts[0] != app:
-                      continue
-                  relative = PurePosixPath(*origin.parts[1:])
-                  if relative.parts[0] not in roots:
-                      continue
-                  if '..' in relative.parts or '\\' in entry.filename or stat.S_ISLNK(entry.external_attr >> 16):
-                      raise SystemExit(f'Unsafe archive path: {entry.filename}')
-                  target = work.joinpath(*relative.parts)
-                  if target.resolve() != target:
-                      raise SystemExit(f'Target uses a symbolic link: {relative}')
-                  name = relative.as_posix()
-                  if name in entries:
-                      raise SystemExit(f'Duplicate archive entry: {name}')
-                  entries[name] = (entry, target)
-
-              missing = required - entries.keys()
-              if missing:
-                  raise SystemExit('Incomplete platform ZIP. Missing ' + ', '.join(sorted(missing)))
-              if json.loads(package.read(entries['package.json'][0]))['name'] != app:
-                  raise SystemExit('The ZIP belongs to a different project')
-              for name, (entry, target) in entries.items():
-                  if target.exists() and (not target.is_file() or target.read_bytes() != package.read(entry)):
-                      raise SystemExit(f'An existing source file conflicts with the initial install: {name}')
-              for entry, target in entries.values():
-                  if target.exists():
-                      continue
-                  target.parent.mkdir(parents=True, exist_ok=True)
-                  with package.open(entry) as source, target.open('xb') as destination:
-                      shutil.copyfileobj(source, destination)
-
-          with output.open('a', encoding='utf-8') as stream:
-              stream.write('first_install=true\n')
-          print(f'Installed {len(entries)} platform files')
+          if not required.issubset(updates) or json.loads(updates["package.json"][1]).get("version") != "2.0.0":
+              raise SystemExit("The archive does not contain a complete v2 source update")
+          for dest, data in updates.values():
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              dest.write_bytes(data)
+          mask.write_bytes(b"".join(name.encode() + b"\0" for name in updates))
+          with output.open("a") as out:
+              out.write("installed=true\n")
+          print(f"Applied {len(updates)} verified v2 source files")
           PY
 
       - uses: actions/setup-node@v6
@@ -116,11 +138,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Sync and verify archive data
+      - name: Sync and audit the archive
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          node scripts/sync-media.mjs --audit-limit=180
+          npm run sync -- --audit-limit=180
           npm run verify
           npm test
 
@@ -128,24 +150,28 @@ jobs:
         id: pages
         uses: actions/configure-pages@v5
 
-      - name: Build the platform and original exhibition
+      - name: Build the platform and original museum
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}/
         run: npm run build
 
-      - name: Save the verified installation and data
+      - name: Verify browser interactions
+        if: github.event_name != 'schedule'
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:browser
+
+      - name: Save verified source and data
         env:
-          FIRST_INSTALL: ${{ steps.install.outputs.first_install }}
+          INSTALLED: ${{ steps.upgrade.outputs.installed }}
         shell: bash
         run: |
-          if [ "$FIRST_INSTALL" = true ]; then
-            git add -- .gitignore README.md content index.html museum package-lock.json package.json playwright.config.ts public scripts src tests tsconfig.json vite.config.ts
-            message='Install the integrated 24th Room platform'
-          else
-            git add -A -- public/data public/media src/data content/sync-audit.json
-            message='Refresh tripleS archive snapshots'
+          message='Refresh tripleS archive snapshots'
+          if [ "$INSTALLED" = true ]; then
+            git add --pathspec-from-file="$RUNNER_TEMP/24th-room-upgrade-paths" --pathspec-file-nul
+            message='Install THE 24TH ROOM v2'
           fi
-
+          git add -A -- public/data public/media src/data/core.json src/data/fallback.json content/sync-audit.json
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "$message"
             git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
@@ -170,6 +196,6 @@ jobs:
       name: github-pages
       url: ${{ steps.publish.outputs.page_url }}
     steps:
-      - name: Deploy to the existing Pages site
+      - name: Deploy the verified site
         id: publish
         uses: actions/deploy-pages@v4
