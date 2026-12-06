@@ -1,0 +1,207 @@
+name: THE 24TH ARCHIVE · Sync and Publish
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'THE-24TH-ARCHIVE-v4.zip'
+      - '.github/workflows/auto-sync.yml'
+      - 'src/**'
+      - 'public/**'
+      - 'content/**'
+      - 'museum/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'index.html'
+      - 'package*.json'
+      - 'playwright.config.ts'
+      - 'vite.config.ts'
+      - 'tsconfig.json'
+  schedule:
+    - cron: '17 0,6,12,18 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: github-pages-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  prepare-and-build:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pages: read
+    steps:
+      - name: Check out the current default branch
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Apply the v4 source update if needed
+        id: upgrade
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from hashlib import sha256
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+          import json
+          import os
+          import re
+          import stat
+
+          work = Path.cwd().resolve()
+          output = Path(os.environ["GITHUB_OUTPUT"])
+          mask = Path(os.environ["RUNNER_TEMP"]) / "24th-room-upgrade-paths"
+          package = work / "package.json"
+          if not package.is_file():
+              raise SystemExit("Install the platform source in the repository root before applying the v4 upgrade")
+          current = json.loads(package.read_text(encoding="utf-8"))
+          if current.get("name") != "the-24th-room-platform":
+              raise SystemExit("The repository package belongs to a different project")
+          current_version = current.get("version")
+          if current_version == "4.0.0":
+              with output.open("a") as out:
+                  out.write("installed=false\n")
+              print("Version 4.0.0 source is installed")
+              raise SystemExit(0)
+          if current_version not in {"1.0.0", "2.0.0"}:
+              raise SystemExit("The v4 source update expects installed v1 or v2")
+
+          uploaded = work / "THE-24TH-ARCHIVE-v4.zip"
+          if not uploaded.is_file():
+              raise SystemExit("Upload THE-24TH-ARCHIVE-v4.zip to the root of main")
+          prefix = "the-24th-room-platform/"
+          allow = ("src/", "scripts/", "tests/", "content/competitions/")
+          root_files = {"package.json", "package-lock.json", "README.md", "V2-VERIFICATION.md", "V4-VERIFICATION.md",
+                        "index.html", "vite.config.ts", "content/curation.mjs", "public/manifest.webmanifest",
+                        "public/fonts/ui-ja.woff2", "public/fonts/OFL-Noto-Sans-CJK.txt"}
+          required = {"package.json", "package-lock.json", "index.html", "vite.config.ts", "public/manifest.webmanifest",
+                      "src/app/App.tsx", "src/features/command/search.worker.ts", "src/features/cosmos/Cosmos.tsx",
+                      "src/features/atelier/Atelier.tsx", "src/features/heatmap/Heatmap.tsx", "src/i18n/locale.ts"}
+          generated = {"src/data/core.json", "src/data/fallback.json"}
+          fingerprint = re.compile(r"^[a-f0-9]{64}$")
+          updates = {}
+          with ZipFile(uploaded) as bundle:
+              manifest = json.loads(bundle.read(prefix + "upgrade-manifest.json"))
+              if manifest.get("version") != "4.0.0" or not isinstance(manifest.get("files"), list):
+                  raise SystemExit("The ZIP upgrade manifest is invalid")
+              counts = {}
+              for entry in bundle.infolist():
+                  counts[entry.filename] = 1 + counts.get(entry.filename, 0)
+              for row in manifest["files"]:
+                  name = row.get("path", "")
+                  rel = PurePosixPath(name)
+                  valid = bool(re.fullmatch(r"[A-Za-z0-9._/-]+", name)) and str(rel) == name
+                  allowed = (name in root_files or name.startswith(allow)) and name not in generated
+                  if not valid or not allowed or rel.is_absolute() or ".." in rel.parts or name in updates:
+                      raise SystemExit(f"Invalid upgrade path: {name}")
+                  if counts.get(prefix + name) != 1:
+                      raise SystemExit(f"Missing or duplicate ZIP member: {name}")
+                  entry = bundle.getinfo(prefix + name)
+                  if entry.is_dir() or stat.S_ISLNK(entry.external_attr >> 16) or entry.file_size > 3_000_000:
+                      raise SystemExit(f"Invalid ZIP member: {name}")
+                  baselines, expected = row.get("baselines"), row.get("sha256")
+                  if not isinstance(baselines, dict) or current_version not in baselines:
+                      raise SystemExit(f"Missing installed-version checksum: {name}")
+                  before = baselines[current_version]
+                  if not isinstance(expected, str) or not fingerprint.fullmatch(expected):
+                      raise SystemExit(f"Missing upgrade checksum: {name}")
+                  if before is not None and (not isinstance(before, str) or not fingerprint.fullmatch(before)):
+                      raise SystemExit(f"Invalid baseline checksum: {name}")
+                  data = bundle.read(entry)
+                  if sha256(data).hexdigest() != expected:
+                      raise SystemExit(f"ZIP checksum mismatch: {name}")
+                  dest = work.joinpath(*rel.parts)
+                  if dest.resolve() != dest or (dest.exists() and not dest.is_file()):
+                      raise SystemExit(f"Unsafe working path: {name}")
+                  existing = sha256(dest.read_bytes()).hexdigest() if dest.is_file() else None
+                  if existing != before and existing != expected:
+                      raise SystemExit(f"The current branch has changes that overlap with v4: {name}")
+                  updates[name] = (dest, data)
+
+          if not required.issubset(updates) or json.loads(updates["package.json"][1]).get("version") != "4.0.0":
+              raise SystemExit("The archive does not contain a complete v4 source update")
+          for dest, data in updates.values():
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              dest.write_bytes(data)
+          mask.write_bytes(b"".join(name.encode() + b"\0" for name in updates))
+          with output.open("a") as out:
+              out.write("installed=true\n")
+          print(f"Applied {len(updates)} verified v4 source files")
+          PY
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Sync and audit the archive
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          npm run sync -- --audit-limit=180
+          npm run verify
+          npm test
+
+      - name: Configure GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Build the platform and original museum
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}/
+        run: npm run build
+
+      - name: Verify browser interactions
+        if: github.event_name != 'schedule'
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:browser
+
+      - name: Save verified source and data
+        env:
+          INSTALLED: ${{ steps.upgrade.outputs.installed }}
+        shell: bash
+        run: |
+          message='Refresh tripleS archive snapshots'
+          if [ "$INSTALLED" = true ]; then
+            git add --pathspec-from-file="$RUNNER_TEMP/24th-room-upgrade-paths" --pathspec-file-nul
+            message='Install THE 24TH ARCHIVE v4'
+          fi
+          git add -A -- public/data public/media src/data/core.json src/data/fallback.json content/sync-audit.json
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "$message"
+            git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
+          else
+            git fetch --no-tags origin "$GITHUB_REF_NAME"
+            test "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)"
+          fi
+
+      - name: Upload the verified static site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: prepare-and-build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Deploy the verified site
+        id: publish
+        uses: actions/deploy-pages@v4
