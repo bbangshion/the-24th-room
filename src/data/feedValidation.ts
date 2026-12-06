@@ -24,7 +24,9 @@ const video = (row: unknown) => record(row) && /^[a-zA-Z\d_-]{11}$/.test(String(
   (row.tagged === undefined || Array.isArray(row.tagged))
 const event = (row: unknown) => record(row) && publicUrl(row.source) && validDay(row.date) &&
   ['release','tour','broadcast','award','event','milestone','objekt','photo','birthday','notice'].includes(String(row.type)) &&
-  ['confirmed','announced','cancelled','postponed'].includes(String(row.status))
+  ['confirmed','announced','cancelled','postponed'].includes(String(row.status)) &&
+  (row.chemistryEvidence===undefined || (row.status==='confirmed' && row.type==='milestone' && Array.isArray(row.members) &&
+    (row.chemistryEvidence==='first-meeting' && row.members.length===2 || row.chemistryEvidence==='house-entry' && row.members.length>=2)))
 const gravity = (row: unknown) => object(row) && text(row.id) && text(row.title) && text(row.topic) && text(row.result) &&
   ['grand','event'].includes(String(row.type)) && /^\d{4}(?:-\d\d)?$/.test(String(row.date)) && publicUrl(row.source) && Array.isArray(row.candidates) && row.candidates.every(text)
 const list = (value: unknown, check: (value: unknown) => boolean) => {

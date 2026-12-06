@@ -81,6 +81,7 @@ export interface Activity extends Linkable {
   countdown?: boolean
   time?: string
   localDate?: boolean
+  chemistryEvidence?: 'first-meeting' | 'house-entry'
 }
 
 export interface Gravity {

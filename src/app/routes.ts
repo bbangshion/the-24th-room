@@ -28,5 +28,17 @@ export function href(section: Section, part?: string, query?: Record<string,stri
   const search=query?new URLSearchParams(query).toString():''
   return `#/${parts.join('/')}${search?'?'+search:''}`
 }
-const subscribe = (callback: () => void) => { window.addEventListener('hashchange',callback); return () => window.removeEventListener('hashchange',callback) }
-export function useRoute() { return readRoute(useSyncExternalStore(subscribe, () => window.location.hash)) }
+const subscribe = (callback: () => void) => {
+  window.addEventListener('hashchange',callback)
+  window.addEventListener('popstate',callback)
+  return () => {
+    window.removeEventListener('hashchange',callback)
+    window.removeEventListener('popstate',callback)
+  }
+}
+const readLocation = () => window.location.href
+export function useRoute() {
+  const url = new URL(useSyncExternalStore(subscribe,readLocation))
+  const share = url.searchParams.get('share')
+  return readRoute(!url.hash && share!==null ? href('my','shared',{share}) : url.hash)
+}

@@ -4,7 +4,6 @@ import { getLocale, t } from '../../i18n/locale'
 import { ArrowLeft, ArrowRight, Check, Download, Headphones, Map, Shuffle, Ticket, VolumeX } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { byId } from '../../../museum/src/registry.js'
-import { createAudioDirector } from '../../../museum/src/audio.js'
 import { attachStage } from '../../../museum/src/stage.js'
 import { dateText } from '../../app/dates'
 import { savePrint } from '../../app/export'
@@ -17,9 +16,9 @@ import { Empty, External, Eyebrow, Heading, Modal, SectionTitle, TextLink, style
 import { memberIndex, members } from '../../data/catalog'
 import { asset, useFeed } from '../../data/DataSyncService'
 import type { Member, MemberId, Photo } from '../../data/model'
+import { useEditorialAudio } from '../audio/EditorialAudioPlayer'
 
 const artworks = import.meta.glob('../../../museum/src/rooms/s[0-9][0-9].js')
-let ambient: ReturnType<typeof createAudioDirector> | undefined
 const zones=[['FIRST LIGHT','S01–S06'],['RESONANCE','S07–S12'],['ORBIT','S13–S18'],['AFTERGLOW','S19–S24']]
 const memoryName = (id?:MemberId) => id?memberIndex.get(id)?.ko || id:t('전체 전시')
 const museum = (path: string) => `${asset('museum/index.html')}?lang=${getLocale()}#/${path}`
@@ -51,10 +50,7 @@ function RoomStage({member}: {member:Member}) {
   const area=useRef<HTMLDivElement>(null)
   const range=useRef<HTMLInputElement>(null)
   const [failed,setFailed]=useState(false)
-  const [sound,setSound]=useState(ambient?.enabled || false)
-  const [busy,setBusy]=useState(false)
-  const [volume,setVolume]=useState(ambient?.volume || .46)
-  const [audioError,setAudioError]=useState(false)
+  const audio=useEditorialAudio()
   const locale=getLocale()
   const letter=locale==='ko'?member.room.action:byId[member.id.toLowerCase()]?.action[locale] || member.room.action
   useEffect(()=>{
@@ -67,8 +63,7 @@ function RoomStage({member}: {member:Member}) {
       if (controller.signal.aborted || !section || !control) return
       attachStage({area:section,range:control,room:studio,scene,signal:controller.signal,onError:()=>setFailed(true),onValue:undefined})
     }).catch(()=>{if(!controller.signal.aborted) setFailed(true)})
-    ambient?.setRoom(member.index-1)
-    return ()=>{controller.abort();ambient?.setRoom(null)}
+    return ()=>controller.abort()
   },[member])
   return <div className="room-stage-wrap">
     <div className="room-stage" ref={area} style={styleVar('--room-accent',member.room.accent)}>
@@ -78,14 +73,10 @@ function RoomStage({member}: {member:Member}) {
     <div className="stage-controls">
       <label className="field range-field"><span>{recordText(letter)}</span><input ref={range} type="range" min={0} max={byId[member.id.toLowerCase()].artwork==='shutter'?11:100}
         defaultValue={Math.round(member.room.rest*(byId[member.id.toLowerCase()].artwork==='shutter'?11:100))} disabled={failed}/></label>
-      <button type="button" className="button outline sound-button" aria-pressed={sound} disabled={busy} onClick={async()=>{
-        setBusy(true);setAudioError(false)
-        try { ambient ||= createAudioDirector();ambient.setRoom(member.index-1);setSound(await ambient.toggle()) }
-        catch {setAudioError(true)} finally {setBusy(false)}
-      }}>{sound?<Headphones size={16} aria-hidden/>:<VolumeX size={16} aria-hidden/>}{sound?t('공간음 켜짐'):t('공간음 켜기')}</button>
-      {sound && <label className="field range-field volume-field"><span>{t('공간음 크기')}</span><input type="range" min="0" max="1" step="0.01" value={volume} onChange={event=>{const value=Number(event.target.value);setVolume(value);ambient?.setVolume(value)}}/></label>}
+      <button type="button" className="button outline sound-button" aria-pressed={audio.playing} disabled={audio.pending} onClick={()=>void audio.toggle()}>{audio.playing?<Headphones size={16} aria-hidden/>:<VolumeX size={16} aria-hidden/>}{audio.playing?t('공간음 켜짐'):t('공간음 켜기')}</button>
+      {audio.playing && <label className="field range-field volume-field"><span>{t('공간음 크기')}</span><input type="range" min="0" max="1" step="0.01" value={audio.volume} onChange={event=>audio.setVolume(Number(event.target.value))}/></label>}
     </div>
-    {failed && <p className="feed-note" role="status">{t('전시 사진을 정지 화면으로 표시 중')}</p>}{audioError && <p className="feed-note" role="status">{t('이 브라우저에서 공간음을 재생할 수 없어요')}</p>}
+    {failed && <p className="feed-note" role="status">{t('전시 사진을 정지 화면으로 표시 중')}</p>}
   </div>
 }
 
@@ -162,7 +153,7 @@ export default function Exhibition({route}: {route:IntranetRoute}) {
       <div className="plan-wing-label"><span>{name}</span><span>{range}</span></div><div className="plans">{members.slice(index*6,index*6+6).map(member=><a key={member.id} className="plan-room" href={href('exhibition',member.id)} style={styleVar('--room-accent',member.room.accent)}>
         <span className="plan-code">{member.id}{wav.stamps[member.id] && <Check size={13} aria-label={t('관람 완료')}/>}</span><strong>{member.room.title}</strong><small>{memberName(member)}</small>
       </a>)}</div></section>)}</div> : <div className="member-grid">{members.map(member=><a href={href('exhibition',member.id)} key={member.id} className="member-card"><MemberPortrait member={member}/><div className="member-card-info"><span className="eyebrow">{member.id}</span><strong>{member.room.title}</strong><span>{memberName(member)}</span></div></a>)}</div>}
-    <div className="exhibit-footer"><TextLink href={museum('exhibition/andless')}>{t('ANDLESS 원본 전시판')}</TextLink><TextLink href={museum('atrium')}>{t('기존 특별전 및 소장 컬렉션')}</TextLink><External href="https://www.triples-official.jp/profile/" className="credit">{t('공식 프로필')}</External></div>
+    <div className="exhibit-footer"><TextLink href={museum('exhibition/andless')}>{t('ANDLESS 원본 전시판')}</TextLink><TextLink href={museum('atrium')}>{t('기존 특별전 및 소장 컬렉션')}</TextLink><TextLink href={href('my','share')}>{t('내 전시와 컬렉션 공유')}</TextLink><External href="https://www.triples-official.jp/profile/" className="credit">{t('공식 프로필')}</External></div>
     {desk && <TicketDesk onClose={()=>setDesk(false)}/>}
   </div>
 }

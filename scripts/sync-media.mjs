@@ -157,7 +157,7 @@ function normalizeInbox() {
     title:clean(row.title),source:url(row.source),image:resource(row.image),original:resource(row.original || row.image),
     members:listIds(row.members), optimize:row.optimize===true,origin:'inbox' }))
   const videos=arr(inbox.videos).map(row=>({...row,id:videoId(row.id),title:clean(row.title),date:date(row.date),members:listIds(row.members),official:row.official===true}))
-  const events=arr(inbox.events).map(row=>normalizeEvent(row,eras)).filter(Boolean)
+  const events=arr(inbox.events).map(row=>normalizeEvent(row,eras,undefined,false,true)).filter(Boolean)
   if (events.length!==arr(inbox.events).length) throw new Error('Invalid event in content/inbox.json')
   return {photos,videos,events}
 }

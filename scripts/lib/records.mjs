@@ -255,7 +255,7 @@ export function archiveVideos(payload, member, eras) {
   })
 }
 
-export function normalizeEvent(r, era, member, localDate=false) {
+export function normalizeEvent(r, era, member, localDate=false, editorial=false) {
   const d=date(r?.date)
   const title=words(r?.title)
   const source=url(r?.sourceUrl || r?.source)
@@ -264,10 +264,17 @@ export function normalizeEvent(r, era, member, localDate=false) {
   const type=types[claimed] || (validTypes.has(claimed)?claimed:'event')
   const status=r.status==='cancelled'?'cancelled':r.status==='postponed'?'postponed':r.scheduled===true||r.status==='announced'?'announced':'confirmed'
   const mi=listIds(r.members || (member?[member]:[]))
+  let chemistryEvidence
+  if (editorial && r.chemistryEvidence!==undefined) {
+    const allowed=r.chemistryEvidence==='first-meeting'?mi.length===2:r.chemistryEvidence==='house-entry'&&mi.length>=2
+    if (status!=='confirmed' || type!=='milestone' || !allowed) return null
+    chemistryEvidence=r.chemistryEvidence
+  }
   const time=!localDate && typeof r.time==='string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(r.time)?r.time:undefined
   return {id:clean(r.id,114) || `event-${hash(`${d}|${title}|${source}`)}`,title,date:d,source,type,status,
     detail:words(r.detail || r.description || r.venue),members:mi,...era(title),dimension:r.dimension || era(title).dimension,
-    featured:r.featured===true||undefined,countdown:r.countdown===true||undefined,time, localDate:localDate||undefined}
+    featured:r.featured===true||undefined,countdown:r.countdown===true||undefined,time, localDate:localDate||undefined,
+    ...(chemistryEvidence?{chemistryEvidence}:{})}
 }
 
 export function mergeVideos(sources, excluded = new Set()) {

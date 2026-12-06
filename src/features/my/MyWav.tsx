@@ -12,6 +12,7 @@ import { Empty, Eyebrow, Heading, Modal, SectionTitle, Select, TextLink, formatt
 import { memberIndex, members } from '../../data/catalog'
 
 const Atelier=lazy(()=>import('../atelier/Atelier'))
+const Share=lazy(()=>import('../share/WavShare'))
 const byYear=(values:Record<string,string>,year:string)=>Object.values(values).filter(date=>year==='all'||date.startsWith(year)).length
 function Recap() {
   const wav=useWav()
@@ -62,9 +63,13 @@ export default function MyWav({route}:{route:IntranetRoute}) {
   const owned=Object.keys(wav.owned).length
   const watched=Object.keys(wav.watched).length
   return <div className="wrap page my-page"><Heading tag="PERSONAL ARCHIVE" title="My WAV" description={t('입덕일부터 전시 스탬프까지, 내 브라우저에 남긴 팬 활동')}/>
-    <nav className="tabs route-tabs" aria-label={t('MY WAV 메뉴')}><a href={href('my')} aria-current={route.part!=='atelier'?'page':undefined}>{t('내 기록')}</a>
-      <a href={href('my','atelier')} aria-current={route.part==='atelier'?'page':undefined}>{t('포토카드 스튜디오')}</a></nav>
-    {route.part==='atelier'?<Suspense fallback={<p className="feed-note">{t('기록을 불러오는 중')}</p>}><Atelier/></Suspense>:<>
+    <nav className="tabs route-tabs" aria-label={t('MY WAV 메뉴')}><a href={href('my')} aria-current={!route.part?'page':undefined}>{t('내 기록')}</a>
+      <a href={href('my','atelier')} aria-current={route.part==='atelier'?'page':undefined}>{t('포토카드 스튜디오')}</a>
+      <a href={href('my','share')} aria-current={route.part==='share'||route.part==='shared'?'page':undefined}>{t('내 전시와 컬렉션 공유')}</a></nav>
+    {route.part==='atelier'?<Suspense fallback={<p className="feed-note">{t('기록을 불러오는 중')}</p>}><Atelier/></Suspense>:
+      route.part==='share'||route.part==='shared'?<Suspense fallback={<p className="feed-note">{t('기록을 불러오는 중')}</p>}>
+        <Share key={route.query.toString()+route.part} token={route.part==='shared'?route.query.get('share') ?? 'invalid':undefined} exhibitionId={route.query.get('exhibition')}/>
+      </Suspense>:<>
     <div className="my-layout"><section className="my-settings"><SectionTitle tag="MY PROFILE" title={t('최애와 입덕일')}/>
       <div className="my-since"><label className="field"><span>{t('입덕일')}</span><input type="date" value={wav.since} onChange={event=>setSince(event.target.value)} max={today}/></label>
         <strong>{wav.since?`D+${formatted(dayCount(wav.since,today))}`:t('입덕일 선택')}</strong></div>

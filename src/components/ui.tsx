@@ -61,8 +61,8 @@ export function usePagination<T>(rows: T[], key: string, size=18) {
   }
   return {rows:rows.slice((page-1)*size,page*size),page,size,move,section}
 }
-export function LazyImage({ src, backup, alt, accent = '#413830', label, className = '', sizes, aspect, srcSet }: {
-  src?:string; backup?:string; alt:string; accent?:string; label?:string; className?:string; sizes?:string; aspect?:string; srcSet?:string
+export function LazyImage({ src, backup, alt, accent = '#413830', label, className = '', sizes, aspect, srcSet, as:Tag='div' }: {
+  src?:string; backup?:string; alt:string; accent?:string; label?:string; className?:string; sizes?:string; aspect?:string; srcSet?:string; as?:'span'|'div'
 }) {
   const primary = media(src)
   const next = media(backup)
@@ -70,10 +70,10 @@ export function LazyImage({ src, backup, alt, accent = '#413830', label, classNa
   const useFirst = !!primary && failure.primary!==primary
   const current = useFirst ? primary : next && failure.secondary!==next && next!==primary ? next : undefined
   const style = {'--image-accent':accent,aspectRatio:aspect} as CSSProperties
-  return <div className={`image-frame ${className}`} style={style}>
+  return <Tag className={`image-frame ${className}`} style={style}>
     {current ? <img src={current} alt={alt} sizes={sizes} srcSet={useFirst?srcSet:undefined} loading="lazy" decoding="async" onError={() => setFailure(useFirst ? {...failure, primary} : {...failure, secondary:next})}/> :
-      <div className="image-fallback" role={alt?'img':undefined} aria-label={alt?t('{0} · 사진 원문',alt):undefined}><ImageOff size={18} aria-hidden />{label && <span aria-hidden>{label}</span>}</div>}
-  </div>
+      <Tag className="image-fallback" role={alt?'img':undefined} aria-label={alt?t('{0} · 사진 원문',alt):undefined}><ImageOff size={18} aria-hidden />{label && <span aria-hidden>{label}</span>}</Tag>}
+  </Tag>
 }
 export function Modal({ label, onClose, children, className = '' }: {label:string;onClose:()=>void;children:ReactNode;className?:string}) {
   const dialog = useRef<HTMLDialogElement>(null)

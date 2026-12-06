@@ -7,6 +7,9 @@ export default defineConfig({
   worker: { format: 'es' },
   plugins: [react(), tailwindcss()],
   build: { target: 'es2021', reportCompressedSize: true,
-    rollupOptions: {output:{manualChunks(id){if (/\/i18n\/(messages|record-copy)\.json$/.test(id)) return 'archive-languages'}}},
+    rollupOptions: {output:{manualChunks(id){
+      if (/\/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react-runtime'
+      if (/\/i18n\/(messages|record-copy|v5-copy)\.json$/.test(id)) return 'archive-languages'
+    }}},
     dynamicImportVarsOptions: { exclude: ['**/museum/src/stage.js'] } },
 })

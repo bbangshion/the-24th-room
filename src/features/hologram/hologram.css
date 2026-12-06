@@ -1,0 +1,18 @@
+.holo-card{display:block;width:100%;height:100%;position:relative;perspective:860px;--pointer-x:50%;--pointer-y:50%;--tilt-x:0deg;--tilt-y:0deg;--holo-strength:.22;--glare:.26;--foil-stripe:8px;--holo-A:#ead8b7;--holo-B:#839f9f;--holo-C:#aa8da2}
+.holo-card[data-foil=first]{--holo-strength:.19;--glare:.24;--foil-stripe:11px;--holo-A:#f1d6a7;--holo-B:#b8be9c;--holo-C:#92adbc}
+.holo-card[data-foil=special]{--holo-strength:.32;--glare:.32;--foil-stripe:7px;--holo-A:#e2b8af;--holo-B:#8eb5ae;--holo-C:#c3aad8}
+.holo-card[data-foil=double]{--holo-strength:.29;--glare:.30;--foil-stripe:5px;--holo-A:#d6b078;--holo-B:#91b0c4;--holo-C:#bc9a87}
+.holo-card[data-foil=premier]{--holo-strength:.4;--glare:.37;--foil-stripe:4px;--holo-A:#eed59f;--holo-B:#8dbeb8;--holo-C:#b7a2cf}
+.holo-face{display:block;position:relative;width:100%;height:100%;isolation:isolate;overflow:hidden;border-radius:inherit;transform:rotateX(var(--tilt-x)) rotateY(var(--tilt-y));transform-style:preserve-3d}
+.holo-card[data-moving] .holo-face{will-change:transform}
+.holo-foil,.holo-glare{position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0}
+.holo-foil{background:radial-gradient(ellipse at var(--pointer-x) var(--pointer-y),transparent 8%,#16111265 78%),repeating-linear-gradient(115deg,#fff0 0,#fff3 1px,#fff0 2px,#fff0 var(--foil-stripe)),linear-gradient(128deg,var(--holo-A),var(--holo-B),var(--holo-C),var(--holo-A));background-size:auto,auto,205% 205%;background-position:center,center,var(--pointer-x) var(--pointer-y);mix-blend-mode:screen}
+.holo-glare{background:radial-gradient(ellipse at var(--pointer-x) var(--pointer-y),#fff7e3 0,#fff1ce76 13%,transparent 53%);mix-blend-mode:screen}
+.holo-card[data-moving] .holo-foil{opacity:var(--holo-strength)}
+.holo-card[data-moving] .holo-glare{opacity:var(--glare)}
+.holo-card:focus-within .holo-foil,.media-hit:focus-visible .holo-foil{opacity:.12}
+.holo-setting{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.holo-setting small{color:var(--soft)}
+.atelier-preview .holo-card{height:auto}
+.atelier-preview .holo-face{line-height:0}
+@media(prefers-reduced-motion:reduce){.holo-face{transform:none!important;will-change:auto!important}.holo-card[data-moving] .holo-foil{opacity:.10}.holo-glare{display:none}}

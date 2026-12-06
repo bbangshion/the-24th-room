@@ -5,10 +5,11 @@ import { useDeferredValue, useMemo, useState } from 'react'
 import { href } from '../../app/routes'
 import type { IntranetRoute } from '../../app/routes'
 import { recordWinner, toggleItem, useWav } from '../../app/wavState'
-import { ObjektCard, ObjektModal } from '../../components/Cards'
+import { ObjektCard, ObjektModal } from './ObjektCards'
 import { Empty, Eyebrow, FeedNote, Heading, LazyImage, Pagination, Select, TextSearch, formatted, usePagination } from '../../components/ui'
 import { memberIndex, members } from '../../data/catalog'
 import { useFeed } from '../../data/DataSyncService'
+import { OrientationControl } from '../hologram/HolographicObjektCard'
 import type { MemberId, Objekt as Item } from '../../data/model'
 import { searchText,recordIndex,sortedOptions } from '../../data/search'
 import { chooseWinner, startBracket } from './bracket'
@@ -54,7 +55,7 @@ function Catalogue({mode,param}:{mode:string;param:URLSearchParams}) {
     <div className="filters objekt-filter"><TextSearch label={t('Objekt 검색')} value={q} onChange={setQ} placeholder={t('시즌, 멤버, 카드 번호')}/>
       <MultiPick label={t('시즌')} values={season} onChange={setSeason} options={seasons}/><MultiPick label={t('클래스')} values={classes} onChange={setClasses} options={kinds}/>
       <MultiPick label={t('멤버')} values={member} onChange={setMember} options={optionsForMembers()}/><Select label={t('정렬')} value={sort} onChange={setSort} choices={[["newest",t('최신순')],["oldest",t('오래된 순')],["serial",t('카드 번호순')]]}/>
-      <button type="button" className="button outline" onClick={()=>{setQ('');setSeason([]);setClasses([]);setMember([]);setSort('newest')}}>{t('필터 초기화')}</button></div>
+      <button type="button" className="button outline" onClick={()=>{setQ('');setSeason([]);setClasses([]);setMember([]);setSort('newest')}}>{t('필터 초기화')}</button><OrientationControl/></div>
     <FeedNote fallback={feed.status==='fallback'}/><p className="result-count" aria-live="polite">{formatted(rows.length)}{t('점')}</p>
     {rows.length?<div className="objekt-grid" ref={page.section}>{page.rows.map(item=><ObjektCard key={item.id} item={item} open={()=>setFocus(item)}/>)}</div>:
       <Empty action={mode!=='catalog'?<a className="text-link" href={href('objekt','catalog')}>{t('도감 열기')}</a>:undefined}>{mode==='catalog'?t('검색 조건에 맞는 카드가 없어요'):mode==='owned'?t('조건에 맞는 소장 카드가 없어요'):t('조건에 맞는 위시 카드가 없어요')}</Empty>}

@@ -20,6 +20,13 @@ function editor(host,route,ctx) {
   function showLibrary() {
     return ctx.store.read().shows.map(({id,show})=>`<li>${anchor(routeForRecord(id),escape(show.title||w.untitled),'text-link')} <small>${show.stops.length} / 12</small></li>`).join('')
   }
+  function archiveShareLink() {
+    if (!id || !record || !/\/museum\/(?:index\.html)?$/.test(location.pathname)) return ''
+    const parent=new URL('../',location.href)
+    parent.hash='#/my/share?'+new URLSearchParams({exhibition:id})
+    const label=['아카이브 컬렉션과 공유','Share with archive collection','アーカイブのコレクションと共有'][ctx.locale]
+    return `<a class="text-link" href="${escape(parent.href)}">${escape(label)}</a>`
+  }
   const editorial=`<form class="personal-editor"><div class="personal-fields">
     <label>${w.title}<input name="title" maxlength="60" value="${escape(draft.title)}" placeholder="${w.untitled}"></label>
     <label>${w.intro}<textarea name="intro" maxlength="220" rows="4">${escape(draft.intro)}</textarea></label>
@@ -36,6 +43,7 @@ function editor(host,route,ctx) {
     ${button('preview',w.preview,'button button-entry')}${button('save',w.saveShow)}${button('share',w.share)}
     ${button('export',w.exportFile)}${button('import',w.importFile)}
     ${id&&record?button('duplicate',w.duplicate)+button('delete',w.delShow):''}
+    ${archiveShareLink()}
     <input type="file" name="file" accept=".json,application/json" hidden aria-label="${w.importFile}">
   </div>${shareField(w)}</form>
   <section class="personal-library"><h2>${w.savedShows}</h2><ul>${showLibrary()}</ul>

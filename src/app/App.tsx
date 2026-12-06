@@ -11,6 +11,9 @@ import { External, Modal } from '../components/ui'
 import { LastUpdated, MobileNavigation, ScrollProgress } from '../components/PlatformStatus'
 import Home from '../features/home/Home'
 import { locales, setLocale, useLocale, t } from '../i18n/locale'
+import { memberIndex } from '../data/catalog'
+import type { MemberId } from '../data/model'
+import { EditorialAudioProvider } from '../features/audio/EditorialAudioPlayer'
 
 const CommandPalette=lazy(()=>import('../features/command/CommandPalette'))
 
@@ -88,6 +91,7 @@ export default function App() {
   const main=useRef<HTMLElement>(null)
   useScrollReveal(main)
   const Page=views[current.section]
+  const room=current.section==='exhibition' ? memberIndex.get(current.part?.toUpperCase() as MemberId)?.id : undefined
   useEffect(()=>{ document.documentElement.lang=locale },[locale])
   useEffect(()=>{
     document.documentElement.dataset.theme=theme
@@ -104,7 +108,7 @@ export default function App() {
       document.getElementById('main-content')?.focus({preventScroll:true})
     }
   },[current.section,current.part,current.legacy,current.query.toString(),locale])
-  return <><a className="skip-link" href="#main-content" onClick={event=>{event.preventDefault();document.getElementById('main-content')?.focus();}}>{t('본문으로 이동')}</a>
+  return <EditorialAudioProvider currentRoom={room}><a className="skip-link" href="#main-content" onClick={event=>{event.preventDefault();document.getElementById('main-content')?.focus();}}>{t('본문으로 이동')}</a>
     <Header section={current.section}/>
     {storageError && <p className="persist-note" role="status">{t('브라우저 저장 공간에 접근할 수 없어 변경 사항을 이 탭에만 보관 중')}</p>}
     <main id="main-content" tabIndex={-1} ref={main}>
@@ -112,5 +116,5 @@ export default function App() {
       <ViewBoundary key={current.section}><Suspense fallback={<div className="wrap page page-loading" role="status">{t('기록을 불러오는 중')}</div>}><Page route={current}/></Suspense></ViewBoundary>
     </main>
     <Footer/><MobileNavigation section={current.section}/>
-  </>
+  </EditorialAudioProvider>
 }

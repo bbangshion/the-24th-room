@@ -3,6 +3,7 @@ import type { Member } from '../../data/model'
 import { translate, uiCopy } from '../../i18n/locale'
 import type { Locale } from '../../i18n/locale'
 import { memberName } from '../../i18n/records'
+import type { FoilClass } from '../hologram/HolographicObjektCard'
 
 export const templates=['edition','gallery','ticket','receipt'] as const
 export type Template=typeof templates[number]
@@ -78,7 +79,14 @@ function picture(ctx:CanvasRenderingContext2D,image:HTMLImageElement|null,member
   ctx.restore()
 }
 
-export function renderPrint(canvas:HTMLCanvasElement,draft:PrintDraft,image:HTMLImageElement|null,width=900,height=1200) {
+const printFoil: Record<FoilClass, {colour:string;opacity:number}> = {
+  First:{colour:'#ead5ae',opacity:.18},
+  Special:{colour:'#cba8c7',opacity:.26},
+  Double:{colour:'#b4c8d7',opacity:.23},
+  Premier:{colour:'#f2ce8a',opacity:.32},
+}
+
+export function renderPrint(canvas:HTMLCanvasElement,draft:PrintDraft,image:HTMLImageElement|null,width=900,height=1200,foilClass?:FoilClass) {
   canvas.width=width;canvas.height=height
   const ctx=canvas.getContext('2d')
   if(!ctx)return false
@@ -149,6 +157,22 @@ export function renderPrint(canvas:HTMLCanvasElement,draft:PrintDraft,image:HTML
     rule(ctx,131,973,638,bronze)
     text(ctx,date,133,1023,`600 22px ${sans}`,ink,628)
     if(credit)text(ctx,credit,133,1092,`400 17px ${sans}`,ink,628)
+  }
+  if (foilClass) {
+    const foil=printFoil[foilClass]
+    const sheen=ctx.createLinearGradient(20,15,880,1185)
+    sheen.addColorStop(0,foil.colour)
+    sheen.addColorStop(.38,'#fff0')
+    sheen.addColorStop(.54,'#cfede8')
+    sheen.addColorStop(.73,'#fff0')
+    sheen.addColorStop(1,foil.colour)
+    ctx.save()
+    ctx.globalCompositeOperation='screen'
+    ctx.globalAlpha=foil.opacity
+    ctx.strokeStyle=sheen
+    ctx.lineWidth=8
+    ctx.strokeRect(30,30,840,1140)
+    ctx.restore()
   }
   return true
 }

@@ -8,13 +8,14 @@ const atmospheres = [
   [58,1.674,910,415], [44,1.508,570,260], [51,1.329,780,460], [39,1.997,460,330],
 ]
 
-export function createAudioDirector() {
-  let context, master, noise, active
+export function createAudioDirector({ visualize = false } = {}) {
+  let context, master, analyser, noise, active, fading
   let index = null
   let enabled = false
   let volume = .46
   let request = 0
   let idleTimer
+  let disposed = false
 
   function initialize() {
     const SoundContext = window.AudioContext || window.webkitAudioContext
@@ -22,7 +23,12 @@ export function createAudioDirector() {
     context = new SoundContext()
     master = context.createGain()
     master.gain.value = 0
-    master.connect(context.destination)
+    if (visualize) {
+      analyser = context.createAnalyser()
+      analyser.fftSize = 512
+      analyser.smoothingTimeConstant = .79
+      master.connect(analyser).connect(context.destination)
+    } else master.connect(context.destination)
     noise = context.createBuffer(1, context.sampleRate * 2, context.sampleRate)
     const samples = noise.getChannelData(0)
     let previous = 0
@@ -37,23 +43,43 @@ export function createAudioDirector() {
     }
   }
 
+  function detach(voice, immediate = false) {
+    if (!voice) return
+    for (const source of voice.sources) {
+      source.onended = null
+      if (immediate) source.stop()
+      source.disconnect()
+    }
+    for (const node of voice.nodes) node.disconnect()
+    if (voice === fading) fading = null
+  }
+
   function removeVoice(seconds) {
     if (!active) return
     const voice = active
     active = null
-    const now = context.currentTime
-    voice.output.gain.cancelScheduledValues(now)
-    voice.output.gain.setTargetAtTime(0, now, Math.max(.012, seconds / 5))
-    const disconnect = () => {
-      for (const node of [...voice.sources, voice.filter, voice.output]) node.disconnect()
+    // Rapid navigation keeps one current voice and one release tail.
+    detach(fading, true)
+    if (!seconds) {
+      detach(voice, true)
+      return
     }
+    const now = context.currentTime
+    const envelope = voice.output.gain
+    if (typeof envelope.cancelAndHoldAtTime === 'function') envelope.cancelAndHoldAtTime(now)
+    else {
+      const level = envelope.value
+      envelope.cancelScheduledValues(now)
+      envelope.setValueAtTime(level, now)
+    }
+    envelope.linearRampToValueAtTime(0, now + seconds)
+    fading = voice
+    voice.sources.at(-1).onended = () => detach(voice)
     for (const source of voice.sources) source.stop(now + seconds)
-    if (seconds) voice.sources.at(-1).onended = disconnect
-    else disconnect()
   }
 
   function raiseRoom() {
-    if (!enabled || document.hidden || !context || context.state !== 'running') return
+    if (disposed || !enabled || document.hidden || !context || context.state !== 'running' || active?.index === index) return
     removeVoice(.78)
     if (index === null) return
     const [frequency, ratio, air, release] = atmospheres[index]
@@ -77,14 +103,15 @@ export function createAudioDirector() {
       tone.detune.value = i * 2
       gain.gain.value = i === 0 ? .027 : .015
       tone.connect(gain).connect(output)
-      return tone
+      return { tone, gain }
     })
-    active = {output, filter, sources:[...tones, airSource]}
+    active = {index, output, nodes:[filter,output,...tones.map(tone=>tone.gain)], sources:[...tones.map(tone=>tone.tone), airSource]}
     for (const source of active.sources) source.start(now)
     output.gain.setTargetAtTime(1, now, release / 1800)
   }
 
   async function toggle() {
+    if (disposed) return false
     const token = ++request
     if (enabled) {
       disable()
@@ -119,13 +146,15 @@ export function createAudioDirector() {
     master.gain.cancelScheduledValues(now)
     master.gain.setValueAtTime(0, now)
     removeVoice(0)
+    detach(fading, true)
     context.suspend().catch(() => {})
   }
 
-  document.addEventListener('visibilitychange', async () => {
+  async function onVisibility() {
     if (!context || !enabled) return
     if (document.hidden) {
       removeVoice(0)
+      detach(fading, true)
       context.suspend().catch(() => {})
       return
     }
@@ -134,12 +163,22 @@ export function createAudioDirector() {
       await context.resume()
       raiseRoom()
     } catch { /* The user can turn sound back on with the native button. */ }
-  })
+  }
+  document.addEventListener('visibilitychange', onVisibility)
 
   return {
     get enabled() { return enabled },
     get volume() { return volume },
+    get analyser() { return analyser },
     toggle,
+    dispose() {
+      if (disposed) return
+      disposed = true
+      document.removeEventListener('visibilitychange', onVisibility)
+      disable()
+      if (context && context.state !== 'closed') void context.close().catch(() => {})
+      context = master = analyser = noise = undefined
+    },
     setVolume(value) {
       volume = value
       if (enabled && context) master.gain.setTargetAtTime(volume * .75, context.currentTime, .06)

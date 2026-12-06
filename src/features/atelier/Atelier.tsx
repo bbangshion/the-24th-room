@@ -10,6 +10,8 @@ import { t, useLocale } from '../../i18n/locale'
 import { optionsForMembers } from '../../i18n/records'
 import { output, portraitFor, renderPrint, templates } from './print'
 import type { PrintDraft, Template } from './print'
+import { foilClasses, HolographicObjektCard, OrientationControl } from '../hologram/HolographicObjektCard'
+import type { FoilClass } from '../hologram/HolographicObjektCard'
 
 const names:Record<Template,string>={edition:'에디토리얼 매거진',gallery:'다크 갤러리',ticket:'홀로그램 관람 티켓',receipt:'아카이브 덕질 영수증'}
 export default function Atelier() {
@@ -18,6 +20,7 @@ export default function Atelier() {
   const locale=useLocale()
   const [id,setId]=useState<MemberId>(favorites[0] ?? 'S01')
   const [template,setTemplate]=useState<Template>('edition')
+  const [foil,setFoil]=useState<FoilClass>('First')
   const [nickname,setNickname]=useState(tickets[0]?.nickname ?? '')
   const [note,setNote]=useState('')
   const [date,setDate]=useState(today)
@@ -40,7 +43,7 @@ export default function Atelier() {
     try {
       const [image]=await Promise.all([portraitFor(member),document.fonts.ready])
       const exportCanvas=document.createElement('canvas')
-      if(!renderPrint(exportCanvas,draft,image,output.width,output.height))throw new Error('Canvas unavailable')
+      if(!renderPrint(exportCanvas,draft,image,output.width,output.height,foil))throw new Error('Canvas unavailable')
       const blob=await new Promise<Blob|null>(resolve=>exportCanvas.toBlob(resolve,'image/png'))
       if(!blob)throw new Error('PNG unavailable')
       saveFile(`24TH-ARCHIVE-${id}-${template}-${draft.date}.png`,blob)
@@ -54,6 +57,8 @@ export default function Atelier() {
         <Tabs label={t('포토카드 템플릿')} value={template} onChange={value=>{setTemplate(value);setState('idle')}}
           choices={templates.map(item=>[item,t(names[item])] as const)}/>
         <Select label={t('포토카드 멤버')} value={id} onChange={value=>{setId(value as MemberId);setState('idle')}} choices={optionsForMembers(locale)}/>
+        <Select label={t('홀로그램 호일')} value={foil} onChange={value=>{setFoil(value as FoilClass);setState('idle')}} choices={foilClasses.map(value=>[value,value])}/>
+        <OrientationControl/>
         <label className="field"><span>{t('표기할 닉네임')}</span><input value={nickname} maxLength={36} onChange={event=>{setNickname(event.target.value);setState('idle')}}/></label>
         <label className="field"><span>{t('카드에 남길 문구')}</span><textarea value={note} maxLength={110} rows={3} onChange={event=>{setNote(event.target.value);setState('idle')}}/></label>
         <label className="field"><span>{t('날짜 스탬프')}</span><input type="date" value={date} onChange={event=>{setDate(event.target.value);setState('idle')}}/></label>
@@ -63,7 +68,7 @@ export default function Atelier() {
         {state==='saved' && <p className="feed-note" role="status">{t('포토카드 PNG를 만들었어요')}</p>}
         {state==='failed' && <p className="feed-note" role="alert">{t('이 기기에서 PNG를 만들 수 없어요')}</p>}
       </div>
-      <figure className="atelier-preview"><canvas ref={canvas} width={900} height={1200} aria-label={t('포토카드 미리보기')}/>
+      <figure className="atelier-preview"><HolographicObjektCard klass={foil}><canvas ref={canvas} width={900} height={1200} aria-label={t('포토카드 미리보기')}/></HolographicObjektCard>
         <figcaption><span>{t(names[template])}</span><span>{id}</span></figcaption></figure>
     </div>
   </section>

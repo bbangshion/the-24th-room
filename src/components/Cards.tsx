@@ -1,14 +1,14 @@
 import { activityTitle, memberName, memberNames, recordText } from '../i18n/records'
 import { t } from '../i18n/locale'
 import type { ReactNode } from 'react'
-import { Bookmark, Check, Heart, Play } from 'lucide-react'
+import { Bookmark, Check, Play } from 'lucide-react'
 import { useState } from 'react'
 import { dateText } from '../app/dates'
 import { href } from '../app/routes'
 import { toggleItem, useWav } from '../app/wavState'
 import { eventLabels, memberIndex, thumbOf, videoLabels, watchAt } from '../data/catalog'
-import { media, useFeed } from '../data/DataSyncService'
-import type { Activity, Member, Objekt, Photo, Video } from '../data/model'
+import { useFeed } from '../data/DataSyncService'
+import type { Activity, Member, Photo, Video } from '../data/model'
 import { External, LazyImage, Modal, TextLink, styleVar } from './ui'
 
 export function MemberPortrait({ member, className = '', high=false }: { member: Member; className?:string; high?:boolean }) {
@@ -80,27 +80,5 @@ export function VideoModal({ video,onClose,children }: {video:Video;onClose:()=>
     <div className="card-actions"><button type="button" aria-pressed={!!wav.watched[video.id]} onClick={()=>toggleItem('watched',video.id)}><Check size={16} aria-hidden/>{t('시청 완료 체크')}</button>
       <button type="button" aria-pressed={!!wav.saved[video.id]} onClick={()=>toggleItem('saved',video.id)}><Bookmark size={16} aria-hidden/>{t('즐겨찾기')}</button></div>
     {children}
-  </Modal>
-}
-export function ObjektActions({ item }: {item:Objekt}) {
-  const state=useWav(), owned=!!state.owned[item.id], wish=!!state.wish[item.id]
-  return <div className="card-actions">
-    <button type="button" aria-label={t('{0} 소장 {1}',item.title,t(owned?'해제':'등록'))} aria-pressed={owned} onClick={()=>toggleItem('owned',item.id)}><Check size={15} aria-hidden/>{owned?t('소장 중'):t('소장')}</button>
-    <button type="button" aria-label={t('{0} 위시 {1}',item.title,t(wish?'해제':'등록'))} aria-pressed={wish} onClick={()=>toggleItem('wish',item.id)}><Heart size={15} aria-hidden/>{wish?t('위시 등록됨'):t('위시')}</button>
-  </div>
-}
-export function ObjektCard({ item, open }: {item:Objekt;open:()=>void}) {
-  return <article className="media-card objekt-card">
-    <button type="button" className="media-hit" aria-label={t('{0} 열기',recordText(item.title))} onClick={open}><LazyImage src={item.image} backup={item.original} alt={recordText(item.title)} label={item.serial} accent={item.colour || memberIndex.get(item.members[0])?.room.accent}/></button>
-    <div className="media-info"><div className="mini-meta">{item.season}<span>{item.klass}</span></div><h3><button type="button" onClick={open}>{recordText(item.title)}</button></h3><ObjektActions item={item}/></div>
-  </article>
-}
-export function ObjektModal({ item,onClose }: {item:Objekt;onClose:()=>void}) {
-  const [back,setBack]=useState(false)
-  const origin=media(item.original || item.image)
-  return <Modal label={recordText(item.title)} onClose={onClose} className="objekt-modal"><LazyImage src={back?item.back:item.original || item.image} backup={back?undefined:item.image} alt={`${recordText(item.title)} ${back?t('뒷면'):t('앞면')}`} label={item.serial} accent={item.colour}/>
-    <div className="photo-caption"><div><p>{item.season} · {item.klass} · {item.serial}</p><small>{memberNames(item.members) || t('단체 Objekt')}{item.date?t(' · 등록 {0}',dateText(item.date)):''}</small></div>
-    {item.back && <button className="button outline" type="button" onClick={()=>setBack(!back)}>{back?t('앞면 보기'):t('뒷면 보기')}</button>}</div>
-    <ObjektActions item={item}/><div className="inline-actions"><TextLink href={item.source} external>{t('카탈로그 출처')}</TextLink>{origin && <TextLink href={origin} external>{t('고화질 원본')}</TextLink>}</div>
   </Modal>
 }

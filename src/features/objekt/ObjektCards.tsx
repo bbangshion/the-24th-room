@@ -1,0 +1,34 @@
+import { Check, Heart } from 'lucide-react'
+import { useState } from 'react'
+import { dateText } from '../../app/dates'
+import { toggleItem, useWav } from '../../app/wavState'
+import { memberIndex } from '../../data/catalog'
+import { media } from '../../data/DataSyncService'
+import type { Objekt } from '../../data/model'
+import { t } from '../../i18n/locale'
+import { memberNames, recordText } from '../../i18n/records'
+import { LazyImage, Modal, TextLink } from '../../components/ui'
+import { HolographicObjektCard } from '../hologram/HolographicObjektCard'
+
+function ObjektActions({ item }: {item:Objekt}) {
+  const state=useWav(), owned=!!state.owned[item.id], wish=!!state.wish[item.id]
+  return <div className="card-actions">
+    <button type="button" aria-label={t('{0} 소장 {1}',item.title,t(owned?'해제':'등록'))} aria-pressed={owned} onClick={()=>toggleItem('owned',item.id)}><Check size={15} aria-hidden/>{owned?t('소장 중'):t('소장')}</button>
+    <button type="button" aria-label={t('{0} 위시 {1}',item.title,t(wish?'해제':'등록'))} aria-pressed={wish} onClick={()=>toggleItem('wish',item.id)}><Heart size={15} aria-hidden/>{wish?t('위시 등록됨'):t('위시')}</button>
+  </div>
+}
+export function ObjektCard({ item, open, readOnly=false }: {item:Objekt;open:()=>void;readOnly?:boolean}) {
+  return <article className="media-card objekt-card">
+    <button type="button" className="media-hit" aria-label={t('{0} 열기',recordText(item.title))} onClick={open}><HolographicObjektCard klass={item.klass}><LazyImage as="span" src={item.image} backup={item.original} alt={recordText(item.title)} label={item.serial} accent={item.colour || memberIndex.get(item.members[0])?.room.accent}/></HolographicObjektCard></button>
+    <div className="media-info"><div className="mini-meta">{item.season}<span>{item.klass}</span></div><h3><button type="button" onClick={open}>{recordText(item.title)}</button></h3>{!readOnly&&<ObjektActions item={item}/>}</div>
+  </article>
+}
+export function ObjektModal({ item,onClose,readOnly=false }: {item:Objekt;onClose:()=>void;readOnly?:boolean}) {
+  const [back,setBack]=useState(false)
+  const origin=media(item.original || item.image)
+  return <Modal label={recordText(item.title)} onClose={onClose} className="objekt-modal"><HolographicObjektCard klass={item.klass}><LazyImage as="span" src={back?item.back:item.original || item.image} backup={back?undefined:item.image} alt={`${recordText(item.title)} ${back?t('뒷면'):t('앞면')}`} label={item.serial} accent={item.colour}/></HolographicObjektCard>
+    <div className="photo-caption"><div><p>{item.season} · {item.klass} · {item.serial}</p><small>{memberNames(item.members) || t('단체 Objekt')}{item.date?t(' · 등록 {0}',dateText(item.date)):''}</small></div>
+    {item.back && <button className="button outline" type="button" onClick={()=>setBack(!back)}>{back?t('앞면 보기'):t('뒷면 보기')}</button>}</div>
+    {!readOnly&&<ObjektActions item={item}/>}<div className="inline-actions"><TextLink href={item.source} external>{t('카탈로그 출처')}</TextLink>{origin && <TextLink href={origin} external>{t('고화질 원본')}</TextLink>}</div>
+  </Modal>
+}

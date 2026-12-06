@@ -1,12 +1,13 @@
 import { useSyncExternalStore } from 'react'
 import messages from './messages.json'
 import recordCopy from './record-copy.json'
+import v5Copy from './v5-copy.json'
 
 export const locales = ['ko', 'en', 'ja'] as const
 export type Locale = typeof locales[number]
 const key = 'the-24th-archive.locale'
 type Copy = Record<string, [string, string, string?]>
-const dictionary: Copy = {...messages as unknown as Copy, ...recordCopy as unknown as Copy}
+const dictionary: Copy = {...messages as unknown as Copy, ...recordCopy as unknown as Copy, ...v5Copy as unknown as Copy}
 function normalizeLocale(value: unknown): Locale | undefined {
   return locales.find(lang=>lang===value)
 }
