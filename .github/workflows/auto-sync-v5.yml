@@ -7,6 +7,7 @@ on:
       - 'THE-24TH-ARCHIVE-v4.zip'
       - 'THE-24TH-ARCHIVE-v5.zip'
       - '.github/workflows/auto-sync.yml'
+      - '.github/workflows/auto-sync-v5.yml'
       - 'src/**'
       - 'public/**'
       - 'content/**'
@@ -170,7 +171,7 @@ jobs:
 
       - name: Build the platform and original museum
         env:
-          SITE_URL: ${{ steps.pages.outputs.base_url }}/
+          SITE_URL: https://${{ steps.pages.outputs.host }}${{ steps.pages.outputs.base_path }}/
         run: npm run build
 
       - name: Verify browser interactions
