@@ -1,4 +1,4 @@
-name: THE 24TH ARCHIVE · Sync and Publish
+name: THE 24TH ARCHIVE · v7 Sync and Publish
 
 on:
   push:
@@ -8,6 +8,7 @@ on:
       - 'THE-24TH-ARCHIVE-v5.zip'
       - 'THE-24TH-ARCHIVE-v5.1.zip'
       - 'THE-24TH-ARCHIVE-v6.zip'
+      - 'THE-24TH-ARCHIVE-v7.zip'
       - '.github/workflows/auto-sync.yml'
       - '.github/workflows/auto-sync-v5.yml'
       - '.github/workflows/auto-sync-v5.1.yml'
@@ -25,6 +26,7 @@ on:
       - 'tsconfig.json'
   schedule:
     - cron: '17 0,6,12,18 * * *'
+    - cron: '8,23,38,53 * * * *'
   workflow_dispatch:
 
 concurrency:
@@ -36,7 +38,14 @@ permissions:
 
 jobs:
   prepare-and-build:
-    if: github.ref_name == github.event.repository.default_branch
+    if: >-
+      github.ref_name == github.event.repository.default_branch &&
+      (github.event_name != 'schedule' || github.event.schedule != '8,23,38,53 * * * *' ||
+       vars.ARCHIVE_IG_USER_ID != '')
+    env:
+      SYNC_KIND: ${{ github.event_name == 'schedule' && github.event.schedule == '8,23,38,53 * * * *' && 'instagram' || 'archive' }}
+    outputs:
+      publish: ${{ steps.build_plan.outputs.publish }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -49,6 +58,7 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
 
       - name: Apply the versioned source update if needed
+        if: env.SYNC_KIND == 'archive'
         id: upgrade
         shell: bash
         run: |
@@ -74,7 +84,9 @@ jobs:
           v5 = work / "THE-24TH-ARCHIVE-v5.zip"
           v51 = work / "THE-24TH-ARCHIVE-v5.1.zip"
           v6 = work / "THE-24TH-ARCHIVE-v6.zip"
-          if (current_version == "6.0.0"
+          v7 = work / "THE-24TH-ARCHIVE-v7.zip"
+          if (current_version == "7.0.0"
+                  or (current_version == "6.0.0" and not v7.is_file())
                   or (current_version == "5.1.0" and not v6.is_file())
                   or (current_version == "5.0.0" and not v51.is_file())
                   or (current_version == "4.0.0" and not v5.is_file())):
@@ -83,7 +95,9 @@ jobs:
               print(f"Version {current_version} source is installed")
               raise SystemExit(0)
 
-          if current_version == "5.1.0":
+          if current_version == "6.0.0":
+              target, edition, manifest_path = "7.0.0", "v7", "upgrade-v7-manifest.json"
+          elif current_version == "5.1.0":
               target, edition, manifest_path = "6.0.0", "v6", "upgrade-v6-manifest.json"
           elif current_version == "5.0.0":
               target, edition, manifest_path = "5.1.0", "v5.1", "upgrade-v51-manifest.json"
@@ -92,7 +106,7 @@ jobs:
           elif current_version in {"1.0.0", "2.0.0"}:
               target, edition, manifest_path = "4.0.0", "v4", "upgrade-manifest.json"
           else:
-              raise SystemExit("The source update expects installed v1, v2, v4, v5, or v5.1")
+              raise SystemExit("The source update expects installed v1, v2, v4, v5, v5.1, or v6")
           uploaded = work / f"THE-24TH-ARCHIVE-{edition}.zip"
           if not uploaded.is_file():
               raise SystemExit(f"Upload THE-24TH-ARCHIVE-{edition}.zip to the root of main")
@@ -102,6 +116,10 @@ jobs:
                         "index.html", "vite.config.ts", "content/curation.mjs", "public/manifest.webmanifest",
                         "public/fonts/ui-ja.woff2", "public/fonts/OFL-Noto-Sans-CJK.txt",
                         "V5-GUIDE.md", "V6-GUIDE.md", "playwright.config.ts", "museum/src/audio.js", "museum/src/museum/personal.js"}
+          if edition == "v7":
+              allow += ("public/media/era/",)
+              root_files.update({"V7-GUIDE.md", "content/era-replay.json",
+                                 "content/instagram-posts.json", "public/data/instagram.json"})
           required = {"package.json", "package-lock.json", "index.html", "vite.config.ts", "public/manifest.webmanifest",
                       "src/app/App.tsx", "src/features/command/search.worker.ts", "src/features/cosmos/Cosmos.tsx",
                       "src/features/atelier/Atelier.tsx", "src/features/heatmap/Heatmap.tsx", "src/i18n/locale.ts"}
@@ -120,6 +138,12 @@ jobs:
                           "src/features/audio/soundscape.ts", "src/features/dimension/dimension.worker.ts",
                           "src/features/studio/motion.worker.ts", "tests/browser/v6.spec.ts",
                           "scripts/verify-v6-build.mjs"}
+          elif edition == "v7":
+              required = {"package.json", "package-lock.json", "V7-GUIDE.md", "content/era-replay.json",
+                          "content/instagram-posts.json", "public/data/instagram.json",
+                          "src/features/era/EraReplay.tsx", "src/features/instagram/InstagramPosts.tsx",
+                          "src/data/instagramSchema.mjs", "scripts/sync-instagram.mjs",
+                          "scripts/verify-v7-content.mjs", "tests/browser/v7.spec.ts"}
           generated = {"src/data/core.json", "src/data/fallback.json"}
           fingerprint = re.compile(r"^[a-f0-9]{64}$")
           updates = {}
@@ -175,12 +199,37 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
-          cache: npm
+
+      - name: Refresh the official Instagram snapshot
+        id: social
+        env:
+          ARCHIVE_IG_TOKEN: ${{ secrets.ARCHIVE_IG_TOKEN }}
+          ARCHIVE_IG_USER_ID: ${{ vars.ARCHIVE_IG_USER_ID }}
+          ARCHIVE_IG_GRAPH_VERSION: ${{ vars.ARCHIVE_IG_GRAPH_VERSION }}
+        run: |
+          if [ -f scripts/sync-instagram.mjs ]; then
+            node scripts/sync-instagram.mjs
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Decide whether Pages needs a new deployment
+        id: build_plan
+        env:
+          SOCIAL_CHANGED: ${{ steps.social.outputs.changed }}
+        run: |
+          if [ "$SYNC_KIND" = archive ] || [ "$SOCIAL_CHANGED" = true ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Install dependencies
+        if: steps.build_plan.outputs.publish == 'true'
         run: npm ci
 
       - name: Sync and audit the archive
+        if: env.SYNC_KIND == 'archive'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
@@ -188,16 +237,23 @@ jobs:
           npm run verify
           npm test
 
+      - name: Verify the Instagram-only update
+        if: env.SYNC_KIND == 'instagram' && steps.build_plan.outputs.publish == 'true'
+        run: npm run verify
+
       - name: Configure GitHub Pages
+        if: steps.build_plan.outputs.publish == 'true'
         id: pages
         uses: actions/configure-pages@v5
 
       - name: Build the platform and original museum
+        if: steps.build_plan.outputs.publish == 'true'
         env:
           SITE_URL: https://${{ steps.pages.outputs.host }}${{ steps.pages.outputs.base_path }}/
         run: npm run build
 
       - name: Check shell size and deferred engines
+        if: steps.build_plan.outputs.publish == 'true'
         run: |
           if [ -f scripts/verify-v6-build.mjs ]; then
             node scripts/verify-v6-build.mjs
@@ -210,14 +266,17 @@ jobs:
         run: |
           npx playwright install --with-deps chromium webkit
           npm run test:browser
+          npm --prefix museum test
 
       - name: Save verified source and data
+        if: steps.build_plan.outputs.publish == 'true'
         env:
           INSTALLED: ${{ steps.upgrade.outputs.installed }}
           EDITION: ${{ steps.upgrade.outputs.edition }}
         shell: bash
         run: |
           message='Refresh tripleS archive snapshots'
+          if [ "$SYNC_KIND" = instagram ]; then message='Refresh official Instagram posts'; fi
           if [ "$INSTALLED" = true ]; then
             git add --pathspec-from-file="$RUNNER_TEMP/24th-room-upgrade-paths" --pathspec-file-nul
             message="Install THE 24TH ARCHIVE $EDITION"
@@ -232,12 +291,14 @@ jobs:
           fi
 
       - name: Upload the verified static site
+        if: steps.build_plan.outputs.publish == 'true'
         uses: actions/upload-pages-artifact@v4
         with:
           path: dist
 
   deploy:
     needs: prepare-and-build
+    if: needs.prepare-and-build.outputs.publish == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
