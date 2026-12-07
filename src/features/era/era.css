@@ -1,0 +1,53 @@
+.era-replay,.era-guide,.era-journal{min-width:0}
+.era-banner{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,44%);align-items:center;gap:18px;padding:18px;border:1px solid var(--line);background:var(--panel);margin-bottom:12px}
+.era-banner h2{font:400 clamp(2.5rem,6vw,5.25rem)/.94 Instrument,Georgia,serif;overflow-wrap:anywhere;margin:10px 0 12px}
+.era-banner p,.era-guide p{color:var(--soft);line-height:1.6;font-size:.9rem}
+.era-cover{display:block;width:min(100%,210px);justify-self:end}
+.era-cover img{object-fit:contain}
+.era-film .image-frame{aspect-ratio:16/9}
+.era-editions,.era-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:14px}
+.era-editions a,.era-columns a{display:flex;flex-direction:column;gap:4px;padding:10px;min-width:0;border:1px solid var(--line);background:var(--ground);overflow-wrap:anywhere}
+.era-editions a[aria-current],.era-editions a:hover,.era-columns a:hover{border-color:var(--accent)}
+.era-editions small,.era-columns span{color:var(--soft);font-size:.71rem;line-height:1.45}
+.era-columns{grid-template-columns:repeat(4,minmax(0,1fr))}
+.era-toolbar{display:flex;flex-wrap:wrap;gap:9px;align-items:end;margin:10px 0 12px}
+.era-toolbar .search-field{flex:1;min-width:min(100%,185px)}
+.era-toolbar .field:not(.search-field){flex:0 1 auto}
+.era-register{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0 14px;font-size:.78rem}
+.era-register div{display:grid;gap:5px;min-width:min(235px,55%);color:var(--soft)}
+.era-register p{margin:0}
+.era-register progress{width:100%;height:5px;accent-color:var(--accent)}
+.era-spread{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:15px;align-items:start}
+.era-detail{border:1px solid var(--line);background:var(--panel);min-width:0;scroll-margin-top:106px}
+.era-detail-copy{padding:14px 18px;overflow-wrap:anywhere}
+.era-detail-copy h3,.era-show-grid h3,.era-guide-grid h3{margin:6px 0;font-size:clamp(1rem,2.5vw,1.35rem)}
+.era-detail-copy .inline-actions{margin:10px 0 6px}
+.era-film{position:relative;display:block;width:100%;padding:0;border:0}
+.era-members,.era-vote span{color:var(--soft);font-size:.8rem}
+.era-vote{display:grid;gap:5px;margin:10px 0;padding:9px 0;border-block:1px solid var(--line)}
+.era-pace{display:flex;justify-content:space-between;padding:2px 12px;border-top:1px solid var(--line);min-height:44px}
+.era-timeline{padding:0;margin:0;list-style:none;border-top:1px solid var(--line)}
+.era-timeline a{min-height:56px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:center;padding:8px 9px;border-bottom:1px solid var(--line);color:var(--ink)}
+.era-timeline a time,.era-timeline a span{color:var(--muted);font-size:.71rem}
+.era-timeline a div{display:grid;gap:3px}
+.era-timeline a strong{font-size:.85rem;overflow-wrap:anywhere}
+.era-timeline a:hover,.era-timeline a[aria-current]{background:var(--panel);color:var(--accent)}
+.era-show-grid,.era-guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.era-guide-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.era-show-grid article,.era-guide-grid article{border:1px solid var(--line);background:var(--panel);padding:16px;min-width:0}
+.era-guide-grid article:first-child select{max-width:100%}
+.era-show-grid ol{margin:12px 0 0;list-style:none;padding:0;border-top:1px solid var(--line)}
+.era-show-grid li{padding:8px 0;border-bottom:1px solid var(--line)}
+.era-show-grid li p{margin:0 0 6px;font-size:.87rem}
+.era-journal{margin:34px 0}
+.era-journal li span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:720px){
+  .era-banner{grid-template-columns:minmax(0,1fr) minmax(86px,37%);padding:11px;gap:10px}
+  .era-banner h2{font-size:clamp(1.8rem,8vw,3.05rem)}
+  .era-banner p{font-size:.8rem;margin:8px 0}
+  .era-editions a,.era-columns a{padding:7px}
+  .era-columns,.era-guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .era-spread{grid-template-columns:minmax(0,1fr)}
+  .era-toolbar .field:not(.search-field){min-width:112px}
+}
+@media(max-width:480px){.era-guide-grid{grid-template-columns:1fr}.era-show-grid article{padding:10px}.era-editions strong{font-size:.85rem}}

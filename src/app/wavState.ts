@@ -4,6 +4,7 @@ import { kstDay, validDay } from './dates'
 import type { MemberId } from '../data/model'
 
 export interface VisitorTicket { id: string; nickname: string; date: string; room?: MemberId; visits: number }
+export interface EraProgress { last: string; updatedAt: string; seen: string[] }
 export interface WavState {
   version: 1
   theme: 'light' | 'dark'
@@ -17,6 +18,7 @@ export interface WavState {
   tickets: VisitorTicket[]
   lastRoom?: MemberId
   winners: { id: string; date: string }[]
+  eras?: Record<string, EraProgress>
 }
 export const storageKey = 'the-24th-room:platform:1'
 const legacyKey = 'the-24th-room:journey:1'
@@ -28,6 +30,13 @@ const roomId = (value: unknown): value is MemberId => typeof value === 'string' 
 const record = (value: unknown): Record<string,unknown> => value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string,unknown> : {}
 export const simpleName = (value: string) => value.normalize('NFKC').replace(/[\u0000-\u001f\u007f★☆◆◇\p{Extended_Pictographic}\uFE0F\u200D]/gu,'').trim().slice(0,32).replace(/[.。]+$/u,'')
 const blank = (): WavState => ({version:1,theme:'dark',favorites:[],since:'',owned:{},wish:{},watched:{},saved:{},stamps:{},tickets:[],winners:[]})
+function eraRecords(value:unknown):Record<string,EraProgress> {
+  return Object.fromEntries(Object.entries(record(value)).flatMap(([id,entry])=>{
+    const row=record(entry)
+    if(!rowId(id)||!rowId(row.last)||typeof row.updatedAt!=='string'||!Number.isFinite(Date.parse(row.updatedAt))||!Array.isArray(row.seen)) return []
+    return [[id,{last:row.last,updatedAt:new Date(row.updatedAt).toISOString(),seen:[...new Set(row.seen.filter(rowId))].slice(0,200)}]]
+  }).slice(0,80))
+}
 function datesFor(value: unknown, kind: Collection): Record<string,string> {
   return Object.fromEntries(Object.entries(record(value)).filter(([key,day]) => rowId(key) && validDay(day) &&
     (kind !== 'stamps' || roomId(key)) && (!['watched','saved'].includes(kind) || ytId(key))).slice(0,limits[kind]) as [string,string][])
@@ -50,7 +59,7 @@ function sanitize(value: unknown): WavState {
     since:validDay(input.since) && input.since <= kstDay()?input.since:'',
     owned:datesFor(input.owned,'owned'),wish:datesFor(input.wish,'wish'),watched:datesFor(input.watched,'watched'),
     saved:datesFor(input.saved,'saved'),stamps:datesFor(input.stamps,'stamps'),tickets,winners,
-    lastRoom:roomId(input.lastRoom)?input.lastRoom:undefined}
+    lastRoom:roomId(input.lastRoom)?input.lastRoom:undefined,eras:eraRecords(input.eras)}
 }
 function legacy() {
   const stored=localStorage.getItem(legacyKey)
@@ -126,6 +135,14 @@ export function issueTicket(name: string, room?: MemberId) {
 export function recordWinner(id: string) {
   if (rowId(id)) update(state=>({...state,winners:[{id,date:kstDay()},...state.winners].slice(0,50)}))
 }
+export function markEra(edition:string,chapter:string,toggle=false){
+  if(!rowId(edition) || !rowId(chapter) || !toggle && current.eras?.[edition]?.last===chapter) return
+  update(state=>{
+    const old=state.eras?.[edition]?.seen ?? []
+    const seen=toggle?(old.includes(chapter)?old.filter(id=>id!==chapter):[chapter,...old].slice(0,200)):old
+    return {...state,eras:{...state.eras,[edition]:{last:chapter,updatedAt:new Date().toISOString(),seen}}}
+  })
+}
 export function exportWav() {
   return JSON.stringify({app:'the-24th-room',exportedAt:kstDay(),data:current},null,2)
 }
@@ -137,6 +154,8 @@ export function validateBackup(bytes: string): WavState {
     Object.keys(limits).some(key=>raw[key]===null || typeof raw[key]!=='object' || Array.isArray(raw[key]))) throw new Error('Invalid backup format')
   const checked=sanitize(raw)
   for (const key of Object.keys(limits) as Collection[]) if (Object.keys(checked[key]).length!==Object.keys(record(raw[key])).length) throw new Error('Invalid backup entry')
+  if(raw.eras!==undefined && (!raw.eras || typeof raw.eras!=='object' || Array.isArray(raw.eras) ||
+    Object.keys(checked.eras ?? {}).length!==Object.keys(record(raw.eras)).length || Object.entries(checked.eras ?? {}).some(([id,row])=>row.seen.length!==(record(record(raw.eras)[id]).seen as unknown[]).length))) throw new Error('Invalid era journal')
   if (checked.favorites.length!==raw.favorites.length || checked.tickets.length!==raw.tickets.length || checked.winners.length!==raw.winners.length || checked.since!==raw.since) throw new Error('Invalid backup record')
   return checked
 }
@@ -146,5 +165,17 @@ export function restoreWav(archive: WavState, mode: 'merge' | 'replace') {
     owned:{...archive.owned,...state.owned},wish:{...archive.wish,...state.wish},watched:{...archive.watched,...state.watched},
     saved:{...archive.saved,...state.saved},stamps:{...archive.stamps,...state.stamps},lastRoom:state.lastRoom || archive.lastRoom,
     tickets:[...new Map([...archive.tickets,...state.tickets].map(ticket=>[ticket.id,ticket])).values()].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,50),
-    winners:[...new Map([...state.winners,...archive.winners].map(winner=>[`${winner.id}:${winner.date}`,winner])).values()].slice(0,50)}),true)
+    winners:[...new Map([...state.winners,...archive.winners].map(winner=>[`${winner.id}:${winner.date}`,winner])).values()].slice(0,50),
+    eras:mergeEraRecords(state.eras,archive.eras)}),true)
+}
+
+function mergeEraRecords(current:WavState['eras'], backup:WavState['eras']) {
+  const merged={...backup,...current}
+  for(const [id,saved] of Object.entries(backup ?? {})) {
+    const present=current?.[id]
+    if(!present) continue
+    const recent=present.updatedAt>=saved.updatedAt?present:saved
+    merged[id]={...recent,seen:[...new Set([...present.seen,...saved.seen])].slice(0,200)}
+  }
+  return Object.fromEntries(Object.entries(merged).sort((a,b)=>b[1].updatedAt.localeCompare(a[1].updatedAt)).slice(0,80))
 }

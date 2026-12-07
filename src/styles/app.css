@@ -605,7 +605,9 @@ html{scroll-behavior:smooth}
 .home .quick{margin-bottom:0}
 .archive-shortcuts{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-top:0;margin-bottom:60px;background:var(--ground)}
 .archive-shortcuts a{display:grid;grid-template-columns:auto max-content 1fr auto;align-items:center;gap:10px;min-height:46px;padding:10px 15px;font-size:.7rem}
-.archive-shortcuts a+a{border-left:1px solid var(--line)}
+.archive-shortcuts a:nth-child(even){border-left:1px solid var(--line)}
+.archive-shortcuts a:nth-child(n+3){border-top:1px solid var(--line)}
+.home-social-slot{min-height:156px;margin-top:34px}
 .archive-shortcuts a:hover{background:var(--panel)}
 .archive-shortcuts svg,.archive-shortcuts span:nth-child(2){color:var(--accent)}
 .archive-shortcuts span:nth-child(2){font-weight:740;letter-spacing:.095em}

@@ -1,7 +1,8 @@
+import '../../i18n/v7-nav'
 import { activityTitle } from '../../i18n/records'
 import { t } from '../../i18n/locale'
-import { ArrowRight, ArrowUpRight, CalendarDays, CircleDot, MoveUpRight, Swords } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowRight, ArrowUpRight, BookOpen, CalendarDays, CircleDot, MoveUpRight, Swords } from 'lucide-react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { dateText, ddi, upcomingOn, useToday } from '../../app/dates'
 import { navigation } from '../../app/navigation'
 import { href } from '../../app/routes'
@@ -14,6 +15,22 @@ import type { Activity, Photo, Video } from '../../data/model'
 import { anniversariesAt } from '../archive/scheduleModel'
 
 const groupSet=[640,1024,1536].map(width=>`${asset(`media/hero-${width}.webp`)} ${width}w`).join(', ')
+const InstagramPosts=lazy(()=>import('../instagram/InstagramPosts'))
+
+function HomeInstagram(){
+  const region=useRef<HTMLDivElement>(null)
+  const [near,setNear]=useState(false)
+  useEffect(()=>{
+    if(!region.current) return
+    if(typeof IntersectionObserver==='undefined'){setNear(true);return}
+    const observer=new IntersectionObserver(entries=>{
+      if(entries.some(entry=>entry.isIntersecting)){setNear(true);observer.disconnect()}
+    },{rootMargin:'120px'})
+    observer.observe(region.current)
+    return ()=>observer.disconnect()
+  },[])
+  return <div ref={region} className="home-social-slot"><Suspense fallback={null}>{near && <InstagramPosts compact/>}</Suspense></div>
+}
 
 function Countdown({ event,today }: {event?:Activity;today:string}) {
   return <article className="count-card">
@@ -50,6 +67,8 @@ export default function Home(_props: {route:IntranetRoute}) {
     <nav className="wrap archive-shortcuts" aria-label={t('기획 아카이브 바로가기')}>
       <a href={href('archive','gravity')}><CircleDot size={18} aria-hidden/><span>GRAVITY</span><span>{t('투표 아카이브')}</span><ArrowUpRight size={15} aria-hidden/></a>
       <a href={href('media','badge-war')}><Swords size={18} aria-hidden/><span>BADGE WAR</span><span>{t('시즌별 회차와 게임 기록')}</span><ArrowUpRight size={15} aria-hidden/></a>
+      <a href={href('archive','era')}><BookOpen size={18} aria-hidden/><span>ERA REPLAY</span><span>{t('활동기 다시 보기')}</span><ArrowUpRight size={15} aria-hidden/></a>
+      <a href={href('archive','era',{view:'guide'})}><ArrowRight size={18} aria-hidden/><span>{t('입덕 가이드')}</span><span>FIRST VISIT</span><ArrowUpRight size={15} aria-hidden/></a>
     </nav>
     <div className="wrap home-content">
       <section className="home-overview" aria-label={t('최근 활동 및 다음 일정')}>
@@ -73,6 +92,7 @@ export default function Home(_props: {route:IntranetRoute}) {
         <div className="home-feed-grid">{data.photos.slice(0,2).map(photo=><PhotoCard key={photo.id} photo={photo} open={()=>setPreview(photo)}/>)}
           {data.videos.filter(video=>video.kind==='signal' || video.title.length>14).slice(0,2).map(video=><VideoCard key={video.id} video={video} interactive={false} open={()=>setPreview(video)}/>)}</div>
       </section>
+      <HomeInstagram/>
     </div>
     {preview && (preview.kind==='photo'?<PhotoModal photo={preview} onClose={()=>setPreview(null)}/>:<VideoModal video={preview} onClose={()=>setPreview(null)}/>)}
   </div>

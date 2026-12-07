@@ -1,0 +1,723 @@
+[
+  {
+    "id": "msnz",
+    "title": "Beyond Beauty",
+    "kicker": "tripleS msnz · 2025",
+    "cover": "LfS0-022cq8",
+    "unit": "msnz",
+    "columns": [
+      "moon",
+      "sun",
+      "neptune",
+      "zenith"
+    ],
+    "intro": {
+      "ko": "네 개의 팀이 멤버와 곡을 정하고 한 앨범으로 모이기까지",
+      "en": "Four teams, their lineup and song votes, and the album that brought them together",
+      "ja": "4つのチームがメンバーと曲を決め、1枚のアルバムに集まるまで"
+    },
+    "records": [
+      {
+        "id": "gravity-announcement",
+        "kind": "signal",
+        "ref": "CnWTD6WPVCk",
+        "date": "2025-09-03",
+        "title": {
+          "ko": "msnz Grand Gravity 예고",
+          "en": "msnz Grand Gravity announcement",
+          "ja": "msnz Grand Gravityの告知"
+        }
+      },
+      {
+        "id": "moon-lineup",
+        "kind": "gravity",
+        "ref": "cosmo-118",
+        "date": "2025-09-04",
+        "title": {
+          "ko": "moon 멤버 투표 첫날",
+          "en": "moon lineup vote · Day 1",
+          "ja": "moonのメンバー投票 初日"
+        },
+        "unit": "moon",
+        "members": [
+          "S02",
+          "S03",
+          "S04",
+          "S05",
+          "S06",
+          "S07",
+          "S08",
+          "S09",
+          "S10",
+          "S11",
+          "S12",
+          "S13",
+          "S14",
+          "S16",
+          "S17",
+          "S18",
+          "S20",
+          "S21",
+          "S23",
+          "S24"
+        ]
+      },
+      {
+        "id": "sun-lineup",
+        "kind": "gravity",
+        "ref": "cosmo-119",
+        "date": "2025-09-04",
+        "title": {
+          "ko": "sun 멤버 투표 첫날",
+          "en": "sun lineup vote · Day 1",
+          "ja": "sunのメンバー投票 初日"
+        },
+        "unit": "sun",
+        "members": [
+          "S02",
+          "S03",
+          "S04",
+          "S05",
+          "S06",
+          "S07",
+          "S08",
+          "S09",
+          "S10",
+          "S11",
+          "S12",
+          "S13",
+          "S14",
+          "S16",
+          "S17",
+          "S18",
+          "S20",
+          "S21",
+          "S23",
+          "S24"
+        ]
+      },
+      {
+        "id": "neptune-lineup",
+        "kind": "gravity",
+        "ref": "cosmo-120",
+        "date": "2025-09-04",
+        "title": {
+          "ko": "neptune 멤버 투표 첫날",
+          "en": "neptune lineup vote · Day 1",
+          "ja": "neptuneのメンバー投票 初日"
+        },
+        "unit": "neptune",
+        "members": [
+          "S02",
+          "S03",
+          "S04",
+          "S05",
+          "S06",
+          "S07",
+          "S08",
+          "S09",
+          "S10",
+          "S11",
+          "S12",
+          "S13",
+          "S14",
+          "S16",
+          "S17",
+          "S18",
+          "S20",
+          "S21",
+          "S23",
+          "S24"
+        ]
+      },
+      {
+        "id": "zenith-lineup",
+        "kind": "gravity",
+        "ref": "cosmo-121",
+        "date": "2025-09-04",
+        "title": {
+          "ko": "zenith 멤버 투표 첫날",
+          "en": "zenith lineup vote · Day 1",
+          "ja": "zenithのメンバー投票 初日"
+        },
+        "unit": "zenith",
+        "members": [
+          "S02",
+          "S03",
+          "S04",
+          "S05",
+          "S06",
+          "S07",
+          "S08",
+          "S09",
+          "S10",
+          "S11",
+          "S12",
+          "S13",
+          "S14",
+          "S16",
+          "S17",
+          "S18",
+          "S20",
+          "S21",
+          "S23",
+          "S24"
+        ]
+      },
+      {
+        "id": "leader-message",
+        "kind": "signal",
+        "ref": "8Zewu2epiH0",
+        "date": "2025-09-10",
+        "title": {
+          "ko": "네 디멘션 리더의 인사",
+          "en": "A message from the four leaders",
+          "ja": "4つのDIMENSIONのリーダーからのメッセージ"
+        }
+      },
+      {
+        "id": "moon-song",
+        "kind": "gravity",
+        "ref": "cosmo-141",
+        "date": "2025-09-19",
+        "title": {
+          "ko": "moon 곡 선택",
+          "en": "Choosing the moon track",
+          "ja": "moonの楽曲投票"
+        },
+        "unit": "moon"
+      },
+      {
+        "id": "sun-song",
+        "kind": "gravity",
+        "ref": "cosmo-140",
+        "date": "2025-09-19",
+        "title": {
+          "ko": "sun 곡 선택",
+          "en": "Choosing the sun track",
+          "ja": "sunの楽曲投票"
+        },
+        "unit": "sun",
+        "note": {
+          "ko": "투표 기록의 Bubble Gum은 발매 목록에서 Bubble Gum Girl로 이어져요",
+          "en": "Bubble Gum in the voting record is listed as Bubble Gum Girl on the release",
+          "ja": "投票記録のBubble Gumは、発売時にBubble Gum Girlと表記されています"
+        }
+      },
+      {
+        "id": "neptune-song",
+        "kind": "gravity",
+        "ref": "cosmo-139",
+        "date": "2025-09-19",
+        "title": {
+          "ko": "neptune 곡 선택",
+          "en": "Choosing the neptune track",
+          "ja": "neptuneの楽曲投票"
+        },
+        "unit": "neptune"
+      },
+      {
+        "id": "zenith-song",
+        "kind": "gravity",
+        "ref": "cosmo-138",
+        "date": "2025-09-19",
+        "title": {
+          "ko": "zenith 곡 선택",
+          "en": "Choosing the zenith track",
+          "ja": "zenithの楽曲投票"
+        },
+        "unit": "zenith"
+      },
+      {
+        "id": "parts",
+        "kind": "signal",
+        "ref": "Wq36NBd8_Oc",
+        "date": "2025-10-02",
+        "title": {
+          "ko": "리더들이 파트를 고르는 날",
+          "en": "When the leaders chose parts",
+          "ja": "リーダーがパートを決める日"
+        }
+      },
+      {
+        "id": "beyond-beauty",
+        "kind": "release",
+        "ref": "beyond-beauty",
+        "date": "2025-11-24",
+        "title": {
+          "ko": "Beyond Beauty 발매",
+          "en": "Beyond Beauty release",
+          "ja": "Beyond Beauty発売"
+        },
+        "members": [
+          "S01",
+          "S02",
+          "S03",
+          "S04",
+          "S05",
+          "S06",
+          "S07",
+          "S08",
+          "S09",
+          "S10",
+          "S11",
+          "S12",
+          "S13",
+          "S14",
+          "S15",
+          "S16",
+          "S17",
+          "S18",
+          "S19",
+          "S20",
+          "S21",
+          "S22",
+          "S23",
+          "S24"
+        ]
+      },
+      {
+        "id": "cameo-love",
+        "kind": "stage",
+        "ref": "With0YDpuWQ",
+        "date": "2025-11-24",
+        "title": {
+          "ko": "moon · Cameo Love",
+          "en": "moon · Cameo Love",
+          "ja": "moon · Cameo Love"
+        },
+        "unit": "moon",
+        "seconds": 0
+      },
+      {
+        "id": "bubble-gum-girl",
+        "kind": "stage",
+        "ref": "LfS0-022cq8",
+        "date": "2025-11-24",
+        "title": {
+          "ko": "sun · Bubble Gum Girl",
+          "en": "sun · Bubble Gum Girl",
+          "ja": "sun · Bubble Gum Girl"
+        },
+        "unit": "sun",
+        "seconds": 0
+      },
+      {
+        "id": "fly-up",
+        "kind": "stage",
+        "ref": "vpXtzSpyV_8",
+        "date": "2025-11-24",
+        "title": {
+          "ko": "neptune · Fly Up",
+          "en": "neptune · Fly Up",
+          "ja": "neptune · Fly Up"
+        },
+        "unit": "neptune",
+        "seconds": 0
+      },
+      {
+        "id": "qa-zenith",
+        "kind": "stage",
+        "ref": "TvmLPQ7iBLQ",
+        "date": "2025-11-24",
+        "title": {
+          "ko": "zenith · Q&A",
+          "en": "zenith · Q&A",
+          "ja": "zenith · Q&A"
+        },
+        "unit": "zenith",
+        "seconds": 0
+      },
+      {
+        "id": "showcase-recap",
+        "kind": "signal",
+        "ref": "garu520z_Ok",
+        "date": "2025-11-25",
+        "title": {
+          "ko": "발매를 맞은 msnz",
+          "en": "msnz at release time",
+          "ja": "発売を迎えたmsnz"
+        }
+      },
+      {
+        "id": "hayeon-angel",
+        "kind": "stage",
+        "ref": "iZ1UpAZSvYc",
+        "date": "2025-12-09",
+        "title": {
+          "ko": "하연 · Always be my ANGEL",
+          "en": "HaYeon · Always be my ANGEL",
+          "ja": "ハヨン · Always be my ANGEL"
+        },
+        "unit": "zenith",
+        "members": [
+          "S19"
+        ],
+        "seconds": 0
+      },
+      {
+        "id": "chaewon-short",
+        "kind": "stage",
+        "ref": "rH6vR6SJV1c",
+        "date": "2025-12-11",
+        "title": {
+          "ko": "채원의 Beyond Beauty 활동 쇼츠",
+          "en": "ChaeWon’s Beyond Beauty short",
+          "ja": "チェウォンのBeyond Beautyショート"
+        },
+        "unit": "sun",
+        "members": [
+          "S21"
+        ],
+        "seconds": 0
+      }
+    ],
+    "artwork": "media/era/beyond-beauty.webp",
+    "artworkSource": "https://www.triples-official.jp/assets/images/discography/beyond-beauty.jpg"
+  },
+  {
+    "id": "assemble24",
+    "title": "ASSEMBLE24",
+    "kicker": "Girls Never Die · 2024",
+    "cover": "2tda_TCjz8w",
+    "unit": "assemble24",
+    "intro": {
+      "ko": "첫 완전체 앨범의 타이틀곡 투표부터 발매까지",
+      "en": "From the title-track vote to the first full-group album",
+      "ja": "タイトル曲投票から初の完全体アルバム発売まで"
+    },
+    "records": [
+      {
+        "id": "vote-reaction",
+        "kind": "signal",
+        "ref": "NUEiziBWMl0",
+        "date": "2024-02-15",
+        "title": {
+          "ko": "타이틀곡 투표 첫날의 반응",
+          "en": "Title-track vote · first-day reactions",
+          "ja": "タイトル曲投票 初日の反応"
+        }
+      },
+      {
+        "id": "title-vote",
+        "kind": "gravity",
+        "ref": "cosmo-49",
+        "date": "2024-02-19",
+        "title": {
+          "ko": "ASSEMBLE24 타이틀곡 결선",
+          "en": "ASSEMBLE24 title-track final",
+          "ja": "ASSEMBLE24のタイトル曲決選"
+        }
+      },
+      {
+        "id": "jacket",
+        "kind": "signal",
+        "ref": "f6sfdkB3oWE",
+        "date": "2024-03-21",
+        "title": {
+          "ko": "ASSEMBLE24 재킷 촬영",
+          "en": "ASSEMBLE24 jacket shoot",
+          "ja": "ASSEMBLE24のジャケット撮影"
+        }
+      },
+      {
+        "id": "mv-shoot",
+        "kind": "signal",
+        "ref": "Yuqg9Y0_BhY",
+        "date": "2024-04-02",
+        "title": {
+          "ko": "Girls Never Die 뮤직비디오 촬영",
+          "en": "Girls Never Die music video shoot",
+          "ja": "Girls Never DieのMV撮影"
+        }
+      },
+      {
+        "id": "album",
+        "kind": "release",
+        "ref": "assemble24",
+        "date": "2024-05-08",
+        "title": {
+          "ko": "ASSEMBLE24 발매",
+          "en": "ASSEMBLE24 release",
+          "ja": "ASSEMBLE24発売"
+        },
+        "members": [
+          "S01",
+          "S02",
+          "S03",
+          "S04",
+          "S05",
+          "S06",
+          "S07",
+          "S08",
+          "S09",
+          "S10",
+          "S11",
+          "S12",
+          "S13",
+          "S14",
+          "S15",
+          "S16",
+          "S17",
+          "S18",
+          "S19",
+          "S20",
+          "S21",
+          "S22",
+          "S23",
+          "S24"
+        ]
+      },
+      {
+        "id": "girls-never-die",
+        "kind": "stage",
+        "ref": "2tda_TCjz8w",
+        "date": "2024-05-08",
+        "title": {
+          "ko": "Girls Never Die 뮤직비디오",
+          "en": "Girls Never Die music video",
+          "ja": "Girls Never Die ミュージックビデオ"
+        },
+        "members": [
+          "S01",
+          "S02",
+          "S03",
+          "S04",
+          "S05",
+          "S06",
+          "S07",
+          "S08",
+          "S09",
+          "S10",
+          "S11",
+          "S12",
+          "S13",
+          "S14",
+          "S15",
+          "S16",
+          "S17",
+          "S18",
+          "S19",
+          "S20",
+          "S21",
+          "S22",
+          "S23",
+          "S24"
+        ],
+        "seconds": 0
+      },
+      {
+        "id": "comments",
+        "kind": "signal",
+        "ref": "CGJ6n4ZwtX4",
+        "date": "2024-05-22",
+        "title": {
+          "ko": "Girls Never Die 댓글 읽기",
+          "en": "Reading Girls Never Die comments",
+          "ja": "Girls Never Dieのコメントを読む"
+        }
+      }
+    ],
+    "artwork": "media/era/assemble24.webp",
+    "artworkSource": "https://www.triples-official.jp/assets/images/discography/assemble24.jpg"
+  },
+  {
+    "id": "andless",
+    "title": "ANDLESS",
+    "kicker": "Seoul · 2026",
+    "cover": "uqJ6GDJSyfY",
+    "unit": "assemble26",
+    "intro": {
+      "ko": "서울 이틀과 그 뒤 공개된 Andless의 기록",
+      "en": "Two nights in Seoul and the release of Andless",
+      "ja": "ソウルの2公演とその後に公開されたAndless"
+    },
+    "records": [
+      {
+        "id": "outfit",
+        "kind": "gravity",
+        "ref": "cosmo-224",
+        "date": "2026-09-24",
+        "title": {
+          "ko": "서울 오프닝 의상 투표",
+          "en": "Seoul opening outfit vote",
+          "ja": "ソウル公演のオープニング衣装投票"
+        }
+      },
+      {
+        "id": "seoul-1",
+        "kind": "event",
+        "ref": "andless-tour-1",
+        "date": "2026-10-10",
+        "title": {
+          "ko": "서울 DAY 1",
+          "en": "Seoul DAY 1",
+          "ja": "ソウル DAY 1"
+        }
+      },
+      {
+        "id": "encore-1",
+        "kind": "gravity",
+        "ref": "cosmo-226",
+        "date": "2026-10-10",
+        "title": {
+          "ko": "DAY 1 앙코르 투표",
+          "en": "DAY 1 encore vote",
+          "ja": "DAY 1 アンコール投票"
+        }
+      },
+      {
+        "id": "seoul-2",
+        "kind": "event",
+        "ref": "andless-tour-2",
+        "date": "2026-10-11",
+        "title": {
+          "ko": "서울 DAY 2",
+          "en": "Seoul DAY 2",
+          "ja": "ソウル DAY 2"
+        }
+      },
+      {
+        "id": "encore-2-first",
+        "kind": "gravity",
+        "ref": "cosmo-227",
+        "date": "2026-10-11",
+        "title": {
+          "ko": "DAY 2 앙코르 1차 투표",
+          "en": "DAY 2 first encore vote",
+          "ja": "DAY 2 アンコール第1回投票"
+        }
+      },
+      {
+        "id": "encore-2-last",
+        "kind": "gravity",
+        "ref": "cosmo-228",
+        "date": "2026-10-11",
+        "title": {
+          "ko": "DAY 2 앙코르 2차 투표",
+          "en": "DAY 2 second encore vote",
+          "ja": "DAY 2 アンコール第2回投票"
+        }
+      },
+      {
+        "id": "hayeon-chaewon",
+        "kind": "stage",
+        "ref": "iTvx4mCzMmw",
+        "date": "2026-10-12",
+        "title": {
+          "ko": "하연과 채원의 We Too Andless",
+          "en": "HaYeon and ChaeWon · We Too Andless",
+          "ja": "ハヨンとチェウォンのWe Too Andless"
+        },
+        "members": [
+          "S19",
+          "S21"
+        ],
+        "seconds": 0
+      },
+      {
+        "id": "andless-release",
+        "kind": "release",
+        "ref": "andless",
+        "date": "2026-10-16",
+        "title": {
+          "ko": "Andless 공개",
+          "en": "Andless release",
+          "ja": "Andless公開"
+        },
+        "members": [
+          "S01",
+          "S02",
+          "S03",
+          "S04",
+          "S05",
+          "S06",
+          "S07",
+          "S08",
+          "S09",
+          "S10",
+          "S11",
+          "S12",
+          "S13",
+          "S14",
+          "S15",
+          "S16",
+          "S17",
+          "S18",
+          "S19",
+          "S20",
+          "S21",
+          "S22",
+          "S23",
+          "S24"
+        ]
+      },
+      {
+        "id": "andless-mv",
+        "kind": "stage",
+        "ref": "uqJ6GDJSyfY",
+        "date": "2026-10-16",
+        "title": {
+          "ko": "Andless 공식 영상",
+          "en": "Andless official video",
+          "ja": "Andless 公式映像"
+        },
+        "members": [
+          "S01",
+          "S02",
+          "S03",
+          "S04",
+          "S05",
+          "S06",
+          "S07",
+          "S08",
+          "S09",
+          "S10",
+          "S11",
+          "S12",
+          "S13",
+          "S14",
+          "S15",
+          "S16",
+          "S17",
+          "S18",
+          "S19",
+          "S20",
+          "S21",
+          "S22",
+          "S23",
+          "S24"
+        ],
+        "seconds": 0
+      },
+      {
+        "id": "andless-live",
+        "kind": "signal",
+        "ref": "zKJj9C61Q-8",
+        "date": "2026-10-16",
+        "title": {
+          "ko": "LOVE&POP pt.2 발매 라이브",
+          "en": "LOVE&POP pt.2 release live",
+          "ja": "LOVE&POP pt.2 リリースライブ"
+        }
+      }
+    ],
+    "shows": [
+      {
+        "event": "seoul-1",
+        "polls": [
+          "encore-1"
+        ]
+      },
+      {
+        "event": "seoul-2",
+        "polls": [
+          "encore-2-first",
+          "encore-2-last"
+        ]
+      }
+    ],
+    "artwork": "media/era/andless.webp",
+    "artworkSource": "https://www.triples-official.jp/assets/images/discography/andless.jpg"
+  }
+]

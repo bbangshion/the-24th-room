@@ -1,7 +1,8 @@
+import '../../i18n/v7-nav'
 import { optionsForMembers, recordText } from '../../i18n/records'
 import { t } from '../../i18n/locale'
 import { Bell, Bookmark, Clapperboard } from 'lucide-react'
-import { useDeferredValue, useMemo, useState } from 'react'
+import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react'
 import { href } from '../../app/routes'
 import type { IntranetRoute } from '../../app/routes'
 import { useWav } from '../../app/wavState'
@@ -12,7 +13,8 @@ import type { MemberId, Video } from '../../data/model'
 import { recordIndex, searchText, sortedOptions } from '../../data/search'
 import { useGravityFeed } from '../../data/CompetitionFeeds'
 import BadgeWar from '../badgewar/BadgeWar'
-const tabs=[['all','전체'],['signal','SIGNAL'],['stage','음악방송 · 무대'],['fancam','직캠'],['official','공식 콘텐츠'],['latest','공식 최신 피드'],['badge-war','BADGE WAR'],['saved','보관함'],['watched','시청 완료']] as const
+const InstagramPosts=lazy(()=>import('../instagram/InstagramPosts'))
+const tabs=[['all','전체'],['signal','SIGNAL'],['stage','음악방송 · 무대'],['fancam','직캠'],['official','공식 콘텐츠'],['latest','공식 최신 피드'],['instagram','공식 인스타그램'],['badge-war','BADGE WAR'],['saved','보관함'],['watched','시청 완료']] as const
 const all = ['all','전체'] as const
 function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
   const feed=useFeed('videos')
@@ -58,6 +60,8 @@ export default function Media({route}:{route:IntranetRoute}) {
   const mode=tabs.some(([id])=>id===route.part)?route.part!:'all'
   return <div className="wrap page media-page"><Heading tag="SCREENING ROOM" title="Signal & Media" description={t('SIGNAL, 무대, 직캠과 tripleS 공식 채널의 새 영상')}/>
     <nav className="tabs route-tabs" aria-label={t('미디어 메뉴')}>{tabs.map(([id,label])=><a key={id} aria-current={id===mode?'page':undefined} href={href('media',id)}>{t(label)}</a>)}</nav>
-    <div className="feature-body">{mode==='badge-war'?<BadgeWar params={route.query}/>:<MediaIndex key={mode+route.query.toString()} mode={mode} params={route.query}/>}</div>
+    <div className="feature-body">{mode==='badge-war'?<BadgeWar params={route.query}/>:mode==='instagram'?
+      <Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><InstagramPosts/></Suspense>:
+      <MediaIndex key={mode+route.query.toString()} mode={mode} params={route.query}/>}</div>
   </div>
 }

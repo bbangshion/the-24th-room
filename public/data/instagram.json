@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "account": "triplescosmos",
+  "syncedAt": null,
+  "items": [
+    {
+      "id": "Df68EqpIwjq",
+      "permalink": "https://www.instagram.com/p/Df68EqpIwjq/",
+      "day": "2026-11-19",
+      "source": "archive",
+      "kind": "carousel",
+      "caption": "",
+      "label": "S12 · YeonJi",
+      "assets": [
+        {
+          "kind": "image",
+          "preview": "https://raw.githubusercontent.com/bbangshion/yeonji-archive/main/public/gallery/assets/social/c4913800e8d9fd68dbd18539d46b008dc1de1f6cc4c3f48213954f2350974bca.thumb.webp",
+          "original": "https://raw.githubusercontent.com/bbangshion/yeonji-archive/main/public/gallery/assets/social/c4913800e8d9fd68dbd18539d46b008dc1de1f6cc4c3f48213954f2350974bca.jpg"
+        },
+        {
+          "kind": "image",
+          "preview": "https://raw.githubusercontent.com/bbangshion/yeonji-archive/main/public/gallery/assets/social/c524737b76aacffeef223346b6e94c043822cd9dd1ee321da59e90b4d889f1f7.thumb.webp",
+          "original": "https://raw.githubusercontent.com/bbangshion/yeonji-archive/main/public/gallery/assets/social/c524737b76aacffeef223346b6e94c043822cd9dd1ee321da59e90b4d889f1f7.jpg"
+        }
+      ]
+    },
+    {
+      "id": "DfG_y1rk8Rp",
+      "permalink": "https://www.instagram.com/p/DfG_y1rk8Rp/",
+      "day": "2026-10-27",
+      "source": "archive",
+      "kind": "carousel",
+      "caption": "",
+      "label": "S20 · MAKEOVER",
+      "assets": []
+    }
+  ]
+}

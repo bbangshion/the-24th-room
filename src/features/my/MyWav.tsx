@@ -15,6 +15,7 @@ import { memberIndex, members } from '../../data/catalog'
 const Atelier=lazy(()=>import('../atelier/Atelier'))
 const Trade=lazy(()=>import('../trade/TradeCard'))
 const Share=lazy(()=>import('../share/WavShare'))
+const EraJournal=lazy(()=>import('../era/EraReplay').then(module=>({default:module.EraJournal})))
 const byYear=(values:Record<string,string>,year:string)=>Object.values(values).filter(date=>year==='all'||date.startsWith(year)).length
 function Recap() {
   const wav=useWav()
@@ -85,6 +86,6 @@ export default function MyWav({route}:{route:IntranetRoute}) {
     </section><Recap/></div>
     <section className="ticket-shelf"><SectionTitle tag="TICKET STUBS" title={t('내 관람권')}><TextLink href={href('exhibition')}>{t('관람권 발급')}</TextLink></SectionTitle>
       {wav.tickets.length?<div className="ticket-grid">{wav.tickets.map(ticket=><article key={ticket.id} className="ticket-paper"><Eyebrow>{ticket.id}</Eyebrow><h3>{ticket.nickname}</h3><p>{dateText(ticket.date)} · {ticket.room ? memberIndex.get(ticket.room)?.room.title || ticket.room : t('전체 전시')}</p><span>{ticket.visits} / 24</span></article>)}</div>:<Empty>{t('발급한 관람권이 여기에 모여요')}</Empty>}
-    </section><Backup/></>}
+    </section><Suspense fallback={null}><EraJournal/></Suspense><Backup/></>}
   </div>
 }

@@ -69,15 +69,16 @@ export function VideoCard({ video, open, interactive = true }: {video:Video;open
     </div>
   </article>
 }
-export function VideoModal({ video,onClose,children }: {video:Video;onClose:()=>void;children?:ReactNode}) {
+export function VideoModal({ video,onClose,children,startAt }: {video:Video;onClose:()=>void;children?:ReactNode;startAt?:number}) {
   const [loaded,setLoaded]=useState(false)
   const wav=useWav()
+  const start=Number.isSafeInteger(startAt) && startAt!>0 ? startAt! : 0
   return <Modal label={recordText(video.title)} onClose={onClose} className="video-modal">
-    {loaded?<iframe className="video-embed" title={recordText(video.title)} src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>:
+    {loaded?<iframe className="video-embed" title={recordText(video.title)} src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1${start?'&start='+start:''}`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>:
       <button type="button" className="video-preview" onClick={()=>setLoaded(true)}><VideoThumbnail id={video.id} unavailable={video.unavailable}/><span className="button primary"><Play size={16} aria-hidden/>{t('YouTube 영상 불러오기')}</span></button>}
     <div className="photo-caption"><div><p>{video.channel || videoLabels[video.kind]}{video.date?` · ${dateText(video.date)}`:''}</p>
       {video.members.length>0 && <small>{memberNames(video.members)}</small>}{!video.members.length && !!video.tagged?.length && <small>{t('출연 확인 전 ·')+ ' '}{memberNames(video.tagged)}</small>}</div>
-      <TextLink href={watchAt(video.id)} external>{t('YouTube 원문')}</TextLink></div>
+      <TextLink href={watchAt(video.id)+(start?'&t='+start+'s':'')} external>{t('YouTube 원문')}</TextLink></div>
     <div className="card-actions"><button type="button" aria-pressed={!!wav.watched[video.id]} onClick={()=>toggleItem('watched',video.id)}><Check size={16} aria-hidden/>{t('시청 완료 체크')}</button>
       <button type="button" aria-pressed={!!wav.saved[video.id]} onClick={()=>toggleItem('saved',video.id)}><Bookmark size={16} aria-hidden/>{t('즐겨찾기')}</button></div>
     {children}

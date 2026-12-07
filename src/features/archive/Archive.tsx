@@ -1,7 +1,8 @@
+import '../../i18n/v7-nav'
 import { memberNames, nameFor, optionsForMembers, recordText } from '../../i18n/records'
 import { t } from '../../i18n/locale'
 import { ArrowUpRight } from 'lucide-react'
-import { useDeferredValue, useMemo, useState } from 'react'
+import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react'
 import { dateText } from '../../app/dates'
 import { href } from '../../app/routes'
 import type { IntranetRoute } from '../../app/routes'
@@ -18,7 +19,8 @@ import Gravity from '../gravity/Gravity'
 import { useGravityFeed } from '../../data/CompetitionFeeds'
 import type { GravityRecord } from '../../data/competitions'
 
-const archiveTabs=[['search','통합 검색'],['dimensions','디멘션'],['gravity','Gravity'],['schedule','캘린더'],['discography','디스코그래피'],['sources','자료 출처']] as const
+const EraReplay=lazy(()=>import('../era/EraReplay'))
+const archiveTabs=[['search','통합 검색'],['era','활동기 다시 보기'],['dimensions','디멘션'],['gravity','Gravity'],['schedule','캘린더'],['discography','디스코그래피'],['sources','자료 출처']] as const
 const tabs = new Map<string,string>(archiveTabs)
 const kinds=[['all','전체 자료'],['member','멤버'],['dimension','디멘션'],['photo','사진'],['objekt','Objekt'],['video','영상'],['release','음반'],['activity','활동']] as const
 const kindLabel=new Map<string,string>(kinds)
@@ -144,8 +146,9 @@ export default function Archive({route}:{route:IntranetRoute}) {
   const panel=route.part && tabs.has(route.part)?route.part:'search'
   return <div className="wrap page archive-page"><Heading tag="WAV ARCHIVE" title="The Archive" description={t('멤버, 디멘션, 영상과 활동 기록을 한곳에서')}/>
     <nav className="tabs route-tabs" aria-label={t('WAV ARCHIVE 메뉴')}>{archiveTabs.map(([id,title])=><a key={id} href={href('archive',id)} aria-current={id===panel?'page':undefined}>{t(title)}</a>)}</nav>
-    <div className="feature-body" key={panel+route.query.toString()}>
+    <div className="feature-body" key={panel==='era'?panel:panel+route.query.toString()}>
       {panel==='search'?<Search params={route.query}/>:panel==='schedule'?<Schedule initial={route.query.get('date')} activeEvent={route.query.get('event')}/>:panel==='gravity'?<Gravity params={route.query} detail={route.detail}/>:
+        panel==='era'?<Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><EraReplay query={route.query}/></Suspense>:
         panel==='dimensions'?<Dimensions initial={route.query.get('dimension')} gravity={route.query.get('gravity')}/>:panel==='discography'?<Discography release={route.query.get('release')} track={route.detail} gravity={route.query.get('gravity')}/>:<Sources/>}
     </div>
   </div>

@@ -1,6 +1,6 @@
 {
   "name": "the-24th-room-platform",
-  "version": "6.0.0",
+  "version": "7.0.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -11,7 +11,7 @@
     "build": "tsc --noEmit && vite build && node scripts/build-museum.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "sync": "node scripts/sync-media.mjs",
-    "verify": "node scripts/sync-media.mjs --verify",
+    "verify": "node scripts/sync-media.mjs --verify && node scripts/verify-v7-content.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:browser": "playwright test"
   },
