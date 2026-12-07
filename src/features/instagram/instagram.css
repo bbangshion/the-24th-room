@@ -2,6 +2,7 @@
 .instagram-feed .section-heading{margin-bottom:12px}
 .instagram-controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:14px 0}
 .instagram-controls .search-field{flex:1;min-width:min(100%,220px)}
+.instagram-controls .field select{width:100%;min-height:44px}
 .instagram-controls .tabs{margin:0}
 .instagram-status{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--soft);font-size:.74rem;margin:12px 0}
 .instagram-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;scroll-margin-top:96px}
@@ -19,11 +20,15 @@
 .instagram-small .instagram-hit .image-frame{aspect-ratio:1}
 .instagram-small .instagram-mark{width:12px;height:12px;inset:4px 4px auto auto;padding:5px}
 .modal.instagram-dialog{width:min(720px,calc(100% - 22px))}
+.instagram-stage{display:grid;place-items:center;isolation:isolate}
+.instagram-stage>*{grid-area:1/1}
+.instagram-play{position:relative;z-index:1;min-height:44px;gap:8px;background:var(--ground);color:var(--ink);border:1px solid var(--line)}
 .instagram-viewer .instagram-full{width:100%;min-height:110px;max-height:58dvh;background:var(--panel)}
 .instagram-viewer .instagram-full img,.instagram-clip{object-fit:contain;width:100%;max-height:58dvh;background:var(--panel)}
+.instagram-clip{display:block;margin-inline:auto}
 .instagram-slides{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:7px;color:var(--soft);font-size:.82rem}
 .instagram-caption{border-block:1px solid var(--line);margin-top:12px;padding:13px 1px;white-space:pre-wrap;line-height:1.55;overflow-wrap:anywhere}
 .instagram-caption p{margin:6px 0 0;font-size:.92rem}
-.instagram-embed{display:block;width:100%;height:min(680px,75dvh);margin-top:12px;border:1px solid var(--line);background:var(--panel)}
+.instagram-embed{display:block;width:min(100%,540px);height:min(760px,74dvh);margin-inline:auto;border:1px solid var(--line);background:var(--panel)}
 @media(max-width:730px){.instagram-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.instagram-card-copy{padding:9px}.instagram-card-copy h3{font-size:.9rem}.instagram-small{grid-template-columns:66px 1fr}.instagram-small .mini-meta{font-size:.59rem}}
 @media(max-width:480px){.instagram-grid.instagram-summary{grid-template-columns:1fr}.instagram-grid .instagram-card-copy p{font-size:.78rem}}

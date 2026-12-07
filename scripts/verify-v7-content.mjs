@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { instagramDay,parseInstagram } from '../src/data/instagramSchema.mjs'
+import { instagramDay,parseInstagram,parseInstagramHistory,parseInstagramMonth } from '../src/data/instagramSchema.mjs'
 
 const file=path=>readFile(new URL(path,import.meta.url),'utf8').then(JSON.parse)
 const [editions,core,videoFeed,polls,latest,social,curation,archive]=await Promise.all([
@@ -55,4 +55,19 @@ for(const row of curation.items){
   assert.ok(sources.length && sources.every(photo=>photo.date===row.day),row.id)
   assert.ok(row.assets.every(asset=>sources.some(photo=>photo.image===asset.preview && photo.original===asset.original)),row.id)
 }
-console.log('Verified '+editions.length+' eras · '+rows+' linked records · '+social.items.length+' Instagram posts')
+const historyFolder=new URL('../public/data/instagram-history/',import.meta.url)
+const history=parseInstagramHistory(await readFile(new URL('index.json',historyFolder),'utf8').then(JSON.parse))
+assert.ok(history,'Instagram archive index is invalid')
+const archiveIds=new Set()
+for(const entry of history.months){
+  const bytes=await readFile(new URL(entry.month+'.json',historyFolder))
+  assert.ok(bytes.length<=8_000_000,`Instagram month exceeds its download budget: ${entry.month}`)
+  const snapshot=parseInstagramMonth(JSON.parse(bytes.toString('utf8')))
+  assert.ok(snapshot && snapshot.month===entry.month && snapshot.items.length===entry.count,entry.month)
+  for(const post of snapshot.items){
+    assert.ok(!archiveIds.has(post.id),`Duplicate archived Instagram post: ${post.id}`)
+    archiveIds.add(post.id)
+  }
+}
+assert.ok(curation.items.every(post=>archiveIds.has(post.id)),'Verified Instagram curation is missing from the history')
+console.log('Verified '+editions.length+' eras · '+rows+' linked records · '+social.items.length+' recent Instagram posts · '+archiveIds.size+' archived posts')

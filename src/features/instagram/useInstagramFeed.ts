@@ -31,9 +31,10 @@ function refresh(force=false) {
   })
 }
 
-export function useInstagramFeed() {
+export function useInstagramFeed(enabled=true) {
   const current=useSyncExternalStore(subscribe,read,read)
   useEffect(()=>{
+    if (!enabled) return
     const reopen=()=>refresh()
     const online=()=>refresh(true)
     reopen()
@@ -45,6 +46,6 @@ export function useInstagramFeed() {
       document.removeEventListener('visibilitychange',reopen)
       window.removeEventListener('online',online)
     }
-  },[])
+  },[enabled])
   return current
 }

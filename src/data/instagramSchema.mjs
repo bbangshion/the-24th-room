@@ -1,6 +1,7 @@
 export const instagramAccount = 'triplescosmos'
 export const instagramProfile = 'https://www.instagram.com/' + instagramAccount + '/'
 const maxItems = 48
+const maxMonthItems = 2400
 
 export function instagramPermalink(value) {
   if (typeof value !== 'string' || value.length > 500) return null
@@ -25,19 +26,29 @@ export function instagramAsset(value, archived = false) {
   } catch { return undefined }
 }
 
+/** @param {string|undefined} value */
+export function availableInstagramAsset(value, now = Date.now()) {
+  if (!value) return undefined
+  const expiry = new URL(value).searchParams.get('oe')
+  if (expiry && /^[0-9a-f]{8}$/i.test(expiry) && Number.parseInt(expiry,16)*1000 <= now) return undefined
+  return value
+}
+
 const dayFormat = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'})
 export const instagramDay = timestamp => dayFormat.format(new Date(timestamp))
 
 /** @typedef {{kind:'image'|'video', preview?:string, original?:string}} InstagramAsset */
 /** @typedef {{id:string, permalink:string, day:string, timestamp?:string, source:'meta'|'archive', kind:'image'|'video'|'carousel', caption:string, label?:string, assets:InstagramAsset[]}} InstagramPost */
 /** @typedef {{schema:1, account:string, syncedAt:string|null, items:InstagramPost[]}} InstagramSnapshot */
+/** @typedef {{schema:1, account:string, completedAt:string|null, months:{month:string,count:number}[]}} InstagramHistory */
 const instant = value => typeof value==='string' && /^\d{4}-\d{2}-\d{2}T/.test(value) && Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : undefined
 const validDay = value => typeof value==='string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && instant(value+'T00:00:00Z')?.slice(0,10)===value
+export const validInstagramMonth = value => typeof value==='string' && /^\d{4}-(?:0[1-9]|1[0-2])$/.test(value)
 const kinds = ['image','video','carousel']
 
 /** @returns {InstagramSnapshot|null} */
-export function parseInstagram(input) {
-  if (input?.schema!==1 || input.account!==instagramAccount || !Array.isArray(input.items) || input.items.length>maxItems) return null
+export function parseInstagram(input, limit = maxItems) {
+  if (input?.schema!==1 || input.account!==instagramAccount || !Array.isArray(input.items) || input.items.length>limit) return null
   const syncedAt=instant(input.syncedAt) ?? null
   if (input.syncedAt!==null && !syncedAt) return null
   const ids=new Set()
@@ -66,4 +77,28 @@ export function parseInstagram(input) {
   }
   items.sort((a,b)=>(b.timestamp ?? b.day).localeCompare(a.timestamp ?? a.day) || a.id.localeCompare(b.id))
   return {schema:1,account:instagramAccount,syncedAt,items}
+}
+
+/** @returns {InstagramHistory|null} */
+export function parseInstagramHistory(input) {
+  if (input?.schema!==1 || input.account!==instagramAccount || !Array.isArray(input.months) || input.months.length>360) return null
+  const completedAt=instant(input.completedAt) ?? null
+  if (input.completedAt!==null && !completedAt) return null
+  const seen=new Set()
+  const months=[]
+  for (const entry of input.months) {
+    if (!validInstagramMonth(entry?.month) || seen.has(entry.month) ||
+        !Number.isInteger(entry.count) || entry.count<1 || entry.count>maxMonthItems) return null
+    seen.add(entry.month)
+    months.push({month:entry.month,count:entry.count})
+  }
+  return {schema:1,account:instagramAccount,completedAt,months:months.sort((a,b)=>b.month.localeCompare(a.month))}
+}
+
+/** @returns {(InstagramSnapshot & {month:string})|null} */
+export function parseInstagramMonth(input) {
+  const snapshot=parseInstagram(input,maxMonthItems)
+  if (!snapshot || !validInstagramMonth(input.month) || !snapshot.items.length ||
+      snapshot.items.some(post=>post.day.slice(0,7)!==input.month)) return null
+  return {...snapshot,month:input.month}
 }

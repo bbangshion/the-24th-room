@@ -1,13 +1,17 @@
-import { appendFile, readFile, rename, writeFile } from 'node:fs/promises'
-import { pathToFileURL } from 'node:url'
+import { appendFile, readFile } from 'node:fs/promises'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { instagramAccount, instagramAsset, instagramDay, instagramPermalink, parseInstagram } from '../src/data/instagramSchema.mjs'
+import { syncInstagramHistory, writeInstagramJSON } from './lib/instagram-history.mjs'
 
 const defaultOutput = new URL('../public/data/instagram.json',import.meta.url)
 const curatedInput = new URL('../content/instagram-posts.json',import.meta.url)
 const maxPosts = 24
+const historyPageSize = 100
 const baseFields = 'id,caption,media_type,media_url,permalink,timestamp'
-const richFields = baseFields + ',thumbnail_url,children.limit(20){id,media_type,media_url,thumbnail_url}'
+const previewFields = baseFields + ',thumbnail_url'
+const richFields = previewFields + ',children.limit(20){id,media_type,media_url,thumbnail_url}'
 const classify = type => type==='CAROUSEL_ALBUM'?'carousel':type==='VIDEO'?'video':type==='IMAGE'?'image':null
+const cursorToken = /^[A-Za-z0-9_+/-]{1,1200}={0,4}$/
 
 function toAsset(row) {
   const kind=classify(row?.media_type)
@@ -17,10 +21,10 @@ function toAsset(row) {
   return preview || original ? { kind,preview,original } : null
 }
 
-export function normalizeDiscovery(response, now = new Date()) {
+export function normalizeDiscovery(response, now = new Date(), limit = maxPosts) {
   const account=response?.business_discovery
   if (account?.username?.toLowerCase()!==instagramAccount || !Array.isArray(account.media?.data) ||
-      account.media.data.length>maxPosts) throw new Error('DISCOVERY_SHAPE')
+      account.media.data.length>limit) throw new Error('DISCOVERY_SHAPE')
   const items=account.media.data.map(row=>{
     const link=instagramPermalink(row?.permalink)
     const kind=classify(row?.media_type)
@@ -33,28 +37,45 @@ export function normalizeDiscovery(response, now = new Date()) {
       caption:typeof row.caption==='string'?row.caption.slice(0,4000):'',assets}
   })
   const unique=[...new Map(items.map(row=>[row.id,row])).values()]
-  const feed=parseInstagram({schema:1,account:instagramAccount,syncedAt:now.toISOString(),items:unique})
+  const feed=parseInstagram({schema:1,account:instagramAccount,syncedAt:now.toISOString(),items:unique},limit)
   if (!feed) throw new Error('DISCOVERY_VALIDATION')
   return feed
 }
 
-export async function fetchDiscovery({token,owner,version='v27.0',fetcher=fetch,now}){
+function nearRateLimit(headers){
+  try {
+    const usage=JSON.parse(headers.get('x-app-usage') || '{}')
+    return ['call_count','total_cputime','total_time'].some(key=>typeof usage?.[key]==='number' && usage[key]>=80)
+  } catch { return false }
+}
+
+export async function fetchDiscoveryPage({token,owner,version='v27.0',fetcher=fetch,now,history=false,after,signal}){
   if (!/^\d{5,32}$/.test(owner) || !/^v\d{1,3}\.0$/.test(version) || !token) throw new Error('DISCOVERY_CONFIGURATION')
+  if (after!==undefined && !cursorToken.test(after)) throw new Error('DISCOVERY_CURSOR')
+  const limit=history?historyPageSize:maxPosts
+  const page=`media.limit(${limit})`+(after?`.after(${after})`:'')
   async function request(fields){
     const url=new URL('https://graph.facebook.com/' + version + '/' + owner)
-    url.searchParams.set('fields','business_discovery.username(' + instagramAccount + '){username,media.limit('
-      + maxPosts + '){' + fields + '}}')
+    url.searchParams.set('fields',`business_discovery.username(${instagramAccount}){username,${page}{${fields}}}`)
+    const deadline=AbortSignal.timeout(18_000)
     const response=await fetcher(url,{headers:{authorization:'Bearer '+token,accept:'application/json'},
-      signal:AbortSignal.timeout(18_000),redirect:'error'})
+      signal:signal?AbortSignal.any([signal,deadline]):deadline,redirect:'error'})
     if (Number(response.headers.get('content-length'))>2_000_000) throw new Error('DISCOVERY_SIZE')
     const json=await response.json()
-    if (response.ok && !json.error) return {json}
+    if (response.ok && !json.error) return {json,nearLimit:nearRateLimit(response.headers)}
     return {error:Number(json?.error?.code)||response.status}
   }
-  let result=await request(richFields)
+  let result=await request(history?previewFields:richFields)
   if (result.error===100) result=await request(baseFields)
   if (result.error) throw new Error('META_' + result.error)
-  return normalizeDiscovery(result.json,now)
+  const snapshot=normalizeDiscovery(result.json,now,limit)
+  const next=history?result.json.business_discovery.media.paging?.cursors?.after:undefined
+  if (next!=null && (typeof next!=='string' || !cursorToken.test(next))) throw new Error('DISCOVERY_CURSOR')
+  return {snapshot,after:next ?? undefined,nearLimit:result.nearLimit}
+}
+
+export async function fetchDiscovery(options){
+  return (await fetchDiscoveryPage(options)).snapshot
 }
 
 const signature = snapshot => JSON.stringify(snapshot.items.map(post=>({
@@ -89,7 +110,7 @@ export async function syncInstagram({
       }
     } catch(error) {
       const code=error instanceof Error ? error.message : ''
-      warning=/^(?:DISCOVERY_[A-Z]+|META_\d+|EMPTY_DISCOVERY)$/.test(code) ? code : 'NETWORK'
+      warning=/^(?:DISCOVERY_[A-Z_]+|META_\d+|EMPTY_DISCOVERY)$/.test(code) ? code : 'NETWORK'
     }
   } else if (owner || token) warning='DISCOVERY_CONFIGURATION'
   const items=[...new Map([...archived.items,...posts].map(post=>[post.id,post])).values()]
@@ -97,17 +118,21 @@ export async function syncInstagram({
   if (!next) throw new Error('INVALID_INSTAGRAM_SNAPSHOT')
   const changed=!previous || stableString(next)!==stableString(previous)
   if (changed) {
-    const file=output instanceof URL?output.pathname:String(output)
-    const temporary=file+'.new'
-    await writeFile(temporary,stableString(next),{mode:0o644})
-    await rename(temporary,output)
+    await writeInstagramJSON(output instanceof URL?fileURLToPath(output):String(output),stableString(next))
   }
   return {changed,warning,count:next.items.length,synced:Boolean(token&&owner&&!warning)}
 }
 
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
-  const result=await syncInstagram({token:process.env.ARCHIVE_IG_TOKEN,owner:process.env.ARCHIVE_IG_USER_ID,version:process.env.ARCHIVE_IG_GRAPH_VERSION || undefined})
+  const options={token:process.env.ARCHIVE_IG_TOKEN,owner:process.env.ARCHIVE_IG_USER_ID,version:process.env.ARCHIVE_IG_GRAPH_VERSION || undefined,now:new Date()}
+  const result=await syncInstagram(options)
   if (result.warning) console.warn('::warning title=Instagram feed::' + result.warning + ' · previous verified posts retained')
   console.log('Official Instagram records ' + result.count + (result.changed?' · snapshot updated':' · snapshot unchanged'))
-  if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT,'changed='+result.changed+'\n')
+  const archiveRun=process.env.SYNC_KIND!=='instagram'
+  const recent=result.changed || archiveRun ? parseInstagram(JSON.parse(await readFile(defaultOutput,'utf8'))) : undefined
+  const history=await syncInstagramHistory({recent,scan:archiveRun && result.synced,now:options.now,
+    readPage:({after,signal})=>fetchDiscoveryPage({...options,history:true,after,signal})})
+  if (history.warning) console.warn('::warning title=Instagram history::' + history.warning + ' · verified history retained')
+  console.log('Instagram history records ' + history.count + (history.complete?' · full scan recorded':' · collecting'))
+  if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT,'changed='+(result.changed || history.changed)+'\n')
 }

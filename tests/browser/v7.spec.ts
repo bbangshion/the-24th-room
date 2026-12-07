@@ -25,10 +25,59 @@ test('Home defers Instagram and shows the new caption when the feed enters view'
   page.on('request',request=>resources.push(request.url()))
   await page.goto('/#/home')
   await expect(page.locator('#platform-title')).toBeVisible()
-  expect(resources.some(url=>/InstagramPosts-|EraReplay-|data\/instagram\.json|instagram\.com/.test(url))).toBe(false)
+  expect(resources.some(url=>/InstagramPosts-|EraReplay-|data\/instagram(?:\.json|-history)|instagram\.com/.test(url))).toBe(false)
   await page.locator('.home-social-slot').scrollIntoViewIfNeeded()
   await expect(page.getByRole('heading',{name:'채원 공식 피드'})).toBeVisible()
   await expect(page.getByText('최근 반영 · 2026.12.07 17:20 KST')).toBeVisible()
+})
+
+test('Instagram fetches only the selected month and plays an archived reel in its dialog',async({page})=>{
+  await mockInstagram(page)
+  const requests:string[]=[]
+  page.on('request',request=>requests.push(request.url()))
+  const months=[{month:'2024-07',count:1},{month:'2023-06',count:1}]
+  const archived={...fixture.items[1],id:'HistoricReel1',permalink:'https://www.instagram.com/reel/HistoricReel1/',
+    day:'2023-06-17',timestamp:'2023-06-17T00:00:00Z',caption:'과거 공식 릴스'}
+  await page.route('**/data/instagram-history/index.json', route=>route.fulfill({json:{schema:1,account:'triplescosmos',completedAt:fixture.syncedAt,months}}))
+  await page.route('**/data/instagram-history/2023-06.json', route=>route.fulfill({json:{...fixture,month:'2023-06',items:[archived]}}))
+  await page.route('**/data/instagram-history/2024-07.json', route=>route.fulfill({status:503,body:''}))
+  await page.goto('/#/media/instagram')
+  const period=page.getByRole('combobox',{name:'게시 월'})
+  await expect(period).toBeVisible()
+  expect(requests.some(url=>/instagram-history\/\d{4}-\d{2}\.json/.test(url))).toBe(false)
+  await period.selectOption('2023-06')
+  await expect(page.getByText('과거 게시물 2개 보관',{exact:true})).toBeVisible()
+  await page.getByRole('button',{name:'릴스·영상',exact:true}).click()
+  await page.getByRole('searchbox',{name:'인스타그램 검색'}).fill('과거')
+  await page.getByRole('button',{name:'게시물 보기 · 과거 공식 릴스'}).click()
+  const dialog=page.getByRole('dialog',{name:'과거 공식 릴스'})
+  await expect(dialog.locator('iframe')).toHaveCount(0)
+  await dialog.getByRole('button',{name:'동영상 재생'}).click()
+  await expect(dialog.locator('iframe')).toHaveAttribute('src',archived.permalink+'embed/captioned/')
+  await expect(dialog.getByRole('link',{name:'원문 게시물 열기'})).toHaveAttribute('href',archived.permalink)
+  await dialog.getByRole('button',{name:'미리보기로 돌아가기'}).click()
+  await expect(dialog.locator('iframe')).toHaveCount(0)
+  expect(requests.some(url=>url.endsWith('/2024-07.json'))).toBe(false)
+  await dialog.getByRole('button',{name:'닫기'}).click()
+  await period.selectOption('2024-07')
+  await expect(page.getByText('이 달의 게시물을 불러오지 못했어요')).toBeVisible()
+})
+
+test('Instagram video playback falls back to the official frame when its signed source fails',async({page})=>{
+  await mockInstagram(page)
+  const video='https://scontent.cdninstagram.com/v/reel.mp4'
+  const reel={...fixture.items[1],assets:[{kind:'video',preview:image,original:video}]}
+  await page.route('**/data/instagram.json',route=>route.fulfill({json:{...fixture,items:[reel]}}))
+  await page.route(video,route=>route.fulfill({status:403,body:''}))
+  await page.goto('/#/media/instagram')
+  await page.getByRole('button',{name:'게시물 보기 · 미디어 공개 기록'}).click()
+  const dialog=page.getByRole('dialog',{name:'미디어 공개 기록'})
+  await expect(dialog.locator('video,iframe')).toHaveCount(0)
+  const mediaRequest=page.waitForRequest(video)
+  await dialog.getByRole('button',{name:'동영상 재생'}).click()
+  await mediaRequest
+  await expect(dialog.locator('iframe')).toHaveAttribute('src',reel.permalink+'embed/captioned/')
+  await expect(dialog.locator('video')).toHaveCount(0)
 })
 
 test('Instagram searches captions, loads original resolution in the carousel and opens embeds on demand',async({page})=>{
