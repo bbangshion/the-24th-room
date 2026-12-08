@@ -9,7 +9,7 @@ export default defineConfig({
   projects: [
     { name:'desktop', use:{...devices['Desktop Chrome'],viewport:{width:1440,height:980}} },
     { name:'mobile', use:{...devices['Pixel 7'],browserName:'chromium'} },
-    ...(process.env.ARCHIVE_TEST_WEBKIT ? [{name:'webkit',testMatch:['**/v6.spec.ts','**/v7.spec.ts'], use:{...devices['iPhone 13'],launchOptions:{}}}] : []),
+    ...(process.env.ARCHIVE_TEST_WEBKIT ? [{name:'webkit',testMatch:['**/v6.spec.ts','**/v7.spec.ts','**/archive-os.spec.ts'], use:{...devices['iPhone 13'],launchOptions:{}}}] : []),
   ],
   webServer: { command: 'npm run preview -- --host 127.0.0.1 --port 4173 --strictPort', url:'http://127.0.0.1:4173', reuseExistingServer:true },
 })

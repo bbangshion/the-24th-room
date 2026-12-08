@@ -5,11 +5,11 @@ import { gzipSync } from 'node:zlib'
 const dist=new URL('../dist/',import.meta.url)
 const html=await readFile(new URL('index.html',dist),'utf8')
 const startup=[...new Set([...html.matchAll(/(?:src|href)="\.\/(assets\/[^"]+\.(?:css|js))"/g)].map(entry=>entry[1]))]
-const deferred=/assets\/(?:trade\.worker|dimension\.worker|motion\.worker|unitCover\.worker|soundscape|TradeCard|DimensionStudio|OpticalObjektViewer|InstagramPosts|EraReplay)-/i
+const deferred=/assets\/(?:trade\.worker|dimension\.worker|motion\.worker|unitCover\.worker|archiveLive\.worker|soundscape|TradeCard|DimensionStudio|OpticalObjektViewer|InstagramPosts|EraReplay|LivePulseBar|ObjektLiveTracker|NativeReelsViewer)-/i
 assert.ok(startup.length>0,'Missing initial assets')
 assert.ok(startup.every(path=>!deferred.test(path)),'Engine present in initial HTML requests')
 const assets=await readdir(new URL('assets/',dist))
-for(const worker of ['trade','dimension','motion','unitCover']){
+for(const worker of ['trade','dimension','motion','unitCover','archiveLive']){
   assert.ok(assets.some(file=>file.startsWith(worker+'.worker-')),worker+' worker build missing')
 }
 const serviceWorker=await readFile(new URL('sw.js',dist),'utf8')

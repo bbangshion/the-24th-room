@@ -3,6 +3,7 @@ import { activityTitle } from '../../i18n/records'
 import { t } from '../../i18n/locale'
 import { ArrowRight, ArrowUpRight, BookOpen, CalendarDays, CircleDot, MoveUpRight, Swords } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { dateText, ddi, upcomingOn, useToday } from '../../app/dates'
 import { navigation } from '../../app/navigation'
 import { href } from '../../app/routes'
@@ -16,8 +17,9 @@ import { anniversariesAt } from '../archive/scheduleModel'
 
 const groupSet=[640,1024,1536].map(width=>`${asset(`media/hero-${width}.webp`)} ${width}w`).join(', ')
 const InstagramPosts=lazy(()=>import('../instagram/InstagramPosts'))
+const LivePulseBar=lazy(()=>import('../live/LivePulseBar'))
 
-function HomeInstagram(){
+function DeferredRegion({className,children}:{className:string;children:ReactNode}){
   const region=useRef<HTMLDivElement>(null)
   const [near,setNear]=useState(false)
   useEffect(()=>{
@@ -29,7 +31,7 @@ function HomeInstagram(){
     observer.observe(region.current)
     return ()=>observer.disconnect()
   },[])
-  return <div ref={region} className="home-social-slot"><Suspense fallback={null}>{near && <InstagramPosts compact/>}</Suspense></div>
+  return <div ref={region} className={className}><Suspense fallback={null}>{near && children}</Suspense></div>
 }
 
 function Countdown({ event,today }: {event?:Activity;today:string}) {
@@ -71,6 +73,7 @@ export default function Home(_props: {route:IntranetRoute}) {
       <a href={href('archive','era',{view:'guide'})}><ArrowRight size={18} aria-hidden/><span>{t('입덕 가이드')}</span><span>FIRST VISIT</span><ArrowUpRight size={15} aria-hidden/></a>
     </nav>
     <div className="wrap home-content">
+      <DeferredRegion className="home-pulse-slot"><LivePulseBar/></DeferredRegion>
       <section className="home-overview" aria-label={t('최근 활동 및 다음 일정')}>
         <div><SectionTitle tag="TIMELINE" title={t('최근 활동')}><TextLink href={href('archive','schedule')}>{t('전체 일정')}</TextLink></SectionTitle>
           {recent.length ? <div className="activity-list">{recent.map(item=><ActivityLine key={item.id} item={item}/>)}</div>:<Empty>{t('이 날짜까지 확인된 활동이 없어요')}</Empty>}
@@ -92,7 +95,7 @@ export default function Home(_props: {route:IntranetRoute}) {
         <div className="home-feed-grid">{data.photos.slice(0,2).map(photo=><PhotoCard key={photo.id} photo={photo} open={()=>setPreview(photo)}/>)}
           {data.videos.filter(video=>video.kind==='signal' || video.title.length>14).slice(0,2).map(video=><VideoCard key={video.id} video={video} interactive={false} open={()=>setPreview(video)}/>)}</div>
       </section>
-      <HomeInstagram/>
+      <DeferredRegion className="home-social-slot"><InstagramPosts compact/></DeferredRegion>
     </div>
     {preview && (preview.kind==='photo'?<PhotoModal photo={preview} onClose={()=>setPreview(null)}/>:<VideoModal video={preview} onClose={()=>setPreview(null)}/>)}
   </div>

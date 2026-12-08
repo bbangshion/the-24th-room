@@ -1,4 +1,5 @@
 import { appendFile, readFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { instagramAccount, instagramAsset, instagramDay, instagramPermalink, parseInstagram } from '../src/data/instagramSchema.mjs'
 import { syncInstagramHistory, writeInstagramJSON } from './lib/instagram-history.mjs'
@@ -69,8 +70,11 @@ export async function fetchDiscoveryPage({token,owner,version='v27.0',fetcher=fe
   if (result.error===100) result=await request(baseFields)
   if (result.error) throw new Error('META_' + result.error)
   const snapshot=normalizeDiscovery(result.json,now,limit)
-  const next=history?result.json.business_discovery.media.paging?.cursors?.after:undefined
-  if (next!=null && (typeof next!=='string' || !cursorToken.test(next))) throw new Error('DISCOVERY_CURSOR')
+  const paging=history?result.json.business_discovery.media.paging:undefined
+  const next=typeof paging?.next==='string' ? paging.cursors?.after : undefined
+  if (typeof paging?.next==='string' && (typeof next!=='string' || !cursorToken.test(next) || next.includes(token))) {
+    throw new Error('DISCOVERY_CURSOR')
+  }
   return {snapshot,after:next ?? undefined,nearLimit:result.nearLimit}
 }
 
@@ -130,7 +134,9 @@ if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   console.log('Official Instagram records ' + result.count + (result.changed?' · snapshot updated':' · snapshot unchanged'))
   const archiveRun=process.env.SYNC_KIND!=='instagram'
   const recent=result.changed || archiveRun ? parseInstagram(JSON.parse(await readFile(defaultOutput,'utf8'))) : undefined
-  const history=await syncInstagramHistory({recent,scan:archiveRun && result.synced,now:options.now,
+  const scope=createHash('sha256').update((options.owner ?? '')+':'+(options.version ?? 'v27.0')).digest('hex')
+  const history=await syncInstagramHistory({recent,scan:archiveRun && result.synced,now:options.now,maxPages:24,
+    cursorFile:fileURLToPath(new URL('../content/archive-os-instagram-cursor.json',import.meta.url)),scope,
     readPage:({after,signal})=>fetchDiscoveryPage({...options,history:true,after,signal})})
   if (history.warning) console.warn('::warning title=Instagram history::' + history.warning + ' · verified history retained')
   console.log('Instagram history records ' + history.count + (history.complete?' · full scan recorded':' · collecting'))

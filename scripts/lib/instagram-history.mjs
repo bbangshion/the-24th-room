@@ -1,5 +1,5 @@
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { instagramAccount, parseInstagramHistory, parseInstagramMonth } from '../../src/data/instagramSchema.mjs'
 
@@ -8,6 +8,7 @@ const refreshInterval = 24*3600_000
 const emptyHistory = {schema:1,account:instagramAccount,completedAt:null,months:[]}
 const serialize = record => JSON.stringify(record)+'\n'
 const same = (first,second) => JSON.stringify(first)===JSON.stringify(second)
+const validCursor = value => typeof value==='string' && /^[A-Za-z0-9_+/-]{1,1200}={0,4}$/.test(value)
 
 export async function writeInstagramJSON(path,contents) {
   const temporary=path+'.new'
@@ -15,37 +16,42 @@ export async function writeInstagramJSON(path,contents) {
   await rename(temporary,path)
 }
 
-async function collect(readPage,maxPages) {
+async function collect(readPage,maxPages,start) {
   const items=new Map()
-  const cursors=new Set()
+  const cursors=new Set(start?.recent ?? [])
   const signal=AbortSignal.timeout(8*60_000)
-  let after
+  let after=start?.after
+  const checkpoint=()=>after ? {after,recent:[...cursors].slice(-24),seen:Boolean(start?.seen||items.size)} : null
   for (let page=0;page<maxPages;page++) {
     try {
       const next=await readPage({after,signal})
       for (const post of next.snapshot.items) items.set(post.id,post)
-      if (!next.after) return {items,complete:true,warning:''}
-      if (cursors.has(next.after)) return {items,complete:false,warning:'HISTORY_CURSOR_REPEATED'}
-      if (next.nearLimit) return {items,complete:false,warning:'HISTORY_RATE_LIMIT'}
+      if (!next.after) return {items,complete:true,warning:'',checkpoint:null}
+      if (!validCursor(next.after) || cursors.has(next.after)) return {items,complete:false,warning:'HISTORY_CURSOR_REPEATED',checkpoint:null}
       cursors.add(next.after)
       after=next.after
+      if (next.nearLimit) return {items,complete:false,warning:'HISTORY_RATE_LIMIT',checkpoint:checkpoint()}
     } catch (error) {
       const message=error instanceof Error ? error.message : ''
       const warning=/^(?:DISCOVERY_[A-Z_]+|META_\d+)$/.test(message)?message:'HISTORY_NETWORK'
-      return {items,complete:false,warning}
+      return {items,complete:false,warning,checkpoint:warning==='META_100'?null:checkpoint()}
     }
   }
-  return {items,complete:false,warning:'HISTORY_PAGE_BUDGET'}
+  return {items,complete:false,warning:'HISTORY_PAGE_BUDGET',checkpoint:checkpoint()}
 }
 
-export async function syncInstagramHistory({folder=defaultFolder,recent,scan=false,readPage,now=new Date(),maxPages=120}={}) {
+export async function syncInstagramHistory({folder=defaultFolder,recent,scan=false,readPage,now=new Date(),maxPages=120,cursorFile,scope}={}) {
   const indexPath=join(folder,'index.json')
   const before=parseInstagramHistory(await readFile(indexPath,'utf8').then(JSON.parse).catch(error=>{
     if(error.code==='ENOENT') return emptyHistory
     throw error
   }))
   if (!before) throw new Error('INVALID_INSTAGRAM_HISTORY_INDEX')
-  const due=scan && (!before.completedAt || +now-Date.parse(before.completedAt)>=refreshInterval)
+  const rawCursor=cursorFile&&scan?await readFile(cursorFile,'utf8').then(JSON.parse).catch(()=>null):null
+  const cursor=rawCursor?.scope===scope && validCursor(rawCursor?.after) && Array.isArray(rawCursor.recent) && rawCursor.recent.length<=24 &&
+    rawCursor.recent.every(validCursor) && Number.isFinite(Date.parse(rawCursor.startedAt)) &&
+    +now-Date.parse(rawCursor.startedAt)<7*refreshInterval ? rawCursor : null
+  const due=scan && (cursor || !before.completedAt || +now-Date.parse(before.completedAt)>=refreshInterval)
   const count=before.months.reduce((sum,entry)=>sum+entry.count,0)
   const retain=warning=>({changed:false,warning,count,complete:Boolean(before.completedAt)})
   if (!due && !recent) return retain('')
@@ -65,8 +71,8 @@ export async function syncInstagramHistory({folder=defaultFolder,recent,scan=fal
     }
   }
 
-  const sweep=due ? await collect(readPage,maxPages) : null
-  const emptySweep=sweep?.complete && !sweep.items.size && merged.size>0
+  const sweep=due ? await collect(readPage,maxPages,cursor) : null
+  const emptySweep=sweep?.complete && !sweep.items.size && !cursor?.seen && merged.size>0
   const scannedMonths=new Set()
   for (const [id,post] of sweep?.items ?? []) {
     const existing=merged.get(id)
@@ -111,6 +117,12 @@ export async function syncInstagramHistory({folder=defaultFolder,recent,scan=fal
     for (const [path,json] of updates) await writeInstagramJSON(path,json)
     await writeInstagramJSON(indexPath,serialize(validated))
     for (const month of previous.keys()) if (!partitions.has(month)) await rm(join(folder,month+'.json'),{force:true})
+  }
+  if (cursorFile && sweep) {
+    if (sweep.checkpoint) {
+      await mkdir(dirname(cursorFile),{recursive:true})
+      await writeInstagramJSON(cursorFile,serialize({...sweep.checkpoint,scope,startedAt:cursor?.startedAt ?? stamp}))
+    } else await rm(cursorFile,{force:true})
   }
   return {changed,warning:emptySweep?'HISTORY_EMPTY_SWEEP':sweep?.warning ?? '',count:merged.size,complete:Boolean(validated.completedAt)}
 }

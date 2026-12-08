@@ -16,7 +16,7 @@ export function readRoute(hash: string): IntranetRoute {
   }
   const original = ['atrium','constellation','dual','personal','collector','studio','cinema','time-gallery','live-museum','finale','room00','s00','tours','book']
   if (original.includes(segment) || (segment==='exhibition' && part && !/^s(?:0[1-9]|1\d|2[0-4])$/i.test(part)) ||
-      (segment==='objekt' && !!part && !['catalog','owned','wish','worldcup'].includes(part))) {
+      (segment==='objekt' && !!part && !['catalog','owned','wish','worldcup','live'].includes(part))) {
     return {section:'exhibition',query:params,missing:false,legacy:path}
   }
   const aliases: Record<string, string> = {signal:'media',gravity:'archive',schedule:'archive','badge-war':'media',portraits:'exhibition'}

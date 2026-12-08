@@ -1,0 +1,84 @@
+import { useEffect, useState } from 'react'
+import { asset } from '../../data/DataSyncService'
+import type { MirroredMedia } from '../../data/archiveLive'
+import type { LiveData, LiveQuery } from './readLiveArchive'
+
+type Entry = { value:LiveData|null; retained:boolean; checked:number }
+const empty: Entry = {value:null,retained:false,checked:0}
+const entries = new Map<string,Entry>()
+export function mirroredUrl(value: LiveData|null, id:string, slot:number, role:MirroredMedia['role']) {
+  if (value?.kind!=='mirrors' || !value.mediaBase) return
+  for (const {assets} of value.partitions) {
+    const asset=assets.find(row=>row.postId===id && row.slot===slot && row.role===role && Date.parse(row.until)>Date.now())
+    if (asset) return new URL(asset.key,value.mediaBase+'/').href
+  }
+}
+function put(key:string, entry:Entry) {
+  entries.delete(key)
+  entries.set(key,entry)
+  if (entries.size>8) {
+    const oldest=entries.keys().next().value
+    if (oldest) entries.delete(oldest)
+  }
+}
+
+function run(query:LiveQuery, signal:AbortSignal) {
+  const base=asset('./')
+  let worker: Worker | undefined
+  try { worker=new Worker(new URL('./archiveLive.worker.ts',import.meta.url),{type:'module'}) }
+  catch { return import('./readLiveArchive').then(module=>module.readLiveArchive(new URL(base),query,signal)) }
+  return new Promise<LiveData>((resolve,reject)=>{
+    const stop=()=>finish(null)
+    function finish(value:LiveData|null) {
+      signal.removeEventListener('abort',stop)
+      worker?.terminate()
+      if (value) resolve(value)
+      else reject(new Error('Archive feed not available'))
+    }
+    signal.addEventListener('abort',stop,{once:true})
+    if (signal.aborted) { stop();return }
+    worker!.onmessage=(event:MessageEvent<{value:LiveData|null}>)=>finish(event.data.value)
+    worker!.onerror=stop
+    worker!.postMessage({base,query})
+  })
+}
+
+export function useLiveArchive(kind: 'home'|'objekt'|'mirrors', partitionKey = '') {
+  const key=kind+(kind==='mirrors'?':'+partitionKey:'')
+  const [result,setResult]=useState<{key:string;state:Entry}>(()=>({key,state:entries.get(key)??empty}))
+  useEffect(()=>{
+    let pending:AbortController|undefined
+    let mounted=true
+    const query: LiveQuery=kind==='mirrors'?{kind,months:partitionKey.split(',')}:{kind}
+    function refresh(force=false) {
+      const cached=entries.get(key)
+      if (document.hidden || pending || !force && cached && Date.now()-cached.checked<90_000) return
+      const request=new AbortController()
+      pending=request
+      const timer=window.setTimeout(()=>request.abort(),9500)
+      run(query,request.signal).then(value=>{
+        const previous=entries.get(key)?.value
+        if (value.kind!=='mirrors' && value.observationError && previous?.kind===value.kind) {
+          value={...value,observations:previous.observations}
+        }
+        return {value,retained:value.kind!=='mirrors'&&value.offline===true,checked:Date.now()}
+      }).catch(()=>({value:entries.get(key)?.value??null,retained:true,checked:Date.now()})).then(state=>{
+        if (mounted) { put(key,state);setResult({key,state}) }
+      }).finally(()=>{ clearTimeout(timer);pending=undefined })
+    }
+    const reopen=()=>refresh()
+    const online=()=>refresh(true)
+    refresh()
+    const interval=window.setInterval(reopen,90_000)
+    document.addEventListener('visibilitychange',reopen)
+    window.addEventListener('online',online)
+    return ()=>{
+      mounted=false
+      pending?.abort()
+      window.clearInterval(interval)
+      document.removeEventListener('visibilitychange',reopen)
+      window.removeEventListener('online',online)
+    }
+  },[key,kind,partitionKey])
+  return result.key===key?result.state:entries.get(key)??empty
+}

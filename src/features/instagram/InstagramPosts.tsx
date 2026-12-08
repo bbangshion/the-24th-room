@@ -1,6 +1,7 @@
 import '../../i18n/v7-copy'
+import '../live/liveCopy'
 import { ArrowLeft, ArrowRight, Camera, Clapperboard, Layers, Play } from 'lucide-react'
-import { useDeferredValue, useMemo, useState } from 'react'
+import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react'
 import { dateText,kstTimestamp } from '../../app/dates'
 import { href } from '../../app/routes'
 import { Empty, Eyebrow, Modal, LazyImage, SectionTitle, Select, Tabs, TextLink, TextSearch, Pagination, usePagination } from '../../components/ui'
@@ -10,11 +11,13 @@ import { searchText } from '../../data/search'
 import { t, uiCopy, useLocale } from '../../i18n/locale'
 import { useInstagramFeed } from './useInstagramFeed'
 import { useInstagramHistory } from './useInstagramHistory'
+import { mirroredUrl, useLiveArchive } from '../live/useLiveArchive'
 import './instagram.css'
 
 const modes=[['all','전체'],['image','사진'],['carousel','캐러셀'],['video','릴스·영상']] as const
 const types={image:'사진',carousel:'캐러셀',video:'릴스·영상'} as const
 const noPosts:InstagramPost[]=[]
+const NativeReelsViewer=lazy(()=>import('../live/NativeReelsViewer'))
 const displayText=(post:InstagramPost)=>post.caption.split('\n').map(uiCopy).join('\n').trim()
 const title=(post:InstagramPost,caption:string)=>uiCopy(post.label || (caption.split('\n').find(Boolean) ?? '').slice(0,72)) || t(types[post.kind])
 function poster(post:InstagramPost) {
@@ -30,9 +33,10 @@ function PostDialog({post,close}:{post:InstagramPost;close:()=>void}) {
   const [viewer,setViewer]=useState<'cover'|'video'|'embed'>('cover')
   const asset=post.assets[position]
   const count=post.assets.length
-  const original=availableInstagramAsset(asset?.original)
-  const preview=availableInstagramAsset(asset?.preview)
   const hasVideo=asset?.kind==='video' || post.kind==='video'
+  const {value:mirrors}=useLiveArchive('mirrors',post.day.slice(0,7))
+  const original=mirroredUrl(mirrors,post.id,position,hasVideo?'video':'photo') ?? availableInstagramAsset(asset?.original)
+  const preview=mirroredUrl(mirrors,post.id,position,'poster') ?? availableInstagramAsset(asset?.preview)
   const caption=displayText(post)
   const name=title(post,caption)
   const move=(delta:number)=>{
@@ -100,6 +104,7 @@ export default function InstagramPosts({compact=false}:{compact?:boolean}) {
   const [mode,setMode]=useState<typeof modes[number][0]>('all')
   const [month,setMonth]=useState('recent')
   const [opened,setOpened]=useState<InstagramPost|null>(null)
+  const [reels,setReels]=useState<readonly InstagramPost[]|null>(null)
   const recent=month==='recent'
   const {feed,status}=useInstagramFeed(recent)
   const archive=useInstagramHistory(!compact,month)
@@ -113,6 +118,7 @@ export default function InstagramPosts({compact=false}:{compact?:boolean}) {
     return posts.filter((post,i)=>(mode==='all'||post.kind===mode) && (!searching || terms.every(term=>index[i].includes(term))))
   },[compact,index,mode,posts,searching,text])
   const {rows:visible,section,move,page,size}=usePagination(rows,month+'|'+mode+'|'+text,compact?2:9)
+  const availableReels=useMemo(()=>compact?noPosts:rows.filter(post=>post.kind==='video'&&post.permalink.startsWith('https://www.instagram.com/reel/')),[compact,rows])
   const choices=useMemo(()=>{
     const formatter=new Intl.DateTimeFormat(locale,{year:'numeric',month:'long',timeZone:'Asia/Seoul'})
     return [['recent','최신 게시물'] as const,...(archive.index?.months ?? []).map(({month})=>
@@ -124,6 +130,8 @@ export default function InstagramPosts({compact=false}:{compact?:boolean}) {
   const emptyMessage=archive.unavailable?t('이 달의 게시물을 불러오지 못했어요'):t(loading?'업데이트된 게시물을 불러오는 중':'일치하는 게시물이 없어요')
   return <section className="instagram-feed" aria-label={t('공식 인스타그램')}>
     <SectionTitle tag="@triplescosmos" title={t('공식 인스타그램')}>
+      {!!availableReels.length&&<button className="button outline" type="button" onClick={()=>setReels(availableReels)}>
+        <Play size={16} aria-hidden/>{t('릴스 모아보기')}</button>}
       <TextLink href={compact?href('media','instagram'):instagramProfile} external={!compact}>{t(compact?'전체 게시물 보기':'공식 계정 보기')}</TextLink>
     </SectionTitle>
     {!compact && <><p className="feed-note">{t('사진과 게시 문구, 원본 링크를 날짜순으로')}</p>
@@ -140,5 +148,6 @@ export default function InstagramPosts({compact=false}:{compact?:boolean}) {
     </div>:<Empty action={<TextLink href={instagramProfile} external>{t('공식 계정 보기')}</TextLink>}>{emptyMessage}</Empty>}
     {!compact && <Pagination page={page} size={size} total={rows.length} change={move}/>}
     {opened && <PostDialog key={opened.id} post={opened} close={()=>setOpened(null)}/>}
+    {reels && <Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><NativeReelsViewer posts={reels} close={()=>setReels(null)}/></Suspense>}
   </section>
 }

@@ -1,7 +1,8 @@
 import { nameFor, optionsForMembers, recordText } from '../../i18n/records'
+import '../live/liveCopy'
 import { t } from '../../i18n/locale'
 import { Check, ChevronsUpDown, Heart, Medal, RotateCcw, Trophy } from 'lucide-react'
-import { useDeferredValue, useMemo, useState } from 'react'
+import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react'
 import { href } from '../../app/routes'
 import type { IntranetRoute } from '../../app/routes'
 import { recordWinner, toggleItem, useWav } from '../../app/wavState'
@@ -15,7 +16,8 @@ import { searchText,recordIndex,sortedOptions } from '../../data/search'
 import { chooseWinner, startBracket } from './bracket'
 import type { Bracket } from './bracket'
 
-const views=[['catalog','도감'],['owned','내 소장'],['wish','위시리스트'],['worldcup','Objekt 월드컵']] as const
+const ObjektLiveTracker=lazy(()=>import('../live/ObjektLiveTracker'))
+const views=[['catalog','도감'],['owned','내 소장'],['wish','위시리스트'],['worldcup','Objekt 월드컵'],['live','발행·민팅']] as const
 function MultiPick({label,values,onChange,options}: {label:string;values:string[];onChange:(values:string[])=>void;options:readonly (readonly [string,string])[]}) {
   return <details className="multi-filter"><summary>{label}{values.length?` (${values.length})`:''}<ChevronsUpDown size={15} aria-hidden/></summary>
     <div className="multi-panel"><button type="button" onClick={()=>onChange([])} className="text-link">{t('전체 선택 보기')}</button>
@@ -104,6 +106,8 @@ export default function Objekt({route}:{route:IntranetRoute}) {
   const view=views.some(([id])=>route.part===id)?route.part!:'catalog'
   return <div className="wrap page objekt-page"><Heading tag="COLLECTOR'S EDITION" title="Objekt Universe" description={t('시즌과 클래스로 찾는 Objekt 도감과 나의 컬렉션')}/>
     <nav className="tabs route-tabs" aria-label={t('Objekt 메뉴')}>{views.map(([id,name])=><a key={id} aria-current={view===id?'page':undefined} href={href('objekt',id)}>{t(name)}</a>)}</nav>
-    <div className="feature-body" key={view+route.query.toString()}>{view==='worldcup'?<WorldCup/>:<Catalogue mode={view} param={route.query}/>}</div>
+    <div className="feature-body" key={view+route.query.toString()}>{view==='worldcup'?<WorldCup/>:view==='live'?
+      <Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><ObjektLiveTracker/></Suspense>:
+      <Catalogue mode={view} param={route.query}/>}</div>
   </div>
 }

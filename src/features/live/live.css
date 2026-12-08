@@ -1,0 +1,80 @@
+.live-pulse,.live-tracker,.native-reels {
+  --live-ground:#0a0a0c;
+  --live-surface:#111114;
+  --live-rule:rgba(255,255,255,.08);
+  --live-mono:ui-monospace, "SFMono-Regular", Consolas, monospace;
+  color:var(--ink);
+}
+[data-theme=light] :is(.live-pulse,.live-tracker,.native-reels) {
+  --live-ground:var(--ground);
+  --live-surface:var(--panel);
+  --live-rule:rgba(34,28,25,.14);
+}
+.live-pulse,.live-tracker {
+  border-block:1px solid var(--live-rule);
+  background:var(--live-ground);
+}
+.live-pulse {margin-block:0 clamp(24px,5vw,56px)}
+.live-region-header {
+  display:flex;
+  align-items:end;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:.75rem;
+  border-block-end:1px solid var(--live-rule);
+  padding:1rem clamp(1rem,2.5vw,2rem);
+}
+.live-region-header h2 {font:400 clamp(1.8rem,4vw,3.1rem)/1.03 var(--serif);margin:.18rem 0 0}
+.pulse-readings {display:grid;grid-template-columns:.8fr 1.5fr 1fr}
+.pulse-readings :is(h3,ul),.tracker-columns :is(h3,ul,ol) {margin:0;padding:0;list-style:none}
+.pulse-readings h3,.tracker-columns h3 {font-size:.87rem;font-weight:640}
+.pulse-readings article {min-width:0;display:grid;align-content:start;gap:.5rem;padding:1rem clamp(1rem,2.5vw,2rem)}
+.pulse-readings article+article {border-inline-start:1px solid var(--live-rule)}
+.pulse-readings li+li {margin-block-start:.25rem}
+.pulse-readings li a,.pulse-track,.tracker-columns li {display:flex;align-items:baseline;justify-content:space-between;gap:.7rem}
+.pulse-readings li a,.pulse-track,.tracker-columns a {overflow-wrap:anywhere}
+.pulse-track {flex-wrap:wrap}
+.live-number,.live-pulse time,.live-tracker time,.native-reels time {
+  font-family:var(--live-mono);
+  font-variant-numeric:tabular-nums;
+}
+.live-number {white-space:nowrap}
+.pulse-readings article>strong,.tracker-measures dd {font-size:clamp(1.35rem,3vw,2.1rem);line-height:1.15}
+.live-pulse time,.live-tracker time,.native-reels time {font-size:.72rem;color:var(--muted)}
+.live-muted {font-size:.82rem;color:var(--muted)}
+.live-tracker :is(.tracker-data,.live-ledger,.tracker-columns,p.live-muted) {padding:1rem clamp(1rem,2.5vw,2rem)}
+.tracker-data,.tracker-columns,.live-ledger {border-block-end:1px solid var(--live-rule)}
+.tracker-measures {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(10rem,100%),1fr));gap:1.25rem;margin:0 0 .5rem}
+.tracker-measures dt {font-size:.85rem;color:var(--muted)}
+.tracker-measures dd {margin:.25rem 0 0;font-weight:620}
+.tracker-columns {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(19rem,100%),1fr));gap:1.5rem}
+.tracker-columns li {font-size:.84rem;padding-block:.5rem;border-block-end:1px solid var(--live-rule)}
+.live-ledger .tracker-columns {border:0;padding:0}
+.live-source {margin:0 0 1rem;font-size:.8rem}
+.live-source a {display:inline-block;margin-inline-start:.65rem;text-decoration:underline}
+.native-reels {width:min(39rem,calc(100% - 1rem));max-height:calc(100dvh - 1rem)}
+.native-reels .modal-content {background:var(--live-surface)}
+.reels-stage {
+  position:relative;
+  inline-size:100%;
+  block-size:clamp(14rem,53dvh,36rem);
+  touch-action:pan-x;
+  background:var(--live-ground);
+  display:grid;
+  place-items:center;
+}
+.reels-stage :is(video,iframe,.reels-poster) {width:100%;height:100%;min-height:0;object-fit:contain;border:0}
+.reels-stage .reels-poster {pointer-events:none}
+.reels-stage .reels-poster img {object-fit:contain}
+.reels-play {position:absolute;inset:auto auto 1rem 50%;transform:translateX(-50%);max-width:calc(100% - 2rem)}
+.reels-navigation {display:flex;align-items:center;justify-content:center;gap:.8rem;border-block:1px solid var(--live-rule)}
+.reels-copy {padding:.75rem 0}
+.reels-copy p {white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88rem}
+.reels-copy .inline-actions {row-gap:.6rem}
+@media (max-width:680px) {
+  .pulse-readings {grid-template-columns:1fr}
+  .pulse-readings article+article {border-inline-start:0;border-block-start:1px solid var(--live-rule)}
+}
+@media (prefers-reduced-motion:reduce) {
+  .native-reels,.native-reels * {scroll-behavior:auto;animation:none;transition:none}
+}

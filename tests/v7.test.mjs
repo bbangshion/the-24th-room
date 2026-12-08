@@ -75,7 +75,7 @@ test('identical polls avoid rebuilds, caption edits publish and API outages reta
 })
 
 const historyPage=(data,after)=>({business_discovery:{username:'triplescosmos',media:{data,
-  ...(after?{paging:{cursors:{after}}}:{})}}})
+  ...(after?{paging:{next:'https://graph.facebook.com/next',cursors:{after}}}:{})}}})
 const earlyReel={id:'7890012',permalink:'https://www.instagram.com/reel/ArchiveTest2/',media_type:'VIDEO',
   caption:'공식 릴스',timestamp:'2023-06-17T10:00:00Z'}
 
