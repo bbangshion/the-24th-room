@@ -1,4 +1,4 @@
-import type { Count, HttpsUrl, IsoDay, IsoInstant, Observed } from '../types/archive-os'
+import type { Count, HttpsUrl, IsoDay, IsoInstant, MemberId, Observed } from '../types/archive-os'
 
 export const liveRoot = 'data/archive-os/'
 export const observationKey = 'archive-os/observations.json'
@@ -17,6 +17,8 @@ export interface LiveManifest {
   readonly objekt: ChunkRef
   readonly mirrorMonths: Readonly<Record<string, ChunkRef>>
   readonly mediaBase: HttpsUrl | null
+  readonly pulseBase?: HttpsUrl
+  readonly appleCharts?: ChunkRef
 }
 
 export interface TodayAdditions {
@@ -36,6 +38,10 @@ export interface CatalogueSnapshot {
   readonly total: Count
   readonly seasons: readonly { readonly name: string; readonly editions: Count }[]
   readonly recent: readonly { readonly id: string; readonly title: string; readonly day: IsoDay }[]
+  readonly memberEditions?: readonly {
+    readonly id: MemberId
+    readonly seasons: readonly { readonly name: string; readonly editions: Count }[]
+  }[]
 }
 
 export interface MirroredMedia {
@@ -146,6 +152,8 @@ function chunk(value: unknown): value is ChunkRef {
 export function validManifest(value: unknown): value is LiveManifest {
   return object(value) && value.schema === 1 && chunk(value.home) && chunk(value.objekt)
     && (value.mediaBase === null || mediaBase(value.mediaBase))
+    && (value.pulseBase === undefined || mediaBase(value.pulseBase))
+    && (value.appleCharts === undefined || chunk(value.appleCharts))
     && object(value.mirrorMonths) && Object.keys(value.mirrorMonths).length <= 360
     && Object.entries(value.mirrorMonths).every(([key, val]) => month(key) && chunk(val))
     && (value.mediaBase !== null || Object.keys(value.mirrorMonths).length === 0)
@@ -177,6 +185,10 @@ export function validCatalogue(value: unknown): value is CatalogueSnapshot {
     && value.seasons.reduce((total, row) => total + row.editions, 0) === value.total
     && uniqueList(value.recent, 12, (item): item is CatalogueSnapshot['recent'][number] =>
       object(item) && recordId(item.id) && boundedText(item.title, 180) && day(item.day), item => item.id)
+    && (value.memberEditions===undefined || uniqueList(value.memberEditions,24,(row): row is NonNullable<CatalogueSnapshot['memberEditions']>[number] =>
+      object(row) && typeof row.id==='string' && /^S(?:0[1-9]|1\d|2[0-4])$/.test(row.id)
+      && uniqueList(row.seasons,120,(season): season is CatalogueSnapshot['seasons'][number] =>
+        object(season) && boundedText(season.name,80) && count(season.editions) && season.editions>0,season=>season.name),row=>row.id))
 }
 
 export function validMirror(value: unknown): value is MirroredMedia {

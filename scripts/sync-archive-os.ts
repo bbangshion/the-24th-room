@@ -7,6 +7,8 @@ import { atomic, readJson, serialize } from './archive-os/io.ts'
 import { mirrorInstagram } from './archive-os/mirror.ts'
 import { publishObservations } from './archive-os/observations.ts'
 import { purgeMirrors, r2Client, r2Credentials } from './archive-os/r2.ts'
+import { mediaBase as validOrigin } from '../src/data/archiveLive.ts'
+import { readPublishedCharts, refreshPublishedCharts } from './archive-os/charts.ts'
 import type { LiveManifest } from '../src/data/archiveLive.ts'
 
 const mode = process.argv[2]
@@ -14,6 +16,8 @@ const now = new Date()
 
 if (mode === 'verify') {
   await verifyPublicChunks()
+  const previous = await previousManifest()
+  if (previous?.appleCharts) await readPublishedCharts(previous.appleCharts)
 } else if (mode === 'capture') {
   const file = process.env.ARCHIVE_OS_BEFORE
   if (!file) throw new Error('ARCHIVE_OS_BEFORE is required')
@@ -25,6 +29,10 @@ if (mode === 'verify') {
   const today = kstDay(now)
   const additions = await calculateHome(before,feeds.ids,today)
   const catalogue = calculateCatalogue(feeds.objekts,today)
+  const configuredPulseBase = process.env.ARCHIVE_PULSE_BASE?.trim()
+  const pulseBase = validOrigin(configuredPulseBase) ? configuredPulseBase : undefined
+  if (configuredPulseBase && !pulseBase) console.warn('::warning title=Archive Pulse::Worker origin is invalid')
+  const appleCharts = await refreshPublishedCharts(previous?.appleCharts,now)
   let mediaBase = previous?.mediaBase ?? null
   let mirrorMonths = previous?.mirrorMonths ?? {}
   const editions = new Map<string,{title:string;season:string}>()
@@ -35,7 +43,8 @@ if (mode === 'verify') {
   }
 
   try {
-    const credentials = r2Credentials(process.env)
+    const credentials = process.env.ARCHIVE_R2_PUBLIC_BASE || process.env.ARCHIVE_R2_ACCESS_KEY_ID
+      || process.env.ARCHIVE_R2_SECRET_ACCESS_KEY ? r2Credentials(process.env) : null
     if (credentials) {
       const r2 = r2Client(credentials)
       try { await publishObservations(r2,process.env,editions,now) }
@@ -54,7 +63,7 @@ if (mode === 'verify') {
   } catch { console.warn('::warning title=Archive OS::Check R2 bucket and public domain settings') }
 
   const [home,objekt] = await Promise.all([publishChunk(additions.snapshot),publishChunk(catalogue)])
-  const manifest: LiveManifest = {schema:1,home,objekt,mediaBase,mirrorMonths}
+  const manifest: LiveManifest = {schema:1,home,objekt,mediaBase,mirrorMonths,pulseBase,appleCharts}
   const changed = await commitManifest(manifest)
   if (additions.state) await atomic(journalFile,serialize(additions.state))
   await verifyPublicChunks()

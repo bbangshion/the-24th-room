@@ -1,55 +1,22 @@
 import {
   boundedText, count, emptyObservations, instant, iso, liveLimit, object, observationKey,
-  publicHttps, toCount, validMusic, validObservations, videoId,
+  publicHttps, toCount, validMusic, validObservations,
 } from '../../src/data/archiveLive.ts'
-import type { LedgerSummary, Measurement, MusicPoint, Observations, VideoStat } from '../../src/data/archiveLive.ts'
+import type { LedgerSummary, Measurement, MusicPoint, Observations } from '../../src/data/archiveLive.ts'
+import { fetchOfficialViews, parseVideoIds, releaseVideoIds } from '../../src/data/pulseSources.ts'
 import { fetchJson, readJson, serialize } from './io.ts'
 import type { R2Client } from './r2.ts'
 
 const hour = 3600_000
-const officialChannel = 'UCJnL-TBcsYrF2SLs7tmiC8Q'
 
 function measurement<T>(value: T, at: Date, hours: number): Measurement<T> {
   return {value,at:iso(at),until:iso(new Date(+at + hours*hour))}
 }
 
-async function selectedVideos(input: string | undefined) {
-  if (input) {
-    const ids = [...new Set(input.split(',').map(id => id.trim()))]
-    if (!ids.length || ids.length > 12 || !ids.every(videoId)) throw new Error('Invalid official video selection')
-    return ids
-  }
-  const core = await readJson('src/data/core.json')
-  if (!object(core) || !Array.isArray(core.releases)) throw new Error('Official release index is invalid')
-  const ids = new Set<string>()
-  for (const release of core.releases) {
-    if (!object(release) || !Array.isArray(release.tracks)) continue
-    for (const track of release.tracks) if (object(track) && track.lead === true && videoId(track.video)) ids.add(track.video)
-    if (ids.size >= 3) break
-  }
-  return [...ids].slice(0,3)
-}
-
 async function youtube(env: NodeJS.ProcessEnv, now: Date, fetcher: typeof fetch) {
-  const ids = await selectedVideos(env.ARCHIVE_YOUTUBE_VIDEO_IDS)
-  if (!ids.length) throw new Error('No indexed title tracks')
-  const url = new URL('https://www.googleapis.com/youtube/v3/videos')
-  url.searchParams.set('part','snippet,status,statistics')
-  url.searchParams.set('id',ids.join(','))
-  url.searchParams.set('key',env.ARCHIVE_YOUTUBE_API_KEY!)
-  url.searchParams.set('fields','items(id,snippet(title,channelId),status(privacyStatus),statistics(viewCount))')
-  const raw = await fetchJson(url,undefined,fetcher)
-  if (!object(raw) || !Array.isArray(raw.items) || raw.items.length !== ids.length) throw new Error('Incomplete YouTube response')
-  const rows = new Map<string,VideoStat>()
-  for (const row of raw.items) {
-    if (!object(row) || !videoId(row.id) || !ids.includes(row.id) || rows.has(row.id)
-      || !object(row.snippet) || row.snippet.channelId !== officialChannel || !object(row.status)
-      || row.status.privacyStatus !== 'public' || !boundedText(row.snippet.title,180)
-      || !object(row.statistics) || typeof row.statistics.viewCount !== 'string'
-      || !/^\d{1,16}$/.test(row.statistics.viewCount)) throw new Error('Unverified video statistics')
-    rows.set(row.id,{id:row.id,title:row.snippet.title,views:toCount(Number(row.statistics.viewCount))})
-  }
-  return measurement(ids.map(id => rows.get(id)!),now,72)
+  const ids = env.ARCHIVE_YOUTUBE_VIDEO_IDS ? parseVideoIds(env.ARCHIVE_YOUTUBE_VIDEO_IDS)
+    : releaseVideoIds(await readJson('src/data/core.json'))
+  return fetchOfficialViews(ids,env.ARCHIVE_YOUTUBE_API_KEY!,now,fetcher)
 }
 
 function sourceUrl(value: string) {

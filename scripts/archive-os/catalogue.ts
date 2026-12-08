@@ -3,6 +3,8 @@ import { join } from 'node:path'
 import { additionKinds, boundedText, day, liveLimit, month, object, recordId, toCount, validCatalogue, validHome, validManifest } from '../../src/data/archiveLive.ts'
 import type { AdditionKind, CatalogueSnapshot, ChunkRef, HomeSnapshot, LiveManifest } from '../../src/data/archiveLive.ts'
 import type { IsoDay } from '../../src/types/archive-os.ts'
+import { memberId } from '../../src/data/archivePulse.ts'
+import type { MemberId } from '../../src/types/archive-os.ts'
 import { parseInstagram, parseInstagramHistory, parseInstagramMonth } from '../../src/data/instagramSchema.mjs'
 import { atomic, optionalJson, readJson, serialize, sha256 } from './io.ts'
 
@@ -58,16 +60,24 @@ export async function catalogueInputs() {
 
 export function calculateCatalogue(records: readonly Record<string,unknown>[], stamp: IsoDay): CatalogueSnapshot {
   const seasons = new Map<string,number>()
+  const memberSeasons = new Map<MemberId,Map<string,number>>()
   const dated: CatalogueSnapshot['recent'][number][] = []
   for (const record of records) {
     if (!recordId(record.id) || !boundedText(record.season,80) || !boundedText(record.title,180)) {
       throw new Error('Incomplete Objekt edition')
     }
     seasons.set(record.season,(seasons.get(record.season) ?? 0) + 1)
+    for (const id of new Set(Array.isArray(record.members)?record.members.filter(memberId):[])) {
+      const member = memberSeasons.get(id)??new Map<string,number>()
+      member.set(record.season,(member.get(record.season)??0)+1)
+      memberSeasons.set(id,member)
+    }
     if (day(record.date) && record.date <= stamp) dated.push({id:record.id,title:record.title,day:record.date})
   }
   dated.sort((a,b) => b.day.localeCompare(a.day) || a.id.localeCompare(b.id))
   const snapshot: CatalogueSnapshot = {schema:1,observedOn:stamp,total:toCount(records.length),recent:dated.slice(0,12),
+    memberEditions:[...memberSeasons].sort(([left],[right])=>left.localeCompare(right)).map(([id,rows])=>({id,
+      seasons:[...rows].sort(([left],[right])=>left.localeCompare(right)).map(([name,editions])=>({name,editions:toCount(editions)}))})),
     seasons:[...seasons].map(([name,editions]) => ({name,editions:toCount(editions)}))
       .sort((a,b) => b.editions-a.editions || a.name.localeCompare(b.name))}
   if (!validCatalogue(snapshot)) throw new Error('Invalid Objekt snapshot')

@@ -1,11 +1,14 @@
 import './liveCopy'
 import './live.css'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { href } from '../../app/routes'
 import { kstTimestamp, useToday } from '../../app/dates'
 import { observe } from '../../data/archiveLive'
 import { t, useLocale } from '../../i18n/locale'
+import { nameFor } from '../../i18n/records'
+import type { CatalogueSnapshot } from '../../data/archiveLive'
 import { useLiveArchive } from './useLiveArchive'
+import ObjektActivityPanel from './ObjektActivityPanel'
 
 export default function ObjektLiveTracker() {
   const locale=useLocale()
@@ -29,6 +32,7 @@ export default function ObjektLiveTracker() {
       {stats.map(([title,value])=><div key={title}><dt>{t(title)}</dt><dd className="live-number">{number.format(value)}</dd></div>)}
     </dl><time dateTime={catalogue.observedOn}>{catalogue.observedOn} KST</time></div>:
       <p className="live-muted" role="status">{t('수집 확인 중')}</p>}
+    <ObjektActivityPanel origin={feed?.pulseBase}/>
     {ledger&&observed.status==='available'?<div className="live-ledger">
       <p className="live-source">{retained||Date.now()>Date.parse(observed.freshUntil)?t('최근 확인 값')+' · ':''}
         <time dateTime={ledger.from}>{kstTimestamp(ledger.from)}</time> – <time dateTime={ledger.to}>{kstTimestamp(ledger.to)}</time>
@@ -53,6 +57,22 @@ export default function ObjektLiveTracker() {
       <section><h3>{t('시즌별 에디션')}</h3><ul>{catalogue.seasons.map(row=><li key={row.name}>
         <a href={href('objekt','catalog',{season:row.name})}>{row.name}</a><span className="live-number">{number.format(row.editions)}</span>
       </li>)}</ul></section>
+      {!!catalogue.memberEditions?.length&&<MemberEditions catalogue={catalogue} number={number}/>}
     </div>}
+  </section>
+}
+
+function MemberEditions({catalogue,number}:{catalogue:CatalogueSnapshot;number:Intl.NumberFormat}) {
+  const [season,setSeason]=useState('')
+  const rows=(catalogue.memberEditions??[]).map(row=>({id:row.id,count:row.seasons.reduce((total,item)=>
+    total+(!season||item.name===season?item.editions:0),0)})).filter(row=>row.count>0)
+    .sort((left,right)=>right.count-left.count||left.id.localeCompare(right.id))
+  return <section><h3>{t('멤버별 도감 에디션')}</h3>
+    <label className="objekt-season-filter"><span>{t('시즌 선택')}</span><select value={season} onChange={event=>setSeason(event.target.value)}>
+      <option value="">{t('전체 시즌')}</option>{catalogue.seasons.map(row=><option key={row.name}>{row.name}</option>)}
+    </select></label>
+    <ol className="objekt-member-editions">{rows.map(row=><li key={row.id}>
+      <a href={href('members',row.id)}>{row.id} · {nameFor(row.id)}</a><span className="live-number">{number.format(row.count)}</span>
+    </li>)}</ol>
   </section>
 }
