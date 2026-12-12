@@ -1,3 +1,4 @@
+import { MemberPhotos } from './PortraitIndex'
 import { memberName, memberFullName, optionsForMembers, recordText } from '../../i18n/records'
 import { t, getLocale } from '../../i18n/locale'
 import { ArrowLeft, ArrowRight, Heart } from 'lucide-react'
@@ -6,13 +7,13 @@ import { dateText,useToday } from '../../app/dates'
 import { href } from '../../app/routes'
 import type { IntranetRoute } from '../../app/routes'
 import { toggleFavorite, useWav } from '../../app/wavState'
-import { ActivityLine, MemberCard, MemberPortrait, PhotoCard, PhotoModal, PortraitCredit, VideoCard, VideoModal } from '../../components/Cards'
+import { ActivityLine, MemberCard, MemberPortrait, PortraitCredit, VideoCard, VideoModal } from '../../components/Cards'
 import { ObjektCard, ObjektModal } from '../objekt/ObjektCards'
 import { Bars, ReleaseList } from '../../components/Statistics'
 import { Empty, External, Eyebrow, FeedNote, Heading, Pagination, SectionTitle, Select, Tabs, TextLink, TextSearch, formatted, usePagination } from '../../components/ui'
 import { columns, core, dimensionIndex, dimensions, memberIndex, members, releases, studioMembers } from '../../data/catalog'
 import { useFeed } from '../../data/DataSyncService'
-import type { Member, MemberId, Objekt, Photo, Video } from '../../data/model'
+import type { Member, MemberId, Objekt, Video } from '../../data/model'
 import { matchWords, searchText, sortedOptions } from '../../data/search'
 
 const memberTabs=[['profile','프로필'],['history','활동 연대기'],['gallery','사진 · 영상'],['objekt','Objekt · 디스코그래피'],['dna','DNA']] as const
@@ -72,27 +73,6 @@ function Gallery({member}:{member:Member}) {
   return <div className="member-tab-body"><Tabs label={t('갤러리 자료')} value={mode} onChange={setMode} choices={[["photos",t('사진')],["videos",t('영상')]]}/>
     {mode==='photos'?<MemberPhotos member={member}/>:<MemberVideos member={member}/>}
   </div>
-}
-function MemberPhotos({member}:{member:Member}) {
-  const feed=useFeed('archive')
-  const [era,setEra]=useState('all')
-  const [sort,setSort]=useState('newest')
-  const [selected,setSelected]=useState<Photo|null>(null)
-  const base=useMemo(()=>feed.value.photos.filter(item=>item.members.includes(member.id)),[feed.value,member.id])
-  const catalogue=base.filter(photo=>era==='all'||photo.era===era)
-  const items=[...catalogue].sort((a,b)=>{
-    const ad=a.date||a.year,bd=b.date||b.year
-    if (!ad) return bd?1:0
-    if (!bd) return -1
-    return (sort==='newest'?1:-1)*bd.localeCompare(ad)
-  })
-  const pages=usePagination(items,`${member.id}:${era}:${sort}`,18)
-  return <><div className="filters"><Select label={t('활동기')} value={era} onChange={setEra} choices={[any,...sortedOptions(base.map(item=>item.era))]}/><Select label={t('정렬')} value={sort} onChange={setSort} choices={[["newest",t('최신순')],["oldest",t('오래된 순')]]}/></div>
-    <FeedNote fallback={feed.status==='fallback'}/><p className="result-count" aria-live="polite">{formatted(items.length)}{t('점')}</p>
-    <div className="media-grid portrait-grid" ref={pages.section}>{pages.rows.map(photo=><PhotoCard photo={photo} key={photo.id} open={()=>setSelected(photo)}/>)}</div>
-    {!items.length&&<Empty>{t('해당 활동기의 사진이 없어요')}</Empty>}<Pagination page={pages.page} size={pages.size} total={items.length} change={pages.move}/>
-    {selected && <PhotoModal photo={selected} onClose={()=>setSelected(null)}/>}
-  </>
 }
 function MemberVideos({member}:{member:Member}) {
   const feed=useFeed('videos')

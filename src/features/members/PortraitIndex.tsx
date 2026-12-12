@@ -1,0 +1,120 @@
+import { useEffect, useMemo, useState } from 'react'
+import { photoGroups, type PhotoGroup } from './photoGroups'
+import { asset, DataSyncService, useFeed } from '../../data/DataSyncService'
+import { fromFeed } from '../../data/feedValidation'
+import { formatted, Pagination, FeedNote, Empty, Select, TextLink, usePagination } from '../../components/ui'
+import { PhotoCard, PhotoModal } from '../../components/Cards'
+import { memberName } from '../../i18n/records'
+import { t } from '../../i18n/locale'
+import { sortedOptions } from '../../data/search'
+import type { Member, MemberId, Photo } from '../../data/model'
+import photography from '../../data/photoSources.json'
+import './portraits.css'
+
+type State = { id:MemberId, photos:Photo[] } | { id:MemberId, failed:true }
+const cached = new Map<MemberId, {time:number, rows:Photo[]}>()
+function Portraits({member,photos:catalogue,fallback=false}:{member:Member;photos:Photo[];fallback?:boolean}) {
+  const photos=useMemo(()=>catalogue.filter(p=>!p.unavailable && (p.image||p.original||p.high)),[catalogue])
+  const [group,changeGroup]=useState<PhotoGroup>('all')
+  const [era,setEra]=useState('all')
+  const [year,setYear]=useState('all')
+  const [sort,setSort]=useState('portraits')
+  const [scope,setScope]=useState('all')
+  const [selected,setSelected]=useState<Photo|null>(null)
+  const filters=useMemo(()=>{
+    const groups = new Map<PhotoGroup,number>()
+    const byId = new Map<string,PhotoGroup[]>()
+    for(const p of photos) {
+      const tags=photoGroups(p)
+      byId.set(p.id,tags)
+      for(const key of tags)groups.set(key,(groups.get(key)??0)+1)
+    }
+    const years=[...new Set(photos.map(p=>p.date?.slice(0,4) || p.year || '').filter(Boolean))].sort().reverse()
+    return {byId,groups,years,eras:sortedOptions(photos.map(p=>p.era))}
+  },[photos])
+  const items=useMemo(()=>photos.filter(p=>
+    (group==='all'||filters.byId.get(p.id)?.includes(group)) &&
+    (scope==='all'||(scope==='solo'?p.members.length===1:p.members.length>1)) &&
+    (year==='all'||(p.date?.slice(0,4)||p.year||'unknown')===year) &&
+    (era==='all'||p.era===era)
+  ).sort((a,b)=>{
+    if(sort==='portraits'){
+      const priority=(photo:Photo)=>photo.members.length!==1 ? 0 :
+        photo.collection==='concept' && photo.year==='2026' ? 3 : photo.collection==='concept'||photo.origin==='official-profile'?2:1
+      const order=priority(b)-priority(a)
+      if(order)return order
+    }
+    const x=a.date||a.year,y=b.date||b.year
+    if(!x||!y)return x?-1:y?1:a.title.localeCompare(b.title,'en',{numeric:true})
+    return (sort==='oldest'?-1:1)*y.localeCompare(x) || a.title.localeCompare(b.title,'en',{numeric:true})
+  }),[photos,filters,group,era,year,scope,sort])
+  const pages=usePagination(items,[member.id,group,era,year,scope,sort].join(':'),18)
+  const handles:string[] = photography.sources[member.id as keyof typeof photography.sources] ?? []
+  const labels:Record<PhotoGroup,string>={all:t('전체'),concept:t('프로모션'),editorial:t('화보'),behind:t('비하인드'),stage:t('무대'),social:'SNS',fan:t('팬 아카이브'),post:t('X 원문'),other:t('기타')}
+  const reset=()=>{changeGroup('all');setScope('all');setYear('all');setEra('all')}
+  return <section className="member-portraits" aria-label={t('{0} 사진',memberName(member))}>
+    <div className="portrait-sources" role="group" aria-label={t('사진 유형')}>
+      {(Object.keys(labels) as PhotoGroup[]).map(key=>{
+        const count=key==='all'?photos.length:filters.groups.get(key)
+        return count?<button type="button" key={key} aria-pressed={group===key} onClick={()=>changeGroup(key)}>{labels[key]} <span>{formatted(count)}</span></button>:null
+      })}
+    </div>
+    <div className="filters">
+      <Select label={t('연도')} value={year} onChange={setYear} choices={[['all',t('전체')],...filters.years.map(v=>[v,v]as const),['unknown',t('날짜 미상')]]}/>
+      <Select label={t('활동기')} value={era} onChange={setEra} choices={[['all',t('전체')],...filters.eras]}/>
+      <Select label={t('멤버 태그')} value={scope} onChange={setScope} choices={[['all',t('전체')],['solo',t('한 명')],['group',t('두 명 이상')]]}/>
+      <Select label={t('정렬')} value={sort} onChange={setSort} choices={[['portraits',t('개인 사진 먼저')],['newest',t('최신순')],['oldest',t('오래된 순')]]}/>
+    </div>
+    <FeedNote fallback={fallback}/>
+    <div className="portrait-line"><p className="result-count" aria-live="polite">{formatted(items.length)}{t('점')}</p>
+      {(group!=='all'||scope!=='all'||year!=='all'||era!=='all')&&<button type="button" className="text-link" onClick={reset}>{t('필터 초기화')}</button>}</div>
+    {!!handles.length&&<details className="portrait-attribution"><summary>{t('팬사이트 사진 더 보기')} · X</summary>
+      <div>{handles.map(handle=><a key={handle} target="_blank" rel="noopener noreferrer" href={'https://x.com/'+handle+'/media'}>@{handle}</a>)}
+      <TextLink href={photography.source} external>{t('목록 출처')}</TextLink></div>
+    </details>}
+    <div className="media-grid portrait-grid" ref={pages.section}>
+      {pages.rows.map(photo=><PhotoCard key={photo.id} photo={photo} open={()=>setSelected(photo)}/>)}
+    </div>
+    {!items.length&&<Empty>{t('선택한 조건에 맞는 사진이 없어요')}</Empty>}
+    <Pagination page={pages.page} size={pages.size} total={items.length} change={pages.move}/>
+    {selected&&<PhotoModal photo={selected} onClose={()=>setSelected(null)}/>}
+  </section>
+}
+
+function FullIndex({member}:{member:Member}) {
+  const feed=useFeed('archive')
+  const photos=useMemo(()=>feed.value.photos.filter(p=>p.members.includes(member.id)),[feed.value,member.id])
+  return <Portraits member={member} photos={photos} fallback={feed.status==='fallback'}/>
+}
+export function MemberPhotos({member}:{member:Member}){
+  const id=member.id
+  const [state,set]=useState<State>()
+  useEffect(()=>{
+    const snapshot=DataSyncService.archive.get()
+    if(snapshot.status==='live' && snapshot.value.photos.some(p=>p.members.includes(id) && p.collection)){
+      set({id,photos:snapshot.value.photos.filter(p=>p.members.includes(id))})
+      return
+    }
+    const prior=cached.get(id)
+    if(prior){
+      set({id,photos:prior.rows})
+      if(Date.now()-prior.time<300000)return
+    }
+    let active=true
+    const controller=new AbortController()
+    const timer=window.setTimeout(()=>controller.abort(),9000)
+    void fetch(asset('data/member-photos/'+id+'.json'),{cache:'no-cache',signal:controller.signal}).then(async response=>{
+      if(!response.ok)throw Error('Unavailable member feed')
+      const {photos}=fromFeed('archive',await response.json())
+      if(photos.length===0||photos.some(p=>!p.members.includes(id))||new Set(photos.map(p=>p.id)).size!==photos.length)throw Error('Invalid member feed')
+      if(!active)return
+      cached.delete(id)
+      cached.set(id,{time:Date.now(),rows:photos})
+      if(cached.size>4){const oldest=cached.keys().next().value;if(oldest)cached.delete(oldest)}
+      set({id,photos})
+    }).catch(()=>{if(active&&!prior)set({id,failed:true})}).finally(()=>window.clearTimeout(timer))
+    return ()=>{active=false;window.clearTimeout(timer);controller.abort()}
+  },[id])
+  if(state?.id!==id)return <p role="status" className="feed-note">{t('사진을 불러오는 중')}</p>
+  return 'failed' in state ? <FullIndex member={member}/> : <Portraits member={member} photos={state.photos}/>
+}

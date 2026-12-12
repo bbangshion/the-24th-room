@@ -17,7 +17,7 @@ const record = (value: unknown): value is Unknown => object(value) && text(value
   value.members.every(id => typeof id === 'string' && /^S(?:0[1-9]|1\d|2[0-4])$/.test(id))
 const onlyFields = (value: Unknown, fields: string[], check: (value: unknown) => boolean) => fields.every(field => value[field] === undefined || value[field] === null || check(value[field]))
 const image = (row: unknown) => record(row) && publicUrl(row.source) && onlyFields(row, ['image', 'high', 'original', 'back'], mediaPath)
-const photo = (row: unknown) => image(row) && (row as Unknown).kind === 'photo'
+const photo = (row: unknown) => image(row) && (row as Unknown).kind === 'photo' && onlyFields(row as Unknown, ['gallery'],publicUrl) && onlyFields(row as Unknown, ['collection','credit','year','era'],text)
 const objekt = (row: unknown) => image(row) && (row as Unknown).kind === 'objekt' && ['season', 'klass', 'serial'].every(field => text((row as Unknown)[field]))
 const broadcast = (row:Unknown) => {
   const b=row.broadcast

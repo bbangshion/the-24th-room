@@ -2266,5 +2266,77 @@
   "배지전쟁 시즌 1": [
     "Badge War Season 1",
     "バッジ戦争 シーズン1"
+  ],
+  "보관처": [
+    "Archive source",
+    "保管元"
+  ],
+  "큰 사진 보기": [
+    "View full image",
+    "大きい写真を見る"
+  ],
+  "{0} 사진": [
+    "Photos of {0}",
+    "{0} の写真"
+  ],
+  "사진 유형": [
+    "Photo category",
+    "写真の種類"
+  ],
+  "프로모션": [
+    "Promotional",
+    "プロモーション"
+  ],
+  "화보": [
+    "Editorial",
+    "グラビア"
+  ],
+  "비하인드": [
+    "Behind the scenes",
+    "ビハインド"
+  ],
+  "팬 아카이브": [
+    "Fan archives",
+    "ファンアーカイブ"
+  ],
+  "X 원문": [
+    "Posts on X",
+    "Xの投稿"
+  ],
+  "기타": [
+    "Other",
+    "その他"
+  ],
+  "멤버 태그": [
+    "Member tags",
+    "メンバータグ"
+  ],
+  "한 명": [
+    "One member",
+    "1人"
+  ],
+  "두 명 이상": [
+    "Two or more",
+    "2人以上"
+  ],
+  "팬사이트 사진 더 보기": [
+    "More fansite photos",
+    "ファンサイトの写真を見る"
+  ],
+  "목록 출처": [
+    "Directory source",
+    "リストの出典"
+  ],
+  "선택한 조건에 맞는 사진이 없어요": [
+    "No photos match these filters",
+    "該当する写真がありません"
+  ],
+  "사진을 불러오는 중": [
+    "Loading photos",
+    "写真を読み込んでいます"
+  ],
+  "개인 사진 먼저": [
+    "Portraits first",
+    "個人写真を優先"
   ]
 }

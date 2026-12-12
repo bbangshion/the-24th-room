@@ -1,6 +1,7 @@
 import { readFile, stat, rm, readdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { basename, resolve } from 'node:path'
+import { portraitsForSync, mergeAppearances } from './archive-os/portraits.ts'
 import { withBroadcasts } from './archive-os/broadcasts.ts'
 import { load } from 'cheerio'
 import {
@@ -236,8 +237,9 @@ if (verifyOnly) {
   const objektMap=new Map(oldArchive.objekts.map(r=>[r.id,r]))
   for (const row of objektRaw || objektFallback || []) objektMap.set(row.id,row)
   const objects=[...objektMap.values()].sort(sortNewest)
+  const portraits=await portraitsForSync(oldArchive.photos)
   const photos=mergePhotos([...corrections.photos,...(profile || []),...sony.photos,...initialPhotos,...privateArchives.flatMap(r=>r.photos),...basePhotos(),
-    ...oldArchive.photos.filter(p=>!((profile || []).length && p.origin==='official-profile'))]).filter(r=>!r.date || r.date<=day)
+    ...oldArchive.photos.filter(p=>!p.collection && !((profile || []).length && p.origin==='official-profile'))]).filter(r=>!r.date || r.date<=day)
   const baseVideos=mergeVideos([...corrections.videos,...badgeVideos(badgeWar), ...normalizeSignal(signalRaw,eras), ...(rss || []),
     ...core.releases.flatMap(release=>release.tracks.filter(t=>t.video).map(track=>({id:track.video,title:track.title,kind:'official',official:true,
       date:release.date,members:track.members.length?track.members:release.members,era:release.title,dimension:release.dimension,channel:'tripleS official'}))),
@@ -281,7 +283,8 @@ if (verifyOnly) {
   const events=mergeEvents([...corrections.events,...editorial,...releaseEvents,...revealEvents,...privateArchives.flatMap(r=>r.events),...calendarEvents,...sony.schedule,
     ...arr(oldLatest.events).filter(r=>!corrections.events.some(item=>item.id===r.id))])
   const gravity = [...new Map([...curatedGravity,...arr(inbox.gravity)].map(row=>[row.id,row])).values()].sort(sortNewest)
-  const archive={schema:1,photos:photoRecords,objekts:objectRecords}
+  const combined=mergePhotos([...photoRecords,...portraits.photos])
+  const archive={schema:1,photos:mergeAppearances(combined,portraits.appearances),objekts:objectRecords}
   const videos={schema:1,items:videoRecords}
   const {report:coverage,repaired}=await repairCoverage(core,archive,videos,resolve(disk,'public'))
   assertCoverage(coverage)

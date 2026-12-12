@@ -1,0 +1,23 @@
+.member-portraits{margin-top:18px;font-variant-numeric:tabular-nums}
+.portrait-sources{display:flex;flex-wrap:wrap;gap:2px 18px;border-block:1px solid rgba(255,255,255,.1);margin-bottom:18px}
+.portrait-sources button{display:flex;align-items:center;gap:7px;min-height:44px;padding:6px 0;border-bottom:1px solid transparent;color:var(--muted);font-size:.83rem}
+.portrait-sources button[aria-pressed=true]{border-bottom-color:var(--accent);color:var(--accent)}
+.portrait-sources span{font: .73rem ui-monospace,monospace;color:var(--soft)}
+.portrait-line{display:flex;align-items:baseline;justify-content:space-between}
+.portrait-attribution{margin-bottom:16px;font-size:.82rem;color:var(--muted)}
+.portrait-attribution summary{cursor:pointer;padding-block:10px;min-height:40px}
+.portrait-attribution>div,.photo-references{display:flex;flex-wrap:wrap;gap:9px 18px;align-items:center}
+.portrait-attribution a,.photo-references a{display:inline-flex;align-items:center;min-height:40px;overflow-wrap:anywhere}
+.member-portraits .portrait-grid .image-frame{background:#0a0a0c}
+.member-portraits .portrait-grid .image-frame img{object-fit:contain;object-position:center}
+.member-portraits .portrait-grid{scroll-margin-top:90px}
+.member-portraits .photo-card .mini-meta{overflow-wrap:anywhere;gap:4px;flex-wrap:wrap}
+.member-portraits .photo-card .mini-meta>span{max-width:100%}
+.member-portraits .photo-card .media-info{min-width:0}
+.member-portraits .photo-card h3{overflow-wrap:anywhere}
+@media(max-width:640px){
+  .member-portraits .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .member-portraits .filters .field,.member-portraits .filters select{min-width:0;width:100%;max-width:100%}
+  .portrait-sources{column-gap:14px}
+  .portrait-sources button{font-size:.78rem;gap:5px}
+}

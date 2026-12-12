@@ -47,6 +47,8 @@ interface Linkable {
 
 export interface Photo extends Linkable, ImageRef {
   kind: 'photo'
+  collection?: 'concept' | 'editorial' | 'archive' | 'stage' | 'behind' | 'polaroid' | 'twitter' | 'x-post' | 'instagram' | 'sns' | 'fan' | 'official'
+  gallery?: string
   origin?: string
   reference?: boolean
   year?: string

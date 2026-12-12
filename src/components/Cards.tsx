@@ -49,7 +49,11 @@ export function PhotoModal({ photo, onClose }: {photo:Photo;onClose:()=>void}) {
   return <Modal label={recordText(photo.title)} onClose={onClose} className="photo-modal">
     <LazyImage src={photo.high || photo.original || photo.image} backup={photo.image} alt={recordText(photo.title)} label={photo.members[0]} accent={memberIndex.get(photo.members[0])?.room.accent}/>
     <div className="photo-caption"><div>{photo.credit && <p>{photo.credit}</p>}<small>{photo.date?dateText(photo.date):photo.year?t('{0}년',photo.year):t('날짜 미상')}{photo.reference && t(' · 원문 아카이브 표기')}</small></div>
-      <TextLink href={photo.source} external>{t('원문 보기')}</TextLink></div>
+      <div className="photo-references">
+        {photo.original&&photo.original!==photo.source&&<TextLink href={photo.original} external>{t('큰 사진 보기')}</TextLink>}
+        <TextLink href={photo.source} external>{t('원문 보기')}</TextLink>
+        {photo.gallery&&photo.gallery!==photo.source&&<TextLink href={photo.gallery} external>{t('보관처')}</TextLink>}
+      </div></div>
   </Modal>
 }
 export function VideoCard({ video, open, interactive = true }: {video:Video;open:()=>void;interactive?:boolean}) {
