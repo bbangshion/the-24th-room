@@ -1,9 +1,10 @@
 import { createHmac } from 'node:crypto'
-import { mediaBase, object } from '../../src/data/archiveLive.ts'
+import { mediaBase, object, supabaseOrigin, storageBase } from '../../src/data/archiveLive.ts'
 import type { HttpsUrl } from '../../src/types/archive-os.ts'
 import { readBytes, sha256 } from './io.ts'
 
 interface Credentials {
+  readonly region?: string
   readonly account: string
   readonly bucket: string
   readonly key: string
@@ -22,6 +23,19 @@ export function r2Credentials(env: NodeJS.ProcessEnv): Credentials | null {
   return {account,bucket,key,secret,publicBase}
 }
 
+export function supabaseStorageCredentials(env:NodeJS.ProcessEnv):Credentials|null {
+  const {ARCHIVE_SUPABASE_BUCKET:bucket,ARCHIVE_SUPABASE_REGION:region,
+    ARCHIVE_SUPABASE_ACCESS_KEY_ID:key,ARCHIVE_SUPABASE_SECRET_ACCESS_KEY:secret}=env
+  if (!bucket && !region && !key && !secret) return null
+  const origin=(env.ARCHIVE_SUPABASE_URL || env.ARCHIVE_PULSE_BASE)?.trim().replace(/\/+$/,'')
+  const publicBase=origin+'/storage/v1/object/public/'+bucket
+  if (!supabaseOrigin(origin) || !storageBase(publicBase) || !bucket || !region ||
+      !/^[a-z]{2}(?:-[a-z]+){1,3}-\d+$/.test(region) || !key || !/^[a-zA-Z0-9_-]{8,128}$/.test(key) || !secret) {
+    throw new Error('Incomplete Supabase Storage configuration')
+  }
+  return {account:new URL(origin).hostname.split('.')[0],region,bucket,key,secret,publicBase}
+}
+
 const hmac = (key: string | Buffer, data: string) => createHmac('sha256', key).update(data).digest()
 
 export function signedR2Request(config: Credentials, method: 'GET' | 'HEAD' | 'PUT' | 'DELETE', key: string,
@@ -29,8 +43,9 @@ export function signedR2Request(config: Credentials, method: 'GET' | 'HEAD' | 'P
   if (!/^archive-os\/[a-z0-9._/-]{1,200}$/i.test(key) || key.split('/').some(segment => !segment || segment === '.' || segment === '..')) {
     throw new Error('Invalid R2 object key')
   }
-  const host = config.account + '.r2.cloudflarestorage.com'
-  const path = '/' + config.bucket + '/' + key
+  const region = config.region ?? 'auto'
+  const host = config.account + (config.region ? '.storage.supabase.co' : '.r2.cloudflarestorage.com')
+  const path = (config.region ? '/storage/v1/s3/' : '/') + config.bucket + '/' + key
   const date = now.toISOString().replace(/[:-]|\.\d{3}/g, '')
   const shortDate = date.slice(0, 8)
   const contentHash = sha256(body ?? '')
@@ -42,9 +57,9 @@ export function signedR2Request(config: Credentials, method: 'GET' | 'HEAD' | 'P
   const signed = names.join(';')
   const lines = names.map(name => name + ':' + headers.get(name)!.trim().replace(/\s+/g, ' ')).join('\n')
   const canonical = [method,path,'',lines,'',signed,contentHash].join('\n')
-  const scope = shortDate + '/auto/s3/aws4_request'
+  const scope = shortDate + '/' + region + '/s3/aws4_request'
   const toSign = ['AWS4-HMAC-SHA256',date,scope,sha256(canonical)].join('\n')
-  const signingKey = hmac(hmac(hmac(hmac('AWS4'+config.secret,shortDate),'auto'),'s3'),'aws4_request')
+  const signingKey = hmac(hmac(hmac(hmac('AWS4'+config.secret,shortDate),region),'s3'),'aws4_request')
   headers.set('authorization', 'AWS4-HMAC-SHA256 Credential=' + config.key + '/' + scope
     + ', SignedHeaders=' + signed + ', Signature=' + hmac(signingKey,toSign).toString('hex'))
   return { url: new URL('https://' + host + path), headers }
@@ -73,7 +88,7 @@ export function r2Client(config: Credentials, fetcher: typeof fetch = fetch) {
     },
     async put(key: string, body: Buffer, mime: string, cache: string, etag: string | null) {
       const response = await request('PUT',key,body,{'content-type':mime,'cache-control':cache,
-        ...(etag ? {'if-match':etag} : {'if-none-match':'*'})})
+        ...(config.region ? {} : etag ? {'if-match':etag} : {'if-none-match':'*'})})
       await response.body?.cancel()
       if (response.status === 412) return false
       if (!response.ok) throw new Error('R2 write failed')

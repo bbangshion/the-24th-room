@@ -1,5 +1,5 @@
 import { boundedText, count, emptyObservations, instant, object, publicHttps, recordId, validObservations } from './archiveLive.ts'
-import type { Measurement, VideoStat } from './archiveLive'
+import type { Measurement, VideoStat, Observations } from './archiveLive'
 import type { HttpsUrl, IsoInstant, MemberId } from '../types/archive-os'
 
 export const pulsePath = '/archive-pulse/v1'
@@ -152,4 +152,28 @@ export function liveMeasurement<T>(entry: Measurement<T> | null | undefined, now
 export function usableCharts(snapshot: ChartSnapshot | null | undefined, now: number) {
   return snapshot?.charts.filter(chart => Date.parse(chart.publishedAt) <= now+300_000
     && Date.parse(chart.publishedAt) > now-7*86_400_000 && Date.parse(chart.checkedAt)<=now+300_000) ?? []
+}
+
+export interface PagesReading {
+  readonly schema: 1
+  readonly observations: Observations
+  readonly activity: ObjektActivity | null
+}
+
+export const pagesLiveFile = 'pages-live.json'
+
+export function validPagesReading(value: unknown): value is PagesReading {
+  return object(value) && value.schema === 1 && validObservations(value.observations)
+    && (value.activity === null || validObjektActivity(value.activity))
+}
+
+export function latestActivity(primary: ObjektActivity | null | undefined, backup: ObjektActivity | null | undefined, now: number) {
+  const usable = (item: ObjektActivity | null | undefined): item is ObjektActivity => {
+    if (!item) return false
+    const end = Date.parse(item.through)
+    return end > now - 24 * 3_600_000 && end <= now + 60_000
+  }
+  if (!usable(primary)) return usable(backup) ? backup : null
+  if (!usable(backup) || backup.chain !== primary.chain) return primary
+  return primary.through >= backup.through ? primary : backup
 }

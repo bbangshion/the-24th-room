@@ -25,3 +25,18 @@ const sw = (await readFile(new URL('scripts/platform-worker.js', root), 'utf8'))
   .replace('__CORE_FILES__', JSON.stringify(['./index.html', ...files]))
   .replace('__BUILD_ID__', files.find(file => file.endsWith('.js')) || 'platform')
 await writeFile(new URL('dist/sw.js', root), sw)
+
+// Keep the short-lived observation file in the Pages artifact, outside Git history.
+const manifest = JSON.parse(await readFile(new URL('dist/data/archive-os/current.json',root),'utf8'))
+if (manifest.pagesLive) {
+  const snapshot = new URL('.sync-work/pages-live.json',root)
+  const raw = await readFile(snapshot,'utf8').catch(error=>{
+    if (error.code==='ENOENT' && !process.env.GITHUB_ACTIONS) return null
+    throw error
+  })
+  if (raw!==null) {
+    const { validPagesReading } = await import('../src/data/archivePulse.ts')
+    if (Buffer.byteLength(raw)>240000 || !validPagesReading(JSON.parse(raw))) throw new Error('Invalid Pages live data')
+    await writeFile(new URL('dist/data/archive-os/pages-live.json',root),raw)
+  }
+}

@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import {
-  boundedText, count, digest, instant, liveLimit, mediaMime, mirrorKey, object, postId, publicHttps, validMirror, validMirrorChunk,
+  boundedText, count, digest, instant, liveLimit, mediaMime, mirrorKey, object, postId, publicHttps, validMirror, validMirrorChunk, storageBase,
 } from '../../src/data/archiveLive.ts'
 import type { ChunkRef, LiveManifest, MirrorChunk, MirroredMedia } from '../../src/data/archiveLive.ts'
 import type { HttpsUrl, IsoInstant } from '../../src/types/archive-os.ts'
@@ -91,12 +91,17 @@ export async function mirrorInstagram(
   env: NodeJS.ProcessEnv, now: Date, fetcher: typeof fetch = fetch,
 ) {
   const grants = parseGrants(await readJson('content/instagram-media-rights.json')).sort((a,b)=>identity(a).localeCompare(identity(b)))
+  const limited = storageBase(r2.publicBase)
+  const bytesGranted = grants.reduce((total,item)=> Date.parse(item.validUntil)>+now ? total+item.bytes : total,0)
+  const pauseUploads = limited && bytesGranted>850_000_000
+  if (pauseUploads) console.warn('::warning title=Media::Active grants exceed 850 MB. New copies paused')
+  if (limited && grants.some(g=>g.bytes>50_000_000)) console.warn('::warning title=Media::Files over 50 MB will be skipped')
   const cursor = await optionalJson(mirrorCursorFile)
   const offset = object(cursor) && cursor.origin===r2.publicBase && typeof cursor.after==='string'
     ? grants.findIndex(grant=>identity(grant)===cursor.after)+1 : 0
   const rotated = [...grants.slice(offset),...grants.slice(0,offset)]
   const old = previous?.mediaBase === r2.publicBase ? await priorMirrors(previous) : new Map<string,MirroredMedia>()
-  const allowed = new Set((env.ARCHIVE_R2_IMPORT_HOSTS ?? '').split(',').map(host => host.trim().toLowerCase()).filter(Boolean))
+  const allowed = new Set((env.ARCHIVE_MEDIA_IMPORT_HOSTS || env.ARCHIVE_R2_IMPORT_HOSTS || '').split(',').map(host => host.trim().toLowerCase()).filter(Boolean))
   const results = new Map<string,MirroredMedia>()
   const revoked = new Set([...old.values()].map(row => row.key))
   let copied = 0
@@ -113,7 +118,7 @@ export async function mirrorInstagram(
       if (post) results.set(id,{...existed,until:grant.validUntil})
       continue
     }
-    if (!post || attempts >= 16 || attemptedBytes + grant.bytes > perRunBytes) continue
+    if (!post || pauseUploads || (limited && grant.bytes>50_000_000) || attempts >= 16 || attemptedBytes + grant.bytes > perRunBytes) continue
     attempts++
     lastAttempted = id
     attemptedBytes += grant.bytes

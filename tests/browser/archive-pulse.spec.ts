@@ -53,3 +53,29 @@ test('Objekt periods separate validated mint, transfer and unavailable spin cove
   await expect(activity.getByText('이 기간의 집계가 아직 확인되지 않았어요')).toBeVisible()
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
 })
+
+for (const mode of ['pages','supabase','outage'] as const) {
+  test('Portable LIVE PULSE · '+mode,async({page})=>{
+    const base='https://abcdefghijklmnopqrst.supabase.co'
+    const manifest=JSON.parse(await readFile('public/data/archive-os/current.json','utf8'))
+    const slow={at:new Date(+measured-180_000).toISOString(),until:new Date(+measured+3600_000).toISOString(),
+      value:[{id:'bUkg8Tz1_ZU',title:'Verified Pages observation',views:19122}]}
+    await page.route('**/data/archive-os/current.json',route=>route.fulfill({json:{...manifest,mediaBase:null,
+      mirrorMonths:{},pagesLive:true,pulseBase:mode==='pages'?undefined:base}}))
+    await page.route('**/data/archive-os/pages-live.json',route=>route.fulfill({json:{schema:1,activity:null,
+      observations:{schema:1,videos:slow,music:null,ledger:null}}}))
+    let hits=0
+    await page.route(base+'/functions/v1/archive-pulse',route=>{
+      hits++
+      return route.fulfill({status:mode==='outage'?503:200,headers:{'access-control-allow-origin':'*'},
+        json:{schema:1,videos:{at,until,value:[{id:'bUkg8Tz1_ZU',title:'Verified minute observation',views:19230}]},charts:null,objekt:null}})
+    })
+    await page.goto('/#/home')
+    await page.locator('.home-pulse-slot').scrollIntoViewIfNeeded()
+    const live=page.getByRole('region',{name:'LIVE PULSE'})
+    if (mode!=='pages') await expect.poll(()=>hits).toBeGreaterThan(0)
+    await expect(live.getByText(mode==='supabase'?'19,230':'19,122')).toBeVisible()
+    if (mode==='pages') expect(hits).toBe(0)
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+  })
+}

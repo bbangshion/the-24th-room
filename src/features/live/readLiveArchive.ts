@@ -1,14 +1,15 @@
 import {
-  chunkPath, liveLimit, liveRoot, month, observationKey, validCatalogue, validHome, validManifest, validMirrorChunk, validObservations,
+  chunkPath, liveLimit, liveRoot, month, observationKey, storageBase, validCatalogue, validHome, validManifest, validMirrorChunk, validObservations,
 } from '../../data/archiveLive'
 import type { CatalogueSnapshot, ChunkRef, HomeSnapshot, LiveManifest, MirrorChunk, Observations } from '../../data/archiveLive'
-import { validCharts } from '../../data/archivePulse'
-import type { ChartSnapshot } from '../../data/archivePulse'
+import { pagesLiveFile, validCharts, validPagesReading } from '../../data/archivePulse'
+import type { ChartSnapshot, ObjektActivity } from '../../data/archivePulse'
 
 export type LiveQuery = { readonly kind:'home'|'objekt' } | { readonly kind:'mirrors'; readonly months:readonly string[] }
 interface LiveSource {
   readonly observations: Observations|null
   readonly observationError: boolean
+  readonly activity?: ObjektActivity | null
   readonly offline?: boolean
   readonly pulseBase?: string
   readonly appleCharts?: ChartSnapshot
@@ -76,15 +77,19 @@ async function networkSnapshot(base: URL, query: LiveQuery, signal: AbortSignal)
   else signal.addEventListener('abort',stop,{once:true})
   const timer = setTimeout(stop,3500)
   try {
-    const [data,observations,appleCharts] = await Promise.all([
+    const remote = manifest.mediaBase && !storageBase(manifest.mediaBase)
+    const url = manifest.pagesLive ? new URL(liveRoot + pagesLiveFile, base)
+      : remote ? new URL(observationKey, manifest.mediaBase + '/') : null
+    const [data, reading, appleCharts] = await Promise.all([
       readChunk(base,manifest[query.kind],signal),
-      manifest.mediaBase ? bytes(new URL(observationKey,manifest.mediaBase+'/'),liveLimit,controller.signal,'no-cache')
-        .then(parse).then(value=>validObservations(value)?value:null).catch(()=>null) : Promise.resolve(null),
+      url ? bytes(url,liveLimit,controller.signal,'no-cache').then(parse).catch(()=>null) : null,
       query.kind==='home' && manifest.appleCharts ? readChunk(base,manifest.appleCharts,controller.signal)
         .then(value=>validCharts(value)?value:undefined).catch(()=>undefined) : Promise.resolve(undefined),
     ])
-    const observationError = Boolean(manifest.mediaBase && !observations)
-    const source = { observations,observationError,appleCharts,pulseBase:manifest.pulseBase }
+    const local = manifest.pagesLive && validPagesReading(reading) ? reading : null
+    const observations = local?.observations ?? (!manifest.pagesLive && validObservations(reading) ? reading : null)
+    const source = {observations, observationError:Boolean(url && !observations), activity:local?.activity,
+      appleCharts, pulseBase:manifest.pulseBase}
     if (query.kind==='home' && validHome(data)) return {kind:'home',data,...source}
     if (query.kind==='objekt' && validCatalogue(data)) return {kind:'objekt',data,...source}
     throw new Error('Invalid archive data')

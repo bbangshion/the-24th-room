@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { kstTimestamp } from '../../app/dates'
 import { href } from '../../app/routes'
-import { activityMetrics, activityPeriods, periodMs, stepMs } from '../../data/archivePulse'
+import { activityMetrics, activityPeriods, latestActivity, periodMs, stepMs } from '../../data/archivePulse'
 import type { ActivityMetric, ActivityPeriod, ObjektActivity } from '../../data/archivePulse'
 import { t, useLocale } from '../../i18n/locale'
 import { nameFor } from '../../i18n/records'
@@ -10,11 +10,11 @@ import { useArchivePulse } from './useArchivePulse'
 const labels = { minted:'민팅',sent:'전송',spun:'스핀' } as const
 const intervals = { '24h':'24시간','7d':'7일','30d':'30일' } as const
 
-export default function ObjektActivityPanel({origin}:{origin?:string}) {
+export default function ObjektActivityPanel({origin,backup}:{origin?:string;backup?:ObjektActivity|null}) {
   const live = useArchivePulse(origin)
   const [period,setPeriod] = useState<ActivityPeriod>('24h')
   const [metric,setMetric] = useState<ActivityMetric>('minted')
-  const activity = live?.objekt??null
+  const activity = latestActivity(live?.objekt, backup, Date.now())
   return <section className="objekt-activity" aria-labelledby="objekt-activity-title">
     <header className="objekt-activity-heading">
       <h3 id="objekt-activity-title">{t('Objekt 활동 통계')}</h3>

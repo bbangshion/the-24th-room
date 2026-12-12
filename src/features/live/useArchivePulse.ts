@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { pulseLimit, pulsePath, validPulse } from '../../data/archivePulse'
 import type { PulseSnapshot } from '../../data/archivePulse'
+import { supabaseOrigin } from '../../data/archiveLive'
 import { pulseJson } from '../../data/pulseSources'
 
 interface Reading {
@@ -12,7 +13,7 @@ export function useArchivePulse(origin: string | undefined) {
   const [reading,setReading] = useState<Reading|null>(null)
   useEffect(()=>{
     if (!origin) return
-    const url = new URL(pulsePath,origin)
+    const url = new URL(supabaseOrigin(origin) ? '/functions/v1/archive-pulse' : pulsePath, origin)
     let request: AbortController|undefined
     let stopped = false
     async function refresh() {

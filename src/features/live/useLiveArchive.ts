@@ -59,7 +59,8 @@ export function useLiveArchive(kind: 'home'|'objekt'|'mirrors', partitionKey = '
       run(query,request.signal).then(value=>{
         const previous=entries.get(key)?.value
         if (value.kind!=='mirrors' && previous?.kind===value.kind) {
-          value={...value,observations:value.observationError?previous.observations:value.observations,
+          value={...value,activity:value.observationError?previous.activity:value.activity,
+            observations:value.observationError?previous.observations:value.observations,
             appleCharts:value.appleCharts??previous.appleCharts,pulseBase:value.offline?previous.pulseBase:value.pulseBase}
         }
         return {value,retained:value.kind!=='mirrors'&&value.offline===true,checked:Date.now()}

@@ -13,12 +13,6 @@ function measurement<T>(value: T, at: Date, hours: number): Measurement<T> {
   return {value,at:iso(at),until:iso(new Date(+at + hours*hour))}
 }
 
-async function youtube(env: NodeJS.ProcessEnv, now: Date, fetcher: typeof fetch) {
-  const ids = env.ARCHIVE_YOUTUBE_VIDEO_IDS ? parseVideoIds(env.ARCHIVE_YOUTUBE_VIDEO_IDS)
-    : releaseVideoIds(await readJson('src/data/core.json'))
-  return fetchOfficialViews(ids,env.ARCHIVE_YOUTUBE_API_KEY!,now,fetcher)
-}
-
 function sourceUrl(value: string) {
   if (!publicHttps(value)) throw new Error('Invalid data-provider URL')
   return new URL(value)
@@ -96,32 +90,48 @@ export function summarizeLedger(input: unknown, editions: ReadonlyMap<string,Edi
     rarity:[...supply.values()].filter(row => row.supply > 0).sort((a,b) => a.supply-b.supply || a.id.localeCompare(b.id)).slice(0,12)}
 }
 
-export async function publishObservations(
-  r2: R2Client, env: NodeJS.ProcessEnv, editions: ReadonlyMap<string,Edition>, now: Date, fetcher: typeof fetch = fetch,
+export async function collectObservations(
+  env: NodeJS.ProcessEnv, editions: ReadonlyMap<string,Edition>, now: Date, fetcher: typeof fetch = fetch,
 ) {
   async function collect<T>(enabled: boolean, label: string, invoke: () => Promise<Measurement<T>>) {
     if (!enabled) return null
     try { return await invoke() }
     catch { console.warn('::warning title=Archive OS observations::' + label + ' retained'); return undefined }
   }
+  let selection: string[]|undefined
   const [videos,musicValues,ledger] = await Promise.all([
-    collect(Boolean(env.ARCHIVE_YOUTUBE_API_KEY),'YouTube',() => youtube(env,now,fetcher)),
+    collect(Boolean(env.ARCHIVE_YOUTUBE_API_KEY),'YouTube',async () => {
+      selection=env.ARCHIVE_YOUTUBE_VIDEO_IDS ? parseVideoIds(env.ARCHIVE_YOUTUBE_VIDEO_IDS)
+        : releaseVideoIds(await readJson('src/data/core.json'))
+      return fetchOfficialViews(selection,env.ARCHIVE_YOUTUBE_API_KEY!,now,fetcher)
+    }),
     collect(Boolean(env.ARCHIVE_MUSIC_URL),'Music',() => music(env,now,fetcher)),
     collect(Boolean(env.ARCHIVE_LEDGER_URL),'Objekt ledger',async () =>
       measurement(summarizeLedger(await fetchJson(sourceUrl(env.ARCHIVE_LEDGER_URL!),env.ARCHIVE_LEDGER_TOKEN,fetcher,4_000_000),editions,now),now,12)),
   ])
   function retained<T>(previous: Measurement<T> | null, next: Measurement<T> | null | undefined) {
     if (next === null) return null
-    const live = previous && Date.parse(previous.until) > +now ? previous : null
+    const live = previous && Date.parse(previous.until) > +now && Date.parse(previous.at)<=+now+60000 ? previous : null
     return next && (!live || next.at >= live.at) ? next : live
   }
+  return (previous: Observations): Observations => {
+    const scoped = selection && previous.videos?.value.map(row=>row.id).join(',')!==selection.join(',') ? null : previous.videos
+    const next: Observations = {schema:1,videos:retained(scoped,videos),
+      music:retained(previous.music,musicValues),ledger:retained(previous.ledger,ledger)}
+    if (!validObservations(next)) throw new Error('Observation snapshot is invalid')
+    return next
+  }
+}
+
+export async function publishObservations(
+  r2: R2Client, env: NodeJS.ProcessEnv, editions: ReadonlyMap<string,Edition>, now: Date, fetcher: typeof fetch = fetch,
+) {
+  const merge = await collectObservations(env, editions, now, fetcher)
   for (let attempt = 0; attempt < 3; attempt++) {
     const last = await r2.json(observationKey,liveLimit)
     if (last && !validObservations(last.value)) throw new Error('R2 observation snapshot is invalid')
     const previous = last ? last.value as Observations : emptyObservations
-    const next: Observations = {schema:1,videos:retained(previous.videos,videos),
-      music:retained(previous.music,musicValues),ledger:retained(previous.ledger,ledger)}
-    if (!validObservations(next)) throw new Error('Observation snapshot is invalid')
+    const next = merge(previous)
     if (serialize(next) === serialize(previous)) return
     const written = await r2.put(observationKey,Buffer.from(serialize(next)),'application/json',
       'public, max-age=60, must-revalidate',last?.etag ?? null)

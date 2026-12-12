@@ -83,7 +83,8 @@ async function updateCharts(env:Env, now:Date, fetcher: typeof fetch) {
   })
 }
 
-async function updateObjekt(env: Env, now: Date, fetcher: typeof fetch) {
+export async function fetchActivity(env: Pick<Env, 'OBJEKT_ACTIVITY_URL' | 'OBJEKT_ACTIVITY_TOKEN' | 'OBJEKT_CHAIN'>,
+  now: Date, fetcher: typeof fetch) {
   if (!env.OBJEKT_ACTIVITY_URL || !env.OBJEKT_CHAIN) return
   if (!publicHttps(env.OBJEKT_ACTIVITY_URL)) throw new Error('Objekt source address is invalid')
   const headers = new Headers({accept:'application/json'})
@@ -92,7 +93,12 @@ async function updateObjekt(env: Env, now: Date, fetcher: typeof fetch) {
   const data = await pulseJson(response,pulseLimit)
   if (!validObjektActivity(data) || data.chain!==env.OBJEKT_CHAIN || Date.parse(data.through)>+now+60_000
     || Date.parse(data.through)<+now-6*3_600_000) throw new Error('Objekt activity coverage is unverified')
-  const fresh = projectActivity(data)
+  return projectActivity(data)
+}
+
+async function updateObjekt(env: Env, now: Date, fetcher: typeof fetch) {
+  const fresh = await fetchActivity(env, now, fetcher)
+  if (!fresh) return
   await commit(env.PULSE_STORE,keys.objekt,validObjektActivity,old=>old && old.chain===fresh.chain && old.through>=fresh.through?old:fresh)
 }
 

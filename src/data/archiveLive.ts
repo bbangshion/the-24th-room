@@ -18,6 +18,7 @@ export interface LiveManifest {
   readonly mirrorMonths: Readonly<Record<string, ChunkRef>>
   readonly mediaBase: HttpsUrl | null
   readonly pulseBase?: HttpsUrl
+  readonly pagesLive?: true
   readonly appleCharts?: ChunkRef
 }
 
@@ -133,6 +134,18 @@ export function mediaBase(value: unknown): value is HttpsUrl {
   return publicHttps(value) && new URL(value).origin === value && new URL(value).hostname.includes('.')
 }
 
+export function supabaseOrigin(value: unknown): value is HttpsUrl {
+  return mediaBase(value) && /^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(value)
+}
+
+export function storageBase(value: unknown): value is HttpsUrl {
+  if (!publicHttps(value)) return false
+  const url = new URL(value)
+  return supabaseOrigin(url.origin)
+    && /^\/storage\/v1\/object\/public\/[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(url.pathname)
+    && url.origin + url.pathname === value
+}
+
 export const mirrorExtension = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
@@ -151,7 +164,8 @@ function chunk(value: unknown): value is ChunkRef {
 
 export function validManifest(value: unknown): value is LiveManifest {
   return object(value) && value.schema === 1 && chunk(value.home) && chunk(value.objekt)
-    && (value.mediaBase === null || mediaBase(value.mediaBase))
+    && (value.mediaBase === null || mediaBase(value.mediaBase) || storageBase(value.mediaBase))
+    && (value.pagesLive === undefined || value.pagesLive === true)
     && (value.pulseBase === undefined || mediaBase(value.pulseBase))
     && (value.appleCharts === undefined || chunk(value.appleCharts))
     && object(value.mirrorMonths) && Object.keys(value.mirrorMonths).length <= 360

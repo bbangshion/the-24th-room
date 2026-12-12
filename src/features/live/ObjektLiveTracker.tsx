@@ -32,7 +32,7 @@ export default function ObjektLiveTracker() {
       {stats.map(([title,value])=><div key={title}><dt>{t(title)}</dt><dd className="live-number">{number.format(value)}</dd></div>)}
     </dl><time dateTime={catalogue.observedOn}>{catalogue.observedOn} KST</time></div>:
       <p className="live-muted" role="status">{t('수집 확인 중')}</p>}
-    <ObjektActivityPanel origin={feed?.pulseBase}/>
+    <ObjektActivityPanel origin={feed?.pulseBase} backup={feed?.activity}/>
     {ledger&&observed.status==='available'?<div className="live-ledger">
       <p className="live-source">{retained||Date.now()>Date.parse(observed.freshUntil)?t('최근 확인 값')+' · ':''}
         <time dateTime={ledger.from}>{kstTimestamp(ledger.from)}</time> – <time dateTime={ledger.to}>{kstTimestamp(ledger.to)}</time>
