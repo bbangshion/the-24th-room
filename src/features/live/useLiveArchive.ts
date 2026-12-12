@@ -47,6 +47,7 @@ export function useLiveArchive(kind: 'home'|'objekt'|'mirrors', partitionKey = '
   const key=kind+(kind==='mirrors'?':'+partitionKey:'')
   const [result,setResult]=useState<{key:string;state:Entry}>(()=>({key,state:entries.get(key)??empty}))
   useEffect(()=>{
+    if (kind==='mirrors' && !partitionKey) return
     let pending:AbortController|undefined
     let mounted=true
     const query: LiveQuery=kind==='mirrors'?{kind,months:partitionKey.split(',')}:{kind}

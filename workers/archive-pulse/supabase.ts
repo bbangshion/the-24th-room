@@ -12,7 +12,7 @@ interface Runtime {
 }
 const runtime = (globalThis as typeof globalThis & {Deno?:Runtime}).Deno
 const uuidPattern=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/
-const initialIds='ouFe0tHgnss,WkptjgfQA40,uqJ6GDJSyfY'
+const initialIds='eznv4iznl_w,uqJ6GDJSyfY,6q8UMVXhXsE'
 
 function projectApi(origin:string,setting:Setting,fetcher:typeof fetch):DataApi {
   let key:string|undefined

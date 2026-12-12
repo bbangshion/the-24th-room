@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, Camera, Clapperboard, Layers, Play } from 'lucid
 import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react'
 import { dateText,kstTimestamp } from '../../app/dates'
 import { href } from '../../app/routes'
-import { Empty, Eyebrow, Modal, LazyImage, SectionTitle, Select, Tabs, TextLink, TextSearch, Pagination, usePagination } from '../../components/ui'
+import { Empty, Eyebrow, Modal, SectionTitle, Select, Tabs, TextLink, TextSearch, Pagination, usePagination } from '../../components/ui'
 import { availableInstagramAsset, instagramProfile } from '../../data/instagramSchema.mjs'
 import type { InstagramPost } from '../../data/instagramSchema.mjs'
 import { searchText } from '../../data/search'
@@ -12,6 +12,7 @@ import { t, uiCopy, useLocale } from '../../i18n/locale'
 import { useInstagramFeed } from './useInstagramFeed'
 import { useInstagramHistory } from './useInstagramHistory'
 import { mirroredUrl, useLiveArchive } from '../live/useLiveArchive'
+import type { LiveData } from '../live/readLiveArchive'
 import './instagram.css'
 
 const modes=[['all','전체'],['image','사진'],['carousel','캐러셀'],['video','릴스·영상']] as const
@@ -20,27 +21,38 @@ const noPosts:InstagramPost[]=[]
 const NativeReelsViewer=lazy(()=>import('../live/NativeReelsViewer'))
 const displayText=(post:InstagramPost)=>post.caption.split('\n').map(uiCopy).join('\n').trim()
 const title=(post:InstagramPost,caption:string)=>uiCopy(post.label || (caption.split('\n').find(Boolean) ?? '').slice(0,72)) || t(types[post.kind])
-function poster(post:InstagramPost) {
-  for (const asset of post.assets) {
-    const image=availableInstagramAsset(asset.preview) ?? (asset.kind==='image'?availableInstagramAsset(asset.original):undefined)
-    if (image) return image
-  }
+type PhotoProps={urls:(string|undefined)[];name:string;full?:boolean;onEmpty?:()=>void}
+function Picture({urls,name,full,onEmpty}:PhotoProps) {
+  const [failed,reject]=useState<string[]>([])
+  const src=urls.find((value):value is string=>!!value && !failed.includes(value))
+  return <span className={'image-frame'+(full?' instagram-full':'')}>
+    {src?<img key={src} src={src} alt={name} loading={full?'eager':'lazy'} decoding="async" referrerPolicy="no-referrer"
+      onError={()=>{
+        reject(previous=>[...previous.slice(-4),src])
+        if (!urls.some(url=>url && url!==src && !failed.includes(url))) onEmpty?.()
+      }}/>:<span className="instagram-recover">{t('인스타그램 원본 게시물')} ↗</span>}
+  </span>
 }
 const bySearch=(post:InstagramPost)=>searchText([post.caption,post.label,post.day,post.id,'triplescosmos'].filter(Boolean).join(' '))
 
 function PostDialog({post,close}:{post:InstagramPost;close:()=>void}) {
   const [position,setPosition]=useState(0)
-  const [viewer,setViewer]=useState<'cover'|'video'|'embed'>('cover')
-  const asset=post.assets[position]
+  const [viewer,setViewer]=useState<'cover'|'video'|'embed'|'back'>('cover')
   const count=post.assets.length
+  const slot=Math.min(position,Math.max(0,count-1))
+  const asset=post.assets[slot]
   const hasVideo=asset?.kind==='video' || post.kind==='video'
   const {value:mirrors}=useLiveArchive('mirrors',post.day.slice(0,7))
-  const original=mirroredUrl(mirrors,post.id,position,hasVideo?'video':'photo') ?? availableInstagramAsset(asset?.original)
-  const preview=mirroredUrl(mirrors,post.id,position,'poster') ?? availableInstagramAsset(asset?.preview)
+  const mirror=mirroredUrl(mirrors,post.id,slot,hasVideo?'video':'photo')
+  const source=availableInstagramAsset(asset?.original)
+  const original=mirror ?? source
+  const preview=mirroredUrl(mirrors,post.id,slot,'poster') ?? availableInstagramAsset(asset?.preview)
+  const urls=hasVideo?[preview,availableInstagramAsset(asset?.preview)]:[mirror,source,preview,availableInstagramAsset(asset?.preview)]
+  const embedded=viewer==='embed'||viewer==='cover'&&!hasVideo&&!urls.some(Boolean)
   const caption=displayText(post)
   const name=title(post,caption)
   const move=(delta:number)=>{
-    setPosition(Math.max(0,Math.min(count-1,position+delta)))
+    setPosition(Math.max(0,Math.min(count-1,slot+delta)))
     setViewer('cover')
   }
   const canonical=post.permalink
@@ -50,22 +62,22 @@ function PostDialog({post,close}:{post:InstagramPost;close:()=>void}) {
       if (count<2 || event.altKey || event.ctrlKey || event.metaKey || event.target instanceof HTMLVideoElement) return
       if (event.key==='ArrowLeft' || event.key==='ArrowRight') { event.preventDefault();move(event.key==='ArrowLeft'?-1:1) }
     }}>
-      {viewer==='embed' ? <iframe className="instagram-embed" src={canonical+'embed/captioned/'}
+      {embedded ? <iframe className="instagram-embed" src={canonical+'embed/captioned/'}
         title={t(hasVideo?'인스타그램 영상 플레이어':'인스타그램 원본 게시물')}
         sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
         allow="autoplay; encrypted-media; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>
-        : viewer==='video' && original ? <video key={position} className="instagram-clip" src={original} poster={preview}
+        : viewer==='video' && original ? <video key={slot} className="instagram-clip" src={original} poster={preview}
           controls playsInline autoPlay preload="none" onError={()=>setViewer('embed')}/>
-        : <div className="instagram-stage"><LazyImage key={position} className="instagram-full" src={hasVideo?preview:original || preview}
-          backup={hasVideo?undefined:preview} alt={name} label="@triplescosmos"/>
+        : <div className="instagram-stage"><Picture key={slot} full urls={urls} name={name}
+          onEmpty={!hasVideo && viewer==='cover'?()=>setViewer('embed'):undefined}/>
           {hasVideo && <button className="button instagram-play" onClick={()=>setViewer(original?'video':'embed')} type="button">
             <Play size={17} aria-hidden/>{t('동영상 재생')}
           </button>}
         </div>}
-      {count>1 && viewer!=='embed' && <nav className="instagram-slides" aria-label={t('캐러셀')}>
-        <button type="button" className="icon-button" onClick={()=>move(-1)} disabled={position===0} aria-label={t('이전 사진')}><ArrowLeft size={18} aria-hidden/></button>
-        <span role="status">{t('슬라이드 {0} / {1}',position+1,count)}</span>
-        <button type="button" className="icon-button" onClick={()=>move(1)} disabled={position===count-1} aria-label={t('다음 사진')}><ArrowRight size={18} aria-hidden/></button>
+      {count>1 && !embedded && <nav className="instagram-slides" aria-label={t('캐러셀')}>
+        <button type="button" className="icon-button" onClick={()=>move(-1)} disabled={slot===0} aria-label={t('이전 사진')}><ArrowLeft size={18} aria-hidden/></button>
+        <span role="status">{t('슬라이드 {0} / {1}',slot+1,count)}</span>
+        <button type="button" className="icon-button" onClick={()=>move(1)} disabled={slot===count-1} aria-label={t('다음 사진')}><ArrowRight size={18} aria-hidden/></button>
       </nav>}
     </div>
     <div className="instagram-caption"><div className="mini-meta">@triplescosmos · <time dateTime={post.timestamp ?? post.day}>{stamp}</time></div>
@@ -74,25 +86,27 @@ function PostDialog({post,close}:{post:InstagramPost;close:()=>void}) {
     <div className="inline-actions">
       {asset?.kind==='image' && original && <TextLink href={original} external>{t('고해상도 보기')}</TextLink>}
       <TextLink href={canonical} external>{t('원문 게시물 열기')}</TextLink>
-      {viewer!=='embed' && <button type="button" className="button outline" onClick={()=>setViewer('embed')}>{t('원본 게시물 불러오기')}</button>}
-      {viewer==='embed' && <button type="button" className="button outline" onClick={()=>setViewer('cover')}>{t('미리보기로 돌아가기')}</button>}
+      {!embedded && <button type="button" className="button outline" onClick={()=>setViewer('embed')}>{t('원본 게시물 불러오기')}</button>}
+      {embedded && <button type="button" className="button outline" onClick={()=>setViewer('back')}>{t('미리보기로 돌아가기')}</button>}
     </div>
   </Modal>
 }
 
-function PostCard({post,open,compact}:{post:InstagramPost;open:()=>void;compact:boolean}) {
-  const cover=poster(post)
+function PostCard({post,open,compact,mirrors}:{post:InstagramPost;open:()=>void;compact:boolean;mirrors:LiveData|null}) {
+  const first=post.assets[0]
+  const urls=[mirroredUrl(mirrors,post.id,0,'poster'),availableInstagramAsset(first?.preview),
+    first?.kind==='image'?mirroredUrl(mirrors,post.id,0,'photo'):undefined,
+    first?.kind==='image'?availableInstagramAsset(first.original):undefined]
   const caption=displayText(post)
   const name=title(post,caption)
   const Icon=post.kind==='carousel'?Layers:post.kind==='video'?Clapperboard:Camera
-  return <article className={'instagram-card'+(compact?' instagram-small':'')}>
+  return <article data-kind={post.kind} className={'instagram-card'+(compact?' instagram-small':'')}>
     <button className="media-hit instagram-hit" type="button" onClick={open} aria-label={t('게시물 보기')+' · '+name}>
-      <LazyImage src={cover} alt={name} label="@triplescosmos"/>
-      <Icon aria-hidden size={19} className="instagram-mark"/>
+      <Picture urls={urls} name={name}/>
     </button>
     <div className="instagram-card-copy">
       <div className="mini-meta">@triplescosmos <time dateTime={post.day}>{dateText(post.day)}</time></div>
-      <h3><button type="button" onClick={open}>{name}</button></h3>
+      <h3><Icon aria-hidden size={14}/><button type="button" onClick={open}>{name}</button></h3>
       {!compact && caption && <p>{caption}</p>}
     </div>
   </article>
@@ -118,6 +132,8 @@ export default function InstagramPosts({compact=false}:{compact?:boolean}) {
     return posts.filter((post,i)=>(mode==='all'||post.kind===mode) && (!searching || terms.every(term=>index[i].includes(term))))
   },[compact,index,mode,posts,searching,text])
   const {rows:visible,section,move,page,size}=usePagination(rows,month+'|'+mode+'|'+text,compact?2:9)
+  const partitions=[...new Set(visible.map(p=>p.day.slice(0,7)))].slice(0,3).join(',')
+  const {value:mirrors}=useLiveArchive('mirrors',partitions)
   const availableReels=useMemo(()=>compact?noPosts:rows.filter(post=>post.kind==='video'&&post.permalink.startsWith('https://www.instagram.com/reel/')),[compact,rows])
   const choices=useMemo(()=>{
     const formatter=new Intl.DateTimeFormat(locale,{year:'numeric',month:'long',timeZone:'Asia/Seoul'})
@@ -144,10 +160,10 @@ export default function InstagramPosts({compact=false}:{compact?:boolean}) {
       ?t('과거 게시물 {0}개 보관',archivedCount):t('과거 게시물 수집 중 · {0}개 보관',archivedCount)}</p>}
     {recent && status==='retained' && <p className="feed-note" role="status">{t('이전 피드 표시 중')}</p>}
     {visible.length?<div className={'instagram-grid'+(compact?' instagram-summary':'')} ref={section}>
-      {visible.map(item=><PostCard key={item.id} post={item} open={()=>setOpened(item)} compact={compact}/>)}
+      {visible.map(item=><PostCard key={item.id} post={item} mirrors={mirrors} open={()=>setOpened(item)} compact={compact}/>)}
     </div>:<Empty action={<TextLink href={instagramProfile} external>{t('공식 계정 보기')}</TextLink>}>{emptyMessage}</Empty>}
     {!compact && <Pagination page={page} size={size} total={rows.length} change={move}/>}
-    {opened && <PostDialog key={opened.id} post={opened} close={()=>setOpened(null)}/>}
+    {opened && <PostDialog key={opened.id} post={posts.find(row=>row.id===opened.id)??opened} close={()=>setOpened(null)}/>}
     {reels && <Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><NativeReelsViewer posts={reels} close={()=>setReels(null)}/></Suspense>}
   </section>
 }

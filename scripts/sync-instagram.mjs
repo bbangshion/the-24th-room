@@ -1,8 +1,8 @@
 import { appendFile, readFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { instagramAccount, instagramAsset, instagramDay, instagramPermalink, parseInstagram } from '../src/data/instagramSchema.mjs'
-import { syncInstagramHistory, writeInstagramJSON } from './lib/instagram-history.mjs'
+import { availableInstagramAsset, instagramAccount, instagramAsset, instagramDay, instagramPermalink, parseInstagram } from '../src/data/instagramSchema.mjs'
+import { keepInstagramAssets, syncInstagramHistory, writeInstagramJSON } from './lib/instagram-history.mjs'
 
 const defaultOutput = new URL('../public/data/instagram.json',import.meta.url)
 const curatedInput = new URL('../content/instagram-posts.json',import.meta.url)
@@ -31,7 +31,7 @@ export function normalizeDiscovery(response, now = new Date(), limit = maxPosts)
     const kind=classify(row?.media_type)
     const date=typeof row?.timestamp==='string' ? new Date(row.timestamp) : new Date(NaN)
     if (!link || !kind || !Number.isFinite(+date) || +date>+now+3600_000) throw new Error('DISCOVERY_POST')
-    const assets=kind==='carousel' && Array.isArray(row.children?.data)
+    const assets=kind==='carousel' && Array.isArray(row.children?.data) && row.children.data.length && row.children.data.every(child=>toAsset(child))
       ? row.children.data.slice(0,20).map(toAsset).filter(Boolean)
       : [toAsset(kind==='carousel'?{...row,media_type:'IMAGE'}:row)].filter(Boolean)
     return {id:link.id,permalink:link.url,day:instagramDay(date),timestamp:date.toISOString(),kind,source:'meta',
@@ -50,12 +50,12 @@ function nearRateLimit(headers){
   } catch { return false }
 }
 
-export async function fetchDiscoveryPage({token,owner,version='v27.0',fetcher=fetch,now,history=false,after,signal}){
+export async function fetchDiscoveryPage({token,owner,version='v27.0',fetcher=fetch,now,history=false,expanded=false,after,signal}){
   if (!/^\d{5,32}$/.test(owner) || !/^v\d{1,3}\.0$/.test(version) || !token) throw new Error('DISCOVERY_CONFIGURATION')
   if (after!==undefined && !cursorToken.test(after)) throw new Error('DISCOVERY_CURSOR')
-  const limit=history?historyPageSize:maxPosts
-  const page=`media.limit(${limit})`+(after?`.after(${after})`:'')
+  let limit=history?(expanded?40:historyPageSize):maxPosts
   async function request(fields){
+    const page=`media.limit(${limit})`+(after?`.after(${after})`:'')
     const url=new URL('https://graph.facebook.com/' + version + '/' + owner)
     url.searchParams.set('fields',`business_discovery.username(${instagramAccount}){username,${page}{${fields}}}`)
     const deadline=AbortSignal.timeout(18_000)
@@ -66,7 +66,12 @@ export async function fetchDiscoveryPage({token,owner,version='v27.0',fetcher=fe
     if (response.ok && !json.error) return {json,nearLimit:nearRateLimit(response.headers)}
     return {error:Number(json?.error?.code)||response.status}
   }
-  let result=await request(history?previewFields:richFields)
+  let result=await request(history && !expanded?previewFields:richFields)
+  if (history && expanded && (result.error===1 || result.error===100)) {
+    limit=16
+    result=await request(richFields)
+    if (result.error===100) result=await request(previewFields)
+  }
   if (result.error===100) result=await request(baseFields)
   if (result.error) throw new Error('META_' + result.error)
   const snapshot=normalizeDiscovery(result.json,now,limit)
@@ -91,7 +96,8 @@ const stableString = data => JSON.stringify(data,null,2)+'\n'
 function renew(previous,next,now){
   if (!previous?.syncedAt || signature(previous)!==signature(next)) return true
   // Signed CDN URLs rotate even when the posts have not changed.
-  return +now-Date.parse(previous.syncedAt)>12*3600_000 && hasNewUrls(next,previous)
+  const expiring=previous.items.some(p=>p.assets.some(a=>[a.original,a.preview].some(u=>u&&!availableInstagramAsset(u,+now+3600_000))))
+  return (expiring || +now-Date.parse(previous.syncedAt)>12*3600_000) && hasNewUrls(next,previous)
 }
 
 export async function syncInstagram({
@@ -108,6 +114,8 @@ export async function syncInstagram({
       const fetched=await fetchDiscovery({token,owner,version,fetcher,now})
       if (!fetched.items.length && posts.length) throw new Error('EMPTY_DISCOVERY')
       const last=parseInstagram({schema:1,account:instagramAccount,syncedAt,items:posts})
+      const prior=new Map(posts.map(p=>[p.id,p]))
+      fetched.items=fetched.items.map(post=>keepInstagramAssets(prior.get(post.id),post,now))
       if (!last || renew(last,fetched,now)){
         posts=fetched.items
         syncedAt=fetched.syncedAt
@@ -134,10 +142,11 @@ if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   console.log('Official Instagram records ' + result.count + (result.changed?' · snapshot updated':' · snapshot unchanged'))
   const archiveRun=process.env.SYNC_KIND!=='instagram'
   const recent=result.changed || archiveRun ? parseInstagram(JSON.parse(await readFile(defaultOutput,'utf8'))) : undefined
-  const scope=createHash('sha256').update((options.owner ?? '')+':'+(options.version ?? 'v27.0')).digest('hex')
-  const history=await syncInstagramHistory({recent,scan:archiveRun && result.synced,now:options.now,maxPages:24,
+  const scope=createHash('sha256').update('expanded-v74:'+(options.owner ?? '')+':'+(options.version ?? 'v27.0')).digest('hex')
+  const history=await syncInstagramHistory({recent,scan:result.synced,resumeOnly:!archiveRun,force:process.env.ARCHIVE_REFRESH_HISTORY==='true',
+    now:options.now,maxPages:archiveRun?44:16,
     cursorFile:fileURLToPath(new URL('../content/archive-os-instagram-cursor.json',import.meta.url)),scope,
-    readPage:({after,signal})=>fetchDiscoveryPage({...options,history:true,after,signal})})
+    readPage:({after,signal})=>fetchDiscoveryPage({...options,history:true,expanded:true,after,signal})})
   if (history.warning) console.warn('::warning title=Instagram history::' + history.warning + ' · verified history retained')
   console.log('Instagram history records ' + history.count + (history.complete?' · full scan recorded':' · collecting'))
   if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT,'changed='+(result.changed || history.changed)+'\n')

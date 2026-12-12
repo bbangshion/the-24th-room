@@ -1,6 +1,7 @@
 import { readFile, stat, rm, readdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { basename, resolve } from 'node:path'
+import { withBroadcasts } from './archive-os/broadcasts.ts'
 import { load } from 'cheerio'
 import {
   archivePhotos, archiveVideos, arr, buildCore, clean, date, hash, json, key, kstDate, listIds,
@@ -237,12 +238,14 @@ if (verifyOnly) {
   const objects=[...objektMap.values()].sort(sortNewest)
   const photos=mergePhotos([...corrections.photos,...(profile || []),...sony.photos,...initialPhotos,...privateArchives.flatMap(r=>r.photos),...basePhotos(),
     ...oldArchive.photos.filter(p=>!((profile || []).length && p.origin==='official-profile'))]).filter(r=>!r.date || r.date<=day)
-  const sourceVideos=mergeVideos([...corrections.videos,...badgeVideos(badgeWar), ...normalizeSignal(signalRaw,eras), ...(rss || []),
+  const baseVideos=mergeVideos([...corrections.videos,...badgeVideos(badgeWar), ...normalizeSignal(signalRaw,eras), ...(rss || []),
     ...core.releases.flatMap(release=>release.tracks.filter(t=>t.video).map(track=>({id:track.video,title:track.title,kind:'official',official:true,
       date:release.date,members:track.members.length?track.members:release.members,era:release.title,dimension:release.dimension,channel:'tripleS official'}))),
     ...featuredVideos.map(v=>({...v,members:[],official:true,channel:'tripleS official'})),...privateArchives.flatMap(r=>r.videos),...oldVideo.items]
     .filter(r=>!r.date || r.date<=day))
 
+  const sourceVideos=await withBroadcasts(baseVideos,day,core.members,
+    core.releases.flatMap(r=>r.tracks.map(track=>track.title)),pinned || fixture?'':process.env.ARCHIVE_YOUTUBE_API_KEY)
   const known=new Set([...oldArchive.photos,...oldArchive.objekts].flatMap(r=>[r.original,r.image,r.source,r.back]))
   oldVideo.items.forEach(r=>known.add(`https://i.ytimg.com/vi/${r.id}/hqdefault.jpg`))
   oldLatest.events?.forEach(r=>known.add(r.source))

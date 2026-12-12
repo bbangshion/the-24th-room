@@ -1,11 +1,15 @@
 import './liveCopy'
 import './live.css'
-import { ArrowUpRight } from 'lucide-react'
+import { useState } from 'react'
+import { VideoModal } from '../../components/Cards'
+import { VideoThumbnail } from '../../components/VideoThumbnail'
+import type { Video } from '../../data/model'
+import { ArrowUpRight, Play } from 'lucide-react'
 import { kstTimestamp, useToday } from '../../app/dates'
 import { href } from '../../app/routes'
 import { observe } from '../../data/archiveLive'
 import { liveMeasurement } from '../../data/archivePulse'
-import { mergeCharts } from '../../data/pulseSources'
+import { featuredMusicVideos, isOfficialMusicVideo, mergeCharts } from '../../data/pulseSources'
 import { t, useLocale } from '../../i18n/locale'
 import AppleMusicChart from './AppleMusicChart'
 import { useArchivePulse } from './useArchivePulse'
@@ -21,13 +25,22 @@ export default function LivePulseBar() {
   const additions=feed?.data.additions
   const fast=liveMeasurement(pulse?.videos,Date.now())
   const slow=liveMeasurement(feed?.observations?.videos,Date.now())
-  const latestViews=fast&&(!slow||fast.at>=slow.at)?fast:slow
-  const views=observe(latestViews,Date.now())
+  const [playing,setPlaying]=useState<Video|null>(null)
+  const measured=new Map<string,{id:string;title:string;views:number;at:string;stale:boolean}>()
+  for (const source of [fast,slow]) {
+    if (!source) continue
+    const stale=source===fast?Date.now()-Date.parse(source.at)>150_000:retained||Date.now()-Date.parse(source.at)>35*60_000
+    for (const row of source.value) {
+      if (!isOfficialMusicVideo(row.title) && !featuredMusicVideos.some(video=>video.id===row.id)) continue
+      const previous=measured.get(row.id)
+      if (!previous || Date.parse(source.at)>Date.parse(previous.at)) measured.set(row.id,{...row,at:source.at,stale})
+    }
+  }
+  const videos=[...new Map([...measured.values(),...featuredMusicVideos].map(row=>[row.id,row])).values()]
+    .sort((a,b)=>Number(measured.has(b.id))-Number(measured.has(a.id))).slice(0,3)
   const charts=mergeCharts(feed?.appleCharts??null,pulse?.charts?.charts??[])
   const music=observe(feed?.observations?.music??null,Date.now())
   const latestTrack=music.status==='available'?[...music.value].sort((a,b)=>b.at.localeCompare(a.at))[0]:null
-  const stale=views.status==='available' && (latestViews===fast?Date.now()-Date.parse(views.observedAt)>150_000:
-    retained||Date.now()>Date.parse(views.freshUntil))
   return <section className="live-pulse" aria-labelledby="live-pulse-title">
     <header className="live-region-header"><div><span className="eyebrow">{t('아카이브 관측')}</span><h2 id="live-pulse-title">LIVE PULSE</h2></div>
       <a href={href('objekt','live')} className="text-link">{t('발행·민팅')}<ArrowUpRight size={15} aria-hidden/></a>
@@ -38,11 +51,20 @@ export default function LivePulseBar() {
           <time dateTime={additions.day}>{additions.day} KST</time></>:<span className="live-muted">{t('수집 확인 중')}</span>}
       </article>
       <article><h3>{t('공식 MV 조회수')}</h3>
-        {views.status==='available'?<>
-          <ul>{views.value.slice(0,3).map(row=><li key={row.id}><a href={'https://www.youtube.com/watch?v='+row.id}
-            target="_blank" rel="noopener noreferrer">{row.title}<strong className="live-number">{format(row.views)}</strong></a></li>)}</ul>
-          <time dateTime={views.observedAt}>{stale?t('최근 확인 값')+' · ':t('확인 시각')+' · '}{kstTimestamp(views.observedAt)}</time>
-        </>:<span className="live-muted">{t('수집 확인 중')}</span>}
+        <ul className="pulse-mvs">{videos.map(video=>{
+          const reading=measured.get(video.id)
+          const title=reading?.title??video.title
+          return <li key={video.id}>
+            <button type="button" className="pulse-watch" aria-label={t('동영상 재생')+' · '+title} title={title}
+              onClick={()=>setPlaying({id:video.id,title,channel:'tripleS official',members:[],kind:'official',official:true})}>
+              <VideoThumbnail id={video.id} label="MV"/><Play size={19} fill="currentColor" aria-hidden/>
+            </button>
+            <div>{reading?<><strong className="live-number">{format(reading.views)}</strong>
+              <time dateTime={reading.at}>{reading.stale?t('최근 확인 값')+' · ':''}{kstTimestamp(reading.at)}</time></>
+              :<span className="live-muted">{t('수집 확인 중')}</span>}</div>
+          </li>
+        })}</ul>
+        {playing && <VideoModal key={playing.id} video={playing} autoPlay onClose={()=>setPlaying(null)}/>}
       </article>
       <article><AppleMusicChart snapshot={charts}/>
         {latestTrack?<><a className="pulse-track" href={latestTrack.source} target="_blank" rel="noopener noreferrer">

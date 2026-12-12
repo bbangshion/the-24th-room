@@ -19,9 +19,16 @@ const onlyFields = (value: Unknown, fields: string[], check: (value: unknown) =>
 const image = (row: unknown) => record(row) && publicUrl(row.source) && onlyFields(row, ['image', 'high', 'original', 'back'], mediaPath)
 const photo = (row: unknown) => image(row) && (row as Unknown).kind === 'photo'
 const objekt = (row: unknown) => image(row) && (row as Unknown).kind === 'objekt' && ['season', 'klass', 'serial'].every(field => text((row as Unknown)[field]))
+const broadcast = (row:Unknown) => {
+  const b=row.broadcast
+  return b===undefined || (object(b) && (b.edition===undefined || b.edition==='full'||b.edition==='encore') && text(b.show) && b.show.length<=72 && text(b.song) && b.song.length<=120 &&
+    validDay(row.date) && new Date(String(row.date)).toISOString().slice(0,10)===row.date &&
+    (b.cut==='stage'?row.kind==='stage':row.kind==='fancam' && (b.cut==='group' ||
+      b.cut==='focus' && Array.isArray(row.members) && row.members.length===1)))
+}
 const video = (row: unknown) => record(row) && /^[a-zA-Z\d_-]{11}$/.test(String(row.id)) &&
   ['signal','stage','fancam','official','fan'].includes(String(row.kind)) && typeof row.official === 'boolean' &&
-  (row.tagged === undefined || Array.isArray(row.tagged))
+  broadcast(row) && (row.tagged === undefined || Array.isArray(row.tagged))
 const event = (row: unknown) => record(row) && publicUrl(row.source) && validDay(row.date) &&
   ['release','tour','broadcast','award','event','milestone','objekt','photo','birthday','notice'].includes(String(row.type)) &&
   ['confirmed','announced','cancelled','postponed'].includes(String(row.status)) &&

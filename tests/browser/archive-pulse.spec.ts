@@ -59,7 +59,7 @@ for (const mode of ['pages','supabase','outage'] as const) {
     const base='https://abcdefghijklmnopqrst.supabase.co'
     const manifest=JSON.parse(await readFile('public/data/archive-os/current.json','utf8'))
     const slow={at:new Date(+measured-180_000).toISOString(),until:new Date(+measured+3600_000).toISOString(),
-      value:[{id:'bUkg8Tz1_ZU',title:'Verified Pages observation',views:19122}]}
+      value:[{id:'bUkg8Tz1_ZU',title:'Official MV · Pages observation',views:19122}]}
     await page.route('**/data/archive-os/current.json',route=>route.fulfill({json:{...manifest,mediaBase:null,
       mirrorMonths:{},pagesLive:true,pulseBase:mode==='pages'?undefined:base}}))
     await page.route('**/data/archive-os/pages-live.json',route=>route.fulfill({json:{schema:1,activity:null,
@@ -68,7 +68,7 @@ for (const mode of ['pages','supabase','outage'] as const) {
     await page.route(base+'/functions/v1/archive-pulse',route=>{
       hits++
       return route.fulfill({status:mode==='outage'?503:200,headers:{'access-control-allow-origin':'*'},
-        json:{schema:1,videos:{at,until,value:[{id:'bUkg8Tz1_ZU',title:'Verified minute observation',views:19230}]},charts:null,objekt:null}})
+        json:{schema:1,videos:{at,until,value:[{id:'bUkg8Tz1_ZU',title:'Official MV · minute observation',views:19230}]},charts:null,objekt:null}})
     })
     await page.goto('/#/home')
     await page.locator('.home-pulse-slot').scrollIntoViewIfNeeded()

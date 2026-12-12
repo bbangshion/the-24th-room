@@ -1,6 +1,6 @@
 import '../../i18n/v7-nav'
 import { optionsForMembers, recordText } from '../../i18n/records'
-import { t } from '../../i18n/locale'
+import { t,registerCopy } from '../../i18n/locale'
 import { Bell, Bookmark, Clapperboard } from 'lucide-react'
 import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react'
 import { href } from '../../app/routes'
@@ -12,9 +12,27 @@ import { useFeed } from '../../data/DataSyncService'
 import type { MemberId, Video } from '../../data/model'
 import { recordIndex, searchText, sortedOptions } from '../../data/search'
 import { useGravityFeed } from '../../data/CompetitionFeeds'
+import BroadcastArchive from './BroadcastArchive'
 import BadgeWar from '../badgewar/BadgeWar'
 const InstagramPosts=lazy(()=>import('../instagram/InstagramPosts'))
-const tabs=[['all','전체'],['signal','SIGNAL'],['stage','음악방송 · 무대'],['fancam','직캠'],['official','공식 콘텐츠'],['latest','공식 최신 피드'],['instagram','공식 인스타그램'],['badge-war','BADGE WAR'],['saved','보관함'],['watched','시청 완료']] as const
+registerCopy({
+  '직캠 정렬':['Fancam order','個人映像の並び順'],
+  '멤버별 한 편씩':['One per member first','メンバーごとに1本ずつ'],
+  '최신순':['Newest first','新しい順'],
+})
+function balanced(rows:Video[]) {
+  const seen=new Set<MemberId>()
+  const picks:Video[]=[],remaining:Video[]=[]
+  for (const row of rows) {
+    const id=row.members[0]
+    if (row.members.length===1 && !seen.has(id)) {
+      seen.add(id)
+      picks.push(row)
+    } else remaining.push(row)
+  }
+  return [...picks,...remaining]
+}
+const tabs=[['all','전체'],['signal','SIGNAL'],['stage','음악방송 · 무대'],['fancam','직캠'],['other-stage','그 외 무대'],['official','공식 콘텐츠'],['latest','공식 최신 피드'],['instagram','공식 인스타그램'],['badge-war','BADGE WAR'],['saved','보관함'],['watched','시청 완료']] as const
 const all = ['all','전체'] as const
 function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
   const feed=useFeed('videos')
@@ -22,6 +40,7 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
   const [q,setQ]=useState(params.get('q') || '')
   const [member,setMember]=useState(params.get('member') || 'all')
   const [year,setYear]=useState('all')
+  const [sort,setSort]=useState('members')
   const [kind,setKind]=useState('all')
   const [focus,setFocus]=useState<Video|null>(null)
   const requestId=params.get('video')
@@ -33,25 +52,29 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
   const selection=focus || (linkedOpen ? linked || null : null)
   const related=selection && liveGravity.value?.items.filter(row=>row.id===requestedGravity || row.targets.some(target=>target.type==='video' && target.id===selection.id))
   const deferred=useDeferredValue(q)
-  const source=useMemo(()=>feed.value.items.filter(row=>mode==='all'||(mode==='latest'?row.rss:mode==='official'?row.official:mode==='saved'?wav.saved[row.id]:mode==='watched'?wav.watched[row.id]:row.kind===mode)),[feed.value,mode,wav.saved,wav.watched])
-  const indexed=useMemo(()=>source.map(row=>({row,index:recordIndex(row)})),[source])
+  const source=useMemo(()=>feed.value.items.filter(row=>mode==='all'||(mode==='stage'?!!row.broadcast:mode==='other-stage'?row.kind==='stage'&&!row.broadcast:mode==='latest'?row.rss:mode==='official'?row.official:mode==='saved'?wav.saved[row.id]:mode==='watched'?wav.watched[row.id]:row.kind===mode)),[feed.value,mode,wav.saved,wav.watched])
+  const indexed=useMemo(()=>mode==='stage'?[]:source.map(row=>({row,index:recordIndex(row)})),[source,mode])
   const items=useMemo(()=>{
     const search=searchText(deferred).split(' ').filter(Boolean)
-    return indexed.filter(({row,index})=>search.every(word=>index.includes(word))&&(member==='all'||row.members.includes(member as MemberId))&&
+    const filtered=indexed.filter(({row,index})=>search.every(word=>index.includes(word))&&(member==='all'||row.members.includes(member as MemberId))&&
       (year==='all'||row.date?.startsWith(year))&&(kind==='all'||row.signalKind===kind)).map(entry=>entry.row)
-  },[indexed,deferred,member,year,kind])
-  const page=usePagination(items,[mode,q,member,year,kind].join('|'),18)
+    return mode==='fancam' && sort==='members' && member==='all'?balanced(filtered):filtered
+  },[indexed,deferred,member,year,kind,mode,sort])
+  const page=usePagination(items,[mode,q,member,year,kind,sort].join('|'),mode==='fancam'?24:18)
   return <section aria-label={t('영상 목록')}>
     {mode==='latest'&&<div className="panel-note"><Bell size={18} aria-hidden/><span>{t('tripleS 공식 YouTube RSS에서 받은 영상')}</span><TextLink href="https://www.youtube.com/channel/UCJnL-TBcsYrF2SLs7tmiC8Q" external>{t('공식 채널')}</TextLink></div>}
     {(mode==='saved'||mode==='watched')&&<div className="panel-note"><Bookmark size={18} aria-hidden/><span>{t('내 브라우저에 저장된 영상 기록')}</span><TextLink href={href('my')}>MY WAV</TextLink></div>}
+    {mode==='stage'?<BroadcastArchive source={source} params={params} open={setFocus} fallback={feed.status==='fallback'}/>:<>
     <div className="filters"><TextSearch label={t('영상 검색')} value={q} onChange={setQ} placeholder={t('제목, 활동기, 채널')}/>
       <Select label={t('멤버')} value={member} onChange={setMember} choices={[all,...optionsForMembers()]}/><Select label={t('연도')} value={year} onChange={setYear} choices={[all,...sortedOptions(source.map(row=>row.date?.slice(0,4)),'desc')]}/>
+      {mode==='fancam'&&member==='all'&&<Select label={t('직캠 정렬')} value={sort} onChange={setSort} choices={[['members','멤버별 한 편씩'],['latest','최신순']]}/>}
       {mode==='signal'&&<Select label={t('SIGNAL 유형')} value={kind} onChange={setKind} choices={[all,...sortedOptions(source.map(row=>row.signalKind))]}/>}</div>
     <FeedNote fallback={feed.status==='fallback'}/><p className="result-count" aria-live="polite"><Clapperboard size={15} aria-hidden/>{t('영상')+ ' '}{formatted(items.length)}{t('개')}</p>
     {items.length?<div className="media-grid" ref={page.section}>{page.rows.map(video=><VideoCard key={video.id} video={video} open={()=>setFocus(video)}/>)}</div>:<Empty>{t('조건에 맞는 영상이 없어요')}</Empty>}
     <Pagination page={page.page} size={page.size} total={items.length} change={page.move}/>
+    </>}
     {linkedOpen && linkedId && !linked && <Empty action={<TextLink href={`https://www.youtube.com/watch?v=${encodeURIComponent(linkedId)}`} external>{t('공식 영상')}</TextLink>}>{t('이 영상은 원문에서 볼 수 있어요')}</Empty>}
-    {selection && <VideoModal video={selection} onClose={()=>{setFocus(null);setLinkedOpen(false)}}>
+    {selection && <VideoModal autoPlay={!!focus && !!selection.broadcast} video={selection} onClose={()=>{setFocus(null);setLinkedOpen(false)}}>
       {related?.length ? <div className="competition-links">{related.map(row=><TextLink key={row.id} href={href('archive','gravity',undefined,row.id)}>Gravity · {recordText(row.title)}</TextLink>)}</div> : requestedGravity ? <TextLink href={href('archive','gravity',undefined,requestedGravity)}>{t('Gravity로 돌아가기')}</TextLink> : null}
     </VideoModal>}
   </section>

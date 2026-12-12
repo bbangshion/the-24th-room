@@ -1,10 +1,10 @@
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { instagramAccount, parseInstagramHistory, parseInstagramMonth } from '../../src/data/instagramSchema.mjs'
+import { availableInstagramAsset, instagramAccount, parseInstagramHistory, parseInstagramMonth } from '../../src/data/instagramSchema.mjs'
 
 const defaultFolder = fileURLToPath(new URL('../../public/data/instagram-history/',import.meta.url))
-const refreshInterval = 24*3600_000
+const refreshInterval = 12*3600_000
 const emptyHistory = {schema:1,account:instagramAccount,completedAt:null,months:[]}
 const serialize = record => JSON.stringify(record)+'\n'
 const same = (first,second) => JSON.stringify(first)===JSON.stringify(second)
@@ -14,6 +14,21 @@ export async function writeInstagramJSON(path,contents) {
   const temporary=path+'.new'
   await writeFile(temporary,contents,{mode:0o644})
   await rename(temporary,path)
+}
+
+// A query with missing children is a reduced projection, not a deletion.
+export function keepInstagramAssets(existing,post,now) {
+  if (!existing || existing.source!==post.source || existing.kind!==post.kind) return post
+  if (!post.assets.length) return {...post,assets:existing.assets}
+  if (post.kind==='carousel' && post.assets.length<existing.assets.length && post.assets.length!==1) return {...post,assets:existing.assets}
+  const assets=post.assets.map((next,i)=>{
+    const old=existing.assets[i]
+    if (!old || old.kind!==next.kind) return next
+    const prefer=(fresh,last)=>availableInstagramAsset(fresh,+now) ?? availableInstagramAsset(last,+now) ?? fresh ?? last
+    return {kind:next.kind,preview:prefer(next.preview,old.preview),original:prefer(next.original,old.original)}
+  })
+  if (post.kind==='carousel' && assets.length===1) assets.push(...existing.assets.slice(1))
+  return {...post,assets}
 }
 
 async function collect(readPage,maxPages,start) {
@@ -40,7 +55,7 @@ async function collect(readPage,maxPages,start) {
   return {items,complete:false,warning:'HISTORY_PAGE_BUDGET',checkpoint:checkpoint()}
 }
 
-export async function syncInstagramHistory({folder=defaultFolder,recent,scan=false,readPage,now=new Date(),maxPages=120,cursorFile,scope}={}) {
+export async function syncInstagramHistory({folder=defaultFolder,recent,scan=false,resumeOnly=false,force=false,readPage,now=new Date(),maxPages=120,cursorFile,scope}={}) {
   const indexPath=join(folder,'index.json')
   const before=parseInstagramHistory(await readFile(indexPath,'utf8').then(JSON.parse).catch(error=>{
     if(error.code==='ENOENT') return emptyHistory
@@ -51,7 +66,7 @@ export async function syncInstagramHistory({folder=defaultFolder,recent,scan=fal
   const cursor=rawCursor?.scope===scope && validCursor(rawCursor?.after) && Array.isArray(rawCursor.recent) && rawCursor.recent.length<=24 &&
     rawCursor.recent.every(validCursor) && Number.isFinite(Date.parse(rawCursor.startedAt)) &&
     +now-Date.parse(rawCursor.startedAt)<7*refreshInterval ? rawCursor : null
-  const due=scan && (cursor || !before.completedAt || +now-Date.parse(before.completedAt)>=refreshInterval)
+  const due=scan && (cursor || !resumeOnly && (force || !before.completedAt || +now-Date.parse(before.completedAt)>=refreshInterval))
   const count=before.months.reduce((sum,entry)=>sum+entry.count,0)
   const retain=warning=>({changed:false,warning,count,complete:Boolean(before.completedAt)})
   if (!due && !recent) return retain('')
@@ -75,17 +90,12 @@ export async function syncInstagramHistory({folder=defaultFolder,recent,scan=fal
   const emptySweep=sweep?.complete && !sweep.items.size && !cursor?.seen && merged.size>0
   const scannedMonths=new Set()
   for (const [id,post] of sweep?.items ?? []) {
-    const existing=merged.get(id)
-    // Archived copies and Meta responses have different approved asset hosts.
-    const assets=post.kind==='carousel' && existing?.kind==='carousel' && existing.source===post.source &&
-      existing.assets.length>1 && post.assets.length<=1
-      ? [post.assets[0] ?? existing.assets[0],...existing.assets.slice(1)] : post.assets
-    merged.set(id,{...post,assets})
+    merged.set(id,keepInstagramAssets(merged.get(id),post,now))
     scannedMonths.add(post.day.slice(0,7))
   }
   const recentMonths=new Set()
   for (const post of recent?.items ?? []) {
-    if (post.source==='meta' || !merged.has(post.id)) merged.set(post.id,post)
+    if (!merged.has(post.id) || post.source==='meta' && !sweep?.items.has(post.id)) merged.set(post.id,keepInstagramAssets(merged.get(post.id),post,now))
     if (post.source==='meta') recentMonths.add(post.day.slice(0,7))
   }
 

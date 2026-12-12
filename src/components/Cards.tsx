@@ -56,7 +56,7 @@ export function VideoCard({ video, open, interactive = true }: {video:Video;open
   const state=useWav()
   const saved=!!state.saved[video.id]
   const watched=!!state.watched[video.id]
-  return <article className="media-card video-card">
+  return <article className="media-card video-card" data-video-id={video.id}>
     <button type="button" className="media-hit" onClick={open} aria-label={t('{0} 재생',recordText(video.title))}>
       <VideoThumbnail id={video.id} unavailable={video.unavailable}/>
       <span className="video-play"><Play aria-hidden size={17} fill="currentColor"/></span>
@@ -69,12 +69,12 @@ export function VideoCard({ video, open, interactive = true }: {video:Video;open
     </div>
   </article>
 }
-export function VideoModal({ video,onClose,children,startAt }: {video:Video;onClose:()=>void;children?:ReactNode;startAt?:number}) {
-  const [loaded,setLoaded]=useState(false)
+export function VideoModal({ video,onClose,children,startAt,autoPlay=false }: {autoPlay?:boolean;video:Video;onClose:()=>void;children?:ReactNode;startAt?:number}) {
+  const [loaded,setLoaded]=useState(autoPlay)
   const wav=useWav()
   const start=Number.isSafeInteger(startAt) && startAt!>0 ? startAt! : 0
   return <Modal label={recordText(video.title)} onClose={onClose} className="video-modal">
-    {loaded?<iframe className="video-embed" title={recordText(video.title)} src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1${start?'&start='+start:''}`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>:
+    {loaded?<iframe className="video-embed" title={recordText(video.title)} src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&playsinline=1${start?'&start='+start:''}`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>:
       <button type="button" className="video-preview" onClick={()=>setLoaded(true)}><VideoThumbnail id={video.id} unavailable={video.unavailable}/><span className="button primary"><Play size={16} aria-hidden/>{t('YouTube 영상 불러오기')}</span></button>}
     <div className="photo-caption"><div><p>{video.channel || videoLabels[video.kind]}{video.date?` · ${dateText(video.date)}`:''}</p>
       {video.members.length>0 && <small>{memberNames(video.members)}</small>}{!video.members.length && !!video.tagged?.length && <small>{t('출연 확인 전 ·')+ ' '}{memberNames(video.tagged)}</small>}</div>

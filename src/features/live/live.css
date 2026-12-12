@@ -144,3 +144,15 @@
   .objekt-activity-figures button {grid-template-columns:1fr auto;align-items:baseline}
   .objekt-activity-figures small {grid-column:1/-1}
 }
+.reels-stage{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.reels-stage .reels-poster{position:relative;display:block;min-width:0}
+.reels-stage .reels-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;transform:none}
+.pulse-mvs li{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);align-items:center;gap:12px;padding-block:.55rem}
+.pulse-mvs li+li{border-top:1px solid var(--live-rule);margin:0}
+.pulse-mvs li>div{text-align:end;min-width:0}
+.pulse-mvs .live-number{display:block;font-size:clamp(.98rem,3.9vw,1.24rem);font-weight:500;letter-spacing:-.035em}
+.pulse-mvs time{display:block;margin-top:.34rem;font-size:.66rem;text-wrap:balance}
+.pulse-watch{position:relative;width:100%;aspect-ratio:16/9;min-width:0;display:block;overflow:hidden;background:#0a0a0c}
+.pulse-watch .image-frame,.pulse-watch img{width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
+.pulse-watch svg{box-sizing:content-box;position:absolute;inset:auto 5px 5px auto;width:13px;height:13px;padding:6px;color:white;background:#0a0a0cc9}
+.pulse-watch:hover svg,.pulse-watch:focus-visible svg{background:white;color:#0a0a0c}

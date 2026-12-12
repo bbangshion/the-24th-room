@@ -36,15 +36,21 @@ export function parseVideoIds(ids: string) {
   return rows
 }
 
+// Lead tracks can point to practices, teasers or visual clips. Use verified full-length uploads.
+export const featuredMusicVideos=[
+  {id:'eznv4iznl_w',title:'Aura · Dream Drip'},
+  {id:'uqJ6GDJSyfY',title:'tripleS · Andless'},
+  {id:'6q8UMVXhXsE',title:'tripleS · Baby Flower'},
+] as const
+
 export function releaseVideoIds(core: unknown) {
   if (!object(core) || !Array.isArray(core.releases)) throw new Error('Official release index is invalid')
-  const ids = new Set<string>()
-  for (const release of core.releases) {
-    if (!object(release) || !Array.isArray(release.tracks)) continue
-    for (const track of release.tracks) if (object(track) && track.lead === true && videoId(track.video)) ids.add(track.video)
-    if (ids.size >= 3) break
-  }
-  return [...ids].slice(0,3)
+  return featuredMusicVideos.map(row=>row.id)
+}
+
+export function isOfficialMusicVideo(title:string) {
+  return /\bofficial\s+(?:m\/?v|music\s+video)\b/i.test(title)
+    && !/\b(?:teaser|shorts?|practice|reaction|behind|making|trailer|challenge|performance|preview|clip)\b|비하인드|티저|안무/i.test(title)
 }
 
 export async function fetchOfficialViews(

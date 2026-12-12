@@ -61,7 +61,14 @@ export interface Objekt extends Linkable, ImageRef {
   colour?: string
 }
 
+export interface BroadcastCut {
+  edition?:'full'|'encore'
+  show:string
+  song:string
+  cut:'stage'|'group'|'focus'
+}
 export interface Video extends Linkable {
+  broadcast?:BroadcastCut
   kind: VideoKind
   official: boolean
   rss?: boolean

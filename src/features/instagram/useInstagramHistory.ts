@@ -8,21 +8,35 @@ function useHistoryFile<T>(path:string|undefined, parse:(record:unknown)=>T|null
   const [result,setResult]=useState<Result<T>>()
   useEffect(()=>{
     if (!path) return
-    const controller=new AbortController()
-    const timeout=window.setTimeout(()=>controller.abort(),10_000)
+    let pending:AbortController|undefined
     let active=true
-    fetch(asset(path),{signal:controller.signal,cache:'no-cache'}).then(async response=>{
-      if (!response.ok || Number(response.headers.get('content-length'))>limit) throw new Error('Instagram archive request')
-      const value=parse(await response.json())
-      if (!value) throw new Error('Instagram archive data')
-      if (active) setResult({path,value})
-    }).catch(()=>{
-      if (active) setResult({path,value:null})
-    }).finally(()=>clearTimeout(timeout))
+    let checked=0
+    let timeout:number|undefined
+    function refresh(){
+      if (!path || pending || document.hidden || Date.now()-checked<60_000) return
+      const request=new AbortController()
+      pending=request
+      timeout=window.setTimeout(()=>request.abort(),12_000)
+      fetch(asset(path),{signal:request.signal,cache:'no-cache'}).then(async response=>{
+        if (!response.ok || Number(response.headers.get('content-length'))>limit) throw new Error('Instagram archive request')
+        const value=parse(await response.json())
+        if (!value || typeof value==='object' && 'month' in value && !path.endsWith('/'+value.month+'.json')) throw new Error('Instagram archive data')
+        if (active) {checked=Date.now();setResult({path,value})}
+      }).catch(()=>{
+        if (active) setResult(last=>last?.path===path?last:{path,value:null})
+      }).finally(()=>{clearTimeout(timeout);pending=undefined})
+    }
+    refresh()
+    const period=window.setInterval(refresh,300_000)
+    window.addEventListener('online',refresh)
+    document.addEventListener('visibilitychange',refresh)
     return ()=>{
       active=false
-      controller.abort()
+      pending?.abort()
       clearTimeout(timeout)
+      clearInterval(period)
+      document.removeEventListener('visibilitychange',refresh)
+      window.removeEventListener('online',refresh)
     }
   },[limit,parse,path])
   return result?.path===path?result:undefined
