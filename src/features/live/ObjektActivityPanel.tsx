@@ -1,3 +1,4 @@
+import ObjektMinute from './ObjektMinute'
 import { useState } from 'react'
 import { kstTimestamp } from '../../app/dates'
 import { href } from '../../app/routes'
@@ -15,7 +16,9 @@ export default function ObjektActivityPanel({origin,backup}:{origin?:string;back
   const [period,setPeriod] = useState<ActivityPeriod>('24h')
   const [metric,setMetric] = useState<ActivityMetric>('minted')
   const activity = latestActivity(live?.objekt, backup, Date.now())
-  return <section className="objekt-activity" aria-labelledby="objekt-activity-title">
+  return <>
+    <ObjektMinute origin={origin} backup={activity}/>
+    <section className="objekt-activity" aria-labelledby="objekt-activity-title">
     <header className="objekt-activity-heading">
       <h3 id="objekt-activity-title">{t('Objekt 활동 통계')}</h3>
       {activity&&<a href={activity.source} target="_blank" rel="noopener noreferrer">{t('원장 출처')} · {activity.chain}</a>}
@@ -25,7 +28,8 @@ export default function ObjektActivityPanel({origin,backup}:{origin?:string;back
     </div>
     {activity ? <ActivityDetails activity={activity} period={period} metric={metric} choose={setMetric}/> :
       <p className="live-muted">{t('현재 체인의 활동 자료를 확인 중이에요')}</p>}
-  </section>
+    </section>
+  </>
 }
 
 function ActivityDetails({activity,period,metric,choose}:{
@@ -47,7 +51,7 @@ function ActivityDetails({activity,period,metric,choose}:{
     .sort((left,right)=>(right.counts[selected]??0)-(left.counts[selected]??0)||left.id.localeCompare(right.id))
   const rankedSeasons = window.seasons.filter(row=>(row.counts[selected]??0)>0)
     .sort((left,right)=>(right.counts[selected]??0)-(left.counts[selected]??0)||left.name.localeCompare(right.name))
-  const recent=activity.recent.filter(row=>row.metric===selected && Date.parse(row.at)>=from)
+  const recent=activity.chain==='base'?[]:activity.recent.filter(row=>row.metric===selected && Date.parse(row.at)>=from)
     .sort((left,right)=>right.at.localeCompare(left.at)).slice(0,6)
   return <>
     <div className="objekt-activity-figures" role="group" aria-label={t('활동 종류')}>

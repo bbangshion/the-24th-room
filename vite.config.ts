@@ -1,3 +1,4 @@
+import { objektCardIndex } from './scripts/objektCardIndex'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -5,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   base: './',
   worker: { format: 'es' },
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), objektCardIndex()],
   build: { target: 'es2021', reportCompressedSize: true,
     rollupOptions: {output:{manualChunks(id){
       if (/\/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react-runtime'

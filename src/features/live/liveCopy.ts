@@ -61,3 +61,30 @@ registerCopy({
   '보관 원본 재생': ['Play archived original','保存した原本を再生'],
   '재생에 실패했어요. 공식 임베드나 원문에서 열 수 있어요': ['Playback failed. Open the official embed or the original post','再生できませんでした。公式埋め込みまたは元の投稿で開けます'],
 })
+
+registerCopy({
+  'Objekt 전송·스핀':['Objekt Transfers & Spins','Objekt 転送・スピン'],
+  '스핀 투입':['Spin inputs','スピン投入'],
+  '1분마다 확인':['Checks every minute','1分ごとに確認'],
+  '집계 기준':['Through','集計時点'],
+  '1분간 집계':['1-minute totals','1分間の集計'],
+  '첫 1분 집계를 기다리고 있어요':['Waiting for the first complete minute','最初の1分間を集計中'],
+  '종류별 최신 4장':['Latest 4 per type','種類別の直近4枚'],
+  '활동별 카드 보기':['Cards by activity','種類別に表示'],
+  '전체 보기':['Show all','すべて表示'],
+  '도감에서 보기':['View in catalogue','図鑑で見る'],
+  '사진 크게 보기':['Enlarge photo','写真を拡大'],
+  '{0} 기록':['{0} history','{0}の記録'],
+  '이 종류의 최신 기록이 아직 없어요':['No recent cards of this type yet','この種類の記録はまだありません'],
+  '최신 활동 연결을 확인해 주세요':['Recent activity is unavailable','最新の記録を取得できません'],
+  '전송에는 교환과 선물이 포함될 수 있어요. 스핀은 투입한 카드 수로 집계해요.':['Transfers can include trades and gifts. Spins count cards submitted.','転送には交換やプレゼントが含まれます。スピンは投入枚数を集計します。'],
+  '확인된 시점까지 표시하고 있어요':['Showing the last verified records','最終確認時点の記録を表示しています'],
+})
+
+registerCopy({
+  '이 1분 동안 {0}장 중 {1}장':['This minute · {1} of {0} cards','この1分間 · {0}枚中{1}枚'],
+  '이 1분의 카드 더 보기':['More from this minute','この1分間のカードをもっと見る'],
+  '숫자를 누르면 그 1분의 카드를 볼 수 있어요':['Select a count to see cards from that minute','数字を押すとその1分間のカードを表示します'],
+  '이 구간의 카드 정보가 부족해요':['No card details for this minute','この1分間のカード情報がありません'],
+  '이 1분 동안 해당 활동이 없었어요':['No such activity in this minute','この1分間に該当の記録はありません'],
+})
