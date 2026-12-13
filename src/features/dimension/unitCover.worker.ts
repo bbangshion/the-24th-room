@@ -1,3 +1,5 @@
+import type { Recap } from '../daily/recap'
+import type { Level } from '../../../supabase/functions/_shared/daily'
 import { coverSize,drawUnitCover } from './unitCover'
 import type { UnitCoverDraft } from './unitCover'
 export type CoverReply={blob:Blob}|{unsupported:true}|{failed:true}
@@ -13,6 +15,15 @@ async function exportCover(draft:UnitCoverDraft):Promise<CoverReply> {
   }finally{surface.width=0;surface.height=0}
 }
 
-self.addEventListener('message',(event:MessageEvent<UnitCoverDraft>)=>{
-  void exportCover(event.data).then(result=>self.postMessage(result),()=>self.postMessage({failed:true} satisfies CoverReply))
+export type DailyRequest={kind:'daily';day:string;level:Level}|{kind:'recap';draft:Recap}
+self.addEventListener('message',(event:MessageEvent<UnitCoverDraft|DailyRequest>)=>{
+  const request=event.data
+  if('kind' in request){
+    const work=request.kind==='daily'
+      ? import('../../../supabase/functions/_shared/daily').then(m=>({plan:m.dailyPlan(request.day,request.level)}))
+      : import('../daily/recap').then(async m=>({blob:await m.drawRecap(request.draft)}))
+    void work.then(result=>self.postMessage(result),()=>self.postMessage({failed:true}))
+    return
+  }
+  void exportCover(request).then(result=>self.postMessage(result),()=>self.postMessage({failed:true} satisfies CoverReply))
 },{once:true})

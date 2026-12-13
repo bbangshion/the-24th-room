@@ -1,4 +1,4 @@
-// THE 24TH ARCHIVE v7.5 · Step 10 · Supabase Edge Function "objekt-sync"
+// THE 24TH ARCHIVE v8.0 · Step 10 · Supabase Edge Function "objekt-sync"
 // Read-only ERC-721 observer. No wallet, transaction submission, or user input for RPC destinations.
 type Setting = (key: string) => string | undefined
 type Runtime = { env: {get: Setting}, serve: (handler:(req: Request)=>Promise<Response>)=>unknown }
@@ -15,12 +15,12 @@ type Card = Edition & {label:string, editionId:string, season:string, members:st
 type Metadata = Card | false
 type Row = {detail?:(Omit<Card,"label"|"editionId"> & {tokenId:string}),id:string,at:string,metric:Metric,units:1,label:string,editionId:string}
 type Checkpoint = {minute?:Minute,first:number,at:number,cursor:number,anchor:string|null,totals:Totals,last:Row[]}
-type Event = {ms:number, id:string, anchor:string, index:number, metric:Metric|null, token:string}
+type Event = {tx?:string, ms:number, id:string, anchor:string, index:number, metric:Metric|null, token:string}
 type Boundary = {ms:number,value:Totals}
 type Problem = 'rpc'|'limit'|'metadata'|'schema'|'history'|'database'|'configuration'|'delayed'
 type Db = (name:string,body:Json)=>Promise<unknown>
 type Indexed = {n:Counts, m?:Record<string,Counts>,s?:Record<string,Counts>}
-type Result = {next_doc: Checkpoint|null,additions:Record<string,Metadata>,boundaries:Boundary[],reading:Json|null,problem:Problem|null}
+type Result = {delta?:Delta,next_doc: Checkpoint|null,additions:Record<string,Metadata>,boundaries:Boundary[],reading:Json|null,problem:Problem|null}
 
 // Address definitions: https://github.com/teamreflex/cosmo-web/blob/main/packages/util/src/index.ts
 // A spin is counted per Objekt sent to this address, not per draw or paid trade.
@@ -143,7 +143,8 @@ export function decodeLogs(raw:unknown,start:number,stop:number):Event[]{
     const metric=to===zero||from===to||from===spin?null:from===zero?'minted':to===spin?'spun':'sent'
     const token=BigInt(x.topics[3]).toString()
     ensure(/^[1-9]\d{0,17}$/.test(token),'rpc')
-    return {ms,index,id,anchor:x.blockHash+':'+index,token,metric}
+    const tx=typeof x.transactionHash==='string'&&/^0x[a-f0-9]{64}$/i.test(x.transactionHash)?x.transactionHash.toLowerCase():undefined
+    return {ms,index,id,tx,anchor:x.blockHash+':'+index,token,metric}
   }).sort((a,b)=>a.ms-b.ms||a.index-b.index)
 }
 
@@ -309,6 +310,37 @@ async function getEntries(rows:Event[],db:Db,reader:typeof fetch,until:number,pa
 
 // Persist only the verified prefix. Within a large block, resume at the next log, checking the
 // last consumed event against the block hash and log index to prevent double counting.
+type Slice = { ms:number, edition:string, sent:number, spun:number, minted:number }
+type BatchTx = { ms:number, tx:string, metric:'sent'|'spun', units:number, edition:string }
+type Delta = { prefixes:Boundary[], flows:Slice[], trades:BatchTx[], start:number, cursor:number }
+export function rollup(start:number,cursor:number) {
+  const delta:Delta={start,cursor,prefixes:[],flows:[],trades:[]}
+  const flows=new Map<string,Slice>(), trades=new Map<string,BatchTx>()
+  let next=(Math.floor(start/60000)+1)*60000
+  function close(ms:number,totals:Totals) {
+    for(;next<=ms;next+=60000)delta.prefixes.push({ms:next,value:structuredClone(totals)})
+  }
+  function take(e:Event,c:Metadata) {
+    if(!c||!e.metric)return
+    const ms=Math.floor(e.ms/60000)*60000
+    const edition=c.editionId==='atom01-kr-e-000z'?'atom01-kre-000z':c.editionId
+    const key=ms+'/'+edition
+    let row=flows.get(key)
+    if(!row){row={ms,edition,...empty()};flows.set(key,row);delta.flows.push(row)}
+    row[e.metric]++
+    // Transfers are grouped by their real transaction hash across partial-block retries.
+    if(e.metric==='minted'||!e.tx)return
+    const id=e.tx+'/'+e.metric
+    let group=trades.get(id)
+    if(!group){
+      group={ms:e.ms,tx:e.tx,metric:e.metric,units:0,edition}
+      trades.set(id,group)
+      delta.trades.push(group)
+    }
+    group.units++
+  }
+  return {delta,close,take}
+}
 export function apply(doc:Checkpoint,rows:Event[],stop:number,known:Map<string,Metadata>,initial:boolean) {
   const boundaries:Boundary[]=[]
   let lastAtBoundary:Row[]=[]
@@ -317,14 +349,17 @@ export function apply(doc:Checkpoint,rows:Event[],stop:number,known:Map<string,M
     lastAtBoundary=doc.last.filter(r=>Date.parse(r.at)<ms&&Date.parse(r.at)>=ms-30*day)
   }
   if(initial)mark(doc.first)
+  const market=rollup(doc.at,doc.cursor)
   const skip=doc.cursor
   if(skip>0)ensure(rows[skip-1]?.ms===doc.at&&rows[skip-1]?.anchor===doc.anchor,'history')
   let count=skip
-  while(count<rows.length) {
+  while(count<rows.length&&count-skip<900) {
     const e=rows[count]!
     const card=e.metric===null?false:known.get(e.token)
     if(card===undefined)break
     for(let t=floor5(doc.at)+step;t<=e.ms;t+=step)mark(t)
+    market.close(e.ms,doc.totals)
+    market.take(e,card)
     advanceMinute(doc,e.ms)
     doc.at=e.ms
     addOne(doc,e,card)
@@ -332,6 +367,7 @@ export function apply(doc:Checkpoint,rows:Event[],stop:number,known:Map<string,M
   }
   const end=rows[count]?.ms??stop
   for(let t=floor5(doc.at)+step;t<=end;t+=step)mark(t)
+  market.close(end,doc.totals)
   advanceMinute(doc,end)
   doc.at=end
   doc.cursor=0
@@ -342,7 +378,7 @@ export function apply(doc:Checkpoint,rows:Event[],stop:number,known:Map<string,M
     doc.cursor=count-i-1
     doc.anchor=rows[count-1]!.anchor
   }
-  return {boundaries,lastAtBoundary,all:count===rows.length,done:count-skip}
+  return {delta:market.delta,boundaries,lastAtBoundary,all:count===rows.length,done:count-skip}
 }
 
 async function batch(before:unknown,db:Db,reader:typeof fetch,until:number){
@@ -375,6 +411,8 @@ async function batch(before:unknown,db:Db,reader:typeof fetch,until:number){
   ensure(rows.length,'rpc')
   if(doc.cursor>0)ensure(rows[doc.cursor-1]?.ms===begin&&rows[doc.cursor-1]?.anchor===doc.anchor,'history')
   const page=rows.slice(doc.cursor,doc.cursor+900)
+  // A missing transfer hash cannot safely be attributed to a sweep. Retry this range.
+  ensure(page.every(r=>r.metric!=='sent'&&r.metric!=='spun'||r.tx!==undefined),'rpc')
   const sample=page.find(r=>r.metric)
   if(initial&&sample){
     const result=await rpc('eth_call',[{to:contract,data:'0xc87b56dd'+BigInt(sample.token).toString(16).padStart(64,'0')},'latest'])
@@ -394,7 +432,7 @@ async function batch(before:unknown,db:Db,reader:typeof fetch,until:number){
     reading=makeFeed(point.ms,doc.first,point.value,out.lastAtBoundary,history as Record<string,Indexed>)
   }
   const problem:Problem|null=error??(head-doc.at>2*step?'delayed':null)
-  return {next_doc:doc,additions,boundaries:out.boundaries,reading,problem}
+  return {next_doc:doc,additions,boundaries:out.boundaries,reading,problem,delta:out.delta}
 }
 
 async function run(k:string,db:Db,reader:typeof fetch,deadline:number,configured:boolean) {
@@ -406,7 +444,10 @@ async function run(k:string,db:Db,reader:typeof fetch,deadline:number,configured
     result=await batch(lock.doc,db,reader,deadline)
   }
   catch(e){result={...emptyBatch(),problem:code(e,'schema')}}
-  const ok=await db('finish',{lock_id:lock.lease,...result})
+  const {delta,...legacy}=result
+  const ok=delta
+    ? await db('finish8',{lock_id:lock.lease,...legacy,delta})
+    : await db('finish',{lock_id:lock.lease,...legacy})
   if(ok!==true)return 409
   if(result.problem&&result.problem!=='delayed'){
     console.warn('Objekt sync retained the last published reading',result.problem)

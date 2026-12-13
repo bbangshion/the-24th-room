@@ -1,19 +1,21 @@
 import '../../i18n/v7-nav'
 import { memberNames, nameFor, optionsForMembers, recordText } from '../../i18n/records'
 import { t } from '../../i18n/locale'
-import { ArrowUpRight } from 'lucide-react'
-import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react'
+import { useSearch } from '../command/useSearch'
+import { badges, examples, kind, route } from '../command/CommandPalette'
+import { ArrowUpRight, Search as SearchIcon } from 'lucide-react'
+import { lazy, Suspense, useRef, useMemo, useState } from 'react'
 import { dateText } from '../../app/dates'
 import { href } from '../../app/routes'
 import type { IntranetRoute } from '../../app/routes'
 import { PhotoModal, VideoModal } from '../../components/Cards'
 import { ObjektModal } from '../objekt/ObjektCards'
 import { ReleaseList } from '../../components/Statistics'
-import { Empty, Eyebrow, FeedNote, Heading, Pagination, SectionTitle, Select, TextLink, TextSearch, formatted, usePagination } from '../../components/ui'
-import { core, dimensionIndex, dimensionOptions, dimensions, eventLabels, members, releases, videoLabels } from '../../data/catalog'
+import { Empty, Eyebrow, FeedNote, Heading, Pagination, SectionTitle, Select, TextLink, TextSearch, formatted } from '../../components/ui'
+import { core, dimensionIndex, dimensionOptions, dimensions, members, releases, videoLabels } from '../../data/catalog'
 import { useFeed } from '../../data/DataSyncService'
-import type { MemberId, Objekt, Photo, Video } from '../../data/model'
-import { matchWords, recordIndex, searchText, sortedOptions } from '../../data/search'
+import type { Objekt, Photo, Video } from '../../data/model'
+import { matchWords, recordIndex, sortedOptions } from '../../data/search'
 import Schedule from './Schedule'
 import Gravity from '../gravity/Gravity'
 import { useGravityFeed } from '../../data/CompetitionFeeds'
@@ -22,64 +24,76 @@ import type { GravityRecord } from '../../data/competitions'
 const EraReplay=lazy(()=>import('../era/EraReplay'))
 const archiveTabs=[['search','통합 검색'],['era','활동기 다시 보기'],['dimensions','디멘션'],['gravity','Gravity'],['schedule','캘린더'],['discography','디스코그래피'],['sources','자료 출처']] as const
 const tabs = new Map<string,string>(archiveTabs)
-const kinds=[['all','전체 자료'],['member','멤버'],['dimension','디멘션'],['photo','사진'],['objekt','Objekt'],['video','영상'],['release','음반'],['activity','활동']] as const
-const kindLabel=new Map<string,string>(kinds)
-const all = ['all','전체'] as const
-type Entry={id:string;kind:string;title:string;meta:string;index:string;members:MemberId[];dimension?:string;era?:string;year?:string;date?:string;url?:string;from?:string;preview?:Photo|Objekt|Video}
-
-function Search({ params }: {params:URLSearchParams}) {
-  const archive=useFeed('archive'), clips=useFeed('videos'), latest=useFeed('latest')
-  const [query,setQuery]=useState(params.get('q') || '')
-  const [kind,setKind]=useState(params.get('type') || 'all')
-  const record=params.get('record')
+const kinds=[['all','전체 자료'],['member','멤버'],['dimension','디멘션'],['photo','사진'],['objekt','Objekt'],['video','영상'],['release','음반'],['activity','활동'],['gravity','Gravity'],['episode','배지전쟁']] as const
+const all=['all','전체'] as const
+function Search({params}:{params:URLSearchParams}) {
+  const [query,setQuery]=useState(params.get('q')||'')
+  const [filters,setFilters]=useState({
+    kind:params.get('type')||'all',member:params.get('member')||'all',dimension:params.get('dimension')||'all',
+    era:params.get('era')||'all',year:params.get('year')||'all',record:params.get('record')||'',page:1,
+  })
+  const {response,years,eras}=useSearch(query,true,filters)
+  const rows=response?.results??[]
+  const [selected,setSelected]=useState<Photo|Objekt|Video>()
+  const [focus,highlight]=useState(-1)
+  const section=useRef<HTMLDivElement>(null)
   const [dismissed,setDismissed]=useState(false)
-  const [member,setMember]=useState(params.get('member') || 'all')
-  const [dimension,setDimension]=useState(params.get('dimension') || 'all')
-  const [era,setEra]=useState(params.get('era') || 'all')
-  const [year,setYear]=useState(params.get('year') || 'all')
-  const [selected,setSelected]=useState<Photo|Objekt|Video|null>(null)
-  const deferred=useDeferredValue(query)
-  const linked=record && (kind==='photo' ? archive.value.photos.find(item=>item.id===record) :
-    kind==='objekt' ? archive.value.objekts.find(item=>item.id===record) : undefined)
-  const opened=selected || (!dismissed ? linked : undefined)
-  const close=()=>{setSelected(null);setDismissed(true)}
-  const entries=useMemo<Entry[]>(()=>[
-    ...members.map(row=>({id:row.id,kind:'member',title:`${row.id} ${row.ko}`,meta:row.en,index:searchText(`${row.id} S${row.index} ${row.ko} ${row.en} ${row.fullName} ${row.fullNameEn}`),members:[row.id],dimension:row.representative,year:row.reveal.slice(0,4),url:href('members',row.id)})),
-    ...dimensions.map(row=>({id:row.id,kind:'dimension',title:row.title,meta:row.highlight || dateText(row.date),index:recordIndex({...row,dimension:row.id,detail:row.highlight}),members:row.members,dimension:row.id,era:row.highlight,year:row.date.slice(0,4),url:href('archive','dimensions',{dimension:row.id})})),
-    ...latest.value.events.map(row=>({id:row.id,kind:'activity',title:row.title,meta:eventLabels[row.type],index:recordIndex(row),members:row.members,dimension:row.dimension,era:row.era,year:row.date.slice(0,4),date:row.date,from:row.source})),
-    ...releases.map(row=>({id:row.id,kind:'release',title:row.title,meta:row.artist,index:recordIndex({...row,detail:row.tracks.map(track=>track.title).join(' ')}),members:row.members,dimension:row.dimension,year:row.date.slice(0,4),date:row.date,from:row.source})),
-    ...archive.value.photos.map(row=>({id:row.id,kind:'photo',title:row.title,meta:row.era || memberNames(row.members),index:recordIndex(row),members:row.members,dimension:row.dimension,era:row.era,year:row.date?.slice(0,4) || row.year,date:row.date,preview:row})),
-    ...clips.value.items.map(row=>({id:row.id,kind:'video',title:row.title,meta:videoLabels[row.kind],index:recordIndex(row),members:row.members,dimension:row.dimension,era:row.era,year:row.date?.slice(0,4),date:row.date,preview:row})),
-    ...archive.value.objekts.map(row=>({id:row.id,kind:'objekt',title:row.title,meta:`${row.season} · ${row.klass}`,index:recordIndex(row),members:row.members,dimension:row.dimension,era:row.era,year:row.date?.slice(0,4),date:row.date,preview:row})),
-  ],[archive.value,clips.value,latest.value])
-  const years=useMemo(()=>sortedOptions(entries.map(row=>row.year),'desc'),[entries])
-  const eras=useMemo(()=>sortedOptions(entries.map(row=>row.era)),[entries])
-  const rows=useMemo(()=>{
-    const words=searchText(deferred).split(' ').filter(Boolean)
-    return entries.filter(row=>(kind==='all'||row.kind===kind)&&(!record||row.id===record)&&(member==='all'||row.members.includes(member as MemberId))&&
-      (dimension==='all'||row.dimension===dimension||(row.kind==='member'&&dimensionIndex.get(dimension)?.members.includes(row.members[0])))&&
-      (era==='all'||row.era===era)&&(year==='all'||row.year===year)&&words.every(word=>row.index.includes(word)))
-  },[entries,kind,member,dimension,era,year,deferred,record])
-  const page=usePagination(rows,[query,kind,member,dimension,era,year].join('|'),20)
-  const reset=()=>{if(record) { window.location.hash=href('archive','search'); return } setQuery('');setKind('all');setMember('all');setDimension('all');setEra('all');setYear('all')}
+  const opened=selected||(!dismissed&&filters.record?rows[0]?.preview:undefined)
+  function close(){setSelected(undefined);setDismissed(true)}
+  const update=(next:Partial<typeof filters>)=>{
+    highlight(-1)
+    setFilters(old=>({...old,record:'',page:1,...next}))
+  }
+  const change=(s:string)=>{setQuery(s);update({})}
+  const reset=()=>{
+    if(params.get('record')){window.location.hash=href('archive','search');return}
+    setQuery('');update({kind:'all',member:'all',dimension:'all',era:'all',year:'all'})
+  }
+  const options=(list:string[],selected:string)=>[all,...Array.from(new Set([...list,...(selected==='all'?[]:[selected])])).map(value=>[value,value] as const)]
   return <section aria-label={t('통합 검색')}>
-    <TextSearch label={t('WAV 아카이브 검색')} value={query} onChange={setQuery} placeholder={t('멤버, 디멘션, 활동 또는 영상 제목')} className="archive-search"/>
-    <div className="filters archive-filters"><Select label={t('자료 유형')} value={kind} onChange={setKind} choices={kinds}/>
-      <Select label={t('멤버')} value={member} onChange={setMember} choices={[all,...optionsForMembers()]}/><Select label={t('디멘션')} value={dimension} onChange={setDimension} choices={[all,...dimensionOptions]}/>
-      <Select label={t('활동기')} value={era} onChange={setEra} choices={[all,...eras]}/><Select label={t('연도')} value={year} onChange={setYear} choices={[all,...years]}/>
+    <label className="field search-field archive-search"><span>{t('WAV 아카이브 검색')}</span><span className="search-input">
+      <SearchIcon size={17} aria-hidden/><input type="search" value={query} maxLength={160} placeholder={t('멤버, 디멘션, 활동 또는 영상 제목')}
+        aria-controls="archive-results" aria-activedescendant={focus>=0?'hit-'+focus:undefined}
+        onChange={e=>change(e.currentTarget.value)} onKeyDown={e=>{
+          if(e.nativeEvent.isComposing||!rows.length)return
+          if(e.key==='Enter'){
+            e.preventDefault()
+            section.current?.querySelector<HTMLElement>('#hit-'+Math.max(focus,0))?.click()
+          }else if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+            e.preventDefault()
+            const next=focus<0?(e.key==='ArrowDown'?0:rows.length-1):(focus+(e.key==='ArrowDown'?1:-1)+rows.length)%rows.length
+            highlight(next);document.getElementById('hit-'+next)?.scrollIntoView({block:'nearest'})
+          }else if(e.key==='Escape')highlight(-1)
+        }}/>
+    </span></label>
+    {!query&&!filters.record&&<div className="command-examples">{examples.slice(0,3).map(s=><button className="small-link" type="button" key={s} onClick={()=>change(t(s))}>{t(s)} ↗</button>)}</div>}
+    <p className="feed-note">{t('착장은 확인한 사진만 검색돼요. 날짜에 전후를 붙이면 앞뒤 3일을 찾아요')} · {t('단체 사진의 착장 태그는 사진 전체를 기준으로 해요')}</p>
+    <div className="filters archive-filters"><Select label={t('자료 유형')} value={filters.kind} onChange={kind=>update({kind})} choices={kinds}/>
+      <Select label={t('멤버')} value={filters.member} onChange={member=>update({member})} choices={[all,...optionsForMembers()]}/>
+      <Select label={t('디멘션')} value={filters.dimension} onChange={dimension=>update({dimension})} choices={[all,...dimensionOptions]}/>
+      <Select label={t('활동기')} value={filters.era} onChange={era=>update({era})} choices={options(eras,filters.era)}/>
+      <Select label={t('연도')} value={filters.year} onChange={year=>update({year})} choices={options(years,filters.year)}/>
       <button type="button" onClick={reset} className="button outline reset-button">{t('필터 초기화')}</button></div>
-    <FeedNote fallback={archive.status==='fallback'||clips.status==='fallback'}/><p className="result-count" aria-live="polite">{t('검색 결과 {0}건',formatted(rows.length))}</p>
-    <div className="search-results" ref={page.section}>{page.rows.map(row=>{
-      const body=<><span className="meta-label">{t(kindLabel.get(row.kind) || row.kind)}</span><div><strong>{row.kind==='member' ? `${row.id} ${memberNames(row.members)}` : recordText(row.title)}</strong><span>{recordText(row.meta)}</span></div><span className="row-date">{row.date?dateText(row.date):row.year||''}</span><ArrowUpRight size={17} aria-hidden/></>
-      const key=`${row.kind}:${row.id}`
-      return row.preview?<button key={key} type="button" className="result-row" onClick={()=>setSelected(row.preview || null)}>{body}</button>:
-        <a key={key} className="result-row" href={row.from || row.url} {...(row.from?{target:'_blank',rel:'noopener noreferrer'}:{})}>{body}</a>
+    <FeedNote fallback={!!response?.partial}/>
+    <p className="result-count" aria-live="polite">{!response?t('검색 결과를 불러오는 중'):response.failed?t('검색 인덱스를 열 수 없어요'):t('검색 결과 {0}건',formatted(response.total??0))}</p>
+    <div className="search-results" id="archive-results" ref={section}>{rows.map((row,i)=>{
+      const media=row.preview
+      const meta=media?.kind==='objekt'?media.season+' · '+media.klass:media?.kind==='photo'?row.era??memberNames(row.members):
+        media?videoLabels[media.kind]:row.dimension?dimensionIndex.get(row.dimension)?.title:memberNames(row.members)
+      const body=<><span className="meta-label">{t(kind[row.type])}</span>
+        <div><strong>{row.type==='member'?row.id+' '+memberNames(row.members):recordText(row.title)}</strong><span>{recordText(meta)}{row.reasons.length?' · '+row.reasons.map(k=>t(badges[k])).join(' · '):''}</span></div>
+        <span className="row-date">{row.date?dateText(row.date):''}</span><ArrowUpRight size={17} aria-hidden/></>
+      const item={className:'result-row',id:'hit-'+i,'data-cursor':focus===i}
+      const key=row.type+':'+row.id
+      return media?<button key={key} type="button" {...item} onClick={()=>setSelected(media)}>{body}</button>:
+        <a key={key} {...item} href={route(row)}>{body}</a>
     })}</div>
-    {!rows.length&&<Empty action={<button type="button" className="button outline" onClick={reset}>{t('필터 초기화')}</button>}>{t('맞는 자료가 없어요')}</Empty>}
-    <Pagination page={page.page} size={page.size} total={rows.length} change={page.move}/>
-    {opened && (opened.kind==='photo'?<PhotoModal photo={opened} onClose={close}/>:opened.kind==='objekt'?<ObjektModal item={opened} onClose={close}/>:<VideoModal video={opened} onClose={close}/>)}
+    {response&&!response.failed&&!rows.length&&<Empty action={<button type="button" className="button outline" onClick={reset}>{t('필터 초기화')}</button>}>{t('맞는 자료가 없어요')}</Empty>}
+    <Pagination page={filters.page} size={20} total={response?.total??0} change={page=>{update({page});section.current?.scrollIntoView({block:'start'})}}/>
+    {opened&&(opened.kind==='photo'?<PhotoModal photo={opened} onClose={close}/>:opened.kind==='objekt'?<ObjektModal item={opened} onClose={close}/>:<VideoModal video={opened} onClose={close}/>)}
   </section>
 }
+
 
 function GravityBacklinks({ items, selected }: { items?:GravityRecord[]; selected?:string|null }) {
   if (!items?.length) return null

@@ -1,0 +1,6 @@
+[functions.super-task]
+verify_jwt = false
+
+[functions.objekt-sync]
+verify_jwt = false
+

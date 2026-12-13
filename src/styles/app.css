@@ -812,3 +812,4 @@ html{scroll-behavior:smooth}
   .header-actions .icon-button{width:33px;height:35px}
   .language-switch button{min-width:24px}
 }
+.result-row[data-cursor=true]{outline:1px solid var(--focus);outline-offset:-1px;color:var(--accent);background:var(--panel)}

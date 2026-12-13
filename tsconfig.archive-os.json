@@ -1,5 +1,20 @@
 {
   "extends": "./tsconfig.json",
-  "compilerOptions": { "types": ["node"] },
-  "include": ["scripts/sync-archive-os.ts", "scripts/archive-os/*.ts", "workers/archive-pulse/*.ts", "supabase/functions/archive-pulse/*.ts", "supabase/functions/objekt-sync/*.ts"]
+  "compilerOptions": {
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "scripts/sync-archive-os.ts",
+    "scripts/archive-os/*.ts",
+    "workers/archive-pulse/*.ts",
+    "supabase/functions/archive-pulse/*.ts",
+    "supabase/functions/objekt-sync/*.ts",
+    "supabase/functions/super-task/*.ts",
+    "supabase/functions/_shared/*.ts",
+    "tests/v8/*.ts",
+    "tests/browser/v8.spec.ts",
+    "vitest.config.ts"
+  ]
 }

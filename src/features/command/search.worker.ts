@@ -2,10 +2,10 @@ import core from '../../data/core.json'
 import { fromFeed } from '../../data/feedValidation'
 import type { Core, Dataset, Datasets } from '../../data/model'
 import type { BadgeIndex, GravityIndex } from '../../data/competitions'
-import { makeSearchIndex, rankSearch } from './rank'
+import { makeSearchIndex, searchPage } from './rank'
 
-type Request = { id:number; base:string; query:string; semantic:boolean }
-let cached: { at:number; index:ReturnType<typeof makeSearchIndex>; partial:boolean } | undefined
+import type { SearchRequest, SearchReply } from './rank'
+let cached: { at:number; index:ReturnType<typeof makeSearchIndex>; partial:boolean; retained?:boolean } | undefined
 let pending: Promise<NonNullable<typeof cached>> | undefined
 const refreshAfter=300_000
 async function download(base:string,name:string) {
@@ -37,15 +37,21 @@ async function load(base:string) {
   return { at:Date.now(),partial:archive[1]||videos[1]||latest[1],
     index:makeSearchIndex({core:core as Core,archive:archive[0],videos:videos[0],latest:latest[0],gravity,badges}) }
 }
-self.addEventListener('message',async (event:MessageEvent<Request>)=>{
-  const {id,base,query,semantic}=event.data
-  try {
-    if (!cached || Date.now()-cached.at>refreshAfter) {
-      pending ??= load(base).finally(()=>{pending=undefined})
-      cached=await pending
+const latestByView=new Map<boolean,number>()
+self.addEventListener('message',async(event:MessageEvent<SearchRequest>)=>{
+  const {id,base,query,semantic,filters}=event.data
+  latestByView.set(!!filters,id)
+  try{
+    if(!cached||Date.now()-cached.at>refreshAfter){
+      pending??=load(base).finally(()=>{pending=undefined})
+      const next=await pending.catch((err:unknown)=>{
+        if(!cached)throw err
+        return {...cached,partial:true,retained:true,at:Date.now()-refreshAfter+30000}
+      })
+      if(!cached||!next.partial||cached.partial&&!cached.retained)cached=next
+      else cached={...cached,partial:true,retained:true,at:Date.now()-refreshAfter+30000}
     }
-    self.postMessage({id,partial:cached.partial,results:rankSearch(query,cached.index,semantic)})
-  } catch {
-    self.postMessage({id,failed:true})
-  }
+    if(latestByView.get(!!filters)!==id||!query&&!filters)return
+    self.postMessage({id,partial:cached.partial,...searchPage(query,cached.index,semantic,filters)} satisfies SearchReply)
+  }catch{self.postMessage({id,failed:true} satisfies SearchReply)}
 })
