@@ -1,5 +1,5 @@
 import { activityTitle, memberName, memberNames, recordText } from '../i18n/records'
-import { t } from '../i18n/locale'
+import { t,registerCopy } from '../i18n/locale'
 import type { ReactNode } from 'react'
 import { Bookmark, Check, Play } from 'lucide-react'
 import { useState } from 'react'
@@ -56,19 +56,36 @@ export function PhotoModal({ photo, onClose }: {photo:Photo;onClose:()=>void}) {
       </div></div>
   </Modal>
 }
+registerCopy({
+  '팬 직캠':['Fan-shot','ファン撮影'],
+  '방송사 직캠':['Broadcaster','放送局'],
+  '같은 채널과 제목의 다른 업로드':['Other uploads with the same title and channel','同じチャンネル・同じタイトルの別の投稿'],
+  '제목 날짜':['Title date','タイトルの日付'],
+  '게시일':['Published','公開日'],
+  '사진 기록':['Photo records','写真記録'],
+})
+function videoDate(v:Video){
+  if(!v.date)return ''
+  const prefix=v.dateBasis==='title'?t('제목 날짜'):v.dateBasis==='published'?t('게시일'):''
+  return (prefix?prefix+' ':'')+dateText(v.date)
+}
+export function inHistory(video:Video,history:Record<string,string>){
+  return !!history[video.id]||!!video.alternateIds?.some(id=>history[id])
+}
 export function VideoCard({ video, open, interactive = true }: {video:Video;open:()=>void;interactive?:boolean}) {
   const state=useWav()
-  const saved=!!state.saved[video.id]
-  const watched=!!state.watched[video.id]
+  const saved=inHistory(video,state.saved)
+  const watched=inHistory(video,state.watched)
   return <article className="media-card video-card" data-video-id={video.id}>
     <button type="button" className="media-hit" onClick={open} aria-label={t('{0} 재생',recordText(video.title))}>
       <VideoThumbnail id={video.id} unavailable={video.unavailable}/>
       <span className="video-play"><Play aria-hidden size={17} fill="currentColor"/></span>
     </button>
-    <div className="media-info"><div className="mini-meta">{t(videoLabels[video.kind])}<span>{video.date?dateText(video.date):''}</span></div><h3><button type="button" onClick={open}>{recordText(video.title)}</button></h3>
+    <div className="media-info"><div className="mini-meta">{video.fanFocus?t('팬 직캠'):video.broadcast?.cut==='focus'?t('방송사 직캠'):t(videoLabels[video.kind])}<span>{videoDate(video)}</span></div>
+      {video.kind==='fancam'&&video.channel&&<p className="focus-channel">{video.channel}</p>}<h3><button type="button" onClick={open}>{recordText(video.title)}</button></h3>
       {interactive && <div className="card-actions">
-        <button type="button" aria-label={t('{0} 시청 {1}',video.title,t(watched?'취소':'완료'))} aria-pressed={watched} onClick={()=>toggleItem('watched',video.id)}><Check size={15} aria-hidden/>{watched?t('시청 완료'):t('시청 체크')}</button>
-        <button type="button" aria-label={t('{0} 보관 {1}',video.title,t(saved?'해제':'등록'))} aria-pressed={saved} onClick={()=>toggleItem('saved',video.id)}><Bookmark size={15} aria-hidden/>{saved?t('보관됨'):t('보관')}</button>
+        <button type="button" aria-label={t('{0} 시청 {1}',video.title,t(watched?'취소':'완료'))} aria-pressed={watched} onClick={()=>toggleItem('watched',video.id,video.alternateIds)}><Check size={15} aria-hidden/>{watched?t('시청 완료'):t('시청 체크')}</button>
+        <button type="button" aria-label={t('{0} 보관 {1}',video.title,t(saved?'해제':'등록'))} aria-pressed={saved} onClick={()=>toggleItem('saved',video.id,video.alternateIds)}><Bookmark size={15} aria-hidden/>{saved?t('보관됨'):t('보관')}</button>
       </div>}
     </div>
   </article>
@@ -80,11 +97,13 @@ export function VideoModal({ video,onClose,children,startAt,autoPlay=false }: {a
   return <Modal label={recordText(video.title)} onClose={onClose} className="video-modal">
     {loaded?<iframe className="video-embed" title={recordText(video.title)} src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&playsinline=1${start?'&start='+start:''}`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>:
       <button type="button" className="video-preview" onClick={()=>setLoaded(true)}><VideoThumbnail id={video.id} unavailable={video.unavailable}/><span className="button primary"><Play size={16} aria-hidden/>{t('YouTube 영상 불러오기')}</span></button>}
-    <div className="photo-caption"><div><p>{video.channel || videoLabels[video.kind]}{video.date?` · ${dateText(video.date)}`:''}</p>
+    <div className="photo-caption"><div><p>{video.channel || videoLabels[video.kind]}{video.date?` · ${videoDate(video)}`:''}</p>
       {video.members.length>0 && <small>{memberNames(video.members)}</small>}{!video.members.length && !!video.tagged?.length && <small>{t('출연 확인 전 ·')+ ' '}{memberNames(video.tagged)}</small>}</div>
       <TextLink href={watchAt(video.id)+(start?'&t='+start+'s':'')} external>{t('YouTube 원문')}</TextLink></div>
-    <div className="card-actions"><button type="button" aria-pressed={!!wav.watched[video.id]} onClick={()=>toggleItem('watched',video.id)}><Check size={16} aria-hidden/>{t('시청 완료 체크')}</button>
-      <button type="button" aria-pressed={!!wav.saved[video.id]} onClick={()=>toggleItem('saved',video.id)}><Bookmark size={16} aria-hidden/>{t('즐겨찾기')}</button></div>
+    {!!video.alternateIds?.length&&<details className="alternate-uploads"><summary>{t('같은 채널과 제목의 다른 업로드')} · {video.alternateIds.length}</summary>
+      <div className="inline-actions">{video.alternateIds.map((id,i)=><TextLink key={id} href={watchAt(id)} external>YouTube {i+2}</TextLink>)}</div></details>}
+    <div className="card-actions"><button type="button" aria-pressed={inHistory(video,wav.watched)} onClick={()=>toggleItem('watched',video.id,video.alternateIds)}><Check size={16} aria-hidden/>{t('시청 완료 체크')}</button>
+      <button type="button" aria-pressed={inHistory(video,wav.saved)} onClick={()=>toggleItem('saved',video.id,video.alternateIds)}><Bookmark size={16} aria-hidden/>{t('즐겨찾기')}</button></div>
     {children}
   </Modal>
 }

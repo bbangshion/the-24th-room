@@ -10,7 +10,7 @@ const sceneNames:Record<string,string>={
   skirt:'skirt|치마|스커트|スカート',dress:'dress|원피스|드레스|ワンピース',sport:'sporty|sportswear|스포티|スポーティー',
   uniform:'school uniform|uniform|교복|制服',concept:'concept photos|concept photo|concept|콘셉트 포토|컨셉 포토|콘셉트|컨셉|コンセプト',
   behind:'behind the scenes|behind|backstage|비하인드|무대 뒤|舞台裏|ビハインド',
-  polaroid:'polaroid|폴라로이드|폴라|ポラロイド',fancam:'fan cam|fancams|fancam|직캠|직켐|チッケム|ファンカム',
+  polaroid:'polaroid|폴라로이드|폴라|ポラロイド',fanFocus:'팬 촬영 직캠|팬직캠|팬직켐|팬 직캠|팬 직켐|팬 촬영|fan filmed|fan shot|ファン撮影',fancam:'fan cam|fancams|fancam|직캠|직켐|직켐|チッケム|ファンカム',
   broadcast:'music show|broadcast|음악방송|음방|音楽番組',photo:'photos|photo|사진|写真',video:'videos|video|영상|動画',
   profile:'profile|프로필|プロフィール',signal:'signal|시그널|シグナル'
 }

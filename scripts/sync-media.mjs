@@ -17,6 +17,8 @@ import {
   objektApi, officialProfile, ytRss,
 } from '../content/curation.mjs'
 
+import {loadIndex,consolidateVideos,discoverFanFocus} from './lib/focus.mjs'
+import {reconcilePhotos} from './lib/albums.mjs'
 const root = new URL('../',import.meta.url)
 const disk = fileURLToPath(root)
 const dataDir=new URL('public/data/',root)
@@ -51,6 +53,7 @@ const artists=core.members.filter(m=>m.feature)
 const dimensionIds=new Set(core.dimensions.map(d=>d.id))
 const memberIds=new Set(core.members.map(m=>m.id))
 const inbox=await json(new URL('content/inbox.json',root))
+const albumLinks=await json(new URL('content/member-photos/links.json',root))
 const initialPhotos=oldArchive.photos.filter(p=>p.origin==='sony')
 
 async function snapshot(label,fn) {
@@ -82,8 +85,20 @@ async function tree(repo) {
       (await fetchBody(`https://api.github.com/repos/bbangshion/${repo}/git/trees/${ref}?recursive=1`,{limit:2_000_000,
         headers:process.env.GITHUB_TOKEN?{Authorization:`Bearer ${process.env.GITHUB_TOKEN}`}:{}})).toString('utf8')
     const content=JSON.parse(raw)
+    if(content.truncated)throw Error('Incomplete upstream file list')
     return {branch:ref, images:new Set(content.tree.filter(r=>r.type==='blob' && r.path.startsWith('public/')).map(r=>r.path))}
-  } catch { return null }
+  } catch {
+    // If the remote tree is unavailable, retain only previously checked asset
+    // paths belonging to this repository and revision.
+    const {branch,revision}=cfg.repositories[repo]
+    const ref=pinned?revision:branch
+    const prefix='https://raw.githubusercontent.com/bbangshion/'+repo+'/'+ref+'/'
+    const images=new Set()
+    for(const row of oldArchive.photos)for(const url of [row.image,row.original]){
+      if(url?.startsWith(prefix+'public/'))images.add(url.slice(prefix.length))
+    }
+    return {branch:ref,images}
+  }
 }
 
 async function personal(member) {
@@ -202,6 +217,12 @@ function checkData(archive,videos,latest) {
 if (verifyOnly) {
   checkData(oldArchive,oldVideo,oldLatest)
   verifyCompetitions(oldGravity,oldBadgeWar,core,oldVideo)
+  const fanRows=oldVideo.items.filter(v=>v.fanFocus)
+  const uploads=oldVideo.items.flatMap(v=>[v.id,...(v.alternateIds??[])])
+  if(new Set(uploads).size!==uploads.length||uploads.some(v=>!videoId(v)))throw Error('Duplicate or invalid upload ID')
+  if(new Set(fanRows.filter(v=>!v.unavailable).flatMap(v=>v.members)).size!==24||
+    fanRows.some(v=>v.members.length!==1||v.kind!=='fancam'||v.official||v.broadcast||!v.channel))throw Error('Review individual fan camera assignments')
+  if(reconcilePhotos(oldArchive.photos,core.members,albumLinks).length!==oldArchive.photos.length)throw Error('Repeated gallery sources')
   const report=await checkCoverage(core,oldArchive,oldVideo,resolve(disk,'public'))
   assertCoverage(report)
   if (JSON.stringify(oldLatest.coverage)!==JSON.stringify(report)) throw new Error('Member coverage report is out of date')
@@ -246,8 +267,17 @@ if (verifyOnly) {
     ...featuredVideos.map(v=>({...v,members:[],official:true,channel:'tripleS official'})),...privateArchives.flatMap(r=>r.videos),...oldVideo.items]
     .filter(r=>!r.date || r.date<=day))
 
-  const sourceVideos=await withBroadcasts(baseVideos,day,core.members,
+  const broadcastVideos=await withBroadcasts(baseVideos,day,core.members,
     core.releases.flatMap(r=>r.tracks.map(track=>track.title)),pinned || fixture?'':process.env.ARCHIVE_YOUTUBE_API_KEY)
+  const registry=await loadIndex(core.members,day)
+  const saved=oldVideo.items.filter(v=>v.fanFocus&&v.members.length===1).map(v=>({
+    id:v.id,member:v.members[0],title:v.title,channel:v.channel,shot:v.dateBasis==='title'?v.date:undefined,
+    upload:v.published??(v.dateBasis==='published'?v.date:undefined)
+  }))
+  const key=!fixture&&!pinned&&process.env.ARCHIVE_FOCUS_DISCOVERY!=='off'&&process.env.ARCHIVE_YOUTUBE_API_KEY
+  const discovered=key?await discoverFanFocus(core.members,Date.now(),key,fetch,!saved.length):[]
+  const sourceVideos=consolidateVideos(broadcastVideos,[...saved,...registry,...discovered],core.members,day)
+  console.log('Fan camera · '+sourceVideos.filter(v=>v.fanFocus).length+' titles · '+discovered.length+' API matches')
   const known=new Set([...oldArchive.photos,...oldArchive.objekts].flatMap(r=>[r.original,r.image,r.source,r.back]))
   oldVideo.items.forEach(r=>known.add(`https://i.ytimg.com/vi/${r.id}/hqdefault.jpg`))
   oldLatest.events?.forEach(r=>known.add(r.source))
@@ -284,7 +314,7 @@ if (verifyOnly) {
     ...arr(oldLatest.events).filter(r=>!corrections.events.some(item=>item.id===r.id))])
   const gravity = [...new Map([...curatedGravity,...arr(inbox.gravity)].map(row=>[row.id,row])).values()].sort(sortNewest)
   const combined=mergePhotos([...photoRecords,...portraits.photos])
-  const archive={schema:1,photos:mergeAppearances(combined,portraits.appearances),objekts:objectRecords}
+  const archive={schema:1,photos:reconcilePhotos(mergeAppearances(combined,portraits.appearances),core.members,albumLinks),objekts:objectRecords}
   const videos={schema:1,items:videoRecords}
   const {report:coverage,repaired}=await repairCoverage(core,archive,videos,resolve(disk,'public'))
   assertCoverage(coverage)
@@ -318,7 +348,7 @@ if (verifyOnly) {
   const offlineIds=new Set([...badgeIds,...gravities.items.flatMap(row=>row.targets.filter(target=>target.type==='video').map(target=>target.id))])
   const mergedFallback={
     ...fallback,
-    latest:{...fallback.latest,syncedAt,coverage},
+    latest:{...fallback.latest,syncedAt,coverage,totals:latest.totals},
     videos:{schema:1,items:mergeVideos([...videos.items.filter(row=>offlineIds.has(row.id)),...fallback.videos.items])},
   }
   if (jsonText(fallback)!==jsonText(mergedFallback)) await atomically(seedPath,jsonText(mergedFallback))

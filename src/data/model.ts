@@ -70,6 +70,10 @@ export interface BroadcastCut {
   cut:'stage'|'group'|'focus'
 }
 export interface Video extends Linkable {
+  fanFocus?:boolean
+  alternateIds?:string[]
+  dateBasis?:'title'|'published'
+  published?:string
   broadcast?:BroadcastCut
   kind: VideoKind
   official: boolean

@@ -53,7 +53,7 @@ export function makeSearchIndex({core,archive,videos,latest,gravity,badges}: Inp
     ['photo',...outfit(row.id),...(row.collection?[row.collection]:[]),...(/콘셉트|concept/i.test(row.title)?['concept']:[]),...(/프로필|profile/i.test(row.title)?['profile']:[])])
   for(const row of archive.objekts) add({...row,type:'objekt',preview:row},`${row.era ?? ''} ${row.season} ${row.klass} ${row.serial} 포토카드 トレカ`)
   for(const row of videos.items) add({...row,type:'video',preview:row},`${row.broadcast?.show??''} ${row.broadcast?.song??''} ${row.era ?? ''} ${row.kind} ${row.channel ?? ''} ${row.signalKind ?? ''} ${row.official?'official 공식 公式':''}`,
-    ['video',row.kind,...(row.broadcast?['broadcast']:[]),...(/교복|制服|school uniform/i.test(row.title)?['uniform']:[]),...(row.kind==='stage'||row.kind==='fancam'||liveVideo.test(row.title)?['live']:[]),...(row.members.length===24?['full']:[]),...(row.kind==='stage'?['stage']:[])])
+    ['video',row.kind,...(row.fanFocus?['fanFocus']:[]),...(row.broadcast?['broadcast']:[]),...(/교복|制服|school uniform/i.test(row.title)?['uniform']:[]),...(row.kind==='stage'||row.kind==='fancam'||liveVideo.test(row.title)?['live']:[]),...(row.members.length===24?['full']:[]),...(row.kind==='stage'?['stage']:[])])
   for(const row of core.releases) add({...row,type:'release'},`${row.artist} ${row.tracks.map(track=>track.title).join(' ')}`,row.members.length===24?['full']:[])
   for(const row of latest.events) add({...row,type:'activity'},`${row.era ?? ''} ${row.detail ?? ''} ${row.type}`,
     [...(row.members.length===24?['full']:[]),...(['tour','broadcast'].includes(row.type)?['live']:[])])

@@ -4,7 +4,7 @@ import { parseInstagramHistory, parseInstagramMonth, validInstagramMonth } from 
 
 type Result<T> = {path:string;value:T|null}
 
-function useHistoryFile<T>(path:string|undefined, parse:(record:unknown)=>T|null, limit:number) {
+export function useHistoryFile<T>(path:string|undefined, parse:(record:unknown)=>T|null, limit:number) {
   const [result,setResult]=useState<Result<T>>()
   useEffect(()=>{
     if (!path) return

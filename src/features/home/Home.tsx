@@ -90,7 +90,7 @@ export default function Home(_props: {route:IntranetRoute}) {
       <section className="home-additions" aria-label={t('최근 추가된 사진과 영상')}>
         <SectionTitle tag="LATEST ADDITIONS" title={t('최근 들어온 자료')}><TextLink href={href('media','latest')}>{t('공식 영상 피드')}</TextLink></SectionTitle>
         <div className="figures-strip" aria-label={t('현재 카탈로그 규모')}>
-          {[[t('사진'),data.totals.photos],['Objekt',data.totals.objekts],[t('전체 영상'),data.totals.videos],['SIGNAL',data.totals.signal]].map(([label,num])=><div key={label}><span>{label}</span><strong>{formatted(Number(num))}</strong></div>)}
+          {[[t('사진 기록'),data.totals.photos],['Objekt',data.totals.objekts],[t('전체 영상'),data.totals.videos],['SIGNAL',data.totals.signal]].map(([label,num])=><div key={label}><span>{label}</span><strong>{formatted(Number(num))}</strong></div>)}
         </div>
         <div className="home-feed-grid">{data.photos.slice(0,2).map(photo=><PhotoCard key={photo.id} photo={photo} open={()=>setPreview(photo)}/>)}
           {data.videos.filter(video=>video.kind==='signal' || video.title.length>14).slice(0,2).map(video=><VideoCard key={video.id} video={video} interactive={false} open={()=>setPreview(video)}/>)}</div>

@@ -35,7 +35,7 @@ function Picture({urls,name,full,onEmpty}:PhotoProps) {
 }
 const bySearch=(post:InstagramPost)=>searchText([post.caption,post.label,post.day,post.id,'triplescosmos'].filter(Boolean).join(' '))
 
-function PostDialog({post,close}:{post:InstagramPost;close:()=>void}) {
+export function PostDialog({post,close}:{post:InstagramPost;close:()=>void}) {
   const [position,setPosition]=useState(0)
   const [viewer,setViewer]=useState<'cover'|'video'|'embed'|'back'>('cover')
   const count=post.assets.length
@@ -92,7 +92,7 @@ function PostDialog({post,close}:{post:InstagramPost;close:()=>void}) {
   </Modal>
 }
 
-function PostCard({post,open,compact,mirrors}:{post:InstagramPost;open:()=>void;compact:boolean;mirrors:LiveData|null}) {
+export function PostCard({post,open,compact,mirrors}:{post:InstagramPost;open:()=>void;compact:boolean;mirrors:LiveData|null}) {
   const first=post.assets[0]
   const urls=[mirroredUrl(mirrors,post.id,0,'poster'),availableInstagramAsset(first?.preview),
     first?.kind==='image'?mirroredUrl(mirrors,post.id,0,'photo'):undefined,

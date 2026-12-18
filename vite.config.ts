@@ -1,3 +1,4 @@
+import { memberMediaIndex } from './scripts/memberMediaIndex'
 import { memberPhotoIndex } from './scripts/memberPhotoIndex'
 import { objektCardIndex } from './scripts/objektCardIndex'
 import { defineConfig } from 'vite'
@@ -7,7 +8,7 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   base: './',
   worker: { format: 'es' },
-  plugins: [react(), tailwindcss(), objektCardIndex(), memberPhotoIndex()],
+  plugins: [react(), tailwindcss(), objektCardIndex(), memberPhotoIndex(), memberMediaIndex()],
   build: { target: 'es2021', reportCompressedSize: true,
     rollupOptions: {output:{manualChunks(id){
       if (/\/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react-runtime'

@@ -95,7 +95,7 @@ function IndividualRoom({member,openTicket}:{member:Member;openTicket:()=>void})
   const photos=latest.photos.filter(p=>p.members.includes(member.id)).slice(0,3)
   const fallback:Photo={id:`room-portrait-${member.id}`,title:`${memberName(member)} · ASSEMBLE24`,kind:'photo',date:'2024-05-08',era:'ASSEMBLE24',members:[member.id],...member.portrait}
   const record:Photo[]=[...photos]
-  if (member.officialPost) record.push({id:`room-post-${member.id}`,title:t('{0} · ANDLESS 콘셉트 포토',memberName(member)),kind:'photo',members:[member.id],date:member.officialDate,era:'ANDLESS',source:member.officialPost,credit:'tripleS official'})
+  if (member.officialPost) record.push({id:`room-post-${member.id}`,title:memberName(member)+' · LOVE&POP pt.2 · Andless',kind:'photo',members:[member.id],date:member.officialDate,era:'ANDLESS',source:member.officialPost,credit:'tripleS official'})
   record.push(fallback)
   const stamped=!!wav.stamps[member.id]
   const roomAudio=useEditorialAudio()

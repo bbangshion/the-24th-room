@@ -60,6 +60,9 @@ async function read(name:string):Promise<unknown>{
 export async function portraitsForSync(previous:Photo[]) {
   try {
     const inputs=await Promise.all(Array.from({length:6},(_,i)=>read('set-'+i)))
+    const extra=await read('additional')
+    check(Array.isArray(extra)&&extra.length>0&&Array.isArray(inputs[5]),'additional source unavailable')
+    inputs[5]=[...inputs[5],...extra]
     const result=decodePhotos(inputs,await read('appearances'))
     const idSet=new Set(result.photos.map(p=>p.id))
     check(result.photos.length>=8000 && result.appearances.size>0,'unexpected snapshot size')

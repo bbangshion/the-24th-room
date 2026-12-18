@@ -53,6 +53,7 @@ function Portraits({member,photos:catalogue,fallback=false}:{member:Member;photo
   const labels:Record<PhotoGroup,string>={all:t('전체'),concept:t('프로모션'),editorial:t('화보'),behind:t('비하인드'),stage:t('무대'),social:'SNS',fan:t('팬 아카이브'),post:t('X 원문'),other:t('기타')}
   const reset=()=>{changeGroup('all');setScope('all');setYear('all');setEra('all')}
   return <section className="member-portraits" aria-label={t('{0} 사진',memberName(member))}>
+    {member.officialPost&&<p className="feed-note"><TextLink href={member.officialPost} external>LOVE&amp;POP pt.2 · Andless ↗ X</TextLink></p>}
     <div className="portrait-sources" role="group" aria-label={t('사진 유형')}>
       {(Object.keys(labels) as PhotoGroup[]).map(key=>{
         const count=key==='all'?photos.length:filters.groups.get(key)

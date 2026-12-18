@@ -2,18 +2,18 @@ import { MemberPhotos } from './PortraitIndex'
 import { memberName, memberFullName, optionsForMembers, recordText } from '../../i18n/records'
 import { t, getLocale } from '../../i18n/locale'
 import { ArrowLeft, ArrowRight, Heart } from 'lucide-react'
-import { useDeferredValue, useMemo, useState } from 'react'
+import { lazy,Suspense,useDeferredValue, useMemo, useState } from 'react'
 import { dateText,useToday } from '../../app/dates'
 import { href } from '../../app/routes'
 import type { IntranetRoute } from '../../app/routes'
 import { toggleFavorite, useWav } from '../../app/wavState'
-import { ActivityLine, MemberCard, MemberPortrait, PortraitCredit, VideoCard, VideoModal } from '../../components/Cards'
+import { ActivityLine, MemberCard, MemberPortrait, PortraitCredit } from '../../components/Cards'
 import { ObjektCard, ObjektModal } from '../objekt/ObjektCards'
 import { Bars, ReleaseList } from '../../components/Statistics'
 import { Empty, External, Eyebrow, FeedNote, Heading, Pagination, SectionTitle, Select, Tabs, TextLink, TextSearch, formatted, usePagination } from '../../components/ui'
 import { columns, core, dimensionIndex, dimensions, memberIndex, members, releases, studioMembers } from '../../data/catalog'
 import { useFeed } from '../../data/DataSyncService'
-import type { Member, MemberId, Objekt, Video } from '../../data/model'
+import type { Member, MemberId, Objekt } from '../../data/model'
 import { matchWords, searchText, sortedOptions } from '../../data/search'
 
 const memberTabs=[['profile','프로필'],['history','활동 연대기'],['gallery','사진 · 영상'],['objekt','Objekt · 디스코그래피'],['dna','DNA']] as const
@@ -68,29 +68,16 @@ function History({member}:{member:Member}) {
   </div>
 }
 
-function Gallery({member}:{member:Member}) {
-  const [mode,setMode]=useState<'photos'|'videos'>('photos')
-  return <div className="member-tab-body"><Tabs label={t('갤러리 자료')} value={mode} onChange={setMode} choices={[["photos",t('사진')],["videos",t('영상')]]}/>
-    {mode==='photos'?<MemberPhotos member={member}/>:<MemberVideos member={member}/>}
+const MemberVideos=lazy(()=>import('./MemberVideos'))
+const MemberPosts=lazy(()=>import('./MemberPosts'))
+function Gallery({member,fan}:{member:Member;fan:boolean}) {
+  const [mode,setMode]=useState<'photos'|'videos'|'instagram'>(fan?'videos':'photos')
+  return <div className="member-tab-body">
+    <Tabs label={t('갤러리 자료')} value={mode} onChange={setMode} choices={[['photos',t('사진')],['videos',t('영상')],['instagram',t('공식 인스타그램')]]}/>
+    <Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}>
+      {mode==='photos'?<MemberPhotos member={member}/>:mode==='videos'?<MemberVideos member={member} fan={fan}/>:<MemberPosts member={member}/>}
+    </Suspense>
   </div>
-}
-function MemberVideos({member}:{member:Member}) {
-  const feed=useFeed('videos')
-  const [kind,setKind]=useState('all')
-  const [era,setEra]=useState('all')
-  const [references,setReferences]=useState(false)
-  const [selected,setSelected]=useState<Video|null>(null)
-  const base=useMemo(()=>feed.value.items.filter(item=>item.members.includes(member.id)||(references&&item.tagged?.includes(member.id))),[feed.value,member.id,references])
-  const items=base.filter(video=>(kind==='all'||video.kind===kind)&&(era==='all'||video.era===era))
-  const pages=usePagination(items,`${member.id}:${era}:${kind}:${references?1:0}`,15)
-  return <><div className="filters"><Select label={t('영상 분류')} value={kind} onChange={setKind} choices={[any,['signal','SIGNAL'],['stage',t('무대')],['fancam',t('직캠')],['official',t('공식 콘텐츠')],['fan',t('팬 콘텐츠')]]}/>
-    <Select label={t('활동기')} value={era} onChange={setEra} choices={[any,...sortedOptions(base.map(item=>item.era))]}/>
-    {member.feature&&<label className="check-field"><input type="checkbox" checked={references} onChange={event=>setReferences(event.target.checked)}/>{t('기존 아카이브의 출연 미확인 자료 포함')}</label>}</div>
-    <FeedNote fallback={feed.status==='fallback'}/><p className="result-count" aria-live="polite">{formatted(items.length)}{t('개')}</p>
-    <div className="media-grid" ref={pages.section}>{pages.rows.map(video=><VideoCard video={video} key={video.id} open={()=>setSelected(video)}/>)}</div>
-    {!items.length&&<Empty>{t('해당 조건에 맞는 영상이 없어요')}</Empty>}<Pagination page={pages.page} size={pages.size} total={items.length} change={pages.move}/>
-    {selected && <VideoModal video={selected} onClose={()=>setSelected(null)}/>}
-  </>
 }
 function MemberCollection({member}:{member:Member}) {
   const lists=releases.filter(release=>release.members.includes(member.id))
@@ -118,25 +105,26 @@ function MemberDna({member}:{member:Member}) {
   </div>
 }
 
-function MemberPage({member,tab}:{member:Member;tab:string}) {
+function MemberPage({member,tab,fan}:{member:Member;tab:string;fan:boolean}) {
   const wav=useWav()
   const starred=wav.favorites.includes(member.id)
   return <div className="wrap page member-detail">
-    <div className="member-top"><a href={href('members')} className="text-link"><ArrowLeft size={17} aria-hidden/>{t('멤버 목록')}</a><Select label={t('멤버 변경')} value={member.id} onChange={id=>{window.location.hash=href('members',id,undefined,tab)}} choices={optionsForMembers()}/></div>
+    <div className="member-top"><a href={href('members')} className="text-link"><ArrowLeft size={17} aria-hidden/>{t('멤버 목록')}</a><Select label={t('멤버 변경')} value={member.id} onChange={id=>{window.location.hash=href('members',id,fan?{source:'fan'}:undefined,tab)}} choices={optionsForMembers()}/></div>
     <div className="member-masthead" style={{borderColor:member.room.accent}}>
       <div className="profile-print"><MemberPortrait member={member} high/><PortraitCredit member={member}/></div>
       <div className="member-identity"><Eyebrow>{member.id} · {member.feature?.label || 'MEMBER ARCHIVE'}</Eyebrow><h1 tabIndex={-1}>{getLocale()==='ja'?member.ja:member.en}</h1><p>{memberFullName(member)}{getLocale()==='ko'&&<span>{member.ja}</span>}</p><div className="inline-actions">
         <button type="button" className="button outline" aria-pressed={starred} onClick={()=>toggleFavorite(member.id)}><Heart size={17} aria-hidden fill={starred?'currentColor':'none'}/>{starred?t('최애 등록됨'):t('최애 등록')}</button>
         <a href={href('exhibition',member.id)} className="button primary">{member.room.title}<ArrowRight aria-hidden size={17}/></a></div>
-        {member.feature && <TextLink href={member.feature.url} external>{t('기존 아카이브 원문')}</TextLink>}
+        <div className="inline-actions"><TextLink href={href('members',member.id,{source:'fan'},'gallery')}>{t('팬 직캠')}</TextLink>
+        {member.feature && <TextLink href={member.feature.url} external>{t('기존 아카이브 원문')}</TextLink>}</div>
       </div>
     </div>
     <nav className="tabs route-tabs" aria-label={t('멤버 상세 페이지')}>{memberTabs.map(([id,label])=><a key={id} aria-current={id===tab?'page':undefined} href={href('members',member.id,undefined,id)}>{t(label)}</a>)}</nav>
-    {tab==='profile'?<Profile member={member}/>:tab==='history'?<History member={member}/>:tab==='gallery'?<Gallery member={member}/>:tab==='objekt'?<MemberCollection member={member}/>:<MemberDna member={member}/>}
+    {tab==='profile'?<Profile member={member}/>:tab==='history'?<History member={member}/>:tab==='gallery'?<Gallery key={String(fan)} member={member} fan={fan}/>:tab==='objekt'?<MemberCollection member={member}/>:<MemberDna member={member}/>}
   </div>
 }
 export default function Members({route}:{route:IntranetRoute}) {
   const member=memberIndex.get(route.part?.toUpperCase() as MemberId)
   const tab=memberTabs.some(([id])=>id===route.detail)?route.detail!:'profile'
-  return member?<MemberPage key={member.id} member={member} tab={tab}/>:<Directory/>
+  return member?<MemberPage key={member.id} member={member} tab={tab} fan={tab==='gallery'&&route.query.get('source')==='fan'}/>:<Directory/>
 }

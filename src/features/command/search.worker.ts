@@ -1,5 +1,5 @@
 import core from '../../data/core.json'
-import { fromFeed } from '../../data/feedValidation'
+import { readCatalog } from '../../data/readCatalog'
 import type { Core, Dataset, Datasets } from '../../data/model'
 import type { BadgeIndex, GravityIndex } from '../../data/competitions'
 import { makeSearchIndex, searchPage } from './rank'
@@ -18,8 +18,11 @@ async function download(base:string,name:string) {
   } finally { clearTimeout(deadline) }
 }
 async function feed<K extends Dataset>(base:string,name:K):Promise<[Datasets[K],boolean]> {
-  try { return [fromFeed(name,await download(base,name)),false] }
+  const request=new AbortController()
+  const deadline=setTimeout(()=>request.abort(),8500)
+  try { return [await readCatalog(name,new URL('data/'+name+'.json',base).href,request.signal),false] }
   catch { return [(await import('../../data/fallback.json')).default[name] as unknown as Datasets[K],true] }
+  finally {clearTimeout(deadline)}
 }
 async function competitions(base:string) {
   const gravity=download(base,'gravity').then((data:GravityIndex)=>{

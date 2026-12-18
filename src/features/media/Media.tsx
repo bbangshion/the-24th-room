@@ -1,3 +1,4 @@
+import {CameraFilter,balanced,matchesSource,videoSearchKey} from './CameraFilter'
 import '../../i18n/v7-nav'
 import { optionsForMembers, recordText } from '../../i18n/records'
 import { t,registerCopy } from '../../i18n/locale'
@@ -6,7 +7,7 @@ import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react'
 import { href } from '../../app/routes'
 import type { IntranetRoute } from '../../app/routes'
 import { useWav } from '../../app/wavState'
-import { VideoCard, VideoModal } from '../../components/Cards'
+import { VideoCard, VideoModal, inHistory } from '../../components/Cards'
 import { Empty, FeedNote, Heading, Pagination, Select, TextLink, TextSearch, formatted, usePagination } from '../../components/ui'
 import { useFeed } from '../../data/DataSyncService'
 import type { MemberId, Video } from '../../data/model'
@@ -20,18 +21,6 @@ registerCopy({
   '멤버별 한 편씩':['One per member first','メンバーごとに1本ずつ'],
   '최신순':['Newest first','新しい順'],
 })
-function balanced(rows:Video[]) {
-  const seen=new Set<MemberId>()
-  const picks:Video[]=[],remaining:Video[]=[]
-  for (const row of rows) {
-    const id=row.members[0]
-    if (row.members.length===1 && !seen.has(id)) {
-      seen.add(id)
-      picks.push(row)
-    } else remaining.push(row)
-  }
-  return [...picks,...remaining]
-}
 const tabs=[['all','전체'],['signal','SIGNAL'],['stage','음악방송 · 무대'],['fancam','직캠'],['other-stage','그 외 무대'],['official','공식 콘텐츠'],['latest','공식 최신 피드'],['instagram','공식 인스타그램'],['badge-war','BADGE WAR'],['saved','보관함'],['watched','시청 완료']] as const
 const all = ['all','전체'] as const
 function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
@@ -40,6 +29,7 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
   const [q,setQ]=useState(params.get('q') || '')
   const [member,setMember]=useState(params.get('member') || 'all')
   const [year,setYear]=useState('all')
+  const [origin,setOrigin]=useState(params.get('source')==='fan'&&mode==='fancam'?'fan':'all')
   const [sort,setSort]=useState('members')
   const [kind,setKind]=useState('all')
   const [focus,setFocus]=useState<Video|null>(null)
@@ -48,19 +38,24 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
   const requestedGravity=params.get('gravity')
   const [linkedOpen,setLinkedOpen]=useState(Boolean(linkedId))
   const liveGravity=useGravityFeed(Boolean(focus || (linkedId && linkedOpen)))
-  const linked=linkedId && feed.value.items.find(row=>row.id===linkedId)
+  const linked=linkedId && feed.value.items.find(row=>row.id===linkedId||row.alternateIds?.includes(linkedId))
   const selection=focus || (linkedOpen ? linked || null : null)
   const related=selection && liveGravity.value?.items.filter(row=>row.id===requestedGravity || row.targets.some(target=>target.type==='video' && target.id===selection.id))
   const deferred=useDeferredValue(q)
-  const source=useMemo(()=>feed.value.items.filter(row=>mode==='all'||(mode==='stage'?!!row.broadcast:mode==='other-stage'?row.kind==='stage'&&!row.broadcast:mode==='latest'?row.rss:mode==='official'?row.official:mode==='saved'?wav.saved[row.id]:mode==='watched'?wav.watched[row.id]:row.kind===mode)),[feed.value,mode,wav.saved,wav.watched])
-  const indexed=useMemo(()=>mode==='stage'?[]:source.map(row=>({row,index:recordIndex(row)})),[source,mode])
-  const items=useMemo(()=>{
+  const source=useMemo(()=>feed.value.items.filter(row=>mode==='all'||(mode==='stage'?!!row.broadcast:mode==='other-stage'?row.kind==='stage'&&!row.broadcast:mode==='latest'?row.rss:mode==='official'?row.official:mode==='saved'?inHistory(row,wav.saved):mode==='watched'?inHistory(row,wav.watched):row.kind===mode)),[feed.value,mode,wav.saved,wav.watched])
+  const indexed=useMemo(()=>mode==='stage'?[]:source.map(row=>({row,index:videoSearchKey(row,recordIndex(row))})),[source,mode])
+  const matching=useMemo(()=>{
     const search=searchText(deferred).split(' ').filter(Boolean)
     const filtered=indexed.filter(({row,index})=>search.every(word=>index.includes(word))&&(member==='all'||row.members.includes(member as MemberId))&&
       (year==='all'||row.date?.startsWith(year))&&(kind==='all'||row.signalKind===kind)).map(entry=>entry.row)
-    return mode==='fancam' && sort==='members' && member==='all'?balanced(filtered):filtered
-  },[indexed,deferred,member,year,kind,mode,sort])
-  const page=usePagination(items,[mode,q,member,year,kind,sort].join('|'),mode==='fancam'?24:18)
+    return filtered
+  },[indexed,deferred,member,year,kind])
+  const items=useMemo(()=>{
+    if(mode!=='fancam')return matching
+    const filtered=origin==='all'?matching:matching.filter(v=>matchesSource(v,origin))
+    return sort==='members'&&member==='all'?balanced(filtered):filtered
+  },[matching,origin,mode,sort,member])
+  const page=usePagination(items,[mode,q,member,year,kind,sort,origin].join('|'),mode==='fancam'?24:18)
   return <section aria-label={t('영상 목록')}>
     {mode==='latest'&&<div className="panel-note"><Bell size={18} aria-hidden/><span>{t('tripleS 공식 YouTube RSS에서 받은 영상')}</span><TextLink href="https://www.youtube.com/channel/UCJnL-TBcsYrF2SLs7tmiC8Q" external>{t('공식 채널')}</TextLink></div>}
     {(mode==='saved'||mode==='watched')&&<div className="panel-note"><Bookmark size={18} aria-hidden/><span>{t('내 브라우저에 저장된 영상 기록')}</span><TextLink href={href('my')}>MY WAV</TextLink></div>}
@@ -69,6 +64,7 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
       <Select label={t('멤버')} value={member} onChange={setMember} choices={[all,...optionsForMembers()]}/><Select label={t('연도')} value={year} onChange={setYear} choices={[all,...sortedOptions(source.map(row=>row.date?.slice(0,4)),'desc')]}/>
       {mode==='fancam'&&member==='all'&&<Select label={t('직캠 정렬')} value={sort} onChange={setSort} choices={[['members','멤버별 한 편씩'],['latest','최신순']]}/>}
       {mode==='signal'&&<Select label={t('SIGNAL 유형')} value={kind} onChange={setKind} choices={[all,...sortedOptions(source.map(row=>row.signalKind))]}/>}</div>
+    {mode==='fancam'&&<CameraFilter items={matching} value={origin} change={setOrigin}/>}
     <FeedNote fallback={feed.status==='fallback'}/><p className="result-count" aria-live="polite"><Clapperboard size={15} aria-hidden/>{t('영상')+ ' '}{formatted(items.length)}{t('개')}</p>
     {items.length?<div className="media-grid" ref={page.section}>{page.rows.map(video=><VideoCard key={video.id} video={video} open={()=>setFocus(video)}/>)}</div>:<Empty>{t('조건에 맞는 영상이 없어요')}</Empty>}
     <Pagination page={page.page} size={page.size} total={items.length} change={page.move}/>

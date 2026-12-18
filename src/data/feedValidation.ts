@@ -28,6 +28,11 @@ const broadcast = (row:Unknown) => {
 }
 const video = (row: unknown) => record(row) && /^[a-zA-Z\d_-]{11}$/.test(String(row.id)) &&
   ['signal','stage','fancam','official','fan'].includes(String(row.kind)) && typeof row.official === 'boolean' &&
+  (row.fanFocus===undefined||row.fanFocus===true&&row.kind==='fancam'&&!row.broadcast&&!row.official&&text(row.channel)&&Array.isArray(row.members)&&row.members.length===1) &&
+  (row.alternateIds===undefined||row.fanFocus===true&&Array.isArray(row.alternateIds)&&
+    row.alternateIds.every(id=>typeof id==='string'&&/^[a-zA-Z\d_-]{11}$/.test(id)&&id!==row.id)&&
+    new Set(row.alternateIds).size===row.alternateIds.length) &&
+  (row.dateBasis===undefined||row.dateBasis==='title'||row.dateBasis==='published') &&
   broadcast(row) && (row.tagged === undefined || Array.isArray(row.tagged))
 const event = (row: unknown) => record(row) && publicUrl(row.source) && validDay(row.date) &&
   ['release','tour','broadcast','award','event','milestone','objekt','photo','birthday','notice'].includes(String(row.type)) &&

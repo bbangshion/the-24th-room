@@ -106,11 +106,12 @@ function update(fn: (value: WavState) => WavState, mirror = false) {
 }
 export const useWav = () => useSyncExternalStore(bind, () => current)
 export const useStorageError = () => useSyncExternalStore(bind, () => storageError)
-export function toggleItem(field: Collection, id: string) {
+export function toggleItem(field: Collection, id: string, aliases?:string[]) {
   if (!rowId(id)) return
   update(state => {
     const next={...state[field]}
-    if (next[id]) delete next[id]
+    const group=[id,...(aliases||[]).filter(rowId)]
+    if (group.some(key=>next[key])) {for(const key of group) delete next[key]}
     else next[id]=kstDay()
     return {...state,[field]:next}
   },field==='stamps')
