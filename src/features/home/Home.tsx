@@ -16,6 +16,7 @@ import type { Activity, Photo, Video } from '../../data/model'
 import { anniversariesAt } from '../archive/scheduleModel'
 
 const groupSet=[640,1024,1536].map(width=>`${asset(`media/hero-${width}.webp`)} ${width}w`).join(', ')
+const OfficialBlog=lazy(()=>import('../blog/OfficialBlog'))
 const InstagramPosts=lazy(()=>import('../instagram/InstagramPosts'))
 const LivePulseBar=lazy(()=>import('../live/LivePulseBar'))
 
@@ -41,7 +42,19 @@ function Countdown({ event,today }: {event?:Activity;today:string}) {
       <a href={event.source} target="_blank" rel="noopener noreferrer" aria-label={t('{0} 공식 공지',activityTitle(event))}><ArrowUpRight size={18} aria-hidden /></a></div></> : <><h3>{t('공개된 다음 발매 일정이 없어요')}</h3><p>{t('예정 일정은 캘린더에 기록돼요')}</p></>}
   </article>
 }
-export default function Home(_props: {route:IntranetRoute}) {
+export default function Home({route}: {route:IntranetRoute}) {
+  const blog=route.part==='blog'
+  return <>
+    <nav className="wrap home-sections" aria-label={t('메인 메뉴')}>
+      <a href={href('home')} aria-current={!blog?'page':undefined}>{t('메인')}</a>
+      <a href={href('home','blog')} aria-current={blog?'page':undefined}><BookOpen aria-hidden size={16}/>{t('공식 블로그')}</a>
+    </nav>
+    {blog?<Suspense fallback={<div className="wrap page" role="status">{t('기록을 불러오는 중')}</div>}>
+      <OfficialBlog route={route}/>
+    </Suspense>:<Overview/>}
+  </>
+}
+function Overview() {
   const latest = useFeed('latest')
   const {value:data}=latest
   const today=useToday()
