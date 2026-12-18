@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { gzipSync } from 'node:zlib'
 import { expect, test } from '@playwright/test'
 
 const fixedDay=new Date('2026-12-06T00:05:00Z')
@@ -136,14 +138,44 @@ test('media bookmarks, recaps, JSON restore and data-backed quiz',async({page})=
   await expect(page.getByRole('heading',{name:/5문제 중 \d개 정답/})).toBeVisible()
 })
 
-test('missing feed uses local fallback data, protected against an invalid payload',async({page})=>{
-  const urls:string[]=[]
-  page.on('request',request=>urls.push(request.url()))
-  await page.route('**/data/*.json',route=>route.fulfill({status:200,contentType:'application/json',body:'{"schema":1,"events":[null]}' }))
+const fallbackArchive=JSON.parse(readFileSync('src/data/fallback.json','utf8')).archive
+const isCatalog=(url:URL)=>/\/data\/(?:archive|videos)\.json(?:\.gz)?$/.test(url.pathname)
+const isPlainArchive=(url:URL)=>url.pathname.endsWith('/data/archive.json')
+
+test('missing feed uses local fallback data, protected against an invalid payload',async({page,context})=>{
+  // The production worker tries archive.json.gz before falling back to archive.json.
+  // Intercept both formats for the worker and any retry on the main thread.
+  const requested:string[]=[]
+  const invalid=JSON.stringify({schema:1,events:[null]})
+  await context.route(url=>isCatalog(url)||url.pathname.endsWith('/data/latest.json'),async route=>{
+    const path=new URL(route.request().url()).pathname
+    requested.push(path)
+    if(path.endsWith('.gz')){
+      await route.fulfill({status:200,contentType:'application/gzip',body:gzipSync(invalid)})
+    }else{
+      await route.fulfill({status:200,contentType:'application/json',body:invalid})
+    }
+  })
   await page.goto('/#/home')
   await expect(page.getByRole('heading',{name:'Aura · Dream Drip'})).toBeVisible()
-  expect(urls.some(url=>url.endsWith('/data/archive.json')||url.endsWith('/data/videos.json'))).toBe(false)
+  await expect.poll(()=>requested.some(path=>path.endsWith('/data/latest.json'))).toBe(true)
+  expect(requested.filter(path=>!path.endsWith('/data/latest.json'))).toEqual([])
+
+  // Wait for the actual plain JSON retry so an initial loading state cannot pass the test.
+  const retry=page.waitForResponse(response=>isPlainArchive(new URL(response.url())))
   await page.goto('/#/objekt')
+  await (await retry).finished()
   await expect(page.locator('.objekt-card').first()).toBeVisible()
+  await expect(page.locator('.result-count')).toHaveText(fallbackArchive.objekts.length.toLocaleString('ko-KR')+'점')
   await expect(page.getByText('기본 자료 표시 중', {exact:false})).toBeVisible()
+})
+
+test('a valid plain catalog replaces fallback data when the compressed feed is unavailable',async({page,context})=>{
+  const sample={schema:1,photos:[],objekts:fallbackArchive.objekts.slice(0,1)}
+  await context.route(url=>url.pathname.endsWith('/data/archive.json.gz'),route=>route.fulfill({status:503,body:''}))
+  await context.route(isPlainArchive,route=>route.fulfill({status:200,json:sample}))
+  await page.goto('/#/objekt')
+  await expect(page.locator('.result-count')).toHaveText('1점')
+  await expect(page.locator('.objekt-card')).toHaveCount(1)
+  await expect(page.getByText('기본 자료 표시 중',{exact:false})).toHaveCount(0)
 })
