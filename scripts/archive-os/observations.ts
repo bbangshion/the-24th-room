@@ -103,7 +103,9 @@ export async function collectObservations(
     collect(Boolean(env.ARCHIVE_YOUTUBE_API_KEY),'YouTube',async () => {
       selection=env.ARCHIVE_YOUTUBE_VIDEO_IDS ? parseVideoIds(env.ARCHIVE_YOUTUBE_VIDEO_IDS)
         : releaseVideoIds(await readJson('src/data/core.json'))
-      return fetchOfficialViews(selection,env.ARCHIVE_YOUTUBE_API_KEY!,now,fetcher)
+      const snapshot=await fetchOfficialViews(selection,env.ARCHIVE_YOUTUBE_API_KEY!,now,fetcher,true)
+      if(snapshot.value.length!==selection.length) console.info('Verified MV subset',snapshot.value.length,'of',selection.length)
+      return snapshot
     }),
     collect(Boolean(env.ARCHIVE_MUSIC_URL),'Music',() => music(env,now,fetcher)),
     collect(Boolean(env.ARCHIVE_LEDGER_URL),'Objekt ledger',async () =>
@@ -115,7 +117,7 @@ export async function collectObservations(
     return next && (!live || next.at >= live.at) ? next : live
   }
   return (previous: Observations): Observations => {
-    const scoped = selection && previous.videos?.value.map(row=>row.id).join(',')!==selection.join(',') ? null : previous.videos
+    const scoped = selection && previous.videos?.value.some(row=>!selection!.includes(row.id)) ? null : previous.videos
     const next: Observations = {schema:1,videos:retained(scoped,videos),
       music:retained(previous.music,musicValues),ledger:retained(previous.ledger,ledger)}
     if (!validObservations(next)) throw new Error('Observation snapshot is invalid')

@@ -7,7 +7,7 @@ import { editionKey, lookupCard, newerView, validMinuteView } from '../../data/o
 import type { MinuteView, IndexedCard, RecentCard } from '../../data/objektMinute'
 
 type Reading={origin:string; value?:MinuteView; failed:boolean}
-export function useObjektMinute(base:string|undefined) {
+export function useObjektMinute(base:string|undefined,attempt=0) {
   const [current,setCurrent]=useState<Reading>()
   useEffect(()=>{
     if(!supabaseOrigin(base))return
@@ -20,7 +20,7 @@ export function useObjektMinute(base:string|undefined) {
       pending=request
       const guard=window.setTimeout(()=>request.abort(),9000)
       try {
-        const r=await fetch(url,{signal:request.signal,credentials:'omit',redirect:'error'})
+        const r=await fetch(url,{signal:request.signal,cache:'no-store',credentials:'omit',redirect:'error'})
         const data=await pulseJson(r,128000)
         if(!validMinuteView(data))throw Error('No complete Objekt reading')
         if(!stopped&&!request.signal.aborted)setCurrent(old=>{
@@ -49,7 +49,7 @@ export function useObjektMinute(base:string|undefined) {
       document.removeEventListener('visibilitychange',wake)
       window.removeEventListener('online',wake)
     }
-  },[base])
+  },[base,attempt])
   return current?.origin===base?current:undefined
 }
 

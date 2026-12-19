@@ -131,3 +131,22 @@
 .osHero h2,.osHero p{text-shadow:0 1px 9px #191013a0}
 .osFeature img[hidden]{display:none}
 @media(max-width:660px){.osDesktop{display:none}.osHead .osTiny{font-size:10px}.osHead h1{letter-spacing:-.04em}.osHead:has(+.osStrip) h1{margin-top:0}}
+
+.os .chartGrid .osLine[aria-pressed=true]{color:var(--ink);box-shadow:inset 3px 0 var(--accent);padding-left:14px}
+.os .chartGrid .osLine[aria-pressed=true] b,.chainStatus strong{color:var(--accent)}
+.os .chartGrid .osLine small{color:var(--muted);margin-top:5px}
+.chartGrid .osLine strong,.chartGrid .osBig{font-variant-numeric:tabular-nums}
+.chartGrid .osLine span{min-width:0;overflow-wrap:anywhere}
+.chartGrid .osPanel input[type=range]{width:100%;min-height:36px}
+.chartGrid .osList{overscroll-behavior:auto}
+.os .chartSearch input{flex:1;min-width:0}
+.os .osBtn:disabled{opacity:.6;cursor:default}
+.os .chainStatus{border-block:1px solid var(--line);padding-block:10px}
+.os .osTicker button{min-width:0}
+.os .osTicker button:last-child{min-width:44px;min-height:44px}
+.os .osTicker button:first-child{display:grid;grid-template-columns:1fr auto;gap:6px}
+.os .osTicker button:first-child span{grid-column:1/-1;grid-row:1;overflow-wrap:anywhere}
+.os .osTicker button:first-child strong{grid-column:2;grid-row:2}
+.os .osTicker button:first-child small{grid-column:2;justify-self:end}
+.os .osPlot{display:block}
+@media(max-width:760px){.chartGrid .osList{max-height:36vh}.os .timeWindow{gap:5px}.os .timeWindow button{flex:1;padding:6px}.os .osLine{gap:6px}.chartGrid .osLine strong{font-size:13px}.os input:not([type=range],[type=checkbox]),.os select{font-size:16px}}

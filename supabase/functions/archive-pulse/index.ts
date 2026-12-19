@@ -326,7 +326,7 @@ export function parseVideoIds(ids: string) {
 }
 
 export async function fetchOfficialViews(
-  ids: readonly string[], key: string, now: Date, fetcher: typeof fetch = fetch,
+  ids: readonly string[], key: string, now: Date, fetcher: typeof fetch = fetch, partial=false,
 ): Promise<Measurement<readonly VideoStat[]>> {
   if (!key || !ids.length || ids.length>12 || !ids.every(videoId)) throw new Error('Official MV source not configured')
   const url = new URL('https://www.googleapis.com/youtube/v3/videos')
@@ -335,7 +335,7 @@ export async function fetchOfficialViews(
   url.searchParams.set('key',key)
   url.searchParams.set('fields','items(id,snippet(title,channelId),status(privacyStatus),statistics(viewCount))')
   const payload = await pulseJson(await fetcher(url,{redirect:'error',signal:AbortSignal.timeout(12_000)}),96_000)
-  if (!object(payload) || !Array.isArray(payload.items) || payload.items.length !== ids.length) {
+  if (!object(payload) || !Array.isArray(payload.items) || (partial ? payload.items.length > ids.length : payload.items.length !== ids.length)) {
     throw new Error('Incomplete YouTube response')
   }
   const rows = new Map<string,VideoStat>()
@@ -344,10 +344,14 @@ export async function fetchOfficialViews(
       || !object(row.snippet) || row.snippet.channelId !== officialChannel || !object(row.status)
       || row.status.privacyStatus !== 'public' || !boundedText(row.snippet.title,180)
       || !object(row.statistics) || typeof row.statistics.viewCount !== 'string'
-      || !/^\d{1,16}$/.test(row.statistics.viewCount)) throw new Error('Unverified official MV')
+      || !/^\d{1,16}$/.test(row.statistics.viewCount) || !Number.isSafeInteger(Number(row.statistics.viewCount))) {
+      if(partial)continue
+      throw new Error('Unverified official MV')
+    }
     rows.set(row.id,{id:row.id,title:row.snippet.title,views:toCount(Number(row.statistics.viewCount))})
   }
-  return {at:iso(now),until:iso(new Date(+now+72*3_600_000)),value:ids.map(id=>rows.get(id)!)}
+  if(!rows.size)throw new Error('No verified MV readings')
+  return {at:iso(now),until:iso(new Date(+now+72*3_600_000)),value:ids.filter(id=>rows.has(id)).map(id=>rows.get(id)!)}
 }
 
 const knownUnits = new Set(['acid angel from asia','+(kr)ystal eyes','acid eyes'])

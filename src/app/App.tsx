@@ -102,6 +102,11 @@ export default function App() {
   const previous=useRef<IntranetRoute|null>(null)
   const main=useRef<HTMLElement>(null)
   useScrollReveal(main)
+  useEffect(()=>{
+    let active=true
+    void import('./activity').then(m=>{if(active)m.visit(current)}).catch(()=>{})
+    return ()=>{active=false}
+  },[current.section,current.part,current.detail,current.query.toString(),current.legacy,current.missing])
   const Page=views[current.section]
   const room=current.section==='exhibition' ? memberIndex.get(current.part?.toUpperCase() as MemberId)?.id : undefined
   useEffect(()=>{

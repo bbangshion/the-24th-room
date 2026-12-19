@@ -114,7 +114,7 @@ export async function discoverFanFocus(members,at,key,fetcher=fetch,initial=fals
    const m=members[(2*idx+n)%members.length]
    const q=!initial&&Math.floor(idx/12)%2?'tripleS '+m.en+' fancam':'트리플에스 '+m.ko+' 직캠'
    try{
-     const ids=(await read('search',{type:'video',part:'snippet',q,videoEmbeddable:'true',maxResults:'50',order:initial?'relevance':'date',fields:'items(id(videoId))'})).map(x=>videoId(x.id?.videoId)).filter(Boolean)
+     const ids=[...new Set((await read('search',{type:'video',part:'snippet',q,videoEmbeddable:'true',maxResults:'50',order:initial?'relevance':'date',fields:'items(id(videoId))'})).map(x=>videoId(x.id?.videoId)).filter(Boolean))]
      if(!ids.length)continue
      const records=await read('videos',{part:'snippet,status,contentDetails',id:ids.join(','),fields:'items(id,snippet(title,channelTitle,publishedAt,liveBroadcastContent),contentDetails(duration),status(embeddable,privacyStatus,uploadStatus))'})
      for(const row of records){

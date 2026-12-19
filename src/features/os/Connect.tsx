@@ -105,19 +105,29 @@ function Offers({user}:{user:string}){
  <p role="status">{state}</p>{matches.map((m,i)=><div className="osLine" key={i}><b>{m.nick}</b><span>↑ {print(m.send)}<br/>↓ {print(m.receive)}</span></div>)}</article>
 }
 export default function Connect({mode,member}:{mode:string;member:MemberId}){
+ const [busy,lock]=useState(false)
+ const [remaining,wait]=useState(0)
+ useEffect(()=>{
+  if(!remaining)return
+  const timer=setTimeout(()=>wait(Math.max(0,remaining-1)),1000)
+  return ()=>clearTimeout(timer)
+ },[remaining])
  const [user,uid]=useState(''),[mail,email]=useState(''),[code,token]=useState(''),[message,say]=useState('')
  useEffect(()=>{if(!api)return
    const {data}=api.auth.onAuthStateChange((_,session)=>uid(session?.user.id??''))
    return ()=>data.subscription.unsubscribe()
  },[])
  async function auth(action:string){
-  if(!api)return
+  if(!api||busy||(action==='send'&&remaining))return
+  lock(true)
   say('…')
   try{
    const res=action==='out'?await api.auth.signOut({scope:'local'}):action==='verify'?await api.auth.verifyOtp({email:mail.trim(),token:code.trim(),type:'email'}):await api.auth.signInWithOtp({email:mail.trim()})
    if(res.error)throw Error()
+   if(action==='send')wait(60)
    token('');say(action==='send'?L('메일로 받은 코드를 입력하세요','Enter the code from your email.','メールのコードを入力してください'):'')
-  }catch{say(L('인증 설정과 코드를 확인해 주세요','Check email settings and code.','認証設定とコードを確認してください'))}
+  }catch{say(action==='send'?L('메일을 보내지 못했어요. 주소를 확인하고 잠시 후 다시 시도하세요','Could not send email. Check the address and try again later.','メールを送信できません。アドレスを確認し、後で再試行してください'):L('인증번호와 유효 시간을 확인해 주세요','Check the code and its expiry.','認証コードと有効時間をご確認ください'))}
+  finally{lock(false)}
  }
  return <>
  {mode==='trade'&&<div className="osActions"><a className="osBtn" href={href('my','trade')}>{L('링크로 교환 비교','Match by link','リンクで比較')} ↗</a><a href={href('objekt','owned')}>{L('소장함','Collection','コレクション')} ↗</a></div>}
@@ -128,9 +138,9 @@ export default function Connect({mode,member}:{mode:string;member:MemberId}){
  {mode==='account'&&<Account key={user} user={user}/>}{mode==='trade'&&<Offers key={user} user={user}/>}
  <button className="osBtn" onClick={()=>auth('out')}>{L('로그아웃','Sign out','ログアウト')}</button></>:<article className="osPanel">
  <h2>{L('이메일로 로그인 · 가입','Sign in or join by email','メールで登録・ログイン')}</h2>
- <div className="osActions"><input type="email" autoComplete="email" placeholder="Email" value={mail} onChange={e=>email(e.target.value)}/>
- <button className="osBtn" disabled={!mail.includes('@')} onClick={()=>auth('send')}>{L('인증번호 받기','Send code','コードを送信')}</button></div>
- <div className="osActions"><input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={e=>token(e.target.value)} placeholder="OTP"/>
- <button className="osBtn" disabled={!code.trim()} onClick={()=>auth('verify')}>{L('로그인','Sign in','ログイン')}</button></div></article>}
+ <div className="osActions"><input type="email" disabled={busy} aria-label={L('이메일','Email','メール')} autoComplete="email" placeholder="Email" value={mail} onChange={e=>{email(e.target.value);token('')}}/>
+ <button className="osBtn" disabled={busy||remaining>0||!/^\S+@[^\s@]+\.[^\s@]+$/.test(mail.trim())} onClick={()=>auth('send')}>{remaining?remaining+' s':L('인증번호 받기','Send code','コードを送信')}</button></div>
+ <div className="osActions"><input disabled={busy} aria-label="OTP" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={e=>token(e.target.value.replace(/\D/g,'').slice(0,10))} placeholder="OTP"/>
+ <button className="osBtn" disabled={busy||!mail.trim()||code.length<6} onClick={()=>auth('verify')}>{L('로그인','Sign in','ログイン')}</button></div></article>}
  <p role="status">{message}</p></>
 }

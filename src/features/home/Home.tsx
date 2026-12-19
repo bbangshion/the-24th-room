@@ -57,6 +57,7 @@ export default function Home({route}: {route:IntranetRoute}) {
     </Suspense>:<Overview/>}
   </>
 }
+const Hub=lazy(()=>import('./Hub'))
 function Overview() {
   const latest = useFeed('latest')
   const {value:data}=latest
@@ -79,6 +80,7 @@ function Overview() {
         <figcaption><span>ASSEMBLE26</span><span>LOVE&POP · {t('GROUP PORTRAIT')}</span></figcaption>
       </figure>
     </section>
+    <Suspense fallback={<div style={{minHeight:280}}/>}><Hub/></Suspense>
     <nav className="wrap quick" aria-label={t('빠른 이동')}>{navigation.map(item=><a key={item.id} href={href(item.id)} className="quick-item">
       <item.icon aria-hidden size={20} strokeWidth={1.5}/><strong>{item.label}</strong><span>{t(item.korean)}</span>
     </a>)}</nav>

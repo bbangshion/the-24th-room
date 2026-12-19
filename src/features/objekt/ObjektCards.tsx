@@ -1,3 +1,4 @@
+import {useEffect} from 'react'
 import { Check, Heart } from 'lucide-react'
 import { lazy, Suspense } from 'react'
 import { dateText } from '../../app/dates'
@@ -27,6 +28,7 @@ export function ObjektCard({ item, open, readOnly=false }: {item:Objekt;open:()=
   </article>
 }
 export function ObjektModal({ item,onClose,readOnly=false }: {item:Objekt;onClose:()=>void;readOnly?:boolean}) {
+  useEffect(()=>{void import('../../app/activity').then(m=>m.openMedia('objekt')).catch(()=>{})},[item.id])
   const origin=media(item.original || item.image)
   return <Modal label={recordText(item.title)} onClose={onClose} className="objekt-modal">
     <Suspense fallback={<LazyImage src={item.image} alt={recordText(item.title)} label={item.serial}/>}><OpticalViewer key={item.id} item={item} readOnly={readOnly}/></Suspense>

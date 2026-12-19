@@ -1,3 +1,4 @@
+import {useEffect} from 'react'
 import { activityTitle, memberName, memberNames, recordText } from '../i18n/records'
 import { getLocale,sourceCopy,t,registerCopy } from '../i18n/locale'
 import type { ReactNode } from 'react'
@@ -43,6 +44,7 @@ export function PhotoCard({ photo, open }: {photo:Photo;open:()=>void}) {
   </article>
 }
 export function PhotoModal({ photo, onClose }: {photo:Photo;onClose:()=>void}) {
+  useEffect(()=>{void import('../app/activity').then(m=>m.openMedia('photo')).catch(()=>{})},[photo.id])
   return <Modal label={recordText(photo.title)} onClose={onClose} className="photo-modal">
     <LazyImage src={photo.high || photo.original || photo.image} backup={photo.image} alt={recordText(photo.title)} label={photo.members[0]} accent={memberIndex.get(photo.members[0])?.room.accent}/>
     <div className="photo-caption"><div>{photo.credit && <p>{recordText(photo.credit)}</p>}<small>{photo.date?dateText(photo.date):photo.year?t('{0}년',photo.year):t('날짜 미상')}{photo.reference && t(' · 원문 아카이브 표기')}</small></div>
@@ -88,6 +90,7 @@ export function VideoCard({ video, open, interactive = true }: {video:Video;open
   </article>
 }
 export function VideoModal({ video,onClose,children,startAt,autoPlay=false }: {autoPlay?:boolean;video:Video;onClose:()=>void;children?:ReactNode;startAt?:number}) {
+  useEffect(()=>{void import('../app/activity').then(m=>m.openMedia('video')).catch(()=>{})},[video.id])
   const [loaded,setLoaded]=useState(autoPlay)
   const wav=useWav()
   const start=Number.isSafeInteger(startAt) && startAt!>0 ? startAt! : 0
