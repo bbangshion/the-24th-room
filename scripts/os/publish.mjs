@@ -38,10 +38,20 @@ for(const item of read('dist/data/archive.json').photos){
  }
 }
 page('wav/','#/home/os','WAV OS','tripleS 멤버별 아카이브와 팬 활동, 전시, 검색, 실시간 기록')
-for(const m of read('src/data/core.json').members){
+const profiles=read('content/current-portraits.json')
+const people=read('src/data/core.json').members
+if(people.length!==24||Object.keys(profiles).length!==24)throw Error('Incomplete profile roster')
+for(const m of people){
  const code=m.id.toLowerCase()
- page('s/'+code+'/','#/home/os/desk?member='+m.id,m.id+' '+m.ko+' · '+m.en,'tripleS '+m.ko+' 사진, 직캠, SIGNAL, Objekt와 활동 기록',m.portrait.high||m.portrait.image)
- await include({kind:'person',id:m.id},'portraits/'+code+'-320.webp')
+ const {slug,released}=profiles[m.id]
+ if(!slug.startsWith('divine02-'+m.en.toLowerCase()+'-')||!/^divine02-[a-z]+-\d{3}z$/.test(slug)||!/^20\d\d-\d\d-\d\d$/.test(released))throw Error('Mismatched profile '+m.id)
+ const current='portraits/current/'+slug
+ for(const suffix of ['.webp','-small.webp']){
+  const info=await sharp('dist/'+current+suffix).metadata()
+  if(info.format!=='webp'||!info.width||info.width>info.height)throw Error('Unusable profile '+m.id)
+ }
+ page('s/'+code+'/','#/home/os/desk?member='+m.id,m.id+' '+m.ko+' · '+m.en,'tripleS '+m.ko+' 사진, 직캠, SIGNAL, Objekt와 활동 기록',current+'.webp')
+ await include({kind:'person',id:m.id},current+'.webp')
 }
 for(const post of read('dist/data/blog.json',{posts:[]}).posts){
  const url='#/home/blog/'+post.id

@@ -7,21 +7,18 @@ import { dateText } from '../app/dates'
 import { href } from '../app/routes'
 import { toggleItem, useWav } from '../app/wavState'
 import { eventLabels, memberIndex, videoLabels, watchAt } from '../data/catalog'
-import { useFeed } from '../data/DataSyncService'
+import { currentPortrait } from '../data/currentPortrait'
 import type { Activity, Member, Photo, Video } from '../data/model'
 import { External, LazyImage, Modal, TextLink, styleVar } from './ui'
 import { VideoThumbnail } from './VideoThumbnail'
 
 export function MemberPortrait({ member, className = '', high=false }: { member: Member; className?:string; high?:boolean }) {
-  const { value }=useFeed('latest')
-  const official=value.officialPortraits[member.id]
-  const image=high?official?.high || official?.image:official?.image
-  return <LazyImage src={image || (high?member.portrait.high:member.portrait.image)} backup={member.portrait.image} alt={t('{0} 프로필 사진',memberName(member))} label={member.id} accent={member.room.accent} className={className}/>
+  const view=currentPortrait(member.id)
+  return <LazyImage src={high?view.high:view.image} backup={high?view.image:view.high} alt={t('{0} 프로필 사진',memberName(member))} label={member.id} accent={member.room.accent} className={className}/>
 }
 export function PortraitCredit({ member }: {member:Member}) {
-  const {value}=useFeed('latest')
-  const source=value.officialPortraits[member.id] || member.portrait
-  return <External href={source.source} className="credit">{source.credit || t('사진 출처')}</External>
+  const view=currentPortrait(member.id)
+  return <External href={view.source} className="credit">{view.credit} · {view.released.replaceAll('-','.')}</External>
 }
 export function MemberCard({ member, room = false }: {member:Member; room?:boolean}) {
   return <a className="member-card" href={href(room?'exhibition':'members',member.id)} style={styleVar('--member-accent',member.room.accent)}>

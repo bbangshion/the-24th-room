@@ -1,4 +1,5 @@
-import { asset, media } from '../../data/DataSyncService'
+import { currentPortrait } from '../../data/currentPortrait'
+import { media } from '../../data/DataSyncService'
 import type { Member } from '../../data/model'
 import { translate, uiCopy } from '../../i18n/locale'
 import type { Locale } from '../../i18n/locale'
@@ -22,7 +23,8 @@ function localPortrait(path?:string) {
 }
 const portraits=new Map<string,Promise<HTMLImageElement|null>>()
 export function portraitFor(member:Member) {
-  const [high,small]=[localPortrait(member.portrait.high),localPortrait(member.portrait.image)]
+  const view=currentPortrait(member.id)
+  const [high,small]=[localPortrait(view.high),localPortrait(view.image)]
   let pending=portraits.get(member.id)
   if (pending) {
     portraits.delete(member.id)
@@ -30,7 +32,7 @@ export function portraitFor(member:Member) {
     return pending
   }
   pending=(async()=>{
-    for(const source of [...new Set([high,small,asset(`portraits/${member.id.toLowerCase()}-320.webp`)])]) {
+    for(const source of [...new Set([high,small])]) {
       if(!source)continue
       const image=new Image()
       image.decoding='async'
@@ -103,7 +105,7 @@ export function renderPrint(canvas:HTMLCanvasElement,draft:PrintDraft,image:HTML
   const date=draft.date.replaceAll('-','.')
   const main=memberName(member,locale),caption=`${member.id} / ${member.room.title}`
   const footer=`THE 24TH PLATFORM · ${date}`
-  const credit=member.portrait.credit
+  const credit=currentPortrait(member.id).credit
   if(template==='edition') {
     ctx.fillStyle=paper;ctx.fillRect(0,0,900,1200)
     text(ctx,'THE 24TH PLATFORM',62,120,`400 84px ${serif}`,ink,776)

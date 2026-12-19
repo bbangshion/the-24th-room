@@ -1,3 +1,4 @@
+import { currentPortrait } from '../../data/currentPortrait'
 import {useEffect,useMemo,useRef,useState} from 'react'
 import * as T from 'three'
 import {members,memberIndex} from '../../data/catalog'
@@ -14,7 +15,7 @@ function Hall({ids,first}:{ids:MemberId[];first:MemberId}){
  const box=useRef<HTMLDivElement>(null), drag=useRef(0)
  const [lost,fail]=useState(false)
  const turn=useRef((_:number)=>{})
- const wav=useWav(),id=ids[i],credit=memberIndex.get(id)!.portrait
+ const wav=useWav(),id=ids[i],credit=currentPortrait(id)
  const step=(d:number)=>set(n=>(n+d+ids.length)%ids.length)
  useEffect(()=>{
   const el=box.current!

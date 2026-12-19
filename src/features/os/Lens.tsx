@@ -27,7 +27,7 @@ export default function Lens(){
   for(let i=0;i<192;i++)d+=(raw.charCodeAt(i)-hash[i+Math.floor(i/3)])**2
   return d
  }
- const picks=hash?pool.map(e=>({...e,d:score(e.hash)})).sort((a,b)=>a.d-b.d).slice(0,12):[]
+ const picks=hash?pool.map(e=>({...e,d:score(e.hash)})).sort((a,b)=>a.d-b.d || Number(b.kind==="person")-Number(a.kind==="person")).slice(0,12):[]
  async function read(file:File){
   warn(false);set(undefined)
   try{

@@ -1,3 +1,4 @@
+import { currentPortrait } from '../../data/currentPortrait'
 import {useState} from 'react'
 import {useFeed,media as imagePath} from '../../data/DataSyncService'
 import {members} from '../../data/catalog'
@@ -9,7 +10,7 @@ import {CopyLink,L,link,MemberSelect,num,portrait,useLocal,storageWarning} from 
 import {kstDay} from '../../app/dates'
 import {inHistory} from '../../components/Cards'
 function MemberDesk({person}:{person:Member}){
-  const id=person.id
+  const id=person.id, photo=currentPortrait(id)
   const wav=useWav(), archive=useFeed('archive'), media=useFeed('videos')
   const [note,save,failed]=useLocal('note.'+id,'')
   const [right,pair]=useState<MemberId>(wav.favorites.find(x=>x!==id)??members.find(m=>m.id!==id)!.id)
@@ -24,14 +25,14 @@ function MemberDesk({person}:{person:Member}){
   const tab=(part:string)=>href('members',id,{},part)
   return <div className="osDesk">
     <article className="osHero">
-      <img key={id} alt={memberName(person)} src={imagePath(person.portrait.high)??portrait(id)}/>
-      <div><div className="osTiny">{id} &nbsp; / &nbsp; {person.reveal}</div>
+      <img key={id} onError={e=>{if(e.currentTarget.src!==portrait(id))e.currentTarget.src=portrait(id)}} alt={memberName(person)} src={imagePath(photo.high)}/>
+      <div><span className="osNumber">{id}</span>
       <h2><a href={href('members',id)}>{memberName(person)}</a></h2>
       <p>{person.room.title}</p>
       <div className="osActions"><button className="osBtn" aria-pressed={wav.favorites.includes(id)} onClick={()=>toggleFavorite(id)}>{wav.favorites.includes(id)?L('최애 해제','Unfavorite','推しを解除'):L('최애 등록','Favorite','推しに追加')}</button>
       <a className="osBtn" href={tab('history')}>{L('연대기','History','活動歴')}</a><CopyLink url={new URL('s/'+id.toLowerCase()+'/',document.baseURI).href}/></div>
       </div>
-    <a className="osCredit" href={person.portrait.source} target="_blank" rel="noreferrer">{person.portrait.credit} ↗</a>
+    <a className="osCredit" href={photo.source} target="_blank" rel="noreferrer">{photo.credit} ↗<br/><time dateTime={photo.released}>{L('사진 공개','Photo released','写真公開')} · {photo.released.replaceAll('-','.')}</time></a>
     </article>
     <article className="osPanel osNumbers">
       {[[L('사진','Photos','写真'),photos.length,tab('gallery')],[L('영상','Videos','動画'),films.length,link('channel',{member:id})],[L('팬 직캠','Fancams','ファンカム'),cams.length,href('members',id,{source:'fan'},'gallery')],['Objekt',cards.length,tab('objekt')]].map(([title,count,url])=>

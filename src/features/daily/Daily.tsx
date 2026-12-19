@@ -1,3 +1,4 @@
+import { currentPortrait } from '../../data/currentPortrait'
 import '../../i18n/daily-copy'
 import './daily.css'
 import { useEffect, useRef, useState } from 'react'
@@ -21,23 +22,16 @@ import type { DailyRequest } from '../dimension/unitCover.worker'
 
 const title={portrait:'사진 한 조각',number:'S번호',release:'발매 순서',unit:'디멘션 추리',gravity:'Gravity와 발매'}
 const levelName={normal:'보통',advanced:'고급'}
-// Eye centres in the packaged 585px portraits. Percentages keep the crop stable on rotation.
-const eyes=[
-  [62,30.5],[54,33],[49,19.7],[44,23],[57,26.4],[54,30.4],
-  [45,28],[47,26],[50,29.4],[42,31],[50,27],[48,26.5],
-  [46,22.6],[46,26.5],[44,23.5],[50,34.5],[50,19],[47,27],
-  [45,24.5],[58,22.5],[50,27.6],[41,22],[47,29],[48,22],
-]
 function generate<T>(req:DailyRequest,signal:AbortSignal){
   return workerTask<DailyRequest,T>(new Worker(new URL('../dimension/unitCover.worker.ts',import.meta.url),{type:'module'}),req,signal,12000)
 }
 function Portrait({id,level}:{id:MemberCode;level:Level}){
   const [broken,mark]=useState(false)
-  const [x,y]=eyes[Number(id.slice(1))-1]
+  const view=currentPortrait(id), [x,y]=view.focus
   const member=memberIndex.get(id)!
   return <div className="daily-portrait">
     {!broken?<img style={{width:level==='normal'?'205%':'420%',transform:'translate(-'+x+'%,-'+y+'%)'}}
-      src={asset(member.portrait.high||member.portrait.image!)} alt={t('멤버 사진 일부')} onError={()=>mark(true)}/>:<strong>{t('공개일 힌트')} · {member.reveal}</strong>}
+      src={asset(view.high)} alt={t('멤버 사진 일부')} onError={()=>mark(true)}/>:<strong>{t('공개일 힌트')} · {member.reveal}</strong>}
     <span className="visually-hidden">{t('공개일 힌트')} {member.reveal}</span>
   </div>
 }
@@ -102,7 +96,7 @@ function Results({attempt,plan}:{attempt:Attempt;plan:Round[]}){
     }catch{if(!control.signal.aborted)set('noexport')}
   }
   const photo=plan[0]
-  const portrait=photo.type==='portrait'?memberIndex.get(photo.choices[photo.answer[0]])?.portrait:null
+  const portrait=photo.type==='portrait'?currentPortrait(photo.choices[photo.answer[0]]):null
   return <section className="daily-result">
     <span className="eyebrow">DAILY EDITION · {t(levelName[level])}</span>
     <h3>{score} <small>/ 100</small></h3>

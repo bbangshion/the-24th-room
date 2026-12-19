@@ -1,3 +1,4 @@
+import { currentPortrait } from '../../data/currentPortrait'
 import {useEffect,useState} from 'react'
 import {getLocale} from '../../i18n/locale'
 import {memberName} from '../../i18n/records'
@@ -7,7 +8,7 @@ import {href} from '../../app/routes'
 import {asset} from '../../data/DataSyncService'
 export const L=(ko:string,en:string,ja:string)=>getLocale()==='ko'?ko:getLocale()==='en'?en:ja
 export const link=(part:string,query?:Record<string,string>)=>href('home','os',query,part)
-export const portrait=(id:string)=>asset('portraits/'+id.toLowerCase()+'-320.webp')
+export const portrait=(id:string)=>asset(currentPortrait(id).image)
 export const num=(n:number)=>n.toLocaleString(getLocale())
 export function read<T>(key:string,fallback:T):T{
   try{return JSON.parse(localStorage.getItem('wav.os.9.'+key)??'null')??fallback}catch{return fallback}

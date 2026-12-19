@@ -1,3 +1,4 @@
+import { currentPortrait } from '../../data/currentPortrait'
 import { Download, Film } from 'lucide-react'
 import { useEffect,useMemo,useRef,useState } from 'react'
 import { dateText,kstDay,useToday } from '../../app/dates'
@@ -20,7 +21,7 @@ const metrics:Record<UnitChannel,string>={dimension:'공동 디멘션',signal:'�
 const concepts:Record<UnitAnalysis['concept'],string>={
   dimension:'유닛 연대기',signal:'SIGNAL 다이어리',activity:'퍼포먼스 앙상블',gravity:'WAV 셀렉션',open:'첫 장면',
 }
-const portraitPath=(id:MemberId)=>`portraits/${id.toLowerCase()}-320.webp`
+const portraitPath=(id:MemberId)=>currentPortrait(id).image
 function sourceDay(value:string){
   if(!value.includes('T'))return value
   const date=new Date(value)
