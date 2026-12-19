@@ -79,8 +79,32 @@ jobs:
           current = json.loads(package.read_text(encoding="utf-8"))
           if current.get("name") != "the-24th-room-platform":
               raise SystemExit("The repository package belongs to a different project")
+          def restore_countdown(data):
+              # An event may be confirmed while its countdown is still visible before the release day.
+              lines = data.decode().splitlines(keepends=True)
+              matches = [i for i,line in enumerate(lines) if "id:'aura-dream-release'" in line]
+              if len(matches) != 1:
+                  raise SystemExit("Check the Dream Drip calendar record")
+              i = matches[0]
+              if "countdown:true" not in lines[i]:
+                  if "status:'confirmed', featured:true" not in lines[i]:
+                      raise SystemExit("Unexpected Dream Drip status")
+                  lines[i] = lines[i].replace("status:'confirmed', featured:true","status:'confirmed', countdown:true, featured:true")
+              return "".join(lines).encode()
+          calendar = "content/curation.mjs"
           current_version = current.get("version")
           if current_version == "9.3.2":
+              target = work / calendar
+              if target.resolve() != target or not target.is_file():
+                  raise SystemExit("Check calendar path")
+              before = target.read_bytes()
+              after = restore_countdown(before)
+              if before != after:
+                  target.write_bytes(after)
+                  mask.write_bytes(calendar.encode()+b"\0")
+                  with output.open("a") as f:
+                      f.write("installed=true\nedition=v9.3.2\n")
+                  raise SystemExit(0)
               with output.open("a") as f:
                   f.write("installed=false\n")
               print("Version 9.3.2 already installed")
@@ -118,6 +142,7 @@ jobs:
                   if current_hash not in (record["base"],record["sha256"]):
                       raise SystemExit("Preserving changed source. Review " + path)
                   files[path] = data
+          files[calendar] = restore_countdown(files[calendar])
           for path,data in files.items():
               target = work / path
               target.parent.mkdir(exist_ok=True, parents=True)
