@@ -9,6 +9,7 @@ import {recordText,nameFor} from '../../i18n/records'
 import {useWav,toggleItem} from '../../app/wavState'
 import {L,MemberSelect,link,empty,num,normalize,CopyLink} from './common'
 
+import {Air} from './Live'
 type Props={view:string;member:MemberId;query:URLSearchParams}
 export default function LibraryView({view,member,query}:Props){
  return view==='channel'?<Channel member={member} query={query}/>:view==='time'?<Time query={query}/>:<Concerts query={query}/>
@@ -24,15 +25,16 @@ function Channel({member,query}:Omit<Props,'view'>){
  const wav=useWav()
  const [id,set]=useState<MemberId|''>(member)
  const [pair,choose]=useState<MemberId|''>((query.get('pair')??'') as MemberId)
- const [kind,mode]=useState('all'),[q,search]=useState(''),[only,hide]=useState(false)
+ const [kind,mode]=useState('all'),[q,search]=useState(''),[year,period]=useState(query.get('year')||''),[only,hide]=useState(query.get('unseen')==='1')
  const [active,select]=useState(query.get('video')||'')
  const [open,show]=useState(false)
- const list=feed.value.items.filter(x=>(!id||x.members.includes(id))&&(!pair||x.members.includes(pair))&&
+ const list=feed.value.items.filter(x=>(!year||x.date?.startsWith(year))&&(!id||x.members.includes(id))&&(!pair||x.members.includes(pair))&&
  (kind==='all'||(kind==='fan'?x.fanFocus:kind===x.kind))&&(!only||!inHistory(x,wav.watched))&&
  (!q||normalize(x.title+' '+recordText(x.title)+' '+x.date+' '+x.channel).includes(normalize(q))))
  const index=Math.max(0,list.findIndex(x=>x.id===active))
  const current=list[index],next=list[(index+1)%list.length]
  return <>
+ <Air videos={feed.value.items}/>{year&&<button className="osBtn" onClick={()=>period("")}>{year} ×</button>}
  <div className="osActions"><MemberSelect id={id} all onChange={s=>{set(s);if(pair===s)choose('')}}/> × <MemberSelect id={pair} all exclude={id} onChange={choose}/>
  <select aria-label={L('영상 분류','Filter','種類')} value={kind} onChange={e=>mode(e.target.value)}>
  {Object.entries({all:L('전체','All','すべて'),signal:'SIGNAL',fan:L('팬 직캠','Fancams','ファンカム'),stage:L('무대','Stages','ステージ'),official:L('공식','Official','公式')}).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>

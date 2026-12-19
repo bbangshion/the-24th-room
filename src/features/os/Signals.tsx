@@ -10,6 +10,7 @@ import {href} from '../../app/routes'
 import {memberNames,recordText} from '../../i18n/records'
 import {L,MemberSelect,link,num,useJson,empty,read,write} from './common'
 import type {MemberId,Video} from '../../data/model'
+import {Tape} from './Live'
 type Entry={id:string;title:string;at:string;views:number}
 function combine(all:Entry[]){
  const seen=new Map<string,Entry>()
@@ -115,7 +116,7 @@ function Chain({base}:{base?:string}){
  const status=!base?L('연결 설정 대기','Awaiting setup','接続設定待ち'):data?.failed?L('새 데이터 수신 실패','Refresh failed','更新失敗'):value?.retrying?L('수집 재시도 중','Retrying','再試行中'):!value?L('확인 중','Checking','確認中'):stale?L('갱신 지연','Delayed','更新遅延'):L('최근 수신','Recent data','受信済み')
  return <>
   <div className="osActions"><MemberSelect id={id} onChange={select} all/><select value={metric} onChange={e=>pick(e.target.value)} aria-label={L('유형','Type','種類')}><option value="any">{L('전체','All','すべて')}</option>{Object.entries(metricNames).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select><a className="text-link" href={href('objekt','live')}>Base · {L('기간 통계','Period totals','期間別集計')} ↗</a></div>
-  <div className="osBetween chainStatus">
+  <Tape/><div className="osBetween chainStatus">
    <span role="status"><strong>{status}</strong>{value&&' · '+Math.floor(age/60000)+L('분 전',' min ago','分前')}</span>
    {base&&<button className="osBtn" disabled={until>now} onClick={()=>{cool(Date.now()+10000);retry(n=>n+1)}}>{L('다시 확인','Refresh','再確認')}</button>}
   </div>

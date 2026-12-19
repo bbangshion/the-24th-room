@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react'
+import {useEffect,useState,useRef,useMemo} from 'react'
 import {service as api} from './cloud'
 import {useWav,validateBackup,restoreWav,exportWav} from '../../app/wavState'
 import {useFeed} from '../../data/DataSyncService'
@@ -8,6 +8,7 @@ import {nameFor} from '../../i18n/records'
 import type {MemberId} from '../../data/model'
 import {MemberSelect,L,num,link,normalize} from './common'
 
+import {Board,Compare,TradeCode} from './Club'
 type Match={nick:string;send:string[];receive:string[]}
 type Result={member:MemberId;total:number;day:string;mine:boolean}
 function Account({user}:{user:string}){
@@ -47,29 +48,46 @@ function Account({user}:{user:string}){
 }
 function Poll({member,user}:{member:MemberId;user:string}){
  const [choice,choose]=useState(member),[rows,set]=useState<Result[]>([]),[fail,error]=useState(false)
- const day=useToday()
+ const day=useToday(),seq=useRef(0),writing=useRef(false)
  async function refresh(v?:MemberId){
-  if(!api)return
-  const r=await api.rpc('wav9_poll',{choice:v??null})
-  error(!!r.error)
-  if(!r.error)set(r.data??[])
+  if(!api||writing.current)return
+  const id=++seq.current
+  writing.current=!!v
+  try{
+   const r=await api.rpc('wav9_poll',{choice:v??null})
+   if(id!==seq.current)return
+   error(!!r.error)
+   if(!r.error)set(r.data??[])
+  }catch{error(true)}finally{writing.current=false}
  }
- useEffect(()=>{set([]);void refresh()},[day,user])
+ useEffect(()=>{
+  set([]);void refresh()
+  const id=setInterval(()=>{if(!document.hidden)void refresh()},30000)
+  return ()=>clearInterval(id)
+ },[day,user])
  const prompt=[L('오늘 다시 보고 싶은 직캠은 누구 거야?','Whose fancam would you replay today?','今日見返したいファンカムは？'),L('오늘 같이 산책하고 싶은 멤버는?','Who would you walk with today?','今日一緒に散歩したいのは？'),L('오늘의 추천 SIGNAL 주인공은?','Whose SIGNAL do you recommend?','今日おすすめのSIGNALの主役は？')][Math.floor(Date.parse(day)/86400000)%3]
  return <article className="osPanel"><div className="osTiny">{day} · KST</div><h2>{prompt}</h2><p>{L('매일 1표 · 자정까지 변경 가능','One vote per day, editable until midnight KST','毎日1票、午前0時まで変更可能')}</p>
  <div className="osActions"><MemberSelect id={choice} onChange={choose}/>{user&&<button className="osBtn" onClick={()=>refresh(choice)}>{L('투표','Vote','投票')}</button>}<a className="osBtn" href={link('channel',{member:choice})}>▶ {nameFor(choice)} TV</a>
  <a className="osBtn" href={href('lab','daily')}>{L('오늘의 도전','Daily challenge','今日のチャレンジ')}</a></div>
  {api&&<p role="status">{fail?L('집계 연결 실패','Poll unavailable','集計に接続できません'):L('오늘의 투표','Today’s votes','本日の投票')+' · '+num(rows.reduce((s,r)=>s+Number(r.total),0))}</p>}
- {rows.filter(r=>r.day===day).map(r=><a key={r.member} className="osLine" href={link('desk',{member:r.member})}>{r.mine?'✓ ':''}{nameFor(r.member)}<b>{r.total}</b></a>)}</article>
+ {rows.filter(r=>r.day===day).map((r,i)=><a key={r.member} className="osLine" href={link('desk',{member:r.member})}><span>#{rows.findIndex(x=>x.total===r.total)+1}　{r.mine?'✓ ':''}</span>{nameFor(r.member)}<b>{r.total}</b></a>)}</article>
 }
 function Offers({user}:{user:string}){
  const wav=useWav(),cards=useFeed('archive').value.objekts
+ const [loading,hold]=useState(true),inFlight=useRef(false)
  const [nick,set]=useState(''),[offer,give]=useState<string[]>([]),[want,wish]=useState<string[]>([])
  const [text,search]=useState(''),[matches,show]=useState<Match[]>([]),[state,say]=useState('')
- const titles=new Map(cards.map(x=>[x.id,x.title]))
+ const titles=useMemo(()=>new Map(cards.map(x=>[x.id,x.title])),[cards])
+ const term=normalize(text)
+ const matchesInCatalog=useMemo(()=>{
+   const out:string[]=[]
+   if(term)for(const [k,v] of titles){if(normalize(v).includes(term))out.push(k);if(out.length>=100)break}
+   return out
+ },[titles,term])
  const print=(ids:string[])=>ids.map(id=>titles.get(id)??id).join(' · ')
  async function run(action:string){
-   if(!api)return
+   if(!api||inFlight.current)return
+   inFlight.current=true;hold(true)
    say('…')
    try{
     if(action==='post'){
@@ -82,27 +100,28 @@ function Offers({user}:{user:string}){
     }else{
      const r=await api.from('wav9_trade').select('give,want,handle').eq('owner',user).maybeSingle()
      if(r.error)throw Error()
-     if(r.data){give(r.data.give);wish(r.data.want);set(r.data.handle)}
+     if(r.data){give(r.data.give);wish(r.data.want);set(r.data.handle)}else{give([]);wish([]);set('')}
     }
     const r=await api.rpc('wav9_matches')
     if(r.error)throw Error()
     show(r.data??[]);say(L('교환 후보','Matches','交換候補')+' · '+r.data.length)
    }catch{say(L('등록 상태와 서버 설정을 확인해 주세요','Check your offer and server setup.','登録内容とサーバー設定を確認してください'))}
+   finally{hold(false);inFlight.current=false}
  }
  useEffect(()=>{void run('read')},[user])
  return <article className="osPanel"><p>{L('등록하면 7일간 서로 일치한 카드와 닉네임이 상대에게 표시돼요. 외부 계정의 실제 소유 여부는 검증하지 않아요','For seven days, matches see your handle and matching cards. External ownership is unverified.','登録後7日間、一致する相手にニックネームと該当カードを公開します。外部の所持状況は未確認です')}</p>
- <div className="osActions"><input placeholder="COSMO ID / handle" value={nick} onChange={e=>set(e.target.value)} maxLength={32}/><input placeholder={L('내 카드 검색','My cards','カード検索')} type="search" value={text} onChange={e=>search(e.target.value)}/></div>
+ <fieldset style={{minWidth:0}} disabled={loading}><div className="osActions"><input placeholder="COSMO ID / handle" value={nick} onChange={e=>set(e.target.value)} maxLength={32}/><input placeholder={L('전체 도감 검색','Search catalog','図鑑検索')} type="search" value={text} onChange={e=>search(e.target.value)}/></div>
  <div className="osDuo">{(['owned','wish'] as const).map((key,i)=>{
   const selected=i?want:offer,change=i?wish:give
-  const options=[...new Set([...selected,...Object.keys(wav[key])])].filter(x=>selected.includes(x)||normalize(titles.get(x)??x).includes(normalize(text))).slice(0,100)
-  return <div key={key}><h2>{i?L('받을 카드','Receive','欲しい'):L('줄 카드','Offer','譲る')} · {selected.length}/24</h2>
+  const options=[...new Set([...selected,...Object.keys(wav[key]),...matchesInCatalog])].filter(x=>selected.includes(x)||!term||normalize(titles.get(x)??x).includes(term)).slice(0,100)
+  return <div key={key}><div className="osTiny">{i?'WANT':'HAVE'}</div><h2>{i?L('받을 카드','Receive','欲しい'):L('줄 카드','Offer','譲る')} · {selected.length}/24</h2>
     <div className="osList">{!options.length&&<a href={href('objekt','catalog')}>{L('도감에서 카드 추가','Add from catalogue','図鑑から追加')} ↗</a>}
     {options.map(x=><button className="osLine" key={x} aria-pressed={selected.includes(x)} disabled={(i?offer:want).includes(x)||(!selected.includes(x)&&selected.length>=24)} onClick={()=>change(selected.includes(x)?selected.filter(v=>v!==x):[...selected,x])}>{selected.includes(x)?'✓ ':''}{titles.get(x)??x}</button>)}</div></div>
- })}</div><div className="osActions">
+ })}</div><TradeCode give={offer} want={want}/><div className="osActions">
  <button className="osBtn" disabled={!/^[A-Za-z0-9_.-]{2,32}$/.test(nick)||!offer.length||!want.length} onClick={()=>run('post')}>{L('등록 · 갱신','Publish or update','登録・更新')}</button>
  <button className="osBtn" onClick={()=>run('read')}>{L('등록본 조회','Check listing','登録照会')}</button>
  <button className="osBtn" onClick={()=>run('delete')}>{L('등록 해제','Unlist','登録解除')}</button></div>
- <p role="status">{state}</p>{matches.map((m,i)=><div className="osLine" key={i}><b>{m.nick}</b><span>↑ {print(m.send)}<br/>↓ {print(m.receive)}</span></div>)}</article>
+ </fieldset><p role="status">{state}</p>{matches.map((m,i)=><div className="osLine" key={i}><b>{m.nick}</b><span>↑ {print(m.send)}<br/>↓ {print(m.receive)}</span></div>)}</article>
 }
 export default function Connect({mode,member}:{mode:string;member:MemberId}){
  const [busy,lock]=useState(false)
@@ -130,13 +149,15 @@ export default function Connect({mode,member}:{mode:string;member:MemberId}){
   finally{lock(false)}
  }
  return <>
+ {mode==='trade'&&<Compare/>}
  {mode==='trade'&&<div className="osActions"><a className="osBtn" href={href('my','trade')}>{L('링크로 교환 비교','Match by link','リンクで比較')} ↗</a><a href={href('objekt','owned')}>{L('소장함','Collection','コレクション')} ↗</a></div>}
- {mode==='daily'&&<Poll user={user} member={member}/>}
+ {mode==='daily'&&<Poll key={user} user={user} member={member}/>}
  {!api?<article className="osPanel"><h2>{L('계정 서비스 연결 전','Account service not configured','アカウントサービス未設定')}</h2>
  <p>{L('관리자가 Supabase 설정을 완료하면 로그인, 동기화, 투표와 온라인 매칭이 열려요','Sign-in, sync, voting and online matching require Supabase setup.','Supabaseの設定後にログイン・同期・投票・オンライン交換が利用できます')}</p>
  <a className="osBtn" href={href('my')}>MY WAV ↗</a></article>:user?<>
+ {mode==='daily'&&<Board key={user} member={member}/>}
  {mode==='account'&&<Account key={user} user={user}/>}{mode==='trade'&&<Offers key={user} user={user}/>}
- <button className="osBtn" onClick={()=>auth('out')}>{L('로그아웃','Sign out','ログアウト')}</button></>:<article className="osPanel">
+ <p>{L("로그아웃해도 이 기기의 MY WAV 기록은 남아요.","Local MY WAV data remains after sign-out.","ログアウト後も端末の記録は残ります。")}</p><button className="osBtn" onClick={()=>auth('out')}>{L('로그아웃','Sign out','ログアウト')}</button></>:<article className="osPanel">
  <h2>{L('이메일로 로그인 · 가입','Sign in or join by email','メールで登録・ログイン')}</h2>
  <div className="osActions"><input type="email" disabled={busy} aria-label={L('이메일','Email','メール')} autoComplete="email" placeholder="Email" value={mail} onChange={e=>{email(e.target.value);token('')}}/>
  <button className="osBtn" disabled={busy||remaining>0||!/^\S+@[^\s@]+\.[^\s@]+$/.test(mail.trim())} onClick={()=>auth('send')}>{remaining?remaining+' s':L('인증번호 받기','Send code','コードを送信')}</button></div>

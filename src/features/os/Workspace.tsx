@@ -22,7 +22,7 @@ const getGroups=()=>[
     ['pulse',L('뮤비 랭킹과 추이','MV charts','MVランキング')],
     ['chain',L('온체인 관측','On-chain activity','オンチェーン活動')],
     ['channel',L('멤버 채널','Member TV','メンバーTV')],
-    ['daily',L('오늘의 WAV 투표','Daily poll','今日の投票')]]},
+    ['daily',L('오늘의 WAV 투표 · 게시판','Daily poll & board','今日の投票・掲示板')]]},
   {icon:Library,name:L('발견','Discover','探す'),items:[
     ['find',L('AI 큐레이터','AI curator','AIキュレーター')],
     ['time',L('타임머신','Time machine','タイムマシン')],
@@ -78,7 +78,7 @@ export default function Workspace({route}:{route:IntranetRoute}){
       </article>)}
     </nav>}
     <Suspense fallback={<p role="status">{L('불러오는 중','Loading','読み込み中')}</p>}>
-      <div key={view+id}>
+      <div key={view+id+route.query.toString()}>
         {['chain','pulse'].includes(view)&&<Signals chain={view==='chain'}/>}
         {['channel','time','concerts'].includes(view)&&<LibraryView view={view} member={id} query={route.query}/>}
         {view==='find'&&<Finder/>}

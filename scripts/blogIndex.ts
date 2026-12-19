@@ -16,8 +16,9 @@ export function blogIndex():Plugin {
     if(now===stamp)return
     const rows=validateCollection(JSON.parse(readFileSync(source,'utf8')))
     const next=new Map<string,string|Buffer>()
-    const posts=rows.map(({photos,...post})=>{
-      const payload=JSON.stringify({id:post.id,photos})
+    const posts=rows.map((row)=>{
+      const {photos,copy,...post}=row as typeof row&{copy?:string}
+      const payload=JSON.stringify({id:post.id,photos,...(typeof copy==='string'&&copy.length<=30000?{copy}:{})})
       const revision=createHash('sha256').update(payload).digest('hex').slice(0,16)
       const card:BlogCard={...post,count:photos.length,revision}
       const name=coverKey(post.cover)+'.webp'

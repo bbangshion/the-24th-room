@@ -1,4 +1,5 @@
 import './copy'
+import ArticleCopy from './ArticleCopy'
 import './blog.css'
 import {useEffect,useRef,useState} from 'react'
 import {ArrowLeft,ArrowRight,Images} from 'lucide-react'
@@ -74,6 +75,7 @@ function PostDate({post}:{post:BlogCard}){
   return <time dateTime={postDay(post)}>{t(post.published?'블로그 게시일':'공식 수정일')} <b>{postDay(post).replaceAll('-','.')}</b></time>
 }
 function Reader({post,index,move,close}:{post:BlogCard;index:number;move:(n:number)=>void;close:()=>void}){
+  const [copy,setCopy]=useState('')
   const [photos,setPhotos]=useState<string[]>()
   const [failed,setFailed]=useState(false)
   const [attempt,retry]=useState(0)
@@ -83,12 +85,12 @@ function Reader({post,index,move,close}:{post:BlogCard;index:number;move:(n:numb
     const controller=new AbortController()
     let active=true
     const timeout=setTimeout(()=>controller.abort(),16000)
-    setFailed(false)
+    setFailed(false);setCopy("")
     fetch(url,{signal:controller.signal}).then(async r=>{
       if(!r.ok)throw Error()
       const data=await r.json()
       if(data?.id!==post.id||!validPhotos(data.photos)||data.photos.length!==post.count)throw Error()
-      if(active)setPhotos(data.photos)
+      if(active){setPhotos(data.photos);if(typeof data.copy==='string'&&data.copy.length<=30000)setCopy(data.copy)}
     }).catch(()=>{if(active)setFailed(true)}).finally(()=>clearTimeout(timeout))
     return ()=>{active=false;controller.abort();clearTimeout(timeout)}
   },[url,post.id,post.count,attempt])
@@ -125,6 +127,7 @@ function Reader({post,index,move,close}:{post:BlogCard;index:number;move:(n:numb
     <div className="blog-links"><PostDate post={post}/>{image&&<TextLink external href={image}>{t('사진 원본')}</TextLink>}
       <TextLink external href={postLink(post)}>{t('공식 글 보기')}</TextLink></div>
     {getLocale()!=='ko'&&displayTitle(post)!==post.title&&<details className="source-text"><summary>{t('원제')}</summary><p lang="ko">{post.title}</p></details>}
+    <ArticleCopy key={post.id+getLocale()} source={copy} original={postLink(post)}/>
     <small>{t('선택한 사진만 원본 화질로 불러와요')}</small>
   </Modal>
 }

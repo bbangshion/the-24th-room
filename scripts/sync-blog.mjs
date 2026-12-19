@@ -64,7 +64,12 @@ export async function parsePost(ref,html,dates){
   const matches=dates?.get(normalized(title))
   const published=kstDay($('meta[property="article:published_time"]').attr('content')||
     $('time[itemprop="datePublished"]').attr('datetime'))||(matches?.size===1?[...matches][0]:undefined)
-  const post={...ref,title,...(published?{published}:{}),cover:blogImage(cover)?cover:photos[0],photos}
+  const article=body.clone()
+  article.find('script,style,noscript,iframe,form,button,[hidden],[aria-hidden=true]').remove()
+  article.find('br').replaceWith('\n')
+  article.find('p,div,li,h2,h3,figcaption').append('\n')
+  const copy=article.text().split('\n').map(line=>line.replace(/\s+/gu,' ').trim()).filter(Boolean).join('\n')
+  const post={...ref,title,...(copy&&copy.length<=30000?{copy}:{}),...(published?{published}:{}),cover:blogImage(cover)?cover:photos[0],photos}
   validateCollection({schema:1,posts:[post]})
   return post
 }
