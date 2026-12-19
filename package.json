@@ -1,6 +1,6 @@
 {
   "name": "the-24th-room-platform",
-  "version": "8.3.0",
+  "version": "9.0.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "tsc --noEmit && tsc -p tsconfig.archive-os.json && vite build && node scripts/build-museum.mjs",
+    "build": "tsc --noEmit && tsc -p tsconfig.archive-os.json && vite build && node scripts/build-museum.mjs && node scripts/os/publish.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "sync": "node scripts/sync-media.mjs",
     "verify": "node scripts/sync-media.mjs --verify && node scripts/verify-v7-content.mjs",
@@ -17,10 +17,13 @@
     "test:v8": "vitest run --config vitest.config.ts"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.57.4",
+    "@types/three": "^0.180.0",
     "lucide-react": "^0.555.0",
     "lz-string": "1.5.0",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "three": "^0.180.0"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.3",

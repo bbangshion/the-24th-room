@@ -1,0 +1,57 @@
+import fs from 'node:fs'
+import sharp from 'sharp'
+const read=(path,fallback)=>fs.existsSync(path)?JSON.parse(fs.readFileSync(path,'utf8')):fallback
+const output='dist/data/os/'
+fs.mkdirSync(output,{recursive:true})
+const fresh=x=>Date.parse(x.at)>Date.now()-29*86400000&&Date.parse(x.at)<=Date.now()+120000
+const mv=read('.sync-work/os/mv.json',read('content/os-observations.json',[])).filter(fresh)
+fs.writeFileSync(output+'mv.json',JSON.stringify(mv))
+fs.writeFileSync(output+'chapters.json',JSON.stringify(read('.sync-work/os/timings.json',[]).filter(fresh).flatMap(x=>x.cues)))
+const base=new URL((process.env.SITE_URL||'https://24tharchive.wav.haus/').replace(/\/?$/,'/'))
+if(!/^https?:$/.test(base.protocol)||base.username||base.password)throw Error('Expected a public site URL')
+const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const absolute=x=>new URL(x,base).href
+const urls=[base.href],lens=read('content/os-lens.json',[])
+const image='media/entrance-group-1024.jpg'
+const shared=(url,pic)=>`<link rel="canonical" href="${escape(url)}"><meta property="og:url" content="${escape(url)}"><meta property="og:type" content="website"><meta property="og:image" content="${escape(absolute(pic))}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${escape(absolute(pic))}">`
+const home=String(fs.readFileSync('dist/index.html')).replace('</head>',shared(base.href,image)+'</head>')
+fs.writeFileSync('dist/index.html',home)
+function page(path,hash,headline,desc,pic=image){
+ if(!/^[\w-]+\/(?:[\w-]+\/)?$/.test(path))throw Error('Invalid public slug')
+ const url=absolute(path),target='../'.repeat(path.split('/').length-1)+hash,title=escape(headline+' · THE 24TH PLATFORM')
+ urls.push(url)
+ fs.mkdirSync('dist/'+path,{recursive:true})
+ fs.writeFileSync('dist/'+path+'index.html',`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title}</title><meta name="description" content="${escape(desc)}">
+<meta property="og:title" content="${title}"><meta property="og:description" content="${escape(desc)}">${shared(url,pic)}
+</head><body><main><h1>${escape(headline)}</h1><p>${escape(desc)}</p><a href="${escape(target)}">THE 24TH PLATFORM 열기</a></main>
+<script>location.replace(document.querySelector("main a").href)</script></body></html>`)
+}
+async function include(row,path){
+ if(!fs.existsSync('dist/'+path))return
+ const hash=(await sharp('dist/'+path).resize(8,8,{fit:'fill'}).removeAlpha().toColourspace('srgb').raw().toBuffer()).toString('base64')
+ lens.push({...row,hash})
+}
+for(const item of read('dist/data/archive.json').photos){
+ if(/^media\/cache\/[\w-]+\.webp$/.test(item.image||'')&&!lens.some(e=>e.id===item.id)){
+  await include({id:item.id,kind:'photo'},item.image)
+ }
+}
+page('wav/','#/home/os','WAV OS','tripleS 멤버별 아카이브와 팬 활동, 전시, 검색, 실시간 기록')
+for(const m of read('src/data/core.json').members){
+ const code=m.id.toLowerCase()
+ page('s/'+code+'/','#/home/os/desk?member='+m.id,m.id+' '+m.ko+' · '+m.en,'tripleS '+m.ko+' 사진, 직캠, SIGNAL, Objekt와 활동 기록',m.portrait.high||m.portrait.image)
+ await include({kind:'person',id:m.id},'portraits/'+code+'-320.webp')
+}
+for(const post of read('dist/data/blog.json',{posts:[]}).posts){
+ const url='#/home/blog/'+post.id
+ const preview=/^media\/blog\/[\da-f]+\.webp$/.test(post.preview||'')?post.preview:undefined
+ page('post/'+post.id+'/',url,post.title,post.published+' · tripleS 공식 블로그 사진 '+post.count+'장',preview||post.cover||image)
+ if(preview)await include({id:post.id,kind:'blog',url,image:preview,title:post.title},preview)
+}
+for(const item of read('dist/data/latest.json').events.filter(e=>e.type==='tour')){
+ page('live/'+item.id+'/','#/home/os/concerts?show='+encodeURIComponent(item.id),item.title,item.date+' · '+(item.detail||'tripleS 공연'))
+}
+fs.writeFileSync(output+'lens.json',JSON.stringify(lens))
+fs.writeFileSync('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(u=>'<url><loc>'+escape(u)+'</loc></url>').join('')+'</urlset>')
+console.log('WAV OS · public URLs',urls.length,'· visual search',lens.length,'· MV readings',mv.length)

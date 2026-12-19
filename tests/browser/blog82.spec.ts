@@ -13,7 +13,7 @@ test('Home tab loads albums on demand and keeps search while moving through the 
   await page.goto('/#/home')
   await expect(page.locator('.hero')).toBeVisible()
   expect(loaded.some(path=>path.includes('/data/blog'))).toBe(false)
-  await page.locator('.home-sections a').last().click()
+  await page.locator('.home-sections a[href="#/home/blog"]').click()
   const cards=page.locator('.blog-card')
   await expect(cards).toHaveCount(Math.min(12,posts.length))
   expect(loaded.includes('/data/blog.json')).toBe(true)

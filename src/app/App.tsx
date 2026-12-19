@@ -124,7 +124,7 @@ export default function App() {
     previous.current=current
     if (current.legacy) { window.location.replace(`${asset('museum/index.html')}?lang=${locale}#/${current.legacy}`); return }
     const navItem=navigation.find(item=>item.id===current.section)
-    document.title=current.section==='home' && current.part==='blog' ? t('공식 블로그')+' | THE 24TH PLATFORM' : current.section==='home' ? 'THE 24TH PLATFORM' : `${navItem ? t(navItem.korean) : 'tripleS'} | THE 24TH PLATFORM`
+    document.title=current.section==='home' && current.part==='os' ? 'WAV OS | THE 24TH PLATFORM' : current.section==='home' && current.part==='blog' ? t('공식 블로그')+' | THE 24TH PLATFORM' : current.section==='home' ? 'THE 24TH PLATFORM' : `${navItem ? t(navItem.korean) : 'tripleS'} | THE 24TH PLATFORM`
     if (old && (old.section!==current.section || old.part!==current.part)) {
       window.scrollTo({top:0,behavior:'instant'})
       document.getElementById('main-content')?.focus({preventScroll:true})

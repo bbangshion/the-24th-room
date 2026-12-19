@@ -16,6 +16,7 @@ import type { Activity, Photo, Video } from '../../data/model'
 import { anniversariesAt } from '../archive/scheduleModel'
 
 const groupSet=[640,1024,1536].map(width=>`${asset(`media/hero-${width}.webp`)} ${width}w`).join(', ')
+const Workspace=lazy(()=>import('../os/Workspace'))
 const OfficialBlog=lazy(()=>import('../blog/OfficialBlog'))
 const InstagramPosts=lazy(()=>import('../instagram/InstagramPosts'))
 const LivePulseBar=lazy(()=>import('../live/LivePulseBar'))
@@ -43,13 +44,15 @@ function Countdown({ event,today }: {event?:Activity;today:string}) {
   </article>
 }
 export default function Home({route}: {route:IntranetRoute}) {
+  const os=route.part==='os'
   const blog=route.part==='blog'
   return <>
     <nav className="wrap home-sections" aria-label={t('메인 메뉴')}>
-      <a href={href('home')} aria-current={!blog?'page':undefined}>{t('메인')}</a>
+      <a href={href('home')} aria-current={!blog&&!os?'page':undefined}>{t('메인')}</a>
       <a href={href('home','blog')} aria-current={blog?'page':undefined}><BookOpen aria-hidden size={16}/>{t('공식 블로그')}</a>
+      <a href={href('home','os')} aria-current={os?'page':undefined}>WAV OS</a>
     </nav>
-    {blog?<Suspense fallback={<div className="wrap page" role="status">{t('기록을 불러오는 중')}</div>}>
+    {os?<Suspense fallback={<div role="status" className="wrap page">{t('기록을 불러오는 중')}</div>}><Workspace route={route}/></Suspense>:blog?<Suspense fallback={<div className="wrap page" role="status">{t('기록을 불러오는 중')}</div>}>
       <OfficialBlog route={route}/>
     </Suspense>:<Overview/>}
   </>

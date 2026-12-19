@@ -115,7 +115,7 @@ function MemberPage({member,tab,fan}:{member:Member;tab:string;fan:boolean}) {
       <div className="member-identity"><Eyebrow>{member.id} · {member.feature?.label || 'MEMBER ARCHIVE'}</Eyebrow><h1 tabIndex={-1}>{getLocale()==='ja'?member.ja:member.en}</h1><p>{memberFullName(member)}{getLocale()==='ko'&&<span>{member.ja}</span>}</p><div className="inline-actions">
         <button type="button" className="button outline" aria-pressed={starred} onClick={()=>toggleFavorite(member.id)}><Heart size={17} aria-hidden fill={starred?'currentColor':'none'}/>{starred?t('최애 등록됨'):t('최애 등록')}</button>
         <a href={href('exhibition',member.id)} className="button primary">{member.room.title}<ArrowRight aria-hidden size={17}/></a></div>
-        <div className="inline-actions"><TextLink href={href('members',member.id,{source:'fan'},'gallery')}>{t('팬 직캠')}</TextLink>
+        <div className="inline-actions"><TextLink href={href('home','os',{member:member.id},'desk')}>WAV OS</TextLink><TextLink href={href('members',member.id,{source:'fan'},'gallery')}>{t('팬 직캠')}</TextLink>
         {member.feature && <TextLink href={member.feature.url} external>{t('기존 아카이브 원문')}</TextLink>}</div>
       </div>
     </div>
