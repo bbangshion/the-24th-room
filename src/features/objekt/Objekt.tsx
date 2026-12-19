@@ -1,20 +1,17 @@
-import { nameFor, optionsForMembers, recordText } from '../../i18n/records'
+import { optionsForMembers, recordText } from '../../i18n/records'
 import '../live/liveCopy'
 import { t } from '../../i18n/locale'
-import { Check, ChevronsUpDown, Heart, Medal, RotateCcw, Trophy } from 'lucide-react'
+import { ChevronsUpDown } from 'lucide-react'
 import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react'
 import { href } from '../../app/routes'
 import type { IntranetRoute } from '../../app/routes'
-import { recordWinner, toggleItem, useWav } from '../../app/wavState'
+import { useWav } from '../../app/wavState'
 import { ObjektCard, ObjektModal } from './ObjektCards'
-import { Empty, Eyebrow, FeedNote, Heading, LazyImage, Pagination, Select, TextSearch, formatted, usePagination } from '../../components/ui'
-import { memberIndex, members } from '../../data/catalog'
+import { Empty, Eyebrow, FeedNote, Heading, Pagination, Select, TextSearch, formatted, usePagination } from '../../components/ui'
 import { useFeed } from '../../data/DataSyncService'
 import { OrientationControl } from '../hologram/HolographicObjektCard'
 import type { MemberId, Objekt as Item } from '../../data/model'
 import { searchText,recordIndex,sortedOptions } from '../../data/search'
-import { chooseWinner, startBracket } from './bracket'
-import type { Bracket } from './bracket'
 
 const ObjektLiveTracker=lazy(()=>import('../live/ObjektLiveTracker'))
 const views=[['catalog','도감'],['owned','내 소장'],['wish','위시리스트'],['worldcup','Objekt 월드컵'],['live','발행·민팅']] as const
@@ -65,48 +62,12 @@ function Catalogue({mode,param}:{mode:string;param:URLSearchParams}) {
     {focus&&<ObjektModal item={focus} onClose={()=>setFocus(null)}/>}
   </section>
 }
-function WorldCup() {
-  const archive=useFeed('archive').value
-  const wav=useWav()
-  const [bracket,setBracket]=useState<Bracket|null>(null)
-  const [cards,setCards]=useState<Map<string,Item>>(new Map())
-  const seeds=useMemo(()=>members.map(member=>archive.objekts.find(row=>row.members.length===1&&row.members[0]===member.id&&row.image)
-    ||archive.objekts.find(row=>row.members.length===1&&row.members[0]===member.id)).filter((row):row is Item=>!!row),[archive])
-  const winner=bracket?.winner?cards.get(bracket.winner):null
-  const pair=bracket?bracket.round.slice(bracket.position,bracket.position+2).map(id=>cards.get(id)!).filter(Boolean):[]
-  function start() {
-    if(seeds.length!==24)return
-    setCards(new Map(seeds.map(row=>[row.id,row])))
-    setBracket(startBracket(seeds.map(row=>row.id)))
-  }
-  function choose(id:string) {
-    if(!bracket)return
-    const result=chooseWinner(bracket,id)
-    if(result===bracket) return
-    if(!bracket.winner&&result.winner) recordWinner(result.winner)
-    setBracket(result)
-  }
-  return <section className="worldcup-section" aria-label={t('Objekt 이상형 월드컵')}>
-    <div className="worldcup-toolbar"><div><Eyebrow>OBJEKT WORLD CUP</Eyebrow><h2>{winner?t('최종 우승'):bracket?bracket.phase===2?t('결승'):t('{0}강',bracket.phase):t('24인 Objekt 월드컵')}</h2></div>
-      {bracket&&!winner&&<button type="button" className="button outline" onClick={()=>setBracket(null)}><RotateCcw size={16} aria-hidden/>{t('처음으로')}</button>}
-    </div>
-    {!bracket?<div className="worldcup-intro"><Trophy size={42} strokeWidth={1} aria-hidden/><p>{t('멤버마다 도감에서 한 장씩, 총 24장으로 진행')}</p><p>{t('첫 라운드에서 추첨된 8장은 16강으로 바로 올라가요')}</p><button type="button" className="button primary" onClick={start} disabled={seeds.length!==24}>{t('월드컵 시작')}</button>
-      {seeds.length!==24&&<p className="feed-note">{t('24명 카드가 들어오면 시작할 수 있어요')}</p>}
-      {!!wav.winners.length&&<div className="previous-winners"><Eyebrow>{t('지난 우승 카드')}</Eyebrow>{wav.winners.slice(0,3).map(({id,date},index)=><p key={`${id}-${date}-${index}`}>{recordText(archive.objekts.find(row=>row.id===id)?.title) || id}</p>)}</div>}
-    </div>:winner?<div className="worldcup-winner"><Medal size={31} aria-hidden/><LazyImage src={winner.image} backup={winner.original} alt={recordText(winner.title)} label={winner.serial} accent={winner.colour}/>
-      <h3>{recordText(winner.title)}</h3><div className="inline-actions"><button type="button" className="button outline" aria-pressed={!!wav.wish[winner.id]} onClick={()=>toggleItem('wish',winner.id)}><Heart size={16} aria-hidden/>{wav.wish[winner.id]?t('위시 등록됨'):t('위시에 담기')}</button><button type="button" className="button primary" onClick={start}>{t('다시 시작')}</button></div>
-    </div>:<><div className="progress-block"><label htmlFor="worldcup-progress">{t('선택 진행')+ ' '}<strong>{bracket.choice} / 23</strong></label><progress id="worldcup-progress" value={bracket.choice} max={23}/></div>
-      <div className="worldcup-match">{pair.map(item=><button type="button" className="worldcup-choice" key={item.id} onClick={()=>choose(item.id)} aria-label={t('{0} 선택',item.title)}>
-        <LazyImage src={item.image} backup={item.original} alt={recordText(item.title)} label={item.serial} accent={item.colour || memberIndex.get(item.members[0])?.room.accent}/>
-        <span>{nameFor(item.members[0])}</span><strong>{recordText(item.title)}</strong><span className="worldcup-pick"><Check size={16} aria-hidden/>{t('이 카드 선택')}</span>
-      </button>)}</div></>}
-  </section>
-}
+const WorldCup=lazy(()=>import('./WorldCup'))
 export default function Objekt({route}:{route:IntranetRoute}) {
   const view=views.some(([id])=>route.part===id)?route.part!:'catalog'
   return <div className="wrap page objekt-page"><Heading tag="COLLECTOR'S EDITION" title="Objekt Universe" description={t('시즌과 클래스로 찾는 Objekt 도감과 나의 컬렉션')}/>
     <nav className="tabs route-tabs" aria-label={t('Objekt 메뉴')}>{views.map(([id,name])=><a key={id} aria-current={view===id?'page':undefined} href={href('objekt',id)}>{t(name)}</a>)}</nav>
-    <div className="feature-body" key={view+route.query.toString()}>{view==='worldcup'?<WorldCup/>:view==='live'?
+    <div className="feature-body" key={view+route.query.toString()}>{view==='worldcup'?<Suspense fallback={<p>Objekt …</p>}><WorldCup top={route.query.get("top")}/></Suspense>:view==='live'?
       <Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><ObjektLiveTracker/></Suspense>:
       <Catalogue mode={view} param={route.query}/>}</div>
   </div>
