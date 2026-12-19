@@ -128,6 +128,20 @@ jobs:
           print("Applied",len(files),"verified v9.0.1 files")
           PY
 
+      - name: Prioritize member profiles on equal visual scores
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          file = Path('src/features/os/Lens.tsx')
+          source = file.read_text()
+          old = '.sort((a,b)=>a.d-b.d)'
+          new = '.sort((a,b)=>a.d-b.d || Number(b.kind==="person")-Number(a.kind==="person"))'
+          if new not in source:
+              if source.count(old)!=1:
+                  raise SystemExit('Check local Lens.tsx changes before applying profile ordering')
+              file.write_text(source.replace(old,new))
+          PY
+
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
@@ -345,7 +359,7 @@ jobs:
             git add --pathspec-from-file="$RUNNER_TEMP/24th-room-upgrade-paths" --pathspec-file-nul
             message="Install THE 24TH PLATFORM $EDITION"
           fi
-          git add -A -- content/official-blog.json public/data public/media src/data/core.json src/data/fallback.json content/sync-audit.json
+          git add -A -- src/features/os/Lens.tsx content/official-blog.json public/data public/media src/data/core.json src/data/fallback.json content/sync-audit.json
           for state in content/archive-os-additions.json content/archive-os-instagram-cursor.json content/archive-os-mirror-cursor.json; do
             if [ -f "$state" ] || git ls-files --error-unmatch "$state" >/dev/null 2>&1; then git add -A -- "$state"; fi
           done
