@@ -29,11 +29,11 @@ function Recap() {
   const picks=wav.favorites.map(id=>nameFor(id)).join(' · ')
   return <section className="recap-section"><SectionTitle tag="YEAR IN REVIEW" title={t('덕질 RECAP')}><Select label={t('집계 연도')} value={year} onChange={value=>{setYear(value);setReleased(false)}} choices={[...previous.map(value=>[value,t('{0}년',value)] as const),['all',t('전체 기록')]]}/></SectionTitle>
     <div className="recap-card"><div><Eyebrow>{year==='all'?'ALL TIME':`${year} · MY WAV`}</Eyebrow><h3>WAV Recap</h3><p>{picks || t('최애 설정에서 멤버를 고를 수 있어요')}</p></div>
-      <dl>{stat.map(([label,count])=><div key={label}><dt>{label}</dt><dd>{formatted(count)}</dd></div>)}</dl><span>THE 24TH ARCHIVE</span></div>
+      <dl>{stat.map(([label,count])=><div key={label}><dt>{label}</dt><dd>{formatted(count)}</dd></div>)}</dl><span>THE 24TH PLATFORM</span></div>
     <div className="inline-actions"><button type="button" className="button primary" onClick={async()=>{
       const response=await savePrint(`WAV-RECAP-${year}.png`,'WAV Recap',year==='all'?'ALL TIME · MY WAV':`${year} · MY WAV`,[
         ...stat.map(([label,value]):[string,string]=>[label,formatted(value)]),[t('입덕일'),wav.since?dateText(wav.since):t('기록 없음')],[t('최애'),picks || t('기록 없음')],
-      ],'THE 24TH ARCHIVE · CREATED BY @bbangshion')
+      ],'THE 24TH PLATFORM · CREATED BY @bbangshion')
       setReleased(response);setError(response?'':'이 기기에서 PNG를 만들 수 없어요')
     }}><Download size={17} aria-hidden/>{t('RECAP PNG 저장')}</button>{released&&<p className="feed-note" role="status">{t('RECAP PNG를 만들었어요')}</p>}{error&&<p role="alert">{t(error)}</p>}</div>
   </section>

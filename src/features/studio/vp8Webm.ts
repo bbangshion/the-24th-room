@@ -35,7 +35,7 @@ export function muxVp8(frames:readonly WebmFrame[], width:number, height:number,
   const header=element(0x1a45dfa3,scalar(0x4286,1),scalar(0x42f7,1),scalar(0x42f2,4),scalar(0x42f3,8),
     ascii(0x4282,'webm'),scalar(0x4287,2),scalar(0x4285,2))
   const info=element(0x1549a966,scalar(0x2ad7b1,1_000_000),element(0x4489,number64(durationMs)),
-    ascii(0x4d80,'THE 24TH ARCHIVE'),ascii(0x5741,'THE 24TH ARCHIVE'))
+    ascii(0x4d80,'THE 24TH PLATFORM'),ascii(0x5741,'THE 24TH PLATFORM'))
   const video=element(0xe0,scalar(0xb0,width),scalar(0xba,height))
   const tracks=element(0x1654ae6b,element(0xae,scalar(0xd7,1),scalar(0x73c5,1),scalar(0x83,1),scalar(0x9c,0),
     ascii(0x86,'V_VP8'),scalar(0x23e383,Math.round(1e9/fps)),video))

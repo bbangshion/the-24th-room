@@ -71,7 +71,7 @@ export function makeSearchIndex({core,archive,videos,latest,gravity,badges}: Inp
 export interface SearchFilters {kind:string;member:string;dimension:string;era:string;year:string;record:string;page:number}
 export type SearchRequest={id:number;base:string;query:string;semantic:boolean;filters?:SearchFilters}
 export interface SearchReply {id:number;partial?:boolean;results?:SearchMatch[];failed?:boolean;total?:number;years?:string[];eras?:string[]}
-export function searchPage(input:string,index:ReturnType<typeof makeSearchIndex>,semantic:boolean,f?:SearchFilters) {
+export function searchPage(input:string,index:ReturnType<typeof makeSearchIndex>,semantic:boolean,f?:SearchFilters,translations?:ReadonlyMap<string,string>) {
   const query=searchText(input)
   const plan=facets(semantic?input:'',index.members)
   const {ids,terms,tags:needs,date,days}=plan
@@ -106,7 +106,8 @@ export function searchPage(input:string,index:ReturnType<typeof makeSearchIndex>
       if(years.length&&!years.includes(doc.date?.slice(0,4)??''))continue
       const distance=date===undefined?0:Math.abs(doc.stamp-date)/86400000
       if(!Number.isFinite(distance)||distance>days)continue
-      if(words.length&&!words.every(word=>doc.index.includes(word)))continue
+      const translated=translations?.get(doc.title)
+      if(words.length&&!words.every(word=>doc.index.includes(word)||translated?.includes(word)))continue
       if(!requested.every(key=>key==='first'||doc.tags.includes(key)))continue
       total++
       const reasons:Reason[]=[]
@@ -119,10 +120,10 @@ export function searchPage(input:string,index:ReturnType<typeof makeSearchIndex>
       if(terms.length) reasons.push('period')
       if(years.length) reasons.push('year')
       if(date!==undefined){reasons.push('near');rank-=distance*150;if(doc.tags.includes('broadcast'))rank+=18}
-      if(doc.titleKey===query){rank+=26;reasons.push('title')}
-      else if(doc.titleKey.includes(query)){rank+=12;reasons.push('title')}
-      for(const word of words)rank+=termWeight(word)*(doc.titleKey.includes(word)?5:doc.body.includes(word)?3:1.55)
-      if(words.length&&!reasons.includes('title'))reasons.push(words.some(w=>doc.titleKey.includes(w))?'title':'catalogue')
+      if(doc.titleKey===query||translated===query){rank+=26;reasons.push('title')}
+      else if(doc.titleKey.includes(query)||translated?.includes(query)){rank+=12;reasons.push('title')}
+      for(const word of words)rank+=termWeight(word)*(doc.titleKey.includes(word)||translated?.includes(word)?5:doc.body.includes(word)?3:1.55)
+      if(words.length&&!reasons.includes('title'))reasons.push(words.some(w=>doc.titleKey.includes(w)||translated?.includes(w))?'title':'catalogue')
       for(const key of requested){
         if(key==='first'){
           if(['activity','release','dimension'].includes(doc.type)&&doc.sortDate){rank+=20;reasons.push(key)}

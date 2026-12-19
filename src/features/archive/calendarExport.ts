@@ -29,7 +29,7 @@ function startFor(item:Activity) {
 }
 export function serializeCalendar(rows:Activity[],now=new Date()) {
   const events=[...new Map(rows.map(row=>[row.id,row])).values()]
-  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//THE 24TH ARCHIVE//tripleS Schedule//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH']
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//THE 24TH PLATFORM//tripleS Schedule//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH']
   for(const item of events) {
     const parts=[recordText(item.detail),item.localDate ? t('원문에 기록된 현지 일정') : ''].filter(Boolean)
     if(item.status==='postponed')parts.push(t('연기'))
@@ -44,5 +44,5 @@ export function serializeCalendar(rows:Activity[],now=new Date()) {
 }
 export function downloadCalendar(rows:Activity[],suffix:string) {
   if(!rows.length)return
-  saveFile(`24TH-ARCHIVE-${suffix}.ics`,new Blob([serializeCalendar(rows)],{type:'text/calendar;charset=utf-8'}))
+  saveFile(`24TH-PLATFORM-${suffix}.ics`,new Blob([serializeCalendar(rows)],{type:'text/calendar;charset=utf-8'}))
 }

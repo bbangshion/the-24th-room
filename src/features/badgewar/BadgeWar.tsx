@@ -107,7 +107,7 @@ export default function BadgeWar({ params }: { params:URLSearchParams }) {
           {season.place && <div><dt>{t('촬영지')}</dt><dd>{recordText(season.place)}</dd></div>}
           <div><dt>{t('시청 완료')}</dt><dd>{season.episodes.filter(item=>watched[item.id]).length} / {season.episodes.length}</dd></div></dl>
       </div>
-      {season.rules.length > 0 && <ul className="badge-rules">{season.rules.map(rule=><li key={rule}>{rule}</li>)}</ul>}
+      {season.rules.length > 0 && <ul className="badge-rules">{season.rules.map(rule=><li key={rule}>{recordText(rule)}</li>)}</ul>}
       <div className="badge-filters"><Tabs label={t('배지전쟁 시청 필터')} choices={[[ "all",t('전체 회차') ],[ "unwatched",t('미시청') ],[ "watched",t('시청 완료') ]]} value={view} onChange={setView}/></div>
       <div className="badge-episodes">{displayed?.map(item=><Episode key={item.id} episode={item} watched={!!watched[item.id]}/>)}</div>
       {!displayed?.length && <Empty action={<button className="button outline" type="button" onClick={()=>setView('all')}>{t('전체 회차')}</button>}>{t('이 조건에 해당하는 회차가 없어요')}</Empty>}

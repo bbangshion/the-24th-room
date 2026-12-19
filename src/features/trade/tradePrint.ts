@@ -20,7 +20,7 @@ export async function drawTrade(context:PrintContext, draft:TradeDraft, signal:A
   context.strokeStyle=subtle
   context.lineWidth=2
   context.strokeRect(38,38,width-76,height-76)
-  printText(context,'THE 24TH ARCHIVE',68,104,880,28,subtle,680)
+  printText(context,'THE 24TH PLATFORM',68,104,880,28,subtle,680)
   printText(context,draft.date,width-260,104,180,27,subtle)
   printText(context,'Objekt Trade Card',68,199,width-136,77,ink,600)
   printText(context,draft.name,70,262,width-140,31,subtle)
@@ -57,6 +57,6 @@ export async function drawTrade(context:PrintContext, draft:TradeDraft, signal:A
     printText(context,item.serial||item.id,x,y+h+47,w,20,subtle)
     paintMs+=performance.now()-t
   },html)
-  printText(context,'THE 24TH ARCHIVE / MY WAV',68,height-67,width-136,23,subtle)
+  printText(context,'THE 24TH PLATFORM / MY WAV',68,height-67,width-136,23,subtle)
   return { missing, paintMs, compositionMs:performance.now()-start }
 }

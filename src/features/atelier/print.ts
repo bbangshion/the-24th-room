@@ -102,11 +102,11 @@ export function renderPrint(canvas:HTMLCanvasElement,draft:PrintDraft,image:HTML
   const {member,nickname,note,template,figures,locale}=draft
   const date=draft.date.replaceAll('-','.')
   const main=memberName(member,locale),caption=`${member.id} / ${member.room.title}`
-  const footer=`THE 24TH ARCHIVE · ${date}`
+  const footer=`THE 24TH PLATFORM · ${date}`
   const credit=member.portrait.credit
   if(template==='edition') {
     ctx.fillStyle=paper;ctx.fillRect(0,0,900,1200)
-    text(ctx,'THE 24TH ARCHIVE',62,120,`400 84px ${serif}`,ink,776)
+    text(ctx,'THE 24TH PLATFORM',62,120,`400 84px ${serif}`,ink,776)
     rule(ctx,64,143,772,ink)
     text(ctx,caption,64,184,`600 23px ${sans}`,ink,772)
     picture(ctx,image,member,64,215,772,560)
@@ -148,7 +148,7 @@ export function renderPrint(canvas:HTMLCanvasElement,draft:PrintDraft,image:HTML
   } else {
     ctx.fillStyle='#e1d6c6';ctx.fillRect(0,0,900,1200)
     ctx.fillStyle='#fff9ef';ctx.fillRect(85,54,730,1092)
-    text(ctx,'THE 24TH ARCHIVE',129,139,`400 60px ${serif}`,ink,638)
+    text(ctx,'THE 24TH PLATFORM',129,139,`400 60px ${serif}`,ink,638)
     text(ctx,translate(locale,'아카이브 덕질 영수증'),133,187,`650 23px ${sans}`,ink,630)
     ctx.setLineDash([8,7]);rule(ctx,130,214,640,bronze);ctx.setLineDash([])
     picture(ctx,image,member,131,252,175,187)

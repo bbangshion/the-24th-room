@@ -1,3 +1,4 @@
+import { searchText } from '../../data/search'
 import core from '../../data/core.json'
 import { readCatalog } from '../../data/readCatalog'
 import type { Core, Dataset, Datasets } from '../../data/model'
@@ -41,7 +42,12 @@ async function load(base:string) {
     index:makeSearchIndex({core:core as Core,archive:archive[0],videos:videos[0],latest:latest[0],gravity,badges}) }
 }
 const latestByView=new Map<boolean,number>()
-self.addEventListener('message',async(event:MessageEvent<SearchRequest>)=>{
+let translations:Map<string,string>|undefined
+self.addEventListener('message',async(event:MessageEvent<SearchRequest|{translations?:Record<string,string>}>)=>{
+  if(!('id' in event.data)){
+    translations=event.data.translations?new Map(Object.entries(event.data.translations).map(([k,v])=>[k,searchText(v)])):undefined
+    return
+  }
   const {id,base,query,semantic,filters}=event.data
   latestByView.set(!!filters,id)
   try{
@@ -55,6 +61,6 @@ self.addEventListener('message',async(event:MessageEvent<SearchRequest>)=>{
       else cached={...cached,partial:true,retained:true,at:Date.now()-refreshAfter+30000}
     }
     if(latestByView.get(!!filters)!==id||!query&&!filters)return
-    self.postMessage({id,partial:cached.partial,...searchPage(query,cached.index,semantic,filters)} satisfies SearchReply)
+    self.postMessage({id,partial:cached.partial,...searchPage(query,cached.index,semantic,filters,translations)} satisfies SearchReply)
   }catch{self.postMessage({id,failed:true} satisfies SearchReply)}
 })

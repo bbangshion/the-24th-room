@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { kstTimestamp } from '../../app/dates'
 import { chartRegions, usableCharts } from '../../data/archivePulse'
 import type { ChartRegion, ChartSnapshot } from '../../data/archivePulse'
+import {recordText} from '../../i18n/records'
 import { t } from '../../i18n/locale'
 
 const storefront = {kr:'한국',jp:'일본',us:'미국'} as const
@@ -22,7 +23,7 @@ export default function AppleMusicChart({snapshot}:{snapshot:ChartSnapshot|null}
       {chart.tracks.length ? <ol className="apple-track-list">{chart.tracks.map(track=>
         <li key={track.id}><a href={track.url} target="_blank" rel="noopener noreferrer">
           <span className="live-number chart-rank">{track.rank}</span>
-          <span><strong>{track.name}</strong><small>{track.artist}</small></span>
+          <span><strong>{recordText(track.name)}</strong><small>{recordText(track.artist)}</small></span>
         </a></li>)}</ol> : <span className="live-muted">{t('이번 Top 100에 진입한 tripleS 곡이 없어요')}</span>}
       <time dateTime={chart.publishedAt}>{t('차트 발표')} · {kstTimestamp(chart.publishedAt)}</time>
     </> : <span className="live-muted">{t('차트 확인 중')}</span>}

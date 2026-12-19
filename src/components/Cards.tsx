@@ -1,5 +1,5 @@
 import { activityTitle, memberName, memberNames, recordText } from '../i18n/records'
-import { t,registerCopy } from '../i18n/locale'
+import { getLocale,sourceCopy,t,registerCopy } from '../i18n/locale'
 import type { ReactNode } from 'react'
 import { Bookmark, Check, Play } from 'lucide-react'
 import { useState } from 'react'
@@ -41,14 +41,14 @@ export function PhotoCard({ photo, open }: {photo:Photo;open:()=>void}) {
   const first=memberIndex.get(photo.members[0])
   return <article className="media-card photo-card">
     <button type="button" className="media-hit" onClick={open} aria-label={t('{0} 열기',recordText(photo.title))}><LazyImage src={photo.image} backup={photo.original} alt={recordText(photo.title)} accent={first?.room.accent} label={first?.id || 'PHOTO'}/></button>
-    <div className="media-info"><div className="mini-meta">{photo.era || (photo.reference?t('원문 아카이브'):'PHOTO')}<span>{photo.date?dateText(photo.date):photo.year?t('{0}년',photo.year):''}</span></div>
+    <div className="media-info"><div className="mini-meta">{recordText(photo.era) || (photo.reference?t('원문 아카이브'):t('PHOTO'))}<span>{photo.date?dateText(photo.date):photo.year?t('{0}년',photo.year):''}</span></div>
       <h3><button type="button" onClick={open}>{recordText(photo.title)}</button></h3></div>
   </article>
 }
 export function PhotoModal({ photo, onClose }: {photo:Photo;onClose:()=>void}) {
   return <Modal label={recordText(photo.title)} onClose={onClose} className="photo-modal">
     <LazyImage src={photo.high || photo.original || photo.image} backup={photo.image} alt={recordText(photo.title)} label={photo.members[0]} accent={memberIndex.get(photo.members[0])?.room.accent}/>
-    <div className="photo-caption"><div>{photo.credit && <p>{photo.credit}</p>}<small>{photo.date?dateText(photo.date):photo.year?t('{0}년',photo.year):t('날짜 미상')}{photo.reference && t(' · 원문 아카이브 표기')}</small></div>
+    <div className="photo-caption"><div>{photo.credit && <p>{recordText(photo.credit)}</p>}<small>{photo.date?dateText(photo.date):photo.year?t('{0}년',photo.year):t('날짜 미상')}{photo.reference && t(' · 원문 아카이브 표기')}</small></div>
       <div className="photo-references">
         {photo.original&&photo.original!==photo.source&&<TextLink href={photo.original} external>{t('큰 사진 보기')}</TextLink>}
         <TextLink href={photo.source} external>{t('원문 보기')}</TextLink>
@@ -84,8 +84,8 @@ export function VideoCard({ video, open, interactive = true }: {video:Video;open
     <div className="media-info"><div className="mini-meta">{video.fanFocus?t('팬 직캠'):video.broadcast?.cut==='focus'?t('방송사 직캠'):t(videoLabels[video.kind])}<span>{videoDate(video)}</span></div>
       {video.kind==='fancam'&&video.channel&&<p className="focus-channel">{video.channel}</p>}<h3><button type="button" onClick={open}>{recordText(video.title)}</button></h3>
       {interactive && <div className="card-actions">
-        <button type="button" aria-label={t('{0} 시청 {1}',video.title,t(watched?'취소':'완료'))} aria-pressed={watched} onClick={()=>toggleItem('watched',video.id,video.alternateIds)}><Check size={15} aria-hidden/>{watched?t('시청 완료'):t('시청 체크')}</button>
-        <button type="button" aria-label={t('{0} 보관 {1}',video.title,t(saved?'해제':'등록'))} aria-pressed={saved} onClick={()=>toggleItem('saved',video.id,video.alternateIds)}><Bookmark size={15} aria-hidden/>{saved?t('보관됨'):t('보관')}</button>
+        <button type="button" aria-label={t('{0} 시청 {1}',recordText(video.title),t(watched?'취소':'완료'))} aria-pressed={watched} onClick={()=>toggleItem('watched',video.id,video.alternateIds)}><Check size={15} aria-hidden/>{watched?t('시청 완료'):t('시청 체크')}</button>
+        <button type="button" aria-label={t('{0} 보관 {1}',recordText(video.title),t(saved?'해제':'등록'))} aria-pressed={saved} onClick={()=>toggleItem('saved',video.id,video.alternateIds)}><Bookmark size={15} aria-hidden/>{saved?t('보관됨'):t('보관')}</button>
       </div>}
     </div>
   </article>
@@ -97,9 +97,13 @@ export function VideoModal({ video,onClose,children,startAt,autoPlay=false }: {a
   return <Modal label={recordText(video.title)} onClose={onClose} className="video-modal">
     {loaded?<iframe className="video-embed" title={recordText(video.title)} src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&playsinline=1${start?'&start='+start:''}`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>:
       <button type="button" className="video-preview" onClick={()=>setLoaded(true)}><VideoThumbnail id={video.id} unavailable={video.unavailable}/><span className="button primary"><Play size={16} aria-hidden/>{t('YouTube 영상 불러오기')}</span></button>}
-    <div className="photo-caption"><div><p>{video.channel || videoLabels[video.kind]}{video.date?` · ${videoDate(video)}`:''}</p>
+    <div className="photo-caption"><div><p>{video.channel || t(videoLabels[video.kind])}{video.date?` · ${videoDate(video)}`:''}</p>
       {video.members.length>0 && <small>{memberNames(video.members)}</small>}{!video.members.length && !!video.tagged?.length && <small>{t('출연 확인 전 ·')+ ' '}{memberNames(video.tagged)}</small>}</div>
       <TextLink href={watchAt(video.id)+(start?'&t='+start+'s':'')} external>{t('YouTube 원문')}</TextLink></div>
+    {getLocale()!=='ko'&&recordText(video.title)!==video.title&&/[가-힣]/u.test(video.title)&&<details className="source-text">
+      <summary>{!video.fanFocus&&!video.broadcast&&sourceCopy(video.title)&&t('자동 번역')+' · '}{t('원제')}</summary>
+      <p lang="ko">{video.title}</p>
+    </details>}
     {!!video.alternateIds?.length&&<details className="alternate-uploads"><summary>{t('같은 채널과 제목의 다른 업로드')} · {video.alternateIds.length}</summary>
       <div className="inline-actions">{video.alternateIds.map((id,i)=><TextLink key={id} href={watchAt(id)} external>YouTube {i+2}</TextLink>)}</div></details>}
     <div className="card-actions"><button type="button" aria-pressed={inHistory(video,wav.watched)} onClick={()=>toggleItem('watched',video.id,video.alternateIds)}><Check size={16} aria-hidden/>{t('시청 완료 체크')}</button>

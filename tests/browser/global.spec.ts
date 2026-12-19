@@ -10,7 +10,7 @@ test.beforeEach(async ({page})=>{
 
 test('brand, three languages, retained favorites and original exhibition',async({page})=>{
   await page.goto('/#/home')
-  await expect(page.getByRole('heading',{name:'THE 24TH ARCHIVE',exact:true})).toBeVisible()
+  await expect(page.getByRole('heading',{name:'THE 24TH PLATFORM',exact:true})).toBeVisible()
   const languages=page.getByRole('group',{name:'표시 언어'})
   await languages.getByRole('button',{name:'English',exact:true}).click()
   await expect(page.locator('html')).toHaveAttribute('lang','en')
@@ -37,7 +37,7 @@ test('brand, three languages, retained favorites and original exhibition',async(
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy()
   await expect(page.locator('main')).not.toContainText(/[◆◇★]/)
   const meta=await (await page.request.get('/manifest.webmanifest')).json()
-  expect(meta.name).toBe('THE 24TH ARCHIVE')
+  expect(meta.name).toBe('THE 24TH PLATFORM')
 })
 
 async function openPalette(page:Page) {
@@ -47,7 +47,7 @@ async function openPalette(page:Page) {
 
 test('local semantic search ranks and deep-links ballad, Badge War and early OT24 records',async({page,isMobile})=>{
   await page.goto('/#/home')
-  const home=page.getByRole('heading',{name:'THE 24TH ARCHIVE',exact:true})
+  const home=page.getByRole('heading',{name:'THE 24TH PLATFORM',exact:true})
   await expect(home).toBeVisible()
   const input=isMobile ? await openPalette(page) : page.getByRole('combobox',{name:'아카이브 검색어'})
   if(!isMobile) await page.keyboard.press('Control+k')
@@ -165,7 +165,7 @@ test('Atelier previews four real layouts and exports a 2400 × 3200 PNG',async({
     await page.getByRole('button',{name:'고해상도 PNG 저장'}).click()
     const file=await result
     const bytes=await readFile((await file.path())!)
-    expect(file.suggestedFilename()).toBe(`24TH-ARCHIVE-S21-${template}-2026-12-06.png`)
+    expect(file.suggestedFilename()).toBe(`24TH-PLATFORM-S21-${template}-2026-12-06.png`)
     expect(bytes.readUInt32BE(16)).toBe(2400)
     expect(bytes.readUInt32BE(20)).toBe(3200)
     expect(bytes.length).toBeGreaterThan(50_000)
@@ -206,7 +206,7 @@ test('iCalendar export uses KST conversion, stable IDs and UTF-8 line folding',a
   await page.getByRole('button',{name:'선택 일정 .ics'}).click()
   const downloaded=await file
   const output=await readFile((await downloaded.path())!,'utf8')
-  expect(downloaded.suggestedFilename()).toBe('24TH-ARCHIVE-2026-12-11.ics')
+  expect(downloaded.suggestedFilename()).toBe('24TH-PLATFORM-2026-12-11.ics')
   expect(output).toContain('BEGIN:VCALENDAR\r\n')
   expect(output).toContain('DTSTART:20261211T090000Z')
   expect(output).toContain('UID:aura-dream-release@24th-archive.bbangshion.github.io')

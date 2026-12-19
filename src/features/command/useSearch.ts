@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import {activeTranslations,useLanguageError,useLocale} from '../../i18n/locale'
 import { asset } from '../../data/DataSyncService'
 import type { SearchFilters, SearchReply, SearchRequest } from './rank'
 
@@ -6,12 +7,25 @@ let worker:Worker|undefined
 let sequence=0
 let idle:number|undefined
 let clients=0
+let sent:Record<string,string>|undefined
 function open(){
-  return worker??=new Worker(new URL('./search.worker.ts',import.meta.url),{type:'module'})
+  if(!worker){
+    worker=new Worker(new URL('./search.worker.ts',import.meta.url),{type:'module'})
+    sent=undefined
+  }
+  const copy=activeTranslations()
+  if(copy!==sent){
+    // Transfer the selected language once. The index survives locale changes.
+    worker.postMessage({translations:copy})
+    sent=copy
+  }
+  return worker
 }
 export function useSearch(input:string,semantic=true,filters?:SearchFilters){
   const [batch,setBatch]=useState<(SearchReply&{key:string})>()
-  const key=JSON.stringify({query:input.trim(),semantic,filters})
+  const locale=useLocale()
+  const failed=useLanguageError()
+  const key=JSON.stringify({query:input.trim(),semantic,filters,locale,failed})
   useEffect(()=>{
     clients++
     clearTimeout(idle)

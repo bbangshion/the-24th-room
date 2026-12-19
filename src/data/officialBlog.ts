@@ -37,13 +37,13 @@ export function readBlogIndex(v:BlogFeed){
 export const albumPath=(p:BlogCard)=>'data/blog/'+p.id+'-'+p.revision+'.json'
 export const briefTitle=(s:string)=>s.replace(/^\[tripleS\]\s*(?:tripleS\s+)?/i,'').trim()||s
 export const normalized=(s:string)=>s.normalize('NFKC').toLowerCase().replace(/[\s_./·|<>-]+/gu,'')
-export function filterPosts(rows:BlogCard[],query:string,date:string,order:string) {
+export function filterPosts(rows:BlogCard[],query:string,date:string,order:string,titleFor:(post:BlogCard)=>string=p=>p.title,locale='ko') {
   const q=normalized(query)
-  const list=rows.filter(p=>postDay(p).startsWith(date)&&(!q||normalized(p.title).includes(q)||
+  const list=rows.filter(p=>postDay(p).startsWith(date)&&(!q||normalized(p.title).includes(q)||normalized(titleFor(p)).includes(q)||
     normalized(p.slug).includes(q)||normalized(postDay(p)).includes(q)))
   return list.sort((a,b)=>{
     const byDate=postDay(b).localeCompare(postDay(a))||Number(b.id)-Number(a.id)
-    if(order==='title')return briefTitle(a.title).localeCompare(briefTitle(b.title),'ko',{numeric:true})||byDate
+    if(order==='title')return briefTitle(titleFor(a)).localeCompare(briefTitle(titleFor(b)),locale,{numeric:true})||byDate
     return order==='old'?-byDate:byDate
   })
 }

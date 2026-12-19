@@ -67,13 +67,13 @@ function Overview() {
   return <div className="home">
     <section className="wrap hero" aria-labelledby="platform-title">
       <div className="hero-copy">
-        <Eyebrow>tripleS FAN ARCHIVE</Eyebrow>
-        <h1 id="platform-title" tabIndex={-1}><span>THE 24TH</span><em>ARCHIVE</em></h1>
-        <p>{t('스물네 개의 방과')}<br className="hero-break"/> {t('하나로 이어지는 tripleS의 기록')}</p>
+        <Eyebrow>tripleS · WAV</Eyebrow>
+        <h1 id="platform-title" tabIndex={-1}><span>THE 24TH</span><em>PLATFORM</em></h1>
+        <p>{t('트리플에스 통합 글로벌 팬 플랫폼')}</p>
         <div className="hero-actions"><a className="button primary" href={href('exhibition')}>{t('전시 입장')}<ArrowRight size={17} aria-hidden/></a><a className="button outline" href={href('archive','search')}>{t('아카이브 보기')}<MoveUpRight size={16} aria-hidden/></a></div>
       </div>
       <figure className="hero-visual"><LazyImage src="media/hero-1024.webp" backup="media/entrance-group-640.jpg" alt={t('콘크리트 전시 공간에 모인 tripleS 완전체 콘셉트 사진')} label="tripleS · LOVE&POP" srcSet={groupSet} sizes="(max-width: 820px) 100vw, (max-width: 1460px) 64vw, 905px"/>
-        <figcaption><span>ASSEMBLE26</span><span>LOVE&POP · GROUP PORTRAIT</span></figcaption>
+        <figcaption><span>ASSEMBLE26</span><span>LOVE&POP · {t('GROUP PORTRAIT')}</span></figcaption>
       </figure>
     </section>
     <nav className="wrap quick" aria-label={t('빠른 이동')}>{navigation.map(item=><a key={item.id} href={href(item.id)} className="quick-item">
@@ -83,7 +83,7 @@ function Overview() {
       <a href={href('archive','gravity')}><CircleDot size={18} aria-hidden/><span>GRAVITY</span><span>{t('투표 아카이브')}</span><ArrowUpRight size={15} aria-hidden/></a>
       <a href={href('media','badge-war')}><Swords size={18} aria-hidden/><span>BADGE WAR</span><span>{t('시즌별 회차와 게임 기록')}</span><ArrowUpRight size={15} aria-hidden/></a>
       <a href={href('archive','era')}><BookOpen size={18} aria-hidden/><span>ERA REPLAY</span><span>{t('활동기 다시 보기')}</span><ArrowUpRight size={15} aria-hidden/></a>
-      <a href={href('archive','era',{view:'guide'})}><ArrowRight size={18} aria-hidden/><span>{t('입덕 가이드')}</span><span>FIRST VISIT</span><ArrowUpRight size={15} aria-hidden/></a>
+      <a href={href('archive','era',{view:'guide'})}><ArrowRight size={18} aria-hidden/><span>{t('입덕 가이드')}</span><span>{t('FIRST VISIT')}</span><ArrowUpRight size={15} aria-hidden/></a>
     </nav>
     <div className="wrap home-content">
       <DeferredRegion className="home-pulse-slot"><LivePulseBar/></DeferredRegion>

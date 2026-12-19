@@ -1,6 +1,7 @@
 {
-  "name": "THE 24TH ARCHIVE",
-  "short_name": "24TH ARCHIVE",
+  "name": "THE 24TH PLATFORM",
+  "short_name": "24TH PLATFORM",
+  "description": "트리플에스 통합 글로벌 팬 플랫폼",
   "lang": "ko",
   "start_url": "./#/home",
   "scope": "./",

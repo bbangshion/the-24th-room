@@ -56,7 +56,7 @@ export default function OpticalObjektViewer({item,readOnly}: { item: Objekt; rea
         </span>
         <span className="optical-side optical-back" aria-hidden={!rotation.back}>
           {item.back ? <LazyImage as="span" src={item.back} alt={t('뒷면')} label={item.serial} accent={item.colour}/> :
-            <span className="optical-paper"><small>THE 24TH ARCHIVE</small><strong>Objekt</strong><small>{item.serial}</small></span>}
+            <span className="optical-paper"><small>THE 24TH PLATFORM</small><strong>Objekt</strong><small>{item.serial}</small></span>}
           {(mark.stamp!=='none' || mark.memo) && <span className="optical-mark">
             {mark.stamp!=='none' && <strong>{t(stampLabel[mark.stamp])}</strong>}{mark.memo && <span>{cleanMemo(mark.memo)}</span>}
           </span>}

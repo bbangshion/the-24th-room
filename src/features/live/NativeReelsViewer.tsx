@@ -1,4 +1,5 @@
 import './liveCopy'
+import {displayText,OriginalCaption} from '../instagram/caption'
 import './live.css'
 import { ChevronDown, ChevronUp, Play } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -90,7 +91,7 @@ export default function NativeReelsViewer({posts,close}:{posts:readonly Instagra
       </nav>
       <div className="reels-copy">
         <div className="mini-meta"><span>@triplescosmos</span><time dateTime={post.timestamp??post.day}>{dateText(post.day)}</time></div>
-        {post.caption&&<p>{post.caption}</p>}
+        {post.caption&&<><p>{displayText(post)}</p><OriginalCaption post={post}/></>}
         {selected?.id===post.id&&selected.failed&&<p role="status">{t('재생에 실패했어요. 공식 임베드나 원문에서 열 수 있어요')}</p>}
         <div className="inline-actions">
           {playback!=='embed'&&<button type="button" className="button outline" onClick={()=>setSelected({id:post.id,mode:'embed'})}>{t('공식 임베드 열기')}</button>}

@@ -3,8 +3,8 @@ import { Play } from 'lucide-react'
 import { dateText } from '../../app/dates'
 import { Empty, FeedNote, Pagination, Select, TextSearch, formatted, usePagination } from '../../components/ui'
 import { VideoThumbnail } from '../../components/VideoThumbnail'
-import { nameFor, optionsForMembers } from '../../i18n/records'
-import { registerCopy, t } from '../../i18n/locale'
+import { nameFor, optionsForMembers, recordText } from '../../i18n/records'
+import { registerCopy, t, useLocale } from '../../i18n/locale'
 import type { BroadcastCut, Video } from '../../data/model'
 import { recordIndex, searchText, sortedOptions } from '../../data/search'
 import './broadcast.css'
@@ -47,19 +47,19 @@ function Program({group,open}:{group:Song;open:(video:Video)=>void}) {
   const [main,...others]=clips
   const cams=others.filter(v=>v.broadcast.cut==='focus')
   return <article className="show-performance">
-    <button type="button" className="show-screen" aria-label={t('{0} 재생',t(show)+' · '+main.title)} onClick={()=>open(main)}>
+    <button type="button" className="show-screen" aria-label={t('{0} 재생',t(show)+' · '+recordText(main.title))} onClick={()=>open(main)}>
       <VideoThumbnail id={main.id} label={cutLabel(main)} unavailable={main.unavailable}/>
       <Play size={18} fill="currentColor" aria-hidden/>
     </button>
-    <div className="show-titles"><span className="eyebrow">{t(show)}</span><h3>{song}</h3>
+    <div className="show-titles"><span className="eyebrow">{t(show)}</span><h3>{recordText(song)}</h3>
       <div className="show-actions">
         {[main,...others.filter(v=>v.broadcast.cut!=='focus')].map(v=>
-          <button key={v.id} title={v.title} type="button" onClick={()=>open(v)}><Play size={12} aria-hidden/>{cutLabel(v)}</button>)}
+          <button key={v.id} title={recordText(v.title)} type="button" onClick={()=>open(v)}><Play size={12} aria-hidden/>{cutLabel(v)}</button>)}
       </div>
     </div>
     {!!cams.length&&<details className="show-cams">
       <summary>{t('개인 직캠')} <span>{formatted(cams.length)}</span></summary>
-      <div>{cams.map(v=><button key={v.id} type="button" title={v.title} onClick={()=>open(v)}>
+      <div>{cams.map(v=><button key={v.id} type="button" title={recordText(v.title)} onClick={()=>open(v)}>
         <span>{v.members[0]}</span> {cutLabel(v)}</button>)}</div>
     </details>}
   </article>
@@ -75,6 +75,7 @@ export default function BroadcastArchive({source,params,open,fallback}:Props) {
   const [order,setOrder]=useState('desc')
   const [query,setQuery]=useState(params.get('q')||'')
   const text=searchText(useDeferredValue(query))
+  const locale=useLocale()
   const rows=useMemo(()=>source.filter(isClip),[source])
   const options=useMemo(()=>({
     years:sortedOptions(rows.map(v=>v.date.slice(0,4)),'desc'),
@@ -83,7 +84,7 @@ export default function BroadcastArchive({source,params,open,fallback}:Props) {
   }),[rows])
   const months=useMemo(()=>sortedOptions(rows.filter(v=>year==='all'||v.date.startsWith(year)).map(v=>v.date.slice(5,7))),[rows,year])
   const searching=!!text
-  const index=useMemo(()=>searching?rows.map(v=>recordIndex(v)+' '+v.date.replaceAll('-','')):[],[rows,searching])
+  const index=useMemo(()=>searching?rows.map(v=>recordIndex(v)+' '+searchText(recordText(v.title))+' '+v.date.replaceAll('-','')):[],[rows,searching,locale])
   const days=useMemo(()=>{
     const byDate=new Map<string,Map<string,Song>>()
     const terms=text.split(' ').filter(Boolean)
@@ -123,7 +124,7 @@ export default function BroadcastArchive({source,params,open,fallback}:Props) {
       <button type="button" onClick={reset}>{t('전체 조건 초기화')}</button></div>
     <div ref={page.section} className="show-days">{page.rows.map(day=>
       <section key={day.date} aria-label={t('방송일')+' '+day.date}>
-        <h2><time dateTime={day.date}>{dateText(day.date)}</time><span>{String(day.count).padStart(2,'0')} {day.count===1?'VIDEO':'VIDEOS'}</span></h2>
+        <h2><time dateTime={day.date}>{dateText(day.date)}</time><span>{String(day.count).padStart(2,'0')} {t(day.count===1?'VIDEO':'VIDEOS')}</span></h2>
         <div>{day.groups.map(group=><Program key={group.show+'|'+group.song} group={group} open={open}/>)}</div>
       </section>)}
     </div>

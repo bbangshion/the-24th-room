@@ -49,7 +49,7 @@ export default function Atelier() {
       if(!renderPrint(exportCanvas,draft,image,output.width,output.height,foil))throw new Error('Canvas unavailable')
       const blob=await new Promise<Blob|null>(resolve=>exportCanvas.toBlob(resolve,'image/png'))
       if(!blob)throw new Error('PNG unavailable')
-      saveFile(`24TH-ARCHIVE-${id}-${template}-${draft.date}.png`,blob)
+      saveFile(`24TH-PLATFORM-${id}-${template}-${draft.date}.png`,blob)
       setState('saved')
     } catch { setState('failed') }
   }

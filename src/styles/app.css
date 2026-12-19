@@ -714,7 +714,7 @@ html{scroll-behavior:smooth}
 .language-switch button+button{border-left:1px solid var(--line)}
 .language-switch button[aria-pressed='true']{color:var(--ink);background:var(--panel-top)}
 .language-switch button:hover{color:var(--accent)}
-.hero h1 em{font-size:.87em;letter-spacing:-.055em}
+.hero h1 em{font-size:.84em;letter-spacing:-.055em}
 .command-modal{width:min(740px,calc(100% - 28px));max-height:calc(100dvh - 30px)}
 .command-modal .modal-content>header{margin-bottom:12px}
 .command-field{display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--panel);border:1px solid var(--line-strong);margin-top:14px;color:var(--accent)}
@@ -796,7 +796,7 @@ html{scroll-behavior:smooth}
   .language-switch button{min-width:26px;padding-inline:3px}
   .header-actions{gap:4px}
   .header-actions .icon-button{width:36px;height:36px}
-  .hero h1 em{font-size:.9em}
+  .hero h1 em{font-size:.86em}
   .network-layout,.atelier-layout{grid-template-columns:minmax(0,1fr)}
   .network-stage canvas{height:clamp(310px,92vw,460px)}
   .network-records{padding:13px}
@@ -818,3 +818,24 @@ html{scroll-behavior:smooth}
 .home-sections a{color:var(--muted);min-height:46px;padding:0 3px;display:inline-flex;align-items:center;gap:8px;font-size:.85rem;font-weight:650;position:relative}
 .home-sections a[aria-current],.home-sections a:hover,.home-sections svg{color:var(--accent)}
 .home-sections a[aria-current]::after{content:'';position:absolute;inset:auto 0 -1px;height:2px;background:currentColor}
+
+.source-text{margin-block:12px;max-width:100%;font-size:.85rem;line-height:1.55;overflow-wrap:anywhere}
+.source-text summary{cursor:pointer;text-decoration:underline;text-underline-offset:.2em}
+.source-text p{white-space:pre-wrap;margin-block:.5em}
+
+/* Keep translated navigation and actions reachable at tablet widths. */
+@media(max-width:1060px){
+  .header-nav{display:none}
+  .header-actions .menu-toggle{display:flex}
+}
+@media(max-width:1360px){
+  :lang(ja) .header-nav{display:none}
+  :lang(ja) .header-actions .menu-toggle{display:flex}
+}
+.room-copy{min-width:0;overflow-wrap:anywhere}
+.room-note p:lang(ja){word-break:normal;line-break:strict}
+@media(max-width:700px){
+ .schedule-list .section-heading{flex-direction:column;align-items:stretch}
+ .schedule-list .inline-actions{gap:8px}
+ .schedule-list .inline-actions .button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+}

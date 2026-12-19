@@ -21,7 +21,7 @@ export async function drawUnitCover(context:PrintContext,width:number,height:num
     context.strokeStyle=accent
     context.lineWidth=1.6
     context.strokeRect(25,25,670,910)
-    printText(context,'THE 24TH ARCHIVE',45,73,620,23,ink,680)
+    printText(context,'THE 24TH PLATFORM',45,73,620,23,ink,680)
     printText(context,draft.label,45,126,620,25,accent)
     printText(context,draft.title,45,198,630,55,ink,750)
     const columns=draft.members.length<=4?2:draft.members.length<=6?3:4

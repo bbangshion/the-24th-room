@@ -33,7 +33,7 @@ export async function saveChemistryPrint(result: ChemistryResult, facts: readonl
   context.fillRect(92,72,628,5)
   context.fillStyle=accents[1]
   context.fillRect(720,72,628,5)
-  text('THE 24TH ARCHIVE / CHEMISTRY STUDY',92,135,29,color.soft,1256)
+  text('THE 24TH PLATFORM / CHEMISTRY STUDY',92,135,29,color.soft,1256)
   text(`${result.pair[0]} × ${result.pair[1]}`,92,204,31,color.soft,1256)
   text(result.pair.map(id=>nameFor(id)).join(' × '),92,345,120,color.ink,1256,serif)
   line(402)
@@ -59,7 +59,7 @@ export async function saveChemistryPrint(result: ChemistryResult, facts: readonl
     text(value,92,y+106,44,color.ink,1256)
   })
   line(1654)
-  text('THE 24TH ARCHIVE · CREATED BY @bbangshion',92,1730,28,color.soft,1256)
+  text('THE 24TH PLATFORM · CREATED BY @bbangshion',92,1730,28,color.soft,1256)
   const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,'image/png'))
   if (!blob) return false
   saveFile(`24TH-CHEMISTRY-${result.pair.join('-')}.png`,blob)

@@ -151,7 +151,7 @@ function Sources() {
     [t('Objekt 공개 카탈로그'),'https://objekt.top/'],[t('멤버 대표 컬러 자료'),core.colorSource]]
   return <section className="sources-page"><SectionTitle tag="SOURCE INDEX" title={t('자료 출처')}/><p className="feed-note">{t('등록일·공개일·공연일은 항목별 출처를 기준으로 표기')}</p>
     <div className="dimension-links">{links.map(([label,url])=><TextLink key={label} href={url} external>{label}</TextLink>)}</div>
-    <div className="sources-state"><h3>{t('동기화 상태')}</h3><p>{t('데이터 기준일')+ ' '}{dateText(data.value.asOf)}</p>{data.value.sources.map(item=><div key={item.label}><span>{item.label}</span><span>{item.status==='ok'?t('수신{0}',typeof item.count==='number'?` · ${formatted(item.count)}건`:''):t('이전 자료 유지')}</span></div>)}</div>
+    <div className="sources-state"><h3>{t('동기화 상태')}</h3><p>{t('데이터 기준일')+ ' '}{dateText(data.value.asOf)}</p>{data.value.sources.map(item=><div key={item.label}><span>{recordText(item.label)}</span><span>{item.status==='ok'?t('수신{0}',typeof item.count==='number'?' '+t(' · {0}건',formatted(item.count)):''):t('이전 자료 유지')}</span></div>)}</div>
     {coverage && <div className="sources-state"><h3>{t('S01–S24 연결 검증')}</h3><p>{t('프로필 · 디멘션 · 사진 · 영상 연결 누락')+ ' '}{formatted(coverage.issues.length)}{t('건')}</p>{coverage.members.map(row=><div key={row.id}><span>{row.id} {nameFor(row.id)}</span><span>{t('디멘션')+ ' '}{row.dimensions} {t('· 사진')+ ' '}{row.photos} {t('· 영상')+ ' '}{row.videos}</span></div>)}</div>}
   </section>
 }

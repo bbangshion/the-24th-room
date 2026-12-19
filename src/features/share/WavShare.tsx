@@ -43,7 +43,7 @@ export default function WavShare({ token, exhibitionId }: {token?:string|null;ex
     setNotice('')
     try {
       const data=validateSharedWav(state)
-      saveFile('THE-24TH-ARCHIVE-share.24wav.json',new Blob([JSON.stringify(data)],{type:'application/json'}))
+      saveFile('THE-24TH-PLATFORM-share.24wav.json',new Blob([JSON.stringify(data)],{type:'application/json'}))
       setNotice('읽기 전용 공유 파일을 만들었어요')
     } catch { setNotice('공유 파일을 만들 수 없어요') }
   }

@@ -1,4 +1,5 @@
 import '../../i18n/v7-copy'
+import {displayText,OriginalCaption} from './caption'
 import '../live/liveCopy'
 import { ArrowLeft, ArrowRight, Camera, Clapperboard, Layers, Play } from 'lucide-react'
 import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react'
@@ -19,7 +20,7 @@ const modes=[['all','전체'],['image','사진'],['carousel','캐러셀'],['vide
 const types={image:'사진',carousel:'캐러셀',video:'릴스·영상'} as const
 const noPosts:InstagramPost[]=[]
 const NativeReelsViewer=lazy(()=>import('../live/NativeReelsViewer'))
-const displayText=(post:InstagramPost)=>post.caption.split('\n').map(uiCopy).join('\n').trim()
+
 const title=(post:InstagramPost,caption:string)=>uiCopy(post.label || (caption.split('\n').find(Boolean) ?? '').slice(0,72)) || t(types[post.kind])
 type PhotoProps={urls:(string|undefined)[];name:string;full?:boolean;onEmpty?:()=>void}
 function Picture({urls,name,full,onEmpty}:PhotoProps) {
@@ -33,7 +34,7 @@ function Picture({urls,name,full,onEmpty}:PhotoProps) {
       }}/>:<span className="instagram-recover">{t('인스타그램 원본 게시물')} ↗</span>}
   </span>
 }
-const bySearch=(post:InstagramPost)=>searchText([post.caption,post.label,post.day,post.id,'triplescosmos'].filter(Boolean).join(' '))
+const bySearch=(post:InstagramPost)=>searchText([post.caption,displayText(post),post.label,post.day,post.id,'triplescosmos'].filter(Boolean).join(' '))
 
 export function PostDialog({post,close}:{post:InstagramPost;close:()=>void}) {
   const [position,setPosition]=useState(0)
@@ -81,7 +82,7 @@ export function PostDialog({post,close}:{post:InstagramPost;close:()=>void}) {
       </nav>}
     </div>
     <div className="instagram-caption"><div className="mini-meta">@triplescosmos · <time dateTime={post.timestamp ?? post.day}>{stamp}</time></div>
-      <p>{caption || t('원문에서 문구 보기')}</p>
+      <p>{caption || t('원문에서 문구 보기')}</p><OriginalCaption post={post}/>
     </div>
     <div className="inline-actions">
       {asset?.kind==='image' && original && <TextLink href={original} external>{t('고해상도 보기')}</TextLink>}
@@ -125,7 +126,7 @@ export default function InstagramPosts({compact=false}:{compact?:boolean}) {
   const posts=recent?feed.items:archive.period?.items ?? noPosts
   const text=searchText(useDeferredValue(query))
   const searching=!!text && !compact
-  const index=useMemo(()=>searching?posts.map(bySearch):[],[posts,searching])
+  const index=useMemo(()=>searching?posts.map(bySearch):[],[posts,searching,locale])
   const rows=useMemo(()=>{
     if (compact) return posts.slice(0,2)
     const terms=text.split(' ').filter(Boolean)

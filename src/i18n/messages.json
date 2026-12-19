@@ -11,9 +11,9 @@
     "Back to home",
     "ホームに戻る"
   ],
-  "THE 24TH ARCHIVE 홈": [
-    "THE 24TH ARCHIVE home",
-    "THE 24TH ARCHIVE ホーム"
+  "THE 24TH PLATFORM 홈": [
+    "THE 24TH PLATFORM home",
+    "THE 24TH PLATFORM ホーム"
   ],
   "라이트 모드": [
     "Light mode",
@@ -42,10 +42,6 @@
   "전체 메뉴": [
     "All sections",
     "全メニュー"
-  ],
-  "tripleS 비공식 팬 아카이브": [
-    "An unofficial tripleS fan archive",
-    "tripleS 非公式ファンアーカイブ"
   ],
   "자료 출처": [
     "Sources",
@@ -1054,14 +1050,6 @@
   "예정 일정은 캘린더에 기록돼요": [
     "Upcoming dates appear in the calendar",
     "今後の予定はカレンダーに掲載"
-  ],
-  "스물네 개의 방과": [
-    "Twenty-four rooms",
-    "24の展示室と"
-  ],
-  "하나로 이어지는 tripleS의 기록": [
-    "One continuing record of tripleS",
-    "ひとつにつながる tripleS の記録"
   ],
   "전시 입장": [
     "Enter exhibition",
@@ -2338,5 +2326,101 @@
   "개인 사진 먼저": [
     "Portraits first",
     "個人写真を優先"
+  ],
+  "트리플에스 통합 글로벌 팬 플랫폼": [
+    "The global, all-in-one fan platform for tripleS",
+    "tripleSの総合グローバルファンプラットフォーム"
+  ],
+  "tripleS 비공식 팬 플랫폼": [
+    "An unofficial fan platform for tripleS",
+    "tripleS非公式ファンプラットフォーム"
+  ],
+  "Objekt 도감": [
+    "Objekt catalog",
+    "Objekt図鑑"
+  ],
+  "동영상 재생": [
+    "Play video",
+    "動画を再生"
+  ],
+  "기본 자료 ·": [
+    "Baseline data ·",
+    "基本データ ·"
+  ],
+  "데이터 기준": [
+    "As of",
+    "データ基準日"
+  ],
+  "마지막 확인": [
+    "Last checked",
+    "最終確認"
+  ],
+  "기준": [
+    "As of",
+    "時点"
+  ],
+  "원문": [
+    "Original",
+    "原文"
+  ],
+  "번역 보기": [
+    "Translation",
+    "翻訳"
+  ],
+  "자동 번역": [
+    "Machine translation",
+    "自動翻訳"
+  ],
+  "원제": [
+    "Original title",
+    "原題"
+  ],
+  "번역 자료를 불러오지 못했어요": [
+    "Some translations could not be loaded",
+    "一部の翻訳を読み込めませんでした"
+  ],
+  "로딩 중": [
+    "Loading",
+    "読み込み中"
+  ],
+  "한국": [
+    "Korea",
+    "韓国"
+  ],
+  "일본": [
+    "Japan",
+    "日本"
+  ],
+  "미국": [
+    "United States",
+    "米国"
+  ],
+  "KBS 가요대축제": [
+    "KBS Song Festival",
+    "KBS 歌謡祭"
+  ],
+  "SBS 인기가요": [
+    "SBS Inkigayo",
+    "SBS 人気歌謡"
+  ],
+  "더 쇼": [
+    "The Show",
+    "THE SHOW"
+  ],
+  "뮤직뱅크": [
+    "Music Bank",
+    "ミュージックバンク"
+  ],
+  "쇼! 음악중심": [
+    "Show! Music Core",
+    "ショー！音楽中心"
+  ],
+  "쇼챔피언": [
+    "Show Champion",
+    "SHOW CHAMPION"
+  ],
+  "엠카운트다운": [
+    "M Countdown",
+    "M COUNTDOWN"
   ]
 }

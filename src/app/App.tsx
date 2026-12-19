@@ -10,7 +10,7 @@ import { asset } from '../data/DataSyncService'
 import { External, Modal } from '../components/ui'
 import { LastUpdated, MobileNavigation, ScrollProgress } from '../components/PlatformStatus'
 import Home from '../features/home/Home'
-import { locales, setLocale, useLocale, t } from '../i18n/locale'
+import { locales, setLocale, useLanguageError, useLocale, t } from '../i18n/locale'
 import { memberIndex } from '../data/catalog'
 import type { MemberId } from '../data/model'
 import { EditorialAudioProvider, useEditorialAudio } from '../features/audio/EditorialAudioPlayer'
@@ -39,8 +39,8 @@ class ViewBoundary extends Component<{ children:ReactNode },{ error:boolean }> {
   }
 }
 function Wordmark() {
-  return <a href={href('home')} className="wordmark" aria-label={t('THE 24TH ARCHIVE 홈')}>
-    <span aria-hidden>24</span><strong>THE 24TH<br/>ARCHIVE</strong>
+  return <a href={href('home')} className="wordmark" aria-label={t('THE 24TH PLATFORM 홈')}>
+    <span aria-hidden>24</span><strong>THE 24TH<br/>PLATFORM</strong>
   </a>
 }
 function Header({ section }: {section:Section}) {
@@ -87,7 +87,7 @@ function Header({ section }: {section:Section}) {
 }
 function Footer() {
   const audio=useEditorialAudio()
-  return <footer className="site-footer"><div className="wrap footer-inner"><Wordmark/><div className="footer-text"><p>{t('tripleS 비공식 팬 아카이브')}</p><LastUpdated/></div><div className="footer-links">
+  return <footer className="site-footer"><div className="wrap footer-inner"><Wordmark/><div className="footer-text"><p>{t('tripleS 비공식 팬 플랫폼')}</p><LastUpdated/></div><div className="footer-links">
     <External className="text-link" href="https://www.instagram.com/bbangshion/">CREATED BY @bbangshion</External><a className="text-link" href={href('archive','sources')}>{t('자료 출처')}</a>
     <button type="button" className="text-link" aria-expanded={audio.panelOpen}
       onClick={event=>audio.panelOpen?audio.hidePanel():audio.openPanel(event.currentTarget)}><Music2 size={15} aria-hidden/>{t('음악')}</button>
@@ -95,6 +95,7 @@ function Footer() {
 }
 export default function App() {
   const locale=useLocale()
+  const languageError=useLanguageError()
   const current=useRoute()
   const {theme}=useWav()
   const storageError=useStorageError()
@@ -103,7 +104,17 @@ export default function App() {
   useScrollReveal(main)
   const Page=views[current.section]
   const room=current.section==='exhibition' ? memberIndex.get(current.part?.toUpperCase() as MemberId)?.id : undefined
-  useEffect(()=>{ document.documentElement.lang=locale },[locale])
+  useEffect(()=>{
+    document.documentElement.lang=locale
+    const description=t('트리플에스 통합 글로벌 팬 플랫폼')
+    document.querySelectorAll<HTMLMetaElement>('meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]').forEach(el=>{el.content=description})
+    const badge=document.querySelector<HTMLAnchorElement>('a[href^="https://triples.love/p/wav-archive/"]')
+    if(badge){
+      const url=new URL(badge.href)
+      url.searchParams.set('lang',locale)
+      badge.href=url.href
+    }
+  },[locale])
   useEffect(()=>{
     document.documentElement.dataset.theme=theme
     document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute('content',theme==='dark'?'#0E0E10':'#F7F4EE')
@@ -113,7 +124,7 @@ export default function App() {
     previous.current=current
     if (current.legacy) { window.location.replace(`${asset('museum/index.html')}?lang=${locale}#/${current.legacy}`); return }
     const navItem=navigation.find(item=>item.id===current.section)
-    document.title=current.section==='home' && current.part==='blog' ? t('공식 블로그')+' | THE 24TH ARCHIVE' : current.section==='home' ? 'THE 24TH ARCHIVE · tripleS' : `${navItem ? t(navItem.korean) : 'tripleS'} | THE 24TH ARCHIVE`
+    document.title=current.section==='home' && current.part==='blog' ? t('공식 블로그')+' | THE 24TH PLATFORM' : current.section==='home' ? 'THE 24TH PLATFORM' : `${navItem ? t(navItem.korean) : 'tripleS'} | THE 24TH PLATFORM`
     if (old && (old.section!==current.section || old.part!==current.part)) {
       window.scrollTo({top:0,behavior:'instant'})
       document.getElementById('main-content')?.focus({preventScroll:true})
@@ -121,6 +132,7 @@ export default function App() {
   },[current.section,current.part,current.legacy,current.query.toString(),locale])
   return <EditorialAudioProvider currentRoom={room}><a className="skip-link" href="#main-content" onClick={event=>{event.preventDefault();document.getElementById('main-content')?.focus();}}>{t('본문으로 이동')}</a>
     <Header section={current.section}/>
+    {languageError&&<div className="wrap persist-note" role="status">{t('번역 자료를 불러오지 못했어요')} <button type="button" className="text-link" onClick={()=>setLocale(locale)}>{t('다시 불러오기')}</button></div>}
     {storageError && <p className="persist-note" role="status">{t('브라우저 저장 공간에 접근할 수 없어 변경 사항을 이 탭에만 보관 중')}</p>}
     <main id="main-content" tabIndex={-1} ref={main}>
       {current.missing && <p className="wrap feed-note" role="status">{t('요청한 주소를 찾을 수 없어 홈을 열었어요')}</p>}

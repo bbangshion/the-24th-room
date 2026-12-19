@@ -7,7 +7,7 @@ import { supabaseOrigin } from '../../data/archiveLive'
 import type { ActivityMetric, ObjektActivity } from '../../data/archivePulse'
 import type { IndexedCard, RecentCard } from '../../data/objektMinute'
 import { t, useLocale } from '../../i18n/locale'
-import { nameFor } from '../../i18n/records'
+import { nameFor,recordText } from '../../i18n/records'
 import { useCardImages, useObjektMinute } from './useObjektMinute'
 import './objektMinute.css'
 
@@ -34,9 +34,9 @@ function describe(row:RecentCard,card?:IndexedCard){
 type Selection={row:RecentCard;card?:IndexedCard}
 function Preview({row,card,close}:Selection&{close:()=>void}){
   const {member,serial,series,image,original,token}=describe(row,card)
-  return <Modal label={member&&serial?member+' · '+serial:row.label} className="minute-preview" onClose={close}>
-    <LazyImage className="minute-large" src={original} backup={image} alt={row.label} label={serial}/>
-    <p>{series||row.label}</p>
+  return <Modal label={member&&serial?member+' · '+serial:recordText(row.label)} className="minute-preview" onClose={close}>
+    <LazyImage className="minute-large" src={original} backup={image} alt={recordText(row.label)} label={serial}/>
+    <p>{series||recordText(row.label)}</p>
     <p><strong>{t(labels[row.metric])}</strong> · <time dateTime={row.at}>{kst(row.at).slice(0,19).replace('T',' ')} KST</time></p>
     <div className="minute-links">
       {card&&<a href={href('objekt','catalog',{q:card.title})} onClick={close}>{t('도감에서 보기')} <ArrowUpRight size={15} aria-hidden/></a>}
@@ -103,14 +103,14 @@ export default function ObjektMinute({origin,backup}:{origin?:string;backup:Obje
         return <li key={cardKey(row)}>
           <button type="button" aria-haspopup="dialog" onClick={()=>setFocus({row,card})}>
             <span className="minute-photo">
-              {resolved&&<LazyImage as="span" src={image} backup={original} alt={row.label} label={serial} aspect="5/7"/>}
+              {resolved&&<LazyImage as="span" src={image} backup={original} alt={recordText(row.label)} label={serial} aspect="5/7"/>}
               {resolved&&image&&<Maximize2 size={14} aria-hidden/>}
             </span>
             <span className="minute-info">
               <span className="minute-event"><b>{t(labels[row.metric])}</b>
                 <time dateTime={row.at}>{clock.slice(0,10)===day?'':clock.slice(5,10)+' '}{clock.slice(11,19)}</time>
               </span>
-              <strong>{member&&serial?member:row.label}</strong>
+              <strong>{member&&serial?member:recordText(row.label)}</strong>
               <span className="minute-series">{member&&serial&&<em>{serial}</em>}{series}</span>
               {token&&<span className="minute-token">Token #{token}</span>}
             </span>

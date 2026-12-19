@@ -6,10 +6,10 @@ import { media } from '../data/DataSyncService'
 
 export const formatted = (value: number) => value.toLocaleString('ko-KR')
 export const styleVar = (key: string, value: string) => ({[key]:value}) as CSSProperties
-export function Eyebrow({ children }: { children: ReactNode }) { return <span className="eyebrow">{children}</span> }
+export function Eyebrow({ children }: { children: ReactNode }) { return <span className="eyebrow">{typeof children==='string'?t(children):children}</span> }
 export function Heading({ tag, title, description, children }: { tag: string; title: string; description?: string; children?: ReactNode }) {
   return <header className="page-heading">
-    <div><Eyebrow>{tag}</Eyebrow><h1 tabIndex={-1}>{title}</h1>{description && <p>{description}</p>}</div>
+    <div><Eyebrow>{tag}</Eyebrow><h1 tabIndex={-1}>{t(title)}</h1>{description && <p>{description}</p>}</div>
     {children && <div className="heading-actions">{children}</div>}
   </header>
 }

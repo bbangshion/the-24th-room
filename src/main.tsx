@@ -1,9 +1,22 @@
 import { createRoot } from 'react-dom/client'
+import {getLocale,initLanguage,t} from './i18n/locale'
 import App from './app/App'
 import { asset, refreshOnFocus } from './data/DataSyncService'
 import './styles/app.css'
 
-createRoot(document.getElementById('root')!).render(<App />)
+const container=document.getElementById('root')!
+document.documentElement.lang=getLocale()
+const loading=window.setTimeout(()=>{
+  const status=document.createElement('p')
+  status.className='wrap page'
+  status.setAttribute('role','status')
+  status.textContent=t('기록을 불러오는 중')
+  container.replaceChildren(status)
+},200)
+void initLanguage().then(()=>{
+  window.clearTimeout(loading)
+  createRoot(container).render(<App />)
+})
 refreshOnFocus()
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator && window.isSecureContext) {

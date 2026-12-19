@@ -15,7 +15,7 @@ export function Bars({ data,label }: {data:Bar[];label:string}) {
 }
 export function ReleaseList({ list, activeId, activeTrack, related }: {list:Release[];activeId?:string;activeTrack?:string;related?:(id:string)=>ReactNode}) {
   return <div className="release-list">{list.map(release=><details className="release-row" key={release.id} open={release.id===activeId ? true : undefined}>
-    <summary><LazyImage src={release.cover} alt="" label="ALBUM"/><div><span>{dateText(release.date)} · {release.artist}{release.upcoming && t(' · 발표 일정')}</span><strong>{recordText(release.title)}</strong></div></summary>
+    <summary><LazyImage src={release.cover} alt="" label="ALBUM"/><div><span>{dateText(release.date)} · {recordText(release.artist)}{release.upcoming && t(' · 발표 일정')}</span><strong>{recordText(release.title)}</strong></div></summary>
     <div className="release-tracks">{release.tracks.length>0 && <ol>{release.tracks.map((track,index)=><li key={`${index}-${track.title}`} data-highlighted={release.id===activeId && track.title===activeTrack || undefined}>
       {track.source?<External href={track.source}>{recordText(track.title)}</External>:recordText(track.title)}{track.lead && <small>{t('타이틀')}</small>}
       {track.video && <External href={`https://www.youtube.com/watch?v=${track.video}`} className="credit">{t('영상')}</External>}

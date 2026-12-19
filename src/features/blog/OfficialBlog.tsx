@@ -8,7 +8,25 @@ import {asset} from '../../data/DataSyncService'
 import {albumPath,blogRoot,briefTitle,filterPosts,postDay,postLink,readBlogIndex,validPhotos} from '../../data/officialBlog'
 import type {BlogCard} from '../../data/officialBlog'
 import {Empty,Eyebrow,formatted,LazyImage,Modal,Pagination,Select,TextLink,TextSearch} from '../../components/ui'
-import {t} from '../../i18n/locale'
+import {t,getLocale,sourceCopy} from '../../i18n/locale'
+import {recordText} from '../../i18n/records'
+
+// Keep newly synced titles intact unless the full title or a known template matches.
+function displayTitle(post:BlogCard){
+  const locale=getLocale()
+  if(locale==='ko')return post.title
+  const existing=sourceCopy(post.title)
+  if(existing)return existing
+  const match=briefTitle(post.title).match(/^(.+?)\s+(포토|자켓|재킷|뮤직비디오|M\/V) 비하인드(?:\s+(\d+)탄)?$/u)
+  if(!match)return post.title
+  const [,subject,category,part]=match
+  const ja=locale==='ja'
+  const event=recordText(subject.replace('<운명의 미소녀>',ja?'「運命の美少女」':'· My Destiny SonYo'))
+  if(/[가-힣]/.test(event))return post.title
+  const kind=/자켓|재킷/.test(category)?(ja?'ジャケット撮影':'cover shoot'):category==='포토'?'':(ja?'MV撮影':'music video')
+  if(ja)return event+kind+'の舞台裏'+(part?' 第'+part+'弾':'')
+  return [event,kind,'Behind the scenes',part?'Part '+part:''].filter(Boolean).join(' · ')
+}
 
 const listSize=12
 const number=(s:string|null,max:number)=>Math.min(max,Math.max(1,Math.trunc(Number(s))||1))
@@ -86,7 +104,7 @@ function Reader({post,index,move,close}:{post:BlogCard;index:number;move:(n:numb
     return ()=>window.removeEventListener('keydown',key)
   },[index,move])
   const image=photos?.[index-1]
-  return <Modal label={post.title} className="blog-reader" onClose={close}>
+  return <Modal label={displayTitle(post)} className="blog-reader" onClose={close}>
     {failed?<Empty action={<button className="button outline" onClick={()=>retry(n=>n+1)}>{t('다시 불러오기')}</button>}>{t('사진 목록을 불러오지 못했어요')}</Empty>:
       <div className="blog-image" onTouchStart={e=>{touch.current=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null}}
         onTouchEnd={e=>{
@@ -95,7 +113,7 @@ function Reader({post,index,move,close}:{post:BlogCard;index:number;move:(n:numb
           touch.current=null
           if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)move(index+(dx<0?1:-1))
         }} onTouchCancel={()=>{touch.current=null}}>
-        {image?<Photo key={image} url={image} alt={post.title+' · '+t('사진 {0} / {1}',index,post.count)}/>:<span role="status">{t('사진을 불러오는 중')}</span>}
+        {image?<Photo key={image} url={image} alt={displayTitle(post)+' · '+t('사진 {0} / {1}',index,post.count)}/>:<span role="status">{t('사진을 불러오는 중')}</span>}
       </div>}
     {photos&&<div className="blog-controls">
       <button type="button" className="icon-button" aria-label={t('앞 사진')} disabled={index<=1} onClick={()=>move(index-1)}><ArrowLeft aria-hidden size={18}/></button>
@@ -106,6 +124,7 @@ function Reader({post,index,move,close}:{post:BlogCard;index:number;move:(n:numb
     </div>}
     <div className="blog-links"><PostDate post={post}/>{image&&<TextLink external href={image}>{t('사진 원본')}</TextLink>}
       <TextLink external href={postLink(post)}>{t('공식 글 보기')}</TextLink></div>
+    {getLocale()!=='ko'&&displayTitle(post)!==post.title&&<details className="source-text"><summary>{t('원제')}</summary><p lang="ko">{post.title}</p></details>}
     <small>{t('선택한 사진만 원본 화질로 불러와요')}</small>
   </Modal>
 }
@@ -117,7 +136,7 @@ export default function OfficialBlog({route}:{route:IntranetRoute}){
   const order=query.get('order')||'new'
   const date=query.get('day')||''
   const month=date.slice(0,7)
-  const all=posts||[],list=filterPosts(all,q,date,order)
+  const all=posts||[],list=filterPosts(all,q,date,order,displayTitle,getLocale())
   const total=list.reduce((n,p)=>n+p.count,0)
   const page=number(query.get('p'),Math.max(1,Math.ceil(list.length/listSize)))
   const visible=list.slice((page-1)*listSize,page*listSize)
@@ -155,10 +174,10 @@ export default function OfficialBlog({route}:{route:IntranetRoute}){
       {detail&&!current&&<Empty action={clear}>{t('공개 목록에 없는 글이에요')}</Empty>}
       {visible.length?<div className="blog-grid" aria-label={t('공식 블로그 목록')}>
         {visible.map(post=><article key={post.id} className="blog-card">
-          <a href={to({},post.id)} title={post.title}>
+          <a href={to({},post.id)} title={displayTitle(post)}>
             <LazyImage src={post.preview||post.cover} backup={post.preview?post.cover:undefined} alt="" label="tripleS" aspect="3 / 2"/>
             <div className="blog-byline"><PostDate post={post}/><span><Images size={14} aria-hidden/>{t('사진 {0}장',formatted(post.count))}</span></div>
-            <h2 lang="ko">{briefTitle(post.title)}</h2>
+            <h2>{briefTitle(displayTitle(post))}</h2>
           </a>
         </article>)}
       </div>:<Empty action={clear}>{t('해당하는 공식 글이 없어요')}</Empty>}

@@ -20,7 +20,7 @@ export async function drawRecap(d:Recap){
     }
     const rule=(y:number)=>{ctx.fillStyle=sub;ctx.fillRect(76,y,928,1)}
     ctx.fillStyle=paper;ctx.fillRect(0,0,1080,1920)
-    type('THE 24TH ARCHIVE',76,129,640,36)
+    type('THE 24TH PLATFORM',76,129,640,36)
     type('07    /    WAV LAB',764,129,240,26,sub)
     rule(164)
     display('Daily Challenge',70,347,174)

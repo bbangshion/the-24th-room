@@ -1,4 +1,5 @@
 import './liveCopy'
+import {recordText} from '../../i18n/records'
 import './live.css'
 import { useState } from 'react'
 import { VideoModal } from '../../components/Cards'
@@ -53,7 +54,7 @@ export default function LivePulseBar() {
       <article><h3>{t('공식 MV 조회수')}</h3>
         <ul className="pulse-mvs">{videos.map(video=>{
           const reading=measured.get(video.id)
-          const title=reading?.title??video.title
+          const title=recordText(reading?.title??video.title)
           return <li key={video.id}>
             <button type="button" className="pulse-watch" aria-label={t('동영상 재생')+' · '+title} title={title}
               onClick={()=>setPlaying({id:video.id,title,channel:'tripleS official',members:[],kind:'official',official:true})}>
@@ -68,7 +69,7 @@ export default function LivePulseBar() {
       </article>
       <article><AppleMusicChart snapshot={charts}/>
         {latestTrack?<><a className="pulse-track" href={latestTrack.source} target="_blank" rel="noopener noreferrer">
-          <span>{latestTrack.title} · {latestTrack.publisher}</span>
+          <span>{recordText(latestTrack.title)} · {latestTrack.publisher}</span>
           <strong className="live-number">{t(latestTrack.unit==='rank'?'순위 {0}위':'재생 {0}회',format(latestTrack.value))}</strong>
         </a><time dateTime={latestTrack.at}>{kstTimestamp(latestTrack.at)}</time></>:null}
       </article>

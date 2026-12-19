@@ -7,7 +7,8 @@ import {useLiveArchive} from '../live/useLiveArchive'
 import {formatted,Empty,Pagination,Select,TextLink,TextSearch,usePagination} from '../../components/ui'
 import {searchText,sortedOptions} from '../../data/search'
 import {memberName} from '../../i18n/records'
-import {registerCopy,t} from '../../i18n/locale'
+import {displayText} from '../instagram/caption'
+import {registerCopy,t,useLocale} from '../../i18n/locale'
 import type {Member} from '../../data/model'
 import '../media/camera.css'
 registerCopy({
@@ -30,8 +31,9 @@ export default function MemberPosts({member}:{member:Member}){
   const [focus,open]=useState<InstagramPost|null>(null)
   const [year,setYear]=useState('all')
   const [q,setQ]=useState('')
+  const locale=useLocale()
   const text=searchText(useDeferredValue(q))
-  const indexed=useMemo(()=>posts.map(post=>({post,key:searchText(post.caption+' '+post.day)})),[posts])
+  const indexed=useMemo(()=>posts.map(post=>({post,key:searchText(post.caption+' '+post.day+' '+(text?displayText(post):''))})),[posts,locale,!!text])
   const items=useMemo(()=>indexed.filter(({key,post})=>(year==='all'||post.day.startsWith(year))&&
     (!text||text.split(' ').every(word=>key.includes(word)))).map(row=>row.post),[text,year,indexed])
   const page=usePagination(items,member.id+'|'+year+'|'+text,9)

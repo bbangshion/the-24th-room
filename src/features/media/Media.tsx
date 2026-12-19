@@ -1,7 +1,7 @@
 import {CameraFilter,balanced,matchesSource,videoSearchKey} from './CameraFilter'
 import '../../i18n/v7-nav'
 import { optionsForMembers, recordText } from '../../i18n/records'
-import { t,registerCopy } from '../../i18n/locale'
+import { t,registerCopy,useLocale } from '../../i18n/locale'
 import { Bell, Bookmark, Clapperboard } from 'lucide-react'
 import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react'
 import { href } from '../../app/routes'
@@ -17,6 +17,7 @@ import BroadcastArchive from './BroadcastArchive'
 import BadgeWar from '../badgewar/BadgeWar'
 const InstagramPosts=lazy(()=>import('../instagram/InstagramPosts'))
 registerCopy({
+  '일부 영상 제목은 자동 번역되며 직캠은 요약 제목으로 표시돼요. 영상을 열면 원제를 확인할 수 있어요':['Some titles are machine translated. Fancams may have short descriptive titles. Open a video to see its original title.','一部の動画タイトルは自動翻訳です。ファン撮影の映像は要約したタイトルで表示される場合があります。動画を開くと原題を確認できます。'],
   '직캠 정렬':['Fancam order','個人映像の並び順'],
   '멤버별 한 편씩':['One per member first','メンバーごとに1本ずつ'],
   '최신순':['Newest first','新しい順'],
@@ -24,6 +25,7 @@ registerCopy({
 const tabs=[['all','전체'],['signal','SIGNAL'],['stage','음악방송 · 무대'],['fancam','직캠'],['other-stage','그 외 무대'],['official','공식 콘텐츠'],['latest','공식 최신 피드'],['instagram','공식 인스타그램'],['badge-war','BADGE WAR'],['saved','보관함'],['watched','시청 완료']] as const
 const all = ['all','전체'] as const
 function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
+  const locale=useLocale()
   const feed=useFeed('videos')
   const wav=useWav()
   const [q,setQ]=useState(params.get('q') || '')
@@ -43,7 +45,7 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
   const related=selection && liveGravity.value?.items.filter(row=>row.id===requestedGravity || row.targets.some(target=>target.type==='video' && target.id===selection.id))
   const deferred=useDeferredValue(q)
   const source=useMemo(()=>feed.value.items.filter(row=>mode==='all'||(mode==='stage'?!!row.broadcast:mode==='other-stage'?row.kind==='stage'&&!row.broadcast:mode==='latest'?row.rss:mode==='official'?row.official:mode==='saved'?inHistory(row,wav.saved):mode==='watched'?inHistory(row,wav.watched):row.kind===mode)),[feed.value,mode,wav.saved,wav.watched])
-  const indexed=useMemo(()=>mode==='stage'?[]:source.map(row=>({row,index:videoSearchKey(row,recordIndex(row))})),[source,mode])
+  const indexed=useMemo(()=>mode==='stage'?[]:source.map(row=>({row,index:videoSearchKey(row,recordIndex(row))+(deferred?' '+searchText(recordText(row.title)):'')})),[source,mode,locale,!!deferred])
   const matching=useMemo(()=>{
     const search=searchText(deferred).split(' ').filter(Boolean)
     const filtered=indexed.filter(({row,index})=>search.every(word=>index.includes(word))&&(member==='all'||row.members.includes(member as MemberId))&&
@@ -65,6 +67,7 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
       {mode==='fancam'&&member==='all'&&<Select label={t('직캠 정렬')} value={sort} onChange={setSort} choices={[['members','멤버별 한 편씩'],['latest','최신순']]}/>}
       {mode==='signal'&&<Select label={t('SIGNAL 유형')} value={kind} onChange={setKind} choices={[all,...sortedOptions(source.map(row=>row.signalKind))]}/>}</div>
     {mode==='fancam'&&<CameraFilter items={matching} value={origin} change={setOrigin}/>}
+     {locale!=='ko'&&<p className="feed-note">{t('일부 영상 제목은 자동 번역되며 직캠은 요약 제목으로 표시돼요. 영상을 열면 원제를 확인할 수 있어요')}</p>}
     <FeedNote fallback={feed.status==='fallback'}/><p className="result-count" aria-live="polite"><Clapperboard size={15} aria-hidden/>{t('영상')+ ' '}{formatted(items.length)}{t('개')}</p>
     {items.length?<div className="media-grid" ref={page.section}>{page.rows.map(video=><VideoCard key={video.id} video={video} open={()=>setFocus(video)}/>)}</div>:<Empty>{t('조건에 맞는 영상이 없어요')}</Empty>}
     <Pagination page={page.page} size={page.size} total={items.length} change={page.move}/>
