@@ -70,6 +70,7 @@ function MemberDesk({person}:{person:Member}){
     </article>
     <article className="osPanel" style={{gridColumn:'1/-1'}}><div className="osBetween"><div className="osTiny">{id}　/　CHEMI INDEX　·　23</div>
  <a className="osBtn" href={link('daily',{member:id})}>{L('게시판 · 투표','Board & poll','掲示板・投票')} ↗</a></div>
+ <p className="feed-note">{L('두 멤버가 함께 태그된 자료 기준이에요. 제목에 이름이 나온 영상도 포함해요','Based on shared tags, including title mentions.','タイトルに名前がある動画を含む共通タグの集計です')}</p>
  <div className="osActions"><select aria-label="Year" value={year} onChange={e=>period(e.target.value)}><option value="">{L('전체 연도','All years','全年')}</option>
  {[...new Set([...films,...photos].map(x=>x.date?.slice(0,4)).filter(Boolean))].sort().reverse().map(y=><option key={y}>{y}</option>)}</select>
  {['unseen','videos','photos'].map((x,i)=><button className="osBtn" key={x} aria-pressed={sort===x} onClick={()=>order(x)}>{[L('미시청','Unwatched','未視聴'),L('영상','Videos','動画'),L('사진','Photos','写真')][i]}</button>)}</div>

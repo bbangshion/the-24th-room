@@ -82,7 +82,7 @@ export async function buildCore(root) {
   const map = new Map(dimensions.map(row=>[row.id,row]))
   const albums = (await Promise.all(folders.filter(path=>path.endsWith('.json')).map(x=>json(file(`museum/src/content/albums/${x}`)))))
   for (const extra of [
-    {id:'dream-drip', title:'Dream Drip', artist:'tripleS Aura', date:'2026-12-11', dimension:'aura', kind:'single', source:dreamSource, upcoming:true, tracks:[{title:'Dream Drip',titleTrack:true}]},
+    {id:'dream-drip', title:'Dream Drip', artist:'tripleS Aura', date:'2026-12-11', dimension:'aura', kind:'single', source:dreamSource, tracks:[{title:'Dream Drip',titleTrack:true}]},
     {id:'love-pop-pt3', title:'<LOVE&POP> pt.3', artist:'tripleS', date:'2027-01-27', dimension:'assemble26', kind:'album', source:sonyPart3, upcoming:true, tracks:[]},
   ]) albums.push(extra)
   const releases = albums.map(album=>{

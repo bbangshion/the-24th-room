@@ -1,5 +1,5 @@
 import { memberNames, optionsForMembers, recordText } from '../../i18n/records'
-import { t } from '../../i18n/locale'
+import { t, getLocale } from '../../i18n/locale'
 import { ArrowUpRight } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { dateText, kstDay } from '../../app/dates'
@@ -22,10 +22,11 @@ function period(start: string, end?: string) {
 
 function VoteBars({ poll, compact = false }: { poll:GravityPoll; compact?:boolean }) {
   const sorted = [...poll.choices].sort((a,b) => (b.como ?? -1) - (a.como ?? -1))
+  const comparable = poll.totalComo !== null && poll.choices.every(x=>x.como!==null) && poll.choices.reduce((s,x)=>s+(x.como??0),0)===poll.totalComo
   const choices = compact ? sorted.filter(row => row.como !== null).slice(0,3) : sorted
   if (!choices.length) return compact ? null : <p className="feed-note">{t('공개 기록에서 후보별 결과를 확인할 수 없어요')}</p>
-  return <div className={`vote-bars${compact ? ' vote-bars-compact' : ''}`} aria-label={t('{0} 후보별 COMO',recordText(poll.title))} role="group">{choices.map((row,index) => {
-    const share = row.como !== null && poll.totalComo ? row.como / poll.totalComo : undefined
+  return <div className={`vote-bars${compact ? ' vote-bars-compact' : ''}`} aria-label={t('{0} 후보별 COMO',recordText(poll.title))} role="group">{!compact&&!comparable&&poll.totalComo!==null&&<p className="feed-note">{getLocale()==='ko'?'후보 합계와 총계가 일치하지 않거나 일부 값이 없어 득표율을 표시하지 않아요':getLocale()==='ja'?'合計の不一致や欠損のため割合を非表示にしています':'Percentages hidden because totals differ or counts are incomplete'}</p>}{choices.map((row,index) => {
+    const share = comparable && row.como !== null && poll.totalComo ? row.como / poll.totalComo : undefined
     return <div className="vote-row" key={`${recordText(row.title)}:${index}`} data-selected={row.selected || undefined}>
       <div className="vote-label"><span>{recordText(row.title)}</span>{row.selected && <small>{t('선정')}</small>}</div>
       {share !== undefined && <div className="bar-track" aria-hidden="true"><i style={{width:`${share * 100}%`}}/></div>}
@@ -65,7 +66,7 @@ function GravityCard({ row, query }: { row:GravityRecord; query:Record<string,st
     <div className="competition-card-title"><p className="mini-meta">{period(row.start,row.end)}</p><h3><a href={detail}>{recordText(row.title)}</a></h3></div>
     {row.topic && row.topic !== row.title && <p className="competition-description">{recordText(row.topic)}</p>}
     {row.members.length > 0 && <p className="competition-roster" title={memberNames(row.members)}>{memberNames(row.members)}</p>}
-    <div className="competition-result"><span>{result ? t('최종 선정') : t('결과 기록')}</span><strong>{result || t('공개된 최종 결과 없음')}</strong></div>
+    <div className="competition-result"><span>{result ? t('최종 선정') : t('결과 기록')}</span><strong>{result || (getLocale()==='ko'?'최종 결과 미확인':getLocale()==='ja'?'最終結果は未確認':'Final result unverified')}</strong></div>
     <div className="competition-card-bottom"><span>{count ? `${formatted(total)} COMO${count !== row.polls.length ? t(' · {0}/{1}개 투표',count,row.polls.length) : ''}` : t('COMO 집계 미확인')}</span>
       <a className="text-link" href={detail} aria-label={t('{0} 상세 기록',recordText(row.title))}>{t('상세 기록')+ ' '}<ArrowUpRight size={15} aria-hidden/></a></div>
     {row.polls.length > 1 && <p className="mini-meta">{row.polls.length}{t('개 투표')}{highlight ? t(' · {0} 상위 득표',highlight.title) : ''}</p>}

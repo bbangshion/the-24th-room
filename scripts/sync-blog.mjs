@@ -85,6 +85,14 @@ export function plan(refs,existing,full=false,bucket=Math.floor(Date.now()/21600
   if(missing.length>Math.max(2,existing.length*.1))throw Error('Unexpected drop in blog coverage')
   const jobs=new Map(changed.map(ref=>[ref.id,ref]))
   if(full)refs.forEach((p,i)=>{if(i<3||i%24===bucket%24)jobs.set(p.id,p)})
+  if(full && refs.length){
+    // Cycle through a stable window even if early posts never provide body text.
+    const start=(bucket*17)%refs.length
+    for(let n=0;n<refs.length && jobs.size<24;n++){
+      const ref=refs[(start+n)%refs.length]
+      if(!current.get(ref.id)?.copy)jobs.set(ref.id,ref)
+    }
+  }
   return {jobs:[...jobs.values()],missing}
 }
 export async function reconcile(previous,work,load,limit=24){
@@ -100,6 +108,7 @@ export async function reconcile(previous,work,load,limit=24){
         const post=await parsePost(ref,body.html??body,body.dates)
         const prior=rows.get(ref.id)
         if(!post.published&&prior?.published)post.published=prior.published
+        if(!post.copy && prior?.copy && prior.slug===post.slug && prior.modified===post.modified && prior.title===post.title)post.copy=prior.copy
         rows.set(post.id,post)
       }catch{
         warn('Blog post '+ref.id+' incomplete, keeping the previous snapshot and retrying later')

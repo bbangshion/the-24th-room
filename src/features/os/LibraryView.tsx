@@ -26,22 +26,24 @@ function Channel({member,query}:Omit<Props,'view'>){
  const [id,set]=useState<MemberId|''>(member)
  const [pair,choose]=useState<MemberId|''>((query.get('pair')??'') as MemberId)
  const [kind,mode]=useState('all'),[q,search]=useState(''),[year,period]=useState(query.get('year')||''),[only,hide]=useState(query.get('unseen')==='1')
+ const [untagged,review]=useState(false)
  const [active,select]=useState(query.get('video')||'')
  const [open,show]=useState(false)
- const list=feed.value.items.filter(x=>(!year||x.date?.startsWith(year))&&(!id||x.members.includes(id))&&(!pair||x.members.includes(pair))&&
+ const list=feed.value.items.filter(x=>(!year||x.date?.startsWith(year))&&(untagged?!x.members.length:((!id||x.members.includes(id))&&(!pair||x.members.includes(pair))))&&
  (kind==='all'||(kind==='fan'?x.fanFocus:kind===x.kind))&&(!only||!inHistory(x,wav.watched))&&
  (!q||normalize(x.title+' '+recordText(x.title)+' '+x.date+' '+x.channel).includes(normalize(q))))
  const index=Math.max(0,list.findIndex(x=>x.id===active))
  const current=list[index],next=list[(index+1)%list.length]
  return <>
  <Air videos={feed.value.items}/>{year&&<button className="osBtn" onClick={()=>period("")}>{year} ×</button>}
- <div className="osActions"><MemberSelect id={id} all onChange={s=>{set(s);if(pair===s)choose('')}}/> × <MemberSelect id={pair} all exclude={id} onChange={choose}/>
+ <div className="osActions">{!untagged&&<><MemberSelect id={id} all onChange={s=>{set(s);if(pair===s)choose('')}}/> × <MemberSelect id={pair} all exclude={id} onChange={choose}/></>}
+
  <select aria-label={L('영상 분류','Filter','種類')} value={kind} onChange={e=>mode(e.target.value)}>
  {Object.entries({all:L('전체','All','すべて'),signal:'SIGNAL',fan:L('팬 직캠','Fancams','ファンカム'),stage:L('무대','Stages','ステージ'),official:L('공식','Official','公式')}).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>
  <input type="search" value={q} onChange={e=>search(e.target.value)} placeholder={L('제목 · 날짜 · 채널','Title, date, channel','タイトル・日付・チャンネル')}/>
- <label><input type="checkbox" checked={only} onChange={()=>hide(!only)}/> {L('안 본 것만','Unwatched','未視聴のみ')}</label></div>
+ <label><input type="checkbox" checked={only} onChange={()=>hide(!only)}/> {L('안 본 것만','Unwatched','未視聴のみ')}</label> <label><input type="checkbox" checked={untagged} onChange={e=>{review(e.target.checked);select('')}}/> {L('전체에서 멤버 미태그만','All untagged videos','全体のメンバー未設定のみ')}</label></div>
  {current?<><div className="osDuo"><button className="osScreen" onClick={()=>show(true)}><img src={'https://i.ytimg.com/vi/'+current.id+'/hqdefault.jpg'} alt=""/><strong>▶ {L('시청하기','Watch','再生')}</strong></button>
- <article className="osPanel"><div className="osTiny">NOW · {index+1} / {num(list.length)} &nbsp; {current.date}</div><h2>{recordText(current.title)}</h2><p>{current.channel}</p>
+ <article className="osPanel"><div className="osTiny">NOW · {index+1} / {num(list.length)} &nbsp; {current.date}</div><h2>{recordText(current.title)}</h2><p>{current.channel} {('memberBasis' in current && current.memberBasis==='title')&&L(' · 제목 기준 태그',' · Title tags',' · タイトル基準')}</p>
  <div className="osActions"><button className="osBtn" onClick={()=>select(list[(index+list.length-1)%list.length].id)}>← {L('이전','Prev','前へ')}</button>
  <button className="osBtn" onClick={()=>select(next.id)}>{L('다음','Next','次へ')} →</button>
  <button className="osBtn" aria-pressed={inHistory(current,wav.watched)} onClick={()=>toggleItem('watched',current.id,current.alternateIds)}>{L('시청 완료','Watched','視聴済み')}</button></div>

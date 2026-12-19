@@ -179,7 +179,9 @@ function normalizeInbox() {
   return {photos,videos,events}
 }
 
+import {uniqueShows,withReviewedTags} from './lib/review932.mjs'
 function mergeEvents(parts) {
+  parts=uniqueShows(parts)
   const ids=new Set()
   const keys=new Set()
   return parts.filter(row=>{
@@ -300,9 +302,9 @@ if (verifyOnly) {
     return optimize(row,disk,oldPhotos.get(row.id))
   })).map(({optimize:_optimize,...record})=>record)
   const objectRecords=objects.map(row=>audit.broken.has(row.image)?{...row,image:audit.broken.has(row.original)?undefined:row.original,unavailable:true}:row)
-  const videoRecords=sourceVideos.map(row=>audit.broken.has(`https://i.ytimg.com/vi/${row.id}/hqdefault.jpg`)?{...row,unavailable:true}:({...row,unavailable:undefined}))
+  const videoRecords=sourceVideos.map(withReviewedTags).map(row=>audit.broken.has(`https://i.ytimg.com/vi/${row.id}/hqdefault.jpg`)?{...row,unavailable:true}:({...row,unavailable:undefined}))
 
-  const releaseEvents=core.releases.filter(r=>!r.upcoming && r.id!=='baby-flower' && r.kind!=='instrumental')
+  const releaseEvents=core.releases.filter(r=>!r.upcoming && r.id!=='baby-flower' && r.id!=='dream-drip' && r.kind!=='instrumental')
     .map(r=>({id:`release-${r.id}`,title:r.title,date:r.date,source:r.source,type:'release',status:'confirmed',members:r.members,dimension:r.dimension,
       detail:r.tracks.find(t=>t.lead)?.title || r.artist,featured:['andless','i-want-you-to-know','see-you','love-pop-pt1','beyond-beauty'].includes(r.id) || undefined}))
   const revealEvents=core.members.map(m=>({id:`${m.id.toLowerCase()}-reveal`,title:`${m.id} ${m.ko} 공개`,date:m.reveal,source:m.revealSource,type:'milestone',status:'confirmed',members:[m.id]}))
@@ -312,6 +314,8 @@ if (verifyOnly) {
   const calendarEvents=arr(calendar?.events).map(r=>normalizeEvent(r,eras)).filter(r=>r && !/andless|love\s*&\s*pop|welcome to heaven|see you/i.test(r.title) && !/day 1 출연/i.test(r.title) || r?.id==='wa-2026-12-06-25')
   const events=mergeEvents([...corrections.events,...editorial,...releaseEvents,...revealEvents,...privateArchives.flatMap(r=>r.events),...calendarEvents,...sony.schedule,
     ...arr(oldLatest.events).filter(r=>!corrections.events.some(item=>item.id===r.id))])
+  const dream=core.releases.find(x=>x.id==='dream-drip')
+  if(dream?.upcoming || !dream || events.filter(x=>x.id==='aura-dream-release').length!==1)throw Error('Review Dream Drip status or calendar')
   const gravity = [...new Map([...curatedGravity,...arr(inbox.gravity)].map(row=>[row.id,row])).values()].sort(sortNewest)
   const combined=mergePhotos([...photoRecords,...portraits.photos])
   const archive={schema:1,photos:reconcilePhotos(mergeAppearances(combined,portraits.appearances),core.members,albumLinks),objekts:objectRecords}
@@ -348,8 +352,8 @@ if (verifyOnly) {
   const offlineIds=new Set([...badgeIds,...gravities.items.flatMap(row=>row.targets.filter(target=>target.type==='video').map(target=>target.id))])
   const mergedFallback={
     ...fallback,
-    latest:{...fallback.latest,syncedAt,coverage,totals:latest.totals},
-    videos:{schema:1,items:mergeVideos([...videos.items.filter(row=>offlineIds.has(row.id)),...fallback.videos.items])},
+    latest:{...fallback.latest,events:uniqueShows(fallback.latest.events).map(x=>events.find(y=>y.id===x.id)??x),syncedAt,coverage,totals:latest.totals},
+    videos:{schema:1,items:mergeVideos([...videos.items.filter(row=>offlineIds.has(row.id)),...fallback.videos.items.map(withReviewedTags)])},
   }
   if (jsonText(fallback)!==jsonText(mergedFallback)) await atomically(seedPath,jsonText(mergedFallback))
   const referenced=new Set([...archive.photos.flatMap(r=>[r.image,r.high,r.original]),
