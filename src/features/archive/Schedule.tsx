@@ -1,4 +1,5 @@
-import { t } from '../../i18n/locale'
+import { fansigns, fanMatch } from './fansigns'
+import { t, useLocale } from '../../i18n/locale'
 import { ChevronLeft, ChevronRight, Download } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { calendarMonth, dateText, shiftMonth, useToday, validDay } from '../../app/dates'
@@ -18,10 +19,23 @@ export default function Schedule({initial,activeEvent}:{initial:string|null;acti
   const [view,setView]=useState(()=>fields(starting))
   const [day,setDay]=useState(starting)
   const [filter,setFilter]=useState('all')
+  const locale=useLocale()
+  const l=(ko:string,en:string,ja:string)=>({ko,en,ja})[locale]
+  const fans=useMemo(()=>fansigns(locale),[locale])
+  const fanOnly=['fans','meet','call','film'].includes(filter)
+  const dates=[...new Set(fans.filter(row=>!fanOnly||fanMatch(row.id,filter)).map(row=>row.date))]
+  const upcoming=dates.filter(d=>d>=today)
+  const past=dates.filter(d=>d<today).reverse()
+  const jump=(date:string)=>{
+    if(!date)return
+    if(!fanOnly)setFilter('fans')
+    setView(fields(date))
+    setDay(date)
+  }
   const feed=useFeed('latest')
   const monthKey=`${view.year}-${String(view.month).padStart(2,'0')}`
-  const rows=useMemo(()=>[...feed.value.events,...anniversariesAt(String(view.year),members)]
-    .filter(item=>item.date.startsWith(monthKey)&&(filter==='all'||filter===item.type)).sort((a,b)=>a.date.localeCompare(b.date)),[feed.value.events,view.year,monthKey,filter])
+  const rows=useMemo(()=>[...feed.value.events,...fans,...anniversariesAt(String(view.year),members)]
+    .filter(item=>item.date.startsWith(monthKey)&&(filter==='all'||filter===item.type||fanMatch(item.id,filter))).sort((a,b)=>a.date.localeCompare(b.date)),[fans,feed.value.events,view.year,monthKey,filter])
   const active=day?rows.filter(item=>item.date===day):rows
   const shift=(amount:number)=>{setView(shiftMonth(view.year,view.month,amount));setDay('')}
   return <section className="schedule" aria-label={t('공식 일정 캘린더')}>
@@ -30,7 +44,20 @@ export default function Schedule({initial,activeEvent}:{initial:string|null;acti
       <h2 aria-live="polite">{monthKey.replace('-',' / ')}</h2>
       <button type="button" className="icon-button" onClick={()=>shift(1)} aria-label={t('다음 달')}><ChevronRight size={19} aria-hidden/></button>
     </div><div className="inline-actions"><button type="button" className="button outline" onClick={()=>{setView(fields(today));setDay(today)}}>{t('오늘')}</button>
-      <Select label={t('일정 분류')} value={filter} onChange={setFilter} choices={[["all",t('전체')],...Object.entries(eventLabels)]}/></div></div>
+      <Select label={t('일정 분류')} value={filter} onChange={value=>{setFilter(value);setDay('')}} choices={[["all",t('전체')],['fans',l('팬싸 전체','Fansigns','サイン会一覧')],['meet',l('대면 팬싸','In person','対面')],['call',l('영상통화 팬싸','Video calls','ビデオ通話')],['film',l('팬싸 직캠 기록','Fancams','ファン撮影')],...Object.entries(eventLabels)]}/></div></div>
+    <div className="inline-actions" style={{marginBottom:'1rem',flexWrap:'wrap'}}>
+      <button className="button outline" type="button" aria-pressed={fanOnly} onClick={()=>{setFilter(fanOnly?'all':'fans');setDay('')}}>
+        {fanOnly?l('전체 일정','All events','全日程'):l('팬싸만 보기','Fansigns only','サイン会のみ')}</button>
+      <label className="field" style={{minWidth:0,maxWidth:'100%'}}>
+        <span>{l('팬싸 바로가기','Jump to fansign','サイン会へ')}</span>
+        <select value={fanOnly&&dates.includes(day)?day:''} onChange={e=>jump(e.target.value)} style={{maxWidth:'100%'}}>
+          <option value="">{l('날짜 선택','Choose date','日付を選択')}</option>
+          {upcoming.length>0&&<optgroup label={l('오늘부터','From today','今日以降')}>{upcoming.map(d=><option key={d}>{d}</option>)}</optgroup>}
+          {past.length>0&&<optgroup label={l('지난 팬싸','Past fansigns','過去のサイン会')}>{past.map(d=><option key={d}>{d}</option>)}</optgroup>}
+        </select>
+      </label>
+    </div>
+    {fanOnly&&<p className="meta-label">{l('행사일 기준 · 일부 일정 수록 · 제목을 눌러 출처 확인','Selected event dates · Open titles for sources','開催日基準 · 一部掲載 · タイトルから出典へ')}</p>}
     <div className="calendar">
       {weekdays.map(name=><span className="weekday" key={name}>{t(name)}</span>)}
       {calendarMonth(view.year,view.month).map((date,index)=>{
