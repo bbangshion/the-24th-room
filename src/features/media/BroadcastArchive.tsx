@@ -71,7 +71,7 @@ export default function BroadcastArchive({source,params,open,fallback}:Props) {
   const [year,setYear]=useState('all')
   const [month,setMonth]=useState('all')
   const [song,setSong]=useState('all')
-  const [show,setShow]=useState('all')
+  const [show,setShow]=useState(params.get('show')||'all')
   const [order,setOrder]=useState('desc')
   const [query,setQuery]=useState(params.get('q')||'')
   const text=searchText(useDeferredValue(query))

@@ -87,7 +87,7 @@ function Offers({user}:{user:string}){
  const print=(ids:string[])=>ids.map(id=>titles.get(id)??id).join(' · ')
  async function run(action:string){
    if(!api||inFlight.current)return
-   inFlight.current=true;hold(true)
+   inFlight.current=true;hold(true);show([])
    say('…')
    try{
     if(action==='post'){
@@ -104,7 +104,7 @@ function Offers({user}:{user:string}){
     }
     const r=await api.rpc('wav9_matches')
     if(r.error)throw Error()
-    show(r.data??[]);say(L('교환 후보','Matches','交換候補')+' · '+r.data.length)
+    show([...(r.data??[])].sort((a:Match,b:Match)=>Math.min(b.send.length,b.receive.length)-Math.min(a.send.length,a.receive.length)));say(L('교환 후보','Matches','交換候補')+' · '+r.data.length)
    }catch{say(L('등록 상태와 서버 설정을 확인해 주세요','Check your offer and server setup.','登録内容とサーバー設定を確認してください'))}
    finally{hold(false);inFlight.current=false}
  }
@@ -116,12 +116,16 @@ function Offers({user}:{user:string}){
   const options=[...new Set([...selected,...Object.keys(wav[key]),...matchesInCatalog])].filter(x=>selected.includes(x)||!term||normalize(titles.get(x)??x).includes(term)).slice(0,100)
   return <div key={key}><div className="osTiny">{i?'WANT':'HAVE'}</div><h2>{i?L('받을 카드','Receive','欲しい'):L('줄 카드','Offer','譲る')} · {selected.length}/24</h2>
     <div className="osList">{!options.length&&<a href={href('objekt','catalog')}>{L('도감에서 카드 추가','Add from catalogue','図鑑から追加')} ↗</a>}
-    {options.map(x=><button className="osLine" key={x} aria-pressed={selected.includes(x)} disabled={(i?offer:want).includes(x)||(!selected.includes(x)&&selected.length>=24)} onClick={()=>change(selected.includes(x)?selected.filter(v=>v!==x):[...selected,x])}>{selected.includes(x)?'✓ ':''}{titles.get(x)??x}</button>)}</div></div>
+    {options.map(x=><button className="osLine" key={x} aria-pressed={selected.includes(x)} disabled={(i?offer:want).includes(x)||(!selected.includes(x)&&selected.length>=24)} onClick={()=>{show([]);say('');change(selected.includes(x)?selected.filter(v=>v!==x):[...selected,x])}}>{selected.includes(x)?'✓ ':''}{titles.get(x)??x}</button>)}</div></div>
  })}</div><TradeCode give={offer} want={want}/><div className="osActions">
  <button className="osBtn" disabled={!/^[A-Za-z0-9_.-]{2,32}$/.test(nick)||!offer.length||!want.length} onClick={()=>run('post')}>{L('등록 · 갱신','Publish or update','登録・更新')}</button>
  <button className="osBtn" onClick={()=>run('read')}>{L('등록본 조회','Check listing','登録照会')}</button>
  <button className="osBtn" onClick={()=>run('delete')}>{L('등록 해제','Unlist','登録解除')}</button></div>
- </fieldset><p role="status">{state}</p>{matches.map((m,i)=><div className="osLine" key={i}><b>{m.nick}</b><span>↑ {print(m.send)}<br/>↓ {print(m.receive)}</span></div>)}</article>
+ </fieldset><p role="status">{state}</p>{matches.map((m,i)=><div className="osLine" key={i}><b>{m.nick}</b><span>HAVE ↑ {print(m.send)}<br/>WANT ↓ {print(m.receive)}<br/>
+ <button className="osBtn" onClick={async()=>{try{
+ await navigator.clipboard.writeText(['@'+m.nick,'HAVE ↑ '+print(m.send),'WANT ↓ '+print(m.receive)].join('\n'))
+ say(L('제안 복사 완료','Copied','コピーしました'))
+ }catch{say(L('직접 선택해 복사해 주세요','Select and copy manually','手動でコピーしてください'))}}}>{L('교환 제안 복사','Copy proposal','交換案をコピー')}</button></span></div>)}</article>
 }
 export default function Connect({mode,member}:{mode:string;member:MemberId}){
  const [busy,lock]=useState(false)

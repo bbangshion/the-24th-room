@@ -80,7 +80,7 @@ export function VideoCard({ video, open, interactive = true }: {video:Video;open
       <VideoThumbnail id={video.id} unavailable={video.unavailable}/>
       <span className="video-play"><Play aria-hidden size={17} fill="currentColor"/></span>
     </button>
-    <div className="media-info"><div className="mini-meta">{video.fanFocus?t('팬 직캠'):video.broadcast?.cut==='focus'?t('방송사 직캠'):t(videoLabels[video.kind])}<span>{videoDate(video)}</span></div>
+    <div className="media-info"><div className="mini-meta">{video.series?({hayeon:'마법소녀 정하연',chaeyeon:'13년 차 신인 김채연',naseojiyu:'나서지유'})[video.series]:video.fanFocus?t('팬 직캠'):video.broadcast?.cut==='focus'?t('방송사 직캠'):t(videoLabels[video.kind])}<span>{videoDate(video)}</span></div>
       {video.kind==='fancam'&&video.channel&&<p className="focus-channel">{video.channel}</p>}<h3><button type="button" onClick={open}>{recordText(video.title)}</button></h3>
       {interactive && <div className="card-actions">
         <button type="button" aria-label={t('{0} 시청 {1}',recordText(video.title),t(watched?'취소':'완료'))} aria-pressed={watched} onClick={()=>toggleItem('watched',video.id,video.alternateIds)}><Check size={15} aria-hidden/>{watched?t('시청 완료'):t('시청 체크')}</button>

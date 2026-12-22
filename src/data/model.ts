@@ -70,6 +70,7 @@ export interface BroadcastCut {
   cut:'stage'|'group'|'focus'
 }
 export interface Video extends Linkable {
+  series?:'hayeon'|'chaeyeon'|'naseojiyu'
   fanFocus?:boolean
   alternateIds?:string[]
   dateBasis?:'title'|'published'

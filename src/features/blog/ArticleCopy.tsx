@@ -14,7 +14,11 @@ export default function ArticleCopy({source,original}:{source:string;original:st
   try{
    instance=await engine.create({sourceLanguage:'ko',targetLanguage:locale})
    const lines=[]
-   for(const line of source.split('\n'))lines.push(await instance.translate(line))
+   for(const line of source.split('\n')){
+    const parts=[]
+    for(const chunk of line.match(/.{1,600}/gu)??[])parts.push(chunk.trim()?await instance.translate(chunk):chunk)
+    lines.push(parts.join(' '))
+   }
    set(lines.join('\n'))
   }catch{fail(true)}finally{instance?.destroy();wait(false)}
  }

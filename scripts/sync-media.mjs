@@ -278,7 +278,9 @@ if (verifyOnly) {
   }))
   const key=!fixture&&!pinned&&process.env.ARCHIVE_FOCUS_DISCOVERY!=='off'&&process.env.ARCHIVE_YOUTUBE_API_KEY
   const discovered=key?await discoverFanFocus(core.members,Date.now(),key,fetch,!saved.length):[]
-  const sourceVideos=consolidateVideos(broadcastVideos,[...saved,...registry,...discovered],core.members,day)
+  const {combine}=await import('./programs.mjs')
+  const {default:programs}=await import('../src/data/programs.json',{with:{type:'json'}})
+  const sourceVideos=combine(consolidateVideos(broadcastVideos,[...saved,...registry,...discovered],core.members,day),programs.clips.filter(clip=>!corrections.videos.some(edit=>edit.id===clip.id)),day)
   console.log('Fan camera · '+sourceVideos.filter(v=>v.fanFocus).length+' titles · '+discovered.length+' API matches')
   const known=new Set([...oldArchive.photos,...oldArchive.objekts].flatMap(r=>[r.original,r.image,r.source,r.back]))
   oldVideo.items.forEach(r=>known.add(`https://i.ytimg.com/vi/${r.id}/hqdefault.jpg`))

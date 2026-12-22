@@ -17,12 +17,13 @@ import BroadcastArchive from './BroadcastArchive'
 import BadgeWar from '../badgewar/BadgeWar'
 const InstagramPosts=lazy(()=>import('../instagram/InstagramPosts'))
 registerCopy({
+ '멤버 전용':['Member shows','メンバー番組'],'유닛·프로젝트':['Units & projects','ユニット・企画'],'팬메이드':['Fan-made','ファン制作'],
   '일부 영상 제목은 자동 번역되며 직캠은 요약 제목으로 표시돼요. 영상을 열면 원제를 확인할 수 있어요':['Some titles are machine translated. Fancams may have short descriptive titles. Open a video to see its original title.','一部の動画タイトルは自動翻訳です。ファン撮影の映像は要約したタイトルで表示される場合があります。動画を開くと原題を確認できます。'],
   '직캠 정렬':['Fancam order','個人映像の並び順'],
   '멤버별 한 편씩':['One per member first','メンバーごとに1本ずつ'],
   '최신순':['Newest first','新しい順'],
 })
-const tabs=[['all','전체'],['signal','SIGNAL'],['stage','음악방송 · 무대'],['fancam','직캠'],['other-stage','그 외 무대'],['official','공식 콘텐츠'],['latest','공식 최신 피드'],['instagram','공식 인스타그램'],['badge-war','BADGE WAR'],['saved','보관함'],['watched','시청 완료']] as const
+const tabs=[['all','전체'],['official','공식 콘텐츠'],['personal','멤버 전용'],['project','유닛·프로젝트'],['fanmade','팬메이드'],['signal','SIGNAL'],['stage','음악방송 · 무대'],['fancam','직캠'],['other-stage','그 외 무대'],['latest','공식 최신 피드'],['instagram','공식 인스타그램'],['badge-war','BADGE WAR'],['saved','보관함'],['watched','시청 완료']] as const
 const all = ['all','전체'] as const
 function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
   const locale=useLocale()
@@ -44,8 +45,11 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
   const selection=focus || (linkedOpen ? linked || null : null)
   const related=selection && liveGravity.value?.items.filter(row=>row.id===requestedGravity || row.targets.some(target=>target.type==='video' && target.id===selection.id))
   const deferred=useDeferredValue(q)
-  const source=useMemo(()=>feed.value.items.filter(row=>mode==='all'||(mode==='stage'?!!row.broadcast:mode==='other-stage'?row.kind==='stage'&&!row.broadcast:mode==='latest'?row.rss:mode==='official'?row.official:mode==='saved'?inHistory(row,wav.saved):mode==='watched'?inHistory(row,wav.watched):row.kind===mode)),[feed.value,mode,wav.saved,wav.watched])
-  const indexed=useMemo(()=>mode==='stage'?[]:source.map(row=>({row,index:videoSearchKey(row,recordIndex(row))+(deferred?' '+searchText(recordText(row.title)):'')})),[source,mode,locale,!!deferred])
+  const source=useMemo(()=>feed.value.items.filter(row=>mode==='all'||(mode==='personal'?row.series==='chaeyeon'||row.series==='hayeon':
+    mode==='project'?row.series==='naseojiyu':
+    mode==='fanmade'?!row.official&&!row.series&&!row.broadcast&&(row.kind==='fan'||!!row.fanFocus):
+    mode==='stage'?!!row.broadcast:mode==='other-stage'?row.kind==='stage'&&!row.broadcast:mode==='latest'?row.rss:mode==='official'?row.official:mode==='saved'?inHistory(row,wav.saved):mode==='watched'?inHistory(row,wav.watched):row.kind===mode)),[feed.value,mode,wav.saved,wav.watched])
+  const indexed=useMemo(()=>mode==='stage'?[]:source.map(row=>({row,index:videoSearchKey(row,recordIndex(row))+' '+searchText(row.series==='hayeon'?'마법소녀 정하연 '+row.channel:row.channel||'')+(deferred?' '+searchText(recordText(row.title)):'')})),[source,mode,locale,!!deferred])
   const matching=useMemo(()=>{
     const search=searchText(deferred).split(' ').filter(Boolean)
     const filtered=indexed.filter(({row,index})=>search.every(word=>index.includes(word))&&(member==='all'||row.members.includes(member as MemberId))&&
@@ -59,6 +63,11 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
   },[matching,origin,mode,sort,member])
   const page=usePagination(items,[mode,q,member,year,kind,sort,origin].join('|'),mode==='fancam'?24:18)
   return <section aria-label={t('영상 목록')}>
+    {mode==='personal'&&<div className="inline-actions" style={{flexWrap:'wrap'}}>
+      <TextLink href={href('media','personal',{member:'S19'})}>마법소녀 정하연</TextLink>
+      <TextLink href={href('media','personal',{member:'S04'})}>13년 차 신인 김채연</TextLink>
+    </div>}
+    {mode==='project'&&<div className="panel-note"><TextLink external href="https://www.youtube.com/channel/UCA2zudJ5hzqL_vW53YmpKoQ">나서지유 · S07 / S01 / S03 / S08</TextLink></div>}
     {mode==='latest'&&<div className="panel-note"><Bell size={18} aria-hidden/><span>{t('tripleS 공식 YouTube RSS에서 받은 영상')}</span><TextLink href="https://www.youtube.com/channel/UCJnL-TBcsYrF2SLs7tmiC8Q" external>{t('공식 채널')}</TextLink></div>}
     {(mode==='saved'||mode==='watched')&&<div className="panel-note"><Bookmark size={18} aria-hidden/><span>{t('내 브라우저에 저장된 영상 기록')}</span><TextLink href={href('my')}>MY WAV</TextLink></div>}
     {mode==='stage'?<BroadcastArchive source={source} params={params} open={setFocus} fallback={feed.status==='fallback'}/>:<>

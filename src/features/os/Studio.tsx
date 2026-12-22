@@ -1,3 +1,4 @@
+import {useToday} from '../../app/dates'
 import {useState} from 'react'
 import {href} from '../../app/routes'
 import {members} from '../../data/catalog'
@@ -17,6 +18,7 @@ export default function Studio({passport}:{passport:boolean;query:URLSearchParam
  function patch(next:Partial<Exhibit>){change({...book,...next});say('')}
  function move(i:number,step:number){const rooms=[...book.rooms];const [item]=rooms.splice(i,1);rooms.splice(i+step,0,item);patch({rooms})}
  if(passport)return <>
+ <CheckIn stamps={Object.keys(wav.stamps)}/>
  <div className="osPanel osPassport"><div className="osTiny">THE 24TH PLATFORM · WAV PASSPORT</div>
  <strong className="osBig">{Object.keys(wav.stamps).length} / 24</strong>
  <p>{L('각 방에서 관람 도장을 찍어 수집하세요','Collect a visit stamp in each room.','各展示室で観覧スタンプを集めよう')}</p>
@@ -40,4 +42,32 @@ export default function Studio({passport}:{passport:boolean;query:URLSearchParam
  {valid&&<><a className="osBtn" href={share}>{L('미리보기','Preview','プレビュー')}</a><CopyLink url={share}/><a className="osBtn" href={link('gallery',{rooms:book.rooms.join(',')})}>3D</a></>}
  {book.id&&<button className="osBtn" onClick={()=>{if(confirm(L('이 전시를 지울까요?','Delete this exhibit?','削除しますか？'))){save(books.filter(x=>x.id!==book.id));change(blank);say('')}}}>{L('삭제','Delete','削除')}</button>}</div>
  <p role="status">{failed?storageWarning():msg?L('저장했어요','Saved','保存しました'):L('링크에 제목과 소개, 관람 순서가 포함돼요','Links include your title, introduction and route.','リンクにはタイトル・紹介・観覧順が含まれます')}</p></div></div></>
+}
+
+function CheckIn({stamps}:{stamps:string[]}){
+ const today=useToday()
+ const [days,save,failed]=useLocal<string[]>('checkins',[])
+ const checked=days.includes(today)
+ function exportCard(){
+  const card=document.createElement('canvas')
+  card.width=1080;card.height=1350
+  const c=card.getContext('2d')
+  if(!c)return
+  c.fillStyle='#100f12';c.fillRect(0,0,1080,1350)
+  c.strokeStyle='#ad8467';c.strokeRect(46,46,988,1258)
+  c.fillStyle='#deba96';c.font='bold 32px sans-serif';c.fillText('THE 24TH PLATFORM    /    WAV PASSPORT',100,152)
+  c.fillStyle='#faf4ec';c.font='106px Georgia,serif';c.fillText(days.length+' DAYS',100,338)
+  c.font='38px sans-serif';c.fillText(stamps.length+' / 24   ROOM STAMPS',100,433)
+  members.forEach(({id},i)=>{
+   const x=104+i%4*221,y=513+Math.floor(i/4)*110,done=stamps.includes(id)
+   c.fillStyle=done?'#dfbc98':'#252326';c.fillRect(x,y,203,92)
+   c.fillStyle=done?'#151114':'#aaa4a0';c.fillText(id,x+62,y+60)
+  })
+  c.fillStyle='#deba96';c.font='30px sans-serif';c.fillText(today+'  KST     /     tripleS',100,1244)
+  const a=document.createElement('a');a.href=card.toDataURL();a.download='WAV-'+today+'.png';a.click()
+ }
+ return <article className="osPanel"><p>{today} KST · {days.length} DAYS · {L('이 기기','This device','この端末')}</p>
+ <div className="osActions"><button className="osBtn" disabled={checked} onClick={()=>save([...days,today])}>{checked?L('출석 완료','Checked in','出席済み'):L('오늘 출석','Check in','チェックイン')}</button>
+ <button className="osBtn" onClick={exportCard}>{L('공유 카드 저장','Save card','カード保存')} · PNG</button></div>
+ {failed&&<p>{storageWarning()}</p>}</article>
 }
