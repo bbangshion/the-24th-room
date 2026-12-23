@@ -1,10 +1,11 @@
 import { defineConfig, devices } from '@playwright/test'
 
+const actions=process.env.GITHUB_ACTIONS === 'true'
 const chrome = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
 export default defineConfig({
-  testDir: './tests/browser', workers: 1, timeout: 125_000, expect: {timeout: 30_000},
-  reporter: process.env.GITHUB_ACTIONS === 'true' ? [['list'],['github']] : 'list',
-  use: { baseURL:'http://127.0.0.1:4173', serviceWorkers:'block',
+  testDir: './tests/browser', workers: 1, retries: actions?1:0, timeout: 125_000, expect: {timeout: 30_000},
+  reporter: actions ? [['list'],['github'],['./tests/browser/ci-summary.ts']] : 'list',
+  use: { actionTimeout:30_000, baseURL:'http://127.0.0.1:4173', serviceWorkers:'block',
     // Only the preview server is reachable. Third-party feeds are fulfilled by test fixtures.
     proxy:{server:'http://127.0.0.1:1',bypass:'127.0.0.1,localhost'},
     launchOptions:chrome?{executablePath:chrome,args:['--no-sandbox','--disable-dev-shm-usage']}:undefined },

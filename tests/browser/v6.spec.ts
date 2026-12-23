@@ -22,12 +22,16 @@ async function localArtwork(page:Page){
 }
 
 async function openMusic(page:Page,hasTouch:boolean){
+  // DOMContentLoaded can precede the React header; decide the layout only after mount.
+  await expect(page.locator('.site-header .header-actions')).toBeVisible()
   const menu=page.getByRole('button',{name:'메뉴 열기'})
   if(await menu.isVisible()){
     await activate(menu,hasTouch)
     await activate(page.getByRole('dialog',{name:'전체 메뉴'}).getByRole('button',{name:/^음악/}),hasTouch)
   }else await activate(page.getByRole('button',{name:'음악 플레이어 열기'}),hasTouch)
-  return page.getByRole('complementary',{name:'음악 플레이어'})
+  const player=page.getByRole('complementary',{name:'음악 플레이어'})
+  await expect(player).toBeVisible()
+  return player
 }
 async function pngSize(path:string|null) {
   const data=await readFile(path!)
@@ -146,6 +150,7 @@ test('space mixer retains four levels, plays a new stamp chord and releases the 
 
   await test.step('Play three notes only on the first stamp with the panel hidden',async()=>{
     await press('플레이어 숨기기')
+    await expect(panel).toBeHidden()
     await activate(page.getByRole('button',{name:'관람 스탬프 찍기'}),hasTouch)
     await expect.poll(async()=>(await probe()).chime).toEqual([131,165,196])
     await activate(page.getByRole('button',{name:'관람 완료'}),hasTouch)
