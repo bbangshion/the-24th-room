@@ -29,14 +29,14 @@ export default function Finder(){
  const {response}=useSearch(normalized,!exact,raw?filters:undefined)
  const results=response?.results??[]
  return <>
- <div className="osPanel"><div className="osTiny">WAV · {L('기기 내 의도 분류와 기록 검색','On-device intent classification & retrieval','端末内の意図分類と検索')}</div>
+ <div className="osPanel"><div className="osTiny">WAV {L('기기 내 의도 분류와 기록 검색','On-device intent classification & retrieval','端末内の意図分類と検索')}</div>
  <input className="osSearch" type="search" placeholder={examples[0]} aria-label={L('자연어로 질문','Ask the curator','自然文で質問')} value={input} onChange={e=>set(e.target.value)} maxLength={140}/>
  <div className="osActions">{examples.map(s=><button className="osBtn" key={s} onClick={()=>{set(s);literal(false)}}>{s}</button>)}</div>
  <label><input type="checkbox" checked={exact} onChange={()=>literal(!exact)}/> {L('원문 키워드로 검색','Use exact keywords','元のキーワードで検索')}</label>
- {raw&&<p className="osHint">{[...parse.ids.map(x=>nameFor(x)),predicted==='photo'?t('사진'):predicted==='signal'?'SIGNAL':predicted==='fancam'?(fansOnly?L('팬 직캠','Fan-filmed','ファン撮影'):t('직캠')):'',raw.match(/20\d\d/)?.[0]].filter(Boolean).join(' · ')}</p>}</div>
+ {raw&&<p className="osHint">{[...parse.ids.map(x=>nameFor(x)),predicted==='photo'?t('사진'):predicted==='signal'?'SIGNAL':predicted==='fancam'?(fansOnly?L('팬 직캠','Fan-filmed','ファン撮影'):t('직캠')):'',raw.match(/20\d\d/)?.[0]].filter(Boolean).join(' ')}</p>}</div>
  {raw&&(response?.failed?<p>{L('검색을 다시 시도해 주세요','Retry search','再検索してください')}</p>:!response?<p>…</p>:<>
- <p>{num(response.total??0)} · {L('카탈로그와 태그에 근거한 검색 결과','Catalogue and tag matches','収録データ・タグに基づく検索結果')}</p>
- {results.map(x=><a key={x.type+x.id} className="osLine" href={route(x)}><small>{x.date} · {t(kind[x.type])}</small><span>{recordText(x.title)}</span>↗</a>)}
+ <p>{num(response.total??0)} {L('카탈로그와 태그에 근거한 검색 결과','Catalogue and tag matches','収録データ・タグに基づく検索結果')}</p>
+ {results.map(x=><a key={x.type+x.id} className="osLine" href={route(x)}><small>{x.date} {t(kind[x.type])}</small><span>{recordText(x.title)}</span></a>)}
  {!results.length&&<p>{empty()}</p>}
  <a className="osBtn" href={href('archive','search',{q:normalized,type:filters.kind})}>{L('전체 검색에서 보기','Explore all results','横断検索を開く')}</a>
  </>)}

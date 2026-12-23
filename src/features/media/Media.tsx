@@ -1,3 +1,5 @@
+import './section.css'
+import {registerCopy as addCaptions} from '../../i18n/locale'
 import {CameraFilter,balanced,matchesSource,videoSearchKey} from './CameraFilter'
 import '../../i18n/v7-nav'
 import { optionsForMembers, recordText } from '../../i18n/records'
@@ -23,7 +25,7 @@ registerCopy({
   '멤버별 한 편씩':['One per member first','メンバーごとに1本ずつ'],
   '최신순':['Newest first','新しい順'],
 })
-const tabs=[['all','전체'],['official','공식 콘텐츠'],['personal','멤버 전용'],['project','유닛·프로젝트'],['fanmade','팬메이드'],['signal','SIGNAL'],['stage','음악방송 · 무대'],['fancam','직캠'],['other-stage','그 외 무대'],['latest','공식 최신 피드'],['instagram','공식 인스타그램'],['badge-war','BADGE WAR'],['saved','보관함'],['watched','시청 완료']] as const
+const tabs=[['all','전체'],['official','공식 콘텐츠'],['personal','멤버 전용'],['project','유닛·프로젝트'],['fanmade','팬메이드'],['signal','SIGNAL'],['stage','음악방송 무대'],['fancam','직캠'],['other-stage','그 외 무대'],['latest','공식 최신 피드'],['instagram','공식 인스타그램'],['badge-war','BADGE WAR'],['saved','보관함'],['watched','시청 완료']] as const
 const all = ['all','전체'] as const
 function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
   const locale=useLocale()
@@ -67,7 +69,7 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
       <TextLink href={href('media','personal',{member:'S19'})}>마법소녀 정하연</TextLink>
       <TextLink href={href('media','personal',{member:'S04'})}>13년 차 신인 김채연</TextLink>
     </div>}
-    {mode==='project'&&<div className="panel-note"><TextLink external href="https://www.youtube.com/channel/UCA2zudJ5hzqL_vW53YmpKoQ">나서지유 · S07 / S01 / S03 / S08</TextLink></div>}
+    {mode==='project'&&<div className="panel-note"><TextLink external href="https://www.youtube.com/channel/UCA2zudJ5hzqL_vW53YmpKoQ">나서지유 S07 / S01 / S03 / S08</TextLink></div>}
     {mode==='latest'&&<div className="panel-note"><Bell size={18} aria-hidden/><span>{t('tripleS 공식 YouTube RSS에서 받은 영상')}</span><TextLink href="https://www.youtube.com/channel/UCJnL-TBcsYrF2SLs7tmiC8Q" external>{t('공식 채널')}</TextLink></div>}
     {(mode==='saved'||mode==='watched')&&<div className="panel-note"><Bookmark size={18} aria-hidden/><span>{t('내 브라우저에 저장된 영상 기록')}</span><TextLink href={href('my')}>MY WAV</TextLink></div>}
     {mode==='stage'?<BroadcastArchive source={source} params={params} open={setFocus} fallback={feed.status==='fallback'}/>:<>
@@ -83,16 +85,23 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
     </>}
     {linkedOpen && linkedId && !linked && <Empty action={<TextLink href={`https://www.youtube.com/watch?v=${encodeURIComponent(linkedId)}`} external>{t('공식 영상')}</TextLink>}>{t('이 영상은 원문에서 볼 수 있어요')}</Empty>}
     {selection && <VideoModal autoPlay={!!focus && !!selection.broadcast} video={selection} onClose={()=>{setFocus(null);setLinkedOpen(false)}}>
-      {related?.length ? <div className="competition-links">{related.map(row=><TextLink key={row.id} href={href('archive','gravity',undefined,row.id)}>Gravity · {recordText(row.title)}</TextLink>)}</div> : requestedGravity ? <TextLink href={href('archive','gravity',undefined,requestedGravity)}>{t('Gravity로 돌아가기')}</TextLink> : null}
+      {related?.length ? <div className="competition-links">{related.map(row=><TextLink key={row.id} href={href('archive','gravity',undefined,row.id)}>Gravity {recordText(row.title)}</TextLink>)}</div> : requestedGravity ? <TextLink href={href('archive','gravity',undefined,requestedGravity)}>{t('Gravity로 돌아가기')}</TextLink> : null}
     </VideoModal>}
   </section>
 }
 export default function Media({route}:{route:IntranetRoute}) {
   const mode=tabs.some(([id])=>id===route.part)?route.part!:'all'
-  return <div className="wrap page media-page"><Heading tag="SCREENING ROOM" title="Signal & Media" description={t('SIGNAL, 무대, 직캠과 tripleS 공식 채널의 새 영상')}/>
+  return <div className="wrap page media-page"><Heading tag="SCREENING ROOM" title="Signal & Media" description={t('오늘은 시그널 한 편 볼까요? 무대랑 직캠도 모아뒀어요')}/>
     <nav className="tabs route-tabs" aria-label={t('미디어 메뉴')}>{tabs.map(([id,label])=><a key={id} aria-current={id===mode?'page':undefined} href={href('media',id)}>{t(label)}</a>)}</nav>
     <div className="feature-body">{mode==='badge-war'?<BadgeWar params={route.query}/>:mode==='instagram'?
       <Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><InstagramPosts/></Suspense>:
       <MediaIndex key={mode+route.query.toString()} mode={mode} params={route.query}/>}</div>
   </div>
 }
+
+addCaptions({
+  "오늘은 시그널 한 편 볼까요? 무대랑 직캠도 모아뒀어요": [
+    "A SIGNAL for today? There are stages and fancams here too",
+    "今日はSIGNALを一本どうですか？ステージもチッケムもあります"
+  ]
+})

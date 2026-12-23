@@ -9,7 +9,7 @@ import { memberNames, recordText } from '../../i18n/records'
 import type { Reason, SearchKind, SearchMatch } from './rank'
 
 export const kind: Record<SearchKind,string>={member:'멤버',dimension:'디멘션',photo:'사진',objekt:'Objekt',video:'영상',release:'음반',activity:'활동',gravity:'Gravity',episode:'배지전쟁'}
-export const badges: Record<Reason,string>={near:'방송일 근접',outfit:'장면 태그',period:'활동기·방송',title:'제목 일치',member:'멤버 일치',year:'연도 일치',ballad:'발라드 디멘션',live:'무대 관련',badge:'배지전쟁 관련',full:'완전체 활동',first:'초기 활동',catalogue:'자료 설명 일치'}
+export const badges: Record<Reason,string>={near:'방송일 근접',outfit:'장면 태그',period:'활동기 방송',title:'제목 일치',member:'멤버 일치',year:'연도 일치',ballad:'발라드 디멘션',live:'무대 관련',badge:'배지전쟁 관련',full:'완전체 활동',first:'초기 활동',catalogue:'자료 설명 일치'}
 export const examples=['S21 Andless 2026-10-21 전후 직캠','S08 ASSEMBLE24 데님 콘셉트','S19 제니스 검정 재킷 사진 2026-11-01 전후','발라드 유닛 무대','배지전쟁 활약 에피소드','2024년 완전체 첫 활동']
 export function route(row:SearchMatch) {
   switch(row.type) {
@@ -54,7 +54,7 @@ export default function CommandPalette({ close }: {close:()=>void}) {
         }}/></label>
     </form>
     {!input.trim() && mode==='semantic' && <div className="command-examples" aria-label={t('검색 예시')}>
-      {examples.map(example=><button key={example} type="button" className="small-link" onClick={()=>{update(t(example));field.current?.focus()}}>{t(example)}<ArrowRight size={13} aria-hidden/></button>)}
+      {examples.map(example=><button key={example} type="button" className="small-link" onClick={()=>{update(t(example));field.current?.focus()}}>{t(example)}</button>)}
     </div>}
     <p className="command-status" role="status">{input.trim() ? !ready ? t('검색 결과를 불러오는 중') : ready.failed ? t('검색 인덱스를 열 수 없어요') :
       rows.length ? t('{0}개 추천 기록',rows.length) : t('조건에 맞는 추천 기록이 없어요') : t('사진, Objekt, 영상, 일정과 투표 기록을 함께 검색')}</p>
@@ -62,13 +62,13 @@ export default function CommandPalette({ close }: {close:()=>void}) {
     <ul className="command-results" id={list} role="listbox" aria-label={t('추천 기록')}>
       {rows.map((row,index)=><li key={`${row.type}:${row.id}`} id={`${list}-${index}`} role="option" aria-selected={index===selected}>
         <button type="button" tabIndex={-1} onPointerMove={()=>setSelected(index)} onClick={()=>choose(route(row))}>
-          <span className="command-kind">{t(kind[row.type])}{row.date && ` · ${row.date.slice(0,10)}`}</span>
+          <span className="command-kind">{t(kind[row.type])}{row.date && ` ${row.date.slice(0,10)}`}</span>
           <strong>{row.type==='member'?memberNames(row.members):recordText(row.title)}</strong>
           {row.reasons.length>0 && <span className="command-reasons">{row.reasons.map(reason=><span key={reason}>{t(badges[reason])}</span>)}</span>}
-          <ArrowRight aria-hidden size={15} className="command-go"/>
+          
         </button>
       </li>)}
     </ul>
-    <div className="command-footer"><span><ArrowUp size={13} aria-hidden/><ArrowDown size={13} aria-hidden/> {t('결과 선택')}</span><button type="button" className="text-link" onClick={openLegacy}>{t('전체 검색 열기')} <ArrowRight size={15} aria-hidden/></button></div>
+    <div className="command-footer"><span>{t('결과 선택')}</span><button type="button" className="text-link" onClick={openLegacy}>{t('전체 검색 열기')} </button></div>
   </Modal>
 }

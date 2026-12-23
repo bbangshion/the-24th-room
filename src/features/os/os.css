@@ -150,3 +150,11 @@
 .os .osTicker button:first-child small{grid-column:2;justify-self:end}
 .os .osPlot{display:block}
 @media(max-width:760px){.chartGrid .osList{max-height:36vh}.os .timeWindow{gap:5px}.os .timeWindow button{flex:1;padding:6px}.os .osLine{gap:6px}.chartGrid .osLine strong{font-size:13px}.os input:not([type=range],[type=checkbox]),.os select{font-size:16px}}
+.wrap.os .osPanel,.wrap.os .osHero{border-radius:0;background:none;border:0;border-top:1px solid var(--line-strong);box-shadow:none;padding-inline:0}
+.os .osHead{padding-block:24px 20px}
+.os .osHead h1{font-weight:400;line-height:1.12;letter-spacing:-.035em;word-break:keep-all}
+.os .osStrip{padding-block:10px 16px;scroll-snap-type:x proximity}
+.os .osStrip a{scroll-snap-align:start}
+.os .osLauncher h2{color:var(--accent);font-size:1rem;font-weight:550}
+.os .osLauncher a{padding-block:13px;line-height:1.45}
+.os .osBtn{border-radius:3px}

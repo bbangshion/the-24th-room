@@ -21,9 +21,9 @@ export default function Hub(){
   [Search,'find',L('AI 큐레이터','AI curator','AI検索')]
  ] as const
  return <section className="wrap hub91" aria-labelledby="hubtitle">
-  <div className="hubTools">{tools.map(([Icon,key,title])=><a key={key} href={link(key)}><Icon size={18} aria-hidden/>{title}<ArrowUpRight aria-hidden size={14}/></a>)}</div>
+  <div className="hubTools">{tools.map(([Icon,key,title])=><a key={key} href={link(key)}><Icon size={18} aria-hidden/>{title}</a>)}</div>
   <div className="hubTop"><h2 id="hubtitle">{L('멤버별 바로가기','Member shortcuts','メンバー別ショートカット')}</h2>
-  {!!favorites.length&&<button aria-pressed={filtered} onClick={()=>toggle(!filtered)}>♡ {L('최애만','Favorites only','推しのみ')} · {favorites.length}</button>}</div>
+  {!!favorites.length&&<button aria-pressed={filtered} onClick={()=>toggle(!filtered)}>♡ {L('최애만','Favorites only','推しのみ')} {favorites.length}</button>}</div>
   <div className="hubModes">{views.map(([id,name])=><button key={id} onClick={()=>select(id)} aria-pressed={mode===id}>{name}</button>)}</div>
   <div className="hubRail" key={String(filtered)}>{list.map(({id,...p})=><a key={id} href={mode==='desk'?link('desk',{member:id}):href('members',id,mode==='fan'?{source:'fan'}:undefined,mode==='objekt'?'objekt':'gallery')}>
    <img alt="" src={portrait(id)} loading="lazy" width="68" height="68"/><span>{id}</span><strong>{memberName({...p,id})}</strong>

@@ -67,7 +67,7 @@ test('curator matches Korean member requests and dated records',async({page})=>{
  await expect(page.locator('.osLine').first()).toBeVisible({timeout:15000})
  const videos=JSON.parse(readFileSync('public/data/videos.json','utf8')).items
  const fanOnly=videos.filter((x:{fanFocus?:unknown;members:string[]})=>x.fanFocus&&x.members.includes('S20'))
- await expect(page.locator('.os')).toContainText(fanOnly.length.toLocaleString('ko-KR')+' · 카탈로그')
+ await expect(page.locator('.os')).toContainText(fanOnly.length.toLocaleString('ko-KR')+' 카탈로그')
  await page.goto('/#/home/os/time?date=2022-01-01')
  await expect(page.locator('.os')).toContainText('0/24')
  await page.locator('.os input[type=date]').fill('2025-01-01')

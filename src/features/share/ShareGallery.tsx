@@ -19,10 +19,10 @@ function ExhibitPreview({ exhibit }: {exhibit:SharedExhibit}) {
     <ol className="share-stops">{exhibit.stops.map(stop=><li key={stop}>
       {stop.split('-').map(id=>{
         const member=memberIndex.get(id.toUpperCase() as MemberId)
-        return member?<article key={id}><MemberPortrait member={member}/><span className="mini-meta">{member.id} · {nameFor(member.id)}</span><strong>{member.room.title}</strong></article>:null
+        return member?<article key={id}><MemberPortrait member={member}/><span className="mini-meta">{member.id} {nameFor(member.id)}</span><strong>{member.room.title}</strong></article>:null
       })}
     </li>)}</ol>
-    {exhibit.music && <p className="mini-meta">{t('선택된 공간음')} · {nameFor(exhibit.music.toUpperCase() as MemberId)}</p>}
+    {exhibit.music && <p className="mini-meta">{t('선택된 공간음')} {nameFor(exhibit.music.toUpperCase() as MemberId)}</p>}
   </section>
 }
 
@@ -44,7 +44,7 @@ export function ShareGallery({ shared }: {shared:SharedWav}) {
   const modes: Mode[]=matches?['owned','wish','guestToMe','meToGuest']:['owned','wish']
   return <section className="share-gallery" aria-label={t('읽기 전용 공유 기록')}>
     <div className="share-view-label"><span className="eyebrow">READ ONLY</span><strong>{t('읽기 전용 공유 기록')}</strong>
-      {shared.since && <span className="mini-meta">{t('입덕일')} · {dateText(shared.since)}</span>}</div>
+      {shared.since && <span className="mini-meta">{t('입덕일')} {dateText(shared.since)}</span>}</div>
     {shared.exhibition && <ExhibitPreview exhibit={shared.exhibition}/>}
     <SectionTitle tag="SHARED OBJEKTS" title={t('공유 컬렉션')}/>
     <div className="inline-actions share-compare">
@@ -52,7 +52,7 @@ export function ShareGallery({ shared }: {shared:SharedWav}) {
       {matches && <span role="status" className="mini-meta">{t('교환 후보 {0}점 / {1}점',matches.guestToMe.length,matches.meToGuest.length)}</span>}
     </div>
     <div className="tabs" role="group" aria-label={t('공유 컬렉션 분류')}>{modes.map(item=><button type="button" key={item} aria-pressed={mode===item} onClick={()=>setMode(item)}>
-      {t(labels[item])} · {formatted(item==='owned'||item==='wish'?shared[item].length:matches?.[item].length ?? 0)}
+      {t(labels[item])} {formatted(item==='owned'||item==='wish'?shared[item].length:matches?.[item].length ?? 0)}
     </button>)}</div>
     {ids.length?<div className="objekt-grid" ref={page.section}>{page.rows.map(id=>{
       const item=byId.get(id)

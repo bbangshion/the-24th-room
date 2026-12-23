@@ -90,11 +90,11 @@ function Hall({ids,first}:{ids:MemberId[];first:MemberId}){
  onPointerDown={e=>{drag.current=e.clientX;e.currentTarget.setPointerCapture(e.pointerId)}}
  onPointerUp={e=>{const dx=e.clientX-drag.current;if(Math.abs(dx)>36)step(dx<0?1:-1)}}>
  <div ref={box} hidden={lost}/>{lost&&<img src={portrait(id)} alt={nameFor(id)}/>}</div>
- <div className="osBetween"><div className="osActions"><button className="osBtn" onClick={()=>step(-1)}>←</button>
- <strong aria-live="polite">{i+1} / {ids.length} · {nameFor(id)}</strong><button className="osBtn" onClick={()=>step(1)}>→</button></div>
+ <div className="osBetween"><div className="osActions"><button className="osBtn" onClick={()=>step(-1)}></button>
+ <strong aria-live="polite">{i+1} / {ids.length} {nameFor(id)}</strong><button className="osBtn" onClick={()=>step(1)}> – </button></div>
  <div className="osActions"><button className="osBtn" disabled={!!wav.stamps[id]} onClick={()=>flagRoom(id,true)}>{wav.stamps[id]?'✓ ':''}{L('도장 찍기','Stamp','スタンプ')}</button>
- <a className="osBtn" href={href('exhibition',id)}>{L('전시실 입장','Visit room','展示室へ')} ↗</a><a className="osBtn" href={link('desk',{member:id})}>WAV OS</a></div></div>
- <a className="text-link" href={credit.source} target="_blank" rel="noreferrer">{credit.credit} ↗</a>
+ <a className="osBtn" href={href('exhibition',id)}>{L('전시실 입장','Visit room','展示室へ')}</a><a className="osBtn" href={link('desk',{member:id})}>WAV OS</a></div></div>
+ <a className="text-link" href={credit.source} target="_blank" rel="noreferrer">{credit.credit}</a>
  {lost&&<p>{L('WebGL을 사용할 수 없어 사진으로 표시해요','Showing photos without WebGL','WebGLを利用できないため写真で表示')}</p>}</>
 }
 function Camera({src,title}:{src:string;title:string}){
@@ -133,7 +133,7 @@ function Viewer({member,query}:Props){
  const card=id?cards.find(x=>x.id===id):cards.find(x=>x.members.includes(member))??cards[0]
  useEffect(()=>{if(!card){open(false);reverse(false)}},[card])
  const controls=<div className="osActions"><MemberSelect all id={who} onChange={v=>{filter(v);pick('');more(60);reverse(false)}}/>
- <input type="search" value={q} onChange={e=>{set(e.target.value);pick('');more(60);reverse(false)}} placeholder={L('멤버 · 시즌 · 번호 · 클래스','Member · Season · No. · Class','メンバー・シーズン・番号・クラス')}/></div>
+ <input type="search" value={q} onChange={e=>{set(e.target.value);pick('');more(60);reverse(false)}} placeholder={L('멤버 시즌 번호 클래스','Member Season No. Class','メンバー・シーズン・番号・クラス')}/></div>
  useEffect(()=>{
   navigator.xr?.isSessionSupported('immersive-ar').then(allow).catch(()=>{})
   const stop=()=>{if(document.hidden)open(false)}
@@ -165,11 +165,11 @@ function Viewer({member,query}:Props){
  return <div className="osDuo">
  <div>{cam?<Camera src={src} title={card.title}/>:<div className="osCard"><img src={src} alt={card.title}/></div>}
  <div className="osActions"><button className="osBtn" aria-pressed={cam} onClick={()=>open(!cam)}>{cam?L('카메라 끄기','Stop camera','カメラ停止'):L('카메라 합성','Camera overlay','カメラ合成')}</button>
- {xr&&!cam&&<button className="osBtn" onClick={enter}>WebXR · AR</button>}
+ {xr&&!cam&&<button className="osBtn" onClick={enter}>WebXR AR</button>}
  {card.back&&<button className="osBtn" onClick={()=>reverse(!flip)}>↻ {L('뒤집기','Flip','裏返す')}</button>}</div>
  <p>{msg||(xr?L('AR에서 탭하면 앞에 배치돼요','Tap to recenter in AR','ARでタップして再配置'):L('이 브라우저에서 공간 AR 미지원','Spatial AR unavailable here','空間AR非対応'))}</p></div>
- <article className="osPanel"><div className="osTiny">{card.klass} · {card.season}</div><h2>{recordText(card.title)}</h2>
- <div className="osActions"><CopyLink url={new URL(link('ar',{card:card.id}),location.href).href}/><a href={card.source} target="_blank" rel="noreferrer">Objekt.top ↗</a></div>
+ <article className="osPanel"><div className="osTiny">{card.klass} {card.season}</div><h2>{recordText(card.title)}</h2>
+ <div className="osActions"><CopyLink url={new URL(link('ar',{card:card.id}),location.href).href}/><a href={card.source} target="_blank" rel="noreferrer">Objekt.top</a></div>
  {controls}
  <div className="osList">{cards.slice(0,max).map(x=><button key={x.id} className="osLine" aria-pressed={x===card} onClick={()=>{reverse(false);pick(x.id)}}>{x.title}</button>)}
  {cards.length>max&&<button className="osBtn" onClick={()=>more(max+60)}>{L('더 보기','More','もっと見る')}</button>}</div></article></div>

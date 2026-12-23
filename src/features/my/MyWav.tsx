@@ -1,3 +1,6 @@
+import "../exhibition/section.css"
+import './section.css'
+import {registerCopy as addCaptions} from '../../i18n/locale'
 import '../../i18n/v6-copy'
 import { memberName, nameFor } from '../../i18n/records'
 import { t } from '../../i18n/locale'
@@ -26,14 +29,14 @@ function Recap() {
   const [year,setYear]=useState(current)
   const previous=[...new Set([current,...[...Object.values(wav.owned),...Object.values(wav.stamps),...Object.values(wav.watched)].map(date=>date.slice(0,4)),...(wav.since?[wav.since.slice(0,4)]:[])])].sort().reverse()
   const stat=[[t('소장 Objekt'),byYear(wav.owned,year)],[t('관람한 전시실'),byYear(wav.stamps,year)],[t('시청한 영상'),byYear(wav.watched,year)]] as const
-  const picks=wav.favorites.map(id=>nameFor(id)).join(' · ')
+  const picks=wav.favorites.map(id=>nameFor(id)).join(' ')
   return <section className="recap-section"><SectionTitle tag="YEAR IN REVIEW" title={t('덕질 RECAP')}><Select label={t('집계 연도')} value={year} onChange={value=>{setYear(value);setReleased(false)}} choices={[...previous.map(value=>[value,t('{0}년',value)] as const),['all',t('전체 기록')]]}/></SectionTitle>
-    <div className="recap-card"><div><Eyebrow>{year==='all'?'ALL TIME':`${year} · MY WAV`}</Eyebrow><h3>WAV Recap</h3><p>{picks || t('최애 설정에서 멤버를 고를 수 있어요')}</p></div>
+    <div className="recap-card"><div><Eyebrow>{year==='all'?'ALL TIME':`${year} MY WAV`}</Eyebrow><h3>WAV Recap</h3><p>{picks || t('최애 설정에서 멤버를 고를 수 있어요')}</p></div>
       <dl>{stat.map(([label,count])=><div key={label}><dt>{label}</dt><dd>{formatted(count)}</dd></div>)}</dl><span>THE 24TH PLATFORM</span></div>
     <div className="inline-actions"><button type="button" className="button primary" onClick={async()=>{
-      const response=await savePrint(`WAV-RECAP-${year}.png`,'WAV Recap',year==='all'?'ALL TIME · MY WAV':`${year} · MY WAV`,[
+      const response=await savePrint(`WAV-RECAP-${year}.png`,'WAV Recap',year==='all'?'ALL TIME MY WAV':`${year} MY WAV`,[
         ...stat.map(([label,value]):[string,string]=>[label,formatted(value)]),[t('입덕일'),wav.since?dateText(wav.since):t('기록 없음')],[t('최애'),picks || t('기록 없음')],
-      ],'THE 24TH PLATFORM · CREATED BY @bbangshion')
+      ],'THE 24TH PLATFORM CREATED BY @bbangshion')
       setReleased(response);setError(response?'':'이 기기에서 PNG를 만들 수 없어요')
     }}><Download size={17} aria-hidden/>{t('RECAP PNG 저장')}</button>{released&&<p className="feed-note" role="status">{t('RECAP PNG를 만들었어요')}</p>}{error&&<p role="alert">{t(error)}</p>}</div>
   </section>
@@ -65,7 +68,7 @@ export default function MyWav({route}:{route:IntranetRoute}) {
   const stamps=Object.keys(wav.stamps).length
   const owned=Object.keys(wav.owned).length
   const watched=Object.keys(wav.watched).length
-  return <div className="wrap page my-page"><Heading tag="PERSONAL ARCHIVE" title="My WAV" description={t('입덕일부터 전시 스탬프까지, 내 브라우저에 남긴 팬 활동')}/>
+  return <div className="wrap page my-page"><Heading tag="PERSONAL ARCHIVE" title="My WAV" description={t('내가 WAV가 된 날부터 차곡차곡. 이 브라우저에 남긴 기록이에요')}/>
     <nav className="tabs route-tabs" aria-label={t('MY WAV 메뉴')}><a href={href('my')} aria-current={!route.part?'page':undefined}>{t('내 기록')}</a>
       <a href={href('my','atelier')} aria-current={route.part==='atelier'?'page':undefined}>{t('포토카드 스튜디오')}</a>
       <a href={href('my','share')} aria-current={route.part==='share'||route.part==='shared'?'page':undefined}>{t('내 전시와 컬렉션 공유')}</a>
@@ -82,10 +85,17 @@ export default function MyWav({route}:{route:IntranetRoute}) {
         const on=wav.favorites.includes(member.id)
         return <button key={member.id} type="button" aria-pressed={on} style={styleVar('--member-accent',member.room.accent)} onClick={()=>toggleFavorite(member.id)}><span>{member.id}</span>{memberName(member)}{on&&<Heart fill="currentColor" size={14} aria-hidden/>}</button>
       })}</div>
-      <ul className="record-links">{[[t('Objekt 소장'),owned,href('objekt','owned')],[t('전시실 관람'),stamps,href('exhibition')],[t('시청 완료'),watched,href('media','watched')],[t('영상 보관함'),Object.keys(wav.saved).length,href('media','saved')]].map(([label,count,url])=><li key={label}><a href={String(url)}><span>{label}</span><strong>{formatted(Number(count))}</strong><ArrowRight size={16} aria-hidden/></a></li>)}</ul>
+      <ul className="record-links">{[[t('Objekt 소장'),owned,href('objekt','owned')],[t('전시실 관람'),stamps,href('exhibition')],[t('시청 완료'),watched,href('media','watched')],[t('영상 보관함'),Object.keys(wav.saved).length,href('media','saved')]].map(([label,count,url])=><li key={label}><a href={String(url)}><span>{label}</span><strong>{formatted(Number(count))}</strong></a></li>)}</ul>
     </section><Recap/></div>
     <section className="ticket-shelf"><SectionTitle tag="TICKET STUBS" title={t('내 관람권')}><TextLink href={href('exhibition')}>{t('관람권 발급')}</TextLink></SectionTitle>
-      {wav.tickets.length?<div className="ticket-grid">{wav.tickets.map(ticket=><article key={ticket.id} className="ticket-paper"><Eyebrow>{ticket.id}</Eyebrow><h3>{ticket.nickname}</h3><p>{dateText(ticket.date)} · {ticket.room ? memberIndex.get(ticket.room)?.room.title || ticket.room : t('전체 전시')}</p><span>{ticket.visits} / 24</span></article>)}</div>:<Empty>{t('발급한 관람권이 여기에 모여요')}</Empty>}
+      {wav.tickets.length?<div className="ticket-grid">{wav.tickets.map(ticket=><article key={ticket.id} className="ticket-paper"><Eyebrow>{ticket.id}</Eyebrow><h3>{ticket.nickname}</h3><p>{dateText(ticket.date)} {ticket.room ? memberIndex.get(ticket.room)?.room.title || ticket.room : t('전체 전시')}</p><span>{ticket.visits} / 24</span></article>)}</div>:<Empty>{t('발급한 관람권이 여기에 모여요')}</Empty>}
     </section><Suspense fallback={null}><EraJournal/></Suspense><Backup/></>}
   </div>
 }
+
+addCaptions({
+  "내가 WAV가 된 날부터 차곡차곡. 이 브라우저에 남긴 기록이에요": [
+    "My days as a WAV, saved in this browser",
+    "WAVになった日から、このブラウザに残した記録"
+  ]
+})

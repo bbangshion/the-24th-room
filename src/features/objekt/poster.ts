@@ -40,7 +40,7 @@ export async function poster(rows:Objekt[],light:boolean){
  rule(136);text('My Objekt Top 4',540,249,106,ink,960,true)
  text('01    /    WINNER',540,323,34,accent)
  card(0,540,359,530,755)
- const label=(i:number)=>rows[i].season+'  ·  '+rows[i].serial
+ const label=(i:number)=>rows[i].season+'   '+rows[i].serial
  text(rows[0].members[0]+'   '+nameFor(rows[0].members[0]),540,1186,52)
  text(label(0),540,1236,34,accent)
  for(let i=1;i<4;i++){

@@ -22,7 +22,7 @@ const getGroups=()=>[
     ['pulse',L('뮤비 랭킹과 추이','MV charts','MVランキング')],
     ['chain',L('온체인 관측','On-chain activity','オンチェーン活動')],
     ['channel',L('멤버 채널','Member TV','メンバーTV')],
-    ['daily',L('오늘의 WAV 투표 · 게시판','Daily poll & board','今日の投票・掲示板')]]},
+    ['daily',L('오늘의 WAV 투표 게시판','Daily poll & board','今日の投票・掲示板')]]},
   {icon:Library,name:L('발견','Discover','探す'),items:[
     ['find',L('AI 큐레이터','AI curator','AIキュレーター')],
     ['time',L('타임머신','Time machine','タイムマシン')],
@@ -63,9 +63,9 @@ export default function Workspace({route}:{route:IntranetRoute}){
   const title=tool?.[1]??'WAV OS'
   return <div className="wrap os">
     <div className="osHead">
-      <div><a className="osTiny" href={url('desk')}>{tool?<><ArrowLeft size={13}/> WAV OS</>:<><span className="osDesktop">THE 24TH PLATFORM &nbsp; / &nbsp;</span> {kstDay()} KST</>}</a>
+      <div><a className="osTiny" href={url('desk')}>{tool?<>WAV OS</>:<><span className="osDesktop">THE 24TH PLATFORM &nbsp; / &nbsp;</span> {kstDay()} KST</>}</a>
         <h1 ref={header} tabIndex={-1}>{title}</h1></div>
-      <div className="osOptions">{!tool&&<button className="osBtn" onClick={()=>{nav.current?.scrollIntoView({block:"start"});nav.current?.querySelector("a")?.focus({preventScroll:true})}}>{L('도구','Tools','ツール')} ↓</button>}{tool&&<button className="osBtn" aria-expanded={menu} onClick={()=>toggle(!menu)}>{L('도구','Tools','ツール')}</button>}
+      <div className="osOptions">{!tool&&<button className="osBtn" onClick={()=>{nav.current?.scrollIntoView({block:"start"});nav.current?.querySelector("a")?.focus({preventScroll:true})}}>{L('도구','Tools','ツール')}</button>}{tool&&<button className="osBtn" aria-expanded={menu} onClick={()=>toggle(!menu)}>{L('도구','Tools','ツール')}</button>}
         <a className="osIdentity" href={href('members',id)}><img src={portrait(id)} alt=""/><span>{id}<br/>{memberName(person)}</span></a></div>
     </div>
     {!tool&&<div className="osStrip" aria-label={L('24명 개인 아카이브','24 member archives','全24人のアーカイブ')}>
@@ -74,7 +74,7 @@ export default function Workspace({route}:{route:IntranetRoute}){
     {!tool&&<Desk member={person}/>}
     {(!tool||menu)&&<nav ref={nav} className="osGrid osLauncher" aria-label="WAV OS">
       {groups.map(g=><article className="osPanel" key={g.name}>
-        <h2><g.icon size={18}/>{g.name}</h2>{g.items.map(([key,name])=><a key={key} aria-current={view===key?'page':undefined} href={url(key)}>{name}<ArrowUpRight size={15}/></a>)}
+        <h2><g.icon size={18}/>{g.name}</h2>{g.items.map(([key,name])=><a key={key} aria-current={view===key?'page':undefined} href={url(key)}>{name}</a>)}
       </article>)}
     </nav>}
     <Suspense fallback={<p role="status">{L('불러오는 중','Loading','読み込み中')}</p>}>

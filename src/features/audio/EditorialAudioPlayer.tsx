@@ -126,7 +126,7 @@ function RoomToneControls() {
   return <section aria-label={t('앰비언트 플레이어')}>
     <div className="editorial-audio-line" data-playing={audio.playing || undefined}>
       <span className="editorial-vinyl" aria-hidden/>
-      <div className="editorial-track"><span className="mini-meta">{audio.room} · ROOM TONE</span><strong>{room?.room.title}</strong></div>
+      <div className="editorial-track"><span className="mini-meta">{audio.room} ROOM TONE</span><strong>{room?.room.title}</strong></div>
       <canvas ref={canvas} className="editorial-spectrum" aria-hidden/>
       <button type="button" className="icon-button" aria-label={audio.playing?t('앰비언트 정지'):t('앰비언트 재생')} aria-pressed={audio.playing} disabled={audio.pending} onClick={() => void audio.toggle()}>
         {audio.playing ? <Pause size={18} aria-hidden/> : <Play size={18} aria-hidden/>}
@@ -177,7 +177,7 @@ function InstrumentalControls({track,changeTrack,stopRoomTone}: {
   return <section className="editorial-instrumentals" aria-label="tripleS INST">
     <Select label={t('INST 곡 선택')} value={track.id} onChange={selectTrack} choices={instrumentalChoices}/>
     <span className="mini-meta">4study4work4inst Vol.{track.volume}</span>
-    {loaded && <iframe className="editorial-inst-embed" title={`tripleS · ${track.title} (Instrumental)`}
+    {loaded && <iframe className="editorial-inst-embed" title={`tripleS ${track.title} (Instrumental)`}
       src={`https://www.youtube-nocookie.com/embed/${track.id}?autoplay=1&playsinline=1`}
       allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>}
     <div className="editorial-instrumental-actions">
@@ -208,7 +208,7 @@ function EditorialAudioPlayer({source,changeSource,track,changeTrack,stopRoomTon
     <header className="editorial-audio-header">
       <h2>{t('음악 플레이어')}</h2>
       <button ref={hide} type="button" className="button outline" onClick={audio.hidePanel}>
-        <ChevronDown size={16} aria-hidden/>{t('플레이어 숨기기')}
+        {t('플레이어 숨기기')}
       </button>
     </header>
     <Tabs label={t('오디오 소스')} value={source} choices={playerTabs} onChange={changeSource}/>

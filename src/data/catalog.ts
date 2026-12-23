@@ -9,7 +9,7 @@ export const memberOptions = members.map(member => [member.id, `${member.id} ${m
 export const dimensionOptions = [...dimensions].reverse().map(dimension => [dimension.id, dimension.title] as const)
 export const studioMembers = members.filter(member => member.feature)
 export const columns = dimensions.filter(dimension => ['moon', 'sun', 'neptune', 'zenith'].includes(dimension.id))
-export const namesOf = (ids: MemberId[]) => ids.length === 24 ? 'tripleS 24인' : ids.map(id => memberIndex.get(id)?.ko || id).join(' · ')
+export const namesOf = (ids: MemberId[]) => ids.length === 24 ? 'tripleS 24인' : ids.map(id => memberIndex.get(id)?.ko || id).join(' ')
 export const thumbOf = (id: string, quality: 'mqdefault' | 'hqdefault' = 'mqdefault') => `https://i.ytimg.com/vi/${id}/${quality}.jpg`
 export const watchAt = (id: string) => `https://www.youtube.com/watch?v=${id}`
 export const eventLabels: Record<EventKind, string> = {

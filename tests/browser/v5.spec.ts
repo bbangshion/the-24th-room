@@ -112,7 +112,7 @@ test('share file opens read-only and invalid token recovers without modifying lo
     buffer:Buffer.from(JSON.stringify({version:1,owned:[a],wish:[b]})),
   })
   await expect(page.getByText('읽기 전용 공유 기록',{exact:true})).toBeVisible()
-  await expect(page.getByRole('button',{name:'공유 소장 · 1'})).toBeVisible()
+  await expect(page.getByRole('button',{name:'공유 소장 1'})).toBeVisible()
 })
 
 test('ambient vinyl starts by gesture and follows room navigation without resetting playback',async({page})=>{
@@ -156,7 +156,7 @@ test('official instrumentals are opt-in, selectable and removed when the music p
   await panel.getByRole('combobox',{name:'INST 곡 선택'}).selectOption({label:'Midnight Flower'})
   await expect(panel.getByRole('link',{name:'YouTube에서 듣기'})).toHaveAttribute('href','https://www.youtube.com/watch?v=0TiGNAjGs6k')
   await panel.getByRole('button',{name:'INST 재생'}).click()
-  const video=panel.getByTitle('tripleS · Midnight Flower (Instrumental)')
+  const video=panel.getByTitle('tripleS Midnight Flower (Instrumental)')
   await expect(video).toBeVisible()
   await expect(video).toHaveAttribute('src',/\/embed\/0TiGNAjGs6k\?autoplay=1&playsinline=1$/)
   const frame=await video.boundingBox()

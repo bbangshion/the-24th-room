@@ -20,22 +20,22 @@ export default function Scene(){
  const labels={sub:L('자막','Subtitles','字幕'),chapter:L('챕터','Chapter','チャプター'),note:L('내 장면','My scene','マイシーン')}
  return <>
  <div className="osPanel"><label><input type="checkbox" checked={signal} onChange={()=>limit(!signal)}/> SIGNAL</label>
- <input type="search" className="osSearch" placeholder={L('대사 · 장면 · 제목 검색','Dialogue, scene, title','セリフ・場面・タイトル')} value={q} onChange={e=>search(e.target.value)}/>
- <p className="osHint">{L('공개 챕터와 이 기기에 저장한 자막·메모를 검색해요. 자막은 서버로 전송되지 않아요','Search published chapters and local captions or notes. Files stay on this device.','公開チャプターと端末内の字幕・メモを検索します。ファイルは送信されません')}</p>
- <details className="osFold"><summary>{L('장면 기록 · 자막 파일 추가','Mark a scene or import subtitles','場面を記録・字幕を追加')}</summary>
+ <input type="search" className="osSearch" placeholder={L('대사 장면 제목 검색','Dialogue, scene, title','セリフ・場面・タイトル')} value={q} onChange={e=>search(e.target.value)}/>
+ <p className="osHint">{L('공개 챕터와 이 기기에 저장한 자막 메모를 검색해요. 자막은 서버로 전송되지 않아요','Search published chapters and local captions or notes. Files stay on this device.','公開チャプターと端末内の字幕・メモを検索します。ファイルは送信されません')}</p>
+ <details className="osFold"><summary>{L('장면 기록 자막 파일 추가','Mark a scene or import subtitles','場面を記録・字幕を追加')}</summary>
  <input type="search" placeholder={L('영상 제목 또는 YouTube ID','Video title or YouTube ID','タイトル・YouTube ID')} value={film} onChange={e=>filter(e.target.value)}/>
- <select aria-label="YouTube" value={vid?.id??''} onChange={e=>select(e.target.value)}>{choices.map(x=><option key={x.id} value={x.id}>{recordText(x.title)} · {x.id}</option>)}</select>
+ <select aria-label="YouTube" value={vid?.id??''} onChange={e=>select(e.target.value)}>{choices.map(x=><option key={x.id} value={x.id}>{recordText(x.title)} {x.id}</option>)}</select>
  {vid?<div key={vid.id}>
- <label>{L('사용 권한이 있는 SRT/VTT · 기존 자막 교체','Authorized SRT/VTT · replaces current subtitles','利用権のあるSRT/VTT・既存の字幕を置換')}
+ <label>{L('사용 권한이 있는 SRT/VTT 기존 자막 교체','Authorized SRT/VTT replaces current subtitles','利用権のあるSRT/VTT・既存の字幕を置換')}
  <input type="file" accept=".vtt,.srt" onChange={async e=>{const file=e.target.files?.[0];if(file)try{if(file.size>3000000)throw Error();await save(vid.id,readCues(vid.id,await file.text()))}catch{error(true)}}}/></label>
  {local.some(x=>x.video===vid.id&&x.kind==='sub')&&<button className="osBtn" onClick={()=>save(vid.id)}>{L('이 자막 삭제','Remove subtitles','字幕を削除')}</button>}
  <div className="osActions"><input value={time} onChange={e=>stamp(e.target.value)} aria-label="mm:ss" placeholder="mm:ss"/>
  <input value={memo} onChange={e=>write(e.target.value)} maxLength={200} placeholder={L('장면 메모','Scene note','場面メモ')}/>
  <button className="osBtn" disabled={parseTime(time)<0||!memo.trim()} onClick={()=>{const id=vid.id+'-note-'+Date.now();void save(id,[{id,video:vid.id,sec:parseTime(time),text:memo.trim(),kind:'note'}]);write('')}}>{L('저장','Save','保存')}</button></div></div>:empty()}</details>
  {issue&&<p role="alert">{L('파일 형식이나 저장 공간을 확인해 주세요','Check file format or storage','形式や空き容量を確認してください')}</p>}</div>
- <p>{L('검색 가능한 구간','Indexed segments','検索できる区間')} · {num(rows.length)}</p>
+ <p>{L('검색 가능한 구간','Indexed segments','検索できる区間')} {num(rows.length)}</p>
  {rows.slice(0,max).map(r=><div className="osLine" key={r.kind+r.id}><button onClick={()=>show(r)}>
- <small>{recordText(idx.get(r.video)?.title)} · {labels[r.kind]}</small>▶ {new Date(r.sec*1000).toISOString().slice(11,19)}　{r.text}</button>
+ <small>{recordText(idx.get(r.video)?.title)} {labels[r.kind]}</small>▶ {new Date(r.sec*1000).toISOString().slice(11,19)}　{r.text}</button>
  <CopyLink url={'https://www.youtube.com/watch?v='+r.video+'&t='+r.sec+'s'}/>
  {r.kind==='note'&&<button className="osBtn" onClick={()=>save(r.id)}>{L('삭제','Remove','削除')}</button>}</div>)}
  {rows.length>max&&<button className="osBtn" onClick={()=>more(max+40)}>{L('더 보기','More','もっと見る')}</button>}

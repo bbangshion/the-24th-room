@@ -95,7 +95,7 @@ export function gravityTotal(record: GravityRecord) {
 
 export function gravityResult(record: GravityRecord) {
   const selected = [...new Set(record.polls.flatMap(poll => poll.choices.filter(choice => choice.selected).map(choice => choice.title)))]
-  return record.result || (selected.length ? selected.join(' · ') : undefined)
+  return record.result || (selected.length ? selected.join(' ') : undefined)
 }
 
 export function badgeTotals(seasons: BadgeSeason[]) {

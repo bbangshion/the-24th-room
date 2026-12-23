@@ -12,7 +12,7 @@ export function nameFor(id: MemberId, locale: Locale = getLocale()) {
   return member ? memberName(member,locale) : id
 }
 export function memberNames(ids: readonly MemberId[], locale: Locale = getLocale()) {
-  return ids.length===24 ? translate(locale,'tripleS 24인') : ids.map(id=>nameFor(id,locale)).join(' · ')
+  return ids.length===24 ? translate(locale,'tripleS 24인') : ids.map(id=>nameFor(id,locale)).join(' ')
 }
 export function optionsForMembers(locale: Locale = getLocale()) {
   return members.map(member=>[member.id,`${member.id} ${memberName(member,locale)}`] as const)

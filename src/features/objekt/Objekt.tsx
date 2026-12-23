@@ -1,3 +1,4 @@
+import {registerCopy as addCaptions} from '../../i18n/locale'
 import { optionsForMembers, recordText } from '../../i18n/records'
 import '../live/liveCopy'
 import { t } from '../../i18n/locale'
@@ -16,7 +17,7 @@ import { searchText,recordIndex,sortedOptions } from '../../data/search'
 const ObjektLiveTracker=lazy(()=>import('../live/ObjektLiveTracker'))
 const views=[['catalog','도감'],['owned','내 소장'],['wish','위시리스트'],['worldcup','Objekt 월드컵'],['live','발행·민팅']] as const
 function MultiPick({label,values,onChange,options}: {label:string;values:string[];onChange:(values:string[])=>void;options:readonly (readonly [string,string])[]}) {
-  return <details className="multi-filter"><summary>{label}{values.length?` (${values.length})`:''}<ChevronsUpDown size={15} aria-hidden/></summary>
+  return <details className="multi-filter"><summary>{label}{values.length?` (${values.length})`:''}</summary>
     <div className="multi-panel"><button type="button" onClick={()=>onChange([])} className="text-link">{t('전체 선택 보기')}</button>
       <div className="multi-options" role="group" aria-label={label}>{options.map(([id,name])=><label key={id}>
         <input type="checkbox" checked={values.includes(id)} onChange={e=>onChange(e.target.checked?[...values,id]:values.filter(value=>value!==id))}/>{name}</label>)}</div>
@@ -50,7 +51,7 @@ function Catalogue({mode,param}:{mode:string;param:URLSearchParams}) {
   },[index,mode,wav.owned,wav.wish,search,season,classes,member,sort])
   const page=usePagination(rows,[q,mode,season.join(),classes.join(),member.join(),sort].join('|'),20)
   return <section>
-    <div className="collection-progress"><div className="progress-block"><label htmlFor="owned-progress">{t('내 소장률')+ ' '}<strong>{percent.toLocaleString('ko-KR',{maximumFractionDigits:2})}%</strong></label><progress id="owned-progress" value={owned} max={Math.max(1,objekts.length)}/></div><span>{formatted(owned)} / {formatted(objekts.length)}{t('점')}{feed.status==='fallback'?t(' · 기본 도감'):''}</span></div>
+    <div className="collection-progress"><div className="progress-block"><label htmlFor="owned-progress">{t('내 소장률')+ ' '}<strong>{percent.toLocaleString('ko-KR',{maximumFractionDigits:2})}%</strong></label><progress id="owned-progress" value={owned} max={Math.max(1,objekts.length)}/></div><span>{formatted(owned)} / {formatted(objekts.length)}{t('점')}{feed.status==='fallback'?' '+t(' · 기본 도감'):''}</span></div>
     <div className="filters objekt-filter"><TextSearch label={t('Objekt 검색')} value={q} onChange={setQ} placeholder={t('시즌, 멤버, 카드 번호')}/>
       <MultiPick label={t('시즌')} values={season} onChange={setSeason} options={seasons}/><MultiPick label={t('클래스')} values={classes} onChange={setClasses} options={kinds}/>
       <MultiPick label={t('멤버')} values={member} onChange={setMember} options={optionsForMembers()}/><Select label={t('정렬')} value={sort} onChange={setSort} choices={[["newest",t('최신순')],["oldest",t('오래된 순')],["serial",t('카드 번호순')]]}/>
@@ -65,10 +66,17 @@ function Catalogue({mode,param}:{mode:string;param:URLSearchParams}) {
 const WorldCup=lazy(()=>import('./WorldCup'))
 export default function Objekt({route}:{route:IntranetRoute}) {
   const view=views.some(([id])=>route.part===id)?route.part!:'catalog'
-  return <div className="wrap page objekt-page"><Heading tag="COLLECTOR'S EDITION" title="Objekt Universe" description={t('시즌과 클래스로 찾는 Objekt 도감과 나의 컬렉션')}/>
+  return <div className="wrap page objekt-page"><Heading tag="COLLECTOR'S EDITION" title="Objekt Universe" description={t('한 장씩 모은 오브젝트, 내 바인더에 꽂아두세요')}/>
     <nav className="tabs route-tabs" aria-label={t('Objekt 메뉴')}>{views.map(([id,name])=><a key={id} aria-current={view===id?'page':undefined} href={href('objekt',id)}>{t(name)}</a>)}</nav>
     <div className="feature-body" key={view+route.query.toString()}>{view==='worldcup'?<Suspense fallback={<p>Objekt …</p>}><WorldCup top={route.query.get("top")}/></Suspense>:view==='live'?
       <Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><ObjektLiveTracker/></Suspense>:
       <Catalogue mode={view} param={route.query}/>}</div>
   </div>
 }
+
+addCaptions({
+  "한 장씩 모은 오브젝트, 내 바인더에 꽂아두세요": [
+    "Keep the Objekts you collect in your own binder",
+    "集めたObjektを自分のバインダーに入れておこう"
+  ]
+})

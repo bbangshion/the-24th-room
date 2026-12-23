@@ -1,3 +1,5 @@
+import './section.css'
+import {registerCopy as addCaptions} from '../../i18n/locale'
 import roomCopy from '../../i18n/room-copy.json'
 import { memberName, nameFor, recordText } from '../../i18n/records'
 import { getLocale, t } from '../../i18n/locale'
@@ -30,17 +32,17 @@ function TicketDesk({member,onClose}:{member?:Member;onClose:()=>void}) {
   const [error,setError]=useState('')
   const [saved,setSaved]=useState(false)
   return <Modal label={t('전시 관람권')} onClose={onClose}>
-    {ticket ? <><div className="ticket-paper"><Eyebrow>THE 24TH ROOM · ADMISSION</Eyebrow><h3>{ticket.nickname}</h3><dl><div><dt>{t('관람일')}</dt><dd>{dateText(ticket.date)}</dd></div><div><dt>{t('전시실')}</dt><dd>{memoryName(ticket.room)}</dd></div><div><dt>{t('티켓 번호')}</dt><dd>{ticket.id}</dd></div></dl></div>
+    {ticket ? <><div className="ticket-paper"><Eyebrow>THE 24TH ROOM ADMISSION</Eyebrow><h3>{ticket.nickname}</h3><dl><div><dt>{t('관람일')}</dt><dd>{dateText(ticket.date)}</dd></div><div><dt>{t('전시실')}</dt><dd>{memoryName(ticket.room)}</dd></div><div><dt>{t('티켓 번호')}</dt><dd>{ticket.id}</dd></div></dl></div>
       <div className="inline-actions"><button type="button" className="button primary" onClick={async()=>{
         const ok=await savePrint(`${ticket.id}.png`,'The 24th Room','VISITOR ADMISSION',[
           [t('관람자'),ticket.nickname],[t('관람일'),dateText(ticket.date)],[t('전시실'),memoryName(ticket.room)],[t('티켓 번호'),ticket.id],[t('관람 스탬프'),`${ticket.visits} / 24`],
         ],'CREATED BY @bbangshion')
         setSaved(ok);setError(ok?'':'이 기기에서 PNG를 만들 수 없어요')
-      }}><Download size={17} aria-hidden/>{t('PNG 저장')}</button><a className="text-link" href={href('my')} onClick={onClose}>{t('MY WAV에서 보기')}<ArrowRight size={16} aria-hidden/></a></div>
+      }}><Download size={17} aria-hidden/>{t('PNG 저장')}</button><a className="text-link" href={href('my')} onClick={onClose}>{t('MY WAV에서 보기')}</a></div>
       {saved && <p className="feed-note" role="status">{t('관람권 PNG를 만들었어요')}</p>}</> :
       <form className="stacked-form" onSubmit={event=>{event.preventDefault();const newTicket=issueTicket(nickname,member?.id);if(newTicket){setTicket(newTicket);setError('')} else setError('닉네임을 입력해 주세요')}}>
         <label className="field"><span>{t('관람자 닉네임')}</span><input value={nickname} onChange={event=>setNickname(event.target.value)} maxLength={32} required autoComplete="nickname"/></label>
-        <div className="inline-actions"><span>{member?`${member.id} · ${member.room.title}`:t('스물네 개의 전시실')}</span><button className="button primary" type="submit"><Ticket size={17} aria-hidden/>{t('관람권 발급')}</button></div>
+        <div className="inline-actions"><span>{member?`${member.id} ${member.room.title}`:t('스물네 개의 전시실')}</span><button className="button primary" type="submit"><Ticket size={17} aria-hidden/>{t('관람권 발급')}</button></div>
       </form>}
     {error && <p role="alert">{t(error)}</p>}
   </Modal>
@@ -93,9 +95,9 @@ function IndividualRoom({member,openTicket}:{member:Member;openTicket:()=>void})
   const essay=locale==='ko'?member.room.essay:catalogueCopy?.[locale]?.essay ?? member.room.essay
   const note:string=locale==='ko'?member.room.note:byId[member.id.toLowerCase()]?.note[locale] || member.room.note
   const photos=latest.photos.filter(p=>p.members.includes(member.id)).slice(0,3)
-  const fallback:Photo={id:`room-portrait-${member.id}`,title:`${memberName(member)} · ASSEMBLE24`,kind:'photo',date:'2024-05-08',era:'ASSEMBLE24',members:[member.id],...member.portrait}
+  const fallback:Photo={id:`room-portrait-${member.id}`,title:`${memberName(member)} ASSEMBLE24`,kind:'photo',date:'2024-05-08',era:'ASSEMBLE24',members:[member.id],...member.portrait}
   const record:Photo[]=[...photos]
-  if (member.officialPost) record.push({id:`room-post-${member.id}`,title:memberName(member)+' · LOVE&POP pt.2 · Andless',kind:'photo',members:[member.id],date:member.officialDate,era:'ANDLESS',source:member.officialPost,credit:'tripleS official'})
+  if (member.officialPost) record.push({id:`room-post-${member.id}`,title:memberName(member)+' LOVE&POP pt.2 Andless',kind:'photo',members:[member.id],date:member.officialDate,era:'ANDLESS',source:member.officialPost,credit:'tripleS official'})
   record.push(fallback)
   const stamped=!!wav.stamps[member.id]
   const roomAudio=useEditorialAudio()
@@ -113,7 +115,7 @@ function IndividualRoom({member,openTicket}:{member:Member;openTicket:()=>void})
     }}
       onTouchCancel={()=>{swipe.current=null}} onTouchEnd={event=>{const start=swipe.current;swipe.current=null;if(!start)return;const p=event.changedTouches[0];const dx=p.clientX-start.x;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(p.clientY-start.y)*1.6) window.location.hash=href('exhibition',(dx<0?next:prev).id)}}>
       <RoomStage member={member}/>
-      <article className="room-copy"><Eyebrow>{member.id} · {memberName(member)}</Eyebrow><h1 tabIndex={-1}>{member.room.title}</h1><div className="room-note">{note.split('\n').map(line=><p key={line}>{recordText(line)}</p>)}</div>
+      <article className="room-copy"><Eyebrow>{member.id} {memberName(member)}</Eyebrow><h1 tabIndex={-1}>{member.room.title}</h1><div className="room-note">{note.split('\n').map(line=><p key={line}>{recordText(line)}</p>)}</div>
         {material && <p className="room-material">{recordText(material)}</p>}
         <div className="inline-actions"><button type="button" className="button primary" aria-pressed={stamped} onClick={()=>{flagRoom(member.id,true);if(!stamped)roomAudio.playStamp(member.id)}}><Check size={17} aria-hidden/>{stamped?t('관람 완료'):t('관람 스탬프 찍기')}</button>
           <button type="button" className="button outline" onClick={openTicket}><Ticket size={17} aria-hidden/>{t('관람권')}</button></div>
@@ -141,13 +143,13 @@ export default function Exhibition({route}: {route:IntranetRoute}) {
   }
   if (current) return <><IndividualRoom key={current.id} member={current} openTicket={()=>setDesk(true)}/>{desk && <TicketDesk member={current} onClose={()=>setDesk(false)}/>}</>
   return <div className="wrap page exhibition-index">
-    <Heading tag="DIGITAL EXHIBITION" title="THE 24TH ROOM" description={t('각자의 빛과 움직임을 담은 스물네 개의 전시실')}>
+    <Heading tag="DIGITAL EXHIBITION" title="THE 24TH ROOM" description={t('스물네 명에게 한 방씩 내어줬어요. 누구의 방부터 열어볼까요?')}>
       <button type="button" className="button outline" onClick={()=>setDesk(true)}><Ticket size={17} aria-hidden/>{t('관람권 발급')}</button>
     </Heading>
     {route.part && <Empty action={<a className="text-link" href={href('exhibition')}>{t('평면도로 돌아가기')}</a>}>{t('해당 전시실을 찾을 수 없어요')}</Empty>}
     <div className="exhibition-bar"><div className="progress-block"><label htmlFor="room-progress">{t('관람 스탬프')+ ' '}<strong>{visited} / 24</strong></label><progress id="room-progress" value={visited} max={24}/></div>
       <div className="inline-actions"><button type="button" className="button outline" onClick={randomRoom}><Shuffle size={16} aria-hidden/>{t('무작위 입장')}</button>
-        {wav.lastRoom && <a className="button primary" href={href('exhibition',wav.lastRoom)}>{t('이어서 관람')}<ArrowRight size={16} aria-hidden/></a>}</div></div>
+        {wav.lastRoom && <a className="button primary" href={href('exhibition',wav.lastRoom)}>{t('이어서 관람')}</a>}</div></div>
     {visited===24 && <div className="completion"><Check size={25} aria-hidden/><div><h2>{t('스물네 개의 방을 모두 둘러봤어요')}</h2><TextLink href={museum('ending')}>{t('완주 전시 보기')}</TextLink></div></div>}
     <div className="section-heading plan-heading"><div><Eyebrow>FLOOR PLAN</Eyebrow><h2>{t('전시 평면도')}</h2></div><div className="tabs" role="group" aria-label={t('전시실 보기 방식')}><button type="button" onClick={()=>setMode('plan')} aria-pressed={mode==='plan'}>{t('평면도')}</button><button type="button" onClick={()=>setMode('portraits')} aria-pressed={mode==='portraits'}>{t('초상 보기')}</button></div></div>
     {mode==='plan' ? <div className="floor-plan">{zones.map(([name,range],index)=><section className="plan-wing" aria-label={`${range} ${name}`} key={name}>
@@ -158,3 +160,10 @@ export default function Exhibition({route}: {route:IntranetRoute}) {
     {desk && <TicketDesk onClose={()=>setDesk(false)}/>}
   </div>
 }
+
+addCaptions({
+  "스물네 명에게 한 방씩 내어줬어요. 누구의 방부터 열어볼까요?": [
+    "A room for each member. Whose will you open first?",
+    "ひとりにひと部屋。誰の部屋から開けてみますか？"
+  ]
+})

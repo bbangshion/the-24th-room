@@ -33,16 +33,16 @@ function Graph({points:all}:{points:Entry[]}){
  const xy=(e:Entry)=>[12+566*(Date.parse(e.at)-start)/Math.max(1,end-start),155-(high===low?65:(e.views-low)*130/(high-low))]
  const [x,y]=xy(row)
  return <article className="osPanel">
-  <div className="osTiny">YouTube · {kstTimestamp(row.at)}</div>
+  <div className="osTiny">YouTube {kstTimestamp(row.at)}</div>
   <h2>{recordText(row.title)}</h2><strong className="osBig">{num(row.views)}</strong>
   <div className="osActions timeWindow">{[1,7,29].map(n=><button className="osBtn" key={n} aria-pressed={days===n} onClick={()=>{setDays(n);set(undefined)}}>{n===1?'24h':n+L('일','d','日')}</button>)}</div>
-  <p className="osHint">{L('마지막 관측 기준','Ending at latest reading','最終観測基準')} · {L('관측 횟수','Readings','観測回数')} {num(points.length)}</p>
+  <p className="osHint">{L('마지막 관측 기준','Ending at latest reading','最終観測基準')} {L('관측 횟수','Readings','観測回数')} {num(points.length)}</p>
   {points.length>1?<><div className="osBetween"><span>{L('첫 관측 대비 마지막 관측','Change from first to last','初回からの増減')}</span><strong>{diff>0?'+':''}{num(diff)}</strong></div><svg viewBox="0 0 590 180" className="osPlot" role="img" aria-label={L('시간별 조회수','View history','再生数の推移')}>
     {[25,90,155].map(h=><path key={h} d={'M12 '+h+'H578'} stroke="currentColor" opacity=".16"/>)}
     <polyline points={points.map(e=>xy(e).join(',')).join(' ')} fill="none" stroke="currentColor" strokeWidth="3"/>
     <circle cx={x} cy={y} r="7" fill="currentColor"/>
     </svg>
-    <input type="range" min={0} max={points.length-1} aria-valuetext={kstTimestamp(row.at)+' · '+num(row.views)} value={Math.min(pick??points.length-1,points.length-1)} onChange={e=>set(+e.target.value)} aria-label={L('관측 시각','Reading','観測時刻')}/>
+    <input type="range" min={0} max={points.length-1} aria-valuetext={kstTimestamp(row.at)+' '+num(row.views)} value={Math.min(pick??points.length-1,points.length-1)} onChange={e=>set(+e.target.value)} aria-label={L('관측 시각','Reading','観測時刻')}/>
     <div className="osBetween"><small>{kstTimestamp(points[0].at)}</small><small>{kstTimestamp(points.at(-1)!.at)}</small></div></>:
    <p>{L('이 기간의 관측값이 한 건이에요','Only one reading in this window','この期間の観測は1回です')}</p>}
  </article>
@@ -82,8 +82,8 @@ function Charts({base,recorded}:{base?:string;recorded?:import('../../data/archi
  const picked=visible.find(x=>x.id===selected)??visible.find(x=>counts.get(x.id)!>1)??visible[0]
  const films=useFeed('videos').value.items
  return <>
- {ticker&&<div className="osTicker"><button onClick={()=>{search('');choose(ticker.id)}}><b>MV · {index%latest.length+1}</b><span>{recordText(ticker.title)}</span><strong>{num(ticker.views)}</strong>
- {prev&&<small title={kstTimestamp(prev.at)+' → '+kstTimestamp(ticker.at)}>{ticker.views>=prev.views?'+':''}{num(ticker.views-prev.views)}</small>}</button>
+ {ticker&&<div className="osTicker"><button onClick={()=>{search('');choose(ticker.id)}}><b>MV {index%latest.length+1}</b><span>{recordText(ticker.title)}</span><strong>{num(ticker.views)}</strong>
+ {prev&&<small title={kstTimestamp(prev.at)+' – '+kstTimestamp(ticker.at)}>{ticker.views>=prev.views?'+':''}{num(ticker.views-prev.views)}</small>}</button>
  <button className="osBtn" aria-pressed={auto} aria-label={L('자동 순환','Auto cycle','自動切替')} onClick={()=>rotate(!auto)}>{auto?'Ⅱ':'▶'}</button></div>}
  <p className="osHint">{L('조회수가 확인된 공식 MV만 누적 조회수순으로 표시해요. 관측 시각은 곡마다 다를 수 있어요','Official MVs ranked by last observed view count. Reading times may differ.','確認済みの公式MVを累計再生数順に表示。観測時刻は曲ごとに異なります')}</p>
  {!!latest.length&&<div className="osBetween chartSearch"><input type="search" aria-label={L('뮤비 검색','Search MVs','MV検索')} placeholder={L('곡명으로 검색','Find a song','曲名で検索')} value={query} onChange={e=>search(e.target.value)}/><small role="status">{visible.length} / {latest.length}</small></div>}
@@ -115,18 +115,18 @@ function Chain({base}:{base?:string}){
  const stale=data?.failed||value?.retrying||age>150000
  const status=!base?L('연결 설정 대기','Awaiting setup','接続設定待ち'):data?.failed?L('새 데이터 수신 실패','Refresh failed','更新失敗'):value?.retrying?L('수집 재시도 중','Retrying','再試行中'):!value?L('확인 중','Checking','確認中'):stale?L('갱신 지연','Delayed','更新遅延'):L('최근 수신','Recent data','受信済み')
  return <>
-  <div className="osActions"><MemberSelect id={id} onChange={select} all/><select value={metric} onChange={e=>pick(e.target.value)} aria-label={L('유형','Type','種類')}><option value="any">{L('전체','All','すべて')}</option>{Object.entries(metricNames).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select><a className="text-link" href={href('objekt','live')}>Base · {L('기간 통계','Period totals','期間別集計')} ↗</a></div>
+  <div className="osActions"><MemberSelect id={id} onChange={select} all/><select value={metric} onChange={e=>pick(e.target.value)} aria-label={L('유형','Type','種類')}><option value="any">{L('전체','All','すべて')}</option>{Object.entries(metricNames).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select><a className="text-link" href={href('objekt','live')}>Base {L('기간 통계','Period totals','期間別集計')}</a></div>
   <Tape/><div className="osBetween chainStatus">
-   <span role="status"><strong>{status}</strong>{value&&' · '+Math.floor(age/60000)+L('분 전',' min ago','分前')}</span>
+   <span role="status"><strong>{status}</strong>{value&&' '+Math.floor(age/60000)+L('분 전',' min ago','分前')}</span>
    {base&&<button className="osBtn" disabled={until>now} onClick={()=>{cool(Date.now()+10000);retry(n=>n+1)}}>{L('다시 확인','Refresh','再確認')}</button>}
   </div>
-  <p className="osHint">Base · {L('60초마다 갱신 · 최근 수신한 이벤트 표본','60 s refresh · Recent events sample','60秒更新 · 最近のイベント標本')} {value?kstTimestamp(value.through):''} {value&&stale&&L('이전 수신값','Last known data','前回の受信値')}</p>
-  {value?.minute&&<div className="osPanel"><div className="osTiny">{L('전체 1분 집계','Full minute, all members','全員の1分集計')} · {kstTimestamp(value.minute.start)}</div><div className="osActions">{(Object.keys(metricNames) as (keyof typeof metricNames)[]).map(k=><strong key={k}>{metricNames[k]} {num(value.minute!.counts[k])}</strong>)}</div></div>}
+  <p className="osHint">Base {L('60초마다 갱신 최근 수신한 이벤트 표본','60 s refresh Recent events sample','60秒更新 最近のイベント標本')} {value?kstTimestamp(value.through):''} {value&&stale&&L('이전 수신값','Last known data','前回の受信値')}</p>
+  {value?.minute&&<div className="osPanel"><div className="osTiny">{L('전체 1분 집계','Full minute, all members','全員の1分集計')} {kstTimestamp(value.minute.start)}</div><div className="osActions">{(Object.keys(metricNames) as (keyof typeof metricNames)[]).map(k=><strong key={k}>{metricNames[k]} {num(value.minute!.counts[k])}</strong>)}</div></div>}
   <div className="osDuo"><article className="osPanel"><h2>{L('선택한 표본의 멤버별 수량','Units in selection by member','選択中のメンバー別枚数')}</h2>
    {!rank.size&&<p>{L('선택한 조건에서 멤버가 확인된 표본이 없어요','No identified members in this sample','この条件ではメンバーが特定された記録がありません')}</p>}
    {[...rank].sort((a,b)=>b[1]-a[1]).map(([key,n])=><div key={key} className="osLine"><a href={link('desk',{member:key})}>{memberNames([key as MemberId])}</a><meter min={0} max={Math.max(...rank.values())} value={n}/>{num(n)}</div>)}
   </article><div>{list.map(({e})=><div key={e.id} className="osLine"><span>{metricNames[e.metric]} × {e.units}</span><a href={link('ar',{card:e.editionId})}>{recordText(e.label)}<small>{kstTimestamp(e.at)}</small></a>
-  {e.detail?.tokenId&&<a rel="noreferrer" target="_blank" href={'https://basescan.org/nft/0xfff1b07ea8439d571c35dd36e942c66e3f63f56c/'+e.detail.tokenId}>BaseScan ↗</a>}</div>)}
-  {!list.length&&<p>{value?empty():L('수신 대기 중 · 집계되지 않은 값은 표시하지 않아요','Awaiting verified events','確認済みのイベントを待機中')}</p>}</div></div>
+  {e.detail?.tokenId&&<a rel="noreferrer" target="_blank" href={'https://basescan.org/nft/0xfff1b07ea8439d571c35dd36e942c66e3f63f56c/'+e.detail.tokenId}>BaseScan</a>}</div>)}
+  {!list.length&&<p>{value?empty():L('수신 대기 중 집계되지 않은 값은 표시하지 않아요','Awaiting verified events','確認済みのイベントを待機中')}</p>}</div></div>
  </>
 }

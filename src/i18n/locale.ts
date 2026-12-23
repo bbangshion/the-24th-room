@@ -89,7 +89,8 @@ export const initLanguage=()=>activate(current)
 
 export function uiCopy(value: string) {
   return value.replace(/[◆◇★☆✦✧\p{Extended_Pictographic}\p{Emoji_Presentation}\uFE0F]/gu,'')
-    .replace(/[.。…]+(?=\s*$)/u,'').trim()
+    .replace(/[.。…]+(?=\s*$)/u,'')
+    .replace(/ *[·•↗↖←] */gu,' ').replace(/ *→ */gu,' – ').trim()
 }
 export function translate(locale: Locale, value: string, ...values: (string|number)[]) {
   const normalized=uiCopy(value)

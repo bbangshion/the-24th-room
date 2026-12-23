@@ -40,7 +40,7 @@ function GravityDetail({ row, close }: { row:GravityRecord; close:()=>void }) {
   const outcome = gravityResult(row)
   return <Modal label={recordText(row.title)} onClose={close} className="competition-modal">
     <div className="competition-modal-body">
-      <p className="mini-meta">{gravityCategories[row.category]} · {period(row.start,row.end)}{row.publishedCategory && row.category === 'special' && row.publishedCategory !== 'special-gravity' ? ' · COSMO Event Gravity' : ''}</p>
+      <p className="mini-meta">{gravityCategories[row.category]} {period(row.start,row.end)}{row.publishedCategory && row.category === 'special' && row.publishedCategory !== 'special-gravity' ? ' COSMO Event Gravity' : ''}</p>
       {row.topic && <p>{recordText(row.topic)}</p>}
       {row.members.length > 0 && <div className="competition-block"><h3>{t('확인된 참여 멤버')}</h3><MemberLinks members={row.members}/></div>}
       {outcome && <div className="competition-block"><h3>{t('최종 선정')}</h3><p>{recordText(outcome)}</p></div>}
@@ -68,7 +68,7 @@ function GravityCard({ row, query }: { row:GravityRecord; query:Record<string,st
     {row.members.length > 0 && <p className="competition-roster" title={memberNames(row.members)}>{memberNames(row.members)}</p>}
     <div className="competition-result"><span>{result ? t('최종 선정') : t('결과 기록')}</span><strong>{result || (getLocale()==='ko'?'최종 결과 미확인':getLocale()==='ja'?'最終結果は未確認':'Final result unverified')}</strong></div>
     <div className="competition-card-bottom"><span>{count ? `${formatted(total)} COMO${count !== row.polls.length ? t(' · {0}/{1}개 투표',count,row.polls.length) : ''}` : t('COMO 집계 미확인')}</span>
-      <a className="text-link" href={detail} aria-label={t('{0} 상세 기록',recordText(row.title))}>{t('상세 기록')+ ' '}<ArrowUpRight size={15} aria-hidden/></a></div>
+      <a className="text-link" href={detail} aria-label={t('{0} 상세 기록',recordText(row.title))}>{t('상세 기록')+ ' '}</a></div>
     {row.polls.length > 1 && <p className="mini-meta">{row.polls.length}{t('개 투표')}{highlight ? t(' · {0} 상위 득표',highlight.title) : ''}</p>}
     {highlight && <VoteBars poll={highlight} compact/>}
   </article>

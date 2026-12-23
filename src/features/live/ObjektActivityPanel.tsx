@@ -21,7 +21,7 @@ export default function ObjektActivityPanel({origin,backup}:{origin?:string;back
     <section className="objekt-activity" aria-labelledby="objekt-activity-title">
     <header className="objekt-activity-heading">
       <h3 id="objekt-activity-title">{t('Objekt 활동 통계')}</h3>
-      {activity&&<a href={activity.source} target="_blank" rel="noopener noreferrer">{t('원장 출처')} · {activity.chain}</a>}
+      {activity&&<a href={activity.source} target="_blank" rel="noopener noreferrer">{t('원장 출처')} {activity.chain}</a>}
     </header>
     <div className="pulse-choice" role="group" aria-label={t('활동 집계 기간')}>
       {activityPeriods.map(id=><button type="button" key={id} onClick={()=>setPeriod(id)} aria-pressed={period===id}>{t(intervals[id])}</button>)}
@@ -67,12 +67,12 @@ function ActivityDetails({activity,period,metric,choose}:{
       })}
     </div>
     <figure className="objekt-timeline">
-      <figcaption><strong>{t(labels[selected])} · {t(intervals[period])}</strong>
-        <time dateTime={activity.through}>{stale?t('최근 확인 값')+' · ':''}{kstTimestamp(activity.through)}</time>
+      <figcaption><strong>{t(labels[selected])} {t(intervals[period])}</strong>
+        <time dateTime={activity.through}>{stale?t('최근 확인 값')+' ':''}{kstTimestamp(activity.through)}</time>
       </figcaption>
       <div className="objekt-buckets" aria-hidden="true" style={{gridTemplateColumns:'repeat('+buckets.length+',minmax(0,1fr))'}}>
         {buckets.map((units,index)=><span key={index} style={{height:(units/peak*100)+'%'}}
-          title={kstTimestamp(new Date(from+index*stepMs(period)).toISOString())+' · '+number.format(units)}/>)}
+          title={kstTimestamp(new Date(from+index*stepMs(period)).toISOString())+' '+number.format(units)}/>)}
       </div>
       <div className="objekt-time-labels" aria-hidden="true"><span>{kstTimestamp(new Date(from).toISOString())}</span><span>{kstTimestamp(activity.through)}</span></div>
       <details className="objekt-hourly"><summary>{t('구간별 수치')}</summary>
@@ -82,7 +82,7 @@ function ActivityDetails({activity,period,metric,choose}:{
     </figure>
     <div className="tracker-columns objekt-ranks">
       <section><h4>{t('멤버별 활동량')}</h4>
-        {ranked.length>0?<ol>{ranked.map(row=><li key={row.id}><a href={href('members',row.id)}>{row.id} · {nameFor(row.id)}</a>
+        {ranked.length>0?<ol>{ranked.map(row=><li key={row.id}><a href={href('members',row.id)}>{row.id} {nameFor(row.id)}</a>
           <span className="live-number">{number.format(row.counts[selected]??0)}</span></li>)}</ol>:
           <p className="live-muted">{t('확인된 멤버별 활동 집계가 없어요')}</p>}
       </section>

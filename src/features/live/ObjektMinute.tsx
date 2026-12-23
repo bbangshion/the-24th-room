@@ -21,11 +21,11 @@ const cardKey=(row:RecentCard)=>row.id+'|'+row.editionId
 function describe(row:RecentCard,card?:IndexedCard){
   const meta=row.detail
   const ids=card?.members.length?card.members:meta?.members??[]
-  const member=ids.map(id=>id+' '+nameFor(id)).join(' · ')
+  const member=ids.map(id=>id+' '+nameFor(id)).join(' ')
   const serial=meta?.serial??card?.serial
   const klass=meta?.klass??card?.klass
   const season=meta?.season??card?.season
-  const series=[season,klass&&(/class$/i.test(klass)?klass:klass+' Class')].filter(Boolean).join(' · ')
+  const series=[season,klass&&(/class$/i.test(klass)?klass:klass+' Class')].filter(Boolean).join(' ')
   const image=card?.image??meta?.image??card?.original
   const original=meta?.image??card?.original??image
   return {member,serial,series,image,original,token:meta?.tokenId??row.tokenId}
@@ -34,14 +34,14 @@ function describe(row:RecentCard,card?:IndexedCard){
 type Selection={row:RecentCard;card?:IndexedCard}
 function Preview({row,card,close}:Selection&{close:()=>void}){
   const {member,serial,series,image,original,token}=describe(row,card)
-  return <Modal label={member&&serial?member+' · '+serial:recordText(row.label)} className="minute-preview" onClose={close}>
+  return <Modal label={member&&serial?member+' '+serial:recordText(row.label)} className="minute-preview" onClose={close}>
     <LazyImage className="minute-large" src={original} backup={image} alt={recordText(row.label)} label={serial}/>
     <p>{series||recordText(row.label)}</p>
-    <p><strong>{t(labels[row.metric])}</strong> · <time dateTime={row.at}>{kst(row.at).slice(0,19).replace('T',' ')} KST</time></p>
+    <p><strong>{t(labels[row.metric])}</strong> <time dateTime={row.at}>{kst(row.at).slice(0,19).replace('T',' ')} KST</time></p>
     <div className="minute-links">
-      {card&&<a href={href('objekt','catalog',{q:card.title})} onClick={close}>{t('도감에서 보기')} <ArrowUpRight size={15} aria-hidden/></a>}
-      {original&&<a href={original} target="_blank" rel="noopener noreferrer">{t('사진 크게 보기')} <ArrowUpRight size={15} aria-hidden/></a>}
-      {token&&<a href={tokenPath+token} target="_blank" rel="noopener noreferrer">Token #{token} <ArrowUpRight size={15} aria-hidden/></a>}
+      {card&&<a href={href('objekt','catalog',{q:card.title})} onClick={close}>{t('도감에서 보기')} </a>}
+      {original&&<a href={original} target="_blank" rel="noopener noreferrer">{t('사진 크게 보기')} </a>}
+      {token&&<a href={tokenPath+token} target="_blank" rel="noopener noreferrer">Token #{token} </a>}
     </div>
   </Modal>
 }
@@ -77,14 +77,14 @@ export default function ObjektMinute({origin,backup}:{origin?:string;backup:Obje
       <span className="minute-status" data-active={!!through&&!stale}>{stale?t('최근 확인 값'):through?t('1분마다 확인'):t('수집 확인 중')}</span>
     </header>
     <div className="minute-meta">
-      {minute?<time dateTime={minute.start}>{kstTimestamp(minute.start)} · {t('1분간 집계')}</time>:
+      {minute?<time dateTime={minute.start}>{kstTimestamp(minute.start)} {t('1분간 집계')}</time>:
         <span>{fallback?t('최근 활동'):t('첫 1분 집계를 기다리고 있어요')}</span>}
       <button type="button" aria-pressed={filter==='all'} onClick={()=>setFilter('all')}>{t('전체 보기')}</button>
     </div>
     {minute&&<span className="minute-hint">{t('숫자를 누르면 그 1분의 카드를 볼 수 있어요')}</span>}
     <div className="minute-counts" role="group" aria-label={t('활동별 카드 보기')}>
       {filters.map(metric=><button key={metric} type="button" aria-pressed={filter===metric}
-        aria-label={t('{0} 기록',t(labels[metric]))+' · '+(minute?number.format(minute.counts[metric]):'—')}
+        aria-label={t('{0} 기록',t(labels[metric]))+' '+(minute?number.format(minute.counts[metric]):'—')}
         onClick={()=>setFilter(active=>active===metric?'all':metric)}>
         <span>{t(labels[metric])}</span>
         <strong>{minute?number.format(minute.counts[metric]):'—'}</strong>
@@ -92,7 +92,7 @@ export default function ObjektMinute({origin,backup}:{origin?:string;backup:Obje
     </div>
     <div className="minute-meta minute-list-head">
       <span>{shown}</span>
-      {through&&<time dateTime={through}>{t('집계 기준')} · {kst(through).slice(5,19).replace('T',' ')} KST</time>}
+      {through&&<time dateTime={through}>{t('집계 기준')} {kst(through).slice(5,19).replace('T',' ')} KST</time>}
     </div>
     {rows.length?<ol className="minute-list">
       {rows.map(row=>{

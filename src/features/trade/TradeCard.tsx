@@ -87,7 +87,7 @@ export default function TradeCard() {
       url:media(item?.image)??media(item?.original),backup:media(item?.original)}
   }
   function cardLabel(item:Objekt|undefined,id:string) {
-    return item ? `${recordText(item.title)} · ${item.serial}` : id
+    return item ? `${recordText(item.title)} ${item.serial}` : id
   }
   async function run(kind:'print'|'compare') {
     if (scope.current || !canPrint) return
@@ -123,7 +123,7 @@ export default function TradeCard() {
         <legend>{t('교환 카드 선택')}</legend>
         <div className="tabs" role="group" aria-label={t('교환 카드 선택')}>
           {groups.map(key=><button key={key} type="button" aria-pressed={group===key} onClick={()=>setGroup(key)}>
-            {t(labels[key])} · {local[key].length}/{maxTradeGroup}</button>)}
+            {t(labels[key])} {local[key].length}/{maxTradeGroup}</button>)}
         </div>
         <label className="field"><span>{t('내 카드 검색')}</span><input type="search" maxLength={72} value={query} onChange={event=>setQuery(event.target.value)}/></label>
         <div className="trade-card-list">{shown.rows.map(id=><label key={id}>
@@ -143,7 +143,7 @@ export default function TradeCard() {
       <div className="trade-panel">
         <h3>{t('교환표 내보내기')}</h3>
         <label className="field"><span>{t('교환표에 표시할 이름')}</span><input maxLength={36} value={name} disabled={Boolean(job)} onChange={event=>setName(event.target.value)}/></label>
-        <Select label={t('이미지 형식')} value={format} choices={[['social','X · 1600 × 2000'],['square',t('번개장터')+' · 1600 × 1600']]} onChange={value=>setFormat(value as TradeFormat)}/>
+        <Select label={t('이미지 형식')} value={format} choices={[['social','X 1600 × 2000'],['square',t('번개장터')+' 1600 × 1600']]} onChange={value=>setFormat(value as TradeFormat)}/>
         <div className="inline-actions">
           <button type="button" className="button primary" disabled={Boolean(job)||!canPrint} onClick={()=>void run('print')}>
             <Download size={16} aria-hidden/>{t(job==='print'?'교환표를 만드는 중':'교환표 PNG 저장')}</button>
@@ -167,8 +167,8 @@ export default function TradeCard() {
         {result.invalid.length>0 && <small>{t('열 수 없는 링크 {0}번',result.invalid.join(', '))}</small>}
         {result.answer.peers.map(peer=><div key={peer.index} className="trade-peer">
           <b>{t('상대 {0} · 배정 {1}건 / 단독 가능 {2}건',peer.index,peer.receive.length,peer.potential)}</b>
-          {peer.receive.length>0 && <p>{t('받기')} {peer.receive.map(id=>cardLabel(catalog.get(id),id)).join(' · ')}<br/>
-            {t('보내기')} {peer.offer.map(id=>cardLabel(catalog.get(id),id)).join(' · ')}</p>}
+          {peer.receive.length>0 && <p>{t('받기')} {peer.receive.map(id=>cardLabel(catalog.get(id),id)).join(' ')}<br/>
+            {t('보내기')} {peer.offer.map(id=>cardLabel(catalog.get(id),id)).join(' ')}</p>}
         </div>)}
       </div>}
     </div>

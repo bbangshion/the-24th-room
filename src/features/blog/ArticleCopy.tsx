@@ -26,7 +26,7 @@ export default function ArticleCopy({source,original}:{source:string;original:st
  return <div style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',lineHeight:1.7,marginBlock:12}}>
  {locale!=='ko'&&<div className="blog-links">
  {source&&engine&&!text&&<button className="button outline" disabled={busy} onClick={translate}>{busy?'…':ja?'端末で翻訳':'Translate on device'}</button>}
- <a className="text-link" rel="noreferrer" target="_blank" href={external}>{ja?'公式記事を Google 翻訳で開く':'Open full article in Google Translate'} ↗</a>
+ <a className="text-link" rel="noreferrer" target="_blank" href={external}>{ja?'公式記事を Google 翻訳で開く':'Open full article in Google Translate'}</a>
  </div>}
  {failed&&<small>{ja?'端末で翻訳できません':'On-device translation unavailable'}</small>}
  {text&&<p lang={locale}>{text}</p>}

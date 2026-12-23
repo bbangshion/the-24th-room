@@ -32,7 +32,7 @@ export function ObjektModal({ item,onClose,readOnly=false }: {item:Objekt;onClos
   const origin=media(item.original || item.image)
   return <Modal label={recordText(item.title)} onClose={onClose} className="objekt-modal">
     <Suspense fallback={<LazyImage src={item.image} alt={recordText(item.title)} label={item.serial}/>}><OpticalViewer key={item.id} item={item} readOnly={readOnly}/></Suspense>
-    <div className="photo-caption"><div><p>{item.season} · {item.klass} · {item.serial}</p><small>{memberNames(item.members) || t('단체 Objekt')}{item.date?t(' · 등록 {0}',dateText(item.date)):''}</small></div></div>
+    <div className="photo-caption"><div><p>{item.season} {item.klass} {item.serial}</p><small>{memberNames(item.members) || t('단체 Objekt')}{item.date?t(' · 등록 {0}',dateText(item.date)):''}</small></div></div>
     {!readOnly&&<ObjektActions item={item}/>}<div className="inline-actions"><TextLink href={item.source} external>{t('카탈로그 출처')}</TextLink>{origin && <TextLink href={origin} external>{t('고화질 원본')}</TextLink>}</div>
     <Suspense fallback={null}><EditionTrace key={item.id} id={item.id}/></Suspense>
   </Modal>

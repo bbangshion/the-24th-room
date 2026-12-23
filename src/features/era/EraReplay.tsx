@@ -59,7 +59,7 @@ function ShowComparison({edition}:{edition:EraEdition}) {
           const entry=edition.records.find(record=>record.id===id)!
           const vote=gravity.value?.items.find(record=>record.id===entry.ref)
           return <li key={id}><TextLink href={href('archive','gravity',undefined,entry.ref)}>{entryTitle(entry.title)}</TextLink>
-            {vote && <p>{t('투표 결과')} · <strong>{recordText(vote.result)}</strong></p>}</li>
+            {vote && <p>{t('투표 결과')} <strong>{recordText(vote.result)}</strong></p>}</li>
         })}</ol>
       </article>
     })}</div>
@@ -75,7 +75,7 @@ function EvidenceLinks({entry}:{entry:EraRecord}) {
     return <>
       {vote && <div className="era-vote">
         <Eyebrow>{t('투표 결과')}</Eyebrow><strong>{recordText(vote.result)}</strong>
-        <span>{kstTimestamp(vote.start)} → {kstTimestamp(vote.end)}</span>
+        <span>{kstTimestamp(vote.start)} – {kstTimestamp(vote.end)}</span>
       </div>}
       <TextLink href={href('archive','gravity',undefined,entry.ref)}>{t('투표 아카이브')}</TextLink>
       {vote && <TextLink href={vote.source} external>{t('출처 보기')}</TextLink>}
@@ -136,10 +136,10 @@ function EraTimeline({edition,chapter,view}:{edition:EraEdition;chapter:string|n
           <VideoThumbnail id={selected.ref}/><span className="video-play"><Play size={18} aria-hidden/></span>
         </button>}
         <div className="era-detail-copy">
-          <div className="mini-meta">{t(categories[selected.kind])} · <time dateTime={selected.date}>{dateText(selected.date)}</time></div>
+          <div className="mini-meta">{t(categories[selected.kind])} <time dateTime={selected.date}>{dateText(selected.date)}</time></div>
           <h3 id="era-chapter-title">{entryTitle(selected.title)}</h3>
           {selected.note && <p>{entryTitle(selected.note)}</p>}
-          {membersOf(selected).length>0 && membersOf(selected).length<24 && <p className="era-members">{selected.kind==='gravity' && selected.members && t('후보 포함')+' · '}{memberNames(membersOf(selected))}</p>}
+          {membersOf(selected).length>0 && membersOf(selected).length<24 && <p className="era-members">{selected.kind==='gravity' && selected.members && t('후보 포함')+' '}{memberNames(membersOf(selected))}</p>}
           {selected.seconds!==undefined && <button type="button" className="button outline" onClick={()=>setPlaying(selected)}><Play size={15} aria-hidden/>{t('{0}부터 재생',videoTime(selected.seconds))}</button>}
           <div className="inline-actions"><EvidenceLinks entry={selected}/>
             {selected.unit && <TextLink href={href('archive','dimensions',{dimension:selected.unit})}>{t('디멘션 보기')}</TextLink>}</div>
@@ -147,14 +147,14 @@ function EraTimeline({edition,chapter,view}:{edition:EraEdition;chapter:string|n
             <BookmarkCheck size={16} aria-hidden/>{t(completed?'완료 취소':'기록 완료')}</button>
         </div>
         <nav className="era-pace" aria-label={t('활동기 기록 목록')}>
-          {filtered[index-1]?<a href={jump(filtered[index-1].id)} onClick={openChapter} className="text-link"><ArrowLeft size={15} aria-hidden/>{t('이전 기록')}</a>:<span/>}
-          {filtered[index+1] && <a href={jump(filtered[index+1].id)} onClick={openChapter} className="text-link">{t('다음 기록')}<ArrowRight size={15} aria-hidden/></a>}
+          {filtered[index-1]?<a href={jump(filtered[index-1].id)} onClick={openChapter} className="text-link">{t('이전 기록')}</a>:<span/>}
+          {filtered[index+1] && <a href={jump(filtered[index+1].id)} onClick={openChapter} className="text-link">{t('다음 기록')}</a>}
         </nav>
       </section>
       <ol className="era-timeline" aria-label={t('활동기 기록 목록')}>
         {filtered.map(row=><li key={row.id}><a href={jump(row.id)} onClick={openChapter} aria-current={row.id===selectedId?'step':undefined}>
-          <time dateTime={row.date}>{dateText(row.date)}</time><div><span>{t(categories[row.kind])}{row.unit?' · '+row.unit:''}</span><strong>{entryTitle(row.title)}</strong></div>
-          {progress?.seen.includes(row.id)?<BookmarkCheck size={16} aria-hidden/>:<ArrowRight size={15} aria-hidden/>}
+          <time dateTime={row.date}>{dateText(row.date)}</time><div><span>{t(categories[row.kind])}{row.unit?' '+row.unit:''}</span><strong>{entryTitle(row.title)}</strong></div>
+          {progress?.seen.includes(row.id)?<BookmarkCheck size={16} aria-hidden/>:null}
         </a></li>)}
       </ol>
     </div>:<Empty action={<button className="button outline" type="button" onClick={()=>{setQuery('');setMember('all');setFilter('all')}}>{t('필터 초기화')}</button>}>{t('맞는 자료가 없어요')}</Empty>}
@@ -171,8 +171,8 @@ export function EraJournal() {
       const edition=eraIndex.get(id)!
       const chapter=edition.records.find(row=>row.id===record.last)
       const seen=edition.records.filter(row=>record.seen.includes(row.id)).length
-      return <li key={id}><a href={eraRoute(id,chapter?.id)}><span><strong>{edition.title}</strong>{chapter?' · '+entryTitle(chapter.title):''}</span>
-        <span>{seen} / {edition.records.length}</span><ArrowRight size={16} aria-hidden/></a></li>
+      return <li key={id}><a href={eraRoute(id,chapter?.id)}><span><strong>{edition.title}</strong>{chapter?' '+entryTitle(chapter.title):''}</span>
+        <span>{seen} / {edition.records.length}</span></a></li>
     })}</ul>:<Empty>{t('아직 열어본 활동기가 없어요')}</Empty>}
   </section>
 }
@@ -201,7 +201,7 @@ export default function EraReplay({query}:{query:URLSearchParams}) {
       <a href={eraRoute(edition.id,undefined,'scenes')} aria-current={active==='scenes'?'page':undefined}>{t('장면 찾기')}</a>
       {edition.shows && <a href={eraRoute(edition.id,undefined,'compare')} aria-current={active==='compare'?'page':undefined}>{t('회차 비교')}</a>}
     </nav>
-    <p className="feed-note">{t(active==='scenes'?'공식 영상의 장면과 공개일':'공개일과 투표·공연 날짜를 기록별로 표시')}</p>
+    <p className="feed-note">{t(active==='scenes'?'공식 영상의 장면과 공개일':'공개일과 투표 공연 날짜를 기록별로 표시')}</p>
     <EraTimeline key={edition.id+active} edition={edition} chapter={query.get('chapter')} view={active}/>
   </div>
 }

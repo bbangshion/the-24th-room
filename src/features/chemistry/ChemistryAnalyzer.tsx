@@ -42,7 +42,7 @@ export default function ChemistryAnalyzer({ initialLeft,initialRight }: { initia
   const flags=optionsForMembers(locale)
   const valid=left!==right
   const percent=result?.union ? (100*result.shared.length/result.union).toLocaleString(locale,{maximumFractionDigits:1}) : '0'
-  const label=(entry?:JointEntry)=>entry?.date ? `${dateText(entry.date)} · ${recordText(entry.title)}` : t('확인된 날짜 없음')
+  const label=(entry?:JointEntry)=>entry?.date ? `${dateText(entry.date)} ${recordText(entry.title)}` : t('확인된 날짜 없음')
   const partial = latestStatus==='fallback' || videoStatus==='fallback' || badge.status!=='live' && badge.status!=='retained'
 
   async function saveInfographic() {
@@ -96,7 +96,7 @@ export default function ChemistryAnalyzer({ initialLeft,initialRight }: { initia
     <p className="feed-note">{t('SIGNAL은 확인된 멤버 태그, BADGE WAR는 회차별 미션·배지 기록을 기준으로 집계')}</p>
     <div className="tabs" role="group" aria-label={t('공동 기록 분류')}>{allModes.map(key=><button key={key} type="button" aria-pressed={mode===key} onClick={()=>setMode(key)}>{key==='all'?t('전체'):t(kinds[key])}</button>)}</div>
     {items.length?<div ref={page.section}><ol className="chemistry-timeline">{page.rows.map(entry=><li key={`${entry.kind}:${entry.id}`}>
-      <span className="mini-meta">{entry.date?<time dateTime={entry.date}>{dateText(entry.date)}</time>:t('날짜 미상')} · {t(kinds[entry.kind])}</span>
+      <span className="mini-meta">{entry.date?<time dateTime={entry.date}>{dateText(entry.date)}</time>:t('날짜 미상')} {t(kinds[entry.kind])}</span>
       <EntryLink entry={entry}/>
     </li>)}</ol></div>:<Empty>{t('이 분류에 수록된 공동 기록이 없어요')}</Empty>}
     <Pagination page={page.page} size={page.size} total={items.length} change={page.move}/></>}

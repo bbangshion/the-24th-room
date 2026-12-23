@@ -16,8 +16,8 @@ import { mirroredUrl, useLiveArchive } from '../live/useLiveArchive'
 import type { LiveData } from '../live/readLiveArchive'
 import './instagram.css'
 
-const modes=[['all','전체'],['image','사진'],['carousel','캐러셀'],['video','릴스·영상']] as const
-const types={image:'사진',carousel:'캐러셀',video:'릴스·영상'} as const
+const modes=[['all','전체'],['image','사진'],['carousel','캐러셀'],['video','릴스 영상']] as const
+const types={image:'사진',carousel:'캐러셀',video:'릴스 영상'} as const
 const noPosts:InstagramPost[]=[]
 const NativeReelsViewer=lazy(()=>import('../live/NativeReelsViewer'))
 
@@ -31,7 +31,7 @@ function Picture({urls,name,full,onEmpty}:PhotoProps) {
       onError={()=>{
         reject(previous=>[...previous.slice(-4),src])
         if (!urls.some(url=>url && url!==src && !failed.includes(url))) onEmpty?.()
-      }}/>:<span className="instagram-recover">{t('인스타그램 원본 게시물')} ↗</span>}
+      }}/>:<span className="instagram-recover">{t('인스타그램 원본 게시물')}</span>}
   </span>
 }
 const bySearch=(post:InstagramPost)=>searchText([post.caption,displayText(post),post.label,post.day,post.id,'triplescosmos'].filter(Boolean).join(' '))
@@ -81,7 +81,7 @@ export function PostDialog({post,close}:{post:InstagramPost;close:()=>void}) {
         <button type="button" className="icon-button" onClick={()=>move(1)} disabled={slot===count-1} aria-label={t('다음 사진')}><ArrowRight size={18} aria-hidden/></button>
       </nav>}
     </div>
-    <div className="instagram-caption"><div className="mini-meta">@triplescosmos · <time dateTime={post.timestamp ?? post.day}>{stamp}</time></div>
+    <div className="instagram-caption"><div className="mini-meta">@triplescosmos <time dateTime={post.timestamp ?? post.day}>{stamp}</time></div>
       <p>{caption || t('원문에서 문구 보기')}</p><OriginalCaption post={post}/>
     </div>
     <div className="inline-actions">
@@ -102,7 +102,7 @@ export function PostCard({post,open,compact,mirrors}:{post:InstagramPost;open:()
   const name=title(post,caption)
   const Icon=post.kind==='carousel'?Layers:post.kind==='video'?Clapperboard:Camera
   return <article data-kind={post.kind} className={'instagram-card'+(compact?' instagram-small':'')}>
-    <button className="media-hit instagram-hit" type="button" onClick={open} aria-label={t('게시물 보기')+' · '+name}>
+    <button className="media-hit instagram-hit" type="button" onClick={open} aria-label={t('게시물 보기')+' '+name}>
       <Picture urls={urls} name={name}/>
     </button>
     <div className="instagram-card-copy">

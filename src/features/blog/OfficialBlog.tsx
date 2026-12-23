@@ -22,11 +22,11 @@ function displayTitle(post:BlogCard){
   if(!match)return post.title
   const [,subject,category,part]=match
   const ja=locale==='ja'
-  const event=recordText(subject.replace('<운명의 미소녀>',ja?'「運命の美少女」':'· My Destiny SonYo'))
+  const event=recordText(subject.replace('<운명의 미소녀>',ja?'「運命の美少女」':' My Destiny SonYo'))
   if(/[가-힣]/.test(event))return post.title
   const kind=/자켓|재킷/.test(category)?(ja?'ジャケット撮影':'cover shoot'):category==='포토'?'':(ja?'MV撮影':'music video')
   if(ja)return event+kind+'の舞台裏'+(part?' 第'+part+'弾':'')
-  return [event,kind,'Behind the scenes',part?'Part '+part:''].filter(Boolean).join(' · ')
+  return [event,kind,'Behind the scenes',part?'Part '+part:''].filter(Boolean).join(' ')
 }
 
 const listSize=12
@@ -115,7 +115,7 @@ function Reader({post,index,move,close}:{post:BlogCard;index:number;move:(n:numb
           touch.current=null
           if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)move(index+(dx<0?1:-1))
         }} onTouchCancel={()=>{touch.current=null}}>
-        {image?<Photo key={image} url={image} alt={displayTitle(post)+' · '+t('사진 {0} / {1}',index,post.count)}/>:<span role="status">{t('사진을 불러오는 중')}</span>}
+        {image?<Photo key={image} url={image} alt={displayTitle(post)+' '+t('사진 {0} / {1}',index,post.count)}/>:<span role="status">{t('사진을 불러오는 중')}</span>}
       </div>}
     {photos&&<div className="blog-controls">
       <button type="button" className="icon-button" aria-label={t('앞 사진')} disabled={index<=1} onClick={()=>move(index-1)}><ArrowLeft aria-hidden size={18}/></button>
@@ -155,7 +155,7 @@ export default function OfficialBlog({route}:{route:IntranetRoute}){
   const clear=<button className="text-link" onClick={reset}>{t('조건 지우기')}</button>
   return <section className="wrap blog" aria-labelledby="blog-title">
     <header className="blog-heading">
-      <div><Eyebrow>tripleS · PHOTO JOURNAL</Eyebrow><h1 id="blog-title">{t('공식 블로그')}</h1></div>
+      <div><Eyebrow>tripleS PHOTO JOURNAL</Eyebrow><h1 id="blog-title">{t('공식 블로그')}</h1></div>
       <TextLink external href={blogRoot+'?page=1&limit=9'}>{t('공식 블로그 열기')}</TextLink>
     </header>
     {error&&<Empty action={<button className="button outline" onClick={retry}>{t('다시 불러오기')}</button>}>{t(posts?'기존 목록을 표시하고 있어요':'블로그에 연결하지 못했어요')}</Empty>}
@@ -169,7 +169,7 @@ export default function OfficialBlog({route}:{route:IntranetRoute}){
         <Select label={t('글 정렬')} value={order} choices={[['new','최근 글부터'],['old','이전 글부터'],['title','제목순']]} onChange={v=>change({order:v})}/>
       </div>
       <div className="blog-summary">
-        <strong aria-live="polite">{t('글 {0}개',formatted(list.length))} <span>·</span> {t('사진 {0}장',formatted(total))}</strong>
+        <strong aria-live="polite">{t('글 {0}개',formatted(list.length))} <span> </span> {t('사진 {0}장',formatted(total))}</strong>
         {(q||date||order!=='new')&&list.length>0&&clear}
       </div>
       {all.some(row=>!row.published)&&<p className="blog-note">{t('게시일을 알 수 없는 글은 공식 사이트의 수정일로 분류해요')}</p>}

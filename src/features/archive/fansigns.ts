@@ -48,7 +48,7 @@ export function fansigns(locale:'ko'|'en'|'ja'){
  const labels={
   meet:l('대면 팬사인회','In-person fansign','対面サイン会'),
   call:l('영상통화 팬사인회','Video call fansign','ビデオ通話サイン会'),
-  both:l('대면·영상통화 팬사인회','In-person & video call fansign','対面・ビデオ通話サイン会')
+  both:l('대면 영상통화 팬사인회','In-person & video call fansign','対面・ビデオ通話サイン会')
  }
  const rows:Activity[]=list.map(([date,kind,host,source,time,ids])=>{
   const members:MemberId[]=(ids||[]).map<MemberId>(n=>`S${String(n).padStart(2,'0')}`)
@@ -57,15 +57,15 @@ export function fansigns(locale:'ko'|'en'|'ja'){
     date==='2027-02-14'?l('유닛 사인회','Unit fansign','ユニットサイン会'):labels[kind]
   const record=date.startsWith('2027')?'LOVE&POP pt.3':date.startsWith('2026-01')?'msnz 〈Beyond Beauty〉':'LOVE&POP pt.1'
   const detail=[record,secondary?l('일정 출처 ','Listed by ','日程情報 ')+secondary:'',
-    kind==='both'&&time?l('첫 행사 시작 기준','First session start','最初のイベント開始時刻'):'',memberNames(members,locale)].filter(Boolean).join(' · ')
-  return {id:['fs',kind,date,time||'day'].join('-'),title:label+' · '+host,date,members,type:'event',status:secondary?'announced':'confirmed',source,time,detail}
+    kind==='both'&&time?l('첫 행사 시작 기준','First session start','最初のイベント開始時刻'):'',memberNames(members,locale)].filter(Boolean).join(' ')
+  return {id:['fs',kind,date,time||'day'].join('-'),title:label+' '+host,date,members,type:'event',status:secondary?'announced':'confirmed',source,time,detail}
  })
  const covered=new Set(rows.filter(r=>fanMatch(r.id,'meet')).map(r=>r.date))
  for(const [date,video] of Object.entries(films)){
   if(covered.has(date)) continue
   rows.push({id:'fs-film-'+date,date,type:'event',members:[],status:'announced',
-   title:l('팬사인회 · 직캠 기록','Fansign · Fancam','サイン会 · ファン撮影'),
-   detail:l('직캠 제목에 적힌 날짜 · 공식 공지 미확인','Date from video title · Official notice unverified','動画タイトルの日付 · 公式告知未確認'),
+   title:l('팬사인회 직캠 기록','Fansign Fancam','サイン会 ファン撮影'),
+   detail:l('직캠 제목에 적힌 날짜 공식 공지 미확인','Date from video title Official notice unverified','動画タイトルの日付 公式告知未確認'),
    source:'https://www.youtube.com/watch?v='+video})
  }
  return rows.sort((a,b)=>a.date.localeCompare(b.date))

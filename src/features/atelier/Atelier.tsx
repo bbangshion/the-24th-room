@@ -88,7 +88,7 @@ export default function Atelier() {
         <label className="field"><span>{t('날짜 스탬프')}</span><input type="date" value={date} onChange={event=>{setDate(event.target.value);setState('idle')}}/></label>
         <button type="button" className="button primary" disabled={state==='saving'||motion==='saving'} onClick={download}><Download size={17} aria-hidden/>
           {state==='saving'?t('PNG 파일을 만드는 중'):t('고해상도 PNG 저장')}</button>
-        <span className="mini-meta">2400 × 3200 px · PNG</span>
+        <span className="mini-meta">2400 × 3200 px PNG</span>
         <button type="button" className="button outline" disabled={motion==='saving'||state==='saving'} onClick={()=>void downloadMotion()}>
           <Film size={17} aria-hidden/>{t(motion==='saving'?'모션 포토카드를 만드는 중':'5초 모션 포토카드 저장')}</button>
         {motion==='saved' && <p role="status" className="feed-note">{t('모션 포토카드를 저장했어요')}</p>}

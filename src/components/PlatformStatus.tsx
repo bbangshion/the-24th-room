@@ -23,7 +23,7 @@ export function LastUpdated() {
   const { value } = useFeed('latest')
   const display = kstTimestamp(value.syncedAt)
   return <div className="last-updated">
-    <span>{t('LAST UPDATED')}</span>{' '}<span aria-hidden>·</span>{' '}
+    <span>{t('LAST UPDATED')}</span>{' '}<span aria-hidden> </span>{' '}
     {display ? <time dateTime={value.syncedAt}>{display}</time> : <span>{t('동기화 시각 미확인')}</span>}
   </div>
 }

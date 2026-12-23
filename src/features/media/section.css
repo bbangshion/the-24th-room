@@ -1,0 +1,47 @@
+
+.badge-episodes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.badge-episode h3{font:400 clamp(23px,2.6vw,34px)/1.15 var(--serif);margin:7px 0 0;overflow-wrap:anywhere}
+.badge-changes{display:flex;flex-wrap:wrap;gap:7px 10px}
+.badge-season-result-body h3{margin:0;font-size:1rem;color:var(--ink)}
+
+.badge-season{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;padding:22px 0;margin:12px 0 0;border-bottom:1px solid var(--line-strong)}
+.badge-season h3{font:400 clamp(28px,4.2vw,51px)/1.02 var(--serif);margin:.13em 0 .32em;overflow-wrap:anywhere}
+.badge-season p,.badge-episode-body p,.badge-winner p{margin:0 0 12px;color:var(--muted);font-size:.83rem}
+.badge-season dl{align-self:end;display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin:0}
+.badge-season dl>div{padding-top:6px;border-top:1px solid var(--line)}
+.badge-season dt{font-size:.72rem;color:var(--soft)}
+.badge-season dd{margin:0;font-size:.91rem;font-weight:650}
+.badge-rules{display:flex;flex-wrap:wrap;gap:6px 24px;padding-left:20px;color:var(--muted);font-size:.78rem}
+.badge-filters{display:flex;gap:9px;justify-content:space-between;align-items:end;margin:17px 0 13px}
+.badge-episode{border:1px solid var(--line);background:var(--panel);min-width:0;display:flex;flex-direction:column;align-self:start}
+.badge-thumbnail{position:relative;display:block;overflow:hidden}
+.badge-thumbnail .image-frame{border-width:0 0 1px}
+.badge-thumbnail>svg{display:none}
+.badge-play{display:flex;align-items:center;gap:7px;position:absolute;inset:auto auto 10px 10px;padding:5px 9px;color:#f5f2eb;background:#0e0e10;font-size:.73rem}
+.badge-episode-body{padding:19px;display:grid;gap:8px}
+.badge-disclosure{border-top:1px solid var(--line)}
+.badge-disclosure>summary{cursor:pointer;padding:10px 0;color:var(--accent);font-size:.8rem;font-weight:680}
+.badge-episode-actions{display:flex;justify-content:flex-end}
+.badge-round{margin-bottom:12px}
+.badge-round h4,.badge-timeline h4{margin:0 0 4px;font-size:.82rem}
+.badge-changes b{color:var(--accent);font-variant-numeric:tabular-nums}
+.badge-timeline{list-style:none;padding:0 0 0 12px;margin:12px 0 0;border-left:1px solid var(--line-strong)}
+.badge-timeline>li{margin-bottom:12px;position:relative}
+.badge-timeline>li::before{content:'';position:absolute;left:-15px;top:.53em;width:5px;height:5px;background:var(--accent);border-radius:50%}
+.badge-timeline>li>div{display:grid;gap:2px;margin-bottom:5px;font-size:.72rem;color:var(--muted)}
+.badge-season-results{margin-top:17px;padding:0 14px;border:1px solid var(--line);background:var(--panel)}
+.badge-season-result-body{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1fr);gap:20px;padding:5px 0 14px}
+.badge-winner{display:grid;align-content:start;gap:8px}
+.badge-career{padding:0 0 14px}
+
+@media(max-width:700px){
+  .badge-episodes,.badge-season-result-body,.badge-season{grid-template-columns:1fr}
+}
+
+@media(max-width:700px){
+  .badge-season{gap:13px}
+}
+
+@media(max-width:700px){
+  .badge-war>.route-tabs{flex-wrap:wrap}
+}

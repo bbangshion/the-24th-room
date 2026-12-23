@@ -90,14 +90,14 @@ test('trade worker matches multiple links and exports the selected cards with im
   },{key:archiveKey,inventory})
   await page.goto('/#/my/trade')
   await page.getByRole('button',{name:'검색 결과에서 선택'}).click()
-  await page.getByRole('button',{name:/보유 카드 ·/}).click()
+  await page.getByRole('button',{name:/보유 카드 /}).click()
   await page.getByRole('button',{name:'검색 결과에서 선택'}).click()
   const [wantA,wantB]=inventory.wish,[haveA,haveB]=inventory.owned
   const peerA=encodeShare({version:1,owned:[wantA,wantB],wish:[haveA]})
   const peerB=encodeShare({version:1,owned:[wantA],wish:[haveB]})
   await page.getByLabel('공유 링크를 한 줄에 하나씩').fill(`https://example.org/#/my/shared?share=${peerA}\n${peerB}\nw1-invalid`)
   await page.getByRole('button',{name:'최적 교환 계산'}).click()
-  await expect(page.getByText('최대 교환 2건 · 선택 카드 매칭률 100%')).toBeVisible()
+  await expect(page.getByText('최대 교환 2건 선택 카드 매칭률 100%')).toBeVisible()
   await expect(page.getByText('열 수 없는 링크 3번')).toBeVisible()
   const saving=page.waitForEvent('download')
   await page.getByRole('button',{name:'교환표 PNG 저장'}).click()
@@ -185,7 +185,7 @@ test('Atelier exports a native 5-second moving photocard with a valid video cont
     typeof HTMLCanvasElement.prototype.captureStream==='function'&&['video/mp4','video/webm'].some(type=>MediaRecorder.isTypeSupported(type)))
   await page.getByRole('button',{name:'5초 모션 포토카드 저장'}).click()
   if(!canRecord){
-    await expect(page.getByText('모션 저장을 시작할 수 없어요 · PNG 저장 가능')).toBeVisible()
+    await expect(page.getByText('모션 저장을 시작할 수 없어요 PNG 저장 가능')).toBeVisible()
     await expect(page.getByRole('button',{name:'고해상도 PNG 저장'})).toBeEnabled()
     return
   }
@@ -224,7 +224,7 @@ test('trade sheet keeps PNG export available without OffscreenCanvas',async({pag
   const download=page.waitForEvent('download')
   await page.getByRole('button',{name:'교환표 PNG 저장'}).click()
   expect(await pngSize(await (await download).path())).toEqual([1600,1600])
-  await expect(page.getByText('PNG를 저장했어요 · 이미지 대신 카드 번호 1점')).toBeVisible()
+  await expect(page.getByText('PNG를 저장했어요 이미지 대신 카드 번호 1점')).toBeVisible()
 })
 
 test('the video export switches to a supported recorder or leaves the still PNG ready',async({page})=>{
@@ -235,7 +235,7 @@ test('the video export switches to a supported recorder or leaves the still PNG 
     && ['video/mp4;codecs=avc1.42001f','video/mp4','video/webm;codecs=vp8','video/webm'].some(type=>MediaRecorder.isTypeSupported(type)))
   if(!canRecord){
     await page.getByRole('button',{name:'5초 모션 포토카드 저장'}).click()
-    await expect(page.getByText('모션 저장을 시작할 수 없어요 · PNG 저장 가능')).toBeVisible()
+    await expect(page.getByText('모션 저장을 시작할 수 없어요 PNG 저장 가능')).toBeVisible()
     await expect(page.getByRole('button',{name:'고해상도 PNG 저장'})).toBeEnabled()
     return
   }

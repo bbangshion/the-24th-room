@@ -53,7 +53,7 @@ function Portraits({member,photos:catalogue,fallback=false}:{member:Member;photo
   const labels:Record<PhotoGroup,string>={all:t('전체'),concept:t('프로모션'),editorial:t('화보'),behind:t('비하인드'),stage:t('무대'),social:'SNS',fan:t('팬 아카이브'),post:t('X 원문'),other:t('기타')}
   const reset=()=>{changeGroup('all');setScope('all');setYear('all');setEra('all')}
   return <section className="member-portraits" aria-label={t('{0} 사진',memberName(member))}>
-    {member.officialPost&&<p className="feed-note"><TextLink href={member.officialPost} external>LOVE&amp;POP pt.2 · Andless ↗ X</TextLink></p>}
+    {member.officialPost&&<p className="feed-note"><TextLink href={member.officialPost} external>LOVE&amp;POP pt.2 AndlessX</TextLink></p>}
     <div className="portrait-sources" role="group" aria-label={t('사진 유형')}>
       {(Object.keys(labels) as PhotoGroup[]).map(key=>{
         const count=key==='all'?photos.length:filters.groups.get(key)
@@ -69,7 +69,7 @@ function Portraits({member,photos:catalogue,fallback=false}:{member:Member;photo
     <FeedNote fallback={fallback}/>
     <div className="portrait-line"><p className="result-count" aria-live="polite">{formatted(items.length)}{t('점')}</p>
       {(group!=='all'||scope!=='all'||year!=='all'||era!=='all')&&<button type="button" className="text-link" onClick={reset}>{t('필터 초기화')}</button>}</div>
-    {!!handles.length&&<details className="portrait-attribution"><summary>{t('팬사이트 사진 더 보기')} · X</summary>
+    {!!handles.length&&<details className="portrait-attribution"><summary>{t('팬사이트 사진 더 보기')} X</summary>
       <div>{handles.map(handle=><a key={handle} target="_blank" rel="noopener noreferrer" href={'https://x.com/'+handle+'/media'}>@{handle}</a>)}
       <TextLink href={photography.source} external>{t('목록 출처')}</TextLink></div>
     </details>}

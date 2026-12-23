@@ -41,11 +41,11 @@ export default function Lens(){
   }catch{warn(true)}
  }
  return <>
- <div className="osPanel"><div className="osTiny">{L('검색 대상','Indexed','検索対象')} · {num(pool.length)}</div>
+ <div className="osPanel"><div className="osTiny">{L('검색 대상','Indexed','検索対象')} {num(pool.length)}</div>
  <p>{L('선택한 사진을 기기에서만 분석해요. 색상과 배치가 비슷한 후보이며 동일 사진을 보장하지 않아요','Photo processed on device. Color and layout similarity does not guarantee an exact match.','端末内で処理します。配色や構図の近い候補で、同じ写真とは限りません')}</p>
  <div className="osActions"><select aria-label={L('범위','Scope','範囲')} value={kind} onChange={e=>filter(e.target.value)}>
  {['','person','blog','photo','objekt'].map((x,i)=><option key={x} value={x}>{[L('전체','All','すべて'),L('프로필','Profiles','プロフィール'),L('블로그','Blog','ブログ'),L('사진','Photos','写真'),'Objekt'][i]}</option>)}</select>
- <label>JPG · PNG · WebP / 15 MB <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const f=e.target.files?.[0];if(f)void read(f)}}/></label></div>
+ <label>JPG PNG WebP / 15 MB <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const f=e.target.files?.[0];if(f)void read(f)}}/></label></div>
  {error&&<p role="alert">{L('파일 크기와 형식을 확인하세요','Check size and format','サイズと形式をご確認ください')}</p>}</div>
  <div className="osTiles">{picks.map(e=><a className="osMatch" key={e.id} href={e.url} rel="noreferrer"><img loading="lazy" src={e.image} alt=""/><small>{e.title}</small></a>)}</div></>
 }

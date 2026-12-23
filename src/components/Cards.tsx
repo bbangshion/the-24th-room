@@ -19,7 +19,7 @@ export function MemberPortrait({ member, className = '', high=false }: { member:
 }
 export function PortraitCredit({ member }: {member:Member}) {
   const view=currentPortrait(member.id)
-  return <External href={view.source} className="credit">{view.credit} · {view.released.replaceAll('-','.')}</External>
+  return <External href={view.source} className="credit">{view.credit} {view.released.replaceAll('-','.')}</External>
 }
 export function MemberCard({ member, room = false }: {member:Member; room?:boolean}) {
   return <a className="member-card" href={href(room?'exhibition':'members',member.id)} style={styleVar('--member-accent',member.room.accent)}>
@@ -31,7 +31,7 @@ export function ActivityLine({ item }: {item:Activity}) {
   const status=item.status==='postponed'?t('연기'):item.status==='cancelled'?t('취소'):undefined
   return <article className="activity-line">
     <time dateTime={item.date}>{dateText(item.date)}{item.time && <small>{item.time} KST</small>}</time>
-    <div className="activity-body"><span className="meta-label">{t(eventLabels[item.type])}{status && ` · ${status}`}{item.localDate && t(' · 현지 날짜')}</span>
+    <div className="activity-body"><span className="meta-label">{t(eventLabels[item.type])}{status && ` ${status}`}{item.localDate && t(' · 현지 날짜')}</span>
       <h3><External href={item.source}>{activityTitle(item)}</External></h3>{item.detail && item.detail!==item.title && <p>{recordText(item.detail)}</p>}</div>
   </article>
 }
@@ -97,14 +97,14 @@ export function VideoModal({ video,onClose,children,startAt,autoPlay=false }: {a
   return <Modal label={recordText(video.title)} onClose={onClose} className="video-modal">
     {loaded?<iframe className="video-embed" title={recordText(video.title)} src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&playsinline=1${start?'&start='+start:''}`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>:
       <button type="button" className="video-preview" onClick={()=>setLoaded(true)}><VideoThumbnail id={video.id} unavailable={video.unavailable}/><span className="button primary"><Play size={16} aria-hidden/>{t('YouTube 영상 불러오기')}</span></button>}
-    <div className="photo-caption"><div><p>{video.channel || t(videoLabels[video.kind])}{video.date?` · ${videoDate(video)}`:''}</p>
+    <div className="photo-caption"><div><p>{video.channel || t(videoLabels[video.kind])}{video.date?` ${videoDate(video)}`:''}</p>
       {video.members.length>0 && <small>{memberNames(video.members)}</small>}{!video.members.length && !!video.tagged?.length && <small>{t('출연 확인 전 ·')+ ' '}{memberNames(video.tagged)}</small>}</div>
       <TextLink href={watchAt(video.id)+(start?'&t='+start+'s':'')} external>{t('YouTube 원문')}</TextLink></div>
     {getLocale()!=='ko'&&recordText(video.title)!==video.title&&/[가-힣]/u.test(video.title)&&<details className="source-text">
-      <summary>{!video.fanFocus&&!video.broadcast&&sourceCopy(video.title)&&t('자동 번역')+' · '}{t('원제')}</summary>
+      <summary>{!video.fanFocus&&!video.broadcast&&sourceCopy(video.title)&&t('자동 번역')+' '}{t('원제')}</summary>
       <p lang="ko">{video.title}</p>
     </details>}
-    {!!video.alternateIds?.length&&<details className="alternate-uploads"><summary>{t('같은 채널과 제목의 다른 업로드')} · {video.alternateIds.length}</summary>
+    {!!video.alternateIds?.length&&<details className="alternate-uploads"><summary>{t('같은 채널과 제목의 다른 업로드')} {video.alternateIds.length}</summary>
       <div className="inline-actions">{video.alternateIds.map((id,i)=><TextLink key={id} href={watchAt(id)} external>YouTube {i+2}</TextLink>)}</div></details>}
     <div className="card-actions"><button type="button" aria-pressed={inHistory(video,wav.watched)} onClick={()=>toggleItem('watched',video.id,video.alternateIds)}><Check size={16} aria-hidden/>{t('시청 완료 체크')}</button>
       <button type="button" aria-pressed={inHistory(video,wav.saved)} onClick={()=>toggleItem('saved',video.id,video.alternateIds)}><Bookmark size={16} aria-hidden/>{t('즐겨찾기')}</button></div>

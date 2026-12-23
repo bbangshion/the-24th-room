@@ -10,7 +10,7 @@ export function currentPortrait(id:string){
   return {
     high:base+'.webp', image:base+'-small.webp',
     source:'https://objekt.top/?artist=triples&search='+slug,
-    credit:'tripleS · Divine02 '+edition,
+    credit:'tripleS Divine02 '+edition,
     released,focus,
   }
 }

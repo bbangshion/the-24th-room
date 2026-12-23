@@ -1,9 +1,9 @@
 import {expect,test,type Page} from '@playwright/test'
 
 const packs=/\/assets\/(en|ja)-[\w-]+\.json$/
-const ko='트리플에스 통합 글로벌 팬 플랫폼'
-const en='The global, all-in-one fan platform for tripleS'
-const ja='tripleSの総合グローバルファンプラットフォーム'
+const ko='트리플에스를 좋아하는 한 명의 WAV가 하나씩 모아온 기록입니다'
+const en='A collection of tripleS memories, kept by one WAV'
+const ja='ひとりのWAVが少しずつ集めた、tripleSの記録です'
 async function selectLanguage(page:Page,lang:'ko'|'en'|'ja'){
   await page.locator('.language-switch button').filter({hasText:lang.toUpperCase()}).click()
   await expect(page.locator('html')).toHaveAttribute('lang',lang)

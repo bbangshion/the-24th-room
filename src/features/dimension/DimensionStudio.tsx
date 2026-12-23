@@ -17,7 +17,7 @@ import type { UnitAnalysis,UnitChannel } from './model'
 import { useUnitAnalysis } from './useUnitAnalysis'
 import './dimension.css'
 
-const metrics:Record<UnitChannel,string>={dimension:'공동 디멘션',signal:'공동 SIGNAL',activity:'공동 활동·배지전쟁',gravity:'Gravity 후보 기록'}
+const metrics:Record<UnitChannel,string>={dimension:'공동 디멘션',signal:'공동 SIGNAL',activity:'공동 활동 배지전쟁',gravity:'Gravity 후보 기록'}
 const concepts:Record<UnitAnalysis['concept'],string>={
   dimension:'유닛 연대기',signal:'SIGNAL 다이어리',activity:'퍼포먼스 앙상블',gravity:'WAV 셀렉션',open:'첫 장면',
 }
@@ -81,7 +81,7 @@ export default function DimensionStudio(){
       saveFile(`24TH-DIMENSION-${ids.join('-')}.${file.extension}`,file.blob)
       setStatus(kind==='png'?'가상 앨범 커버를 저장했어요':'모션 포토카드를 저장했어요')
     }catch{
-      if(!scope.signal.aborted)setStatus(kind==='png'?'커버 PNG를 만들 수 없어요':'모션 저장을 시작할 수 없어요 · PNG 저장 가능')
+      if(!scope.signal.aborted)setStatus(kind==='png'?'커버 PNG를 만들 수 없어요':'모션 저장을 시작할 수 없어요 PNG 저장 가능')
     }finally {
       if(operation.current===scope){operation.current=null;if(!scope.signal.aborted)setBusy(undefined)}
     }
@@ -109,7 +109,7 @@ export default function DimensionStudio(){
           <LazyImage src={portraitPath(member.id)} alt={memberName(member,locale)} label={member.id} accent={member.room.accent}/>
           <small>{memberName(member,locale)}</small>
         </div>)}</div>
-        <figcaption>{concept} · {dateText(today)}</figcaption>
+        <figcaption>{concept} {dateText(today)}</figcaption>
       </figure>
       <div className="dimension-results">
         <div className="dimension-score"><span>{t('기록 기반 시너지')}</span><strong>{result.points}<small>/100</small></strong></div>
@@ -129,7 +129,7 @@ export default function DimensionStudio(){
       </div>
     </div>}
     {result?.evidence.length ? <section className="dimension-evidence"><h3>{t('계산에 사용한 기록')}</h3>
-      <ul>{result.evidence.map(item=><li key={`${item.kind}/${item.id}`}><small>{dateText(item.date)} · {t('{0}명',item.shared)} · {t(metrics[item.kind])}</small>
+      <ul>{result.evidence.map(item=><li key={`${item.kind}/${item.id}`}><small>{dateText(item.date)} {t('{0}명',item.shared)} {t(metrics[item.kind])}</small>
         <EvidenceLink item={item}/></li>)}</ul></section>:null}
   </section>
 }

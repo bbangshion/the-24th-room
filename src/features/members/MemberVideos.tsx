@@ -30,7 +30,7 @@ function List({member,rows,fan,fallback=false}:Props&{rows:Video[];fallback?:boo
   const cams=useMemo(()=>base.filter(v=>v.kind==='fancam'),[base])
   const choices=[
     ['all',t('전체')],['signal','SIGNAL'],['stage',t('무대')],['fancam',t('직캠')],['official',t('공식 콘텐츠')],['fan',t('팬 콘텐츠')],
-  ].map(([id,label])=>[id,label+' · '+formatted(id==='all'?base.length:base.filter(v=>v.kind===id).length)] as const)
+  ].map(([id,label])=>[id,label+' '+formatted(id==='all'?base.length:base.filter(v=>v.kind===id).length)] as const)
   const matching=useMemo(()=>{
     const words=query.split(' ').filter(Boolean)
     return indexed.filter(({v,key})=>(kind==='all'||v.kind===kind)&&(era==='all'||v.era===era)&&
@@ -52,7 +52,7 @@ function List({member,rows,fan,fallback=false}:Props&{rows:Video[];fallback?:boo
       <TextSearch label={t('영상 검색')} value={q} onChange={setQ} placeholder={t('제목, 활동기, 채널')}/>
     </div>
     <details key={kind==='fancam'?'cam':'other'} className="focus-more" open={kind!=='fancam'}>
-      <summary>{t('상세 필터')}{year!=='all'?' · '+year:''}{era!=='all'?' · '+era:''}</summary>
+      <summary>{t('상세 필터')}{year!=='all'?' '+year:''}{era!=='all'?' '+era:''}</summary>
       <div className="filters">
       <Select label={t('영상 분류')} value={kind} onChange={change} choices={choices}/>
       <Select label={t('연도')} value={year} onChange={setYear} choices={[['all',t('전체')],...sortedOptions(base.map(item=>item.date?.slice(0,4)),'desc')]}/>

@@ -1,0 +1,35 @@
+
+
+.my-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.82fr);align-items:start;gap:25px}
+.my-settings,.recap-section{min-width:0;border:1px solid var(--line);padding:17px}
+.my-since{display:flex;gap:14px;align-items:flex-end;margin-bottom:16px}
+.my-since strong{color:var(--accent);min-width:60px;display:flex;align-items:center;height:45px}
+.recap-card{background:#191719;color:#f5f2eb;border:1px solid #776655;outline:1px solid #776655;outline-offset:-7px;padding:25px;min-height:335px;display:flex;justify-content:space-between;flex-direction:column;margin-bottom:14px}
+.recap-card .eyebrow{color:#dfbda0}
+.recap-card h3{font:400 clamp(45px,6vw,78px)/.8 var(--serif);margin:10px 0}
+.recap-card p{font-size:.81rem;margin:12px 0;color:#bdb1a6;overflow-wrap:anywhere}
+.recap-card dl{margin:10px 0}
+.recap-card dl div{display:flex;justify-content:space-between;gap:15px;border-top:1px solid #64574f;padding:8px 0;color:#d8c8bb}
+.recap-card dd{margin:0;font-weight:680;color:#f5f2eb}
+.recap-card>span{font-size:.69rem;font-weight:670;letter-spacing:.13em;color:#dfbda0}
+@media(max-width:700px){
+  .my-layout{grid-template-columns:1fr}
+}
+.atelier-layout{display:grid;grid-template-columns:minmax(235px,.82fr) minmax(0,1.18fr);gap:20px;align-items:start}
+.atelier-controls{display:grid;gap:13px;padding:18px;background:var(--panel);border:1px solid var(--line)}
+.atelier-controls .tabs{gap:5px}
+.atelier-controls .button.primary{justify-self:start;max-width:100%;white-space:normal}
+.atelier-controls textarea{color:var(--ink);border:1px solid var(--line-strong);outline:none;background:var(--ground);padding:9px 11px;resize:vertical;width:100%;font:inherit}
+.atelier-controls textarea:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.atelier-preview{margin:0 auto;width:min(100%,510px);padding:12px;border:1px solid var(--line-strong);background:var(--panel)}
+.atelier-preview canvas{display:block;width:100%;height:auto;aspect-ratio:3/4;background:#241c19}
+.atelier-preview figcaption{display:flex;gap:6px;justify-content:space-between;padding:10px 1px 1px;color:var(--soft);font-size:.75rem}
+@media(max-width:700px){
+  .atelier-layout{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:700px){
+  .atelier-preview{grid-row:1;width:min(100%,430px)}
+}
+@media(max-width:700px){
+  .atelier-controls{padding:14px}
+}

@@ -104,7 +104,7 @@ export function renderPrint(canvas:HTMLCanvasElement,draft:PrintDraft,image:HTML
   const {member,nickname,note,template,figures,locale}=draft
   const date=draft.date.replaceAll('-','.')
   const main=memberName(member,locale),caption=`${member.id} / ${member.room.title}`
-  const footer=`THE 24TH PLATFORM · ${date}`
+  const footer=`THE 24TH PLATFORM ${date}`
   const credit=currentPortrait(member.id).credit
   if(template==='edition') {
     ctx.fillStyle=paper;ctx.fillRect(0,0,900,1200)

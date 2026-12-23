@@ -14,7 +14,7 @@ test('brand, three languages, retained favorites and original exhibition',async(
   const languages=page.getByRole('group',{name:'표시 언어'})
   await languages.getByRole('button',{name:'English',exact:true}).click()
   await expect(page.locator('html')).toHaveAttribute('lang','en')
-  await expect(page.getByRole('link',{name:'Enter exhibition',exact:true})).toBeVisible()
+  await expect(page.getByRole('link',{name:'24 rooms',exact:true})).toBeVisible()
   await page.goto('/#/members/S21')
   await expect(page.getByRole('heading',{name:'ChaeWon',exact:true})).toBeVisible()
   await page.getByRole('button',{name:'Add favorite',exact:true}).click()
@@ -115,7 +115,10 @@ test('Canvas network draws nodes, supports a direct hit and updates related acti
   await page.getByRole('button',{name:'지도 확대'}).click()
   await expect.poll(sample).not.toEqual(point)
   await page.getByRole('button',{name:'지도 원위치'}).click()
-  await expect.poll(sample).toEqual(point)
+  // Fractional device scales can move the antialiased centroid by a fraction of a CSS pixel.
+  await expect.poll(async()=>{const restored=await sample()
+    return restored?Math.hypot(restored.x-point.x,restored.y-point.y):Infinity
+  }).toBeLessThan(.5)
   await canvas.scrollIntoViewIfNeeded()
   const box=(await canvas.boundingBox())!
   if (isMobile) {
@@ -187,9 +190,9 @@ test('heatmap recomputes dimensions and known badge and Gravity totals',async({p
   await expect(page.getByRole('columnheader',{name:'Grand',exact:true})).toBeVisible()
   await page.getByLabel('X축 분류').selectOption('dimension')
   await expect(page.getByRole('columnheader',{name:'Aura',exact:true})).toBeVisible()
-  const cell=page.getByRole('button',{name:/박시온 · Aura · [1-9]/}).first()
+  const cell=page.getByRole('button',{name:/박시온 Aura [1-9]/}).first()
   await cell.click()
-  await expect(page.locator('.heatmap-status')).toContainText('S20 박시온 · Aura')
+  await expect(page.locator('.heatmap-status')).toContainText('S20 박시온 Aura')
   for (const metric of ['member','gravity','badge']) {
     await page.getByLabel('Y축 지표').selectOption(metric)
     for (const axis of ['year','dimension','content']) {
@@ -210,7 +213,7 @@ test('iCalendar export uses KST conversion, stable IDs and UTF-8 line folding',a
   expect(output).toContain('BEGIN:VCALENDAR\r\n')
   expect(output).toContain('DTSTART:20261211T090000Z')
   expect(output).toContain('UID:aura-dream-release@24th-archive.bbangshion.github.io')
-  expect(output).toContain('SUMMARY:Aura · Dream Drip')
+  expect(output).toContain('SUMMARY:Aura Dream Drip')
   expect(output.split('\r\n').every(line=>Buffer.byteLength(line)<=75)).toBeTruthy()
   await page.goto('/#/archive/schedule?date=2027-01-27')
   const next=page.waitForEvent('download')

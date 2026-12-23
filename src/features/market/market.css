@@ -27,3 +27,7 @@
 .trace-field:focus-within{outline:2px solid var(--accent)}
 @media(max-width:800px){.flow-grid{grid-template-columns:1fr}.sweeps a{grid-template-columns:1fr auto}.flow-ranks a{grid-template-columns:18px 1fr auto minmax(40px,auto);gap:6px}.flow-ranks small{font-size:.7rem}.market-windows button{padding-inline:12px}.market-view dl div{flex-basis:28%}.market-view.trace dl div{flex-basis:44%}}
 
+.sweeps a{gap:6px 10px;padding-block:16px;align-items:center}
+.sweeps a time{font-family:var(--sans);letter-spacing:0;font-size:.78rem}
+.sweeps a span:first-of-type{font-weight:540;overflow-wrap:anywhere}
+.sweeps a span:last-child{font-size:.78rem;text-decoration:underline;text-underline-offset:4px}

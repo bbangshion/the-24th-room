@@ -24,7 +24,7 @@ registerCopy({
   '단체캠':['Group cam','グループ映像'],
   '개인 직캠':['Member cams','個人映像'],
   '직캠이 있는 멤버':['Member with focus cam','個人映像のあるメンバー'],
-  '방송 {0}일 · 영상 {1}개':['{0} dates · {1} videos','放送日 {0}日 · 動画 {1}本'],
+  '방송 {0}일 · 영상 {1}개':['{0} dates {1} videos','放送日 {0}日 動画 {1}本'],
   '방송일, 곡명, 멤버':['Air date, song, member','放送日、曲名、メンバー'],
   '전체 조건 초기화':['Clear filters','条件をリセット'],
   '더 쇼':['The Show','THE SHOW'],
@@ -47,7 +47,7 @@ function Program({group,open}:{group:Song;open:(video:Video)=>void}) {
   const [main,...others]=clips
   const cams=others.filter(v=>v.broadcast.cut==='focus')
   return <article className="show-performance">
-    <button type="button" className="show-screen" aria-label={t('{0} 재생',t(show)+' · '+recordText(main.title))} onClick={()=>open(main)}>
+    <button type="button" className="show-screen" aria-label={t('{0} 재생',t(show)+' '+recordText(main.title))} onClick={()=>open(main)}>
       <VideoThumbnail id={main.id} label={cutLabel(main)} unavailable={main.unavailable}/>
       <Play size={18} fill="currentColor" aria-hidden/>
     </button>

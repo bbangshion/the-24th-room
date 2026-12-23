@@ -77,17 +77,17 @@ function Header({ section }: {section:Section}) {
   {modal==='search' && <Suspense fallback={<Modal label={t('통합 검색')} onClose={()=>setModal(null)}><p role="status">{t('기록을 불러오는 중')}</p></Modal>}>
     <CommandPalette close={()=>setModal(null)}/></Suspense>}
   {modal==='menu' && <Modal label={t('전체 메뉴')} onClose={()=>setModal(null)}><nav className="menu-list" aria-label={t('전체 메뉴')}>
-    {navigation.map(item=><a key={item.id} href={href(item.id)} onClick={()=>setModal(null)} aria-current={item.id===section?'page':undefined}><item.icon size={21} aria-hidden/><div><strong>{item.label}</strong><span>{t(item.korean)}</span></div><ArrowUpRight size={16} aria-hidden/></a>)}
+    {navigation.map(item=><a key={item.id} href={href(item.id)} onClick={()=>setModal(null)} aria-current={item.id===section?'page':undefined}><item.icon size={21} aria-hidden/><div><strong>{item.label}</strong><span>{t(item.korean)}</span></div></a>)}
     <button type="button" className="menu-music" onClick={()=>{
       setModal(null)
       audio.openPanel(menuButton.current)
-    }}><Music2 size={21} aria-hidden/><div><strong>{t('음악')}</strong><span>tripleS INST</span></div><ArrowUpRight size={16} aria-hidden/></button>
+    }}><Music2 size={21} aria-hidden/><div><strong>{t('음악')}</strong><span>tripleS INST</span></div></button>
   </nav></Modal>}
   </header>
 }
 function Footer() {
   const audio=useEditorialAudio()
-  return <footer className="site-footer"><div className="wrap footer-inner"><Wordmark/><div className="footer-text"><p>{t('tripleS 비공식 팬 플랫폼')}</p><LastUpdated/></div><div className="footer-links">
+  return <footer className="site-footer"><div className="wrap footer-inner"><Wordmark/><div className="footer-text"><p>{t('한 명의 WAV가 만든 비공식 팬사이트')}</p><LastUpdated/></div><div className="footer-links">
     <External className="text-link" href="https://www.instagram.com/bbangshion/">CREATED BY @bbangshion</External><a className="text-link" href={href('archive','sources')}>{t('자료 출처')}</a>
     <button type="button" className="text-link" aria-expanded={audio.panelOpen}
       onClick={event=>audio.panelOpen?audio.hidePanel():audio.openPanel(event.currentTarget)}><Music2 size={15} aria-hidden/>{t('음악')}</button>
@@ -111,7 +111,7 @@ export default function App() {
   const room=current.section==='exhibition' ? memberIndex.get(current.part?.toUpperCase() as MemberId)?.id : undefined
   useEffect(()=>{
     document.documentElement.lang=locale
-    const description=t('트리플에스 통합 글로벌 팬 플랫폼')
+    const description=t('트리플에스를 좋아하는 한 명의 WAV가 하나씩 모아온 기록입니다')
     document.querySelectorAll<HTMLMetaElement>('meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]').forEach(el=>{el.content=description})
     const badge=document.querySelector<HTMLAnchorElement>('a[href^="https://triples.love/p/wav-archive/"]')
     if(badge){

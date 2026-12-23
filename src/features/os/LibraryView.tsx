@@ -40,15 +40,15 @@ function Channel({member,query}:Omit<Props,'view'>){
 
  <select aria-label={L('영상 분류','Filter','種類')} value={kind} onChange={e=>mode(e.target.value)}>
  {Object.entries({all:L('전체','All','すべて'),signal:'SIGNAL',fan:L('팬 직캠','Fancams','ファンカム'),stage:L('무대','Stages','ステージ'),official:L('공식','Official','公式')}).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>
- <input type="search" value={q} onChange={e=>search(e.target.value)} placeholder={L('제목 · 날짜 · 채널','Title, date, channel','タイトル・日付・チャンネル')}/>
+ <input type="search" value={q} onChange={e=>search(e.target.value)} placeholder={L('제목 날짜 채널','Title, date, channel','タイトル・日付・チャンネル')}/>
  <label><input type="checkbox" checked={only} onChange={()=>hide(!only)}/> {L('안 본 것만','Unwatched','未視聴のみ')}</label> <label><input type="checkbox" checked={untagged} onChange={e=>{review(e.target.checked);select('')}}/> {L('전체에서 멤버 미태그만','All untagged videos','全体のメンバー未設定のみ')}</label></div>
  {current?<><div className="osDuo"><button className="osScreen" onClick={()=>show(true)}><img src={'https://i.ytimg.com/vi/'+current.id+'/hqdefault.jpg'} alt=""/><strong>▶ {L('시청하기','Watch','再生')}</strong></button>
- <article className="osPanel"><div className="osTiny">NOW · {index+1} / {num(list.length)} &nbsp; {current.date}</div><h2>{recordText(current.title)}</h2><p>{current.channel} {('memberBasis' in current && current.memberBasis==='title')&&L(' · 제목 기준 태그',' · Title tags',' · タイトル基準')}</p>
- <div className="osActions"><button className="osBtn" onClick={()=>select(list[(index+list.length-1)%list.length].id)}>← {L('이전','Prev','前へ')}</button>
- <button className="osBtn" onClick={()=>select(next.id)}>{L('다음','Next','次へ')} →</button>
+ <article className="osPanel"><div className="osTiny">NOW {index+1} / {num(list.length)} &nbsp; {current.date}</div><h2>{recordText(current.title)}</h2><p>{current.channel} {('memberBasis' in current && current.memberBasis==='title')&&L(' 제목 기준 태그',' Title tags',' タイトル基準')}</p>
+ <div className="osActions"><button className="osBtn" onClick={()=>select(list[(index+list.length-1)%list.length].id)}>{L('이전','Prev','前へ')}</button>
+ <button className="osBtn" onClick={()=>select(next.id)}>{L('다음','Next','次へ')} – </button>
  <button className="osBtn" aria-pressed={inHistory(current,wav.watched)} onClick={()=>toggleItem('watched',current.id,current.alternateIds)}>{L('시청 완료','Watched','視聴済み')}</button></div>
- {list.length>1&&<p>NEXT · {recordText(next.title)}</p>}</article></div>
- {open&&<VideoModal key={current.id} autoPlay video={current} onClose={()=>show(false)}>{list.length>1&&<button className="osBtn" onClick={()=>select(next.id)}>NEXT →</button>}</VideoModal>}
+ {list.length>1&&<p>NEXT {recordText(next.title)}</p>}</article></div>
+ {open&&<VideoModal key={current.id} autoPlay video={current} onClose={()=>show(false)}>{list.length>1&&<button className="osBtn" onClick={()=>select(next.id)}>NEXT – </button>}</VideoModal>}
  <PlayerGrid rows={list}/></>:<p>{empty()}</p>}
  </>
 }
@@ -68,18 +68,18 @@ function Time({query}:{query:URLSearchParams}){
  const update=(d:string)=>{set(d);if(validDay(d))history.replaceState(null,'',link("time",{date:d,through:exact?"0":"1"}))}
  return <>
  <div className="osActions">
- <button className="osBtn" disabled={!prior} onClick={()=>prior&&update(prior)}>← {L('이전 기록','Previous date','前の記録')}</button>
+ <button className="osBtn" disabled={!prior} onClick={()=>prior&&update(prior)}>{L('이전 기록','Previous date','前の記録')}</button>
  <input aria-label={L('날짜','Date','日付')} type="date" max={today} value={date} onChange={e=>{if(e.target.value<=today)update(e.target.value)}}/>
- <button className="osBtn" disabled={!next} onClick={()=>next&&update(next)}>{L('다음 기록','Next date','次の記録')} →</button>
+ <button className="osBtn" disabled={!next} onClick={()=>next&&update(next)}>{L('다음 기록','Next date','次の記録')} – </button>
  <label><input type="checkbox" checked={!exact} onChange={()=>{mode(!exact);history.replaceState(null,"",link("time",{date,through:exact?"1":"0"}))}}/> {L('이날까지 누적','Through this date','この日までの累計')}</label>
  <CopyLink url={new URL(link("time",{date,through:exact?"0":"1"}),location.href).href}/></div>
  {validDay(date)&&<>
- <p>{L('공개된 멤버','Members revealed','公開済みのメンバー')} · {roster.length}/24</p>
+ <p>{L('공개된 멤버','Members revealed','公開済みのメンバー')} {roster.length}/24</p>
  <div className="osActions">{roster.map(m=><a key={m.id} href={link('desk',{member:m.id})}>{m.id} {nameFor(m.id)}</a>)}</div>
  <div className="osPanel osStats">{[L('사진','Photos','写真'),L('영상','Videos','動画'),'Objekt',L('음반','Releases','リリース')].map((n,i)=><div key={n}>{n}<strong>{num([photos,videos,objekts,dated(releases)][i].length)}</strong></div>)}</div>
- <p className="osHint">{L('자료별 기록일 기준 · 날짜 미상 제외 · 유형별 최신 8개 미리보기','Indexed dates only. Showing up to eight recent records per type.','日付不明を除き、各種類の新しい8件を表示')}</p>
+ <p className="osHint">{L('자료별 기록일 기준 날짜 미상 제외 유형별 최신 8개 미리보기','Indexed dates only. Showing up to eight recent records per type.','日付不明を除き、各種類の新しい8件を表示')}</p>
  {dated(events).slice(0,8).map(x=><ActivityLine key={x.id} item={x}/>)}
- {dated(releases).slice(0,8).map(x=><a className="osLine" key={x.id} href={href('archive','discography',{release:x.id})}>{x.date} · {recordText(x.title)} ↗</a>)}
+ {dated(releases).slice(0,8).map(x=><a className="osLine" key={x.id} href={href('archive','discography',{release:x.id})}>{x.date} {recordText(x.title)}</a>)}
  <div className="osTiles">{photos.slice(0,8).map(x=><PhotoCard key={x.id} photo={x} open={()=>show(x)}/>)}</div>
  {preview&&<PhotoModal photo={preview} onClose={()=>show(undefined)}/>}
  <div className="osThumbs">{objekts.slice(0,8).map(x=><a key={x.id} href={link('ar',{card:x.id})}><img loading="lazy" src={x.image} alt={x.title}/>{x.title}</a>)}</div>
@@ -94,12 +94,12 @@ function Concerts({query}:{query:URLSearchParams}){
  const event=records.find(x=>x.id===id)??records.find(x=>x.date<=kstDay())??records[0]
  const videos=useFeed('videos').value.items.filter(v=>v.date===event?.date&&(!person||v.members.includes(person))&&['fancam','stage','fan'].includes(v.kind))
  return <>
- <div className="osActions"><input type="search" value={q} onChange={e=>set(e.target.value)} placeholder={L('공연명 · 도시 · 날짜','Concert, city, date','公演・都市・日付')}/><MemberSelect id={person} onChange={filter} all/></div>
- {event?<><div className="osDuo"><div className="osList">{records.map(e=><button className="osLine" key={e.id} aria-pressed={event.id===e.id} onClick={()=>choose(e.id)}>{e.date} · {recordText(e.title)}</button>)}</div>
- <article className="osPanel"><div className="osTiny">{event.date} · {L('공연 기록','Concert','公演記録')}</div><ActivityLine item={event}/>
+ <div className="osActions"><input type="search" value={q} onChange={e=>set(e.target.value)} placeholder={L('공연명 도시 날짜','Concert, city, date','公演・都市・日付')}/><MemberSelect id={person} onChange={filter} all/></div>
+ {event?<><div className="osDuo"><div className="osList">{records.map(e=><button className="osLine" key={e.id} aria-pressed={event.id===e.id} onClick={()=>choose(e.id)}>{e.date} {recordText(e.title)}</button>)}</div>
+ <article className="osPanel"><div className="osTiny">{event.date} {L('공연 기록','Concert','公演記録')}</div><ActivityLine item={event}/>
  <div className="osActions"><a className="osBtn" href={href('archive','schedule',{date:event.date})}>{L('일정 보기','Calendar','カレンダー')}</a>
  <CopyLink url={new URL('live/'+encodeURIComponent(event.id)+'/',document.baseURI).href}/></div>
- <p>{L('같은 날짜의 무대·직캠 후보예요. 실제 공연과 다를 수 있어요','Same-day stage and fan video candidates. Event match unverified.','同日のステージ・ファン動画候補。公演との一致は未確認です')}</p></article></div>
+ <p>{L('같은 날짜의 무대 직캠 후보예요. 실제 공연과 다를 수 있어요','Same-day stage and fan video candidates. Event match unverified.','同日のステージ・ファン動画候補。公演との一致は未確認です')}</p></article></div>
  <PlayerGrid key={event.id} rows={videos}/>{!videos.length&&<p>{empty()}</p>}</>:<p>{empty()}</p>}</>
 }
 

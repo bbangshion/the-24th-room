@@ -5,7 +5,7 @@ function plain(node) {
   if (node.nodeType === 3) {
     if (node.parentElement?.closest('script,style,canvas,svg,[contenteditable],textarea')) return
     const original = node.nodeValue
-    const clean = original.replace(decoration, '').replace(ending, '')
+    const clean = original.replace(decoration, '').replace(/[·•↗←→↑↓]/gu, ' ').replace(ending, '')
     if (original !== clean) node.nodeValue = clean
     return
   }

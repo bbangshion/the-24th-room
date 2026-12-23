@@ -1,3 +1,4 @@
+import {registerCopy as addCaptions} from '../../i18n/locale'
 import '../../i18n/v7-nav'
 import { activityTitle } from '../../i18n/records'
 import { t } from '../../i18n/locale'
@@ -40,7 +41,7 @@ function Countdown({ event,today }: {event?:Activity;today:string}) {
   return <article className="count-card">
     <div className="count-label"><Eyebrow>NEXT RELEASE</Eyebrow><CalendarDays aria-hidden size={19}/></div>
     {event ? <><p className="count-days">{ddi(today,event.date)}</p><h3>{activityTitle(event)}</h3><div className="count-date"><time dateTime={event.date}>{dateText(event.date)}</time>{event.time && <span>{event.time} KST</span>}
-      <a href={event.source} target="_blank" rel="noopener noreferrer" aria-label={t('{0} 공식 공지',activityTitle(event))}><ArrowUpRight size={18} aria-hidden /></a></div></> : <><h3>{t('공개된 다음 발매 일정이 없어요')}</h3><p>{t('예정 일정은 캘린더에 기록돼요')}</p></>}
+      <a href={event.source} target="_blank" rel="noopener noreferrer" aria-label={t('{0} 공식 공지',activityTitle(event))}><span className="notice-label">{t("공식 공지")}</span></a></div></> : <><h3>{t('공개된 다음 발매 일정이 없어요')}</h3><p>{t('예정 일정은 캘린더에 기록돼요')}</p></>}
   </article>
 }
 export default function Home({route}: {route:IntranetRoute}) {
@@ -71,24 +72,24 @@ function Overview() {
   return <div className="home">
     <section className="wrap hero" aria-labelledby="platform-title">
       <div className="hero-copy">
-        <Eyebrow>tripleS · WAV</Eyebrow>
+        <Eyebrow>From a WAV</Eyebrow>
         <h1 id="platform-title" tabIndex={-1}><span>THE 24TH</span><em>PLATFORM</em></h1>
-        <p>{t('트리플에스 통합 글로벌 팬 플랫폼')}</p>
-        <div className="hero-actions"><a className="button primary" href={href('exhibition')}>{t('전시 입장')}<ArrowRight size={17} aria-hidden/></a><a className="button outline" href={href('archive','search')}>{t('아카이브 보기')}<MoveUpRight size={16} aria-hidden/></a></div>
+        <p>{t('트리플에스를 좋아하는 한 명의 WAV가 하나씩 모아온 기록입니다')}</p>
+        <div className="hero-actions"><a className="button primary" href={href('exhibition')}>{t('24개의 방')}</a><a className="button outline" href={href('archive','search')}>{t('기록관')}</a></div>
       </div>
-      <figure className="hero-visual"><LazyImage src="media/hero-1024.webp" backup="media/entrance-group-640.jpg" alt={t('콘크리트 전시 공간에 모인 tripleS 완전체 콘셉트 사진')} label="tripleS · LOVE&POP" srcSet={groupSet} sizes="(max-width: 820px) 100vw, (max-width: 1460px) 64vw, 905px"/>
-        <figcaption><span>ASSEMBLE26</span><span>LOVE&POP · {t('GROUP PORTRAIT')}</span></figcaption>
+      <figure className="hero-visual"><LazyImage src="media/hero-1024.webp" backup="media/entrance-group-640.jpg" alt={t('콘크리트 전시 공간에 모인 tripleS 완전체 콘셉트 사진')} label="tripleS LOVE&POP" srcSet={groupSet} sizes="(max-width: 820px) 100vw, (max-width: 1460px) 64vw, 905px"/>
+        <figcaption><span>tripleS</span><span className="contact-strip" aria-hidden="true">{members.map(m=><i key={m.id} style={{background:m.color}}/>)}</span><span>LOVE&amp;POP</span></figcaption>
       </figure>
     </section>
     <Suspense fallback={<div style={{minHeight:280}}/>}><Hub/></Suspense>
     <nav className="wrap quick" aria-label={t('빠른 이동')}>{navigation.map(item=><a key={item.id} href={href(item.id)} className="quick-item">
-      <item.icon aria-hidden size={20} strokeWidth={1.5}/><strong>{item.label}</strong><span>{t(item.korean)}</span>
+      <i aria-hidden="true" className="folio">{String(navigation.indexOf(item)+1).padStart(2,"0")}</i><strong>{item.label}</strong><span>{t(item.korean)}</span>
     </a>)}</nav>
     <nav className="wrap archive-shortcuts" aria-label={t('기획 아카이브 바로가기')}>
-      <a href={href('archive','gravity')}><CircleDot size={18} aria-hidden/><span>GRAVITY</span><span>{t('투표 아카이브')}</span><ArrowUpRight size={15} aria-hidden/></a>
-      <a href={href('media','badge-war')}><Swords size={18} aria-hidden/><span>BADGE WAR</span><span>{t('시즌별 회차와 게임 기록')}</span><ArrowUpRight size={15} aria-hidden/></a>
-      <a href={href('archive','era')}><BookOpen size={18} aria-hidden/><span>ERA REPLAY</span><span>{t('활동기 다시 보기')}</span><ArrowUpRight size={15} aria-hidden/></a>
-      <a href={href('archive','era',{view:'guide'})}><ArrowRight size={18} aria-hidden/><span>{t('입덕 가이드')}</span><span>{t('FIRST VISIT')}</span><ArrowUpRight size={15} aria-hidden/></a>
+      <a href={href('archive','gravity')}><CircleDot size={18} aria-hidden/><span>GRAVITY</span><span>{t('투표 아카이브')}</span></a>
+      <a href={href('media','badge-war')}><Swords size={18} aria-hidden/><span>BADGE WAR</span><span>{t('시즌별 회차와 게임 기록')}</span></a>
+      <a href={href('archive','era')}><BookOpen size={18} aria-hidden/><span>ERA REPLAY</span><span>{t('활동기 다시 보기')}</span></a>
+      <a href={href('archive','era',{view:'guide'})}><BookOpen size={18} aria-hidden/><span>{t('입덕 가이드')}</span><span>{t('FIRST VISIT')}</span></a>
     </nav>
     <div className="wrap home-content">
       <DeferredRegion className="home-pulse-slot"><LivePulseBar/></DeferredRegion>
@@ -97,16 +98,16 @@ function Overview() {
           {recent.length ? <div className="activity-list">{recent.map(item=><ActivityLine key={item.id} item={item}/>)}</div>:<Empty>{t('이 날짜까지 확인된 활동이 없어요')}</Empty>}
         </div>
         <aside className="home-aside"><Countdown event={planned[0]} today={today}/>
-          {planned[1] && <a className="minor-date" href={planned[1].source} target="_blank" rel="noopener noreferrer"><div><span className="mini-meta">{dateText(planned[1].date)}</span><strong>{activityTitle(planned[1])}</strong></div><span>{ddi(today,planned[1].date)}</span><ArrowUpRight aria-hidden size={16}/></a>}
-          {anniversary && <a className="minor-date" href={href('archive','schedule',{date:anniversary.date})}><div><span className="mini-meta">{t('다음 멤버 기념일')}</span><strong>{activityTitle(anniversary)}</strong></div><span>{ddi(today,anniversary.date)}</span><ArrowRight aria-hidden size={16}/></a>}
+          {planned[1] && <a className="minor-date" href={planned[1].source} target="_blank" rel="noopener noreferrer"><div><span className="mini-meta">{dateText(planned[1].date)}</span><strong>{activityTitle(planned[1])}</strong></div><span>{ddi(today,planned[1].date)}</span></a>}
+          {anniversary && <a className="minor-date" href={href('archive','schedule',{date:anniversary.date})}><div><span className="mini-meta">{t('다음 멤버 기념일')}</span><strong>{activityTitle(anniversary)}</strong></div><span>{ddi(today,anniversary.date)}</span></a>}
           {upcoming.find(item=>item.type!=='release') && <TextLink href={href('archive','schedule')}>{t('공연 및 방송 일정')}</TextLink>}
         </aside>
       </section>
-      <section className="home-day"><SectionTitle tag="ON THIS DAY" title={t('같은 날의 기록')}><span className="edition-date">{dateText(today).slice(5)}</span></SectionTitle>
-        {once.length ? <div className="activity-list">{once.slice(0,8).map(event=><ActivityLine key={event.id} item={event}/>)}</div>:<Empty>{t('이 날짜의 과거 기록은 아직 수록되지 않았어요')}</Empty>}
+      <section className="home-day"><SectionTitle tag="ON THIS DAY" title={t('그해 오늘, 트리플에스는')}><span className="edition-date">{dateText(today).slice(5)}</span></SectionTitle>
+        {once.length ? <div className="activity-list">{once.slice(0,8).map(event=><ActivityLine key={event.id} item={event}/>)}</div>:<Empty>{t('이날의 기록은 아직 찾고 있어요')}</Empty>}
       </section>
       <section className="home-additions" aria-label={t('최근 추가된 사진과 영상')}>
-        <SectionTitle tag="LATEST ADDITIONS" title={t('최근 들어온 자료')}><TextLink href={href('media','latest')}>{t('공식 영상 피드')}</TextLink></SectionTitle>
+        <SectionTitle tag="LATEST ADDITIONS" title={t('새로 담은 사진과 영상')}><TextLink href={href('media','latest')}>{t('공식 영상 피드')}</TextLink></SectionTitle>
         <div className="figures-strip" aria-label={t('현재 카탈로그 규모')}>
           {[[t('사진 기록'),data.totals.photos],['Objekt',data.totals.objekts],[t('전체 영상'),data.totals.videos],['SIGNAL',data.totals.signal]].map(([label,num])=><div key={label}><span>{label}</span><strong>{formatted(Number(num))}</strong></div>)}
         </div>
@@ -118,3 +119,34 @@ function Overview() {
     {preview && (preview.kind==='photo'?<PhotoModal photo={preview} onClose={()=>setPreview(null)}/>:<VideoModal video={preview} onClose={()=>setPreview(null)}/>)}
   </div>
 }
+
+addCaptions({
+  "트리플에스를 좋아하는 한 명의 WAV가 하나씩 모아온 기록입니다": [
+    "A collection of tripleS memories, kept by one WAV",
+    "ひとりのWAVが少しずつ集めた、tripleSの記録です"
+  ],
+  "24개의 방": [
+    "24 rooms",
+    "24の部屋"
+  ],
+  "기록관": [
+    "Archive",
+    "記録室"
+  ],
+  "그해 오늘, 트리플에스는": [
+    "On this day with tripleS",
+    "あの日のtripleS"
+  ],
+  "이날의 기록은 아직 찾고 있어요": [
+    "Still looking for memories from this day",
+    "この日の記録はまだ探しています"
+  ],
+  "새로 담은 사진과 영상": [
+    "New photos and videos",
+    "新着の写真と動画"
+  ],
+  "한 명의 WAV가 만든 비공식 팬사이트": [
+    "An unofficial site made by one WAV",
+    "ひとりのWAVが作った非公式ファンサイト"
+  ]
+})

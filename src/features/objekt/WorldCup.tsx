@@ -44,7 +44,7 @@ function Result({rows}:{rows:Objekt[]}){
  return <div className="cupResult">
  <div className="cupBoard">{rows.map((x,i)=><article key={x.id} className={i===0?'worldcup-winner':''}>
  <b>TOP {i+1}</b><LazyImage src={x.image} backup={x.original} alt={recordText(x.title)} label={x.serial}/>
- <strong>{nameFor(x.members[0])}</strong><span>{x.season} · {x.serial}</span>
+ <strong>{nameFor(x.members[0])}</strong><span>{x.season} {x.serial}</span>
  <button className="button outline" aria-pressed={!!wav.wish[x.id]} onClick={()=>toggleItem('wish',x.id)}>{wav.wish[x.id]?t('위시 등록됨'):t('위시에 담기')}</button>
  </article>)}</div>
  <div className="cupExport"><Eyebrow>STORY EDITION　/　1080 × 1920</Eyebrow>
@@ -94,7 +94,7 @@ export default function WorldCup({top}:{top:string|null}){
  if(!save('.book',next))warn(true)
  update(next);recordWinner(n.top[0]);commit(null);show(n.top)
  }
- const stage=game&&(game.bronze.length?t('결승'):game.losers.length===2?L('3·4위 결정전','Third place','3位決定戦'):t('{0}강',Math.min(game.size,game.round.length+2*game.next.length)))
+ const stage=game&&(game.bronze.length?t('결승'):game.losers.length===2?L('3위 결정전','Third place','3位決定戦'):t('{0}강',Math.min(game.size,game.round.length+2*game.next.length)))
  const ready=status!=='fallback'&&pending&&[...pending.game.round,...pending.game.next,...pending.game.losers,...pending.game.bronze].every(id=>map.has(id))
  return <section className="worldcup-section cup" aria-label={t('Objekt 이상형 월드컵')}>
  <div className="worldcup-toolbar"><div><Eyebrow>OBJEKT WORLD CUP　 /　 {game&&mode?nameFor(member):'ALL SEASONS'}</Eyebrow><h2>{ids?t('최종 우승'):stage||L('나의 Objekt TOP 4','My Objekt Top 4','私のObjekt TOP 4')}</h2></div>
@@ -104,23 +104,23 @@ export default function WorldCup({top}:{top:string|null}){
  <div className="inline-actions">{top?<a className="button primary" href={href('objekt','worldcup')}>{t('월드컵 시작')}</a>:<>
  <button className="button outline" onClick={()=>show(null)}>{t('처음으로')}</button>
  <button className="button primary" disabled={!ok} onClick={start}>{t('다시 시작')}</button>
- {mode===1&&<button className="button outline" onClick={()=>{select(members[(members.findIndex(m=>m.id===member)+1)%24].id);show(null)}}>{L('다음 멤버','Next member','次のメンバー')} →</button>}</>}</div></>:game?<><div className="progress-block"><label htmlFor="cupBar">{t('선택 진행')}　{game.step} / {game.size}</label><progress id="cupBar" value={game.step} max={game.size}/></div>
+ {mode===1&&<button className="button outline" onClick={()=>{select(members[(members.findIndex(m=>m.id===member)+1)%24].id);show(null)}}>{L('다음 멤버','Next member','次のメンバー')} – </button>}</>}</div></>:game?<><div className="progress-block"><label htmlFor="cupBar">{t('선택 진행')}　{game.step} / {game.size}</label><progress id="cupBar" value={game.step} max={game.size}/></div>
  <div className="worldcup-match">{game.round.slice(0,2).map(id=>{
  const x=map.get(id)
  return x?<button className="worldcup-choice" key={id} onClick={()=>choose(id)}>
  <LazyImage src={x.image} backup={x.original} alt={recordText(x.title)} label={x.serial}/>
- <span>{x.members[0]} · {nameFor(x.members[0])}</span><strong>{x.season} {x.serial}</strong><span className="worldcup-pick">{t('이 카드 선택')}</span></button>:null
+ <span>{x.members[0]} {nameFor(x.members[0])}</span><strong>{x.season} {x.serial}</strong><span className="worldcup-pick">{t('이 카드 선택')}</span></button>:null
  })}</div></>:<div className="cupSetup">
- {ready&&<button className="button outline" onClick={()=>{change(pending.owner==='all'?0:1);if(pending.owner!=='all')select(pending.owner as MemberId);size([4,8,16,32,64,128].includes(pending.game.size)?pending.game.size:0);play(pending.game)}}>{L('이어서 하기','Resume','再開')} · {pending.owner}　{pending.game.step}/{pending.game.size}</button>}
- <div className="inline-actions">{[L('24인 대표전','24 Members','24人対戦'),L('한 멤버 역대전','Solo · All seasons','メンバー別歴代戦')].map((x,i)=><button key={x} className="button outline" aria-pressed={i===mode} onClick={()=>change(i)}>{x}</button>)}</div>
- {mode===0?<p>{L('전 시즌에서 멤버별 한 장씩 무작위 추첨 · 8장 부전승','One random card per member · 8 byes','全シーズンから各1枚を抽選 · 8枚はシード')}</p>:<>
- <select aria-label={L('멤버','Member','メンバー')} value={member} onChange={e=>select(e.target.value as MemberId)}>{members.map(m=><option key={m.id} value={m.id}>{m.id}　{nameFor(m.id)}　· {pools.get(m.id)?.length}</option>)}</select>
+ {ready&&<button className="button outline" onClick={()=>{change(pending.owner==='all'?0:1);if(pending.owner!=='all')select(pending.owner as MemberId);size([4,8,16,32,64,128].includes(pending.game.size)?pending.game.size:0);play(pending.game)}}>{L('이어서 하기','Resume','再開')} {pending.owner}　{pending.game.step}/{pending.game.size}</button>}
+ <div className="inline-actions">{[L('24인 대표전','24 Members','24人対戦'),L('한 멤버 역대전','Solo All seasons','メンバー別歴代戦')].map((x,i)=><button key={x} className="button outline" aria-pressed={i===mode} onClick={()=>change(i)}>{x}</button>)}</div>
+ {mode===0?<p>{L('전 시즌에서 멤버별 한 장씩 무작위 추첨 8장 부전승','One random card per member 8 byes','全シーズンから各1枚を抽選 8枚はシード')}</p>:<>
+ <select aria-label={L('멤버','Member','メンバー')} value={member} onChange={e=>select(e.target.value as MemberId)}>{members.map(m=><option key={m.id} value={m.id}>{m.id}　{nameFor(m.id)}　 {pools.get(m.id)?.length}</option>)}</select>
  <div className="inline-actions">{[4,8,16,32,64,128,0].map(n=><button key={n} className="button outline" disabled={n>pool.length} aria-pressed={n===limit} onClick={()=>size(n)}>{n?t('{0}강',n):L('전체','All','全て')+' '+pool.length}</button>)}</div>
- <p>{L('개인 카드만 참가 · 전체를 고르면 모든 시즌의 카드를 빠짐없이 사용해요','Solo cards only · All includes every season','個人カードのみ · 全てで全シーズンの全カードが参加')}</p></>}
- <strong>{count} {L('번 선택 · 3·4위 결정전 포함','picks including third place','回選択 · 3位決定戦を含む')}</strong>
+ <p>{L('개인 카드만 참가 전체를 고르면 모든 시즌의 카드를 빠짐없이 사용해요','Solo cards only All includes every season','個人カードのみ 全てで全シーズンの全カードが参加')}</p></>}
+ <strong>{count} {L('번 선택 3위 결정전 포함','picks including third place','回選択 3位決定戦を含む')}</strong>
  <button className="button primary" onClick={start} disabled={!ok||status==='fallback'}>{t('월드컵 시작')}</button>
  {status==='fallback'&&<button className="button outline" onClick={()=>DataSyncService.archive.refresh(true)}>{L('전체 도감 다시 불러오기','Retry full catalog','全図鑑を再読込')}</button>}
- {book[owner]&&<button className="button outline" onClick={()=>show(book[owner])}>{L('지난 결과','Last result','前回の結果')} · TOP 4</button>}
+ {book[owner]&&<button className="button outline" onClick={()=>show(book[owner])}>{L('지난 결과','Last result','前回の結果')} TOP 4</button>}
  <Eyebrow>{L('멤버별 TOP 4','Member TOP 4','メンバー別 TOP 4')}　{done.length} / 24</Eyebrow>
  <div className="cupMembers">{members.map(m=>{
  const win=map.get(book[m.id]?.[0])

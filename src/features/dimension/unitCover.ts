@@ -41,6 +41,6 @@ export async function drawUnitCover(context:PrintContext,width:number,height:num
       printText(context,portrait.name,px+8,py+h-12,w-16,18,'#fff4df',650)
     },html)
     printText(context,draft.concept,45,828,630,32,ink,650)
-    printText(context,`${draft.members.map(member=>member.id).join(' · ')}   /   ${draft.date}`,45,887,630,19,accent)
+    printText(context,`${draft.members.map(member=>member.id).join(' ')}   /   ${draft.date}`,45,887,630,19,accent)
   } finally {context.restore()}
 }

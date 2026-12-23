@@ -31,13 +31,13 @@ function Portrait({id,level}:{id:MemberCode;level:Level}){
   const member=memberIndex.get(id)!
   return <div className="daily-portrait">
     {!broken?<img style={{width:level==='normal'?'205%':'420%',transform:'translate(-'+x+'%,-'+y+'%)'}}
-      src={asset(view.high)} alt={t('멤버 사진 일부')} onError={()=>mark(true)}/>:<strong>{t('공개일 힌트')} · {member.reveal}</strong>}
+      src={asset(view.high)} alt={t('멤버 사진 일부')} onError={()=>mark(true)}/>:<strong>{t('공개일 힌트')} {member.reveal}</strong>}
     <span className="visually-hidden">{t('공개일 힌트')} {member.reveal}</span>
   </div>
 }
 function clueText(round:Extract<Round,{clue:string[]}>){
   if(round.type==='number'&&round.clue.length===2){
-    return round.clue.map(id=>nameFor(id as MemberCode)).join(' → ? → ')
+    return round.clue.map(id=>nameFor(id as MemberCode)).join(' – ? – ')
   }
   return round.clue.join('  ×  ')
 }
@@ -50,11 +50,11 @@ function Question({round,index,level,save}:{round:Round;index:number;level:Level
   useEffect(()=>{if(index>0)heading.current?.focus({preventScroll:true})},[index])
   return <div className="daily-question">
     <div className="daily-progress">{[0,1,2,3,4].map(n=><i key={n} className={n<=index?'lit':''}/>)}</div>
-    <div className="daily-line"><span className="eyebrow">{t(title[round.type])} · {t(levelName[level])}</span><span>0{index+1} / 05</span></div>
+    <div className="daily-line"><span className="eyebrow">{t(title[round.type])} {t(levelName[level])}</span><span>0{index+1} / 05</span></div>
     <h3 ref={heading} tabIndex={-1}>{t(label)}</h3>
     {round.type==='portrait'?<Portrait id={round.choices[round.answer[0]]} level={level}/>:
       'clue' in round?<p className="daily-clue">{clueText(round)}</p>:
-        <p className="daily-note">{t(round.type==='release'?'음원 발매일 기준':'Gravity 시작일과 음원 발매일 기준')} · KST</p>}
+        <p className="daily-note">{t(round.type==='release'?'음원 발매일 기준':'Gravity 시작일과 음원 발매일 기준')} KST</p>}
     <div className={'daily-choices'+(multiple?' chronology':'')}>
       {round.choices.map((choice,i)=>{
         const picked=pick.indexOf(i)
@@ -98,7 +98,7 @@ function Results({attempt,plan}:{attempt:Attempt;plan:Round[]}){
   const photo=plan[0]
   const portrait=photo.type==='portrait'?currentPortrait(photo.choices[photo.answer[0]]):null
   return <section className="daily-result">
-    <span className="eyebrow">DAILY EDITION · {t(levelName[level])}</span>
+    <span className="eyebrow">DAILY EDITION {t(levelName[level])}</span>
     <h3>{score} <small>/ 100</small></h3>
     <p>{t('다섯 문제 중 {0}개 정답',score/20)}</p>
     <div className="daily-actions">
@@ -108,19 +108,19 @@ function Results({attempt,plan}:{attempt:Attempt;plan:Round[]}){
     <p className="daily-note" role="status">{state==='copy'?<input aria-label={t('도전 링크 복사')} readOnly onFocus={e=>e.currentTarget.select()} value={link}/>:t(state==='saved'?'PNG 저장을 요청했어요':state==='saving'?'결과 카드를 만들고 있어요':state==='noexport'?'이 브라우저에서 PNG를 만들 수 없어요':state==='copied'?'링크를 복사했어요':'정답과 닉네임은 링크에 담지 않아요')}</p>
     <h4>{t('오늘의 정답')}</h4>
     {plan.map((q,i)=><details key={i}>
-      <summary>{'0'+(i+1)} · {t(title[q.type])} <strong>{t(hits[i]?'정답':'오답')}</strong></summary>
+      <summary>{'0'+(i+1)} {t(title[q.type])} <strong>{t(hits[i]?'정답':'오답')}</strong></summary>
       {'clue' in q&&q.clue.length>0&&<p>{clueText(q)}</p>}
       {q.answer.map(k=>{
         const option=q.choices[k]
-        return typeof option==='string'?<a key={k} href={href('members',option)}>{option} · {nameFor(option)} ↗</a>:
-          <a key={k} href={option.kind==='release'?href('archive','discography',{release:option.id}):href('archive','gravity',undefined,option.id)}>{option.day} · {recordText(option.name)} ↗</a>
+        return typeof option==='string'?<a key={k} href={href('members',option)}>{option} {nameFor(option)}</a>:
+          <a key={k} href={option.kind==='release'?href('archive','discography',{release:option.id}):href('archive','gravity',undefined,option.id)}>{option.day} {recordText(option.name)}</a>
       })}
-      {!hits[i]&&<p className="daily-note">{t('내 선택')} · {picks[i].map(k=>{
+      {!hits[i]&&<p className="daily-note">{t('내 선택')} {picks[i].map(k=>{
         const v=q.choices[k]
         return typeof v==='string'?nameFor(v):recordText(v.name)
-      }).join(' → ')}</p>}
+      }).join(' – ')}</p>}
     </details>)}
-    {portrait&&<p className="daily-note"><a href={portrait.source} target="_blank" rel="noreferrer">{t('사진 일부 사용')} · {portrait.credit} ↗</a></p>}
+    {portrait&&<p className="daily-note"><a href={portrait.source} target="_blank" rel="noreferrer">{t('사진 일부 사용')} {portrait.credit}</a></p>}
   </section>
 }
 function Scoreboard({level,day,attempt}:{level:Level;day:string;attempt?:Attempt}){
@@ -220,14 +220,14 @@ function Edition({day,token}:{day:string;token:string|null}){
         <p className="daily-note">{t('하루 한 번, 다섯 문제예요. 시작한 난이도로 자정 전까지 이어 풀 수 있어요')}</p>
         <div className="daily-levels">{(['normal','advanced'] as const).map((id,i)=><button type="button" key={id} aria-pressed={level===id} onClick={()=>set(id)}>
           <small>{i?'02 / ADVANCED':'01 / NORMAL'}</small><strong>{t(levelName[id])}</strong>
-          <span>{t(i?'눈매 한 조각 · 두 유닛의 공통 멤버 · 가까운 날짜 네 개':'사진과 S번호 · 한 유닛의 멤버 · 날짜 세 개')}</span></button>)}</div>
+          <span>{t(i?'눈매 한 조각 두 유닛의 공통 멤버 가까운 날짜 네 개':'사진과 S번호 한 유닛의 멤버 날짜 세 개')}</span></button>)}</div>
         <button className="button primary" type="button" disabled={!plan} onClick={()=>change({kind:'start',level})}>{t('오늘의 도전 시작')}</button>
       </>}
       {error||batch?.level===level&&!ok?<p className="daily-note" role="alert">{t('문제를 열지 못했어요. 다시 불러와 주세요')}</p>:
         !plan?<p role="status">{t('기록을 불러오는 중')}</p>:
         attempt&&position<5?<Question key={position} level={level} index={position} round={plan[position]} save={pick=>change({kind:'pick',device:attempt.device,pick,round:plan[position],position})}/>:
         attempt?<Results attempt={attempt} plan={plan}/>:null}
-      <a className="text-link" href={href('lab','quiz')}>{t('WAV 퀴즈로 연습하기')} ↗</a>
+      <a className="text-link" href={href('lab','quiz')}>{t('WAV 퀴즈로 연습하기')}</a>
     </div>
     <Scoreboard key={level} day={day} level={level} attempt={attempt}/>
   </div>

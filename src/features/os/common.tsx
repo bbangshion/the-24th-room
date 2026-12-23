@@ -29,7 +29,7 @@ export function useLocal<T>(key:string,initial:T){
 export const MemberSelect=({id,onChange,all=false,exclude}:{id:string;onChange:(s:MemberId)=>void;all?:boolean;exclude?:string})=>
   <select aria-label={L('멤버','Member','メンバー')} value={id} onChange={e=>onChange(e.target.value as MemberId)}>
     {all&&<option value="">{L('전체 멤버','All members','全メンバー')}</option>}
-    {members.filter(m=>m.id!==exclude).map(m=><option key={m.id} value={m.id}>{m.id} · {memberName(m)}</option>)}
+    {members.filter(m=>m.id!==exclude).map(m=><option key={m.id} value={m.id}>{m.id} {memberName(m)}</option>)}
   </select>
 export function CopyLink({url}:{url:string}){
   const [result,set]=useState('')

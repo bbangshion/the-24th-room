@@ -23,6 +23,6 @@ export function OriginalCaption({post}:{post:InstagramPost}){
   if(getLocale()==='ko'||!hangul.test(post.caption))return null
   const machine=post.caption.split('\n').some(s=>sourceCopy(s.replace(/(^|\s)#[^\s]+/gu,'$1').trim()))
   return <details className="source-text">
-    <summary>{machine&&t('자동 번역')+' · '}{t('원문')}</summary><p lang="ko">{post.caption}</p>
+    <summary>{machine&&t('자동 번역')+' '}{t('원문')}</summary><p lang="ko">{post.caption}</p>
   </details>
 }

@@ -16,7 +16,7 @@ test('entry windows stay distinct from events and shows link to the broadcast',a
  const rows=root.locator('.calendar-result')
  await expect(rows.filter({hasText:'2027-02-13'})).toHaveCount(4)
  await root.getByLabel('일정 분류').selectOption('music-show')
- await rows.filter({hasText:'음악중심'}).first().getByText('무대·직캠 모아보기',{exact:false}).click()
+ await rows.filter({hasText:'음악중심'}).first().getByText('무대 직캠 모아보기',{exact:false}).click()
  await expect(page.locator('.show-days time').first()).toBeVisible({timeout:15000})
  await expect(page.locator('.show-days time')).toHaveCount(1)
 })

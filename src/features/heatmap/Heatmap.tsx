@@ -14,7 +14,7 @@ const additional={grand:'Grand',event:'Event',special:'Special',game:'게임 배
 const notes:Record<Metric,string>={
   member:'콘텐츠에 함께 색인된 멤버마다 한 건씩 집계',
   gravity:'참여가 확인된 멤버와 결과로 연결된 디멘션을 기준으로 집계',
-  badge:'본편 시즌 종료 시점의 게임 배지 기준 · 콘텐츠 유형에서 베네핏 비교',
+  badge:'본편 시즌 종료 시점의 게임 배지 기준 콘텐츠 유형에서 베네핏 비교',
 }
 
 export default function Heatmap() {
@@ -40,7 +40,7 @@ export default function Heatmap() {
       <Select label={t('X축 분류')} value={axis} onChange={updateAxis} choices={Object.entries(axes).map(([key,label])=>[key,t(label)])}/>
       <Select label={t('Y축 지표')} value={metric} onChange={updateMetric} choices={Object.entries(metrics).map(([key,label])=>[key,t(label)])}/>
     </div>
-    <p className="feed-note">{t(notes[metric])}{axis==='dimension' && ` · ${t('원문 연결이 있는 디멘션만 반영')}`}</p>
+    <p className="feed-note">{t(notes[metric])}{axis==='dimension' && ` ${t('원문 연결이 있는 디멘션만 반영')}`}</p>
     {metric==='member'&&<FeedNote fallback={archive.status==='fallback'||videos.status==='fallback'}/>}
     {columns.length?<>
       <div className="heatmap-key"><span>{t('열 안의 숫자는 멤버별 실제 집계')}</span><div aria-label={t('히트맵 색상 범위')}>
@@ -55,14 +55,14 @@ export default function Heatmap() {
               const intensity=count ? .14+.86*Math.sqrt(count/matrix.max) : 0
               return <td key={column.key}><button type="button" data-empty={count===undefined||undefined} data-strong={intensity>=.64||undefined}
                 aria-pressed={focus?.id===member.id&&focus.key===column.key}
-                aria-label={`${memberName(member,locale)} · ${column.label} · ${count===undefined?t('연결 자료 없음'):number.format(count)}`}
+                aria-label={`${memberName(member,locale)} ${column.label} ${count===undefined?t('연결 자료 없음'):number.format(count)}`}
                 style={styleVar('--heat',String(intensity))}
                 onClick={()=>setFocus({id:member.id,key:column.key})}>{count===undefined?'–':number.format(count)}</button></td>
             })}</tr>)}</tbody>
         </table>
       </div>
       <p aria-live="polite" className="heatmap-status">{selectedMember&&selectedColumn ?
-        `${selectedMember.id} ${memberName(selectedMember,locale)} · ${selectedColumn.label} · ${selectedCount===undefined?t('연결 자료 없음'):number.format(selectedCount)}`:
+        `${selectedMember.id} ${memberName(selectedMember,locale)} ${selectedColumn.label} ${selectedCount===undefined?t('연결 자료 없음'):number.format(selectedCount)}`:
         t('셀을 고르면 집계값을 확인할 수 있어요')}</p>
     </>:<Empty>{t('이 조합에서 확인할 수 있는 집계가 없어요')}</Empty>}
   </section>

@@ -44,7 +44,7 @@ export default function LivePulseBar() {
   const latestTrack=music.status==='available'?[...music.value].sort((a,b)=>b.at.localeCompare(a.at))[0]:null
   return <section className="live-pulse" aria-labelledby="live-pulse-title">
     <header className="live-region-header"><div><span className="eyebrow">{t('아카이브 관측')}</span><h2 id="live-pulse-title">LIVE PULSE</h2></div>
-      <a href={href('objekt','live')} className="text-link">{t('발행·민팅')}<ArrowUpRight size={15} aria-hidden/></a>
+      <a href={href('objekt','live')} className="text-link">{t('발행·민팅')}</a>
     </header>
     <div className="pulse-readings">
       <article><h3>{t('오늘 추가')}</h3>
@@ -56,12 +56,12 @@ export default function LivePulseBar() {
           const reading=measured.get(video.id)
           const title=recordText(reading?.title??video.title)
           return <li key={video.id}>
-            <button type="button" className="pulse-watch" aria-label={t('동영상 재생')+' · '+title} title={title}
+            <button type="button" className="pulse-watch" aria-label={t('동영상 재생')+' '+title} title={title}
               onClick={()=>setPlaying({id:video.id,title,channel:'tripleS official',members:[],kind:'official',official:true})}>
               <VideoThumbnail id={video.id} label="MV"/><Play size={19} fill="currentColor" aria-hidden/>
             </button>
             <div>{reading?<><strong className="live-number">{format(reading.views)}</strong>
-              <time dateTime={reading.at}>{reading.stale?t('최근 확인 값')+' · ':''}{kstTimestamp(reading.at)}</time></>
+              <time dateTime={reading.at}>{reading.stale?t('최근 확인 값')+' ':''}{kstTimestamp(reading.at)}</time></>
               :<span className="live-muted">{t('수집 확인 중')}</span>}</div>
           </li>
         })}</ul>
@@ -69,7 +69,7 @@ export default function LivePulseBar() {
       </article>
       <article><AppleMusicChart snapshot={charts}/>
         {latestTrack?<><a className="pulse-track" href={latestTrack.source} target="_blank" rel="noopener noreferrer">
-          <span>{recordText(latestTrack.title)} · {latestTrack.publisher}</span>
+          <span>{recordText(latestTrack.title)} {latestTrack.publisher}</span>
           <strong className="live-number">{t(latestTrack.unit==='rank'?'순위 {0}위':'재생 {0}회',format(latestTrack.value))}</strong>
         </a><time dateTime={latestTrack.at}>{kstTimestamp(latestTrack.at)}</time></>:null}
       </article>

@@ -1,3 +1,4 @@
+import {registerCopy as addCaptions} from '../../i18n/locale'
 import { MemberPhotos } from './PortraitIndex'
 import { memberName, memberFullName, optionsForMembers, recordText } from '../../i18n/records'
 import { t, getLocale } from '../../i18n/locale'
@@ -16,7 +17,7 @@ import { useFeed } from '../../data/DataSyncService'
 import type { Member, MemberId, Objekt } from '../../data/model'
 import { matchWords, searchText, sortedOptions } from '../../data/search'
 
-const memberTabs=[['profile','프로필'],['history','활동 연대기'],['gallery','사진 · 영상'],['objekt','Objekt · 디스코그래피'],['dna','DNA']] as const
+const memberTabs=[['profile','프로필'],['history','활동 연대기'],['gallery','사진 영상'],['objekt','Objekt 디스코그래피'],['dna','DNA']] as const
 const any = ['all','전체'] as const
 function Directory() {
   const [q,setQ]=useState('')
@@ -26,9 +27,9 @@ function Directory() {
   const visible=members.filter(m=>matchWords(searchText(`${m.id} S${m.index} ${m.ko} ${m.en} ${m.ja} ${m.fullName} ${m.fullNameEn}`),search)&&
     (filter==='all'||(filter==='studio'?!!m.feature:m.representative===filter)))
   return <div className="wrap page">
-    <Heading tag="MEMBER ARCHIVES" title="Members" description={t('S01부터 S24까지 · 프로필과 디멘션, 사진과 영상')}/>
+    <Heading tag="MEMBER ARCHIVES" title="Members" description={t('서연이부터 지연이까지, 보고 싶은 멤버를 골라보세요')}/>
     <div className="feature-archives" aria-label={t('멤버 개인 아카이브')}>{studioMembers.map(member=><a href={href('members',member.id)} key={member.id}>
-      <MemberPortrait member={member}/><div><Eyebrow>{member.feature?.label}</Eyebrow><strong>{memberName(member)}</strong><span>{member.id} · {member.en}</span></div><ArrowRight size={18} aria-hidden/>
+      <MemberPortrait member={member}/><div><Eyebrow>{member.feature?.label}</Eyebrow><strong>{memberName(member)}</strong><span>{member.id} {member.en}</span></div>
     </a>)}</div>
     <div className="filters"><TextSearch label={t('멤버 검색')} value={q} onChange={setQ} placeholder={t('이름, 영문명 또는 S넘버')}/><Select label={t('멤버 바로가기')} value="" onChange={id=>{if(id)window.location.hash=href('members',id)}} choices={[["",t('멤버 선택')],...optionsForMembers()]}/></div>
     <Tabs label={t('디멘션으로 멤버 필터')} value={filter} onChange={setFilter} choices={filters}/>
@@ -42,11 +43,11 @@ function Profile({member}:{member:Member}) {
   const rep=dimensionIndex.get(member.representative)
   return <div className="member-tab-body">
     <dl className="profile-details">
-      <div><dt>{t('S넘버 · 합류 순서')}</dt><dd>{member.id} · {member.index}{t('번째')}</dd></div>
+      <div><dt>{t('S넘버 · 합류 순서')}</dt><dd>{member.id} {member.index}{t('번째')}</dd></div>
       <div><dt>{t('본명')}</dt><dd>{memberFullName(member)}{memberFullName(member)!==member.fullNameEn && <small>{member.fullNameEn}</small>}</dd></div>
       <div><dt>{t('공개일')}</dt><dd><External href={member.revealSource}>{dateText(member.reveal)}</External></dd></div>
       <div><dt>{t('생일')}</dt><dd>{dateText(member.birth)}</dd></div>
-      <div><dt>{t('대표 디멘션')}</dt><dd>{rep && <a className="text-link" href={href('archive','dimensions',{dimension:rep.id})}>{recordText(rep.title)}<ArrowRight size={15} aria-hidden/></a>}</dd></div>
+      <div><dt>{t('대표 디멘션')}</dt><dd>{rep && <a className="text-link" href={href('archive','dimensions',{dimension:rep.id})}>{recordText(rep.title)}</a>}</dd></div>
       <div><dt>{t('시그니처 컬러')}</dt><dd><i className="color-swatch" style={{background:member.color}} aria-hidden/>{member.colorName}<small>{member.color}</small></dd></div>
     </dl>
     <SectionTitle tag="DIMENSIONS" title={t('참여 디멘션')}/>
@@ -109,12 +110,12 @@ function MemberPage({member,tab,fan}:{member:Member;tab:string;fan:boolean}) {
   const wav=useWav()
   const starred=wav.favorites.includes(member.id)
   return <div className="wrap page member-detail">
-    <div className="member-top"><a href={href('members')} className="text-link"><ArrowLeft size={17} aria-hidden/>{t('멤버 목록')}</a><Select label={t('멤버 변경')} value={member.id} onChange={id=>{window.location.hash=href('members',id,fan?{source:'fan'}:undefined,tab)}} choices={optionsForMembers()}/></div>
+    <div className="member-top"><a href={href('members')} className="text-link">{t('멤버 목록')}</a><Select label={t('멤버 변경')} value={member.id} onChange={id=>{window.location.hash=href('members',id,fan?{source:'fan'}:undefined,tab)}} choices={optionsForMembers()}/></div>
     <div className="member-masthead" style={{borderColor:member.room.accent}}>
       <div className="profile-print"><MemberPortrait member={member} high/><PortraitCredit member={member}/></div>
-      <div className="member-identity"><Eyebrow>{member.id} · {member.feature?.label || 'MEMBER ARCHIVE'}</Eyebrow><h1 tabIndex={-1}>{getLocale()==='ja'?member.ja:member.en}</h1><p>{memberFullName(member)}{getLocale()==='ko'&&<span>{member.ja}</span>}</p><div className="inline-actions">
+      <div className="member-identity"><Eyebrow>{member.id} {member.feature?.label || 'MEMBER ARCHIVE'}</Eyebrow><h1 tabIndex={-1}>{getLocale()==='ja'?member.ja:member.en}</h1><p>{memberFullName(member)}{getLocale()==='ko'&&<span>{member.ja}</span>}</p><div className="inline-actions">
         <button type="button" className="button outline" aria-pressed={starred} onClick={()=>toggleFavorite(member.id)}><Heart size={17} aria-hidden fill={starred?'currentColor':'none'}/>{starred?t('최애 등록됨'):t('최애 등록')}</button>
-        <a href={href('exhibition',member.id)} className="button primary">{member.room.title}<ArrowRight aria-hidden size={17}/></a></div>
+        <a href={href('exhibition',member.id)} className="button primary">{member.room.title}</a></div>
         <div className="inline-actions"><TextLink href={href('home','os',{member:member.id},'desk')}>WAV OS</TextLink><TextLink href={href('members',member.id,{source:'fan'},'gallery')}>{t('팬 직캠')}</TextLink>
         {member.feature && <TextLink href={member.feature.url} external>{t('기존 아카이브 원문')}</TextLink>}</div>
       </div>
@@ -128,3 +129,10 @@ export default function Members({route}:{route:IntranetRoute}) {
   const tab=memberTabs.some(([id])=>id===route.detail)?route.detail!:'profile'
   return member?<MemberPage key={member.id} member={member} tab={tab} fan={tab==='gallery'&&route.query.get('source')==='fan'}/>:<Directory/>
 }
+
+addCaptions({
+  "서연이부터 지연이까지, 보고 싶은 멤버를 골라보세요": [
+    "From SeoYeon to JiYeon, pick a member to catch up with",
+    "ソヨンからジヨンまで、会いたいメンバーを選んでください"
+  ]
+})

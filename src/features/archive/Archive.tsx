@@ -1,3 +1,5 @@
+import './section.css'
+import {registerCopy as addCaptions} from '../../i18n/locale'
 import '../../i18n/v7-nav'
 import { memberNames, nameFor, optionsForMembers, recordText } from '../../i18n/records'
 import { t } from '../../i18n/locale'
@@ -66,8 +68,8 @@ function Search({params}:{params:URLSearchParams}) {
           }else if(e.key==='Escape')highlight(-1)
         }}/>
     </span></label>
-    {!query&&!filters.record&&<div className="command-examples">{examples.slice(0,3).map(s=><button className="small-link" type="button" key={s} onClick={()=>change(t(s))}>{t(s)} ↗</button>)}</div>}
-    <p className="feed-note">{t('착장은 확인한 사진만 검색돼요. 날짜에 전후를 붙이면 앞뒤 3일을 찾아요')} · {t('단체 사진의 착장 태그는 사진 전체를 기준으로 해요')}</p>
+    {!query&&!filters.record&&<div className="command-examples">{examples.slice(0,3).map(s=><button className="small-link" type="button" key={s} onClick={()=>change(t(s))}>{t(s)}</button>)}</div>}
+    <p className="feed-note">{t('착장은 확인한 사진만 검색돼요. 날짜에 전후를 붙이면 앞뒤 3일을 찾아요')} {t('단체 사진의 착장 태그는 사진 전체를 기준으로 해요')}</p>
     <div className="filters archive-filters"><Select label={t('자료 유형')} value={filters.kind} onChange={kind=>update({kind})} choices={kinds}/>
       <Select label={t('멤버')} value={filters.member} onChange={member=>update({member})} choices={[all,...optionsForMembers()]}/>
       <Select label={t('디멘션')} value={filters.dimension} onChange={dimension=>update({dimension})} choices={[all,...dimensionOptions]}/>
@@ -78,11 +80,11 @@ function Search({params}:{params:URLSearchParams}) {
     <p className="result-count" aria-live="polite">{!response?t('검색 결과를 불러오는 중'):response.failed?t('검색 인덱스를 열 수 없어요'):t('검색 결과 {0}건',formatted(response.total??0))}</p>
     <div className="search-results" id="archive-results" ref={section}>{rows.map((row,i)=>{
       const media=row.preview
-      const meta=media?.kind==='objekt'?media.season+' · '+media.klass:media?.kind==='photo'?row.era??memberNames(row.members):
+      const meta=media?.kind==='objekt'?media.season+' '+media.klass:media?.kind==='photo'?row.era??memberNames(row.members):
         media?videoLabels[media.kind]:row.dimension?dimensionIndex.get(row.dimension)?.title:memberNames(row.members)
       const body=<><span className="meta-label">{t(kind[row.type])}</span>
-        <div><strong>{row.type==='member'?row.id+' '+memberNames(row.members):recordText(row.title)}</strong><span>{recordText(meta)}{row.reasons.length?' · '+row.reasons.map(k=>t(badges[k])).join(' · '):''}</span></div>
-        <span className="row-date">{row.date?dateText(row.date):''}</span><ArrowUpRight size={17} aria-hidden/></>
+        <div><strong>{row.type==='member'?row.id+' '+memberNames(row.members):recordText(row.title)}</strong><span>{recordText(meta)}{row.reasons.length?' '+row.reasons.map(k=>t(badges[k])).join(' '):''}</span></div>
+        <span className="row-date">{row.date?dateText(row.date):''}</span></>
       const item={className:'result-row',id:'hit-'+i,'data-cursor':focus===i}
       const key=row.type+':'+row.id
       return media?<button key={key} type="button" {...item} onClick={()=>setSelected(media)}>{body}</button>:
@@ -126,7 +128,7 @@ function Dimensions({ initial, gravity }: {initial:string|null;gravity:string|nu
   const labels:Record<string,string>={dimension:t('유닛 디멘션'),project:t('프로젝트'),group:t('그룹'),collaboration:t('합작'),performance:t('투어 유닛'),'release-lineup':t('가창 조합')}
   return <section aria-label={t('디멘션 목록')}><div className="filters"><TextSearch label={t('디멘션 검색')} value={q} onChange={setQ}/><Select label={t('디멘션 선택')} value={selected} onChange={setSelected} choices={[all,...dimensionOptions]}/></div>
     {!filtered.length&&<Empty>{t('해당하는 디멘션이 없어요')}</Empty>}<div className="dimension-list">{filtered.map(row=><article key={row.id}>
-      <div className="dimension-title"><Eyebrow>{labels[row.kind] || row.kind} · {dateText(row.date)}</Eyebrow><h2>{recordText(row.title)}</h2>{row.highlight&&<p>{recordText(row.highlight)}</p>}</div>
+      <div className="dimension-title"><Eyebrow>{labels[row.kind] || row.kind} {dateText(row.date)}</Eyebrow><h2>{recordText(row.title)}</h2>{row.highlight&&<p>{recordText(row.highlight)}</p>}</div>
       <div className="dimension-roster">{row.members.map(id=><a key={id} className="small-link" href={href('members',id)}>{nameFor(id)}</a>)}</div>
       <TextLink href={row.source} external>{t('출처 보기')}</TextLink>
       <GravityBacklinks items={backlinks.get(`dimension:${row.id}`)} selected={selected===row.id ? gravity : undefined}/>
@@ -147,7 +149,7 @@ function Sources() {
   const data=useFeed('latest')
   const coverage=data.value.coverage
   const links=[[t('tripleS 공식 채널'),'https://www.youtube.com/channel/UCJnL-TBcsYrF2SLs7tmiC8Q'],[t('tripleS Japan 공식 프로필'),core.officialProfile],
-    ['Sony Music Japan','https://www.sonymusic.co.jp/artist/tripleS/'],[t('WAV ARCHIVE 공개 저장소'),'https://github.com/bbangshion/wav-archive'],['Apollo · COSMO Gravity','https://apollo.cafe/gravity'],
+    ['Sony Music Japan','https://www.sonymusic.co.jp/artist/tripleS/'],[t('WAV ARCHIVE 공개 저장소'),'https://github.com/bbangshion/wav-archive'],['Apollo COSMO Gravity','https://apollo.cafe/gravity'],
     [t('Objekt 공개 카탈로그'),'https://objekt.top/'],[t('멤버 대표 컬러 자료'),core.colorSource]]
   return <section className="sources-page"><SectionTitle tag="SOURCE INDEX" title={t('자료 출처')}/><p className="feed-note">{t('등록일·공개일·공연일은 항목별 출처를 기준으로 표기')}</p>
     <div className="dimension-links">{links.map(([label,url])=><TextLink key={label} href={url} external>{label}</TextLink>)}</div>
@@ -158,7 +160,7 @@ function Sources() {
 
 export default function Archive({route}:{route:IntranetRoute}) {
   const panel=route.part && tabs.has(route.part)?route.part:'search'
-  return <div className="wrap page archive-page"><Heading tag="WAV ARCHIVE" title="The Archive" description={t('멤버, 디멘션, 영상과 활동 기록을 한곳에서')}/>
+  return <div className="wrap page archive-page"><Heading tag="WAV ARCHIVE" title="The Archive" description={t('처음 본 무대도, 몇 번씩 돌려본 시그널도 여기 모았어요')}/>
     <nav className="tabs route-tabs" aria-label={t('WAV ARCHIVE 메뉴')}>{archiveTabs.map(([id,title])=><a key={id} href={href('archive',id)} aria-current={id===panel?'page':undefined}>{t(title)}</a>)}</nav>
     <div className="feature-body" key={panel==='era'?panel:panel+route.query.toString()}>
       {panel==='search'?<Search params={route.query}/>:panel==='schedule'?<Schedule initial={route.query.get('date')} activeEvent={route.query.get('event')}/>:panel==='gravity'?<Gravity params={route.query} detail={route.detail}/>:
@@ -167,3 +169,10 @@ export default function Archive({route}:{route:IntranetRoute}) {
     </div>
   </div>
 }
+
+addCaptions({
+  "처음 본 무대도, 몇 번씩 돌려본 시그널도 여기 모았어요": [
+    "From your first stage to the SIGNAL you keep replaying",
+    "初めて見たステージも、何度も見返したSIGNALもここに"
+  ]
+})

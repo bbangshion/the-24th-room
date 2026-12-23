@@ -59,7 +59,7 @@ export async function saveChemistryPrint(result: ChemistryResult, facts: readonl
     text(value,92,y+106,44,color.ink,1256)
   })
   line(1654)
-  text('THE 24TH PLATFORM · CREATED BY @bbangshion',92,1730,28,color.soft,1256)
+  text('THE 24TH PLATFORM CREATED BY @bbangshion',92,1730,28,color.soft,1256)
   const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,'image/png'))
   if (!blob) return false
   saveFile(`24TH-CHEMISTRY-${result.pair.join('-')}.png`,blob)

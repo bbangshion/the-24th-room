@@ -130,6 +130,7 @@ test('Base • 7d, partial failure, BaseScan and a keyboard-driven edition chart
   await expect(market.locator('dd').first()).toHaveText('+1')
   await market.locator('.market-windows button').last().click()
   await expect(market.locator('dd').first()).toHaveText('+168')
+  await expect(market.locator('.sweeps a')).toContainText('채원 Divine02 101Z')
   await expect(market.locator('.sweeps a')).toHaveAttribute('href','https://basescan.org/tx/'+tx)
   await widthOK(page)
   await market.screenshot({path:info.outputPath('market.png')})

@@ -17,10 +17,10 @@ export function SectionTitle({ tag, title, children }: { tag?: string; title: st
   return <div className="section-heading"><div>{tag && <Eyebrow>{tag}</Eyebrow>}<h2>{title}</h2></div>{children}</div>
 }
 export function TextLink({ href, children, external = false, className = '' }: { href: string; children: ReactNode; external?: boolean; className?: string }) {
-  return <a className={`text-link ${className}`} href={href} {...(external ? {target:'_blank', rel:'noopener noreferrer'} : {})}>{children}{external ? <ArrowUpRight aria-hidden size={15} /> : <ArrowRight aria-hidden size={15} />}</a>
+  return <a className={`text-link ${className}`} href={href} {...(external ? {target:'_blank', rel:'noopener noreferrer'} : {})}>{children}</a>
 }
 export function External({ href, children, className = '' }: { href: string; children: ReactNode; className?: string }) {
-  return <a href={href} target="_blank" rel="noopener noreferrer" className={className}>{children}<ArrowUpRight aria-hidden size={14} /></a>
+  return <a href={href} target="_blank" rel="noopener noreferrer" className={className}>{children}</a>
 }
 export function Empty({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return <div className="empty" role="status"><p>{children}</p>{action}</div>

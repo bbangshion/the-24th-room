@@ -25,7 +25,7 @@ export default function AppleMusicChart({snapshot}:{snapshot:ChartSnapshot|null}
           <span className="live-number chart-rank">{track.rank}</span>
           <span><strong>{recordText(track.name)}</strong><small>{recordText(track.artist)}</small></span>
         </a></li>)}</ol> : <span className="live-muted">{t('이번 Top 100에 진입한 tripleS 곡이 없어요')}</span>}
-      <time dateTime={chart.publishedAt}>{t('차트 발표')} · {kstTimestamp(chart.publishedAt)}</time>
+      <time dateTime={chart.publishedAt}>{t('차트 발표')} {kstTimestamp(chart.publishedAt)}</time>
     </> : <span className="live-muted">{t('차트 확인 중')}</span>}
   </>
 }

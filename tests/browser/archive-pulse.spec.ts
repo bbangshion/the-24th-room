@@ -47,7 +47,7 @@ test('Objekt periods separate validated mint, transfer and unavailable spin cove
   await expect(metrics.getByRole('button',{name:/민팅 29/})).toBeVisible()
   await expect(metrics.getByRole('button',{name:/스핀/})).toBeDisabled()
   await metrics.getByRole('button',{name:/전송 13/}).click()
-  await expect(activity.getByText('전송 · 24시간',{exact:true})).toBeVisible()
+  await expect(activity.getByText('전송 24시간',{exact:true})).toBeVisible()
   await expect(activity.getByRole('link',{name:/S21/})).toHaveAttribute('href','#/members/S21')
   await activity.getByRole('button',{name:'7일',exact:true}).click()
   await expect(activity.getByText('이 기간의 집계가 아직 확인되지 않았어요')).toBeVisible()

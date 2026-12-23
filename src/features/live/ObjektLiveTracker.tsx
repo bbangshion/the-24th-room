@@ -36,7 +36,7 @@ export default function ObjektLiveTracker() {
     <MarketPanel/>
     <ObjektActivityPanel origin={feed?.pulseBase} backup={feed?.activity}/>
     {ledger&&observed.status==='available'?<div className="live-ledger">
-      <p className="live-source">{retained||Date.now()>Date.parse(observed.freshUntil)?t('최근 확인 값')+' · ':''}
+      <p className="live-source">{retained||Date.now()>Date.parse(observed.freshUntil)?t('최근 확인 값')+' ':''}
         <time dateTime={ledger.from}>{kstTimestamp(ledger.from)}</time> – <time dateTime={ledger.to}>{kstTimestamp(ledger.to)}</time>
         <a href={ledger.source} target="_blank" rel="noopener noreferrer">{t('원장 출처')}</a></p>
       <div className="tracker-columns">
@@ -47,7 +47,7 @@ export default function ObjektLiveTracker() {
           <a href={href('objekt','catalog',{q:row.title})}>{row.title}</a><span className="live-number">{number.format(row.units)}</span>
         </li>)}</ol></section>}
         {!!ledger.rarity.length&&<section><h3>{t('확인된 유통량')}</h3><ul>{ledger.rarity.map(row=><li key={row.id}>
-          <a href={href('objekt','catalog',{q:row.title,season:row.season})}>{row.title} · {row.season}</a>
+          <a href={href('objekt','catalog',{q:row.title,season:row.season})}>{row.title} {row.season}</a>
           <span className="live-number">{number.format(row.supply)}</span>
         </li>)}</ul></section>}
       </div>
@@ -74,7 +74,7 @@ function MemberEditions({catalogue,number}:{catalogue:CatalogueSnapshot;number:I
       <option value="">{t('전체 시즌')}</option>{catalogue.seasons.map(row=><option key={row.name}>{row.name}</option>)}
     </select></label>
     <ol className="objekt-member-editions">{rows.map(row=><li key={row.id}>
-      <a href={href('members',row.id)}>{row.id} · {nameFor(row.id)}</a><span className="live-number">{number.format(row.count)}</span>
+      <a href={href('members',row.id)}>{row.id} {nameFor(row.id)}</a><span className="live-number">{number.format(row.count)}</span>
     </li>)}</ol>
   </section>
 }
