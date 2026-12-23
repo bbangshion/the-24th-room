@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ArrowUpRight, Maximize2 } from 'lucide-react'
 import { href } from '../../app/routes'
 import { kstTimestamp } from '../../app/dates'
@@ -51,7 +51,15 @@ export default function ObjektMinute({origin,backup}:{origin?:string;backup:Obje
   const [filter,setFilter]=useState<ActivityMetric|'all'>('all')
   const [extra,setExtra]=useState<string>()
   const [focus,setFocus]=useState<Selection|null>(null)
-  const read=useObjektMinute(origin)
+  const [attempt,retry]=useState(0)
+  const [now,tick]=useState(Date.now)
+  useEffect(()=>{
+    function update(){if(!document.hidden)tick(Date.now())}
+    const timer=window.setInterval(update,15000)
+    document.addEventListener('visibilitychange',update)
+    return ()=>{window.clearInterval(timer);document.removeEventListener('visibilitychange',update)}
+  },[])
+  const read=useObjektMinute(origin,attempt)
   const sample=read?.value
   const fallback=backup?.chain==='base'&&backup.recent.length&&(!sample||backup.through>sample.through)?backup:null
   const through=fallback?.through??sample?.through
@@ -67,15 +75,20 @@ export default function ObjektMinute({origin,backup}:{origin?:string;backup:Obje
   const rows=useMemo(()=>current?current.slice(0,extraKey===extra?32:8):filter==='all'?full:full.filter(r=>r.metric===filter),[full,filter,current,extraKey,extra])
   const cards=useCardImages(rows)
   if(!supabaseOrigin(origin)&&!fallback)return null
+  const lag=through?Math.max(0,Math.floor((now-Date.parse(through))/60000)):0
   const stale=!!(fallback||read?.failed||sample?.retrying||through&&Date.now()-Date.parse(through)>5*60000)
   const number=new Intl.NumberFormat(locale)
   const shown=filter!=='all'&&minute&&current?t('이 1분 동안 {0}장 중 {1}장',number.format(minute.counts[filter]),number.format(rows.length)):t('종류별 최신 4장')
-  const day=kst(new Date().toISOString()).slice(0,10)
+  const day=kst(new Date(now).toISOString()).slice(0,10)
   return <section className="minute" aria-labelledby="minute-title">
     <header className="minute-title">
       <h3 id="minute-title">{t('Objekt 전송·스핀')}</h3>
       <span className="minute-status" data-active={!!through&&!stale}>{stale?t('최근 확인 값'):through?t('1분마다 확인'):t('수집 확인 중')}</span>
     </header>
+    <div className="sync23">
+      <span>{through?<>{locale==='ko'?'집계 기준':locale==='ja'?'集計時刻':'Data through'} <time dateTime={through}>{kstTimestamp(through)}</time>{lag>=5&&<strong> {number.format(lag)}{locale==='ko'?'분 전':locale==='ja'?'分前':' min ago'}</strong>}</>:read?.failed?(locale==='ko'?'연결을 확인해 주세요':locale==='ja'?'接続を確認してください':'Check your connection'):null}</span>
+      {stale&&supabaseOrigin(origin)&&<button type="button" onClick={()=>retry(i=>i+1)}>{locale==='ko'?'다시 확인':locale==='ja'?'再確認':'Refresh'}</button>}
+    </div>
     <div className="minute-meta">
       {minute?<time dateTime={minute.start}>{kstTimestamp(minute.start)} {t('1분간 집계')}</time>:
         <span>{fallback?t('최근 활동'):t('첫 1분 집계를 기다리고 있어요')}</span>}

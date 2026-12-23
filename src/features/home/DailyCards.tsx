@@ -7,10 +7,13 @@ import {memberName} from '../../i18n/records'
 import {useLocale} from '../../i18n/locale'
 import {LazyImage} from '../../components/ui'
 import {selection,turn} from './dailyPick'
+import {useWav} from '../../app/wavState'
 import {href} from '../../app/routes'
 import './dailyCards.css'
 const Detail=lazy(()=>import('../objekt/ObjektCards').then(m=>({default:m.ObjektModal})))
 export default function DailyCards(){
+ const {owned,wish}=useWav()
+ const [attempt,retry]=useState(0)
  const [date,setDate]=useState(kstDay)
  const [result,set]=useState<{date:string;cards:Objekt[]}>()
  const [open,show]=useState<Objekt>()
@@ -32,6 +35,9 @@ export default function DailyCards(){
  },[])
  useEffect(()=>{
    const abort=new AbortController()
+   const timeout=window.setTimeout(()=>{abort.abort();set({date,cards:[]})},10000)
+   function again(){if(!document.hidden)retry(n=>n+1)}
+   window.addEventListener('online',again)
    fetch(asset('data/daily-objekt/'+member+'.json'),{signal:abort.signal,cache:'no-cache'}).then(r=>{
      if(!r.ok)throw Error()
      return r.json()
@@ -39,8 +45,9 @@ export default function DailyCards(){
      const cards=selection(rows.filter(c=>c.kind==='objekt'&&c.members.length===1&&c.members[0]===member&&c.image),cycle)
      if(!abort.signal.aborted)set({date,cards})
    }).catch(()=>{if(!abort.signal.aborted)set({date,cards:[]})})
-   return ()=>abort.abort()
- },[date,member,cycle])
+   .finally(()=>clearTimeout(timeout))
+   return ()=>{clearTimeout(timeout);abort.abort();window.removeEventListener('online',again)}
+ },[date,member,cycle,attempt])
  const cards=result?.date===date?result.cards:undefined
  return <section className="todayCards" aria-labelledby="todays-title">
   <header><div><time dateTime={date}>{dateText(date)} KST</time><h2 id="todays-title">{label}</h2></div>
@@ -49,8 +56,9 @@ export default function DailyCards(){
    {!cards?[0,1,2].map(i=><i aria-hidden key={i}/>):cards.length===3?cards.map(card=>
     <button key={card.id} type="button" aria-label={card.title} aria-haspopup="dialog" onClick={()=>show(card)}>
       <LazyImage as="span" src={card.image} backup={card.original} alt="" label={card.serial}/>
+      {(owned[card.id]||wish[card.id])&&<small>{owned[card.id]?(lang==='ko'?'소장':lang==='ja'?'所持':'Owned'):(lang==='ko'?'위시':lang==='ja'?'希望':'Wish')}</small>}
       <span>{card.season}</span><strong>{card.serial}</strong>
-    </button>):<a href={href('objekt','catalog',{member})}>{lang==='ko'?'도감에서 보기':lang==='ja'?'図鑑を見る':'View catalogue'}</a>}
+    </button>):<div className="retry23"><a href={href('objekt','catalog',{member})}>{lang==='ko'?'도감에서 보기':lang==='ja'?'図鑑を見る':'View catalogue'}</a><button type="button" onClick={()=>{set(undefined);retry(n=>n+1)}}>{lang==='ko'?'다시 불러오기':lang==='ja'?'再読み込み':'Retry'}</button></div>}
   </div>
   {open&&<Suspense fallback={<progress/>}><Detail item={open} onClose={()=>show(undefined)}/></Suspense>}
  </section>

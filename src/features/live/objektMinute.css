@@ -43,3 +43,7 @@
 @media(hover:hover){.minute-list button:hover,.minute-counts button:hover{background:var(--live-surface)}}
 .minute-hint{display:block;color:var(--muted);font-size:.75rem;margin:0 0 .65rem}
 .minute button.minute-more{width:100%;min-height:44px;border:1px solid var(--live-rule);background:var(--live-surface);font-size:.82rem;text-align:center}
+
+.sync23{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);word-break:keep-all}
+.sync23 strong,.sync23 button{color:var(--accent)}
+.sync23 button{min-height:44px;padding-inline:10px;text-decoration:underline;cursor:pointer}

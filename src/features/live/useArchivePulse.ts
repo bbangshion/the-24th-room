@@ -22,10 +22,15 @@ export function useArchivePulse(origin: string | undefined) {
       request = controller
       const timeout = setTimeout(()=>controller.abort(),6000)
       try {
-        const response = await fetch(url,{signal:controller.signal,credentials:'omit',redirect:'error'})
+        const response = await fetch(url,{cache:'no-store',signal:controller.signal,credentials:'omit',redirect:'error'})
         const next = await pulseJson(response,pulseLimit)
         if (!validPulse(next) || stopped || controller.signal.aborted) return
-        setReading({origin:origin!,snapshot:next})
+        setReading(old=>{
+          const prev=old?.origin===origin?old?.snapshot:undefined
+          const keep=prev?.objekt && (!next.objekt || next.objekt.through<prev.objekt.through)
+          const videos=prev?.videos && (!next.videos || next.videos.at<prev.videos.at) ? prev.videos : next.videos
+          return {origin:origin!,snapshot:{...next,videos,objekt:keep?prev.objekt:next.objekt}}
+        })
       } catch { /* Keep the last observed snapshot through a brief outage. */ }
       finally {
         clearTimeout(timeout)
@@ -33,7 +38,7 @@ export function useArchivePulse(origin: string | undefined) {
       }
     }
     function visibility() {
-      if (document.hidden) request?.abort()
+      if (document.hidden) { request?.abort(); request=undefined }
       else void refresh()
     }
     void refresh()
