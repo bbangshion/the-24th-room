@@ -1,3 +1,4 @@
+import {identity,rankVideos,updateLedger} from './discovery'
 import {useEffect,useMemo,useState} from 'react'
 import {useWav,toggleFavorite} from '../../app/wavState'
 import {useToday} from '../../app/dates'
@@ -78,6 +79,40 @@ function Recap({videos}:{videos:Video[]}){
  <p>{L('현재 남아 있는 기록의 등록일 기준 · 시청 영상 멤버 태그 상위 3명','Current records by mark date · Top 3 watched video tags','現在の記録の登録日別・視聴動画のタグ上位3人')}</p>
  {top.map(x=><span className="muTag" key={x.id}>{nameFor(x.id)} · {x.n}</span>)}{error&&<p>{L('저장 실패','Export failed','保存失敗')}</p>}</>
 }
+function Discovery({videos,photos,cards,ready}:{videos:Video[],photos:Photo[],cards:Objekt[],ready:boolean}){
+ const wav=useWav()
+ const [mode,select]=useState(0),[fav,only]=useState(false),[failed,fail]=useState(false)
+ const [ledger,setLedger]=useState<Awaited<ReturnType<typeof updateLedger>>>()
+ const items=useMemo(()=>[...videos,...photos,...cards],[videos,photos,cards])
+ const keys=useMemo(()=>items.map(identity),[items])
+ useEffect(()=>{
+  let active=true
+  if(ready)updateLedger(keys).then(x=>{if(active){setLedger(x);fail(false)}}).catch(()=>{if(active)fail(true)})
+  return ()=>{active=false}
+ },[keys,ready])
+ const added=useMemo(()=>new Set(ledger?.pending),[ledger])
+ const picks=useMemo(()=>rankVideos(videos,wav,added),[videos,wav,added])
+ const fresh=useMemo(()=>items.filter(r=>added.has(identity(r))&&(!fav||!wav.favorites.length||r.members.some(id=>wav.favorites.includes(id)))).sort(newest),[items,added,fav,wav.favorites])
+ const groups=[fresh.filter(r=>r.kind!=='photo'&&r.kind!=='objekt'),fresh.filter(r=>r.kind==='photo'),fresh.filter(r=>r.kind==='objekt')]
+ const rows=groups[mode-1]||[]
+ const [active,open]=useState<Video>()
+ const labels=[L('추천','For you','おすすめ'),'Video','Photo','Objekt']
+ return <section className="muDiscovery">
+ <div className="muTop"><strong>{L('나의 발견','Discover','見つける')}</strong><span>{L('새 기록','New','新着')} · {ready&&ledger&&!failed?fresh.length:'—'}</span></div>
+ {!ready||failed||!ledger?<p role="status">{failed?L('기기 저장소 접근 실패 · 신규 집계를 중단했어요.','Storage unavailable. Tracking paused.','ストレージ利用不可・集計停止中'):L('전체 자료 확인 중 · 연결이 필요해요.','Waiting for complete online data.','全データの取得待ちです。')}</p>:
+ <small>{new Date(ledger.started).toLocaleDateString()} · {L('첫 피드 방문 후 이 기기에 새로 들어온 미확인 자료','Unconfirmed additions since your first feed visit on this device','この端末での初回フィード表示以降の未確認追加分')}</small>}
+ <Tabs names={labels.map((s,i)=>i?s+' '+(ledger&&ready&&!failed?groups[i-1].length:'–'):s)} active={mode} pick={select}/>
+ {mode===0?<><small>{L('미시청 영상 중 최애·시청 및 저장 기록·신규 여부를 반영해요.','Unwatched picks based on favorites, history, saves and new arrivals.','推し・視聴・保存履歴と新着から未視聴動画を提案します。')}</small>
+ <div className="muRail">{picks.map(({v,favorites,weight,saved,fresh})=><div key={v.id}>
+ <small>{fresh?'NEW · ':''}{saved?'★ ':''}{favorites.length?favorites.slice(0,3).map(x=>nameFor(x)).join(' · '):weight?L('관심 멤버','Related members','関連メンバー'):L('미시청','Unwatched','未視聴')}</small>
+ <VideoCard video={v} open={()=>open(v)}/></div>)}</div>
+ {!picks.length&&<p>{L('추천할 영상이 없어요.','No videos to recommend.','おすすめはありません。')}</p>}
+ {active&&<VideoModal video={active} onClose={()=>open(undefined)}/>}</>:ready&&ledger&&!failed?<><div className="muTools">
+ {wav.favorites.length>0&&<label><input type="checkbox" checked={fav} onChange={()=>only(!fav)}/> {L('최애만','Favorites only','推しのみ')}</label>}
+ {rows.length>0&&<button className="muBtn" onClick={async()=>{try{setLedger(await updateLedger(keys,rows.map(identity)))}catch{fail(true)}}}>{L('필터 결과 모두 확인','Mark filtered results as seen','絞り込み結果を確認済みにする')} · {rows.length}</button>}</div>
+ <Shelf key={mode+String(fav)} rows={rows}/></>:null}
+ </section>
+}
 function Panel({tab}:{tab:number}){
  const wav=useWav(),a=useFeed('archive'),v=useFeed('videos')
  const videos=useMemo(()=>[...v.value.items].sort(newest),[v.value])
@@ -113,6 +148,8 @@ function Panel({tab}:{tab:number}){
  const rows=kind===0?videos.filter(x=>match(x)&&x.kind==='signal'&&!inHistory(x,wav.watched)):kind===1?photos.filter(match).sort(newest):kind===2?objekts.filter(match).sort(newest):videos.filter(x=>match(x)&&x.kind==='fancam')
  return <><details open={editing} onToggle={e=>edit(e.currentTarget.open)}><summary>{L('MY WAV 최애 설정','MY WAV favorites','MY WAV 推し設定')} · {wav.favorites.map(x=>nameFor(x)).join(' / ')||all()}</summary>
  <div className="muPeople">{members.map(m=><button key={m.id} aria-pressed={wav.favorites.includes(m.id)} onClick={()=>toggleFavorite(m.id)}><img src={portrait(m.id)} alt="" loading="lazy"/>{nameFor(m.id)}</button>)}</div></details>
+ <Discovery videos={videos} photos={photos} cards={objekts} ready={!status}/>
+ <strong>{L("최애 피드","Favorite feed","推しフィード")}</strong>
  <div className="muTools"><label>{L('공개일 기준','Released since','公開日以降')} <input type="date" max={today} value={since} onChange={e=>{after(e.target.value);write('feed.since',e.target.value)}}/></label>
  {since&&<button className="muBtn" onClick={()=>{after('');write('feed.since','')}}>{all()} ×</button>}</div>
  <Tabs names={[L('미시청 SIGNAL','Unwatched SIGNAL','未視聴 SIGNAL'),'Photo','Objekt',L('직캠','Fancam','チッケム')]} active={kind} pick={pick}/>

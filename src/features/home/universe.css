@@ -25,3 +25,11 @@
 @media(max-width:720px){.muGrid,.muStats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.muBtn{padding:8px 11px;font-size:13px}.muTools{gap:6px}}
 @media(max-width:460px){.muGrid:has(.video-card){grid-template-columns:1fr}}
 .muTools input[type=date]{border:1px solid #98877770;background:transparent;color:inherit;padding:8px;border-radius:9px;font:inherit;max-width:100%}
+.muDiscovery{border-block:1px solid #a48a734d;padding:24px 0;margin:20px 0 28px}
+.muTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.muTop strong{font-size:21px}
+.muTop span{font-size:13px;border:1px solid #a48a7366;border-radius:16px;padding:6px 12px}
+.muRail{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(230px,31%,400px);gap:16px;overflow-x:auto;scroll-snap-type:x proximity;padding:16px 0;scrollbar-width:thin;scrollbar-color:#b7997a77 transparent}
+.muRail>div{scroll-snap-align:start;min-width:0}
+.muRail>div>small{margin-bottom:8px;font-weight:bold;min-height:20px}
+@media(max-width:560px){.muRail{grid-auto-columns:88%}}
