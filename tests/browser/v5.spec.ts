@@ -25,6 +25,8 @@ test('hologram follows pointer or permitted orientation and respects reduced mot
   await page.goto('/#/objekt/catalog')
   const hologram=page.locator('.objekt-grid .holo-card').first()
   await expect(hologram).toBeVisible()
+  // The initial fallback cards are replaced when the catalogue worker finishes.
+  await expect(page.locator(".objekt-page .feature-body .feed-note")).toHaveCount(0)
   if (isMobile) {
     await page.getByRole('button',{name:'기기 기울기 켜기'}).click()
     await expect(page.getByRole('button',{name:'기기 기울기 끄기'})).toHaveAttribute('aria-pressed','true')

@@ -1,3 +1,4 @@
+import Journal from './Journal'
 import SectionArt from '../../components/SectionArt'
 import {registerCopy as addCaptions} from '../../i18n/locale'
 import { MemberPhotos } from './PortraitIndex'
@@ -110,7 +111,7 @@ function MemberDna({member}:{member:Member}) {
 function MemberPage({member,tab,fan}:{member:Member;tab:string;fan:boolean}) {
   const wav=useWav()
   const starred=wav.favorites.includes(member.id)
-  return <div className="wrap page member-detail">
+  return <div className="wrap page member-detail" style={{"--signature":member.color} as React.CSSProperties}>
     <div className="member-top"><a href={href('members')} className="text-link">{t('멤버 목록')}</a><Select label={t('멤버 변경')} value={member.id} onChange={id=>{window.location.hash=href('members',id,fan?{source:'fan'}:undefined,tab)}} choices={optionsForMembers()}/></div>
     <div className="member-masthead" style={{borderColor:member.room.accent}}>
       <div className="profile-print"><MemberPortrait member={member} high/><PortraitCredit member={member}/></div>
@@ -122,7 +123,7 @@ function MemberPage({member,tab,fan}:{member:Member;tab:string;fan:boolean}) {
       </div>
     </div>
     <nav className="tabs route-tabs" aria-label={t('멤버 상세 페이지')}>{memberTabs.map(([id,label])=><a key={id} aria-current={id===tab?'page':undefined} href={href('members',member.id,undefined,id)}>{t(label)}</a>)}</nav>
-    {tab==='profile'?<Profile member={member}/>:tab==='history'?<History member={member}/>:tab==='gallery'?<Gallery key={String(fan)} member={member} fan={fan}/>:tab==='objekt'?<MemberCollection member={member}/>:<MemberDna member={member}/>}
+    {tab==='profile'?<><Journal member={member}/><Profile member={member}/></>:tab==='history'?<History member={member}/>:tab==='gallery'?<Gallery key={String(fan)} member={member} fan={fan}/>:tab==='objekt'?<MemberCollection member={member}/>:<MemberDna member={member}/>}
   </div>
 }
 export default function Members({route}:{route:IntranetRoute}) {

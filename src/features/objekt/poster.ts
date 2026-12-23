@@ -2,13 +2,13 @@ import type {Objekt} from '../../data/model'
 import {media} from '../../data/DataSyncService'
 import {nameFor} from '../../i18n/records'
 async function photo(row:Objekt){
- for(const path of new Set([row.image,row.original])){
+ for(const path of new Set([row.image,row.high,row.original])){
   const url=media(path)
   if(!url)continue
   const image=new Image()
   image.crossOrigin='anonymous'
   const ok=await new Promise<boolean>(resolve=>{
-   const timer=setTimeout(()=>resolve(false),6000)
+   const timer=setTimeout(()=>resolve(false),2600)
    image.onload=()=>{clearTimeout(timer);resolve(true)}
    image.onerror=()=>{clearTimeout(timer);resolve(false)}
    image.src=url
@@ -21,7 +21,7 @@ export async function poster(rows:Objekt[],light:boolean){
  canvas.width=1080;canvas.height=1920
  const c=canvas.getContext('2d')!
  const images=await Promise.all(rows.map(photo))
- if(images.some(x=>!x))throw Error('Use link')
+ const missing=images.filter(x=>!x).length
  const ink=light?'#211926':'#fff7ed',accent=light?'#893864':'#ffcb93'
  const glow=c.createRadialGradient(540,600,50,540,640,1100)
  glow.addColorStop(0,light?'#fffdf8':'#593e36');glow.addColorStop(1,light?'#efdae4':'#100f14')
@@ -31,7 +31,16 @@ export async function poster(rows:Objekt[],light:boolean){
  }
  function rule(y:number){c.fillStyle=accent;c.fillRect(64,y,952,2)}
  function card(i:number,x:number,y:number,w:number,h:number){
- const im=images[i]!,r=Math.min(w/im.width,h/im.height)
+ const im=images[i]
+ if(!im){
+   c.fillStyle=light?'#ead3df':'#332832';c.fillRect(x-w/2,y,w,h)
+   c.strokeStyle=accent;c.lineWidth=2;c.strokeRect(x-w/2+12,y+12,w-24,h-24)
+   text(rows[i].members[0],x,y+h*.28,w*.13,accent,w*.9,true)
+   text(rows[i].serial,x,y+h*.55,w*.26,ink,w*.88,true)
+   text(rows[i].season,x,y+h*.76,w*.085,accent,w*.89)
+   return
+ }
+ const r=Math.min(w/im.width,h/im.height)
  const a=im.width*r,b=im.height*r
  c.save();c.shadowColor='#0005';c.shadowBlur=32;c.shadowOffsetY=16
  c.drawImage(im,x-a/2,y+(h-b)/2,a,b);c.restore()
@@ -51,5 +60,6 @@ export async function poster(rows:Objekt[],light:boolean){
  text(label(i),x,1783,28,accent,303)
  }
  rule(1823);text('OBJEKT WORLD CUP     /     tripleS     /     @bbangshion',540,1877,27,ink)
- return new Promise<File>((resolve,reject)=>canvas.toBlob(b=>b?resolve(new File([b],'Objekt-Top4-'+rows[0].id+'.png',{type:'image/png'})):reject()))
+ const file=await new Promise<File>((resolve,reject)=>canvas.toBlob(b=>b?resolve(new File([b],'Objekt-Top4-'+rows[0].id+'.png',{type:'image/png'})):reject()))
+ return {file,missing}
 }

@@ -3,6 +3,7 @@ import {getLocale,initLanguage,t} from './i18n/locale'
 import App from './app/App'
 import { asset, refreshOnFocus } from './data/DataSyncService'
 import './styles/app.css'
+import './styles/words.css'
 
 const container=document.getElementById('root')!
 document.documentElement.lang=getLocale()

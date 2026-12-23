@@ -92,6 +92,9 @@ export function VideoCard({ video, open, interactive = true }: {video:Video;open
 export function VideoModal({ video,onClose,children,startAt,autoPlay=false }: {autoPlay?:boolean;video:Video;onClose:()=>void;children?:ReactNode;startAt?:number}) {
   useEffect(()=>{void import('../app/activity').then(m=>m.openMedia('video')).catch(()=>{})},[video.id])
   const [loaded,setLoaded]=useState(autoPlay)
+  useEffect(()=>{
+    if(loaded)try{localStorage.setItem('wav.os.9.life.last',JSON.stringify(video.id))}catch{/* optional history */}
+  },[loaded,video.id])
   const wav=useWav()
   const start=Number.isSafeInteger(startAt) && startAt!>0 ? startAt! : 0
   return <Modal label={recordText(video.title)} onClose={onClose} className="video-modal">

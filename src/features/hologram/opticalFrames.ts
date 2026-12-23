@@ -20,7 +20,7 @@ export function cancelOptical(tick: Tick) {
 export function animateOptical(tick: Tick, priority: number, discard: () => void) {
   if (!active.has(tick) && active.size >= maximumActive) {
     const weakest = [...active].sort(([,a],[,b]) => a.priority - b.priority)[0]
-    if (weakest[1].priority > priority) { discard(); return }
+    if (weakest[1].priority >= priority) { discard(); return }
     cancelOptical(weakest[0])
     weakest[1].discard()
   }

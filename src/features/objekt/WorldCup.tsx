@@ -24,21 +24,27 @@ function Result({rows}:{rows:Objekt[]}){
  const wav=useWav()
  const [light,tone]=useState(false),[file,set]=useState<File>(),[failed,fail]=useState(false),[msg,say]=useState('')
  const locale=getLocale()
+ const [missing,count]=useState(0)
  useEffect(()=>{
   let active=true
-  set(undefined);fail(false)
-  poster(rows,light).then(f=>{if(active)set(f)}).catch(()=>{if(active)fail(true)})
+  set(undefined);fail(false);count(0);say('')
+  poster(rows,light).then(f=>{if(active){set(f.file);count(f.missing)}}).catch(()=>{if(active)fail(true)})
   return ()=>{active=false}
  },[rows,light,locale])
  const url=useMemo(()=>file&&URL.createObjectURL(file),[file])
  useEffect(()=>()=>{if(url)URL.revokeObjectURL(url)},[url])
  const link=new URL(href('objekt','worldcup',{top:rows.map(x=>x.id).join(',')}),location.href).href
- const share=async()=>{
- try{
- if(file&&navigator.canShare?.({files:[file]}))await navigator.share({files:[file],title:'My Objekt TOP 4'})
- else if(navigator.share)await navigator.share({url:link,title:'My Objekt TOP 4'})
- else await copy()
- }catch(e){if((e as Error).name!=='AbortError')say(link)}
+ async function share(){
+   if(!file||!url)return
+   try{
+     if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
+       await navigator.share({files:[file],title:'My Objekt TOP 4'})
+       return
+     }
+   }catch(e){if((e as Error).name==='AbortError')return}
+   const a=document.createElement('a')
+   a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove()
+   say(L('파일 공유가 제한돼 PNG 저장을 요청했어요. 미리보기를 길게 눌러 저장할 수도 있어요.','File sharing unavailable. Save the PNG or press and hold the preview.','PNG保存を開始しました。プレビューの長押しでも保存できます。'))
  }
  async function copy(){try{await navigator.clipboard.writeText(link);say(L('링크 복사 완료','Link copied','リンクをコピーしました'))}catch{say(link)}}
  return <div className="cupResult">
@@ -50,9 +56,10 @@ function Result({rows}:{rows:Objekt[]}){
  <div className="cupExport"><Eyebrow>STORY EDITION　/　1080 × 1920</Eyebrow>
  <div className="inline-actions">{['Midnight Gold','Rose Paper'].map((v,i)=><button key={v} className="button outline" aria-pressed={light===!!i} onClick={()=>tone(!!i)}>{v}</button>)}</div>
  {url&&<img className="cupPrint" alt="My Objekt TOP 4" src={url}/>}
+ {!!missing&&<p>{L('불러오지 못한 사진은 시즌과 카드 번호로 표시했어요.','Unavailable photos show season and serial instead.','取得できない画像はシーズンと番号で表示します。')}</p>}
  {failed?<p>{L('이미지를 불러올 수 없어 결과 링크로 공유해요','Images unavailable. Share the result link.','画像を取得できないためリンクで共有します')}</p>:!url&&<p>{L('포스터 제작 중…','Preparing poster…','ポスター作成中…')}</p>}
  <div className="inline-actions">{url&&<a className="button outline" href={url} download={file?.name}>{L('PNG 저장','Save PNG','PNG 保存')}</a>}
- <button className="button primary" onClick={share}>{L('공유하기','Share','共有')}</button>
+ <button className="button primary" disabled={!file} onClick={share}>{L('공유하기','Share','共有')}</button>
  <button className="button outline" onClick={copy}>{L('결과 링크 복사','Copy link','リンクをコピー')}</button></div>
  <p role="status">{msg}</p></div></div>
 }

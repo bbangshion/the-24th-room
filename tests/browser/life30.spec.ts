@@ -1,0 +1,37 @@
+import {test,expect} from '@playwright/test'
+import {readFileSync} from 'node:fs'
+test('WAV LIFE recommendations, binder swap, persistence, export and page removal',async({page})=>{
+ const cards=JSON.parse(readFileSync('public/data/archive.json','utf8')).objekts.slice(0,2)
+ await page.addInitScript((ids:string[])=>localStorage.setItem('the-24th-room:platform:1',JSON.stringify({version:1,favorites:['S21'],owned:Object.fromEntries(ids.map((id:string)=>[id,'2026-12-01']))})),cards.map((c:{id:string})=>c.id))
+ await page.goto('/#/home')
+ await page.locator('.life-slot').scrollIntoViewIfNeeded()
+ await page.locator('.lifeOpen').click()
+ await expect(page.locator('.lifeNames')).toContainText('김채원')
+ await expect(page.locator('.lifeList')).toContainText('오늘의 SIGNAL')
+ await page.locator('.life30 a[href*="binder"]').click()
+ const slots=page.locator('.pockets30 button')
+ await expect(slots).toHaveCount(9)
+ await page.locator('.album30 input').fill('My first page')
+ for(const [to,from] of [[0,0],[1,1],[1,0]]){
+  await slots.nth(to).click()
+  const card=page.locator('.choose30>div button').nth(from)
+  await expect(card).toBeVisible()
+  await card.click()
+ }
+ await expect(slots.first()).toHaveAttribute('aria-label','1 '+cards[1].title)
+ await page.reload()
+ await expect(page.locator('.album30 input')).toHaveValue('My first page')
+ await expect(slots.first()).toHaveAttribute('aria-label','1 '+cards[1].title)
+ const download=page.waitForEvent('download')
+ await page.getByRole('button',{name:'이미지 저장'}).click()
+ const file=await download
+ expect(file.suggestedFilename()).toBe('WAV-Binder-1.png')
+ const bytes=readFileSync(await file.path())
+ expect([bytes.readUInt32BE(16),bytes.readUInt32BE(20)]).toEqual([1080,1650])
+ await page.getByRole('button',{name:'페이지 추가'}).click()
+ await expect(page.locator('.album30 footer span')).toHaveText('0 / 9')
+ page.once('dialog',d=>d.accept())
+ await page.getByRole('button',{name:'페이지 삭제'}).click()
+ await expect(page.locator('.album30 footer span')).toHaveText('2 / 9')
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+})

@@ -16,7 +16,7 @@ import type { MemberId, Objekt as Item } from '../../data/model'
 import { searchText,recordIndex,sortedOptions } from '../../data/search'
 
 const ObjektLiveTracker=lazy(()=>import('../live/ObjektLiveTracker'))
-const views=[['catalog','도감'],['owned','내 소장'],['wish','위시리스트'],['worldcup','Objekt 월드컵'],['live','발행·민팅']] as const
+const views=[['catalog','도감'],['owned','내 소장'],['binder','바인더'],['wish','위시리스트'],['worldcup','Objekt 월드컵'],['live','발행·민팅']] as const
 function MultiPick({label,values,onChange,options}: {label:string;values:string[];onChange:(values:string[])=>void;options:readonly (readonly [string,string])[]}) {
   return <details className="multi-filter"><summary>{label}{values.length?` (${values.length})`:''}</summary>
     <div className="multi-panel"><button type="button" onClick={()=>onChange([])} className="text-link">{t('전체 선택 보기')}</button>
@@ -64,18 +64,20 @@ function Catalogue({mode,param}:{mode:string;param:URLSearchParams}) {
     {focus&&<ObjektModal item={focus} onClose={()=>setFocus(null)}/>}
   </section>
 }
+const Binder=lazy(()=>import('./Binder'))
 const WorldCup=lazy(()=>import('./WorldCup'))
 export default function Objekt({route}:{route:IntranetRoute}) {
   const view=views.some(([id])=>route.part===id)?route.part!:'catalog'
   return <div className="wrap page objekt-page"><Heading art={<SectionArt kind="objekt"/>} tag="COLLECTOR'S EDITION" title="Objekt Universe" description={t('한 장씩 모은 오브젝트, 내 바인더에 꽂아두세요')}/>
     <nav className="tabs route-tabs" aria-label={t('Objekt 메뉴')}>{views.map(([id,name])=><a key={id} aria-current={view===id?'page':undefined} href={href('objekt',id)}>{t(name)}</a>)}</nav>
-    <div className="feature-body" key={view+route.query.toString()}>{view==='worldcup'?<Suspense fallback={<p>Objekt …</p>}><WorldCup top={route.query.get("top")}/></Suspense>:view==='live'?
+    <div className="feature-body" key={view+route.query.toString()}>{view==='binder'?<Suspense fallback={<progress/>}><Binder/></Suspense>:view==='worldcup'?<Suspense fallback={<p>Objekt …</p>}><WorldCup top={route.query.get("top")}/></Suspense>:view==='live'?
       <Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><ObjektLiveTracker/></Suspense>:
       <Catalogue mode={view} param={route.query}/>}</div>
   </div>
 }
 
 addCaptions({
+  '바인더':['Binder','バインダー'],
   "한 장씩 모은 오브젝트, 내 바인더에 꽂아두세요": [
     "Keep the Objekts you collect in your own binder",
     "集めたObjektを自分のバインダーに入れておこう"

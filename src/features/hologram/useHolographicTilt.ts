@@ -84,9 +84,10 @@ export function useHolographicTilt() {
 
     handle.current = {
       pointer(event) {
-        if (event.pointerType === 'touch' || !visible || preference.matches) return
+        if (event.pointerType === 'touch' || preference.matches) return
         const rect = bounds.current ??= event.currentTarget.getBoundingClientRect()
         if (!rect.width || !rect.height) return
+        if (!visible) { visible=true; syncSensor() }
         hovered = true
         aim((event.clientX - rect.left) * 2 / rect.width - 1, (event.clientY - rect.top) * 2 / rect.height - 1)
       },

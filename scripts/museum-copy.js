@@ -20,3 +20,7 @@ new MutationObserver(records => {
     for (const added of record.addedNodes) plain(added)
   }
 }).observe(document.body, { subtree:true, childList:true, characterData:true })
+
+const wavWordStyle=document.createElement('style')
+wavWordStyle.textContent='html body,html body *,html body *::before,html body *::after,html body ::placeholder{word-break:keep-all!important;overflow-wrap:anywhere}'
+document.head.append(wavWordStyle)

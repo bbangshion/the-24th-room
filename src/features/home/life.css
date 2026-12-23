@@ -1,0 +1,12 @@
+.life30{margin:0 0 25px;border-block:1px solid var(--line-strong);padding:16px 0;word-break:keep-all;overflow-wrap:anywhere}
+.life30 header,.lifeList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.life30 header a{display:flex;align-items:center;gap:10px;font-size:clamp(14px,2vw,19px)}
+.life30 header a+a{border-inline-start:1px solid var(--line);justify-content:center}
+.life30 header img{aspect-ratio:1;object-fit:cover;border-radius:50%;width:clamp(38px,10vw,54px);height:auto}
+.life30 small{display:block;font-size:12px;letter-spacing:.04em;color:var(--accent);margin-bottom:4px}
+.lifeNext,.lifeNames{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px;margin:16px 0}
+.lifeNext small{margin:0}
+.lifeOpen,.lifeList button{display:block;width:100%;text-align:left;border-radius:10px;background:var(--panel);border:1px solid var(--line);padding:14px;font-size:14px;line-height:1.5}
+.lifeOpen{margin-top:12px;text-align:center;color:var(--accent)}
+.life30 button:hover{border-color:var(--accent)}
+@media(max-width:640px){.lifeList{grid-template-columns:1fr}.lifeNext{gap:6px}}
