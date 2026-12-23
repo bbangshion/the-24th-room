@@ -1,0 +1,9 @@
+.clipMissing{display:grid;justify-items:center;align-content:center;gap:9px;padding:12px;max-height:100%;overflow:auto;text-align:center}
+.clipMissing img{border-radius:10px;max-width:100%;max-height:22dvh;object-fit:contain}
+.clipMissing p{font-size:14px;margin:2px 0 6px}
+.clipMissing label{position:relative;overflow:hidden}
+.clipMissing label:focus-within{outline:2px solid var(--accent)}
+.clipMissing input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.modal.instagram-dialog:has(.instagram-clip){width:min(470px,96vw);border-radius:15px}
+.instagram-dialog .instagram-viewer video.instagram-clip,.native-reels .reels-stage video.instagram-clip{display:block;margin:auto;width:100%;height:auto;max-height:66dvh;object-fit:contain;background:#070707;border-radius:12px}
+.native-reels .reels-stage video.instagram-clip{height:100%;max-height:100%}

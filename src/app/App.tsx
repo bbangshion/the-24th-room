@@ -76,12 +76,12 @@ function Header({ section }: {section:Section}) {
   </div><div className="header-edition wrap"><LastUpdated/></div>
   {modal==='search' && <Suspense fallback={<Modal label={t('통합 검색')} onClose={()=>setModal(null)}><p role="status">{t('기록을 불러오는 중')}</p></Modal>}>
     <CommandPalette close={()=>setModal(null)}/></Suspense>}
-  {modal==='menu' && <Modal label={t('전체 메뉴')} onClose={()=>setModal(null)}><nav className="menu-list" aria-label={t('전체 메뉴')}>
+  {modal==='menu' && <Modal className="room-index" label={t('전체 메뉴')} onClose={()=>setModal(null)}><nav className="menu-list" aria-label={t('전체 메뉴')}>
     {navigation.map(item=><a key={item.id} href={href(item.id)} onClick={()=>setModal(null)} aria-current={item.id===section?'page':undefined}><item.icon size={21} aria-hidden/><div><strong>{item.label}</strong><span>{t(item.korean)}</span></div></a>)}
     <button type="button" className="menu-music" onClick={()=>{
       setModal(null)
       audio.openPanel(menuButton.current)
-    }}><Music2 size={21} aria-hidden/><div><strong>{t('음악')}</strong><span>tripleS INST</span></div></button>
+    }}><Music2 size={21} aria-hidden/><div><strong>{t('음악')}</strong><span>INST &amp; ROOM TONE</span></div></button>
   </nav></Modal>}
   </header>
 }

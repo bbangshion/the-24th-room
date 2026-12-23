@@ -31,7 +31,7 @@ test('Home defers Instagram and shows the new caption when the feed enters view'
   await expect(page.getByText('최근 반영 2026.12.07 17:20 KST')).toBeVisible()
 })
 
-test('Instagram fetches only the selected month and plays an archived reel in its dialog',async({page})=>{
+test('Instagram fetches only the selected month and handles an archived reel without a media URL',async({page})=>{
   await mockInstagram(page)
   const requests:string[]=[]
   page.on('request',request=>requests.push(request.url()))
@@ -53,17 +53,22 @@ test('Instagram fetches only the selected month and plays an archived reel in it
   const dialog=page.getByRole('dialog',{name:'과거 공식 릴스'})
   await expect(dialog.locator('iframe')).toHaveCount(0)
   await dialog.getByRole('button',{name:'동영상 재생'}).click()
-  await expect(dialog.locator('iframe')).toHaveAttribute('src',archived.permalink+'embed/captioned/')
+  await expect(dialog.getByText('아직 연결된 영상이 없어요.')).toBeVisible()
+  await expect(dialog.locator('iframe,video')).toHaveCount(0)
+  await expect(dialog.getByRole('link',{name:'원본 릴스 열기'})).toHaveAttribute('href',archived.permalink)
+  await expect(dialog.locator('input[type=file]')).toHaveAttribute('accept','video/*')
   await expect(dialog.getByRole('link',{name:'원문 게시물 열기'})).toHaveAttribute('href',archived.permalink)
   await dialog.getByRole('button',{name:'미리보기로 돌아가기'}).click()
-  await expect(dialog.locator('iframe')).toHaveCount(0)
+  await expect(dialog.getByRole('button',{name:'동영상 재생'})).toBeVisible()
+  await expect(dialog.locator('iframe,video,.clipMissing')).toHaveCount(0)
+  expect(requests.some(url=>url.includes('/embed/'))).toBe(false)
   expect(requests.some(url=>url.endsWith('/2024-07.json'))).toBe(false)
   await dialog.getByRole('button',{name:'닫기'}).click()
   await period.selectOption('2024-07')
   await expect(page.getByText('이 달의 게시물을 불러오지 못했어요')).toBeVisible()
 })
 
-test('Instagram video playback falls back to the official frame when its signed source fails',async({page})=>{
+test('Instagram video playback offers the original link without an iframe when its signed source fails',async({page})=>{
   await mockInstagram(page)
   const video='https://scontent.cdninstagram.com/v/reel.mp4'
   const reel={...fixture.items[1],assets:[{kind:'video',preview:image,original:video}]}
@@ -76,7 +81,9 @@ test('Instagram video playback falls back to the official frame when its signed 
   const mediaRequest=page.waitForRequest(video)
   await dialog.getByRole('button',{name:'동영상 재생'}).click()
   await mediaRequest
-  await expect(dialog.locator('iframe')).toHaveAttribute('src',reel.permalink+'embed/captioned/')
+  await expect(dialog.getByText('영상을 재생할 수 없어요.')).toBeVisible()
+  await expect(dialog.locator('iframe')).toHaveCount(0)
+  await expect(dialog.getByRole('link',{name:'원문 게시물 열기'})).toHaveAttribute('href',reel.permalink)
   await expect(dialog.locator('video')).toHaveCount(0)
 })
 
@@ -159,4 +166,24 @@ test('Japanese introductions wrap within the mobile viewport without clipped tex
       await expect.poll(()=>intro.evaluate(p=>Math.max(p.scrollWidth-p.clientWidth,document.documentElement.scrollWidth-innerWidth)),{message:part+' at '+width}).toBeLessThanOrEqual(1)
     }
   }
+})
+
+test('Reel uses an inline video with real playback and no social frame',async({page,browserName})=>{
+  await mockInstagram(page)
+  const url='https://scontent.cdninstagram.com/v/sample.webm'
+  const reel={...fixture.items[1],assets:[{kind:'video',preview:image,original:url}]}
+  await page.route('**/data/instagram.json',r=>r.fulfill({json:{...fixture,items:[reel]}}))
+  await page.route(url,r=>r.fulfill({contentType:'video/webm',body:Buffer.from('GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAN+EU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHWTbuMU6uEElTDZ1OsggEjTbuMU6uEHFO7a1OsggNo7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsCrXsYMPQkBNgIxMYXZmNjEuNy4xMDNXQYxMYXZmNjEuNy4xMDNEiYhAp3AAAAAAABZUrmvIrgEAAAAAAAA/14EBc8WIWXmq2t8tNyKcgQAitZyDdW5kiIEAhoVWX1ZQOIOBASPjg4QL68IA4JCwgVq6gaCagQJVsIRVuYEBElTDZ/tzc59jwIBnyJlFo4dFTkNPREVSRIeMTGF2ZjYxLjcuMTAzc3PWY8CLY8WIWXmq2t8tNyJnyKFFo4dFTkNPREVSRIeUTGF2YzYxLjE5LjEwMSBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjAzLjAwMDAwMDAwMAAfQ7Z1Qb/ngQCjz4EAAICwBQCdASpaAKAAAEcIhYWIhYSIAgICdaoCBnmcYQ1VJruIdVSa7iHVUmu4h1VJruIdVSa7iG8A/lMf+47A3Xi3/6tD/1aH/q0P27CjmIEAyAARAgAFEKwAGAAYWC/0AAiFa2AAAKOYgQGQABECAAUQrAAYABhYL/QACIVrYAAAo5iBAlgAEQIABRCsABgAGFgv9AAIhWtgAACjmIEDIAARAgAFEKwAGAAYWC/0AAiFa2AAAKOYgQPoABECAAUQrAAYABhYL/QACIVrYAAAo5iBBLAAEQIABRCsABgAGFgv9AAIhWtgAACjl4EFeADxAQAFEBAUYABhYL/QACIVrYAAo5iBBkAAEQIABRCsABgAGFgv9AAIhWtgAACjmIEHCAARAgAFEKwAGAAYWC/0AAiFa2AAAKOYgQfQABECAAUQrAAYABhYL/QACIVrYAAAo5iBCJgAEQIABRCsABgAGFgv9AAIhWtgAACjmIEJYAARAgAFEKwAGAAYWC/0AAiFa2AAAKOYgQooABECAAUQrAAYABhYL/QACIVrYAAAo5iBCvAAEQIABRCsABgAGFgv9AAIhWtgAAAcU7trkbuPs4EAt4r3gQHxggGj8IED','base64')}))
+  await page.goto('/#/media/instagram')
+  await page.getByRole('button',{name:'게시물 보기 미디어 공개 기록'}).click()
+  const d=page.getByRole('dialog')
+  const hit=page.waitForRequest(url)
+  await d.getByRole('button',{name:'동영상 재생'}).click()
+  await hit
+  await expect(d.locator('iframe')).toHaveCount(0)
+  if(browserName==='chromium'){
+    await expect.poll(()=>d.locator('video').evaluate(v=>v.currentTime)).toBeGreaterThan(0)
+  }else await expect(d.locator('video, .clipMissing')).toHaveCount(1)
+  await d.getByRole('button',{name:'닫기'}).click()
+  await expect(page.locator('video')).toHaveCount(0)
 })

@@ -752,3 +752,26 @@ main[data-scene=os]{--wash:color-mix(in srgb,var(--os-tone,#86c1f5) 64%,#86c1f5)
   text-wrap:wrap;
 }
 .page-heading p,.hero p{min-width:0;overflow-wrap:anywhere}
+.modal.room-index{width:min(480px,calc(100vw - 24px));border-radius:19px;box-shadow:0 20px 65px #0005}
+.room-index .modal-content{background:linear-gradient(142deg,#c8966021,transparent 48%);padding:15px}
+.room-index .modal-content>header{border:0;margin:0;padding:0 0 12px 4px}
+.room-index h2{font:500 23px/1.3 var(--serif)}
+.room-index .menu-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;counter-reset:entry}
+.room-index .menu-list>*{border:1px solid var(--line);border-radius:11px;min-width:0;position:relative;grid-template-columns:1fr;gap:10px;padding:12px;background:color-mix(in srgb,var(--panel) 62%,transparent);transition:background .18s}
+.room-index .menu-list a:after{counter-increment:entry;content:counter(entry,decimal-leading-zero);position:absolute;top:12px;right:12px;font:italic 16px var(--serif);color:var(--muted)}
+.room-index .menu-list svg{color:var(--accent);width:19px;height:19px}
+.room-index .menu-list strong{font-size:clamp(10px,2.95vw,13px);letter-spacing:.045em;overflow-wrap:anywhere}
+.room-index .menu-list span{font-size:12px;line-height:1.4}
+.room-index .menu-list a:is([aria-current],:hover),.room-index .menu-list button:hover{background:color-mix(in srgb,var(--accent) 13%,var(--ground));border-color:var(--accent)}
+.room-index .menu-list .menu-music{grid-column:1/-1;grid-template-columns:auto 1fr;padding:15px;background:linear-gradient(115deg,#c89c671f,transparent)}
+.room-index .menu-music div{display:flex;align-items:center;justify-content:space-between}
+.room-index .menu-music div:after{content:"";width:38px;height:14px;background:repeating-linear-gradient(90deg,var(--accent) 0 2px,transparent 2px 5px);border-radius:50%}
+@media(max-height:680px){.room-index .menu-list>*{padding:9px;gap:6px}.room-index .menu-list a:after{top:7px}}
+
+/* Match card heights across the full page, even with short serials or wrapped actions. */
+.objekt-grid{align-items:stretch;grid-auto-rows:1fr}
+.objekt-grid>.objekt-card{display:flex;flex-direction:column}
+.objekt-grid>.objekt-card>.media-hit{flex:none}
+.objekt-grid>.objekt-card>.media-info{display:flex;flex:1 0 auto;flex-direction:column}
+.objekt-grid>.objekt-card .media-info h3{min-height:3em;line-height:1.5;margin-bottom:auto}
+.objekt-grid>.objekt-card .card-actions{margin-top:11px;align-items:flex-end}

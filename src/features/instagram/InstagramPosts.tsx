@@ -1,3 +1,4 @@
+import {Clip,clips} from './Clip'
 import '../../i18n/v7-copy'
 import {displayText,OriginalCaption} from './caption'
 import '../live/liveCopy'
@@ -49,7 +50,7 @@ export function PostDialog({post,close}:{post:InstagramPost;close:()=>void}) {
   const original=mirror ?? source
   const preview=mirroredUrl(mirrors,post.id,slot,'poster') ?? availableInstagramAsset(asset?.preview)
   const urls=hasVideo?[preview,availableInstagramAsset(asset?.preview)]:[mirror,source,preview,availableInstagramAsset(asset?.preview)]
-  const embedded=viewer==='embed'||viewer==='cover'&&!hasVideo&&!urls.some(Boolean)
+  const embedded=!hasVideo&&(viewer==='embed'||viewer==='cover'&&!urls.some(Boolean))
   const caption=displayText(post)
   const name=title(post,caption)
   const move=(delta:number)=>{
@@ -67,11 +68,10 @@ export function PostDialog({post,close}:{post:InstagramPost;close:()=>void}) {
         title={t(hasVideo?'인스타그램 영상 플레이어':'인스타그램 원본 게시물')}
         sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
         allow="autoplay; encrypted-media; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>
-        : viewer==='video' && original ? <video key={slot} className="instagram-clip" src={original} poster={preview}
-          controls playsInline autoPlay preload="none" onError={()=>setViewer('embed')}/>
+        : viewer==='video' && hasVideo ? <Clip key={post.id+':'+slot} urls={clips(post.id,slot,mirror,asset?.original)} poster={preview} permalink={canonical}/>
         : <div className="instagram-stage"><Picture key={slot} full urls={urls} name={name}
           onEmpty={!hasVideo && viewer==='cover'?()=>setViewer('embed'):undefined}/>
-          {hasVideo && <button className="button instagram-play" onClick={()=>setViewer(original?'video':'embed')} type="button">
+          {hasVideo && <button className="button instagram-play" onClick={()=>setViewer('video')} type="button">
             <Play size={17} aria-hidden/>{t('동영상 재생')}
           </button>}
         </div>}
@@ -87,8 +87,8 @@ export function PostDialog({post,close}:{post:InstagramPost;close:()=>void}) {
     <div className="inline-actions">
       {asset?.kind==='image' && original && <TextLink href={original} external>{t('고해상도 보기')}</TextLink>}
       <TextLink href={canonical} external>{t('원문 게시물 열기')}</TextLink>
-      {!embedded && <button type="button" className="button outline" onClick={()=>setViewer('embed')}>{t('원본 게시물 불러오기')}</button>}
-      {embedded && <button type="button" className="button outline" onClick={()=>setViewer('back')}>{t('미리보기로 돌아가기')}</button>}
+      {!hasVideo && !embedded && <button type="button" className="button outline" onClick={()=>setViewer('embed')}>{t('원본 게시물 불러오기')}</button>}
+      {(embedded || (hasVideo && viewer==='video')) && <button type="button" className="button outline" onClick={()=>setViewer('back')}>{t('미리보기로 돌아가기')}</button>}
     </div>
   </Modal>
 }

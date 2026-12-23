@@ -6,6 +6,7 @@ const key='the-24th-room:platform:1'
 const a='divine02-chaewon-306z', b='divine02-chaeyeon-306z'
 
 async function openMusic(page: Page) {
+  await expect(page.locator('.site-header .header-actions')).toBeVisible()
   const menu=page.getByRole('button',{name:'메뉴 열기'})
   if (await menu.isVisible()) {
     await menu.click()
@@ -142,26 +143,29 @@ test('ambient vinyl starts by gesture and follows room navigation without resett
   await expect(player.getByRole('button',{name:'앰비언트 재생'})).toHaveAttribute('aria-pressed','false')
 })
 
-test('official instrumentals are opt-in, selectable and removed when the music panel is hidden',async({page,isMobile})=>{
+test('native instrumentals are opt-in, selectable and removed when the music panel is hidden',async({page,isMobile})=>{
   if (isMobile) await page.setViewportSize({width:320,height:695})
-  await page.route('https://www.youtube-nocookie.com/embed/**',route=>route.fulfill({
-    contentType:'text/html',body:'<!doctype html><title>Official player</title>',
-  }))
+  const external:string[]=[]
+  page.on('request',req=>{if(/youtube/.test(req.url())&&req.resourceType()==='document')external.push(req.url())})
   await page.goto('/#/media')
   const panel=page.getByRole('complementary',{name:'음악 플레이어'})
   await expect(panel).toHaveCount(0)
   const opener=await openMusic(page)
   await expect(panel).toBeVisible()
   await expect(panel.locator('iframe')).toHaveCount(0)
-  await panel.getByRole('combobox',{name:'INST 곡 선택'}).selectOption({label:'Midnight Flower'})
-  await expect(panel.getByRole('link',{name:'YouTube에서 듣기'})).toHaveAttribute('href','https://www.youtube.com/watch?v=0TiGNAjGs6k')
+  const music=panel.locator('audio')
+  await expect(music).toHaveAttribute('src',/WAV-01.*mp3/)
   await panel.getByRole('button',{name:'INST 재생'}).click()
-  const video=panel.getByTitle('tripleS Midnight Flower (Instrumental)')
-  await expect(video).toBeVisible()
-  await expect(video).toHaveAttribute('src',/\/embed\/0TiGNAjGs6k\?autoplay=1&playsinline=1$/)
-  const frame=await video.boundingBox()
-  expect(frame?.width).toBeGreaterThanOrEqual(200)
-  expect(frame?.height).toBeGreaterThanOrEqual(200)
+  await expect.poll(()=>music.evaluate(el=>(el as HTMLAudioElement).currentTime)).toBeGreaterThan(0)
+  await panel.getByRole('button',{name:'INST 정지'}).click()
+  await expect.poll(()=>music.evaluate(el=>(el as HTMLAudioElement).paused)).toBeTruthy()
+  await panel.getByRole('combobox',{name:'INST 곡 선택'}).selectOption({label:'Midnight Flower'})
+  await expect(music).toHaveCount(0)
+  await panel.locator('input[type=file]').setInputFiles('src/playback/inst/WAV-01.mp3')
+  await expect(music).toHaveAttribute('src',/^blob:/)
+  await panel.getByRole('button',{name:'INST 재생'}).click()
+  await expect.poll(()=>music.evaluate(el=>(el as HTMLAudioElement).currentTime)).toBeGreaterThan(0)
+  expect(external).toEqual([])
   if (isMobile) {
     const bounds=await panel.boundingBox()
     const dock=await page.locator('.mobile-dock').boundingBox()

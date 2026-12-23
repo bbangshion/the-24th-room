@@ -1,22 +1,21 @@
 import './mixCopy'
 import { ChevronDown, Pause, Play, Volume2, VolumeX } from 'lucide-react'
-import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { lazy,Suspense,createContext, useContext, useEffect, useRef, useState } from 'react'
 import type { ReactNode, RefObject } from 'react'
 import { useRoomSound } from './useRoomSound'
 import { mixChannels } from './mixState'
 import type { MixChannel,RoomMix } from './mixState'
-import { memberIndex, watchAt } from '../../data/catalog'
+import { memberIndex } from '../../data/catalog'
 import type { MemberId } from '../../data/model'
 import { t } from '../../i18n/locale'
-import { Select, Tabs, TextLink } from '../../components/ui'
+import { Tabs } from '../../components/ui'
 import { instrumentals } from './instrumentals'
 import type { Instrumental } from './instrumentals'
 import './audio-player.css'
 
 const playerTabs = [['inst','tripleS INST'],['room','전시 공간음']] as const
 type PlayerSource = (typeof playerTabs)[number][0]
-const instrumentalChoices = instrumentals.map(track => [track.id, track.title] as const)
-
+const InstrumentalControls=lazy(()=>import('./InstDeck'))
 interface EditorialAudio {
   room: MemberId
   playing: boolean
@@ -154,43 +153,6 @@ function RoomToneControls() {
   </section>
 }
 
-function InstrumentalControls({track,changeTrack,stopRoomTone}: {
-  track:Instrumental; changeTrack:(track:Instrumental)=>void; stopRoomTone:()=>void
-}) {
-  const [loaded,setLoaded] = useState(false)
-  useEffect(() => {
-    if (!loaded) return
-    function stopWhenHidden() {
-      if (document.hidden) setLoaded(false)
-    }
-    document.addEventListener('visibilitychange',stopWhenHidden)
-    return () => document.removeEventListener('visibilitychange',stopWhenHidden)
-  },[loaded])
-
-  function selectTrack(id: string) {
-    const next = instrumentals.find(item => item.id === id)
-    if (!next || next === track) return
-    setLoaded(false)
-    changeTrack(next)
-  }
-
-  return <section className="editorial-instrumentals" aria-label="tripleS INST">
-    <Select label={t('INST 곡 선택')} value={track.id} onChange={selectTrack} choices={instrumentalChoices}/>
-    <span className="mini-meta">4study4work4inst Vol.{track.volume}</span>
-    {loaded && <iframe className="editorial-inst-embed" title={`tripleS ${track.title} (Instrumental)`}
-      src={`https://www.youtube-nocookie.com/embed/${track.id}?autoplay=1&playsinline=1`}
-      allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>}
-    <div className="editorial-instrumental-actions">
-      <button type="button" className="button outline" onClick={() => {
-        if (!loaded) stopRoomTone()
-        setLoaded(!loaded)
-      }}>{loaded ? <Pause size={16} aria-hidden/> : <Play size={16} aria-hidden/>}{t(loaded?'INST 정지':'INST 재생')}</button>
-      <TextLink href={watchAt(track.id)} external>{t('YouTube에서 듣기')}</TextLink>
-    </div>
-    {loaded && <p className="editorial-inst-note">{t('패널을 숨기면 INST 재생이 멈춰요')}</p>}
-  </section>
-}
-
 function EditorialAudioPlayer({source,changeSource,track,changeTrack,stopRoomTone}: {
   source:PlayerSource; changeSource:(source:PlayerSource)=>void; track:Instrumental
   changeTrack:(track:Instrumental)=>void; stopRoomTone:()=>void
@@ -212,6 +174,6 @@ function EditorialAudioPlayer({source,changeSource,track,changeTrack,stopRoomTon
       </button>
     </header>
     <Tabs label={t('오디오 소스')} value={source} choices={playerTabs} onChange={changeSource}/>
-    {source==='inst' ? <InstrumentalControls track={track} changeTrack={changeTrack} stopRoomTone={stopRoomTone}/> : <RoomToneControls/>}
+    {source==='inst' ? <Suspense fallback={<progress/>}><InstrumentalControls track={track} changeTrack={changeTrack} stopRoomTone={stopRoomTone}/></Suspense> : <RoomToneControls/>}
   </aside>
 }

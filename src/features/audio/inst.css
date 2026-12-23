@@ -1,0 +1,15 @@
+.wavDeck{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}
+.wavDeck>:not(.button){grid-column:1/-1}
+.wavDeck p{font-size:.8rem;color:var(--muted);margin:0 0 5px}
+.wavDeck audio{width:100%;height:42px;margin-bottom:5px}
+.wavDeck label.button{position:relative;overflow:hidden;cursor:pointer}
+.wavDeck label.button:focus-within{outline:2px solid var(--accent)}
+.wavDeck input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.wavDeck .button{min-height:44px;font-size:.8rem;padding:8px}
+.wavSleeve{display:flex;align-items:center;gap:16px;padding:16px 12px;background:linear-gradient(112deg,#bd94642b,transparent);border-block:1px solid var(--line)}
+.wavSleeve i{width:70px;aspect-ratio:1;flex:none;border-radius:50%;background:radial-gradient(circle,#121212 3%,#ddba94 4% 26%,#0000 27%),repeating-radial-gradient(circle,#0000 1px,#0005 2px),conic-gradient(#161616,#62584d,#111,#151515,#665b51,#121212);box-shadow:0 4px 10px #0003}
+.wavSleeve div{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.wavSleeve strong{font:1.45rem/1.2 var(--serif)}
+.wavSleeve small{font-size:10px;letter-spacing:.13em;color:var(--accent)}
+.wavSleeve span{font-size:12px;color:var(--muted)}
+@media(prefers-reduced-motion:no-preference){.wavDeck[data-active=true] i{animation:editorial-lp-spin 6s linear infinite}}

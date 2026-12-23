@@ -1,4 +1,5 @@
 export const instrumentals = [
+  { id:"WAV-01",title:"Room 24",volume:0 },
   { id:'YPQzcD1ZcbI', title:'Colorful', volume:1 },
   { id:'olfLtFOJFYY', title:'Speed Love', volume:1 },
   { id:'vXlDTeYqsaw', title:'Generation', volume:1 },
