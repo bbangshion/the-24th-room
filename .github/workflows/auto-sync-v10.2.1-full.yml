@@ -1,0 +1,385 @@
+name: THE 24TH PLATFORM · v10.2.1 Full Sync and Publish
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'THE-24TH-PLATFORM-v10.2.1-full.zip'
+      - '.github/workflows/auto-sync-v10.2.1-full.yml'
+      - 'vitest.config.ts'
+      - 'src/**'
+      - 'public/**'
+      - 'content/**'
+      - 'museum/**'
+      - 'scripts/**'
+      - 'workers/**'
+      - 'supabase/**'
+      - 'tests/**'
+      - 'index.html'
+      - 'package*.json'
+      - 'playwright.config.ts'
+      - 'vite.config.ts'
+      - 'tsconfig.json'
+      - 'tsconfig.archive-os.json'
+  schedule:
+    - cron: '17 0,6,12,18 * * *'
+    - cron: '8,23,38,53 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: github-pages-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  prepare-and-build:
+    if: github.ref_name == github.event.repository.default_branch
+    env:
+      SYNC_KIND: ${{ github.event_name == 'schedule' && github.event.schedule == '8,23,38,53 * * * *' && 'instagram' || 'archive' }}
+    outputs:
+      publish: ${{ steps.build_plan.outputs.publish }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pages: read
+    steps:
+      - name: Check out the current default branch
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Require a full sync for the first installation
+        if: env.SYNC_KIND == 'instagram'
+        run: |
+          if ! grep -q '"version": "10.2.1"' package.json; then
+            echo "SYNC_KIND=archive" >> "$GITHUB_ENV"
+          fi
+
+      - name: Apply the versioned source update if needed
+        if: env.SYNC_KIND == 'archive'
+        id: upgrade
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from hashlib import sha256
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+          import json
+          import os
+
+          work = Path.cwd().resolve()
+          output = Path(os.environ["GITHUB_OUTPUT"])
+          mask = Path(os.environ["RUNNER_TEMP"]) / "24th-room-upgrade-paths"
+          package = work / "package.json"
+          if not package.is_file():
+              raise SystemExit("Install the platform source in the repository root before applying the upgrade")
+          current = json.loads(package.read_text(encoding="utf-8"))
+          if current.get("name") != "the-24th-room-platform":
+              raise SystemExit("The repository package belongs to a different project")
+          current_version = current.get("version")
+          css = work / "src/styles/app.css"
+          if current_version == "10.2.1" and (not css.is_file() or sha256(css.read_bytes()).hexdigest() != "d2f53c94b39aca60a669c7da9827eb358db4974e2922e556033366f4056336e7"):
+              with output.open("a") as f:
+                  f.write("installed=false\n")
+              print("Version 10.2.1 already installed")
+              raise SystemExit(0)
+          if current_version not in ("10.1.2","10.2.0","10.2.1"):
+              raise SystemExit("This update requires THE 24TH PLATFORM v10.1.2 or v10.2.0")
+          uploaded = work / "THE-24TH-PLATFORM-v10.2.1-full.zip"
+          if not uploaded.is_file() or uploaded.is_symlink() or uploaded.stat().st_size > 10000000:
+              raise SystemExit("Upload the v10.2.1 ZIP to the repository root")
+          if sha256(uploaded.read_bytes()).hexdigest() != "200977c50724f2e1545397cf7d3e885a997c8c4782a98647770abdd0d34f86b0":
+              raise SystemExit("ZIP and workflow must be from the same v10.2.1 release")
+          prefix = "the-24th-room-platform/"
+          files = {}
+          with ZipFile(uploaded) as archive:
+              document = json.loads(archive.read("upgrade-v1021-manifest.json"))
+              if document["base"] != "10.1.2" or document["version"] != "10.2.1":
+                  raise SystemExit("Wrong manifest")
+              records = document["files"]
+              expected = ["upgrade-v1021-manifest.json"] + [prefix+p for p in sorted(records)]
+              if sorted(archive.namelist()) != sorted(expected):
+                  raise SystemExit("Unexpected ZIP entries")
+              for path, record in records.items():
+                  parts = PurePosixPath(path).parts
+                  if not parts or ".." in parts or path.startswith("/") or "\\" in path or path != str(PurePosixPath(path)):
+                      raise SystemExit("Unsafe path")
+                  if parts[0] not in ("src", "content", "tests", "scripts") and not (parts[:3] == ("public","media","albums") and len(parts)==4 and path.endswith(".webp")) and not (parts[:3] == ("public","portraits","current") and len(parts)==4 and path.endswith(".webp")) and path not in ("supabase/functions/archive-pulse/index.ts","package.json","package-lock.json","index.html","public/manifest.webmanifest","playwright.config.ts"):
+                      raise SystemExit("Unexpected source path")
+                  target = work.joinpath(*parts)
+                  if target.resolve() != target or not target.is_relative_to(work) or target.is_symlink():
+                      raise SystemExit("Refusing to replace links")
+                  data = archive.read(prefix+path)
+                  if len(data) != record["size"] or sha256(data).hexdigest() != record["sha256"]:
+                      raise SystemExit("Verification failed for " + path)
+                  current_hash = sha256(target.read_bytes()).hexdigest() if target.is_file() else None
+                  if current_hash not in (record["v1020" if current_version in ("10.2.0","10.2.1") else "base"],record["sha256"]):
+                      raise SystemExit("Preserving changed source. Review " + path)
+                  files[path] = data
+          for path,data in files.items():
+              target = work / path
+              target.parent.mkdir(exist_ok=True, parents=True)
+              target.write_bytes(data)
+          mask.write_bytes(b"".join(p.encode()+b"\0" for p in sorted(files)))
+          with output.open("a") as f:
+              f.write("installed=true\nedition=v10.2.1\n")
+          print("Applied",len(files),"verified v10.2.1 files")
+          PY
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      - name: Capture verified archive membership
+        run: |
+          if [ -f scripts/sync-archive-os.ts ]; then
+            export ARCHIVE_OS_BEFORE="$RUNNER_TEMP/archive-os-before.json"
+            node scripts/sync-archive-os.ts capture
+            echo "ARCHIVE_OS_BEFORE=$ARCHIVE_OS_BEFORE" >> "$GITHUB_ENV"
+          fi
+
+      - name: Refresh the official Instagram snapshot
+        id: social
+        env:
+          ARCHIVE_REFRESH_HISTORY: ${{ steps.upgrade.outputs.installed }}
+          ARCHIVE_IG_TOKEN: ${{ secrets.ARCHIVE_IG_TOKEN }}
+          ARCHIVE_IG_USER_ID: ${{ vars.ARCHIVE_IG_USER_ID }}
+          ARCHIVE_IG_GRAPH_VERSION: ${{ vars.ARCHIVE_IG_GRAPH_VERSION }}
+        run: |
+          if [ -f scripts/sync-instagram.mjs ]; then
+            node scripts/sync-instagram.mjs
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check official blog for new or edited posts
+        id: blog_probe
+        if: env.SYNC_KIND == 'instagram'
+        run: node scripts/sync-blog.mjs --probe
+
+      - name: Install dependencies for public source checks
+        id: prepare_deps
+        if: env.SYNC_KIND == 'archive' || steps.blog_probe.outputs.needed == 'true'
+        run: npm ci
+
+      - name: Sync public tripleS photo posts
+        id: blog
+        if: env.SYNC_KIND == 'archive' || steps.blog_probe.outputs.needed == 'true'
+        run: |
+          if ! command -v google-chrome >/dev/null 2>&1; then
+            npx playwright install --only-shell chromium
+          fi
+          if [ "$SYNC_KIND" = archive ]; then
+            node scripts/sync-blog.mjs --full
+          else
+            node scripts/sync-blog.mjs
+          fi
+
+      - name: Sync and audit the archive
+        if: env.SYNC_KIND == 'archive'
+        env:
+          ARCHIVE_FOCUS_DISCOVERY: ${{ github.event_name == 'schedule' && vars.ARCHIVE_FOCUS_DISCOVERY != 'off' && 'on' || 'off' }}
+          GITHUB_TOKEN: ${{ github.token }}
+          ARCHIVE_YOUTUBE_API_KEY: ${{ secrets.ARCHIVE_YOUTUBE_API_KEY }}
+        run: |
+          node scripts/programs.mjs
+          npm run sync -- --audit-limit=180
+          node scripts/shows.mjs
+          npm run verify
+          npm test
+
+      - name: Configure GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v6.0.0
+
+      - name: Restore the latest short-lived Pages reading
+        if: hashFiles('scripts/archive-os/pagesLive.ts') != ''
+        uses: actions/cache@v5
+        continue-on-error: true
+        with:
+          path: .sync-work/pages-live.json
+          key: archive24-live-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            archive24-live-v1-
+
+      - name: Publish Archive OS snapshots and licensed mirrors
+        id: archive_os
+        env:
+          ARCHIVE_PAGES_URL: https://${{ steps.pages.outputs.host }}${{ steps.pages.outputs.base_path }}/
+          ARCHIVE_SUPABASE_URL: ${{ vars.ARCHIVE_SUPABASE_URL }}
+          ARCHIVE_SUPABASE_BUCKET: ${{ vars.ARCHIVE_SUPABASE_BUCKET }}
+          ARCHIVE_SUPABASE_REGION: ${{ vars.ARCHIVE_SUPABASE_REGION }}
+          ARCHIVE_MEDIA_IMPORT_HOSTS: ${{ vars.ARCHIVE_MEDIA_IMPORT_HOSTS }}
+          ARCHIVE_OBJEKT_ACTIVITY_URL: ${{ vars.ARCHIVE_OBJEKT_ACTIVITY_URL }}
+          ARCHIVE_OBJEKT_CHAIN: ${{ vars.ARCHIVE_OBJEKT_CHAIN }}
+          ARCHIVE_SUPABASE_ACCESS_KEY_ID: ${{ secrets.ARCHIVE_SUPABASE_ACCESS_KEY_ID }}
+          ARCHIVE_SUPABASE_SECRET_ACCESS_KEY: ${{ secrets.ARCHIVE_SUPABASE_SECRET_ACCESS_KEY }}
+          ARCHIVE_OBJEKT_ACTIVITY_TOKEN: ${{ secrets.ARCHIVE_OBJEKT_ACTIVITY_TOKEN }}
+          ARCHIVE_R2_ACCOUNT_ID: ${{ vars.ARCHIVE_R2_ACCOUNT_ID }}
+          ARCHIVE_PULSE_BASE: ${{ vars.ARCHIVE_PULSE_BASE }}
+          ARCHIVE_R2_BUCKET: ${{ vars.ARCHIVE_R2_BUCKET }}
+          ARCHIVE_R2_PUBLIC_BASE: ${{ vars.ARCHIVE_R2_PUBLIC_BASE }}
+          ARCHIVE_R2_ACCESS_KEY_ID: ${{ secrets.ARCHIVE_R2_ACCESS_KEY_ID }}
+          ARCHIVE_R2_SECRET_ACCESS_KEY: ${{ secrets.ARCHIVE_R2_SECRET_ACCESS_KEY }}
+          ARCHIVE_R2_IMPORT_HOSTS: ${{ vars.ARCHIVE_R2_IMPORT_HOSTS }}
+          ARCHIVE_CF_ZONE_ID: ${{ vars.ARCHIVE_CF_ZONE_ID }}
+          ARCHIVE_CF_PURGE_TOKEN: ${{ secrets.ARCHIVE_CF_PURGE_TOKEN }}
+          ARCHIVE_YOUTUBE_API_KEY: ${{ secrets.ARCHIVE_YOUTUBE_API_KEY }}
+          ARCHIVE_YOUTUBE_VIDEO_IDS: ${{ vars.ARCHIVE_YOUTUBE_VIDEO_IDS }}
+          ARCHIVE_MUSIC_URL: ${{ vars.ARCHIVE_MUSIC_URL }}
+          ARCHIVE_MUSIC_TOKEN: ${{ secrets.ARCHIVE_MUSIC_TOKEN }}
+          ARCHIVE_LEDGER_URL: ${{ vars.ARCHIVE_LEDGER_URL }}
+          ARCHIVE_LEDGER_TOKEN: ${{ secrets.ARCHIVE_LEDGER_TOKEN }}
+        run: |
+          if [ ! -f scripts/sync-archive-os.ts ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          elif [ "$SYNC_KIND" = archive ]; then
+            node scripts/sync-archive-os.ts archive
+          else
+            node scripts/sync-archive-os.ts quick
+          fi
+
+      - name: Decide whether Pages needs a new deployment
+        id: build_plan
+        env:
+          BLOG_CHANGED: ${{ steps.blog.outputs.changed }}
+          SOCIAL_CHANGED: ${{ steps.social.outputs.changed }}
+          ARCHIVE_CHANGED: ${{ steps.archive_os.outputs.changed }}
+        run: |
+          if [ "$SYNC_KIND" = archive ] || [ "$BLOG_CHANGED" = true ] || [ "$SOCIAL_CHANGED" = true ] || [ "$ARCHIVE_CHANGED" = true ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install dependencies for the short deployment
+        if: env.SYNC_KIND == 'instagram' && steps.build_plan.outputs.publish == 'true' && steps.prepare_deps.outcome != 'success'
+        run: npm ci
+
+      - name: Verify refresh before deployment
+        if: env.SYNC_KIND == 'instagram' && steps.build_plan.outputs.publish == 'true'
+        run: npm run verify
+
+      - name: Restore official blog cover thumbnails
+        if: steps.build_plan.outputs.publish == 'true'
+        uses: actions/cache@v5
+        continue-on-error: true
+        with:
+          path: .sync-work/blog-covers
+          key: archive-blog-v1-${{ hashFiles('content/official-blog.json') }}
+          restore-keys: |
+            archive-blog-v1-
+
+      - name: Optimize public blog covers
+        if: steps.build_plan.outputs.publish == 'true'
+        run: node scripts/blog-covers.mjs
+
+      - name: Restore timestamped MV and chapter metadata
+        if: steps.build_plan.outputs.publish == 'true'
+        uses: actions/cache@v5
+        continue-on-error: true
+        with:
+          path: .sync-work/os
+          key: wav-os-9-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            wav-os-9-
+
+      - name: Keep dated observations and refresh available official chapters
+        if: steps.build_plan.outputs.publish == 'true'
+        env:
+          ARCHIVE_YOUTUBE_API_KEY: ${{ env.SYNC_KIND == 'archive' && secrets.ARCHIVE_YOUTUBE_API_KEY || '' }}
+          ARCHIVE_YOUTUBE_VIDEO_IDS: ${{ vars.ARCHIVE_YOUTUBE_VIDEO_IDS }}
+        run: node scripts/os/refresh.mjs
+
+      - name: Build the platform and original museum
+        if: steps.build_plan.outputs.publish == 'true'
+        env:
+          VITE_WAV_URL: ${{ vars.ARCHIVE_SUPABASE_URL }}
+          VITE_WAV_PUBLIC: ${{ startsWith(vars.WAV_SUPABASE_PUBLISHABLE_KEY, 'sb_publishable_') && vars.WAV_SUPABASE_PUBLISHABLE_KEY || '' }}
+          SITE_URL: https://${{ steps.pages.outputs.host }}${{ steps.pages.outputs.base_path }}/
+        run: npm run build
+
+      - name: Check shell size and deferred engines
+        if: steps.build_plan.outputs.publish == 'true'
+        run: |
+          if [ -f scripts/verify-v6-build.mjs ]; then
+            node scripts/verify-v6-build.mjs
+          fi
+
+      - name: Verify browser interactions
+        if: github.event_name != 'schedule' || steps.upgrade.outputs.installed == 'true'
+        env:
+          ARCHIVE_TEST_WEBKIT: '1'
+        run: |
+          npx playwright install --with-deps chromium webkit
+          npm run test:browser
+      - name: Verify original museum
+        if: github.event_name != 'schedule' || steps.upgrade.outputs.installed == 'true'
+        run: npm --prefix museum test
+
+      - name: Deploy the configured Archive Pulse Worker
+        if: github.event_name != 'schedule' && vars.ARCHIVE_PULSE_BASE != '' && !contains(vars.ARCHIVE_PULSE_BASE, '.supabase.co')
+        continue-on-error: true
+        env:
+          ARCHIVE_PULSE_BASE: ${{ vars.ARCHIVE_PULSE_BASE }}
+          ARCHIVE_PULSE_WORKER_NAME: ${{ vars.ARCHIVE_PULSE_WORKER_NAME }}
+          ARCHIVE_R2_BUCKET: ${{ vars.ARCHIVE_R2_BUCKET }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.ARCHIVE_R2_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ARCHIVE_YOUTUBE_VIDEO_IDS: ${{ vars.ARCHIVE_YOUTUBE_VIDEO_IDS }}
+          ARCHIVE_YOUTUBE_API_KEY: ${{ secrets.ARCHIVE_YOUTUBE_API_KEY }}
+          ARCHIVE_OBJEKT_ACTIVITY_URL: ${{ vars.ARCHIVE_OBJEKT_ACTIVITY_URL }}
+          ARCHIVE_OBJEKT_ACTIVITY_TOKEN: ${{ secrets.ARCHIVE_OBJEKT_ACTIVITY_TOKEN }}
+          ARCHIVE_OBJEKT_CHAIN: ${{ vars.ARCHIVE_OBJEKT_CHAIN }}
+        run: |
+          if [ -f scripts/archive-os/deployPulse.ts ]; then node scripts/archive-os/deployPulse.ts; fi
+
+      - name: Save verified source and data
+        if: steps.build_plan.outputs.publish == 'true'
+        env:
+          INSTALLED: ${{ steps.upgrade.outputs.installed }}
+          EDITION: ${{ steps.upgrade.outputs.edition }}
+        shell: bash
+        run: |
+          message='Refresh tripleS archive snapshots'
+          if [ "$SYNC_KIND" = instagram ]; then message='Refresh official blog, Instagram and activity snapshots'; fi
+          if [ "$INSTALLED" = true ]; then
+            git add --pathspec-from-file="$RUNNER_TEMP/24th-room-upgrade-paths" --pathspec-file-nul
+            message="Install THE 24TH PLATFORM $EDITION"
+          fi
+          git add -A -- src/data/programs.json src/data/airings.json content/official-blog.json public/data public/media src/data/core.json src/data/fallback.json content/sync-audit.json
+          for state in content/archive-os-additions.json content/archive-os-instagram-cursor.json content/archive-os-mirror-cursor.json; do
+            if [ -f "$state" ] || git ls-files --error-unmatch "$state" >/dev/null 2>&1; then git add -A -- "$state"; fi
+          done
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "$message"
+            git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
+          else
+            git fetch --no-tags origin "$GITHUB_REF_NAME"
+            test "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)"
+          fi
+
+      - name: Upload the verified static site
+        if: steps.build_plan.outputs.publish == 'true'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: prepare-and-build
+    if: needs.prepare-and-build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Deploy the verified site
+        id: publish
+        uses: actions/deploy-pages@v4
