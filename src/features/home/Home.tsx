@@ -60,6 +60,7 @@ export default function Home({route}: {route:IntranetRoute}) {
 }
 const Life=lazy(()=>import('./Life'))
 const DailyCards=lazy(()=>import('./DailyCards'))
+const Universe=lazy(()=>import('./Universe'))
 const Hub=lazy(()=>import('./Hub'))
 function Overview() {
   const latest = useFeed('latest')
@@ -83,6 +84,7 @@ function Overview() {
         <figcaption><span>tripleS</span><span className="contact-strip" aria-hidden="true">{members.map(m=><i key={m.id} style={{background:m.color}}/>)}</span><span>LOVE&amp;POP</span></figcaption>
       </figure>
     </section>
+    <DeferredRegion className="wrap"><Universe/></DeferredRegion>
     <Suspense fallback={<div style={{minHeight:280}}/>}><Hub/></Suspense>
     <nav className="wrap quick" aria-label={t('빠른 이동')}>{navigation.map(item=><a key={item.id} href={href(item.id)} className="quick-item">
       <i aria-hidden="true" className="folio">{String(navigation.indexOf(item)+1).padStart(2,"0")}</i><strong>{item.label}</strong><span>{t(item.korean)}</span>

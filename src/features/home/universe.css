@@ -1,0 +1,27 @@
+.mu{margin:24px 0 44px;padding:clamp(16px,3vw,40px);border:1px solid #a48a734d;background:linear-gradient(115deg,#b78f6a13,transparent);border-radius:18px;word-break:keep-all;overflow-wrap:anywhere}
+.muTitle,.muBar,.muLine{display:flex;align-items:center;width:100%;justify-content:space-between;text-align:left;color:inherit;background:none;border:0;cursor:pointer}
+.muTitle{font:clamp(30px,4vw,52px) Georgia,serif}
+.mu small{display:block;font:12px/1.6 system-ui;opacity:.78}
+.muTitle small{letter-spacing:.22em;margin-bottom:6px}
+.muTools,.muPeople{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:18px 0}
+.muBtn,.muTools select,.muTools input[type=search],.muPeople button,.muTag{font:inherit;font-size:14px;border-radius:24px;min-height:42px;padding:9px 15px;border:1px solid #98877770;background:transparent;color:inherit;max-width:100%;cursor:pointer}
+.muTools option{color:CanvasText;background:Canvas}
+.muTag{display:inline-block;margin:3px}
+.muBtn[aria-pressed=true],.muPeople [aria-pressed=true]{background:#e6c6a6;color:#201811;border-color:#e6c6a6}
+.muPeople button{display:flex;align-items:center;gap:7px;padding:5px 12px 5px 5px}
+.muPeople img{width:32px;height:32px;border-radius:50%;object-fit:cover}
+.mu p,.mu summary{font-size:14px;line-height:1.65;margin:16px 0}
+.mu summary{cursor:pointer}
+.muGrid,.muStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:18px 0}
+.muGrid>*{min-width:0}
+.muStats{grid-template-columns:repeat(4,1fr)}
+.muStats strong{font:36px Georgia,serif}
+.muBar,.muLine{gap:14px;min-height:44px;padding:8px 0;border-bottom:1px solid #99857344;font-size:14px}
+.muLine{justify-content:flex-start}
+.muBar{display:grid;grid-template-columns:30% 1fr 42px}
+.muBar i{height:6px;background:#ac9583;border-radius:8px}
+.muBar[aria-pressed=true] i,.muBar:hover i{background:#c77d52;height:11px}
+.mu progress{width:100%;accent-color:#ba8764}
+@media(max-width:720px){.muGrid,.muStats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.muBtn{padding:8px 11px;font-size:13px}.muTools{gap:6px}}
+@media(max-width:460px){.muGrid:has(.video-card){grid-template-columns:1fr}}
+.muTools input[type=date]{border:1px solid #98877770;background:transparent;color:inherit;padding:8px;border-radius:9px;font:inherit;max-width:100%}
