@@ -26,6 +26,7 @@ function MultiPick({label,values,onChange,options}: {label:string;values:string[
   </details>
 }
 function Catalogue({mode,param}:{mode:string;param:URLSearchParams}) {
+  const [attempt,retry]=useState(0)
   const feed=useFeed('archive')
   const wav=useWav()
   const [q,setQ]=useState(param.get('q') || '')
@@ -56,9 +57,9 @@ function Catalogue({mode,param}:{mode:string;param:URLSearchParams}) {
     <div className="filters objekt-filter"><TextSearch label={t('Objekt 검색')} value={q} onChange={setQ} placeholder={t('시즌, 멤버, 카드 번호')}/>
       <MultiPick label={t('시즌')} values={season} onChange={setSeason} options={seasons}/><MultiPick label={t('클래스')} values={classes} onChange={setClasses} options={kinds}/>
       <MultiPick label={t('멤버')} values={member} onChange={setMember} options={optionsForMembers()}/><Select label={t('정렬')} value={sort} onChange={setSort} choices={[["newest",t('최신순')],["oldest",t('오래된 순')],["serial",t('카드 번호순')]]}/>
-      <button type="button" className="button outline" onClick={()=>{setQ('');setSeason([]);setClasses([]);setMember([]);setSort('newest')}}>{t('필터 초기화')}</button><OrientationControl/></div>
+      <button type="button" className="button outline" onClick={()=>{setQ('');setSeason([]);setClasses([]);setMember([]);setSort('newest')}}>{t('필터 초기화')}</button><button type="button" className="button outline" onClick={()=>retry(n=>n+1)}>{t('사진 다시 불러오기')}</button><OrientationControl/></div>
     <FeedNote fallback={feed.status==='fallback'}/><p className="result-count" aria-live="polite">{formatted(rows.length)}{t('점')}</p>
-    {rows.length?<div className="objekt-grid" ref={page.section}>{page.rows.map(item=><ObjektCard key={item.id} item={item} open={()=>setFocus(item)}/>)}</div>:
+    {rows.length?<div className="objekt-grid" key={attempt} ref={page.section}>{page.rows.map(item=><ObjektCard key={item.id} item={item} open={()=>setFocus(item)}/>)}</div>:
       <Empty action={mode!=='catalog'?<a className="text-link" href={href('objekt','catalog')}>{t('도감 열기')}</a>:undefined}>{mode==='catalog'?t('검색 조건에 맞는 카드가 없어요'):mode==='owned'?t('조건에 맞는 소장 카드가 없어요'):t('조건에 맞는 위시 카드가 없어요')}</Empty>}
     <Pagination page={page.page} size={page.size} total={rows.length} change={page.move}/>
     {focus&&<ObjektModal item={focus} onClose={()=>setFocus(null)}/>}
@@ -77,6 +78,7 @@ export default function Objekt({route}:{route:IntranetRoute}) {
 }
 
 addCaptions({
+ '사진 다시 불러오기':['Reload photos','写真を再読み込み'],
   '바인더':['Binder','バインダー'],
   "한 장씩 모은 오브젝트, 내 바인더에 꽂아두세요": [
     "Keep the Objekts you collect in your own binder",

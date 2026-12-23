@@ -19,6 +19,7 @@ import { memberIndex, members } from '../../data/catalog'
 const Atelier=lazy(()=>import('../atelier/Atelier'))
 const Trade=lazy(()=>import('../trade/TradeCard'))
 const Share=lazy(()=>import('../share/WavShare'))
+const Recap70=lazy(()=>import('../wav70/Recap'))
 const EraJournal=lazy(()=>import('../era/EraReplay').then(module=>({default:module.EraJournal})))
 const byYear=(values:Record<string,string>,year:string)=>Object.values(values).filter(date=>year==='all'||date.startsWith(year)).length
 function Recap() {
@@ -32,6 +33,7 @@ function Recap() {
   const stat=[[t('소장 Objekt'),byYear(wav.owned,year)],[t('관람한 전시실'),byYear(wav.stamps,year)],[t('시청한 영상'),byYear(wav.watched,year)]] as const
   const picks=wav.favorites.map(id=>nameFor(id)).join(' ')
   return <section className="recap-section"><SectionTitle tag="YEAR IN REVIEW" title={t('덕질 RECAP')}><Select label={t('집계 연도')} value={year} onChange={value=>{setYear(value);setReleased(false)}} choices={[...previous.map(value=>[value,t('{0}년',value)] as const),['all',t('전체 기록')]]}/></SectionTitle>
+    <Suspense fallback={<progress/>}><Recap70 key={year} year={year}/></Suspense>
     <div className="recap-card"><div><Eyebrow>{year==='all'?'ALL TIME':`${year} MY WAV`}</Eyebrow><h3>WAV Recap</h3><p>{picks || t('최애 설정에서 멤버를 고를 수 있어요')}</p></div>
       <dl>{stat.map(([label,count])=><div key={label}><dt>{label}</dt><dd>{formatted(count)}</dd></div>)}</dl><span>THE 24TH PLATFORM</span></div>
     <div className="inline-actions"><button type="button" className="button primary" onClick={async()=>{

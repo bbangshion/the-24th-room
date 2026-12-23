@@ -69,11 +69,20 @@ export function LazyImage({ src, backup, alt, accent = '#413830', label, classNa
   const [failure,setFailure]=useState<{primary?:string;secondary?:string}>({})
   const useFirst = !!primary && failure.primary!==primary
   const current = useFirst ? primary : next && failure.secondary!==next && next!==primary ? next : undefined
+  const isCard=!!(primary&&/media\.objekt\.top|cosmo\.fans|imagedelivery\.net/.test(primary))
+  const [retry,bump]=useState(0)
+  useEffect(()=>{
+    if(!isCard||current)return
+    const reset=()=>{bump(n=>n+1);setFailure({})}
+    const timer=retry<2?window.setTimeout(reset,1200*(retry+1)):undefined
+    window.addEventListener('online',reset)
+    return ()=>{window.clearTimeout(timer);window.removeEventListener('online',reset)}
+  },[isCard,current,retry])
   const [backdrop,setBackdrop] = useState<{src:string; url:string}>()
   const fill = current && backdrop?.src===current ? backdrop.url : undefined
   const style = {'--image-accent':accent,'--image-backdrop':fill,aspectRatio:aspect} as CSSProperties
   return <Tag className={`image-frame ${className}`} style={style} data-image-backdrop={fill ? '' : undefined}>
-    {current ? <img src={current} alt={alt} sizes={sizes} srcSet={useFirst?srcSet:undefined} loading="lazy" decoding="async"
+    {current ? <img key={current+retry} referrerPolicy={isCard?'no-referrer':undefined} src={current} alt={alt} sizes={sizes} srcSet={useFirst?srcSet:undefined} loading="lazy" decoding="async"
       onLoad={fillEdges ? ({currentTarget:image}) => {
         const ratio = image.naturalWidth / image.naturalHeight
         if (Math.abs(ratio - image.width / image.height) > .025) {

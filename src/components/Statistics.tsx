@@ -1,3 +1,4 @@
+import './releases.css'
 import { recordText } from '../i18n/records'
 import { t } from '../i18n/locale'
 import type { ReactNode } from 'react'

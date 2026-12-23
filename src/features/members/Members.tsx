@@ -1,3 +1,4 @@
+import './profile71.css'
 import Journal from './Journal'
 import SectionArt from '../../components/SectionArt'
 import {registerCopy as addCaptions} from '../../i18n/locale'

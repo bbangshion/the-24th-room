@@ -1,0 +1,17 @@
+.member-detail .member-masthead .member-identity,.member-detail .profile-print{min-width:0}
+.member-detail .member-identity h1{font-size:clamp(2rem,8vw,6rem);line-height:1.05}
+.member-detail .member-identity .inline-actions{display:flex;flex-wrap:wrap;gap:8px}
+.member-detail .member-identity .inline-actions+.inline-actions{margin-top:12px;gap:6px 16px;align-items:center}
+.member-detail .member-identity .button{border-radius:8px;min-height:42px;max-width:100%;white-space:normal;text-align:center}
+.member-detail .profile-print .image-frame{border-radius:10px;overflow:hidden}
+.member-detail .profile-print .credit{display:block;line-height:1.45;overflow-wrap:anywhere}
+@media(min-width:761px){
+.member-detail .member-masthead{grid-template-columns:clamp(180px,22vw,250px) minmax(0,1fr);gap:clamp(24px,4vw,54px);padding:20px}
+}
+@media(max-width:760px){
+.member-detail .member-masthead{grid-template-columns:minmax(0,36%) minmax(0,1fr);gap:12px;padding:12px;align-items:center}
+.member-detail .member-identity .inline-actions .button{font-size:.76rem;min-height:40px;padding:6px 9px}
+.member-detail .member-identity .inline-actions+.inline-actions{margin-top:8px;font-size:.78rem}
+.member-detail .member-identity h1{font-size:clamp(1.65rem,7.9vw,3.3rem)}
+.member-detail .member-identity>p span{display:block;margin:3px 0}
+}

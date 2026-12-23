@@ -1,7 +1,8 @@
+import {cardPhoto} from '../wav70/images'
 import {useMemo,useState} from 'react'
 import {useWav} from '../../app/wavState'
 import {href} from '../../app/routes'
-import {useFeed,media} from '../../data/DataSyncService'
+import {useFeed} from '../../data/DataSyncService'
 import type {Objekt} from '../../data/model'
 import {Modal,LazyImage} from '../../components/ui'
 import {L,read,write} from '../os/common'
@@ -32,11 +33,8 @@ async function poster(title:string,no:number,rows:(Objekt|undefined)[]){
   if(!card)return
   ctx.fillStyle='#e6c9ad';ctx.font='22px sans-serif';ctx.fillText(card.title,x,y+459,312)
   try{
-   const img=new Image();img.crossOrigin='anonymous'
-   const url=media(card.image)
-   if(!url)throw Error()
-   img.src=url
-   await Promise.race([img.decode(),new Promise((_,fail)=>setTimeout(fail,9500))])
+   const img=await cardPhoto(card)
+   if(!img)throw Error()
    const scale=Math.min(312/img.width,430/img.height),w=img.width*scale,h=img.height*scale
    ctx.drawImage(img,x+(312-w)/2,y+(430-h)/2,w,h)
   }catch{

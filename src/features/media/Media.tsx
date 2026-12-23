@@ -26,7 +26,8 @@ registerCopy({
   '멤버별 한 편씩':['One per member first','メンバーごとに1本ずつ'],
   '최신순':['Newest first','新しい順'],
 })
-const tabs=[['all','전체'],['official','공식 콘텐츠'],['personal','멤버 전용'],['project','유닛·프로젝트'],['fanmade','팬메이드'],['signal','SIGNAL'],['stage','음악방송 무대'],['fancam','직캠'],['other-stage','그 외 무대'],['latest','공식 최신 피드'],['instagram','공식 인스타그램'],['badge-war','BADGE WAR'],['saved','보관함'],['watched','시청 완료']] as const
+const TV=lazy(()=>import('../wav70/TV'))
+const tabs=[['all','전체'],['tv','WAV TV'],['official','공식 콘텐츠'],['personal','멤버 전용'],['project','유닛·프로젝트'],['fanmade','팬메이드'],['signal','SIGNAL'],['stage','음악방송 무대'],['fancam','직캠'],['other-stage','그 외 무대'],['latest','공식 최신 피드'],['instagram','공식 인스타그램'],['badge-war','BADGE WAR'],['saved','보관함'],['watched','시청 완료']] as const
 const all = ['all','전체'] as const
 function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
   const locale=useLocale()
@@ -94,7 +95,7 @@ export default function Media({route}:{route:IntranetRoute}) {
   const mode=tabs.some(([id])=>id===route.part)?route.part!:'all'
   return <div className="wrap page media-page"><Heading art={<SectionArt kind="media"/>} tag="SCREENING ROOM" title="Signal & Media" description={t('오늘은 시그널 한 편 볼까요? 무대랑 직캠도 모아뒀어요')}/>
     <nav className="tabs route-tabs" aria-label={t('미디어 메뉴')}>{tabs.map(([id,label])=><a key={id} aria-current={id===mode?'page':undefined} href={href('media',id)}>{t(label)}</a>)}</nav>
-    <div className="feature-body">{mode==='badge-war'?<BadgeWar params={route.query}/>:mode==='instagram'?
+    <div className="feature-body">{mode==='tv'?<Suspense fallback={<progress/>}><TV/></Suspense>:mode==='badge-war'?<BadgeWar params={route.query}/>:mode==='instagram'?
       <Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><InstagramPosts/></Suspense>:
       <MediaIndex key={mode+route.query.toString()} mode={mode} params={route.query}/>}</div>
   </div>

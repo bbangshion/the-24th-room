@@ -1,21 +1,6 @@
 import type {Objekt} from '../../data/model'
-import {media} from '../../data/DataSyncService'
+import {cardPhoto as photo} from '../wav70/images'
 import {nameFor} from '../../i18n/records'
-async function photo(row:Objekt){
- for(const path of new Set([row.image,row.high,row.original])){
-  const url=media(path)
-  if(!url)continue
-  const image=new Image()
-  image.crossOrigin='anonymous'
-  const ok=await new Promise<boolean>(resolve=>{
-   const timer=setTimeout(()=>resolve(false),2600)
-   image.onload=()=>{clearTimeout(timer);resolve(true)}
-   image.onerror=()=>{clearTimeout(timer);resolve(false)}
-   image.src=url
-  })
-  if(ok)return image
- }
-}
 export async function poster(rows:Objekt[],light:boolean){
  const canvas=document.createElement('canvas')
  canvas.width=1080;canvas.height=1920

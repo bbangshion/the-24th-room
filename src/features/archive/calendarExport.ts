@@ -27,7 +27,7 @@ function startFor(item:Activity) {
   }
   return `DTSTART;VALUE=DATE:${date}`
 }
-export function serializeCalendar(rows:Activity[],now=new Date()) {
+export function serializeCalendar(rows:Activity[],now=new Date(),alarm=0) {
   const events=[...new Map(rows.map(row=>[row.id,row])).values()]
   const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//THE 24TH PLATFORM//tripleS Schedule//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH']
   for(const item of events) {
@@ -36,13 +36,16 @@ export function serializeCalendar(rows:Activity[],now=new Date()) {
     lines.push('BEGIN:VEVENT',`UID:${encodeURIComponent(item.id)}@24th-archive.bbangshion.github.io`,`DTSTAMP:${utc(now)}`,
       startFor(item),`SUMMARY:${clean(activityTitle(item))}`,
       `STATUS:${item.status==='cancelled'?'CANCELLED':item.status==='announced'||item.status==='postponed'?'TENTATIVE':'CONFIRMED'}`)
+    if([15,60,1440].includes(alarm)&&item.status!=='cancelled'&&item.status!=='postponed'){
+      lines.push('BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-PT'+alarm+'M','DESCRIPTION:'+clean(activityTitle(item)),'END:VALARM')
+    }
     if(parts.length)lines.push(`DESCRIPTION:${clean(parts.join('\n'))}`)
     lines.push(`URL:${item.source.replace(/[\r\n]/g,'')}`,'END:VEVENT')
   }
   lines.push('END:VCALENDAR')
   return lines.map(fold).join('\r\n')+'\r\n'
 }
-export function downloadCalendar(rows:Activity[],suffix:string) {
+export function downloadCalendar(rows:Activity[],suffix:string,alarm=0) {
   if(!rows.length)return
-  saveFile(`24TH-PLATFORM-${suffix}.ics`,new Blob([serializeCalendar(rows)],{type:'text/calendar;charset=utf-8'}))
+  saveFile(`24TH-PLATFORM-${suffix}.ics`,new Blob([serializeCalendar(rows,new Date(),alarm)],{type:'text/calendar;charset=utf-8'}))
 }
