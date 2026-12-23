@@ -1,0 +1,17 @@
+.home .wrap.archive-shortcuts:has(+.home-content){margin-bottom:28px}
+.todayCards{margin:0 auto 28px;padding:18px clamp(9px,2.6vw,26px) 14px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(130deg,#bc905715,transparent 70%),var(--panel)}
+.todayCards header,.todayCards header a{display:flex;align-items:center}
+.todayCards header{justify-content:space-between;gap:6px;margin:0 2px 16px;flex-wrap:wrap}
+.todayCards time{font:600 10px/1.5 var(--sans,sans-serif);letter-spacing:.1em;color:var(--accent)}
+.todayCards h2{font:500 clamp(18px,4.7vw,29px)/1.2 var(--serif);margin:4px 0 0}
+.todayCards header a{gap:6px;font-size:clamp(11px,3vw,15px);min-height:44px}
+.todayCards header i{width:7px;height:14px;border-radius:2px}
+.todayRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,2vw,18px);max-width:740px;margin:auto}
+.todayRow button{display:flex;align-items:center;flex-direction:column;gap:3px;min-width:0;cursor:pointer}
+.todayRow .image-frame,.todayRow>i{display:block;width:100%;aspect-ratio:2/3;border-radius:7px;overflow:hidden;background:var(--panel-top);margin-bottom:6px}
+.todayRow .image-frame img{width:100%;height:100%;object-fit:contain}
+.todayRow button>span:nth-child(2){font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.todayRow strong{font-size:14px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.todayRow button:is(:hover,:focus-visible) strong{color:var(--accent)}
+.todayRow>a{grid-column:1/-1;text-align:center;padding:12px}
+@media(min-width:930px){.todayCards{display:grid;grid-template-columns:1fr 2fr;align-items:center;gap:25px}.todayCards header{display:grid;justify-content:start;padding-left:1vw}.todayRow{width:100%}}

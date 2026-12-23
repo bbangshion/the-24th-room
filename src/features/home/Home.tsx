@@ -58,6 +58,7 @@ export default function Home({route}: {route:IntranetRoute}) {
     </Suspense>:<Overview/>}
   </>
 }
+const DailyCards=lazy(()=>import('./DailyCards'))
 const Hub=lazy(()=>import('./Hub'))
 function Overview() {
   const latest = useFeed('latest')
@@ -92,6 +93,7 @@ function Overview() {
       <a href={href('archive','era',{view:'guide'})}><BookOpen size={18} aria-hidden/><span>{t('입덕 가이드')}</span><span>{t('FIRST VISIT')}</span></a>
     </nav>
     <div className="wrap home-content">
+      <DeferredRegion className="today-slot"><DailyCards/></DeferredRegion>
       <DeferredRegion className="home-pulse-slot"><LivePulseBar/></DeferredRegion>
       <section className="home-overview" aria-label={t('최근 활동 및 다음 일정')}>
         <div><SectionTitle tag="TIMELINE" title={t('최근 활동')}><TextLink href={href('archive','schedule')}>{t('전체 일정')}</TextLink></SectionTitle>

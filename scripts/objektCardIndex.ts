@@ -26,6 +26,11 @@ export function objektCardIndex():Plugin {
       if(Buffer.byteLength(data)>180000)throw Error('Objekt index too large '+path)
       shards.set(path,data)
     }
+    for(let i=1;i<=24;i++){
+      const member='S'+String(i).padStart(2,'0')
+      const solo=cards.filter(c=>c.members.length===1&&c.members[0]===member&&c.image)
+      shards.set('data/daily-objekt/'+member+'.json',JSON.stringify(solo))
+    }
     stamp=modified
   }
   return {
@@ -37,7 +42,7 @@ export function objektCardIndex():Plugin {
     configureServer(server){
       server.middlewares.use((req,res,next)=>{
         const path=req.url?.split('?')[0]?.slice(1)
-        if(!path||!/^data\/objekt-cards\/[0-7][a-f0-9]\.json$/.test(path))return next()
+        if(!path||(!/^data\/objekt-cards\/[0-7][a-f0-9]\.json$/.test(path)&&!/^data\/daily-objekt\/S\d{2}\.json$/.test(path)))return next()
         index()
         const data=shards.get(path)
         if(!data)return next()
