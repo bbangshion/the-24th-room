@@ -1,3 +1,4 @@
+import {additions} from './lib/video-expansion.mjs'
 import {expandPhotos,isExtension} from './lib/photoExpansion.mjs'
 import {includeSecretBase,uploads} from './lib/secretBase.mjs'
 import { readFile, stat, rm, readdir } from 'node:fs/promises'
@@ -265,10 +266,14 @@ if (verifyOnly) {
   const portraits=await portraitsForSync(oldArchive.photos.filter(p=>!isExtension(p)))
   const photos=mergePhotos([...corrections.photos,...(profile || []),...sony.photos,...initialPhotos,...privateArchives.flatMap(r=>r.photos),...basePhotos(),
     ...oldArchive.photos.filter(p=>!p.collection && !((profile || []).length && p.origin==='official-profile'))]).filter(r=>!r.date || r.date<=day)
+  const officialIndex=[]
+  const youtubeKey=fixture||pinned?null:process.env.ARCHIVE_YOUTUBE_API_KEY
+  const secretIndex=await uploads(youtubeKey,fetch,officialIndex)
+  const extra=await additions(oldVideo.items,core.members,day,process.env.ARCHIVE_VIDEO_EXPANSION==="on"?youtubeKey:null,officialIndex)
   const baseVideos=mergeVideos([...corrections.videos,...badgeVideos(badgeWar), ...normalizeSignal(signalRaw,eras), ...(rss || []),
     ...core.releases.flatMap(release=>release.tracks.filter(t=>t.video).map(track=>({id:track.video,title:track.title,kind:'official',official:true,
       date:release.date,members:track.members.length?track.members:release.members,era:release.title,dimension:release.dimension,channel:'tripleS official'}))),
-    ...featuredVideos.map(v=>({...v,members:[],official:true,channel:'tripleS official'})),...privateArchives.flatMap(r=>r.videos),...oldVideo.items]
+    ...featuredVideos.map(v=>({...v,members:[],official:true,channel:'tripleS official'})),...privateArchives.flatMap(r=>r.videos),...oldVideo.items,...extra]
     .filter(r=>!r.date || r.date<=day))
 
   const broadcastVideos=await withBroadcasts(baseVideos,day,core.members,
@@ -306,7 +311,7 @@ if (verifyOnly) {
     return optimize(row,disk,oldPhotos.get(row.id))
   })).map(({optimize:_optimize,...record})=>record)
   const objectRecords=objects.map(row=>audit.broken.has(row.image)?{...row,image:audit.broken.has(row.original)?undefined:row.original,unavailable:true}:row)
-  const videoRecords=includeSecretBase(sourceVideos.map(withReviewedTags),core.members,day,await uploads(fixture||pinned?null:process.env.ARCHIVE_YOUTUBE_API_KEY)).map(row=>audit.broken.has(`https://i.ytimg.com/vi/${row.id}/hqdefault.jpg`)?{...row,unavailable:true}:({...row,unavailable:undefined}))
+  const videoRecords=includeSecretBase(sourceVideos.map(withReviewedTags),core.members,day,secretIndex).map(row=>audit.broken.has(`https://i.ytimg.com/vi/${row.id}/hqdefault.jpg`)?{...row,unavailable:true}:({...row,unavailable:undefined}))
 
   const releaseEvents=core.releases.filter(r=>!r.upcoming && r.id!=='baby-flower' && r.id!=='dream-drip' && r.kind!=='instrumental')
     .map(r=>({id:`release-${r.id}`,title:r.title,date:r.date,source:r.source,type:'release',status:'confirmed',members:r.members,dimension:r.dimension,

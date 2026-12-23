@@ -7,7 +7,7 @@ export function owners(title,members){
  const words=s.split(/[^a-z0-9가-힣]+/).filter(Boolean)
  return members.filter(m=>words.some(w=>w===m.id.toLowerCase()||w==='s'+Number(m.id.slice(1))||w===m.ko||m.ko.length===3&&!['S09','S11'].includes(m.id)&&w===m.ko.slice(1)||w.endsWith(m.en.toLowerCase())&&['','kim','yoon','jeong','jung','lee','gong','seo','kwak','park'].includes(w.slice(0,-m.en.length)))).map(m=>m.id)
 }
-export async function uploads(key,request=fetch){
+export async function uploads(key,request=fetch,all=null){
  const rows=[]
  if(!key)return rows
  let token=''
@@ -21,9 +21,10 @@ export async function uploads(key,request=fetch){
    const data=await r.json()
    for(const x of data.items){
     const title=clean(x.snippet?.title),id=x.contentDetails?.videoId
-    if(!pattern.test(title)||x.snippet.videoOwnerChannelId!==channel||x.status?.privacyStatus!=='public'||!/^[\w-]{11}$/.test(id||''))continue
+    if(!title||x.snippet.videoOwnerChannelId!==channel||x.status?.privacyStatus!=='public'||!/^[\w-]{11}$/.test(id||''))continue
     const date=kstDate(x.contentDetails.videoPublishedAt)
-    if(date)rows.push({id,title,date})
+    if(date&&all)all.push({id,title,date})
+    if(date&&pattern.test(title))rows.push({id,title,date})
    }
    token=data.nextPageToken
    if(!token)break

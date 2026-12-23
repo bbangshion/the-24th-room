@@ -1,4 +1,5 @@
-import {formats,params,parseStation,queue,type Station} from './station'
+import {Reels} from './Reels'
+import {units,formats,params,parseStation,queue,type Station} from './station'
 import {useWav} from '../../app/wavState'
 import {secretBase} from '../../data/secretBase'
 import {useLocal} from '../os/common'
@@ -25,17 +26,21 @@ export default function TV({query=new URLSearchParams()}:{query?:URLSearchParams
  const [startAt,seek]=useState(0),[limit,more]=useState(12)
  const [repeat,loop]=useState(false)
  const wav=useWav()
- const custom=useMemo(()=>queue(feed.value.items,station,wav),[feed.value,station,wav])
- const signature=new URLSearchParams(params(station)).toString()
+ const [term,search]=useState(''),[reels,show]=useState(false)
+ const custom=useMemo(()=>{
+  const q=term.trim().toLowerCase()
+  return queue(feed.value.items,station,wav).filter(x=>!q||(x.title+' '+(x.channel||'')).toLowerCase().includes(q))
+ },[feed.value,station,wav,term])
+ const signature=new URLSearchParams(params(station)).toString()+(term?'&find='+encodeURIComponent(term):'')
  function edit(patch:Partial<Station>){
   start(false);jump(0);seek(0);warn(false);more(12)
   setStation(s=>({...s,...patch}))
  }
  const located=resume?custom.findIndex(x=>x.id===resume.id):-1
  const lastVideo=resume&&feed.value.items.find(x=>x.id===resume.id)
- const editor=<div className="radio7">
- <div className="line70"><strong>MY WAV TV</strong><button onClick={()=>edit(parseStation(new URLSearchParams(),kstDay()))}>{L('초기화','Reset','リセット')}</button></div>
- <div className="line70"><select aria-label="Format" value={station.format} onChange={e=>edit({format:e.target.value})}>{formats.map(x=><option key={x}>{x}</option>)}</select>
+ const editor=<div className="radio7" tabIndex={-1} id="tune118">
+ <div className="line70"><strong>MY WAV TV</strong><button onClick={()=>{search('');edit(parseStation(new URLSearchParams(),kstDay()))}}>{L('초기화','Reset','リセット')}</button></div>
+ <div className="line70"><select aria-label="Format" value={station.format} onChange={e=>edit({format:e.target.value})}>{formats.map(x=><option key={x} value={x}>{x}</option>)}</select>
  <button onClick={()=>edit({ids:wav.favorites})} disabled={!wav.favorites.length}>{L('내 최애','Favorites','推し')}</button>
  <button onClick={()=>edit({ids:[]})}>{L('전원','All','全員')}</button></div>
  <div className="cast7">{members.map(m=><button key={m.id} aria-pressed={station.ids.includes(m.id)} onClick={()=>edit({ids:station.ids.includes(m.id)?station.ids.filter(x=>x!==m.id):[...station.ids,m.id]})}><small>{m.id}</small>{memberName(m)}</button>)}</div>
@@ -47,10 +52,10 @@ export default function TV({query=new URLSearchParams()}:{query?:URLSearchParams
  {station.from&&station.to&&station.from>station.to&&<p role="alert">{L('날짜 순서를 확인해 주세요','Check date order','日付を確認してください')}</p>}
  <div className="line70"><input type="text" maxLength={28} placeholder={L('새 채널 이름','Channel name','チャンネル名')} value={name} onChange={e=>rename(e.target.value)}/>
  <button disabled={!name.trim()||!custom.length||presets.length>=12||presets.some(p=>p.name===name.trim())} onClick={()=>{store([...presets,{name:name.trim(),value:signature}]);rename('')}}>{L('채널 저장','Save','保存')} {presets.length}/12</button></div>
- {presets.map((p,i)=><div key={p.name} className="line70"><button aria-pressed={p.value===signature} onClick={()=>edit(parseStation(new URLSearchParams(p.value),kstDay()))}>{p.name}</button><button aria-label={p.name+' ×'} onClick={()=>store(presets.filter((_,j)=>i!==j))}>×</button></div>)}
+ {presets.map((p,i)=><div key={p.name} className="line70"><button aria-pressed={p.value===signature} onClick={()=>{const q=new URLSearchParams(p.value);search(q.get('find')||'');edit(parseStation(q,kstDay()))}}>{p.name}</button><button aria-label={p.name+' ×'} onClick={()=>store(presets.filter((_,j)=>i!==j))}>×</button></div>)}
  {failed&&<p role="alert">{L('저장 공간 확인','Check device storage','保存容量を確認')}</p>}
  {lastVideo&&resume&&<div className="line70"><small>{recordText(lastVideo.title)} · {Math.floor(resume.sec/60)}:{String(resume.sec%60).padStart(2,'0')}</small>
- {signature!==resume.station?<button onClick={()=>edit(parseStation(new URLSearchParams(resume.station),kstDay()))}>{L('최근 채널 열기','Last station','前のチャンネル')}</button>:located>=0&&<button onClick={()=>{jump(located);seek(resume.sec);start(true)}}>{L('이어보기','Resume','続きから')}</button>}</div>}
+ {signature!==resume.station?<button onClick={()=>{const q=new URLSearchParams(resume.station);search(q.get('find')||'');edit(parseStation(q,kstDay()))}}>{L('최근 채널 열기','Last station','前のチャンネル')}</button>:located>=0&&<button onClick={()=>{jump(located);seek(resume.sec);start(true)}}>{L('이어보기','Resume','続きから')}</button>}</div>}
  <div className="line70"><strong>{custom.length}　VIDEOS</strong><label><input type="checkbox" checked={repeat} onChange={e=>loop(e.target.checked)}/>{L('반복 재생','Repeat','リピート')}</label></div>
  </div>
  const channels=useMemo(()=>{
@@ -108,25 +113,39 @@ export default function TV({query=new URLSearchParams()}:{query?:URLSearchParams
   },4000)
   return ()=>{flush();clearInterval(timer);window.removeEventListener('message',receive);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',flush)}
  },[video,on,ch,index,repeat,signature,startAt,list.length])
+ useEffect(()=>{
+  if(ch===32&&pos>=limit)more(pos+12)
+  const box=document.querySelector('.tv70 .queue118 button[aria-current=true]') as HTMLElement|null
+  const parent=box?.parentElement
+  if(box&&parent&&(box.offsetTop<parent.scrollTop||box.offsetTop+box.offsetHeight>parent.scrollTop+parent.clientHeight))parent.scrollTop=box.offsetTop
+ },[pos,limit,ch,signature])
  return <section className="panel70 tv70">
  <small>WAV TV　/　34 CHANNELS</small>
  <div className="line70"><button onClick={()=>{tune(ch===32?0:32);jump(0);seek(0);start(false)}}>{ch===32?'CH 01 · SIGNAL':'+ MY WAV TV'}</button></div>
- {ch===32&&editor}
+ <nav className="genres118" aria-label="Video categories">
+ {formats.slice(8,15).map((format,i)=><button key={format} aria-pressed={ch===32&&(station.format===format||format==="Units"&&Object.hasOwn(units,station.format))&&!reels} onClick={()=>{show(false);tune(32);edit({format})}}>{[L('음방·개인 직캠','Music & focus','音楽番組・個人'),L('공식 쇼츠','Shorts','ショート'),L('자체 예능·배지전쟁','Variety','バラエティ'),L('콘서트·행사','Live events','公演・イベント'),L('인터뷰·라디오·예능','Interviews','インタビュー'),L('유닛','Units','ユニット'),L('해외 활동','Overseas','海外')][i]}</button>)}
+ <button aria-expanded={reels} onClick={()=>show(!reels)}>{L('공식 릴스','Reels','リール')}</button></nav>
+ {reels&&<Reels/>}
+ {ch===32&&<div className="filters118">
+ {(station.format==='Units'||Object.hasOwn(units,station.format))&&<div className="genres118 units118">{['Units',...Object.keys(units)].map(u=><button key={u} aria-pressed={station.format===u} onClick={()=>edit({format:u})}>{u==='Units'?L('유닛 전체','All units','全ユニット'):u}</button>)}</div>}
+ <input type="search" aria-label="Video search" value={term} placeholder={L('영상 제목 · 채널 검색','Title or channel','タイトル・チャンネル')} onChange={e=>{search(e.target.value);edit({})}}/>
+ <button type="button" onClick={()=>document.getElementById('tune118')?.focus()}>{L('멤버·상세 설정 ↓','Members & filters ↓','メンバー・設定 ↓')}</button></div>}
  <div className="line70"><select aria-label="WAV TV" value={ch} onChange={e=>{start(false);seek(0);tune(+e.target.value);jump(0);warn(false)}}>{names.map((s,i)=><option key={i} value={i}>CH {String(i+1).padStart(2,'0')}　{s} ({channels[i].length})</option>)}</select>
  <button disabled={!video} onClick={()=>start(!on)}>{on?L('방송 닫기','Stop','停止'):L('채널 재생','Play','再生')}</button></div>
- {video?<>{on?<iframe ref={frame} key={ch+'-'+index+video.id+':'+startAt} title={video.title} allowFullScreen allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" onLoad={()=>{
+ {video?<div className="deck118"><div className="player118">{on?<iframe ref={frame} key={ch+'-'+index+video.id+':'+startAt} title={video.title} allowFullScreen allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" onLoad={()=>{
  const w=frame.current?.contentWindow
  for(const msg of [{event:'listening',id:'wavtv'},...['onStateChange','onError'].map(x=>({event:'command',func:'addEventListener',args:[x]}))])w?.postMessage(JSON.stringify(msg),host)
  }} src={host+'/embed/'+video.id+'?enablejsapi=1&autoplay=1&playsinline=1&start='+startAt+'&origin='+encodeURIComponent(location.origin)}/>:<div className="screen70"><small>CH {String(ch+1).padStart(2,'0')}</small><h2>{names[ch]}</h2></div>}
  <h3>{recordText(video.title)}</h3>
  <div className="line70"><button onClick={()=>{seek(0);jump((pos+list.length-1)%list.length);warn(false)}}>{L('이전 영상','Previous','前へ')}</button><button onClick={()=>{seek(0);jump(index+1);warn(false)}}>{L('다음 영상','Next','次へ')}</button><a href={'https://www.youtube.com/watch?v='+video.id} target="_blank" rel="noreferrer">YouTube</a></div>
  {warning&&<p role="status">{L('재생 또는 기록 저장을 확인해 주세요.','Check playback or storage.','再生や保存を確認してください。')}</p>}
- {ch===32?<><small>{pos+1} / {list.length}</small>
+ </div><div className="queue118" key={ch+signature}>{ch===32?<><small>{pos+1} / {list.length}</small>
  {list.slice(0,limit).map((x,i)=><button className="track70" aria-current={i===pos?'true':undefined} key={x.id} onClick={()=>{seek(0);jump(i);start(true);warn(false)}}><small>{i===pos?'▶':i+1} · {x.date}</small>{recordText(x.title)}</button>)}
  {limit<list.length&&<button onClick={()=>more(limit+24)}>{L('더 보기','More','もっと見る')}</button>}</>:<>
  <small>{L('다음 편성','Up next','次の番組')}</small>
  {list.slice(0,Math.min(8,list.length-1)).map((_,i)=>{const n=(pos+i+1)%list.length;return <button className="track70" key={n} onClick={()=>{seek(0);jump(n);start(true);warn(false)}}><small>{String(i+1).padStart(2,'0')}</small>{recordText(list[n].title)}</button>})}
  </>}
- </>:<p>{L('이 채널에 등록된 영상이 없어요.','No clips available.','動画がありません。')}</p>}
+ </div></div>:<p>{L('이 채널에 등록된 영상이 없어요.','No clips available.','動画がありません。')}</p>}
+ {ch===32&&editor}
  </section>
 }

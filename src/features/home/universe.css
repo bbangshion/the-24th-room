@@ -58,3 +58,11 @@
 .rewindCast button:disabled{opacity:.28;cursor:default}
 .rewindCast button[aria-pressed=true]{background:#e5b890;color:#201c19}
 @media(max-width:800px){.rewindCast{grid-template-columns:repeat(6,1fr)}}
+
+@media(min-width:900px){
+ .mu{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 8px;padding:24px 28px}
+ .mu>*{grid-column:1/-1}
+ .mu>.muTools{grid-column:1;gap:6px;margin:0}
+ .mu>.muBtn{grid-column:2;margin:0!important;justify-content:center;background:var(--accent);color:var(--panel)}
+ .mu>.muTools .muBtn{padding:8px clamp(8px,1vw,16px)}
+}
