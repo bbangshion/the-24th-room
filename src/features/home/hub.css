@@ -54,3 +54,11 @@
 .home .wrap.archive-shortcuts a span+span{display:none}
 .home .hero-copy p{text-wrap:balance;word-break:keep-all;font-size:14px;line-height:1.6}
 }
+
+@media(min-width:721px){
+ .home .hubRail{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:14px 6px;overflow:visible;align-items:start}
+ .home .hubRail a{border-radius:18px;padding:9px 0;align-content:start}
+ .home .hubRail a img{width:clamp(52px,6vw,74px);height:clamp(52px,6vw,74px);aspect-ratio:1;object-fit:cover;border-radius:50%}
+ .home .hubRail a:is(:hover,:focus-visible) img{outline-color:var(--accent)}
+}
+@media(min-width:960px){.home .hubRail{grid-template-columns:repeat(12,minmax(0,1fr))}}

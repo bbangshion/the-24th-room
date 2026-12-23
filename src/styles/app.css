@@ -723,7 +723,6 @@ main[data-scene=os] .os .osHead{border-bottom:1px solid var(--wash)}
 main[data-scene=os] .osPanel{border-color:color-mix(in srgb,var(--wash) 38%,transparent)}
 main[data-scene=os] .osLauncher h2,main[data-scene=os] .osTiny{color:color-mix(in srgb,var(--wash) 68%,var(--ink))}
 main[data-scene=blog] .blog-card{border-top:3px double var(--wash);padding-top:12px}
-@media(min-width:821px){main[data-scene=home] .wav-backdrop:after{right:54vw;top:14vh}}
 @media(prefers-reduced-motion:no-preference){
 .wav-backdrop:after{animation:ink-settle 1.65s ease-out both}
 .hero .contact-strip i{animation:wave-rise .75s ease-in-out both}
@@ -775,3 +774,9 @@ main[data-scene=os]{--wash:color-mix(in srgb,var(--os-tone,#86c1f5) 64%,#86c1f5)
 .objekt-grid>.objekt-card>.media-info{display:flex;flex:1 0 auto;flex-direction:column}
 .objekt-grid>.objekt-card .media-info h3{min-height:3em;line-height:1.5;margin-bottom:auto}
 .objekt-grid>.objekt-card .card-actions{margin-top:11px;align-items:flex-end}
+
+@media(min-width:721px){
+ main[data-scene] .wav-backdrop:after{inset:0;margin:auto;animation:none;translate:none;transform:none}
+}
+.home:lang(ko) p{word-break:keep-all;text-wrap:pretty;overflow-wrap:anywhere}
+.home:lang(ko) .hero-copy p{text-wrap:balance}

@@ -1,6 +1,36 @@
 {
   "clips": [
     {
+      "id": "h1mNAe5l1wM",
+      "series": "naseojiyu",
+      "channel": "나서지유",
+      "members": [
+        "S07",
+        "S01",
+        "S03",
+        "S08"
+      ],
+      "date": "2026-12-23",
+      "title": "취업사기 당한 다인조 아이돌",
+      "kind": "official",
+      "official": false
+    },
+    {
+      "id": "meZ-yBK4IoM",
+      "series": "naseojiyu",
+      "channel": "나서지유",
+      "members": [
+        "S07",
+        "S01",
+        "S03",
+        "S08"
+      ],
+      "date": "2026-12-23",
+      "title": "나도 카메라 안 보고 싶다ㅎ",
+      "kind": "official",
+      "official": false
+    },
+    {
       "id": "05CVqDbcKJU",
       "series": "hayeon",
       "channel": "럭키 팩토리",
@@ -1683,6 +1713,20 @@
       "cancelled": false
     },
     {
+      "key": "hello-1676",
+      "date": "2026-12-30",
+      "time": "19:00",
+      "host": "HELLOLIVE",
+      "kind": "both",
+      "windows": [
+        [
+          "2026-12-23 15:00",
+          "2026-12-25 23:59"
+        ]
+      ],
+      "source": "https://hellolive.tv/detail/1676"
+    },
+    {
       "key": "hello-1670",
       "date": "2026-12-27",
       "time": "13:00",
@@ -1819,6 +1863,8 @@
   ],
   "backfill": true,
   "checked": [
+    "1676",
+    "1687",
     "1669",
     "1670",
     "1673",
