@@ -1,3 +1,4 @@
+import SectionArt from '../../components/SectionArt'
 import './section.css'
 import {registerCopy as addCaptions} from '../../i18n/locale'
 import {CameraFilter,balanced,matchesSource,videoSearchKey} from './CameraFilter'
@@ -91,7 +92,7 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
 }
 export default function Media({route}:{route:IntranetRoute}) {
   const mode=tabs.some(([id])=>id===route.part)?route.part!:'all'
-  return <div className="wrap page media-page"><Heading tag="SCREENING ROOM" title="Signal & Media" description={t('오늘은 시그널 한 편 볼까요? 무대랑 직캠도 모아뒀어요')}/>
+  return <div className="wrap page media-page"><Heading art={<SectionArt kind="media"/>} tag="SCREENING ROOM" title="Signal & Media" description={t('오늘은 시그널 한 편 볼까요? 무대랑 직캠도 모아뒀어요')}/>
     <nav className="tabs route-tabs" aria-label={t('미디어 메뉴')}>{tabs.map(([id,label])=><a key={id} aria-current={id===mode?'page':undefined} href={href('media',id)}>{t(label)}</a>)}</nav>
     <div className="feature-body">{mode==='badge-war'?<BadgeWar params={route.query}/>:mode==='instagram'?
       <Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><InstagramPosts/></Suspense>:

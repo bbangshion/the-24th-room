@@ -40,3 +40,9 @@
 .instagram-stage{grid-template-columns:minmax(0,1fr)}
 .instagram-viewer .instagram-full{display:flex;align-items:center;justify-content:center;min-width:0;aspect-ratio:auto}
 .instagram-viewer .instagram-full img{height:auto;min-height:0;min-width:0;object-position:center}
+.instagram-feed .section-heading{flex-wrap:wrap}
+.instagram-feed .section-heading>div{flex:1 0 min(100%,12rem)}
+@media(max-width:560px){
+ .instagram-feed .section-heading>div{flex-basis:100%}
+ .instagram-feed .section-heading>.text-link{align-self:center}
+}

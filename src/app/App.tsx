@@ -7,7 +7,7 @@ import { href, useRoute } from './routes'
 import type { IntranetRoute, Section } from './routes'
 import { setTheme, useStorageError, useWav } from './wavState'
 import { asset } from '../data/DataSyncService'
-import { External, Modal } from '../components/ui'
+import { External, Modal, styleVar } from '../components/ui'
 import { LastUpdated, MobileNavigation, ScrollProgress } from '../components/PlatformStatus'
 import Home from '../features/home/Home'
 import { locales, setLocale, useLanguageError, useLocale, t } from '../i18n/locale'
@@ -107,6 +107,7 @@ export default function App() {
     void import('./activity').then(m=>{if(active)m.visit(current)}).catch(()=>{})
     return ()=>{active=false}
   },[current.section,current.part,current.detail,current.query.toString(),current.legacy,current.missing])
+  const selected=['members','exhibition'].includes(current.section)?memberIndex.get(current.part?.toUpperCase() as MemberId):undefined
   const Page=views[current.section]
   const room=current.section==='exhibition' ? memberIndex.get(current.part?.toUpperCase() as MemberId)?.id : undefined
   useEffect(()=>{
@@ -139,7 +140,8 @@ export default function App() {
     <Header section={current.section}/>
     {languageError&&<div className="wrap persist-note" role="status">{t('번역 자료를 불러오지 못했어요')} <button type="button" className="text-link" onClick={()=>setLocale(locale)}>{t('다시 불러오기')}</button></div>}
     {storageError && <p className="persist-note" role="status">{t('브라우저 저장 공간에 접근할 수 없어 변경 사항을 이 탭에만 보관 중')}</p>}
-    <main id="main-content" tabIndex={-1} ref={main}>
+    <main style={selected?styleVar('--wash',selected.color):undefined} data-scene={current.section==='home'&&['os','blog'].includes(current.part??'')?current.part:current.section} id="main-content" tabIndex={-1} ref={main}>
+      <div aria-hidden="true" className="wav-backdrop" key={current.section+':'+(current.part??'')}/>
       {current.missing && <p className="wrap feed-note" role="status">{t('요청한 주소를 찾을 수 없어 홈을 열었어요')}</p>}
       <ViewBoundary key={current.section}><Suspense fallback={<div className="wrap page page-loading" role="status">{t('기록을 불러오는 중')}</div>}><Page route={current}/></Suspense></ViewBoundary>
     </main>

@@ -144,3 +144,19 @@ test('Seoul dates and encore records stay separate and the new controls render i
   await expect(page.getByRole('heading',{name:'S20 MAKEOVER'})).toBeVisible()
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
 })
+
+test('Japanese introductions wrap within the mobile viewport without clipped text',async({page})=>{
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/,r=>r.abort())
+  await page.goto('/?lang=ja#/members')
+  await expect(page.locator('html')).toHaveAttribute('lang','ja')
+  for(const part of ['members','media/instagram','lab/daily','home','archive','exhibition','objekt','my']){
+    await page.goto('/?lang=ja#/'+part)
+    const intro=page.locator(part==='home'?'.hero-copy p':'.page-heading p').first()
+    await expect(intro).toBeVisible()
+    for(const width of [320,390]){
+      await page.setViewportSize({width,height:810})
+      await page.evaluate(async()=>{await document.fonts.ready})
+      await expect.poll(()=>intro.evaluate(p=>Math.max(p.scrollWidth-p.clientWidth,document.documentElement.scrollWidth-innerWidth)),{message:part+' at '+width}).toBeLessThanOrEqual(1)
+    }
+  }
+})

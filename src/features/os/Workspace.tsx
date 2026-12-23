@@ -45,6 +45,12 @@ export default function Workspace({route}:{route:IntranetRoute}){
   const tool=groups.flatMap(g=>g.items).find(([key])=>key===view)
   const id=[route.query.get('member'),read('focus',''),wav.favorites[0],'S01'].find(x=>x&&memberIndex.has(x as MemberId)) as MemberId
   const person=memberIndex.get(id)!
+  useEffect(()=>{
+    const page=header.current?.closest('main')
+    if(!page)return
+    page.style.setProperty('--os-tone',person.color)
+    return ()=>{page.style.removeProperty('--os-tone')}
+  },[person.color])
   const nav=useRef<HTMLElement>(null)
   const header=useRef<HTMLHeadingElement>(null)
   const [menu,toggle]=useState(false)

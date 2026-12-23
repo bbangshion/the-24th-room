@@ -1,3 +1,4 @@
+import SectionArt from '../../components/SectionArt'
 import './section.css'
 import {registerCopy as addCaptions} from '../../i18n/locale'
 import '../../i18n/daily-copy'
@@ -121,7 +122,7 @@ function Dashboard() {
 export default function Lab({route}:{route:IntranetRoute}) {
   const mode=route.part==='daily'||route.part==='quiz'||route.part==='cosmos'||route.part==='heatmap'||route.part==='chemistry'||route.part==='dimension'?route.part:'stats'
   const choices=[['stats',t('통계')],['daily',t('오늘의 챌린지')],['quiz',t('WAV 퀴즈')],['cosmos','COSMOS NETWORK'],['heatmap',t('교차 통계')],['chemistry',t('케미스트리')],['dimension',t('가상 디멘션')]] as const
-  return <div className="wrap page lab-page"><Heading tag="WAV LAB" title="The Data Room" description={t('누가 어떤 디멘션에서 만났는지, 활동 기록을 펼쳐봤어요')}/>
+  return <div className="wrap page lab-page"><Heading art={<SectionArt kind="lab"/>} tag="WAV LAB" title="The Data Room" description={t('누가 어떤 디멘션에서 만났는지, 활동 기록을 펼쳐봤어요')}/>
     <Tabs label={t('WAV LAB 기능')} choices={choices} value={mode} onChange={next=>{window.location.hash=href('lab',next==='stats'?undefined:next)}}/>
     <div className="feature-body"><Suspense fallback={<p className="feed-note">{t('기록을 불러오는 중')}</p>}>
       {mode==='stats'?<Dashboard/>:mode==='daily'?<Daily token={route.query.get('challenge')}/>:mode==='quiz'?<Quiz/>:mode==='heatmap'?<Heatmap/>:mode==='dimension'?<DimensionStudio/>:mode==='chemistry'?<Chemistry key={route.query.toString()} initialLeft={route.query.get('left')} initialRight={route.query.get('right')}/>:<Cosmos initial={route.query.get('member')}/>}

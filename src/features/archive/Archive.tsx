@@ -1,3 +1,4 @@
+import SectionArt from '../../components/SectionArt'
 import './section.css'
 import {registerCopy as addCaptions} from '../../i18n/locale'
 import '../../i18n/v7-nav'
@@ -160,7 +161,7 @@ function Sources() {
 
 export default function Archive({route}:{route:IntranetRoute}) {
   const panel=route.part && tabs.has(route.part)?route.part:'search'
-  return <div className="wrap page archive-page"><Heading tag="WAV ARCHIVE" title="The Archive" description={t('처음 본 무대도, 몇 번씩 돌려본 시그널도 여기 모았어요')}/>
+  return <div className="wrap page archive-page"><Heading art={<SectionArt kind="archive"/>} tag="WAV ARCHIVE" title="The Archive" description={t('처음 본 무대도, 몇 번씩 돌려본 시그널도 여기 모았어요')}/>
     <nav className="tabs route-tabs" aria-label={t('WAV ARCHIVE 메뉴')}>{archiveTabs.map(([id,title])=><a key={id} href={href('archive',id)} aria-current={id===panel?'page':undefined}>{t(title)}</a>)}</nav>
     <div className="feature-body" key={panel==='era'?panel:panel+route.query.toString()}>
       {panel==='search'?<Search params={route.query}/>:panel==='schedule'?<Schedule initial={route.query.get('date')} activeEvent={route.query.get('event')}/>:panel==='gravity'?<Gravity params={route.query} detail={route.detail}/>:

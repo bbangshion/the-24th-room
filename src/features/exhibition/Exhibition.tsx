@@ -1,3 +1,4 @@
+import SectionArt from '../../components/SectionArt'
 import './section.css'
 import {registerCopy as addCaptions} from '../../i18n/locale'
 import roomCopy from '../../i18n/room-copy.json'
@@ -143,7 +144,7 @@ export default function Exhibition({route}: {route:IntranetRoute}) {
   }
   if (current) return <><IndividualRoom key={current.id} member={current} openTicket={()=>setDesk(true)}/>{desk && <TicketDesk member={current} onClose={()=>setDesk(false)}/>}</>
   return <div className="wrap page exhibition-index">
-    <Heading tag="DIGITAL EXHIBITION" title="THE 24TH ROOM" description={t('스물네 명에게 한 방씩 내어줬어요. 누구의 방부터 열어볼까요?')}>
+    <Heading art={<SectionArt kind="exhibition"/>} tag="DIGITAL EXHIBITION" title="THE 24TH ROOM" description={t('스물네 명에게 한 방씩 내어줬어요. 누구의 방부터 열어볼까요?')}>
       <button type="button" className="button outline" onClick={()=>setDesk(true)}><Ticket size={17} aria-hidden/>{t('관람권 발급')}</button>
     </Heading>
     {route.part && <Empty action={<a className="text-link" href={href('exhibition')}>{t('평면도로 돌아가기')}</a>}>{t('해당 전시실을 찾을 수 없어요')}</Empty>}

@@ -1,3 +1,4 @@
+import SectionArt from '../../components/SectionArt'
 import {registerCopy as addCaptions} from '../../i18n/locale'
 import { MemberPhotos } from './PortraitIndex'
 import { memberName, memberFullName, optionsForMembers, recordText } from '../../i18n/records'
@@ -27,7 +28,7 @@ function Directory() {
   const visible=members.filter(m=>matchWords(searchText(`${m.id} S${m.index} ${m.ko} ${m.en} ${m.ja} ${m.fullName} ${m.fullNameEn}`),search)&&
     (filter==='all'||(filter==='studio'?!!m.feature:m.representative===filter)))
   return <div className="wrap page">
-    <Heading tag="MEMBER ARCHIVES" title="Members" description={t('서연이부터 지연이까지, 보고 싶은 멤버를 골라보세요')}/>
+    <Heading art={<SectionArt kind="members"/>} tag="MEMBER ARCHIVES" title="Members" description={t('서연이부터 지연이까지, 보고 싶은 멤버를 골라보세요')}/>
     <div className="feature-archives" aria-label={t('멤버 개인 아카이브')}>{studioMembers.map(member=><a href={href('members',member.id)} key={member.id}>
       <MemberPortrait member={member}/><div><Eyebrow>{member.feature?.label}</Eyebrow><strong>{memberName(member)}</strong><span>{member.id} {member.en}</span></div>
     </a>)}</div>

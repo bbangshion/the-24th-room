@@ -703,3 +703,52 @@ html{scroll-behavior:smooth}
 .my-page .my-since{flex-wrap:wrap}
 .my-settings,.recap-section{padding:14px}
 }
+
+/* A single stationary watermark, behind content and outside the touch layer. */
+main[data-scene]{isolation:isolate;--wash:#dcac7f;--halo:83% 12%}
+main[data-scene=members]{--wash:#ec9b9b;--halo:12% 20%}
+main[data-scene=exhibition]{--wash:#d4b484;--halo:50% 0%}
+main[data-scene=archive]{--wash:#bcac86;--halo:6% 45%}
+main[data-scene=objekt]{--wash:#ac98fa;--halo:88% 28%}
+main[data-scene=lab]{--wash:#71d5c5;--halo:74% 12%}
+main[data-scene=media]{--wash:#f28268;--halo:95% 24%}
+main[data-scene=my]{--wash:#f1a0b5;--halo:4% 12%}
+main[data-scene=os]{--wash:#86c1f5;--halo:88% 10%}
+main[data-scene=blog]{--wash:#afc599;--halo:30% 10%}
+.wav-backdrop{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse 78% 64% at var(--halo),color-mix(in srgb,var(--wash) 13%,transparent),transparent)}
+.wav-backdrop:after{content:'';position:absolute;right:1vw;top:12vh;width:min(58vw,45vh);height:min(96vw,76vh);background:var(--wash);opacity:.11;mask:url(./triples-mark.jpg) center/143% auto no-repeat;mask-mode:luminance}
+[data-theme=light] .wav-backdrop:after{background:#573929;opacity:.085}
+main[data-scene=home] .wav-backdrop:after{top:7vh;right:2vw}
+main[data-scene=os] .os .osHead{border-bottom:1px solid var(--wash)}
+main[data-scene=os] .osPanel{border-color:color-mix(in srgb,var(--wash) 38%,transparent)}
+main[data-scene=os] .osLauncher h2,main[data-scene=os] .osTiny{color:color-mix(in srgb,var(--wash) 68%,var(--ink))}
+main[data-scene=blog] .blog-card{border-top:3px double var(--wash);padding-top:12px}
+@media(min-width:821px){main[data-scene=home] .wav-backdrop:after{right:54vw;top:14vh}}
+@media(prefers-reduced-motion:no-preference){
+.wav-backdrop:after{animation:ink-settle 1.65s ease-out both}
+.hero .contact-strip i{animation:wave-rise .75s ease-in-out both}
+.hero .contact-strip i:nth-child(3n){animation-delay:.14s}
+.hero .contact-strip i:nth-child(3n+1){animation-delay:.28s}
+.hero-actions a,.quick-item .folio{transition:transform .24s}
+.hero-actions a:hover,.quick-item:hover .folio{transform:translateY(-3px)}
+.osStrip a:hover img{transform:scale(1.06)}
+@keyframes ink-settle{from{opacity:0;transform:translateY(18px) rotate(3deg)}}
+@keyframes wave-rise{50%{transform:scaleY(1.9)}}
+}
+@media(forced-colors:active){.wav-backdrop{display:none}}
+main[data-scene=os]{--wash:color-mix(in srgb,var(--os-tone,#86c1f5) 64%,#86c1f5)}
+@supports (animation-timeline:scroll()){
+ @media(prefers-reduced-motion:no-preference){
+  .wav-backdrop:after{animation:ink-settle 1.65s ease-out both,page-drift linear both;animation-timeline:auto,scroll(root)}
+  @keyframes page-drift{to{translate:0 -5vh}}
+ }
+}
+
+/* Japanese has no spaces between words. Keep normal kinsoku line breaking on WebKit. */
+:lang(ja):is(.page-heading p,.hero p,.section-heading h2,.footer-text p,.osHead h1){
+  word-break:normal;
+  line-break:strict;
+  overflow-wrap:anywhere;
+  text-wrap:wrap;
+}
+.page-heading p,.hero p{min-width:0;overflow-wrap:anywhere}
