@@ -9,7 +9,7 @@ import { setTheme, useStorageError, useWav } from './wavState'
 import { asset } from '../data/DataSyncService'
 import { External, Modal, styleVar } from '../components/ui'
 import { LastUpdated, MobileNavigation, ScrollProgress } from '../components/PlatformStatus'
-import Home from '../features/home/Home'
+import '../i18n/v7-nav'
 import { locales, setLocale, useLanguageError, useLocale, t } from '../i18n/locale'
 import { memberIndex } from '../data/catalog'
 import type { MemberId } from '../data/model'
@@ -18,7 +18,7 @@ import { EditorialAudioProvider, useEditorialAudio } from '../features/audio/Edi
 const CommandPalette=lazy(()=>import('../features/command/CommandPalette'))
 
 const views = {
-  home: Home,
+  home: lazy(() => import('../features/home/Home')),
   exhibition: lazy(() => import('../features/exhibition/Exhibition')),
   members: lazy(() => import('../features/members/Members')),
   archive: lazy(() => import('../features/archive/Archive')),

@@ -51,3 +51,10 @@
 .sbPeople button{display:flex;align-items:center;gap:7px;background:transparent;color:inherit;border-radius:11px;padding:7px;cursor:pointer;border:1px solid #a2826455;text-align:left;font-size:14px}
 .sbPeople img{border-radius:50%;width:36px;height:36px;object-fit:cover}
 @media(max-width:760px){.wavSplit{grid-template-columns:1fr;gap:15px}.sbPeople{grid-template-columns:repeat(2,1fr);max-height:260px;overflow:auto}}
+.rewindHero{background:linear-gradient(120deg,#1b202b,#393342);color:#f8e8d9;border-radius:16px;padding:clamp(14px,3vw,32px)}
+.rewindHero h3{margin:12px 0;font-size:clamp(21px,3vw,36px)}
+.rewindCast{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;margin:18px 0}
+.rewindCast button{background:#fff1;border:1px solid #f3e9ce44;border-radius:8px;color:inherit;font-size:13px;padding:0;min-height:42px;cursor:pointer}
+.rewindCast button:disabled{opacity:.28;cursor:default}
+.rewindCast button[aria-pressed=true]{background:#e5b890;color:#201c19}
+@media(max-width:800px){.rewindCast{grid-template-columns:repeat(6,1fr)}}

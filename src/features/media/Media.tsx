@@ -95,7 +95,7 @@ export default function Media({route}:{route:IntranetRoute}) {
   const mode=tabs.some(([id])=>id===route.part)?route.part!:'all'
   return <div className="wrap page media-page"><Heading art={<SectionArt kind="media"/>} tag="SCREENING ROOM" title="Signal & Media" description={t('오늘은 시그널 한 편 볼까요? 무대랑 직캠도 모아뒀어요')}/>
     <nav className="tabs route-tabs" aria-label={t('미디어 메뉴')}>{tabs.map(([id,label])=><a key={id} aria-current={id===mode?'page':undefined} href={href('media',id)}>{t(label)}</a>)}</nav>
-    <div className="feature-body">{mode==='tv'?<Suspense fallback={<progress/>}><TV/></Suspense>:mode==='badge-war'?<BadgeWar params={route.query}/>:mode==='instagram'?
+    <div className="feature-body">{mode==='tv'?<Suspense fallback={<progress/>}><TV key={route.query.toString()} query={route.query}/></Suspense>:mode==='badge-war'?<BadgeWar params={route.query}/>:mode==='instagram'?
       <Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><InstagramPosts/></Suspense>:
       <MediaIndex key={mode+route.query.toString()} mode={mode} params={route.query}/>}</div>
   </div>

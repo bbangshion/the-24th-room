@@ -38,7 +38,7 @@ export function ActivityLine({ item }: {item:Activity}) {
 export function PhotoCard({ photo, open }: {photo:Photo;open:()=>void}) {
   const first=memberIndex.get(photo.members[0])
   return <article className="media-card photo-card">
-    <button type="button" className="media-hit" onClick={open} aria-label={t('{0} 열기',recordText(photo.title))}><LazyImage src={photo.image} backup={photo.original} alt={recordText(photo.title)} accent={first?.room.accent} label={first?.id || 'PHOTO'}/></button>
+    <button type="button" className="media-hit" onClick={open} aria-label={t('{0} 열기',recordText(photo.title))}><LazyImage src={photo.image} backup={photo.original} alt={recordText(photo.title)} accent={first?.room.accent} label={t('원문 보기')}/></button>
     <div className="media-info"><div className="mini-meta">{recordText(photo.era) || (photo.reference?t('원문 아카이브'):t('PHOTO'))}<span>{photo.date?dateText(photo.date):photo.year?t('{0}년',photo.year):''}</span></div>
       <h3><button type="button" onClick={open}>{recordText(photo.title)}</button></h3></div>
   </article>
@@ -46,7 +46,7 @@ export function PhotoCard({ photo, open }: {photo:Photo;open:()=>void}) {
 export function PhotoModal({ photo, onClose }: {photo:Photo;onClose:()=>void}) {
   useEffect(()=>{void import('../app/activity').then(m=>m.openMedia('photo')).catch(()=>{})},[photo.id])
   return <Modal label={recordText(photo.title)} onClose={onClose} className="photo-modal">
-    <LazyImage src={photo.high || photo.original || photo.image} backup={photo.image} alt={recordText(photo.title)} label={photo.members[0]} accent={memberIndex.get(photo.members[0])?.room.accent}/>
+    <LazyImage src={photo.high || photo.original || photo.image} backup={photo.image} alt={recordText(photo.title)} label={t('원문 보기')} accent={memberIndex.get(photo.members[0])?.room.accent}/>
     <div className="photo-caption"><div>{photo.credit && <p>{recordText(photo.credit)}</p>}<small>{photo.date?dateText(photo.date):photo.year?t('{0}년',photo.year):t('날짜 미상')}{photo.reference && t(' · 원문 아카이브 표기')}</small></div>
       <div className="photo-references">
         {photo.original&&photo.original!==photo.source&&<TextLink href={photo.original} external>{t('큰 사진 보기')}</TextLink>}

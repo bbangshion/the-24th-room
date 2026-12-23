@@ -13,9 +13,19 @@ test('Member albums request a single shard and expose real sources',async({page}
   expect(paths.some(v=>v.endsWith('/data/archive.json'))).toBeFalsy()
   await album.getByRole('button',{name:/팬 아카이브/}).click()
   await expect(album.locator('.photo-card').first()).toBeVisible()
-  await album.locator('.media-hit').first().click()
-  await expect(page.locator('dialog .photo-references a').last()).toHaveAttribute('href',/^https:\/\/www.flickr.com\/photos\//)
-  await page.keyboard.press('Escape')
+  // Verify both providers, independently of the newest-first order.
+  const cards=album.locator('.media-hit')
+  const sources:string[]=[]
+  for(let i=0;i<await cards.count();i++){
+    await cards.nth(i).click()
+    const source=page.locator('dialog .photo-references a').last()
+    await expect(source).toBeVisible()
+    sources.push((await source.getAttribute('href'))!)
+    await page.keyboard.press('Escape')
+    await expect(page.locator('dialog[open]')).toHaveCount(0)
+  }
+  expect(sources).toContain('https://commons.wikimedia.org/wiki/File:TripleS_S22_Sullin.jpg')
+  expect(sources).toContain('https://www.flickr.com/photos/203357379@N03/54733368615/')
   await album.locator('summary').click()
   await expect(album.locator('details a').first()).toHaveAttribute('href',/^https:\/\/x\.com\/.+\/media$/)
   await page.goto('/#/members/S01/gallery')

@@ -21,3 +21,11 @@
   .portrait-sources{column-gap:14px}
   .portrait-sources button{font-size:.78rem;gap:5px}
 }
+.portrait-sources button:disabled{opacity:.53;cursor:default}
+.folioLink,.folioHeading{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 4px;line-height:1.55;text-align:left;color:inherit;border-bottom:1px solid var(--line)}
+.folioLink span{flex:1;min-width:0;overflow-wrap:anywhere}
+.folioLink small,.folioLink b,.folioHeading small{color:var(--accent);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.folioHeading{flex-wrap:wrap;margin-bottom:16px}
+.folioHeading input{width:min(100%,340px);padding:11px 16px;color:inherit;background:transparent;border:1px solid var(--line);border-radius:12px}
+.folioLink:hover,.folioLink:focus-visible{background:#99856616}
+@media(max-width:600px){.folioLink{display:grid;grid-template-columns:1fr auto;gap:5px}.folioLink small{grid-column:1/-1}.member-portraits .filters .field:last-child{grid-column:1/-1}}

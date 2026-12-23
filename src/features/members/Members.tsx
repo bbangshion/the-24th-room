@@ -73,13 +73,14 @@ function History({member}:{member:Member}) {
 }
 
 const MemberVideos=lazy(()=>import('./MemberVideos'))
+const PhotoAlbums=lazy(()=>import('./PhotoAlbums'))
 const MemberPosts=lazy(()=>import('./MemberPosts'))
 function Gallery({member,fan}:{member:Member;fan:boolean}) {
-  const [mode,setMode]=useState<'photos'|'videos'|'instagram'>(fan?'videos':'photos')
+  const [mode,setMode]=useState<'photos'|'videos'|'instagram'|'albums'>(fan?'videos':'photos')
   return <div className="member-tab-body">
-    <Tabs label={t('갤러리 자료')} value={mode} onChange={setMode} choices={[['photos',t('사진')],['videos',t('영상')],['instagram',t('공식 인스타그램')]]}/>
+    <Tabs label={t('갤러리 자료')} value={mode} onChange={setMode} choices={[['photos',t('사진')],['albums',t('공식 포토앨범')],['videos',t('영상')],['instagram',t('공식 인스타그램')]]}/>
     <Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}>
-      {mode==='photos'?<MemberPhotos member={member}/>:mode==='videos'?<MemberVideos member={member} fan={fan}/>:<MemberPosts member={member}/>}
+      {mode==='albums'?<PhotoAlbums member={member}/>:mode==='photos'?<MemberPhotos member={member}/>:mode==='videos'?<MemberVideos member={member} fan={fan}/>:<MemberPosts member={member}/>}
     </Suspense>
   </div>
 }

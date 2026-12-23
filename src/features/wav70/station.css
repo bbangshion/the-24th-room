@@ -1,0 +1,11 @@
+.radio7{margin:15px 0;padding:clamp(12px,2vw,25px);background:linear-gradient(126deg,#bd895919,#aaa1c01a);border:1px solid #99867560;border-radius:16px}
+.radio7 .line70,.tv70 .line70{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.radio7 label{display:inline-flex;gap:6px;align-items:center;font-size:14px;max-width:100%}
+.radio7 input[type=date],.radio7 input[type=text]{padding:9px;max-width:100%;min-width:0;background:transparent;color:inherit;border-radius:9px;border:1px solid #a88d7b88}
+.radio7 input[type=checkbox]{width:18px;height:18px;accent-color:#bf844d}
+.tv70 select,.radio7 button{max-width:100%;overflow-wrap:anywhere}
+.cast7{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.radio7 .cast7 button{padding:8px 2px;font-size:13px;min-height:50px;line-height:1.4}
+.cast7 small{display:block}
+.radio7 button[aria-pressed=true],.tv70 .track70[aria-current=true]{color:#271f19;background:#efc29a}
+@media(max-width:680px){.cast7{grid-template-columns:repeat(3,minmax(0,1fr))}.tv70 .line70 select{width:100%}}

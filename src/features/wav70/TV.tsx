@@ -1,3 +1,8 @@
+import {formats,params,parseStation,queue,type Station} from './station'
+import {useWav} from '../../app/wavState'
+import {secretBase} from '../../data/secretBase'
+import {useLocal} from '../os/common'
+import './station.css'
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {useFeed} from '../../data/DataSyncService'
 import {members} from '../../data/catalog'
@@ -8,20 +13,56 @@ import {read,write,L} from '../os/common'
 import './style.css'
 export type History=Record<string,Record<string,{sec:number;plays:number}>>
 const host='https://www.youtube-nocookie.com'
-export default function TV(){
+export default function TV({query=new URLSearchParams()}:{query?:URLSearchParams}){
  const feed=useFeed('videos')
- const [ch,tune]=useState(0),[index,jump]=useState(0),[on,start]=useState(false)
+ const [ch,tune]=useState(query.get('custom')==='1'?32:0),[index,jump]=useState(0),[on,start]=useState(false)
  const [warning,warn]=useState(false)
  const frame=useRef<HTMLIFrameElement>(null)
+ const [station,setStation]=useState(()=>parseStation(query,kstDay()))
+ const [name,rename]=useState('')
+ const [presets,store,failed]=useLocal<{name:string;value:string}[]>('tv.stations.1',[])
+ const [resume,remember]=useLocal<{id:string;sec:number;station:string}|null>('tv.resume.1',null)
+ const [startAt,seek]=useState(0),[limit,more]=useState(12)
+ const [repeat,loop]=useState(false)
+ const wav=useWav()
+ const custom=useMemo(()=>queue(feed.value.items,station,wav),[feed.value,station,wav])
+ const signature=new URLSearchParams(params(station)).toString()
+ function edit(patch:Partial<Station>){
+  start(false);jump(0);seek(0);warn(false);more(12)
+  setStation(s=>({...s,...patch}))
+ }
+ const located=resume?custom.findIndex(x=>x.id===resume.id):-1
+ const lastVideo=resume&&feed.value.items.find(x=>x.id===resume.id)
+ const editor=<div className="radio7">
+ <div className="line70"><strong>MY WAV TV</strong><button onClick={()=>edit(parseStation(new URLSearchParams(),kstDay()))}>{L('초기화','Reset','リセット')}</button></div>
+ <div className="line70"><select aria-label="Format" value={station.format} onChange={e=>edit({format:e.target.value})}>{formats.map(x=><option key={x}>{x}</option>)}</select>
+ <button onClick={()=>edit({ids:wav.favorites})} disabled={!wav.favorites.length}>{L('내 최애','Favorites','推し')}</button>
+ <button onClick={()=>edit({ids:[]})}>{L('전원','All','全員')}</button></div>
+ <div className="cast7">{members.map(m=><button key={m.id} aria-pressed={station.ids.includes(m.id)} onClick={()=>edit({ids:station.ids.includes(m.id)?station.ids.filter(x=>x!==m.id):[...station.ids,m.id]})}><small>{m.id}</small>{memberName(m)}</button>)}</div>
+ <div className="line70">
+ <label><input type="checkbox" checked={station.every} onChange={e=>edit({every:e.target.checked})}/>{L('선택 멤버 모두 포함','All selected members','全員を含む')}</label>
+ <label><input type="checkbox" checked={station.unseen} onChange={e=>edit({unseen:e.target.checked})}/>{L('미시청만','Unwatched','未視聴')}</label>
+ <label><input type="checkbox" checked={station.reverse} onChange={e=>edit({reverse:e.target.checked})}/>{L('오래된 순','Oldest first','古い順')}</label></div>
+ <div className="line70">{(['from','to'] as const).map(k=><label key={k}>{k==='from'?L('시작일','From','開始'):L('종료일','To','終了')} <input aria-label={k} type="date" max={kstDay()} value={station[k]} onChange={e=>edit({[k]:e.target.value})}/></label>)}</div>
+ {station.from&&station.to&&station.from>station.to&&<p role="alert">{L('날짜 순서를 확인해 주세요','Check date order','日付を確認してください')}</p>}
+ <div className="line70"><input type="text" maxLength={28} placeholder={L('새 채널 이름','Channel name','チャンネル名')} value={name} onChange={e=>rename(e.target.value)}/>
+ <button disabled={!name.trim()||!custom.length||presets.length>=12||presets.some(p=>p.name===name.trim())} onClick={()=>{store([...presets,{name:name.trim(),value:signature}]);rename('')}}>{L('채널 저장','Save','保存')} {presets.length}/12</button></div>
+ {presets.map((p,i)=><div key={p.name} className="line70"><button aria-pressed={p.value===signature} onClick={()=>edit(parseStation(new URLSearchParams(p.value),kstDay()))}>{p.name}</button><button aria-label={p.name+' ×'} onClick={()=>store(presets.filter((_,j)=>i!==j))}>×</button></div>)}
+ {failed&&<p role="alert">{L('저장 공간 확인','Check device storage','保存容量を確認')}</p>}
+ {lastVideo&&resume&&<div className="line70"><small>{recordText(lastVideo.title)} · {Math.floor(resume.sec/60)}:{String(resume.sec%60).padStart(2,'0')}</small>
+ {signature!==resume.station?<button onClick={()=>edit(parseStation(new URLSearchParams(resume.station),kstDay()))}>{L('최근 채널 열기','Last station','前のチャンネル')}</button>:located>=0&&<button onClick={()=>{jump(located);seek(resume.sec);start(true)}}>{L('이어보기','Resume','続きから')}</button>}</div>}
+ <div className="line70"><strong>{custom.length}　VIDEOS</strong><label><input type="checkbox" checked={repeat} onChange={e=>loop(e.target.checked)}/>{L('반복 재생','Repeat','リピート')}</label></div>
+ </div>
  const channels=useMemo(()=>{
   const v=feed.value.items.filter(x=>!x.unavailable&&/^[\w-]{11}$/.test(x.id))
   const official=v.filter(x=>x.official),signals=v.filter(x=>x.kind==='signal')
-  return [signals,official.filter(x=>isOfficialMusicVideo(x.title)),v.filter(x=>x.kind==='stage'||x.broadcast?.cut==='stage'),official.filter(x=>x.kind==='official'&&!isOfficialMusicVideo(x.title)),v.filter(x=>x.kind==='fancam'),v.filter(x=>/badge\s*war|배지\s*전쟁/i.test(x.title)),[...official].reverse().filter(x=>x.kind==='signal'||isOfficialMusicVideo(x.title)),[...signals].reverse(),...members.map(m=>v.filter(x=>x.members.includes(m.id)))]
- },[feed.value])
- const names=['SIGNAL','MV','STAGE',L('공식 콘텐츠','Official','公式'),L('직캠','Fancam','チッケム'),'BADGE WAR',L('입덕 첫걸음','First steps','入門'),L('그때 그 SIGNAL','Rewind','思い出'),...members.map(m=>memberName(m))]
+  return [signals,official.filter(x=>isOfficialMusicVideo(x.title)),v.filter(x=>x.kind==='stage'||x.broadcast?.cut==='stage'),official.filter(x=>x.kind==='official'&&!isOfficialMusicVideo(x.title)),v.filter(x=>x.kind==='fancam'),v.filter(x=>/badge\s*war|배지\s*전쟁/i.test(x.title)),[...official].reverse().filter(x=>x.kind==='signal'||isOfficialMusicVideo(x.title)),[...signals].reverse(),...members.map(m=>v.filter(x=>x.members.includes(m.id))),custom,v.filter(secretBase)]
+ },[feed.value,custom])
+ const names=['SIGNAL','MV','STAGE',L('공식 콘텐츠','Official','公式'),L('직캠','Fancam','チッケム'),'BADGE WAR',L('입덕 첫걸음','First steps','入門'),L('그때 그 SIGNAL','Rewind','思い出'),...members.map(m=>memberName(m)),'MY WAV TV','SecretBase']
  const list=channels[ch],pos=index%Math.max(1,list.length),video=list[pos]
  useEffect(()=>{
   if(!on||!video)return
+  let checkpoint=-1
   let last=0,counted=false,finished=false,playing=false,lastBeat=0
   const send=(msg:unknown)=>frame.current?.contentWindow?.postMessage(JSON.stringify(msg),host)
   function flush(){
@@ -38,13 +79,24 @@ export default function TV(){
    if(e.origin!==host||e.source!==frame.current?.contentWindow)return
    try{
     const data=typeof e.data==='string'?JSON.parse(e.data):e.data
+    const sec=data.info?.currentTime
+    if(ch===32&&!finished&&Number.isFinite(sec)&&sec>=1&&sec<86400&&Math.floor(sec/5)!==checkpoint){
+     checkpoint=Math.floor(sec/5)
+     remember({id:video.id,sec:Math.floor(sec),station:signature})
+    }
     const state=data.event==='onStateChange'?data.info:data.info?.playerState
     if(data.event==='onError'){flush();playing=false;warn(true);return}
     if(typeof state!=='number')return
     lastBeat=performance.now()
     if(state===1){playing=true;if(!last&&!document.hidden)last=lastBeat}
     else{flush();playing=false}
-    if(state===0&&!finished){finished=true;jump(i=>i+1)}
+    if(state===0&&!finished){finished=true;seek(0)
+     if(ch===32){
+      const next=list[pos+1]||(repeat?list[0]:null)
+      remember(next?{id:next.id,sec:0,station:signature}:null)
+      if(!next){start(false);jump(0);return}
+     }
+     jump(i=>i+1)}
    }catch{/* ignore non-player messages */}
   }
   const visibility=()=>{flush();if(playing&&!document.hidden)last=performance.now()}
@@ -55,20 +107,26 @@ export default function TV(){
    if(playing&&!document.hidden){flush();if(performance.now()-lastBeat<10000)last=performance.now()}
   },4000)
   return ()=>{flush();clearInterval(timer);window.removeEventListener('message',receive);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',flush)}
- },[video,on,ch,index])
+ },[video,on,ch,index,repeat,signature,startAt,list.length])
  return <section className="panel70 tv70">
- <small>WAV TV　/　32 CHANNELS</small>
- <div className="line70"><select aria-label="WAV TV" value={ch} onChange={e=>{tune(+e.target.value);jump(0);warn(false)}}>{names.map((s,i)=><option key={i} value={i}>CH {String(i+1).padStart(2,'0')}　{s} ({channels[i].length})</option>)}</select>
+ <small>WAV TV　/　34 CHANNELS</small>
+ <div className="line70"><button onClick={()=>{tune(ch===32?0:32);jump(0);seek(0);start(false)}}>{ch===32?'CH 01 · SIGNAL':'+ MY WAV TV'}</button></div>
+ {ch===32&&editor}
+ <div className="line70"><select aria-label="WAV TV" value={ch} onChange={e=>{start(false);seek(0);tune(+e.target.value);jump(0);warn(false)}}>{names.map((s,i)=><option key={i} value={i}>CH {String(i+1).padStart(2,'0')}　{s} ({channels[i].length})</option>)}</select>
  <button disabled={!video} onClick={()=>start(!on)}>{on?L('방송 닫기','Stop','停止'):L('채널 재생','Play','再生')}</button></div>
- {video?<>{on?<iframe ref={frame} key={ch+'-'+index+video.id} title={video.title} allowFullScreen allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" onLoad={()=>{
+ {video?<>{on?<iframe ref={frame} key={ch+'-'+index+video.id+':'+startAt} title={video.title} allowFullScreen allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" onLoad={()=>{
  const w=frame.current?.contentWindow
  for(const msg of [{event:'listening',id:'wavtv'},...['onStateChange','onError'].map(x=>({event:'command',func:'addEventListener',args:[x]}))])w?.postMessage(JSON.stringify(msg),host)
- }} src={host+'/embed/'+video.id+'?enablejsapi=1&autoplay=1&playsinline=1&origin='+encodeURIComponent(location.origin)}/>:<div className="screen70"><small>CH {String(ch+1).padStart(2,'0')}</small><h2>{names[ch]}</h2></div>}
+ }} src={host+'/embed/'+video.id+'?enablejsapi=1&autoplay=1&playsinline=1&start='+startAt+'&origin='+encodeURIComponent(location.origin)}/>:<div className="screen70"><small>CH {String(ch+1).padStart(2,'0')}</small><h2>{names[ch]}</h2></div>}
  <h3>{recordText(video.title)}</h3>
- <div className="line70"><button onClick={()=>{jump((pos+list.length-1)%list.length);warn(false)}}>{L('이전 영상','Previous','前へ')}</button><button onClick={()=>{jump(index+1);warn(false)}}>{L('다음 영상','Next','次へ')}</button><a href={'https://www.youtube.com/watch?v='+video.id} target="_blank" rel="noreferrer">YouTube</a></div>
+ <div className="line70"><button onClick={()=>{seek(0);jump((pos+list.length-1)%list.length);warn(false)}}>{L('이전 영상','Previous','前へ')}</button><button onClick={()=>{seek(0);jump(index+1);warn(false)}}>{L('다음 영상','Next','次へ')}</button><a href={'https://www.youtube.com/watch?v='+video.id} target="_blank" rel="noreferrer">YouTube</a></div>
  {warning&&<p role="status">{L('재생 또는 기록 저장을 확인해 주세요.','Check playback or storage.','再生や保存を確認してください。')}</p>}
+ {ch===32?<><small>{pos+1} / {list.length}</small>
+ {list.slice(0,limit).map((x,i)=><button className="track70" aria-current={i===pos?'true':undefined} key={x.id} onClick={()=>{seek(0);jump(i);start(true);warn(false)}}><small>{i===pos?'▶':i+1} · {x.date}</small>{recordText(x.title)}</button>)}
+ {limit<list.length&&<button onClick={()=>more(limit+24)}>{L('더 보기','More','もっと見る')}</button>}</>:<>
  <small>{L('다음 편성','Up next','次の番組')}</small>
- {list.slice(0,Math.min(8,list.length-1)).map((_,i)=>{const n=(pos+i+1)%list.length;return <button className="track70" key={n} onClick={()=>{jump(n);start(true);warn(false)}}><small>{String(i+1).padStart(2,'0')}</small>{recordText(list[n].title)}</button>})}
+ {list.slice(0,Math.min(8,list.length-1)).map((_,i)=>{const n=(pos+i+1)%list.length;return <button className="track70" key={n} onClick={()=>{seek(0);jump(n);start(true);warn(false)}}><small>{String(i+1).padStart(2,'0')}</small>{recordText(list[n].title)}</button>})}
+ </>}
  </>:<p>{L('이 채널에 등록된 영상이 없어요.','No clips available.','動画がありません。')}</p>}
  </section>
 }

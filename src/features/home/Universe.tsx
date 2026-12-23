@@ -2,14 +2,14 @@ import {secretBase} from '../../data/secretBase'
 import {identity,rankVideos,updateLedger} from './discovery'
 import {useRef,useDeferredValue,useEffect,useMemo,useState} from 'react'
 import {useWav,toggleFavorite} from '../../app/wavState'
-import {useToday} from '../../app/dates'
+import {validDay,useToday} from '../../app/dates'
 import {href} from '../../app/routes'
 import {saveFile} from '../../app/export'
-import {members} from '../../data/catalog'
+import {members,releases} from '../../data/catalog'
 import {useFeed} from '../../data/DataSyncService'
 import type {MemberId,Video,Photo,Objekt} from '../../data/model'
 import {nameFor,recordText} from '../../i18n/records'
-import {PhotoCard,PhotoModal,VideoCard,VideoModal,inHistory} from '../../components/Cards'
+import {ActivityLine,PhotoCard,PhotoModal,VideoCard,VideoModal,inHistory} from '../../components/Cards'
 import {ObjektCard,ObjektModal} from '../objekt/ObjektCards'
 import {cueStore,type Cue} from '../os/cues'
 import {CopyLink,useLocal,L,normalize,portrait,useJson,read,write} from '../os/common'
@@ -220,6 +220,37 @@ function Secret({videos}:{videos:Video[]}){
  <Shelf key={who+season+String(unseen)} rows={rows}/></>
 }
 
+function Timeline({videos,photos,cards}:{videos:Video[],photos:Photo[],cards:Objekt[]}){
+ const today=useToday(),events=useFeed('latest').value.events
+ const [date,set]=useState(today),[mode,pick]=useState(2),[who,focus]=useState(''),[kind,select]=useState(0)
+ const from=mode===0?date:mode===1?date.slice(0,7)+'-01':''
+ const dates=useMemo(()=>[...new Set([...videos,...photos,...cards,...events,...releases].flatMap(x=>validDay(x.date)&&x.date<=today?[x.date]:[]))].sort(),[videos,photos,cards,events,today])
+ const prior=dates.filter(d=>d<date).at(-1),next=dates.find(d=>d>date)
+ const visible=members.filter(m=>m.reveal<=date)
+ const active=visible.some(m=>m.id===who)?who:''
+ const within=(x:{date?:string})=>validDay(x.date)&&x.date>=from&&x.date<=date
+ const include=(x:Row)=>within(x)&&(!active||x.members.some(id=>id===active))
+ const groups=[videos.filter(include),photos.filter(include).sort(newest),cards.filter(include).sort(newest)]
+ const albums=releases.filter(within).sort((a,b)=>b.date.localeCompare(a.date))
+ const activity=events.filter(within).sort((a,b)=>b.date.localeCompare(a.date))
+ const update=(d:string)=>{if(validDay(d)&&d<=today){set(d);if(!members.some(m=>m.id===who&&m.reveal<=d))focus('')}}
+ return <><div className="muTools"><button className="muBtn" disabled={!prior} onClick={()=>prior&&update(prior)}>←</button>
+ <input type="date" aria-label="Archive date" max={today} value={date} onChange={e=>update(e.target.value)}/>
+ <button className="muBtn" disabled={!next} onClick={()=>next&&update(next)}>→</button>
+ <button className="muBtn" onClick={()=>update(today)}>{L('오늘','Today','今日')}</button>
+ <select aria-label="Release" value="" onChange={e=>update(e.target.value)}><option value="" disabled>{L('발매일로 이동','Go to release','発売日に移動')}</option>{releases.filter(r=>validDay(r.date)&&r.date<=today).map(r=><option key={r.id} value={r.date}>{r.date} · {recordText(r.title)}</option>)}</select></div>
+ <Tabs names={[L('당일','Day','当日'),L('월초부터','Month to date','月初から'),L('이날까지','Through date','累計')]} active={mode} pick={pick}/>
+ <div className="rewindHero"><small>TIME MACHINE　/　{from||'ORIGIN'} — {date}</small><h3>{visible.length} / 24　{L('공개 멤버','Revealed','公開済み')}</h3>
+ <div className="rewindCast">{members.map(m=><button key={m.id} disabled={m.reveal>date} title={m.reveal>date?m.id:nameFor(m.id)} aria-pressed={active===m.id} onClick={()=>focus(active===m.id?'':m.id)}>{m.id}</button>)}</div>
+ <small>{L('멤버 번호로 영상·사진·Objekt를 필터링해요. 날짜 미상 자료는 제외해요.','Select a member to filter media and cards. Undated records excluded.','番号で動画・写真・カードを絞り込み。日付不明は除外。')}</small></div>
+ <div className="muTools"><button className="muBtn" onClick={()=>focus('')}>{active?nameFor(active as MemberId)+' ×':all()}</button>
+ {!!groups[0].length&&<a className="muBtn" href={href('media','tv',{custom:'1',cast:active,from,to:date,old:'1'})}>▶ WAV TV</a>}
+ <a href={href('home','os',{date,through:mode===2?'1':'0'},'time')}>{L('해당일 기록실','Date archive','日付別記録')} ↗</a></div>
+ <Tabs names={['Video','Photo','Objekt',L('음반','Releases','音盤'),L('일정','Events','日程')].map((x,i)=>x+' · '+[...groups,albums,activity][i].length)} active={kind} pick={select}/>
+ {kind<3?<Shelf key={date+mode+active+kind} rows={groups[kind]}/>:kind===3?albums.map(r=><a className="muLine" href={r.source} target="_blank" rel="noreferrer" key={r.id}><span>{recordText(r.title)}<small>{r.artist} · {r.date}</small></span>↗</a>):activity.map(r=><ActivityLine item={r} key={r.id}/>)}
+ {kind>=3&&!(kind===3?albums:activity).length&&<p>{L('해당 기간에 기록이 없어요.','No records in this range.','この期間の記録はありません。')}</p>}</>
+}
+
 function Panel({tab}:{tab:number}){
  const wav=useWav(),a=useFeed('archive'),v=useFeed('videos')
  const videos=useMemo(()=>[...v.value.items].sort(newest),[v.value])
@@ -248,6 +279,7 @@ function Panel({tab}:{tab:number}){
  {changes.map((x,i)=><div key={i} className="muLine"><span>{recordText(lookup.get(x.id)!.title)}<small>{new Date(x.at).toLocaleString()}</small></span><b>{x.before} → {x.after}</b></div>)}</>:<Shelf key={[filter,season,klass,kind].join()} rows={rows}/>}</>
  }
  if(tab===3)return <Network videos={videos} photos={photos}/>
+ if(tab===6)return <Timeline videos={videos} photos={photos} cards={objekts}/>
  if(tab===5)return <Secret videos={videos}/>
  const rows=kind===0?videos.filter(x=>match(x)&&x.kind==='signal'&&!inHistory(x,wav.watched)):kind===1?photos.filter(match).sort(newest):kind===2?objekts.filter(match).sort(newest):videos.filter(x=>match(x)&&x.kind==='fancam')
  return <><details open={editing} onToggle={e=>edit(e.currentTarget.open)}><summary>{L('MY WAV 최애 설정','MY WAV favorites','MY WAV 推し設定')} · {wav.favorites.map(x=>nameFor(x)).join(' / ')||all()}</summary>
@@ -264,7 +296,8 @@ function Tabs({names,active,pick}:{names:string[],active:number,pick:(i:number)=
 }
 export default function Universe(){
  const [tab,pick]=useState(0),[open,expand]=useState(false)
- return <section className="mu"><button className="muTitle" aria-expanded={open} onClick={()=>expand(!open)}><span><small>WAV  /  01 — 06</small>My Universe</span><span>{open?'−':'＋'}</span></button>
- <Tabs names={['Feed',L('장면','Scenes','シーン'),'Objekt',L('케미','Pairs','ケミ'),'Recap','SecretBase']} active={open?tab:-1} pick={i=>{pick(i);expand(true)}}/>
+ return <section className="mu"><button className="muTitle" aria-expanded={open} onClick={()=>expand(!open)}><span><small>WAV  /  01 — 07</small>My Universe</span><span>{open?'−':'＋'}</span></button>
+ <Tabs names={['Feed',L('장면','Scenes','シーン'),'Objekt',L('케미','Pairs','ケミ'),'Recap','SecretBase',L('타임머신','Time Machine','タイムマシン')]} active={open?tab:-1} pick={i=>{pick(i);expand(true)}}/>
+ <a className="muBtn" style={{display:"inline-flex",alignItems:"center",marginBottom:12}} href={href("media","tv",{custom:"1"})}>▶ WAV TV</a>
  {open&&<Panel key={tab} tab={tab}/>}</section>
 }

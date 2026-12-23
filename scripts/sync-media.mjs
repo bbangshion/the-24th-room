@@ -1,3 +1,4 @@
+import {expandPhotos,isExtension} from './lib/photoExpansion.mjs'
 import {includeSecretBase,uploads} from './lib/secretBase.mjs'
 import { readFile, stat, rm, readdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
@@ -261,7 +262,7 @@ if (verifyOnly) {
   const objektMap=new Map(oldArchive.objekts.map(r=>[r.id,r]))
   for (const row of objektRaw || objektFallback || []) objektMap.set(row.id,row)
   const objects=[...objektMap.values()].sort(sortNewest)
-  const portraits=await portraitsForSync(oldArchive.photos)
+  const portraits=await portraitsForSync(oldArchive.photos.filter(p=>!isExtension(p)))
   const photos=mergePhotos([...corrections.photos,...(profile || []),...sony.photos,...initialPhotos,...privateArchives.flatMap(r=>r.photos),...basePhotos(),
     ...oldArchive.photos.filter(p=>!p.collection && !((profile || []).length && p.origin==='official-profile'))]).filter(r=>!r.date || r.date<=day)
   const baseVideos=mergeVideos([...corrections.videos,...badgeVideos(badgeWar), ...normalizeSignal(signalRaw,eras), ...(rss || []),
@@ -323,6 +324,7 @@ if (verifyOnly) {
   const combined=mergePhotos([...photoRecords,...portraits.photos])
   const archive={schema:1,photos:reconcilePhotos(mergeAppearances(combined,portraits.appearances),core.members,albumLinks),objekts:objectRecords}
   const videos={schema:1,items:videoRecords}
+  archive.photos=expandPhotos(archive.photos,core,await json(new URL('content/official-blog.json',root)),day)
   const {report:coverage,repaired}=await repairCoverage(core,archive,videos,resolve(disk,'public'))
   assertCoverage(coverage)
   if (repaired.length) console.log('Repaired member media links:',repaired)
