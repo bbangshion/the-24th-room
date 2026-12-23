@@ -88,7 +88,7 @@ export default function Workspace({route}:{route:IntranetRoute}){
         {['chain','pulse'].includes(view)&&<Signals chain={view==='chain'}/>}
         {['channel','time','concerts'].includes(view)&&<LibraryView view={view} member={id} query={route.query}/>}
         {view==='find'&&<Finder/>}
-        {view==='scenes'&&<Scene/>}
+        {view==='scenes'&&<Scene initial={route.query.get('film')||''}/>}
         {view==='lens'&&<Lens/>}
         {['build','passport'].includes(view)&&<Studio passport={view==='passport'} query={route.query}/>}
         {['ar','gallery'].includes(view)&&<Gallery ar={view==='ar'} member={id} query={route.query}/>}

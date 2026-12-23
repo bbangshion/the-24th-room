@@ -1,3 +1,4 @@
+import {secretBase} from '../../data/secretBase'
 import { useEffect,useState,useMemo,useDeferredValue } from 'react'
 import { useFeed,asset,DataSyncService } from '../../data/DataSyncService'
 import { fromFeed } from '../../data/feedValidation'
@@ -29,11 +30,11 @@ function List({member,rows,fan,fallback=false}:Props&{rows:Video[];fallback?:boo
   const indexed=useMemo(()=>base.map(v=>({v,key:videoSearchKey(v,recordIndex(v))})),[base])
   const cams=useMemo(()=>base.filter(v=>v.kind==='fancam'),[base])
   const choices=[
-    ['all',t('전체')],['signal','SIGNAL'],['stage',t('무대')],['fancam',t('직캠')],['official',t('공식 콘텐츠')],['fan',t('팬 콘텐츠')],
-  ].map(([id,label])=>[id,label+' '+formatted(id==='all'?base.length:base.filter(v=>v.kind===id).length)] as const)
+    ['all',t('전체')],['signal','SIGNAL'],['secret','SecretBase'],['stage',t('무대')],['fancam',t('직캠')],['official',t('공식 콘텐츠')],['fan',t('팬 콘텐츠')],
+  ].map(([id,label])=>[id,label+' '+formatted(id==='all'?base.length:base.filter(v=>id==='secret'?secretBase(v):v.kind===id).length)] as const)
   const matching=useMemo(()=>{
     const words=query.split(' ').filter(Boolean)
-    return indexed.filter(({v,key})=>(kind==='all'||v.kind===kind)&&(era==='all'||v.era===era)&&
+    return indexed.filter(({v,key})=>(kind==='all'||v.kind===kind||kind==='secret'&&secretBase(v))&&(era==='all'||v.era===era)&&
       (year==='all'||v.date?.startsWith(year))&&words.every(w=>key.includes(w))).map(x=>x.v)
   },[indexed,query,kind,era,year])
   const items=useMemo(()=>kind==='fancam'?matching.filter(v=>matchesSource(v,origin)):matching,[matching,kind,origin])

@@ -33,3 +33,21 @@
 .muRail>div{scroll-snap-align:start;min-width:0}
 .muRail>div>small{margin-bottom:8px;font-weight:bold;min-height:20px}
 @media(max-width:560px){.muRail{grid-auto-columns:88%}}
+.muCue{padding:12px 0;border-bottom:1px solid #99857344}
+.muCue .muTools{margin:8px 0}
+.muCue .muLine{border:0}
+.muCue .osBtn{color:inherit;background:transparent;border:1px solid #98877770;border-radius:24px;min-height:42px;padding:8px 14px;cursor:pointer}
+.muCue input{max-width:100%}
+.muLine b{white-space:nowrap}
+.muLine mark{background:#f3ca92;color:#34261c;border-radius:3px}
+.wavSplit{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:5%;margin:28px 0}
+.wavOrbit{position:relative;aspect-ratio:1;width:100%;max-width:630px;margin:auto}
+.wavOrbit svg{width:100%}
+.wavOrbit button,.wavOrbit img{position:absolute;transform:translate(-50%,-50%);border-radius:50%;aspect-ratio:1;object-fit:cover}
+.wavOrbit img{top:50%;left:50%;width:25%;box-shadow:0 0 0 5px #ad936d50}
+.wavOrbit button{cursor:pointer;background:#302d32;color:#fff;border:1px solid #ab9784;width:11%;font:clamp(10px,1.25vw,15px) system-ui;padding:0}
+.wavOrbit button[aria-pressed=true],.sbPeople button[aria-pressed=true]{background:#f2c498;color:#241710}
+.sbPeople{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px}
+.sbPeople button{display:flex;align-items:center;gap:7px;background:transparent;color:inherit;border-radius:11px;padding:7px;cursor:pointer;border:1px solid #a2826455;text-align:left;font-size:14px}
+.sbPeople img{border-radius:50%;width:36px;height:36px;object-fit:cover}
+@media(max-width:760px){.wavSplit{grid-template-columns:1fr;gap:15px}.sbPeople{grid-template-columns:repeat(2,1fr);max-height:260px;overflow:auto}}

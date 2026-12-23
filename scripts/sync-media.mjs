@@ -1,3 +1,4 @@
+import {includeSecretBase,uploads} from './lib/secretBase.mjs'
 import { readFile, stat, rm, readdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { basename, resolve } from 'node:path'
@@ -304,7 +305,7 @@ if (verifyOnly) {
     return optimize(row,disk,oldPhotos.get(row.id))
   })).map(({optimize:_optimize,...record})=>record)
   const objectRecords=objects.map(row=>audit.broken.has(row.image)?{...row,image:audit.broken.has(row.original)?undefined:row.original,unavailable:true}:row)
-  const videoRecords=sourceVideos.map(withReviewedTags).map(row=>audit.broken.has(`https://i.ytimg.com/vi/${row.id}/hqdefault.jpg`)?{...row,unavailable:true}:({...row,unavailable:undefined}))
+  const videoRecords=includeSecretBase(sourceVideos.map(withReviewedTags),core.members,day,await uploads(fixture||pinned?null:process.env.ARCHIVE_YOUTUBE_API_KEY)).map(row=>audit.broken.has(`https://i.ytimg.com/vi/${row.id}/hqdefault.jpg`)?{...row,unavailable:true}:({...row,unavailable:undefined}))
 
   const releaseEvents=core.releases.filter(r=>!r.upcoming && r.id!=='baby-flower' && r.id!=='dream-drip' && r.kind!=='instrumental')
     .map(r=>({id:`release-${r.id}`,title:r.title,date:r.date,source:r.source,type:'release',status:'confirmed',members:r.members,dimension:r.dimension,

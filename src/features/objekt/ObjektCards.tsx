@@ -1,8 +1,9 @@
+import './quantity.css'
 import {useEffect} from 'react'
 import { Check, Heart } from 'lucide-react'
 import { lazy, Suspense } from 'react'
 import { dateText } from '../../app/dates'
-import { toggleItem, useWav } from '../../app/wavState'
+import { adjustQuantity, quantity, toggleItem, useWav } from '../../app/wavState'
 import { memberIndex } from '../../data/catalog'
 import { media } from '../../data/DataSyncService'
 import type { Objekt } from '../../data/model'
@@ -16,10 +17,12 @@ const OpticalViewer=lazy(()=>import('../hologram/OpticalObjektViewer'))
 
 function ObjektActions({ item }: {item:Objekt}) {
   const state=useWav(), owned=!!state.owned[item.id], wish=!!state.wish[item.id]
-  return <div className="card-actions">
-    <button type="button" aria-label={t('{0} 소장 {1}',item.title,t(owned?'해제':'등록'))} aria-pressed={owned} onClick={()=>toggleItem('owned',item.id)}><Check size={15} aria-hidden/>{owned?t('소장 중'):t('소장')}</button>
+  const n=quantity(state,item.id)
+  return <><div className="card-actions">
+    <button type="button" aria-label={t('{0} 소장 {1}',item.title,t(owned?'해제':'등록'))} aria-pressed={owned} onClick={()=>{if(n<=1)toggleItem('owned',item.id)}} disabled={n>1}><Check size={15} aria-hidden/>{owned?t('소장 중'):t('소장')}</button>
     <button type="button" aria-label={t('{0} 위시 {1}',item.title,t(wish?'해제':'등록'))} aria-pressed={wish} onClick={()=>toggleItem('wish',item.id)}><Heart size={15} aria-hidden/>{wish?t('위시 등록됨'):t('위시')}</button>
   </div>
+  {owned&&<div className="wavQty"><button disabled={n<=1} aria-label={item.title+' −1'} onClick={()=>adjustQuantity(item.id,-1)}>−</button><output>× {n}</output><button disabled={n>=999} aria-label={item.title+' +1'} onClick={()=>adjustQuantity(item.id,1)}>+</button></div>}</>
 }
 export function ObjektCard({ item, open, readOnly=false }: {item:Objekt;open:()=>void;readOnly?:boolean}) {
   return <article className="media-card objekt-card">

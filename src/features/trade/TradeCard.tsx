@@ -40,7 +40,7 @@ async function printCard(draft:TradeDraft, signal:AbortSignal) {
 }
 
 export default function TradeCard() {
-  const { owned,wish,theme }=useWav()
+  const { owned,wish,theme,copies }=useWav()
   const archive=useFeed('archive')
   const locale=useLocale(), today=useToday()
   const [picked,setPicked]=useState<Record<Group,string[]>>({owned:[],wish:[]})
@@ -118,6 +118,10 @@ export default function TradeCard() {
   }
   return <section className="trade-studio" aria-label={t('Objekt 교환표')}>
     <SectionTitle tag="TRADE CARD" title={t('Objekt 교환표')}/>
+    <button className="button outline" disabled={!!job} onClick={()=>{
+      setPicked({owned:inventory.owned.filter(id=>(copies?.[id]||1)>1).slice(0,maxTradeGroup),wish:inventory.wish.filter(id=>!owned[id]).slice(0,maxTradeGroup)})
+      clear();setResult(undefined);setNotice('')
+    }}>{locale==='ko'?'중복 카드 + 미보유 위시 자동 선택':locale==='ja'?'重複＋未所持の希望を自動選択':'Select duplicates + missing wishes'} · ≤24 / ≤24</button>
     <div className="trade-layout">
       <fieldset disabled={Boolean(job)} className="trade-panel">
         <legend>{t('교환 카드 선택')}</legend>

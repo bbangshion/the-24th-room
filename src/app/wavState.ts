@@ -6,6 +6,8 @@ import type { MemberId } from '../data/model'
 export interface VisitorTicket { id: string; nickname: string; date: string; room?: MemberId; visits: number }
 export interface EraProgress { last: string; updatedAt: string; seen: string[] }
 export interface WavState {
+  copies?: Record<string,number>
+  changes?: Change[]
   version: 1
   theme: 'light' | 'dark'
   favorites: MemberId[]
@@ -41,6 +43,26 @@ function datesFor(value: unknown, kind: Collection): Record<string,string> {
   return Object.fromEntries(Object.entries(record(value)).filter(([key,day]) => rowId(key) && validDay(day) &&
     (kind !== 'stamps' || roomId(key)) && (!['watched','saved'].includes(kind) || ytId(key))).slice(0,limits[kind]) as [string,string][])
 }
+type Change={id:string;at:number;before:number;after:number}
+function validChange(x:any):x is Change{
+ return x&&rowId(x.id)&&Number.isSafeInteger(x.at)&&x.at>0&&x.at<8640000000000000&&[x.before,x.after].every(n=>Number.isInteger(n)&&n>=0&&n<=999)
+}
+export function quantity(w:WavState,id:string){
+ return Object.hasOwn(w.owned,id)?w.copies?.[id]??1:0
+}
+function adjust(w:WavState,id:string,delta:number){
+ const before=quantity(w,id),after=before+delta
+ if(after<0||after>999||after===before)return w
+ const owned={...w.owned},copies={...w.copies}
+ if(after===0)delete owned[id]
+ else if(!before)owned[id]=kstDay()
+ if(after>1)copies[id]=after
+ else delete copies[id]
+ return {...w,owned,copies,changes:[{id,at:Date.now(),before,after},...w.changes||[]].slice(0,300)}
+}
+export function adjustQuantity(id:string,delta:1|-1){
+ if(rowId(id))update(w=>adjust(w,id,delta))
+}
 function sanitize(value: unknown): WavState {
   const input = record(value)
   if (input.version !== 1) return blank()
@@ -55,9 +77,12 @@ function sanitize(value: unknown): WavState {
     const v=record(item)
     return rowId(v.id)&&validDay(v.date)?[{id:v.id,date:v.date}]:[]
   }).slice(0,50):[]
-  return {version:1,theme:input.theme==='light'?'light':'dark',favorites,
+  const owned=datesFor(input.owned,'owned')
+  const copies=Object.fromEntries(Object.entries(record(input.copies)).filter(([id,n])=>Object.hasOwn(owned,id)&&typeof n==='number'&&Number.isInteger(n)&&n>1&&n<=999)) as Record<string,number>
+  const changes=Array.isArray(input.changes)?input.changes.filter(validChange).slice(0,300):[]
+  return {copies,changes,version:1,theme:input.theme==='light'?'light':'dark',favorites,
     since:validDay(input.since) && input.since <= kstDay()?input.since:'',
-    owned:datesFor(input.owned,'owned'),wish:datesFor(input.wish,'wish'),watched:datesFor(input.watched,'watched'),
+    owned,wish:datesFor(input.wish,'wish'),watched:datesFor(input.watched,'watched'),
     saved:datesFor(input.saved,'saved'),stamps:datesFor(input.stamps,'stamps'),tickets,winners,
     lastRoom:roomId(input.lastRoom)?input.lastRoom:undefined,eras:eraRecords(input.eras)}
 }
@@ -109,6 +134,7 @@ export const useStorageError = () => useSyncExternalStore(bind, () => storageErr
 export function toggleItem(field: Collection, id: string, aliases?:string[]) {
   if (!rowId(id)) return
   update(state => {
+    if(field==='owned')return adjust(state,id,quantity(state,id)?-1:1)
     const next={...state[field]}
     const group=[id,...(aliases||[]).filter(rowId)]
     if (group.some(key=>next[key])) {for(const key of group) delete next[key]}
@@ -154,6 +180,8 @@ export function validateBackup(bytes: string): WavState {
     !Array.isArray(raw.favorites) || !Array.isArray(raw.tickets) || !Array.isArray(raw.winners) || typeof raw.since !== 'string' ||
     Object.keys(limits).some(key=>raw[key]===null || typeof raw[key]!=='object' || Array.isArray(raw[key]))) throw new Error('Invalid backup format')
   const checked=sanitize(raw)
+  if(raw.copies!==undefined&&(!raw.copies||typeof raw.copies!=='object'||Array.isArray(raw.copies)||Object.keys(checked.copies||{}).length!==Object.keys(raw.copies).length))throw Error('Invalid quantities')
+  if(raw.changes!==undefined&&(!Array.isArray(raw.changes)||checked.changes?.length!==raw.changes.length))throw Error('Invalid quantities log')
   for (const key of Object.keys(limits) as Collection[]) if (Object.keys(checked[key]).length!==Object.keys(record(raw[key])).length) throw new Error('Invalid backup entry')
   if(raw.eras!==undefined && (!raw.eras || typeof raw.eras!=='object' || Array.isArray(raw.eras) ||
     Object.keys(checked.eras ?? {}).length!==Object.keys(record(raw.eras)).length || Object.entries(checked.eras ?? {}).some(([id,row])=>row.seen.length!==(record(record(raw.eras)[id]).seen as unknown[]).length))) throw new Error('Invalid era journal')
@@ -163,6 +191,8 @@ export function validateBackup(bytes: string): WavState {
 export function restoreWav(archive: WavState, mode: 'merge' | 'replace') {
   if (mode==='replace') { persist(archive,true); return }
   update(state=>({...state,since:state.since||archive.since,favorites:[...new Set([...state.favorites,...archive.favorites])],
+    copies:Object.fromEntries(Object.keys({...state.copies,...archive.copies}).map(id=>[id,Math.max(quantity(state,id),quantity(archive,id))])),
+    changes:[...new Map([...(state.changes||[]),...(archive.changes||[])].map(x=>[JSON.stringify(x),x])).values()].sort((a,b)=>b.at-a.at).slice(0,300),
     owned:{...archive.owned,...state.owned},wish:{...archive.wish,...state.wish},watched:{...archive.watched,...state.watched},
     saved:{...archive.saved,...state.saved},stamps:{...archive.stamps,...state.stamps},lastRoom:state.lastRoom || archive.lastRoom,
     tickets:[...new Map([...archive.tickets,...state.tickets].map(ticket=>[ticket.id,ticket])).values()].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,50),

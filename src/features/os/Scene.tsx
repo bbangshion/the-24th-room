@@ -4,15 +4,15 @@ import {useFeed} from '../../data/DataSyncService'
 import {recordText} from '../../i18n/records'
 import {cueStore,readCues,parseTime,type Cue} from './cues'
 import {useJson,normalize,L,num,empty,CopyLink} from './common'
-export default function Scene(){
+export default function Scene({initial=''}:{initial?:string}){
  const videos=useFeed('videos').value.items
  const data=useJson<Cue[]>('data/os/chapters.json',[])
- const [local,set]=useState<Cue[]>([]),[q,search]=useState(''),[film,filter]=useState('')
+ const [local,set]=useState<Cue[]>([]),[q,search]=useState(''),[film,filter]=useState(initial)
  const [pick,select]=useState(''),[time,stamp]=useState('00:00'),[memo,write]=useState('')
  const [issue,error]=useState(false),[signal,limit]=useState(false)
  const [active,show]=useState<Cue>(),[max,more]=useState(40)
  const idx=new Map(videos.map(v=>[v.id,v]))
- const choices=videos.filter(x=>(!signal||x.kind==='signal')&&normalize(x.id+x.title+recordText(x.title)+x.date).includes(normalize(film))).slice(0,80)
+ const choices=videos.filter(x=>film===initial&&initial?x.id===initial:(!signal||x.kind==='signal')&&normalize(x.id+x.title+recordText(x.title)+x.date).includes(normalize(film))).slice(0,80)
  const vid=choices.find(x=>x.id===pick)??choices[0]
  useEffect(()=>{cueStore().then(set).catch(()=>error(true))},[])
  async function save(id:string,rows?:Cue[]){try{set(await cueStore(id,rows));error(false)}catch{error(true)}}
@@ -22,7 +22,7 @@ export default function Scene(){
  <div className="osPanel"><label><input type="checkbox" checked={signal} onChange={()=>limit(!signal)}/> SIGNAL</label>
  <input type="search" className="osSearch" placeholder={L('대사 장면 제목 검색','Dialogue, scene, title','セリフ・場面・タイトル')} value={q} onChange={e=>search(e.target.value)}/>
  <p className="osHint">{L('공개 챕터와 이 기기에 저장한 자막 메모를 검색해요. 자막은 서버로 전송되지 않아요','Search published chapters and local captions or notes. Files stay on this device.','公開チャプターと端末内の字幕・メモを検索します。ファイルは送信されません')}</p>
- <details className="osFold"><summary>{L('장면 기록 자막 파일 추가','Mark a scene or import subtitles','場面を記録・字幕を追加')}</summary>
+ <details className="osFold" open={!!initial}><summary>{L('장면 기록 자막 파일 추가','Mark a scene or import subtitles','場面を記録・字幕を追加')}</summary>
  <input type="search" placeholder={L('영상 제목 또는 YouTube ID','Video title or YouTube ID','タイトル・YouTube ID')} value={film} onChange={e=>filter(e.target.value)}/>
  <select aria-label="YouTube" value={vid?.id??''} onChange={e=>select(e.target.value)}>{choices.map(x=><option key={x.id} value={x.id}>{recordText(x.title)} {x.id}</option>)}</select>
  {vid?<div key={vid.id}>

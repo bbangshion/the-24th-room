@@ -1,0 +1,4 @@
+.wavQty{display:flex;justify-content:space-between;align-items:center;gap:2px;border:1px solid #ac947455;border-radius:24px;margin:6px 0;font-variant-numeric:tabular-nums}
+.wavQty button{border:0;color:inherit;background:transparent;min-width:36px;min-height:42px;cursor:pointer;font-size:19px}
+.wavQty button:disabled{opacity:.3}
+.wavQty output{font-size:14px}
