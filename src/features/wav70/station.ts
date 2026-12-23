@@ -12,7 +12,7 @@ export const units:Record<string,RegExp>={
  '∞!':/∞!|アンタイトル|untitled/i,MSNZ:/msnz|미소녀즈|my secret new zone/i,
  'Acid Eyes':/acid eyes|애시드 아이즈/i
 }
-export const formats=['All','SIGNAL','SecretBase','MV','Stage','Fancam','Official','Saved','Music & Focus','Shorts','Variety','Live events','Talk','Units','Overseas',...Object.keys(units)]
+export const formats=['All','SIGNAL','SecretBase','MV','Stage','Fancam','Official','Saved','Music & Focus','Shorts','Variety','Live events','Talk','Units','Overseas',...Object.keys(units),'Playlist']
 export type Station={ids:MemberId[],every:boolean,format:string,from:string,to:string,reverse:boolean,unseen:boolean}
 export function parseStation(q:URLSearchParams,today:string):Station{
  const ids=[...new Set((q.get('cast')||'').split(',').filter(x=>/^S(0[1-9]|1\d|2[0-4])$/.test(x)))] as MemberId[]

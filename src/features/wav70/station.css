@@ -37,3 +37,10 @@
 #tune118{scroll-margin-top:110px}
 .panel70.tv70>.line70{margin:0}
 @media(max-width:460px){.filters118{grid-template-columns:minmax(0,1fr)}}
+.row119,.edit119>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.edit119>div{grid-template-columns:minmax(0,1fr) repeat(3,44px);border-top:1px solid var(--line);overflow-wrap:anywhere;padding:6px 0;font-size:14px}
+.edit119{max-height:44vh;overflow:auto}
+.edit119 button,.pick119{width:44px;height:44px;color:var(--accent);font-size:19px;cursor:pointer}
+.edit119 button:disabled,.pick119:disabled{opacity:.48;cursor:default}
+.edit119 button:hover,.pick119:hover{background:#ba885522;border-radius:12px}
+.tv70 .line70 .add119{border:1px solid var(--line);border-radius:12px;padding:8px 12px}
