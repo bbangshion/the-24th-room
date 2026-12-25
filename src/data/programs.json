@@ -13,6 +13,30 @@
       "official": false
     },
     {
+      "id": "eLF5XoldyX0",
+      "series": "hayeon",
+      "channel": "럭키 팩토리",
+      "members": [
+        "S19"
+      ],
+      "date": "2026-12-25",
+      "title": "[Web발신] [마법소녀 정하연] 임마들의 소중한 크리스마스 선물이 배송되었습니다. 🎁",
+      "kind": "official",
+      "official": false
+    },
+    {
+      "id": "O85jgjRqmAg",
+      "series": "chaeyeon",
+      "channel": "13년 차 신인 김채연",
+      "members": [
+        "S04"
+      ],
+      "date": "2026-12-25",
+      "title": "연말네컷 포즈 추천❣️",
+      "kind": "official",
+      "official": false
+    },
+    {
       "id": "_7stSons8gQ",
       "series": "chaeyeon",
       "channel": "13년 차 신인 김채연",
@@ -1791,6 +1815,14 @@
       "cancelled": false
     },
     {
+      "key": "jump-1034364",
+      "date": "2027-01-02",
+      "host": "JUMP UP",
+      "kind": "both",
+      "source": "https://jumpupent.com/board/free/read.html?board_no=5&no=1034364",
+      "cancelled": false
+    },
+    {
       "key": "hello-1676",
       "date": "2026-12-30",
       "time": "19:00",
@@ -1941,6 +1973,7 @@
   ],
   "backfill": true,
   "checked": [
+    "1692",
     "1677",
     "1682",
     "1676",
