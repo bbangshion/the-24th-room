@@ -33,8 +33,13 @@ test('hologram follows pointer or permitted orientation and respects reduced mot
     await hologram.scrollIntoViewIfNeeded()
     await expect.poll(async()=>{
       await page.evaluate(()=>{
-        dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:0,gamma:0}))
-        dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:6,gamma:18}))
+        // Some WebKit builds expose DeviceOrientationEvent but forbid constructing it.
+        for (const [beta,gamma] of [[0,0],[6,18]]) {
+          let event:Event
+          try{event=new DeviceOrientationEvent('deviceorientation',{beta,gamma})}
+          catch{event=Object.assign(new Event('deviceorientation'),{beta,gamma})}
+          dispatchEvent(event)
+        }
       })
       return hologram.getAttribute('data-moving')
     }).not.toBeNull()

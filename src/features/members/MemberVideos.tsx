@@ -1,3 +1,4 @@
+import {Faces} from '../../components/Cast'
 import {useWav} from '../../app/wavState'
 import {L} from '../os/common'
 import {secretBase} from '../../data/secretBase'
@@ -31,12 +32,13 @@ function List({member,rows,fan,fallback=false}:Props&{rows:Video[];fallback?:boo
   const base=useMemo(()=>rows.filter(v=>v.members.includes(member.id)||references&&v.tagged?.includes(member.id)),[member.id,rows,references])
   const indexed=useMemo(()=>base.map(v=>({v,key:videoSearchKey(v,recordIndex(v))})),[base])
   const cams=useMemo(()=>base.filter(v=>v.kind==='fancam'),[base])
+  const fits=(v:Video,id:string)=>id==='official'?v.official:id==='external'?v.kind==='official'&&!v.official:id==='secret'?secretBase(v):v.kind===id
   const choices=[
-    ['all',t('전체')],['signal','SIGNAL'],['secret','SecretBase'],['stage',t('무대')],['fancam',t('직캠')],['official',t('공식 콘텐츠')],['fan',t('팬 콘텐츠')],
-  ].map(([id,label])=>[id,label+' '+formatted(id==='all'?base.length:base.filter(v=>id==='secret'?secretBase(v):v.kind===id).length)] as const)
+    ['all',t('전체')],['signal','SIGNAL'],['secret','SecretBase'],['stage',t('무대')],['fancam',t('직캠')],['official',t('공식 콘텐츠')],['fan',t('팬 콘텐츠')],['external',L('외부·개인 채널','Other channels','外部・個人チャンネル')],
+  ].map(([id,label])=>[id,label+' '+formatted(id==='all'?base.length:base.filter(v=>fits(v,id)).length)] as const)
   const matching=useMemo(()=>{
     const words=query.split(' ').filter(Boolean)
-    return indexed.filter(({v,key})=>(kind==='all'||v.kind===kind||kind==='secret'&&secretBase(v))&&(era==='all'||v.era===era)&&
+    return indexed.filter(({v,key})=>(kind==='all'||fits(v,kind))&&(era==='all'||v.era===era)&&
       (year==='all'||v.date?.startsWith(year))&&words.every(w=>key.includes(w))).map(x=>x.v)
   },[indexed,query,kind,era,year])
   const items=useMemo(()=>kind==='fancam'?matching.filter(v=>matchesSource(v,origin)):matching,[matching,kind,origin])
@@ -53,7 +55,7 @@ function List({member,rows,fan,fallback=false}:Props&{rows:Video[];fallback?:boo
   const reset=()=>{change('all');setQ('');setReferences(false)}
   const yt='https://www.youtube.com/results?search_query='+encodeURIComponent('tripleS '+member.ko+' '+member.en+' 직캠')
   return <>
-    {picks.rows.length>0&&<details className="focus-more rec121"><summary>{picks.personal?L('시청 기록 기반 추천','Based on viewing history','視聴履歴から'):L('처음 보는 최신 영상','Latest unseen videos','最新の未視聴動画')}</summary>{picks.rows.map(x=><button key={x.id} className="minor-date" onClick={()=>setSelected(x)}>{x.date}　▶ {x.title}</button>)}</details>}
+    {picks.rows.length>0&&<details className="focus-more rec121"><summary>{picks.personal?L('시청 기록 기반 추천','Based on viewing history','視聴履歴から'):L('처음 보는 최신 영상','Latest unseen videos','最新の未視聴動画')}</summary>{picks.rows.map(x=><button key={x.id} className="minor-date" onClick={()=>setSelected(x)}>{x.date}　<Faces members={x.members}/> ▶ {x.title}</button>)}</details>}
     <div className="focus-lead">
       <button type="button" aria-pressed={kind==='fancam'} className="button outline" onClick={()=>{change(kind==='fancam'?'all':'fancam');setQ('')}}>{t('직캠 {0}개',formatted(cams.length))}</button>
       <TextLink href={href('media','fancam',origin==='fan'?{source:'fan'}:undefined)}>{t('멤버별 직캠 전체 보기')}</TextLink>
@@ -73,7 +75,7 @@ function List({member,rows,fan,fallback=false}:Props&{rows:Video[];fallback?:boo
     </div></details>
     <FeedNote fallback={fallback}/><div className="portrait-line"><p className="result-count" aria-live="polite">{formatted(items.length)}{t('개')}</p>
     {(kind!=='all'||q||era!=='all'||references||year!=='all')&&<button type="button" className="text-link" onClick={reset}>{t('필터 초기화')}</button>}</div>
-    <div className="media-grid" ref={pages.section}>{pages.rows.map(video=><VideoCard video={video} key={video.id} open={()=>setSelected(video)}/>)}</div>
+    <div className="media-grid" ref={pages.section}>{pages.rows.map(video=><VideoCard pinned={[member.id]} video={video} key={video.id} open={()=>setSelected(video)}/>)}</div>
     {!items.length&&<Empty>{t('해당 조건에 맞는 영상이 없어요')}</Empty>}<Pagination page={pages.page} size={pages.size} total={items.length} change={pages.move}/>
     {selected&&<VideoModal video={selected} onClose={()=>setSelected(null)}/>}
   </>

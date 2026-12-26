@@ -1,10 +1,11 @@
+import high from './divine02-101z-hd.webp'
 import cards from './divine02-101z.webp'
 import './opening.css'
 
 export function opening(){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  if(reduced.matches||!/^#?\/?(?:home\/?)?$/.test(location.hash)||location.search||document.hidden)return
- const flag='24th.opened.3'
+ const flag='24th.opened.4'
  try{if(localStorage.getItem(flag))return;localStorage.setItem(flag,'1')}catch{
   try{if(sessionStorage.getItem(flag))return;sessionStorage.setItem(flag,'1')}catch{return}
  }
@@ -16,7 +17,9 @@ export function opening(){
  const fan=document.createElement('div')
  fan.className='fan24'
  fan.setAttribute('aria-hidden','true')
- fan.style.setProperty('--sheet','url("'+cards+'")')
+ const connection=(navigator as Navigator&{connection?:{saveData?:boolean;effectiveType?:string}}).connection
+ const hd=(devicePixelRatio>1||innerWidth>=900)&&!connection?.saveData&&!/2g|3g/.test(connection?.effectiveType||'')
+ fan.style.setProperty('--sheet','url("'+(hd?high:cards)+'")')
  for(let n=0;n<24;n++){
   const card=document.createElement('i')
   card.dataset.member='S'+String(n+1).padStart(2,'0')
@@ -28,7 +31,9 @@ export function opening(){
  gold.textContent='24'
  title.textContent='THE 24TH PLATFORM'
  button.textContent=skip+'  ›'
- fan.append(gold,title)
+ const meter=document.createElement('div')
+ meter.className='score24'
+ fan.append(gold,title,meter)
  cover.append(fan,button)
  document.body.append(cover)
  const close=()=>{

@@ -1,3 +1,5 @@
+import {Faces} from '../../components/Cast'
+import {useScreenCredits} from '../../components/useScreenCredits'
 import './liveCopy'
 import {recordText} from '../../i18n/records'
 import './live.css'
@@ -17,6 +19,7 @@ import { useArchivePulse } from './useArchivePulse'
 import { useLiveArchive } from './useLiveArchive'
 
 export default function LivePulseBar() {
+  const cast=useScreenCredits()
   const locale=useLocale()
   const today=useToday()
   const {value,retained}=useLiveArchive('home')
@@ -57,12 +60,12 @@ export default function LivePulseBar() {
           const title=recordText(reading?.title??video.title)
           return <li key={video.id}>
             <button type="button" className="pulse-watch" aria-label={t('동영상 재생')+' '+title} title={title}
-              onClick={()=>setPlaying({id:video.id,title,channel:'tripleS official',members:[],kind:'official',official:true})}>
+              onClick={()=>setPlaying({id:video.id,title,channel:'tripleS official',members:cast[video.id]||[],kind:'official',official:true})}>
               <VideoThumbnail id={video.id} label="MV"/><Play size={19} fill="currentColor" aria-hidden/>
             </button>
             <div>{reading?<><strong className="live-number">{format(reading.views)}</strong>
               <time dateTime={reading.at}>{reading.stale?t('최근 확인 값')+' ':''}{kstTimestamp(reading.at)}</time></>
-              :<span className="live-muted">{t('수집 확인 중')}</span>}</div>
+              :<span className="live-muted">{t('수집 확인 중')}</span>}{cast[video.id]&&<Faces members={cast[video.id]} limit={2}/>}</div>
           </li>
         })}</ul>
         {playing && <VideoModal key={playing.id} video={playing} autoPlay onClose={()=>setPlaying(null)}/>}

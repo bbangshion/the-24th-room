@@ -1,3 +1,4 @@
+import {Cast,Face,Faces} from '../../components/Cast'
 import { useDeferredValue, useMemo, useState } from 'react'
 import { Play } from 'lucide-react'
 import { dateText } from '../../app/dates'
@@ -52,15 +53,15 @@ function Program({group,open}:{group:Song;open:(video:Video)=>void}) {
       <Play size={18} fill="currentColor" aria-hidden/>
     </button>
     <div className="show-titles"><span className="eyebrow">{t(show)}</span><h3>{recordText(song)}</h3>
-      <div className="show-actions">
+      <Cast video={main}/><div className="show-actions">
         {[main,...others.filter(v=>v.broadcast.cut!=='focus')].map(v=>
-          <button key={v.id} title={recordText(v.title)} type="button" onClick={()=>open(v)}><Play size={12} aria-hidden/>{cutLabel(v)}</button>)}
+          <button key={v.id} title={recordText(v.title)} type="button" onClick={()=>open(v)}>{v!==main&&<Faces members={v.members} limit={2}/>}<Play size={12} aria-hidden/>{cutLabel(v)}</button>)}
       </div>
     </div>
     {!!cams.length&&<details className="show-cams">
       <summary>{t('개인 직캠')} <span>{formatted(cams.length)}</span></summary>
       <div>{cams.map(v=><button key={v.id} type="button" title={recordText(v.title)} onClick={()=>open(v)}>
-        <span>{v.members[0]}</span> {cutLabel(v)}</button>)}</div>
+        <Face id={v.members[0]}/><span>{v.members[0]}</span> {cutLabel(v)}</button>)}</div>
     </details>}
   </article>
 }

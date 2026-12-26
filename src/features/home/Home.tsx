@@ -23,6 +23,18 @@ const OfficialBlog=lazy(()=>import('../blog/OfficialBlog'))
 const InstagramPosts=lazy(()=>import('../instagram/InstagramPosts'))
 const LivePulseBar=lazy(()=>import('../live/LivePulseBar'))
 
+function Seal({kind}:{kind:number}){
+ return <svg className="seal13" viewBox="0 0 120 120" fill="none" stroke="currentColor" aria-hidden>
+ {Array.from({length:12},(_,i)=>{
+   if(kind===0)return <ellipse key={i} cx="60" cy="60" rx="23" ry="53" transform={'rotate('+i*15+' 60 60)'}/>
+   if(kind===1)return <path key={i} d="M16 105V58a44 44 0 0 1 88 0v47" transform={'translate('+i*3+' '+i*3+') scale('+(1-i*.05)+')'}/>
+   if(kind===2)return <path key={i} d="M10 26 60 5l50 21-50 21Z" transform={'translate(0 '+i*6+')'}/>
+   if(kind===3)return <rect key={i} x="32" y="10" width="56" height="88" rx="5" transform={'rotate('+(i*4-26)+' 60 96)'}/>
+   return <rect key={i} x="22" y="22" width="76" height="76" rx="16" transform={'rotate('+i*7.5+' 60 60)'}/>
+ })}
+ </svg>
+}
+
 function DeferredRegion({className,children}:{className:string;children:ReactNode}){
   const region=useRef<HTMLDivElement>(null)
   const [near,setNear]=useState(false)
@@ -87,11 +99,11 @@ function Overview() {
         <figcaption><span>tripleS</span><span className="contact-strip" aria-hidden="true">{members.map(m=><i key={m.id} style={{background:m.color}}/>)}</span><span>LOVE&amp;POP</span></figcaption>
       </figure>
       <nav className="doors24" aria-label={t('빠른 이동')}>
-        <button onClick={()=>{const node=document.getElementById('today24');node?.focus({preventScroll:true});node?.scrollIntoView({block:'start'})}}><CalendarDays aria-hidden/><span>{t('오늘의 WAV')}</span><small>{today.replaceAll('-','.')}</small></button>
-        <a href={href('exhibition')}><Aperture aria-hidden/><span>{t('전시')}</span><small>{t('24개의 방')}</small></a>
-        <a href={href('archive','search')}><Archive aria-hidden/><span>{t('아카이브')}</span><small>WAV ARCHIVE</small></a>
-        <a href={href('objekt','catalog')}><Boxes aria-hidden/><span>Objekt</span><small>{t('도감 · 월드컵').split('·')[0]}</small></a>
-        <a href={href('home','os')}><ScanLine aria-hidden/><span>WAV OS</span><small>WORKSPACE</small></a>
+        <button onClick={()=>{const node=document.getElementById('today24');node?.focus({preventScroll:true});node?.scrollIntoView({block:'start'})}}><Seal kind={0}/><CalendarDays aria-hidden/><span>{t('오늘의 WAV')}</span><small>{today.replaceAll('-','.')}</small></button>
+        <a href={href('exhibition')}><Seal kind={1}/><Aperture aria-hidden/><span>{t('전시')}</span><small>{t('24개의 방')}</small></a>
+        <a href={href('archive','search')}><Seal kind={2}/><Archive aria-hidden/><span>{t('아카이브')}</span><small>WAV ARCHIVE</small></a>
+        <a href={href('objekt','catalog')}><Seal kind={3}/><Boxes aria-hidden/><span>Objekt</span><small>{t('도감 · 월드컵').split('·')[0]}</small></a>
+        <a href={href('home','os')}><Seal kind={4}/><ScanLine aria-hidden/><span>WAV OS</span><small>WORKSPACE</small></a>
       </nav>
     </section>
     <details className="inside24" onToggle={e=>expand(e.currentTarget.open)}>

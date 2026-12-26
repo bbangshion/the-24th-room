@@ -36,9 +36,9 @@ export function queue(videos:Video[],s:Station,w:WavState){
   switch(s.format){
    case 'Music & Focus':return !!v.broadcast||v.kind==='stage'||(v.kind==='fancam'&&v.members.length===1)||/음악중심|뮤직뱅크|인기가요|엠카운트다운|music bank|show champion|m countdown/i.test(title)
    case 'Shorts':return v.official&&(v.shortForm===true||/#shorts\b|쇼츠/i.test(title))
-   case 'Variety':return !!v.series||/badge\s*war|배지\s*전쟁|나서지유|자체예능|13년 차 신인|strong girl/i.test(title)
+   case 'Variety':return v.catalogGenre==='variety'||!!v.series||/badge\s*war|배지\s*전쟁|나서지유|자체예능|13년 차 신인|strong girl/i.test(title)
    case 'Live events':return /콘서트|팬콘|팬미팅|축제|페스티벌|행사|대동제|팬사인회|concert|fancon|tour|festival|kcon|fanmeet|fansign|showcase|쇼케이스|장충/i.test(title)
-   case 'Talk':return /interview|radio|라디오|인터뷰|예능|주간아|돌들의침묵|아이돌극장|정오의 희망곡|러브게임|온더스팟|weekly idol|idol human theater/i.test(title)
+   case 'Talk':return v.catalogGenre==='radio'||/interview|radio|라디오|인터뷰|예능|주간아|돌들의침묵|아이돌극장|정오의 희망곡|러브게임|온더스팟|weekly idol|idol human theater/i.test(title)
    case 'Units':return Object.values(units).some(pattern=>pattern.test(unitTitle))
    case 'Overseas':return /해외|일본|도쿄|오사카|미주|유럽|대만|홍콩|日本|東京|大阪|台北|香港|japan|tokyo|osaka|australia|sydney|london|paris|berlin|taipei|bangkok|manila|singapore|new york|nyc|toronto|atlanta|america|pas[ae]dena|hong kong|los angeles|\bUSA\b|mexico|canada|europe|jakarta/i.test(title)
 

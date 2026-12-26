@@ -11,6 +11,7 @@ import { eventLabels, memberIndex, videoLabels, watchAt } from '../data/catalog'
 import { currentPortrait } from '../data/currentPortrait'
 import type { Activity, Member, Photo, Video } from '../data/model'
 import { External, LazyImage, Modal, TextLink, styleVar } from './ui'
+import {Cast,genreNames} from './Cast'
 import { VideoThumbnail } from './VideoThumbnail'
 
 export function MemberPortrait({ member, className = '', high=false }: { member: Member; className?:string; high?:boolean }) {
@@ -71,7 +72,7 @@ function videoDate(v:Video){
 export function inHistory(video:Video,history:Record<string,string>){
   return !!history[video.id]||!!video.alternateIds?.some(id=>history[id])
 }
-export function VideoCard({ video, open, interactive = true }: {video:Video;open:()=>void;interactive?:boolean}) {
+export function VideoCard({ video, open, interactive = true, pinned }: {pinned?:Video['members'];video:Video;open:()=>void;interactive?:boolean}) {
   const state=useWav()
   const saved=inHistory(video,state.saved)
   const watched=inHistory(video,state.watched)
@@ -80,8 +81,9 @@ export function VideoCard({ video, open, interactive = true }: {video:Video;open
       <VideoThumbnail id={video.id} unavailable={video.unavailable}/>
       <span className="video-play"><Play aria-hidden size={17} fill="currentColor"/></span>
     </button>
-    <div className="media-info"><div className="mini-meta">{video.series?({hayeon:'마법소녀 정하연',chaeyeon:'13년 차 신인 김채연',naseojiyu:'나서지유'})[video.series]:video.fanFocus?t('팬 직캠'):video.broadcast?.cut==='focus'?t('방송사 직캠'):t(videoLabels[video.kind])}<span>{videoDate(video)}</span></div>
-      {video.kind==='fancam'&&video.channel&&<p className="focus-channel">{video.channel}</p>}<h3><button type="button" onClick={open}>{recordText(video.title)}</button></h3>
+    <div className="media-info"><div className="mini-meta">{video.series?({hayeon:'마법소녀 정하연',chaeyeon:'13년 차 신인 김채연',naseojiyu:'나서지유'})[video.series]:video.fanFocus?t('팬 직캠'):video.broadcast?.cut==='focus'?t('방송사 직캠'):video.catalogGenre&&genreNames[video.catalogGenre]||t(videoLabels[video.kind])}<span>{videoDate(video)}</span></div>
+      {video.kind==='fancam'&&video.channel&&<p className="focus-channel">{video.channel}</p>}<h3><button type="button" onClick={open}><span>{recordText(video.title)}</span></button></h3>
+      <Cast video={video} pinned={pinned}/>
       {interactive && <div className="card-actions">
         <button type="button" aria-label={t('{0} 시청 {1}',recordText(video.title),t(watched?'취소':'완료'))} aria-pressed={watched} onClick={()=>toggleItem('watched',video.id,video.alternateIds)}><Check size={15} aria-hidden/>{watched?t('시청 완료'):t('시청 체크')}</button>
         <button type="button" aria-label={t('{0} 보관 {1}',recordText(video.title),t(saved?'해제':'등록'))} aria-pressed={saved} onClick={()=>toggleItem('saved',video.id,video.alternateIds)}><Bookmark size={15} aria-hidden/>{saved?t('보관됨'):t('보관')}</button>
@@ -99,10 +101,11 @@ export function VideoModal({ video,onClose,children,startAt,autoPlay=false }: {a
   const start=Number.isSafeInteger(startAt) && startAt!>0 ? startAt! : 0
   return <Modal label={recordText(video.title)} onClose={onClose} className="video-modal">
     {loaded?<iframe className="video-embed" title={recordText(video.title)} src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&playsinline=1${start?'&start='+start:''}`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>:
-      <button type="button" className="video-preview" onClick={()=>setLoaded(true)}><VideoThumbnail id={video.id} unavailable={video.unavailable}/><span className="button primary"><Play size={16} aria-hidden/>{t('YouTube 영상 불러오기')}</span></button>}
+      <button type="button" className="video-preview" onClick={()=>setLoaded(true)}><VideoThumbnail large id={video.id} unavailable={video.unavailable}/><span className="button primary"><Play size={16} aria-hidden/>{t('YouTube 영상 불러오기')}</span></button>}
     <div className="photo-caption"><div><p>{video.channel || t(videoLabels[video.kind])}{video.date?` ${videoDate(video)}`:''}</p>
-      {video.members.length>0 && <small>{memberNames(video.members)}</small>}{!video.members.length && !!video.tagged?.length && <small>{t('출연 확인 전 ·')+ ' '}{memberNames(video.tagged)}</small>}</div>
+      {!video.members.length && !!video.tagged?.length && <small>{t('출연 확인 전 ·')+ ' '}{memberNames(video.tagged)}</small>}</div>
       <TextLink href={watchAt(video.id)+(start?'&t='+start+'s':'')} external>{t('YouTube 원문')}</TextLink></div>
+    <Cast key={video.id} full video={video}/>
     {getLocale()!=='ko'&&recordText(video.title)!==video.title&&/[가-힣]/u.test(video.title)&&<details className="source-text">
       <summary>{!video.fanFocus&&!video.broadcast&&sourceCopy(video.title)&&t('자동 번역')+' '}{t('원제')}</summary>
       <p lang="ko">{video.title}</p>

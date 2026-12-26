@@ -1,3 +1,4 @@
+import {Faces} from '../../components/Cast'
 import {useEffect,useState} from 'react'
 import {useToday,dayDistance,upcomingOn} from '../../app/dates'
 import {useWav} from '../../app/wavState'
@@ -38,7 +39,7 @@ function Picks({today}:{today:string}){
  const replay=list.find(v=>v.id===last)
  if(replay&&!picks.some(([,v])=>v.id===last))picks.push([L('마지막으로 연 영상','Last opened','前回の動画'),replay])
  add(L('아직 안 본 영상','Unwatched','未視聴'),unseen)
- function row(v:Video,title:string){return <button key={v.id} onClick={()=>show(v)}><small>{title}　{v.date}</small><strong>{recordText(v.title)}</strong></button>}
+ function row(v:Video,title:string){return <button key={v.id} onClick={()=>show(v)}><small>{title}　{v.date}</small><strong>{recordText(v.title)}</strong><Faces members={v.members}/></button>}
  return <div className="lifeList">
  {picks.map(([title,v])=>row(v,title))}
  {!picks.length&&<p>{L('새 추천을 기다려 주세요.','No picks yet.','おすすめはまだありません。')}</p>}

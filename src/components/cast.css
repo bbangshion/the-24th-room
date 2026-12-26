@@ -1,0 +1,19 @@
+.wavFace{display:block;flex:none;width:var(--face,30px);height:var(--face,30px);border-radius:50%;background:var(--panel-top) url('./cast.webp') 0 0/600% 400% no-repeat;box-shadow:0 0 0 1px var(--line-strong)}
+.wavFaces{display:inline-flex!important;align-items:center;gap:4px;font:500 11px/1.2 var(--sans);white-space:nowrap;vertical-align:middle}
+.wavFaces>b{color:var(--accent);font-weight:500}
+.wavCast{container-type:inline-size;width:100%;min-width:0;margin-top:8px;font:450 .8rem/1.45 var(--sans);color:var(--muted)}
+.wavCast.pending{min-height:42px;display:flex;align-items:center;font-size:12px}
+.wavCast>button{display:flex;width:100%;align-items:center;gap:10px;min-height:44px;padding:4px 1px;text-align:start;cursor:pointer}
+.wavCast>button>span:nth-child(2){overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.wavCast>button>b{margin-left:auto;color:var(--accent);font-size:15px;font-weight:400}
+.wavCast>button:hover,.wavCredits>a:hover{color:var(--accent)}
+.wavCredits{border-block:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr));gap:5px 8px}
+.wavCredits>div{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;font-size:11px;letter-spacing:.04em;margin-bottom:6px}
+.wavCredits>a{display:flex;align-items:center;color:var(--ink);gap:10px;min-height:44px;overflow-wrap:anywhere}
+.wavCredits small{display:block;font:500 10px/1.4 var(--sans);color:var(--accent);letter-spacing:.08em}
+.wavCredits a.wavDuo{grid-column:1/-1;min-height:36px;justify-content:center;background:var(--panel-top);border-radius:9px;color:var(--accent)}
+@container(max-width:210px){.wavCast>button{gap:6px;font-size:12px;--face:24px}.wavCast .wavFaces{gap:3px}.wavCast>button:has(.wavFaces .wavFace:nth-child(3))>span:nth-child(2){display:none}}
+@container(max-width:130px){.wavCast>button{--face:21px}.wavCast>button>b{display:none}}
+.track70 .wavFaces,.clip40 .wavFaces,.osPanel .wavFaces,.pairClip .wavFaces,.pulse-mvs .wavFaces{--face:22px}
+.track70 .wavFaces,.clip40 .wavFaces{margin-inline:6px}
+.show-cams .wavFace{--face:22px}

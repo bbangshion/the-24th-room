@@ -29,3 +29,5 @@
 .folioHeading input{width:min(100%,340px);padding:11px 16px;color:inherit;background:transparent;border:1px solid var(--line);border-radius:12px}
 .folioLink:hover,.folioLink:focus-visible{background:#99856616}
 @media(max-width:600px){.folioLink{display:grid;grid-template-columns:1fr auto;gap:5px}.folioLink small{grid-column:1/-1}.member-portraits .filters .field:last-child{grid-column:1/-1}}
+.member-portraits .folioLink .wavFaces{--face:24px;flex:0 0 auto}
+@media(max-width:600px){.member-portraits .folioLink .wavFaces{grid-row:1;grid-column:2;justify-content:flex-end}}

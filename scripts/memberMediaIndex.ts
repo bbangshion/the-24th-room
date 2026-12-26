@@ -13,7 +13,7 @@ export function memberMediaIndex(): Plugin {
   let stamp=''
   function refresh() {
     const files=readdirSync(folder).filter(name=>/^\d{4}-\d\d\.json$/.test(name)).map(name=>folder+'/'+name).sort()
-    const now=['src/data/core.json','public/data/videos.json','public/data/instagram.json',...files].map(f=>f+statSync(f).mtimeMs).join('|')
+    const now=['src/data/core.json','public/data/videos.json','public/data/badge-war.json','content/era-replay.json','public/data/instagram.json',...files].map(f=>f+statSync(f).mtimeMs).join('|')
     if(stamp===now)return
     const members:Member[]=json('src/data/core.json').members
     const videos=fromFeed('videos',json('public/data/videos.json')).items
@@ -26,6 +26,9 @@ export function memberMediaIndex(): Plugin {
     if(!feed||members.length!==24)throw Error('Missing member media')
     const groups=taggedPosts([...feed.items,...posts],members)
     const next=new Map<string,string>()
+    const refs=new Set((readFileSync('content/era-replay.json','utf8')+readFileSync('public/data/badge-war.json','utf8')).match(/(?<=")[\w-]{11}(?=")/g)??[])
+    const featured=videos.filter(v=>v.members.length&&(refs.has(v.id)||v.catalogGenre==='mv'||v.official&&/MV|Music Video/i.test(v.title)))
+    next.set('data/screen-credits.json',JSON.stringify(Object.fromEntries(featured.map(v=>[v.id,v.members]))))
     for(const m of members){
       const items=videos.filter((v:Video)=>v.members.includes(m.id)||v.tagged?.includes(m.id))
       if(!items.length)throw Error('Empty video index '+m.id)
@@ -54,7 +57,7 @@ export function memberMediaIndex(): Plugin {
     configureServer(server){
       server.middlewares.use((req,res,next)=>{
         const name=req.url?.split('?')[0].slice(1)
-        if(!name||!/^data\/member-(?:videos|posts)\/S(?:0[1-9]|1\d|2[0-4])\.json$/.test(name))return next()
+        if(!name||name!=='data/screen-credits.json'&&!/^data\/member-(?:videos|posts)\/S(?:0[1-9]|1\d|2[0-4])\.json$/.test(name))return next()
         refresh()
         const body=shards.get(name)
         if(!body)return next()

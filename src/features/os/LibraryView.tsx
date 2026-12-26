@@ -1,3 +1,4 @@
+import {Cast} from '../../components/Cast'
 import {useMemo,useState} from 'react'
 import {useFeed} from '../../data/DataSyncService'
 import {members,releases} from '../../data/catalog'
@@ -43,7 +44,7 @@ function Channel({member,query}:Omit<Props,'view'>){
  <input type="search" value={q} onChange={e=>search(e.target.value)} placeholder={L('제목 날짜 채널','Title, date, channel','タイトル・日付・チャンネル')}/>
  <label><input type="checkbox" checked={only} onChange={()=>hide(!only)}/> {L('안 본 것만','Unwatched','未視聴のみ')}</label> <label><input type="checkbox" checked={untagged} onChange={e=>{review(e.target.checked);select('')}}/> {L('전체에서 멤버 미태그만','All untagged videos','全体のメンバー未設定のみ')}</label></div>
  {current?<><div className="osDuo"><button className="osScreen" onClick={()=>show(true)}><img src={'https://i.ytimg.com/vi/'+current.id+'/hqdefault.jpg'} alt=""/><strong>▶ {L('시청하기','Watch','再生')}</strong></button>
- <article className="osPanel"><div className="osTiny">NOW {index+1} / {num(list.length)} &nbsp; {current.date}</div><h2>{recordText(current.title)}</h2><p>{current.channel} {('memberBasis' in current && current.memberBasis==='title')&&L(' 제목 기준 태그',' Title tags',' タイトル基準')}</p>
+ <article className="osPanel"><div className="osTiny">NOW {index+1} / {num(list.length)} &nbsp; {current.date}</div><h2>{recordText(current.title)}</h2><Cast key={current.id} video={current}/><p>{current.channel} {('memberBasis' in current && current.memberBasis==='title')&&L(' 제목 기준 태그',' Title tags',' タイトル基準')}</p>
  <div className="osActions"><button className="osBtn" onClick={()=>select(list[(index+list.length-1)%list.length].id)}>{L('이전','Prev','前へ')}</button>
  <button className="osBtn" onClick={()=>select(next.id)}>{L('다음','Next','次へ')} – </button>
  <button className="osBtn" aria-pressed={inHistory(current,wav.watched)} onClick={()=>toggleItem('watched',current.id,current.alternateIds)}>{L('시청 완료','Watched','視聴済み')}</button></div>

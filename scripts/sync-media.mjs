@@ -183,6 +183,8 @@ function normalizeInbox() {
   return {photos,videos,events}
 }
 
+import {creditsForSync} from './lib/publicCredits.mjs'
+import {applyExplorer} from './lib/explorer.mjs'
 import {uniqueShows,withReviewedTags} from './lib/review932.mjs'
 function mergeEvents(parts) {
   parts=uniqueShows(parts)
@@ -330,7 +332,9 @@ if (verifyOnly) {
   const combined=mergePhotos([...photoRecords,...portraits.photos])
   const archive={schema:1,photos:reconcilePhotos(mergeAppearances(combined,portraits.appearances),core.members,albumLinks),objekts:objectRecords}
   const videos={schema:1,items:videoRecords}
-  archive.photos=expandPhotos(archive.photos,core,await json(new URL('content/official-blog.json',root)),day)
+  const blog=await json(new URL('content/official-blog.json',root))
+  archive.photos=expandPhotos(archive.photos,core,blog,day)
+  console.log('Chemi Explorer',applyExplorer(archive,videos,day,blog.posts,await creditsForSync(!fixture&&!pinned&&process.env.ARCHIVE_CHEMI_REFRESH!=='off')))
   const {report:coverage,repaired}=await repairCoverage(core,archive,videos,resolve(disk,'public'))
   assertCoverage(coverage)
   if (repaired.length) console.log('Repaired member media links:',repaired)

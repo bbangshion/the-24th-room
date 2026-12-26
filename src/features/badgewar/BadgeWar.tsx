@@ -1,3 +1,5 @@
+import {Cast} from '../../components/Cast'
+import {useScreenCredits} from '../../components/useScreenCredits'
 import { memberNames, nameFor, recordText } from '../../i18n/records'
 import { t, useLocale } from '../../i18n/locale'
 import { Check, Play } from 'lucide-react'
@@ -18,7 +20,7 @@ const clip = (id: string) => `https://www.youtube.com/watch?v=${id}`
 const player = (id: string) => memberIndex.get(id as `S${string}`)
 const rankLabel = (id: string) => `${id} ${nameFor(id as `S${string}`)}`
 
-function Episode({ episode, watched }: { episode:BadgeEpisode; watched:boolean }) {
+function Episode({ episode, watched, members }: { episode:BadgeEpisode; members:import('../../data/model').MemberId[]; watched:boolean }) {
   return <article className="badge-episode" id={`episode-${episode.id}`} tabIndex={-1} data-reveal>
     <External href={clip(episode.id)} className="badge-thumbnail">
       <VideoThumbnail id={episode.id} label="BADGE WAR"/>
@@ -26,7 +28,7 @@ function Episode({ episode, watched }: { episode:BadgeEpisode; watched:boolean }
     </External>
     <div className="badge-episode-body">
       <div className="competition-card-top"><Eyebrow>EP {String(episode.number).padStart(2,'0')}</Eyebrow><time className="mini-meta" dateTime={episode.date}>{dateText(episode.date)}</time></div>
-      <h3>{recordText(episode.title)}</h3>{episode.place && <span className="mini-meta">{recordText(episode.place)}</span>}{episode.rule && <p>{recordText(episode.rule)}</p>}
+      <h3>{recordText(episode.title)}</h3><Cast video={{members}}/>{episode.place && <span className="mini-meta">{recordText(episode.place)}</span>}{episode.rule && <p>{recordText(episode.rule)}</p>}
       {(!!episode.rounds?.length || !!episode.steps?.length) && <details className="badge-disclosure">
         <summary>{t('미션 결과와 배지 내역')}</summary>
         {episode.rounds?.map(round => {
@@ -78,6 +80,7 @@ function CareerBadges({ seasons }: { seasons:BadgeSeason[] }) {
 }
 
 export default function BadgeWar({ params }: { params:URLSearchParams }) {
+  const cast=useScreenCredits()
   const feed = useBadgeFeed()
   const seasons = feed.value?.seasons
   const [view,setView] = useState('all')
@@ -109,7 +112,7 @@ export default function BadgeWar({ params }: { params:URLSearchParams }) {
       </div>
       {season.rules.length > 0 && <ul className="badge-rules">{season.rules.map(rule=><li key={rule}>{recordText(rule)}</li>)}</ul>}
       <div className="badge-filters"><Tabs label={t('배지전쟁 시청 필터')} choices={[[ "all",t('전체 회차') ],[ "unwatched",t('미시청') ],[ "watched",t('시청 완료') ]]} value={view} onChange={setView}/></div>
-      <div className="badge-episodes">{displayed?.map(item=><Episode key={item.id} episode={item} watched={!!watched[item.id]}/>)}</div>
+      <div className="badge-episodes">{displayed?.map(item=><Episode members={cast[item.id]||[]} key={item.id} episode={item} watched={!!watched[item.id]}/>)}</div>
       {!displayed?.length && <Empty action={<button className="button outline" type="button" onClick={()=>setView('all')}>{t('전체 회차')}</button>}>{t('이 조건에 해당하는 회차가 없어요')}</Empty>}
       {(season.winners.length>0 || season.players.length>0) && <SeasonResults key={season.id} season={season}/>}
       <CareerBadges seasons={seasons}/>

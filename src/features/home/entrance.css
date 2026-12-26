@@ -48,3 +48,52 @@
  .home .hero h1{font-size:34px;margin-bottom:10px}
  .home .doors24{margin-top:12px}
 }
+.home .hero-copy p{font-weight:420;letter-spacing:-.025em;text-wrap:balance}
+.home .hero h1 em{display:table;padding:0 .12em .055em .04em;margin-left:-.055em;line-height:.99}
+:root:not([data-theme=light]) .home .hero h1 em{background:linear-gradient(115deg,#c49351,#ffe4ae 43%,#e4bd80 68%,#b88751);background-clip:text;color:transparent}
+.home .hero-visual .image-frame{border-radius:14px;box-shadow:0 18px 46px #02030722,0 0 0 1px #ddc5a944}
+.home .hero-visual figcaption{position:relative;padding:14px 2px 0;font-weight:480;letter-spacing:.17em;text-transform:uppercase}
+.home .hero-visual .contact-strip{gap:3px}
+.home .hero-visual .contact-strip i{width:2px;height:9px;border-radius:1px}
+.home .doors24>:is(a,button){position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(120deg,var(--panel-top),var(--panel));border-radius:18px;box-shadow:inset 0 1px #fff1}
+.home .doors24 .seal13{position:absolute;width:clamp(80px,7vw,128px);height:auto;margin:0;right:-3%;top:-3%;color:var(--accent);stroke-width:.85;opacity:.26;z-index:-1;mask-image:linear-gradient(215deg,black 32%,transparent 85%)}
+.home .doors24>:first-child{background:linear-gradient(114deg,#f4ddb3,#d6b17c);border-color:#f6d9a2;color:#282016}
+.home .doors24>:first-child :is(svg,small){color:#52381b}
+.home .doors24 small{font-weight:500;letter-spacing:.075em}
+.home .doors24 span{font-weight:575}
+.home .inside24>summary{border:0;border-bottom:1px solid var(--line);min-height:48px;color:var(--ink);font-weight:500}
+.home .inside24>summary:after{border:1px solid var(--line);border-radius:50%;width:31px;height:31px;display:grid;place-items:center;font:400 16px/1 var(--sans)}
+.home .inside24>summary:hover:after{border-color:var(--accent)}
+.home .today24-title{display:flex;align-items:center;gap:16px}
+.home .today24-title:after{content:"";height:1px;background:linear-gradient(to right,var(--line-strong),transparent);flex:1}
+@media(min-width:821px){
+ .home .hero .eyebrow{gap:14px;letter-spacing:.24em;line-height:1.7;font-size:.7rem}
+ .home .hero .eyebrow:before{width:48px;background:linear-gradient(90deg,transparent,var(--accent))}
+ .home .hero-copy p{max-width:25ch;line-height:1.85}
+ .home .doors24>:is(a,button){gap:6px;padding:clamp(15px,1.55vw,24px)}
+ .home .doors24 svg:not(.seal13){width:24px;height:24px;margin-bottom:10px}
+ .home .doors24 span{font-size:clamp(17px,1.46vw,23px)}
+ .home .doors24 small{font-size:11px}
+}
+@media(max-width:820px){
+ .home .wrap.hero{justify-items:stretch}
+ .home .hero h1{display:flex;align-items:baseline;justify-content:center;gap:.2em;font-size:clamp(28px,11.9vw,79px);line-height:1.05;margin:2px 0 15px}
+ .home .hero h1 em{margin-top:0}
+ .home .hero-visual figcaption{font-size:10px;padding:12px 0 0}
+ .home .hero-copy p{margin:14px 0 17px;font-size:clamp(12px,3.33vw,15px);line-height:1.6;text-align:center}
+ .home .doors24{gap:9px}
+ .home .doors24>:is(a,button){border-radius:14px;padding-inline:14px;min-height:69px}
+ .home .doors24>:first-child{min-height:56px}
+ .home .doors24 .seal13{width:70px;right:-17px;top:0;opacity:.2}
+ .home .doors24>:first-child .seal13{width:88px;top:-14px;right:22%;opacity:.13}
+ .home .doors24 span{font-size:16px}
+ .home .doors24 small{font-size:10px;letter-spacing:.04em}
+ .home .doors24>:first-child small{font-size:11px;font-variant-numeric:tabular-nums}
+}
+@media(max-width:365px){.home .doors24>:is(a,button){padding-inline:9px;column-gap:5px}.home .doors24 span{font-size:14px}.home .doors24 small{letter-spacing:0;font-size:9px}}
+@media(max-height:760px) and (max-width:820px){.home .hero h1{margin-bottom:10px}.home .hero-copy p{margin:8px 0}.home .doors24>:is(a,button){min-height:55px}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .home .doors24 :is(a,button),.home .doors24 .seal13{transition:transform .34s cubic-bezier(.2,.66,.21,1),opacity .34s,border-color .3s}
+ .home .doors24 :is(a,button):hover{transform:translateY(-3px)}
+ .home .doors24 :is(a,button):hover .seal13{transform:scale(1.14) rotate(8deg);opacity:.46}
+}

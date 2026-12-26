@@ -1,3 +1,5 @@
+import {Cast} from '../../components/Cast'
+import {useScreenCredits} from '../../components/useScreenCredits'
 import '../../i18n/v7-copy'
 import { ArrowLeft, ArrowRight, BookmarkCheck, BookOpen, Clapperboard, Disc3, Play } from 'lucide-react'
 import { useDeferredValue, useEffect, useRef, useState } from 'react'
@@ -99,6 +101,7 @@ function EraTimeline({edition,chapter,view}:{edition:EraEdition;chapter:string|n
   const [member,setMember]=useState('all')
   const [query,setQuery]=useState('')
   const deferred=useDeferredValue(query)
+  const cast=useScreenCredits()
   const [playing,setPlaying]=useState<EraRecord|null>(null)
   const detail=useRef<HTMLElement>(null)
   const progress=useWav().eras?.[edition.id]
@@ -115,7 +118,7 @@ function EraTimeline({edition,chapter,view}:{edition:EraEdition;chapter:string|n
   const openChapter=()=>detail.current?.scrollIntoView({block:'start',behavior:'instant'})
   const film=playing?{
     id:playing.ref,title:entryTitle(playing.title),kind:playing.kind==='signal'?'signal':'official',
-    date:playing.date,channel:'tripleS official',official:true,members:membersOf(playing),
+    date:playing.date,channel:'tripleS official',official:true,members:cast[playing.ref]||membersOf(playing),
   } satisfies Video:null
 
   if(view==='compare')return <ShowComparison edition={edition}/>
@@ -135,7 +138,7 @@ function EraTimeline({edition,chapter,view}:{edition:EraEdition;chapter:string|n
         {sceneMode(selected) && <button type="button" className="era-film" onClick={()=>setPlaying(selected)} aria-label={t('동영상 재생')}>
           <VideoThumbnail id={selected.ref}/><span className="video-play"><Play size={18} aria-hidden/></span>
         </button>}
-        <div className="era-detail-copy">
+        <div className="era-detail-copy">{sceneMode(selected)&&<Cast key={selected.ref} video={{members:cast[selected.ref]||membersOf(selected)}}/>}
           <div className="mini-meta">{t(categories[selected.kind])} <time dateTime={selected.date}>{dateText(selected.date)}</time></div>
           <h3 id="era-chapter-title">{entryTitle(selected.title)}</h3>
           {selected.note && <p>{entryTitle(selected.note)}</p>}

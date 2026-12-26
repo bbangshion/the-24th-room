@@ -1,3 +1,4 @@
+import {Cast,Faces} from '../../components/Cast'
 import {Studio} from './Studio'
 import {Reels} from './Reels'
 import {units,formats,params,parseStation,queue,type Station} from './station'
@@ -169,14 +170,14 @@ export default function TV({query=new URLSearchParams()}:{query?:URLSearchParams
  const w=frame.current?.contentWindow
  for(const msg of [{event:'listening',id:'wavtv'},...['onStateChange','onError'].map(x=>({event:'command',func:'addEventListener',args:[x]}))])w?.postMessage(JSON.stringify(msg),host)
  }} src={host+'/embed/'+video.id+'?enablejsapi=1&autoplay=1&playsinline=1&start='+startAt+'&origin='+encodeURIComponent(location.origin)}/>:<div className="screen70"><small>CH {String(ch+1).padStart(2,'0')}</small><h2>{names[ch]}</h2></div>}
- <h3>{recordText(video.title)}</h3>
+ <h3>{recordText(video.title)}</h3><Cast key={video.id} video={video}/>
  <div className="line70"><button onClick={()=>{seek(0);jump((pos+list.length-1)%list.length);warn(false)}}>{L('이전 영상','Previous','前へ')}</button><button onClick={()=>{seek(0);jump(index+1);warn(false)}}>{L('다음 영상','Next','次へ')}</button><a href={'https://www.youtube.com/watch?v='+video.id} target="_blank" rel="noreferrer">YouTube</a></div>
  {warning&&<p role="status">{L('재생 또는 기록 저장을 확인해 주세요.','Check playback or storage.','再生や保存を確認してください。')}</p>}
  </div><div className="queue118" key={ch+signature}>{ch===32?<><small>{pos+1} / {list.length}</small>
- {list.slice(0,limit).map((x,i)=><div className="row119" key={x.id}><button className="track70" aria-current={i===pos?'true':undefined} key={x.id} onClick={()=>{seek(0);jump(i);start(true);warn(false)}}><small>{i===pos?'▶':i+1} · {x.date}</small>{recordText(x.title)}</button>{!personal&&<button className="pick119" disabled={playlist.includes(x.id)} aria-label={L('재생목록에 추가','Add to playlist','リストに追加')+' '+x.title} onClick={()=>saveList([...playlist,x.id])}>{playlist.includes(x.id)?'✓':'＋'}</button>}</div>)}
+ {list.slice(0,limit).map((x,i)=><div className="row119" key={x.id}><button className="track70" aria-current={i===pos?'true':undefined} key={x.id} onClick={()=>{seek(0);jump(i);start(true);warn(false)}}><small>{i===pos?'▶':i+1} · {x.date}</small><Faces members={x.members}/>{recordText(x.title)}</button>{!personal&&<button className="pick119" disabled={playlist.includes(x.id)} aria-label={L('재생목록에 추가','Add to playlist','リストに追加')+' '+x.title} onClick={()=>saveList([...playlist,x.id])}>{playlist.includes(x.id)?'✓':'＋'}</button>}</div>)}
  {limit<list.length&&<button onClick={()=>more(limit+24)}>{L('더 보기','More','もっと見る')}</button>}</>:<>
  <small>{L('다음 편성','Up next','次の番組')}</small>
- {list.slice(0,Math.min(8,list.length-1)).map((_,i)=>{const n=(pos+i+1)%list.length;return <button className="track70" key={n} onClick={()=>{seek(0);jump(n);start(true);warn(false)}}><small>{String(i+1).padStart(2,'0')}</small>{recordText(list[n].title)}</button>})}
+ {list.slice(0,Math.min(8,list.length-1)).map((_,i)=>{const n=(pos+i+1)%list.length;return <button className="track70" key={n} onClick={()=>{seek(0);jump(n);start(true);warn(false)}}><small>{String(i+1).padStart(2,'0')}</small><Faces members={list[n].members}/>{recordText(list[n].title)}</button>})}
  </>}
  </div></div>:<p>{L('이 채널에 등록된 영상이 없어요.','No clips available.','動画がありません。')}</p>}
  {ch===32&&editor}

@@ -1,3 +1,7 @@
+import {Faces,genreNames} from '../../components/Cast'
+import {useToday} from '../../app/dates'
+import {memberIndex} from '../../data/catalog'
+import {nameFor} from '../../i18n/records'
 import SectionArt from '../../components/SectionArt'
 import './section.css'
 import {registerCopy as addCaptions} from '../../i18n/locale'
@@ -20,6 +24,8 @@ import BroadcastArchive from './BroadcastArchive'
 import BadgeWar from '../badgewar/BadgeWar'
 const InstagramPosts=lazy(()=>import('../instagram/InstagramPosts'))
 registerCopy({
+  '둘만 나온 영상':['Just the two','2人だけ'],'같이 나온 멤버':['Co-star','共演メンバー'],'영상 유형':['Format','映像形式'],'케미 지도':['Pair map','ケミマップ'],
+  '24인 단체 영상 제외':['Excludes full-group videos','24人の動画は除外'],'멤버 조건 해제':['Clear members','メンバーを解除'],
  '멤버 전용':['Member shows','メンバー番組'],'유닛·프로젝트':['Units & projects','ユニット・企画'],'팬메이드':['Fan-made','ファン制作'],
   '일부 영상 제목은 자동 번역되며 직캠은 요약 제목으로 표시돼요. 영상을 열면 원제를 확인할 수 있어요':['Some titles are machine translated. Fancams may have short descriptive titles. Open a video to see its original title.','一部の動画タイトルは自動翻訳です。ファン撮影の映像は要約したタイトルで表示される場合があります。動画を開くと原題を確認できます。'],
   '직캠 정렬':['Fancam order','個人映像の並び順'],
@@ -35,6 +41,12 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
   const wav=useWav()
   const [q,setQ]=useState(params.get('q') || '')
   const [member,setMember]=useState(params.get('member') || 'all')
+  const [partner,pick]=useState(params.get('with')||'all')
+  const [duets,onlyTwo]=useState(params.get('duet')==='1')
+  const [genre,filterGenre]=useState('all')
+  const today=useToday()
+  const duo=mode==='all'&&member!==partner&&memberIndex.has(member as MemberId)&&memberIndex.has(partner as MemberId)
+  const duoIds=[member,partner] as MemberId[]
   const [year,setYear]=useState('all')
   const [origin,setOrigin]=useState(params.get('source')==='fan'&&mode==='fancam'?'fan':'all')
   const [sort,setSort]=useState('members')
@@ -57,15 +69,17 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
   const matching=useMemo(()=>{
     const search=searchText(deferred).split(' ').filter(Boolean)
     const filtered=indexed.filter(({row,index})=>search.every(word=>index.includes(word))&&(member==='all'||row.members.includes(member as MemberId))&&
+      (!duo||(!row.unavailable&&(!row.date||row.date<=today)&&row.members.length<24&&(!duets||row.members.length===2)&&row.members.includes(partner as MemberId)))&&
+      (genre==='all'||row.catalogGenre===genre||genre==='shorts'&&row.shortForm)&&
       (year==='all'||row.date?.startsWith(year))&&(kind==='all'||row.signalKind===kind)).map(entry=>entry.row)
     return filtered
-  },[indexed,deferred,member,year,kind])
+  },[indexed,deferred,member,year,kind,partner,duo,today,genre,duets])
   const items=useMemo(()=>{
     if(mode!=='fancam')return matching
     const filtered=origin==='all'?matching:matching.filter(v=>matchesSource(v,origin))
     return sort==='members'&&member==='all'?balanced(filtered):filtered
   },[matching,origin,mode,sort,member])
-  const page=usePagination(items,[mode,q,member,year,kind,sort,origin].join('|'),mode==='fancam'?24:18)
+  const page=usePagination(items,[mode,q,member,year,kind,sort,origin,partner,genre,duets].join('|'),mode==='fancam'?24:18)
   return <section aria-label={t('영상 목록')}>
     {mode==='personal'&&<div className="inline-actions" style={{flexWrap:'wrap'}}>
       <TextLink href={href('media','personal',{member:'S19'})}>마법소녀 정하연</TextLink>
@@ -75,14 +89,20 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
     {mode==='latest'&&<div className="panel-note"><Bell size={18} aria-hidden/><span>{t('tripleS 공식 YouTube RSS에서 받은 영상')}</span><TextLink href="https://www.youtube.com/channel/UCJnL-TBcsYrF2SLs7tmiC8Q" external>{t('공식 채널')}</TextLink></div>}
     {(mode==='saved'||mode==='watched')&&<div className="panel-note"><Bookmark size={18} aria-hidden/><span>{t('내 브라우저에 저장된 영상 기록')}</span><TextLink href={href('my')}>MY WAV</TextLink></div>}
     {mode==='stage'?<BroadcastArchive source={source} params={params} open={setFocus} fallback={feed.status==='fallback'}/>:<>
+    {duo&&<div className="duo13"><Faces members={duoIds}/><strong>{duoIds.map(id=>nameFor(id)).join(' × ')}</strong><small>{t('24인 단체 영상 제외')}</small>
+       <label className="check-field"><input type="checkbox" checked={duets} onChange={e=>onlyTwo(e.target.checked)}/>{t('둘만 나온 영상')}</label>
+       <a href={href('lab','chemistry',{left:member,right:partner})}>{t('케미 지도')} ↗</a>
+       <button onClick={()=>{pick('all');setMember('all');onlyTwo(false)}}>{t('멤버 조건 해제')}</button></div>}
     <div className="filters"><TextSearch label={t('영상 검색')} value={q} onChange={setQ} placeholder={t('제목, 활동기, 채널')}/>
-      <Select label={t('멤버')} value={member} onChange={setMember} choices={[all,...optionsForMembers()]}/><Select label={t('연도')} value={year} onChange={setYear} choices={[all,...sortedOptions(source.map(row=>row.date?.slice(0,4)),'desc')]}/>
+      <Select label={t('멤버')} value={member} onChange={id=>{setMember(id);if(id==='all'||partner===id)pick('all')}} choices={[all,...optionsForMembers()]}/>
+      {mode==='all'&&member!=='all'&&<Select label={t('같이 나온 멤버')} value={partner===member?'all':partner} onChange={pick} choices={[all,...optionsForMembers().filter(([id])=>id!==member)]}/>}
+      {mode==='all'&&<Select label={t('영상 유형')} value={genre} onChange={filterGenre} choices={[all,...Object.entries(genreNames)]}/>}<Select label={t('연도')} value={year} onChange={setYear} choices={[all,...sortedOptions(source.map(row=>row.date?.slice(0,4)),'desc')]}/>
       {mode==='fancam'&&member==='all'&&<Select label={t('직캠 정렬')} value={sort} onChange={setSort} choices={[['members','멤버별 한 편씩'],['latest','최신순']]}/>}
       {mode==='signal'&&<Select label={t('SIGNAL 유형')} value={kind} onChange={setKind} choices={[all,...sortedOptions(source.map(row=>row.signalKind))]}/>}</div>
     {mode==='fancam'&&<CameraFilter items={matching} value={origin} change={setOrigin}/>}
      {locale!=='ko'&&<p className="feed-note">{t('일부 영상 제목은 자동 번역되며 직캠은 요약 제목으로 표시돼요. 영상을 열면 원제를 확인할 수 있어요')}</p>}
     <FeedNote fallback={feed.status==='fallback'}/><p className="result-count" aria-live="polite"><Clapperboard size={15} aria-hidden/>{t('영상')+ ' '}{formatted(items.length)}{t('개')}</p>
-    {items.length?<div className="media-grid" ref={page.section}>{page.rows.map(video=><VideoCard key={video.id} video={video} open={()=>setFocus(video)}/>)}</div>:<Empty>{t('조건에 맞는 영상이 없어요')}</Empty>}
+    {items.length?<div className="media-grid" ref={page.section}>{page.rows.map(video=><VideoCard pinned={duo?duoIds:[member as MemberId]} key={video.id} video={video} open={()=>setFocus(video)}/>)}</div>:<Empty>{t('조건에 맞는 영상이 없어요')}</Empty>}
     <Pagination page={page.page} size={page.size} total={items.length} change={page.move}/>
     </>}
     {linkedOpen && linkedId && !linked && <Empty action={<TextLink href={`https://www.youtube.com/watch?v=${encodeURIComponent(linkedId)}`} external>{t('공식 영상')}</TextLink>}>{t('이 영상은 원문에서 볼 수 있어요')}</Empty>}

@@ -5,6 +5,7 @@ import App from './app/App'
 import { asset, refreshOnFocus } from './data/DataSyncService'
 import './styles/app.css'
 import './styles/words.css'
+import './styles/gallery.css'
 
 const container=document.getElementById('root')!
 document.documentElement.lang=getLocale()
