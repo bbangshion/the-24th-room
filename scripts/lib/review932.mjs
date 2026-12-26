@@ -1,5 +1,6 @@
 // Curated title mentions. Never infer membership from an uploader or a unit name.
 const mentions = new Map(Object.entries({
+"Y8HXRZStVc4": ["S21"], "bjGpjz2Yf6Q": ["S11"], "kRbllmLqiyU": ["S19"], "ptT0J5QMIdE": ["S07"], "_v8k1W0a4wA": ["S09"], "mvWqlIrNLtI": ["S06"], "bmJBE2ixVRs": ["S10"], "5eHCaS8iUS8": ["S05"], "cnZtABwTFqE": ["S07"], "77qxbVHyWi0": ["S09"], "JPtU0M_vsBw": ["S09"], "ydoUw3uP5c4": ["S03"], "_Ch4rNvrmr0": ["S03"], "McXimUPy6wE": ["S03"], "7HUXYlsV2c0": ["S08"], "lj_oKF1FSCU": ["S04"], "A5HniplkZR0": ["S03"], "7ePPpCaxS5M": ["S05"], "8zy61ZwRAaU": ["S05"], "Xf6I3Pb-68E": ["S05"],
  "E3X06CHMmlg": ["S21"],
  "Wo2ERg_1Pmc": ["S01",
   "S21"],

@@ -1,6 +1,8 @@
+import {L} from '../os/common'
+import {PairAlbums} from '../members/PhotoAlbums'
 import PairMap from './PairMap'
 import { Download } from 'lucide-react'
-import { useMemo,useState } from 'react'
+import { lazy,Suspense,useCallback,useMemo,useState } from 'react'
 import { dateText,useToday } from '../../app/dates'
 import { href } from '../../app/routes'
 import { External,FeedNote,SectionTitle,Select,TextLink,Pagination,usePagination,Empty,formatted } from '../../components/ui'
@@ -15,6 +17,7 @@ import { useChemistry } from './useChemistry'
 import { saveChemistryPrint } from './chemistryPrint'
 import './chemistry.css'
 
+const PairYears=lazy(()=>import('../home/Universe').then(m=>({default:m.PairYears})))
 const allModes = ['all','signal','badge','activity'] as const
 const kinds: Record<JointKind,string> = { signal:'SIGNAL',badge:'BADGE WAR',activity:'공동 활동' }
 
@@ -27,7 +30,8 @@ function EntryLink({ entry }: {entry:JointEntry}) {
 export default function ChemistryAnalyzer({ initialLeft,initialRight }: { initialLeft?:string|null;initialRight?:string|null }) {
   const locale = useLocale(), today = useToday()
   const [left,setLeft] = useState<MemberId>(()=>memberIndex.has(initialLeft as MemberId)?initialLeft as MemberId:'S01')
-  const [right,setRight] = useState<MemberId>(()=>memberIndex.has(initialRight as MemberId)?initialRight as MemberId:'S24')
+  const [right,setRight] = useState<MemberId>(()=>memberIndex.has(initialRight as MemberId)&&initialRight!==left?initialRight as MemberId:left==='S24'?'S01':'S24')
+  const [detail,setDetail]=useState('photos')
   const [mode,setMode] = useState<typeof allModes[number]>('all')
   const [print,setPrint] = useState<'idle'|'saving'|'saved'|'error'>('idle')
   const {value:latest,status:latestStatus} = useFeed('latest')
@@ -36,6 +40,7 @@ export default function ChemistryAnalyzer({ initialLeft,initialRight }: { initia
   const input = useMemo(()=>({
     dimensions,signals:videos.items.filter(item=>item.kind==='signal' && item.official),seasons:badge.value?.seasons ?? [],activities:latest.events,
   }),[badge.value,latest.events,videos.items])
+  const choosePair=useCallback((a:MemberId,b:MemberId)=>{setLeft(a);setRight(b);setPrint("idle")},[])
   const answer=useChemistry(input,[left,right],today)
   const result=answer?.result
   const items=useMemo(()=>result?.entries.filter(entry=>mode==='all'||entry.kind===mode) ?? [],[mode,result])
@@ -62,12 +67,21 @@ export default function ChemistryAnalyzer({ initialLeft,initialRight }: { initia
 
   return <section className="chemistry" aria-label={t('케미스트리 분석')}>
     <SectionTitle tag="CHEMISTRY STUDY" title={t('두 멤버의 공동 기록')}><TextLink href={href('lab','dimension')}>{t('가상 디멘션 스튜디오')}</TextLink></SectionTitle>
-    <PairMap videos={videos.items} left={left} right={right} onPick={(a,b)=>{setLeft(a);setRight(b);setPrint("idle")}}/>
     <div className="filters chemistry-controls">
       <Select label={t('첫 번째 멤버')} value={left} choices={flags.filter(([id])=>id!==right)} onChange={id=>{setLeft(id as MemberId);setPrint('idle')}}/>
       <Select label={t('두 번째 멤버')} value={right} choices={flags.filter(([id])=>id!==left)} onChange={id=>{setRight(id as MemberId);setPrint('idle')}}/>
       <button type="button" className="button outline" disabled={!valid} onClick={()=>{setLeft(right);setRight(left);setPrint('idle')}}>{t('멤버 순서 바꾸기')}</button>
     </div>
+    <PairMap videos={videos.items} left={left} right={right} onPick={choosePair}/>
+    <div className="pairSections">
+      <button aria-pressed={detail==='photos'} onClick={()=>setDetail('photos')}>{L('함께 찍은 사진','Photos together','一緒の写真')}</button>
+      <button aria-pressed={detail==='years'} onClick={()=>setDetail('years')}>{L('연도별 기록','By year','年別記録')}</button>
+      <button aria-pressed={detail==='history'} onClick={()=>setDetail('history')}>{L('디멘션과 활동 기록','Dimensions & activities','ディメンションと活動')}</button>
+    </div>
+    <div hidden={detail!=='photos'}><PairAlbums left={left} right={right}/></div>
+    {detail==='years'&&<Suspense fallback={<p>…</p>}><PairYears id={left} other={right} compare={id=>choosePair(left,id)}/></Suspense>}
+    {detail==='history'&&<div className="pairHistory">
+    <p className="feed-note">{L('지도는 24인 단체를 제외한 영상 수예요. 아래는 공식 SIGNAL, 배지전쟁 미션, 공동 일정을 따로 셉니다.','The map excludes full-group videos. These counts track official SIGNAL, Badge War missions and shared events separately.','マップは24人の動画を除外。ここでは公式SIGNAL、バッジ戦のミッション、共同日程を別々に集計します。')}</p>
     <FeedNote fallback={partial}/>
     {!badge.value && badge.status==='unavailable' && <button type="button" className="button outline" onClick={badge.retry}>{t('배지전쟁 기록 다시 불러오기')}</button>}
     {!valid && <Empty>{t('서로 다른 두 멤버를 선택해 주세요')}</Empty>}
@@ -102,5 +116,6 @@ export default function ChemistryAnalyzer({ initialLeft,initialRight }: { initia
       <EntryLink entry={entry}/>
     </li>)}</ol></div>:<Empty>{t('이 분류에 수록된 공동 기록이 없어요')}</Empty>}
     <Pagination page={page.page} size={page.size} total={items.length} change={page.move}/></>}
+    </div>}
   </section>
 }

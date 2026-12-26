@@ -82,8 +82,9 @@ export function LazyImage({ src, backup, alt, accent = '#413830', label, classNa
   const fill = current && backdrop?.src===current ? backdrop.url : undefined
   const style = {'--image-accent':accent,'--image-backdrop':fill,aspectRatio:aspect} as CSSProperties
   return <Tag className={`image-frame ${className}`} style={style} data-image-backdrop={fill ? '' : undefined}>
-    {current ? <img key={current+retry} referrerPolicy={isCard?'no-referrer':undefined} src={current} alt={alt} sizes={sizes} srcSet={useFirst?srcSet:undefined} loading="lazy" decoding="async"
+    {current ? <img key={current+retry} referrerPolicy={isCard?'no-referrer':undefined} src={current} alt={alt} sizes={sizes} srcSet={useFirst?srcSet:undefined} loading={srcSet&&src?.includes("hero-")?"eager":"lazy"} fetchPriority={src?.includes("hero-")?"high":"auto"} decoding="async"
       onLoad={fillEdges ? ({currentTarget:image}) => {
+        if (useFirst && next && className==="video-thumbnail" && image.naturalWidth<=120){setFailure({...failure,primary});return}
         const ratio = image.naturalWidth / image.naturalHeight
         if (Math.abs(ratio - image.width / image.height) > .025) {
           setBackdrop({src:current,url:`url(${JSON.stringify(image.currentSrc)})`})

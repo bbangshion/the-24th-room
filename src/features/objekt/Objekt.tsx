@@ -1,3 +1,4 @@
+import {useTextIndex} from '../../data/useTextIndex'
 import SectionArt from '../../components/SectionArt'
 import {registerCopy as addCaptions} from '../../i18n/locale'
 import { optionsForMembers, recordText } from '../../i18n/records'
@@ -25,6 +26,7 @@ function MultiPick({label,values,onChange,options}: {label:string;values:string[
     </div>
   </details>
 }
+const serialOrder=new Intl.Collator('en',{numeric:true})
 function Catalogue({mode,param}:{mode:string;param:URLSearchParams}) {
   const [attempt,retry]=useState(0)
   const feed=useFeed('archive')
@@ -37,20 +39,23 @@ function Catalogue({mode,param}:{mode:string;param:URLSearchParams}) {
   const [focus,setFocus]=useState<Item|null>(null)
   const search=useDeferredValue(q)
   const objekts=feed.value.objekts
-  const index=useMemo(()=>objekts.map(row=>({row,index:recordIndex(row)})),[objekts])
+  const query=searchText(search)
+  const keys=useTextIndex(objekts,!!query,recordIndex)
+  const pending=!!query&&!keys
   const seasons=useMemo(()=>sortedOptions(objekts.map(row=>row.season)),[objekts])
   const kinds=useMemo(()=>sortedOptions(objekts.map(row=>row.klass)),[objekts])
-  const owned=objekts.filter(row=>!!wav.owned[row.id]).length
+  const owned=useMemo(()=>objekts.reduce((n,row)=>n+Number(!!wav.owned[row.id]),0),[objekts,wav.owned])
   const percent=objekts.length?owned/objekts.length*100:0
   const rows=useMemo(()=>{
-    const tokens=searchText(search).split(' ').filter(Boolean)
-    const displayed=index.filter(({row,index})=>(mode==='catalog'||!!(mode==='owned'?wav.owned:wav.wish)[row.id])&&
+    if(pending)return []
+    const tokens=query.split(' ').filter(Boolean)
+    const displayed=objekts.filter((row,i)=>(mode==='catalog'||!!(mode==='owned'?wav.owned:wav.wish)[row.id])&&
       (!season.length||season.includes(row.season))&&(!classes.length||classes.includes(row.klass))&&
-      (!member.length||member.some(id=>row.members.includes(id as MemberId)))&&tokens.every(word=>index.includes(word))).map(entry=>entry.row)
-    if(sort==='serial') displayed.sort((a,b)=>a.serial.localeCompare(b.serial,'en',{numeric:true}) || a.id.localeCompare(b.id))
+      (!member.length||member.some(id=>row.members.includes(id as MemberId)))&&tokens.every(word=>keys![i].includes(word)))
+    if(sort==='serial') displayed.sort((a,b)=>serialOrder.compare(a.serial,b.serial) || a.id.localeCompare(b.id))
     if(sort==='oldest') displayed.sort((a,b)=>a.date&&b.date?a.date.localeCompare(b.date):a.date?-1:b.date?1:0)
     return displayed
-  },[index,mode,wav.owned,wav.wish,search,season,classes,member,sort])
+  },[objekts,keys,mode,wav.owned,wav.wish,pending,query,season,classes,member,sort])
   const page=usePagination(rows,[q,mode,season.join(),classes.join(),member.join(),sort].join('|'),20)
   return <section>
     <div className="collection-progress"><div className="progress-block"><label htmlFor="owned-progress">{t('내 소장률')+ ' '}<strong>{percent.toLocaleString('ko-KR',{maximumFractionDigits:2})}%</strong></label><progress id="owned-progress" value={owned} max={Math.max(1,objekts.length)}/></div><span>{formatted(owned)} / {formatted(objekts.length)}{t('점')}{feed.status==='fallback'?' '+t(' · 기본 도감'):''}</span></div>
@@ -58,10 +63,10 @@ function Catalogue({mode,param}:{mode:string;param:URLSearchParams}) {
       <MultiPick label={t('시즌')} values={season} onChange={setSeason} options={seasons}/><MultiPick label={t('클래스')} values={classes} onChange={setClasses} options={kinds}/>
       <MultiPick label={t('멤버')} values={member} onChange={setMember} options={optionsForMembers()}/><Select label={t('정렬')} value={sort} onChange={setSort} choices={[["newest",t('최신순')],["oldest",t('오래된 순')],["serial",t('카드 번호순')]]}/>
       <button type="button" className="button outline" onClick={()=>{setQ('');setSeason([]);setClasses([]);setMember([]);setSort('newest')}}>{t('필터 초기화')}</button><button type="button" className="button outline" onClick={()=>retry(n=>n+1)}>{t('사진 다시 불러오기')}</button><OrientationControl/></div>
-    <FeedNote fallback={feed.status==='fallback'}/><p className="result-count" aria-live="polite">{formatted(rows.length)}{t('점')}</p>
+    <FeedNote fallback={feed.status==='fallback'}/>{pending?<p role="status" className="result-count">{t('기록을 불러오는 중')}</p>:<><p className="result-count" aria-live="polite">{formatted(rows.length)}{t('점')}</p>
     {rows.length?<div className="objekt-grid" key={attempt} ref={page.section}>{page.rows.map(item=><ObjektCard key={item.id} item={item} open={()=>setFocus(item)}/>)}</div>:
       <Empty action={mode!=='catalog'?<a className="text-link" href={href('objekt','catalog')}>{t('도감 열기')}</a>:undefined}>{mode==='catalog'?t('검색 조건에 맞는 카드가 없어요'):mode==='owned'?t('조건에 맞는 소장 카드가 없어요'):t('조건에 맞는 위시 카드가 없어요')}</Empty>}
-    <Pagination page={page.page} size={page.size} total={rows.length} change={page.move}/>
+    <Pagination page={page.page} size={page.size} total={rows.length} change={page.move}/></>}
     {focus&&<ObjektModal item={focus} onClose={()=>setFocus(null)}/>}
   </section>
 }

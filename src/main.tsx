@@ -28,3 +28,4 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator && window.isSecureConte
   if (document.readyState === 'complete') register()
   else window.addEventListener('load', register, { once: true })
 }
+import './styles/record.css'

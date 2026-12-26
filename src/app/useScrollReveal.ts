@@ -22,15 +22,23 @@ export function useScrollReveal(root: RefObject<HTMLElement | null>) {
       node.style.setProperty('--reveal-delay',`${delay}ms`)
       node.dataset.revealState = 'shown'
     }
-    function observe(node: HTMLElement) {
-      if (node.dataset.revealState || node.closest('dialog') || node.getBoundingClientRect().top < window.innerHeight + 12) return
-      pending.add(node)
-      node.dataset.revealState = 'armed'
-      intersections?.observe(node)
-    }
-    function scan(node: Element) {
-      if (node instanceof HTMLElement && node.matches(selector)) observe(node)
-      node.querySelectorAll<HTMLElement>(selector).forEach(observe)
+    function scan(roots:Element[]) {
+      // Read all positions before changing any reveal attributes. Otherwise each
+      // new card can force layout for every following sibling in a large grid.
+      const targets=new Set<HTMLElement>()
+      for(const node of roots){
+        if (!node.isConnected) continue
+        if (node instanceof HTMLElement && node.matches(selector)) targets.add(node)
+        node.querySelectorAll<HTMLElement>(selector).forEach(item=>targets.add(item))
+      }
+      const below=window.innerHeight+12
+      const next=Array.from(targets).filter(node=>!node.dataset.revealState &&
+        !node.closest('dialog') && node.getBoundingClientRect().top>=below)
+      for(const node of next){
+        pending.add(node)
+        node.dataset.revealState='armed'
+        intersections?.observe(node)
+      }
     }
     const onFocus = (event: FocusEvent) => {
       if (!(event.target instanceof Element)) return
@@ -56,11 +64,13 @@ export function useScrollReveal(root: RefObject<HTMLElement | null>) {
           if (entry.isIntersecting && entry.target instanceof HTMLElement) show(entry.target, Math.min(step++ * 38,152))
         }
       }, { rootMargin:'0px 0px -12px 0px', threshold:0 })
-      scan(content!)
+      scan([content!])
       mutations = new MutationObserver(records => {
+        const added:Element[]=[]
         for (const record of records) {
-          record.addedNodes.forEach(node => { if (node instanceof Element) scan(node) })
+          record.addedNodes.forEach(node => { if (node instanceof Element) added.push(node) })
         }
+        if(added.length)scan(added)
         pending.forEach(node => {
           if (!node.isConnected) {
             intersections?.unobserve(node)

@@ -15,7 +15,7 @@ test('home navigation, mobile geometry, known countdown and theme reload',async(
   await expect(page.locator('.count-days')).toHaveText('D−5')
   await expect(page.getByRole('heading',{name:'Aura Dream Drip'})).toBeVisible()
   await expect(page.locator('.quick-item')).toHaveCount(8)
-  await expect(page.locator('.hero-visual img')).toHaveAttribute('loading','lazy')
+  await expect(page.locator('.hero-visual img')).toHaveAttribute('loading','eager')
   await expect.poll(()=>page.locator('.hero-visual img').evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBeGreaterThan(0)
   await page.getByRole('button',{name:'라이트 모드'}).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme','light')

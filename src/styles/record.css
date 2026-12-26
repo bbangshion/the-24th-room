@@ -1,0 +1,90 @@
+/* One surface scale across the archive. Keep image sprites and data graphics intact. */
+:root{--frame:14px;--control:8px;--inset:clamp(16px,2.2vw,28px);--title:clamp(21px,2.1vw,30px);--copy:clamp(15px,1.1vw,17px)}
+html{scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+:root body,:root body .site-header,:root dialog.opening24{background:var(--ground)!important}
+:root .wav-backdrop,.wordmark>span:after,.pairAtlas>header h3:before,.section-heading .eyebrow,.page-heading .eyebrow,.hero .eyebrow:before{display:none!important}
+:root :is(.home,.page,.os,.modal,.site-header,.mobile-dock,.opening24) :where(article,section,button,a,header,aside,figure,div,summary,i),:root .mobile-dock,:root .modal{box-shadow:none!important;text-shadow:none!important}
+:root .site-header .header-nav a[aria-current]:after,.home .today24-title:after,.score24:before{background:var(--line-strong)!important}
+:root .mobile-dock [aria-current]{background:var(--panel);color:var(--accent)}
+:root .home .hero h1 em,:root .opening24 .fan24 b{background:none!important;color:var(--accent)!important;-webkit-text-fill-color:currentColor}
+:root .opening24 .fan24 i:after{background:#151618cc;inset:auto auto 4px 4px;padding:3px;border-radius:3px;color:white}
+:root .opening24 .fan24 span,:root .opening24 button{color:var(--ink)}
+:root .opening24 .fan24 i{--angle:0deg;border-radius:var(--control)}
+:root .home .doors24>:is(a,button),:root :is(.pairAtlas .pairInfo,.todayCards,.live-pulse,.livePulse,.osPanel,.osHero,.osCard,.osFold,.media-card,.member-masthead,.journal40,.chemistry-sheet,.albumShelf button,.quick-item,.objekt-card .image-frame){
+ background:var(--panel)!important;border:1px solid var(--line);border-radius:var(--frame)
+}
+:root .home .doors24>:is(a,button):is(:hover,:focus-visible){border-color:var(--accent)}
+:root .home .doors24>:first-child{color:var(--ink);border-color:var(--line-strong)}
+:root .home .doors24>:first-child small{color:var(--muted)}
+:root .home .doors24>:first-child svg{color:var(--accent)}
+:root .home .doors24 .doorPhoto{mask-image:none;opacity:.63;border-radius:8px;right:5%;width:min(40%,94px)}
+:root .home .doors24 .doorPhoto-objekt{opacity:.85}
+:root .home .doors24 :is(a,button)>svg{display:none}
+:root .home .doors24>:is(a,button){display:flex;align-items:flex-start;justify-content:center;min-height:clamp(102px,9vw,138px);padding-inline:clamp(12px,1.3vw,20px) 43%}
+:root .home .doors24 span{font-size:clamp(15px,1.36vw,22px);word-break:keep-all;overflow-wrap:anywhere}
+:root .home .doors24 small{font-size:clamp(10px,.85vw,13px);letter-spacing:0;line-height:1.5;overflow-wrap:anywhere}
+:root .home .doors24>:is(a,button):hover .doorPhoto{opacity:1}
+:root .page .page-heading h1{font-size:clamp(32px,4.5vw,64px);line-height:1.12;overflow-wrap:anywhere}
+:root :is(.section-heading h2,.today24-title,.pairAtlas h3,.chemistry-identity h3){font:560 var(--title)/1.35 var(--sans);letter-spacing:-.025em}
+:root :is(.page-heading p,.hero-copy p,.pairHistory p){font:400 var(--copy)/1.7 var(--sans);word-break:keep-all;overflow-wrap:anywhere}
+:root :is(time,dd,.mini-meta,.pagination,.edition-date){font-variant-numeric:tabular-nums}
+:root :is(.page,.modal,.home,.os,.opening24) :is(.button,.tabs button,.tabs a,.osBtn,.field select,.search-input,.field>input,.pairTop button,.pairAtlas header button,.duets13 button,.pairSections button,.opening24 button){border-radius:var(--control);min-height:44px;font:550 14px/1.4 var(--sans);white-space:normal;overflow-wrap:anywhere}
+:root :is(.wavCast button,.menu-list a,.inside24 summary,.menu-music,.wavCredits a){min-height:44px}
+:root .video-thumbnail img{object-fit:contain}
+:root .video-thumbnail[data-image-backdrop]:before{display:none}
+:root .pairAtlas{margin-block:4px 16px;padding:0}
+:root .pairAtlas .pairWheel{background:none}
+:root .pairWheel button:is([aria-pressed=true],[data-lit=true]){outline:2px solid var(--accent)}
+:root .pairAtlas .duets13,.pairSections{display:flex;flex-wrap:wrap;gap:6px;background:none;border:0;border-radius:0;padding:0}
+:root .pairAtlas .duets13 button,.pairSections button{padding:8px 12px;color:var(--muted);border:1px solid var(--line);background:none}
+:root .pairAtlas .duets13 button[aria-pressed=true],.pairSections button[aria-pressed=true]{color:var(--accent);border-color:var(--line-strong);background:var(--panel)}
+:root .pairAtlas .pairInfo{padding:var(--inset)}
+.pairSections{border-top:1px solid var(--line);padding-top:16px}
+:root .pairAtlas .pairInfo dl{flex-wrap:wrap;gap:14px 8%}
+:root .pairAtlas .pairInfo dd{color:var(--ink);font-weight:600}
+:root .pairInfo h4{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+:root .pairInfo .pairBrowse{display:flex;align-items:center;min-height:44px}
+:root .pairAtlas .pairClip>span:first-child{min-width:0}
+:root .pairAtlas .pairInfo small{display:block;overflow-wrap:anywhere}
+:root .chemistry-controls{display:flex;flex-wrap:wrap;gap:10px}
+:root .chemistry-controls .field{min-width:0;flex:1 1 120px}
+:root .chemistry-controls select{width:100%}
+@media(max-width:820px){
+ :root .home .doors24>:is(a,button){min-height:80px;padding-block:10px}
+ :root .home .doors24 .doorPhoto{width:min(39%,64px)}
+ :root .home .doors24>:first-child{min-height:68px;padding-right:30%}
+ :root .home .doors24 .doorPhoto-today{width:54px;right:3%}
+ :root .site-footer{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+}
+@media(max-width:420px){
+ :root .home .doors24 small{font-size:10px}
+ :root .home .doors24>:is(a,button){padding-left:10px}
+ :root .pairAtlas .duets13 button,.pairSections button{flex:1;padding:8px 5px;font-size:13px}
+ :root .chemistry-controls .button{width:100%}
+}
+:root .home .doors24 span{margin:0}
+:root .home .doors24 small{margin:0}
+:root :is(.modal-content,.menu-music,.image-fallback,.page-heading,.collection-progress,.my-settings,.recap70,.art-my,.art-archive,.art-my div,.art-my i){background-image:none!important;box-shadow:none!important}
+:root :is(.image-fallback,.menu-music,.my-settings,.recap70,.collection-progress){background-color:var(--panel);border-radius:var(--frame)}
+:root .objekt-card :is(.holo-glare,.holo-foil){display:none}
+:root .section-art img{box-shadow:none!important}
+:root .home .contact-strip{display:none}
+:root .art-archive b{font:500 16px/1.5 var(--sans);transform:none;color:var(--muted)}
+:root .home .inside24 summary:after{border:none}
+@media(max-width:820px){
+ :root .home .hero-copy>.eyebrow{display:flex;grid-row:1;justify-content:center;margin:0 0 8px;color:var(--accent);font-size:10px;letter-spacing:.17em}
+ :root .home .hero h1{grid-row:2}
+ :root .home .hero-visual{grid-row:3}
+ :root .home .hero-copy p{grid-row:4}
+ :root .home .doors24{grid-row:5}
+}
+:root :is(.quick,.mu,.hubTools,.radio7,.panel70,.screen70,.wall120 article,.stats120 div,.members120 a){background-image:none!important;border-radius:var(--frame)}
+:root :is(.muBtn,.muTools select,.muPeople button,.pulse-choice button){border-radius:var(--control);min-height:44px}
+:root .art-my div,:root .art-archive b{background:none;border:0;outline:0;animation:none;transform:none;color:var(--muted);box-shadow:none}
+:root .home .hero-copy>.eyebrow{margin-inline:auto}
+@media(min-width:821px){:root .home .hero-copy>.eyebrow{margin-inline:0}}
+:root .mu .chemistry,.yearRecords,.wavSplit>*{min-width:0}
+:root .mu .chemistry{grid-column:1/-1}
+:root .yearRecords .muBar{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;overflow-wrap:anywhere}
+:root .pairSections button{word-break:keep-all}
+:root .live-pulse .eyebrow,.muTitle small{display:none}

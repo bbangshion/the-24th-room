@@ -83,8 +83,6 @@ export default function PhotoAlbums({member}:{member:Member}){
 export function PairAlbums({left,right}:{left:MemberId;right:MemberId}){
  const [posts,set]=useState<BlogCard[]>([])
  const today=useToday()
- const [chosen,pick]=useState<BlogCard>()
- const [limit,more]=useState(3)
  useEffect(()=>{
    const c=new AbortController()
    fetch(asset('data/blog.json'),{signal:c.signal,cache:'force-cache'}).then(r=>r.json()).then(data=>{
@@ -92,10 +90,16 @@ export function PairAlbums({left,right}:{left:MemberId;right:MemberId}){
    }).catch(()=>{if(!c.signal.aborted)set(albums([],today))})
    return ()=>c.abort()
  },[today])
- const list=posts.filter(p=>{
+ // Retain the fetched index across picks. Only the shelf view resets.
+ return <PairShelf key={left+right} left={left} right={right} posts={posts}/>
+}
+function PairShelf({left,right,posts}:{left:MemberId;right:MemberId;posts:BlogCard[]}){
+ const [chosen,pick]=useState<BlogCard>()
+ const [limit,more]=useState(3)
+ const list=useMemo(()=>posts.filter(p=>{
    const tags=references.get(p.id)?.members
    return tags&&tags.length<24&&tags.includes(left)&&tags.includes(right)
- })
+ }),[posts,left,right])
  if(!list.length)return null
  return <section className="album13">
  <div><h4>{L('함께한 앨범','Shared albums','共通アルバム')} <b>{list.length}</b></h4>

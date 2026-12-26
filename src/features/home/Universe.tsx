@@ -1,4 +1,5 @@
-import PairMap from '../chemistry/PairMap'
+import {lazy,Suspense} from 'react'
+const Chemistry=lazy(()=>import('../chemistry/ChemistryAnalyzer'))
 import {secretBase} from '../../data/secretBase'
 import {identity,rankVideos,updateLedger} from './discovery'
 import {useRef,useDeferredValue,useEffect,useMemo,useState} from 'react'
@@ -176,34 +177,41 @@ function Discovery({videos,photos,cards,ready}:{videos:Video[],photos:Photo[],ca
  <Shelf key={mode+String(fav)} rows={rows}/></>:null}
  </section>
 }
-function Network({videos,photos}:{videos:Video[],photos:Photo[]}){
- const wav=useWav()
- const [id,focus]=useState<MemberId>(wav.favorites[0]||'S01'),[pair,compare]=useState<MemberId>(),[year,choose]=useState(''),[kind,pick]=useState(0)
- const data=useMemo(()=>[...videos,...photos].filter(r=>r.members.length>1&&r.members.length<24&&(kind===0||((r.kind==='photo')===(kind===1)))),[videos,photos,kind])
- const years=[...new Set(data.flatMap(x=>x.date?[x.date.slice(0,4)]:[]))].sort()
- const base=data.filter(x=>x.members.includes(id))
- const scope=base.filter(x=>!year||x.date?.startsWith(year))
- const rank=members.filter(m=>m.id!==id).map(m=>({id:m.id,n:scope.filter(r=>r.members.includes(m.id)).length})).sort((a,b)=>b.n-a.n)
- const other=pair||rank[0].id
- const selected=base.filter(x=>x.members.includes(other))
- const rows=scope.filter(x=>x.members.includes(other)).sort(newest)
- const trend=years.map(y=>({y,n:selected.filter(x=>x.date?.startsWith(y)).length}))
+export function PairYears({id,other,compare}:{id:MemberId;other:MemberId;compare:(who:MemberId)=>void}){
+ const [year,choose]=useState(''),[kind,pick]=useState(0)
+ const {value:{items:videos}}=useFeed('videos')
+ const {value:{photos}}=useFeed('archive')
+ const today=useToday()
+ const data=useMemo(()=>[...videos,...photos].filter(r=>!r.unavailable&&(!r.date||r.date<=today)&&r.members.length>1&&r.members.length<24&&(kind===0||((r.kind==='photo')===(kind===1)))),[videos,photos,kind,today])
+ const {selected,rank,rows,trend}=useMemo(()=>{
+  const counts=new Map<MemberId,number>(),dates=new Set<string>(),byYear=new Map<string,number>()
+  const selected:(Video|Photo)[]=[],rows:(Video|Photo)[]=[]
+  for(const row of data){
+   const y=row.date?.slice(0,4)
+   if(y)dates.add(y)
+   if(!row.members.includes(id))continue
+   const scope=!year||y===year
+   if(scope)for(const m of row.members)if(m!==id)counts.set(m,(counts.get(m)||0)+1)
+   if(!row.members.includes(other))continue
+   selected.push(row)
+   if(scope)rows.push(row)
+   if(y)byYear.set(y,(byYear.get(y)||0)+1)
+  }
+  const years=[...dates].sort()
+  const rank=members.filter(m=>m.id!==id).map(m=>({id:m.id,n:counts.get(m.id)||0})).sort((a,b)=>b.n-a.n)
+  return {years,selected,rank,rows:rows.sort(newest),trend:years.map(y=>({y,n:byYear.get(y)||0}))}
+ },[data,id,other,year])
  const max=Math.max(1,...trend.map(x=>x.n))
- const nodes=rank.slice().sort((a,b)=>a.id.localeCompare(b.id)).map(({id,n},i)=>{
-  const t=2*Math.PI*i/23-Math.PI/2
-  return {id,n,x:50+43*Math.cos(t),y:50+43*Math.sin(t)}
- })
- return <><PairMap videos={videos} left={id} right={other} onPick={(a,b)=>{focus(a);compare(b)}}/><div className="muTools"><select aria-label="First member" value={id} onChange={e=>{focus(e.target.value as MemberId);compare(undefined)}}>{options()}</select>×<select aria-label="Second member" value={other} onChange={e=>compare(e.target.value as MemberId)}>{rank.map(x=><option key={x.id} value={x.id}>{nameFor(x.id)} · {x.n}</option>)}</select></div>
- <Tabs names={[all(),'Photo','Video']} active={kind} pick={pick}/>
- <small>{L('공동 태그 기준 · 24인 단체 제외 · 연도별 집계는 날짜가 있는 기록만 포함','Shared tags · Full group excluded · Dated entries only for years','共通タグ・全員分を除く・年別は日付のある記録のみ')}</small>
- <div className="wavSplit"><div className="wavOrbit"><svg viewBox="0 0 100 100" aria-hidden>{nodes.map(m=><line key={m.id} x1="50" y1="50" x2={m.x} y2={m.y} stroke={m.id===other?'#d99459':'currentColor'} strokeWidth={m.id===other?1.2:.15+.6*m.n/(rank[0].n||1)} opacity={m.id===other?1:m.n?.26:.07}/>)}</svg>
- <img src={portrait(id)} alt={nameFor(id)}/>{nodes.map(m=><button key={m.id} title={nameFor(m.id)+' · '+m.n} aria-label={nameFor(m.id)+' '+m.n} aria-pressed={m.id===other} style={{left:m.x+'%',top:m.y+'%'}} onClick={()=>compare(m.id)}>{m.id}</button>)}</div>
- <div><h3>{nameFor(id)} × {nameFor(other)}</h3>
+ return <div className="yearRecords">
+ <Tabs names={[L('사진과 영상','Photos & videos','写真と動画'),'Photo','Video']} active={kind} pick={i=>{pick(i);choose('')}}/>
+ <small>{L('지도는 영상만, 여기는 선택한 사진과 영상을 셉니다. 24인 단체는 제외하고 날짜가 있는 기록만 연도별로 나눴어요.','The map counts videos only. Here the chosen media exclude full-group records. Only dated entries appear by year.','地図は動画のみ。ここでは選んだ写真・動画から全員分を除き、日付のある記録だけを年別に表示します。')}</small>
+ <div className="wavSplit"><div>
+ <h3>{nameFor(id)} × {nameFor(other)}</h3>
  <button className="muBtn" aria-pressed={!year} onClick={()=>choose('')}>{all()} · {selected.length}</button>
- {trend.map(({y,n})=><button key={y} className="muBar" aria-pressed={year===y} onClick={()=>{compare(other);choose(year===y?'':y)}}><span>{y}</span><i style={{width:100*n/max+'%'}}/><b>{n}</b></button>)}
- <p>TOP 5 · {year||all()}</p>
+ {trend.map(({y,n})=><button key={y} className="muBar" aria-pressed={year===y} onClick={()=>choose(year===y?'':y)}><span>{y}</span><i style={{width:100*n/max+'%'}}/><b>{n}</b></button>)}
+ </div><div><h3>{nameFor(id)} · TOP 5 · {year||all()}</h3>
  {rank.slice(0,5).map(x=><button key={x.id} onClick={()=>compare(x.id)} className="muBar" aria-pressed={other===x.id}><span>{nameFor(x.id)}</span><i style={{width:100*x.n/(rank[0].n||1)+'%'}}/><b>{x.n}</b></button>)}</div></div>
- <p>{nameFor(id)} × {nameFor(other)} · {year||all()} · {rows.length}</p><Shelf key={id+other+kind+year} rows={rows}/></>
+ <p>{nameFor(id)} × {nameFor(other)} · {year||all()} · {rows.length}</p><Shelf key={id+other+kind+year} rows={rows}/></div>
 }
 
 function Secret({videos}:{videos:Video[]}){
@@ -279,7 +287,7 @@ function Panel({tab}:{tab:number}){
  {kind===4?<><small>{L('수량 변경 기록 · 최근 300건 기준','Based on last 300 changes','直近300件の変更履歴')} · {changes.length}</small>
  {changes.map((x,i)=><div key={i} className="muLine"><span>{recordText(lookup.get(x.id)!.title)}<small>{new Date(x.at).toLocaleString()}</small></span><b>{x.before} → {x.after}</b></div>)}</>:<Shelf key={[filter,season,klass,kind].join()} rows={rows}/>}</>
  }
- if(tab===3)return <Network videos={videos} photos={photos}/>
+ if(tab===3)return <Suspense fallback={<p>…</p>}><Chemistry initialLeft={wav.favorites[0]}/></Suspense>
  if(tab===6)return <Timeline videos={videos} photos={photos} cards={objekts}/>
  if(tab===5)return <Secret videos={videos}/>
  const rows=kind===0?videos.filter(x=>match(x)&&x.kind==='signal'&&!inHistory(x,wav.watched)):kind===1?photos.filter(match).sort(newest):kind===2?objekts.filter(match).sort(newest):videos.filter(x=>match(x)&&x.kind==='fancam')

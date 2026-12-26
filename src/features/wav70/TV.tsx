@@ -73,11 +73,12 @@ export default function TV({query=new URLSearchParams()}:{query?:URLSearchParams
  {signature!==resume.station?<button onClick={()=>{const q=new URLSearchParams(resume.station);search(q.get('find')||'');edit(parseStation(q,kstDay()))}}>{L('최근 채널 열기','Last station','前のチャンネル')}</button>:located>=0&&<button onClick={()=>{jump(located);seek(resume.sec);start(true)}}>{L('이어보기','Resume','続きから')}</button>}</div>}
  <div className="line70"><strong>{custom.length}　VIDEOS</strong><label><input type="checkbox" checked={repeat} onChange={e=>loop(e.target.checked)}/>{L('반복 재생','Repeat','リピート')}</label></div>
  </div>
- const channels=useMemo(()=>{
+ const presetsByFeed=useMemo(()=>{
   const v=feed.value.items.filter(x=>!x.unavailable&&/^[\w-]{11}$/.test(x.id))
   const official=v.filter(x=>x.official),signals=v.filter(x=>x.kind==='signal')
-  return [signals,official.filter(x=>isOfficialMusicVideo(x.title)),v.filter(x=>x.kind==='stage'||x.broadcast?.cut==='stage'),official.filter(x=>x.kind==='official'&&!isOfficialMusicVideo(x.title)),v.filter(x=>x.kind==='fancam'),v.filter(x=>/badge\s*war|배지\s*전쟁/i.test(x.title)),[...official].reverse().filter(x=>x.kind==='signal'||isOfficialMusicVideo(x.title)),[...signals].reverse(),...members.map(m=>v.filter(x=>x.members.includes(m.id))),custom,v.filter(secretBase)]
- },[feed.value,custom])
+  return [signals,official.filter(x=>isOfficialMusicVideo(x.title)),v.filter(x=>x.kind==='stage'||x.broadcast?.cut==='stage'),official.filter(x=>x.kind==='official'&&!isOfficialMusicVideo(x.title)),v.filter(x=>x.kind==='fancam'),v.filter(x=>/badge\s*war|배지\s*전쟁/i.test(x.title)),[...official].reverse().filter(x=>x.kind==='signal'||isOfficialMusicVideo(x.title)),[...signals].reverse(),...members.map(m=>v.filter(x=>x.members.includes(m.id))),v.filter(secretBase)]
+ },[feed.value])
+ const channels=useMemo(()=>[...presetsByFeed.slice(0,-1),custom,presetsByFeed[presetsByFeed.length-1]],[custom,presetsByFeed])
  const names=['SIGNAL','MV','STAGE',L('공식 콘텐츠','Official','公式'),L('직캠','Fancam','チッケム'),'BADGE WAR',L('입덕 첫걸음','First steps','入門'),L('그때 그 SIGNAL','Rewind','思い出'),...members.map(m=>memberName(m)),'MY WAV TV','SecretBase']
  function revise(next:string[]){
   if(personal){start(false);jump(0);seek(0);more(12)}

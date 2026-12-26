@@ -54,6 +54,7 @@ test('hologram follows pointer or permitted orientation and respects reduced mot
 
 test('chemistry worker returns confirmed episodes, switches pairs and prints the study',async({page})=>{
   await page.goto('/#/lab/chemistry')
+  await page.locator(".pairSections button").last().click()
   const result=page.locator('[data-chemistry-pair]')
   await expect(result).toHaveAttribute('data-chemistry-pair','S01-S24')
   await page.getByLabel('첫 번째 멤버').selectOption('S20')

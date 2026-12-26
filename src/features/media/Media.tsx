@@ -1,3 +1,4 @@
+import {useTextIndex} from '../../data/useTextIndex'
 import {Faces,genreNames} from '../../components/Cast'
 import {useToday} from '../../app/dates'
 import {memberIndex} from '../../data/catalog'
@@ -10,7 +11,7 @@ import '../../i18n/v7-nav'
 import { optionsForMembers, recordText } from '../../i18n/records'
 import { t,registerCopy,useLocale } from '../../i18n/locale'
 import { Bell, Bookmark, Clapperboard } from 'lucide-react'
-import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useDeferredValue, useMemo, useState } from 'react'
 import { href } from '../../app/routes'
 import type { IntranetRoute } from '../../app/routes'
 import { useWav } from '../../app/wavState'
@@ -24,7 +25,7 @@ import BroadcastArchive from './BroadcastArchive'
 import BadgeWar from '../badgewar/BadgeWar'
 const InstagramPosts=lazy(()=>import('../instagram/InstagramPosts'))
 registerCopy({
-  '둘만 나온 영상':['Just the two','2人だけ'],'같이 나온 멤버':['Co-star','共演メンバー'],'영상 유형':['Format','映像形式'],'케미 지도':['Pair map','ケミマップ'],
+  '두 명만 태그':['Two tags only','2人タグのみ'],'같이 나온 멤버':['Co-star','共演メンバー'],'영상 유형':['Format','映像形式'],'케미 지도':['Pair map','ケミマップ'],
   '24인 단체 영상 제외':['Excludes full-group videos','24人の動画は除外'],'멤버 조건 해제':['Clear members','メンバーを解除'],
  '멤버 전용':['Member shows','メンバー番組'],'유닛·프로젝트':['Units & projects','ユニット・企画'],'팬메이드':['Fan-made','ファン制作'],
   '일부 영상 제목은 자동 번역되며 직캠은 요약 제목으로 표시돼요. 영상을 열면 원제를 확인할 수 있어요':['Some titles are machine translated. Fancams may have short descriptive titles. Open a video to see its original title.','一部の動画タイトルは自動翻訳です。ファン撮影の映像は要約したタイトルで表示される場合があります。動画を開くと原題を確認できます。'],
@@ -35,6 +36,9 @@ registerCopy({
 const TV=lazy(()=>import('../wav70/TV'))
 const tabs=[['all','전체'],['tv','WAV TV'],['official','공식 콘텐츠'],['personal','멤버 전용'],['project','유닛·프로젝트'],['fanmade','팬메이드'],['signal','SIGNAL'],['stage','음악방송 무대'],['fancam','직캠'],['other-stage','그 외 무대'],['latest','공식 최신 피드'],['instagram','공식 인스타그램'],['badge-war','BADGE WAR'],['saved','보관함'],['watched','시청 완료']] as const
 const all = ['all','전체'] as const
+function videoKey(row:Video){
+  return videoSearchKey(row,recordIndex(row))+' '+searchText(row.series==='hayeon'?'마법소녀 정하연 '+row.channel:row.channel||'')+' '+searchText(recordText(row.title))
+}
 function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
   const locale=useLocale()
   const feed=useFeed('videos')
@@ -65,15 +69,28 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
     mode==='project'?row.series==='naseojiyu':
     mode==='fanmade'?!row.official&&!row.series&&!row.broadcast&&(row.kind==='fan'||!!row.fanFocus):
     mode==='stage'?!!row.broadcast:mode==='other-stage'?row.kind==='stage'&&!row.broadcast:mode==='latest'?row.rss:mode==='official'?row.official:mode==='saved'?inHistory(row,wav.saved):mode==='watched'?inHistory(row,wav.watched):row.kind===mode)),[feed.value,mode,wav.saved,wav.watched])
-  const indexed=useMemo(()=>mode==='stage'?[]:source.map(row=>({row,index:videoSearchKey(row,recordIndex(row))+' '+searchText(row.series==='hayeon'?'마법소녀 정하연 '+row.channel:row.channel||'')+(deferred?' '+searchText(recordText(row.title)):'')})),[source,mode,locale,!!deferred])
+  const query=mode==='stage'?'':searchText(deferred)
+  const keys=useTextIndex(source,!!query,videoKey,locale)
+  // Keep the same query visible while a newer snapshot is indexed.
+  // A change of locale, mode or filter must not show the previous results.
+  const signature=JSON.stringify([locale,mode,query,member,partner,duets,genre,year,kind,today])
+  const previous=useRef<{signature:string;rows:Video[]} | null>(null)
+  const retained=query&&!keys&&previous.current?.signature===signature?previous.current.rows:null
+  const pending=!!query&&!keys&&!retained
+  const years=useMemo(()=>sortedOptions(source.map(row=>row.date?.slice(0,4)),'desc'),[source])
   const matching=useMemo(()=>{
-    const search=searchText(deferred).split(' ').filter(Boolean)
-    const filtered=indexed.filter(({row,index})=>search.every(word=>index.includes(word))&&(member==='all'||row.members.includes(member as MemberId))&&
+    if(retained)return retained
+    if(mode==='stage'||pending)return []
+    const search=query.split(' ').filter(Boolean)
+    const filtered=source.filter((row,i)=>search.every(word=>keys![i].includes(word))&&(member==='all'||row.members.includes(member as MemberId))&&
       (!duo||(!row.unavailable&&(!row.date||row.date<=today)&&row.members.length<24&&(!duets||row.members.length===2)&&row.members.includes(partner as MemberId)))&&
       (genre==='all'||row.catalogGenre===genre||genre==='shorts'&&row.shortForm)&&
-      (year==='all'||row.date?.startsWith(year))&&(kind==='all'||row.signalKind===kind)).map(entry=>entry.row)
+      (year==='all'||row.date?.startsWith(year))&&(kind==='all'||row.signalKind===kind))
     return filtered
-  },[indexed,deferred,member,year,kind,partner,duo,today,genre,duets])
+  },[source,keys,query,mode,pending,retained,member,year,kind,partner,duo,today,genre,duets])
+  useEffect(()=>{
+    if(!pending&&!retained)previous.current=query?{signature,rows:matching}:null
+  },[pending,retained,signature,matching,query])
   const items=useMemo(()=>{
     if(mode!=='fancam')return matching
     const filtered=origin==='all'?matching:matching.filter(v=>matchesSource(v,origin))
@@ -90,20 +107,20 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
     {(mode==='saved'||mode==='watched')&&<div className="panel-note"><Bookmark size={18} aria-hidden/><span>{t('내 브라우저에 저장된 영상 기록')}</span><TextLink href={href('my')}>MY WAV</TextLink></div>}
     {mode==='stage'?<BroadcastArchive source={source} params={params} open={setFocus} fallback={feed.status==='fallback'}/>:<>
     {duo&&<div className="duo13"><Faces members={duoIds}/><strong>{duoIds.map(id=>nameFor(id)).join(' × ')}</strong><small>{t('24인 단체 영상 제외')}</small>
-       <label className="check-field"><input type="checkbox" checked={duets} onChange={e=>onlyTwo(e.target.checked)}/>{t('둘만 나온 영상')}</label>
+       <label className="check-field"><input type="checkbox" checked={duets} onChange={e=>onlyTwo(e.target.checked)}/>{t('두 명만 태그')}</label>
        <a href={href('lab','chemistry',{left:member,right:partner})}>{t('케미 지도')} ↗</a>
        <button onClick={()=>{pick('all');setMember('all');onlyTwo(false)}}>{t('멤버 조건 해제')}</button></div>}
     <div className="filters"><TextSearch label={t('영상 검색')} value={q} onChange={setQ} placeholder={t('제목, 활동기, 채널')}/>
       <Select label={t('멤버')} value={member} onChange={id=>{setMember(id);if(id==='all'||partner===id)pick('all')}} choices={[all,...optionsForMembers()]}/>
       {mode==='all'&&member!=='all'&&<Select label={t('같이 나온 멤버')} value={partner===member?'all':partner} onChange={pick} choices={[all,...optionsForMembers().filter(([id])=>id!==member)]}/>}
-      {mode==='all'&&<Select label={t('영상 유형')} value={genre} onChange={filterGenre} choices={[all,...Object.entries(genreNames)]}/>}<Select label={t('연도')} value={year} onChange={setYear} choices={[all,...sortedOptions(source.map(row=>row.date?.slice(0,4)),'desc')]}/>
+      {mode==='all'&&<Select label={t('영상 유형')} value={genre} onChange={filterGenre} choices={[all,...Object.entries(genreNames)]}/>}<Select label={t('연도')} value={year} onChange={setYear} choices={[all,...years]}/>
       {mode==='fancam'&&member==='all'&&<Select label={t('직캠 정렬')} value={sort} onChange={setSort} choices={[['members','멤버별 한 편씩'],['latest','최신순']]}/>}
       {mode==='signal'&&<Select label={t('SIGNAL 유형')} value={kind} onChange={setKind} choices={[all,...sortedOptions(source.map(row=>row.signalKind))]}/>}</div>
     {mode==='fancam'&&<CameraFilter items={matching} value={origin} change={setOrigin}/>}
      {locale!=='ko'&&<p className="feed-note">{t('일부 영상 제목은 자동 번역되며 직캠은 요약 제목으로 표시돼요. 영상을 열면 원제를 확인할 수 있어요')}</p>}
-    <FeedNote fallback={feed.status==='fallback'}/><p className="result-count" aria-live="polite"><Clapperboard size={15} aria-hidden/>{t('영상')+ ' '}{formatted(items.length)}{t('개')}</p>
+    <FeedNote fallback={feed.status==='fallback'}/>{pending?<p role="status" className="result-count">{t('기록을 불러오는 중')}</p>:<><p className="result-count" aria-live="polite"><Clapperboard size={15} aria-hidden/>{t('영상')+ ' '}{formatted(items.length)}{t('개')}</p>
     {items.length?<div className="media-grid" ref={page.section}>{page.rows.map(video=><VideoCard pinned={duo?duoIds:[member as MemberId]} key={video.id} video={video} open={()=>setFocus(video)}/>)}</div>:<Empty>{t('조건에 맞는 영상이 없어요')}</Empty>}
-    <Pagination page={page.page} size={page.size} total={items.length} change={page.move}/>
+    <Pagination page={page.page} size={page.size} total={items.length} change={page.move}/></>}
     </>}
     {linkedOpen && linkedId && !linked && <Empty action={<TextLink href={`https://www.youtube.com/watch?v=${encodeURIComponent(linkedId)}`} external>{t('공식 영상')}</TextLink>}>{t('이 영상은 원문에서 볼 수 있어요')}</Empty>}
     {selection && <VideoModal autoPlay={!!focus && !!selection.broadcast} video={selection} onClose={()=>{setFocus(null);setLinkedOpen(false)}}>

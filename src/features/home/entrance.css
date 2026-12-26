@@ -56,7 +56,6 @@
 .home .hero-visual .contact-strip{gap:3px}
 .home .hero-visual .contact-strip i{width:2px;height:9px;border-radius:1px}
 .home .doors24>:is(a,button){position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(120deg,var(--panel-top),var(--panel));border-radius:18px;box-shadow:inset 0 1px #fff1}
-.home .doors24 .seal13{position:absolute;width:clamp(80px,7vw,128px);height:auto;margin:0;right:-3%;top:-3%;color:var(--accent);stroke-width:.85;opacity:.26;z-index:-1;mask-image:linear-gradient(215deg,black 32%,transparent 85%)}
 .home .doors24>:first-child{background:linear-gradient(114deg,#f4ddb3,#d6b17c);border-color:#f6d9a2;color:#282016}
 .home .doors24>:first-child :is(svg,small){color:#52381b}
 .home .doors24 small{font-weight:500;letter-spacing:.075em}
@@ -71,7 +70,7 @@
  .home .hero .eyebrow:before{width:48px;background:linear-gradient(90deg,transparent,var(--accent))}
  .home .hero-copy p{max-width:25ch;line-height:1.85}
  .home .doors24>:is(a,button){gap:6px;padding:clamp(15px,1.55vw,24px)}
- .home .doors24 svg:not(.seal13){width:24px;height:24px;margin-bottom:10px}
+ .home .doors24 svg{width:24px;height:24px;margin-bottom:10px}
  .home .doors24 span{font-size:clamp(17px,1.46vw,23px)}
  .home .doors24 small{font-size:11px}
 }
@@ -84,8 +83,6 @@
  .home .doors24{gap:9px}
  .home .doors24>:is(a,button){border-radius:14px;padding-inline:14px;min-height:69px}
  .home .doors24>:first-child{min-height:56px}
- .home .doors24 .seal13{width:70px;right:-17px;top:0;opacity:.2}
- .home .doors24>:first-child .seal13{width:88px;top:-14px;right:22%;opacity:.13}
  .home .doors24 span{font-size:16px}
  .home .doors24 small{font-size:10px;letter-spacing:.04em}
  .home .doors24>:first-child small{font-size:11px;font-variant-numeric:tabular-nums}
@@ -93,7 +90,33 @@
 @media(max-width:365px){.home .doors24>:is(a,button){padding-inline:9px;column-gap:5px}.home .doors24 span{font-size:14px}.home .doors24 small{letter-spacing:0;font-size:9px}}
 @media(max-height:760px) and (max-width:820px){.home .hero h1{margin-bottom:10px}.home .hero-copy p{margin:8px 0}.home .doors24>:is(a,button){min-height:55px}}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
- .home .doors24 :is(a,button),.home .doors24 .seal13{transition:transform .34s cubic-bezier(.2,.66,.21,1),opacity .34s,border-color .3s}
+ .home .doors24 :is(a,button){transition:transform .34s cubic-bezier(.2,.66,.21,1),opacity .34s,border-color .3s}
  .home .doors24 :is(a,button):hover{transform:translateY(-3px)}
- .home .doors24 :is(a,button):hover .seal13{transform:scale(1.14) rotate(8deg);opacity:.46}
+}
+
+/* One contact sheet, positioned within the card. Leave the type and focus ring unobstructed. */
+.doors24 .doorPhoto {
+  position:absolute; pointer-events:none; z-index:-1;
+  top:50%; right:-3%; width:63%; max-width:155px; aspect-ratio:1;
+  transform:translateY(-50%); opacity:.76;
+  background:url('./door-photos.webp') 0 50% / 500% 100% no-repeat;
+  -webkit-mask-image:linear-gradient(90deg,transparent 2%,#0004 28%,#000 63%);
+  mask-image:linear-gradient(90deg,transparent 2%,#0004 28%,#000 63%);
+}
+.doors24 .doorPhoto-today{width:71%;right:-7%;opacity:.67}
+.doors24 .doorPhoto-rooms{background-position-x:25%;opacity:.9;right:0}
+.doors24 .doorPhoto-archive{background-position-x:50%}
+.doors24 .doorPhoto-objekt{background-position-x:75%;right:0;opacity:.93}
+.doors24 .doorPhoto-os{background-position-x:100%;opacity:.63}
+@media(max-width:820px){
+ .doors24 .doorPhoto{width:48%;max-width:91px;right:-1%}
+ .doors24 .doorPhoto-today{width:27%;max-width:104px;right:26%;mask-image:linear-gradient(90deg,transparent,#000 39% 69%,transparent)}
+}
+@media(max-width:370px){
+ .doors24 .doorPhoto:not(.doorPhoto-today){width:44%;right:-3%}
+ .doors24 .doorPhoto-today{right:23%;width:25%}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .doors24 .doorPhoto{transition:transform .28s ease}
+ .doors24>:is(a,button):hover .doorPhoto{transform:translateY(-50%) scale(1.04)}
 }
