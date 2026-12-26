@@ -786,3 +786,41 @@ main[data-scene=os]{--wash:color-mix(in srgb,var(--os-tone,#86c1f5) 64%,#86c1f5)
 :root:not([data-theme=light]) body{background:linear-gradient(146deg,#26262a 0%,#1d1e22 38%,var(--ground) 78%) top center/100% 100svh no-repeat}
 :root:not([data-theme=light]) .site-header{background:linear-gradient(115deg,#222328,#191a1e)}
 :root:not([data-theme=light]) main[data-scene=home] .wav-backdrop:after{opacity:.045}
+
+/* Shared gallery surfaces and type rhythm */
+:root :is(.live-pulse,.live-tracker,.todayCards){
+ --inset24:clamp(14px,2.45vw,28px);
+ --live-rule:var(--line);--live-ground:var(--panel);--live-surface:var(--panel-top);
+ border:1px solid var(--line);border-radius:16px;
+ background:radial-gradient(ellipse 60rem 25rem at top left,#bd925414,transparent),var(--panel);
+}
+:root .todayCards{padding-inline:var(--inset24)}
+:root :is(.live-pulse,.live-tracker)>.live-region-header,
+:root .live-pulse .pulse-readings>article,
+:root .live-tracker>:is(.tracker-data,.tracker-columns,.market-view,.minute,.live-ledger,p.live-muted){
+ padding:clamp(16px,2vw,24px) var(--inset24);
+}
+:root .live-region-header{align-items:center}
+:root .live-tracker>.market-view{margin:0;border-top:0;border-bottom:1px solid var(--line)}
+:root .live-tracker>:last-child{border-bottom:0}
+:root :is(.live-region-header h2,.objekt-activity-heading h3,.live-tracker .minute-title h3,.live-tracker .market-view h3,.todayCards h2,.today24-title){
+ font:500 clamp(21px,2.55vw,32px)/1.25 var(--serif);letter-spacing:-.035em;margin:4px 0 0;word-break:keep-all;overflow-wrap:anywhere
+}
+:root .today24-title{margin:0 0 18px}
+:root :is(.pulse-readings h3,.tracker-columns h3,.market-view h4,.tracker-measures dt){
+ font:600 .92rem/1.5 var(--sans);letter-spacing:-.015em;word-break:keep-all
+}
+:root :is(.minute,.live-pulse,.tracker-measures,.doors24) {font-variant-numeric:tabular-nums}
+:root .home .doors24>:is(a,button){justify-content:flex-start;line-height:1.4}
+:root .home .doors24 small{line-height:1.5}
+:root .home .doors24 span{line-height:1.35;word-break:keep-all}
+:root .home .doors24 svg{flex-shrink:0}
+@media(min-width:821px){
+ :root .home .doors24 small{margin-top:auto}
+ :root .home .doors24 span{margin-bottom:2px}
+}
+@media(max-width:480px){
+ :root .live-tracker .market-windows button{padding-inline:10px}
+ :root .live-tracker .market-view dl>div{min-width:26%}
+ :root .todayCards{padding-inline:10px}
+}

@@ -20,6 +20,7 @@ export function opening(){
  for(let n=0;n<24;n++){
   const card=document.createElement('i')
   card.dataset.member='S'+String(n+1).padStart(2,'0')
+  card.style.animationDelay=(27*n)+'ms'
   card.style.setProperty('--angle',((n-11.5)*5.1)+'deg')
   card.style.backgroundPosition=(n%6*20)+'% '+(Math.floor(n/6)*100/3)+'%'
   fan.append(card)

@@ -1,13 +1,13 @@
-dialog.opening24{position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;max-height:none;max-width:none;border:0;overflow:hidden;color:#ffe8b9;background:radial-gradient(ellipse at 50% 40%,#3a3430,#1b1b1f 52%,#121316);animation:veil24 1360ms both;touch-action:manipulation;cursor:pointer}
+dialog.opening24{position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;max-height:none;max-width:none;border:0;overflow:hidden;color:#ffe8b9;background:radial-gradient(ellipse at 50% 40%,#3a3430,#1b1b1f 52%,#121316);animation:veil24 1400ms both;touch-action:manipulation;cursor:pointer}
 .opening24[open]{display:grid;place-items:center}
 .opening24::backdrop{background:transparent}
 .opening24 button{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));right:5%;font:13px var(--sans);color:#e7d4b5;padding:14px;cursor:pointer}
 .fan24{position:relative;width:min(94vw,113vh,740px);aspect-ratio:1.6;isolation:isolate}
-.fan24 i{position:absolute;left:42%;top:3%;width:16%;aspect-ratio:108/168;border-radius:6%;background:#51473b var(--sheet) 0 0/600% 400% no-repeat;box-shadow:0 0 0 1px #f9d59899,-3px 2px 7px #100b0966;transform-origin:50% 188%;animation:spread24 640ms cubic-bezier(.19,.77,.2,1) both}
+.fan24 i{position:absolute;left:42%;top:3%;width:16%;aspect-ratio:108/168;border-radius:6%;background:#51473b var(--sheet) 0 0/600% 400% no-repeat;box-shadow:0 0 0 1px #f9d59899,-3px 2px 7px #100b0966;transform-origin:50% 188%;animation:spread24 230ms cubic-bezier(.19,.77,.2,1) both}
 .fan24 b,.fan24 span{position:absolute;inset-inline:0;text-align:center;white-space:nowrap}
-.fan24 b{top:43%;font:italic 400 min(20vw,24vh,158px)/1 var(--serif);letter-spacing:-.075em;padding-right:.075em;background:linear-gradient(148deg,#ae793a 22%,#ffebbb 47%,#c28a43 63%,#fae8ba);background-clip:text;color:transparent;animation:lift24 420ms 340ms both}
-.fan24 span{top:86%;font:500 min(3.5vw,4.2vh,26px)/1.2 Georgia,serif;letter-spacing:.21em;padding-left:.21em;animation:lift24 330ms 670ms both}
-@keyframes spread24{from{transform:translateY(18%) rotate(0) scale(.76);opacity:0}to{transform:rotate(var(--angle));opacity:1}}
+.fan24 b{top:43%;font:italic 400 min(20vw,24vh,158px)/1 var(--serif);letter-spacing:-.075em;padding-right:.075em;background:linear-gradient(148deg,#ae793a 22%,#ffebbb 47%,#c28a43 63%,#fae8ba);background-clip:text;color:transparent;animation:lift24 240ms 825ms both}
+.fan24 span{top:86%;font:500 min(3.5vw,4.2vh,26px)/1.2 Georgia,serif;letter-spacing:.21em;padding-left:.21em;animation:lift24 170ms 995ms both}
+@keyframes spread24{from{transform:rotate(var(--angle)) translateY(56%) scale(.78);opacity:0}to{transform:rotate(var(--angle));opacity:1}}
 @keyframes lift24{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
-@keyframes veil24{0%,83%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes veil24{0%,89%{opacity:1}100%{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){dialog.opening24[open]{display:none}.opening24 *{animation:none!important}}
