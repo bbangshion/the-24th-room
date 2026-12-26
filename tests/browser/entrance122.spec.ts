@@ -7,7 +7,7 @@ test('one opening sheet, skip, return and all services',async({page,isMobile})=>
  const intro=page.locator('.opening24')
  await expect(intro.locator('i')).toHaveCount(24,{timeout:2500})
  expect(await intro.locator('i').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-member')))).toEqual(Array.from({length:24},(_,i)=>'S'+String(i+1).padStart(2,'0')))
- expect(await intro.evaluate(n=>n.getAnimations()[0].effect?.getTiming().duration)).toBeLessThanOrEqual(1500)
+ expect(await intro.evaluate(n=>n.getAnimations()[0].effect?.getTiming().duration)).toBe(4800)
  if(isMobile)await page.touchscreen.tap(50,90)
  else await page.mouse.click(50,90)
  await expect(intro).toHaveCount(0,{timeout:500})

@@ -4,7 +4,7 @@ import './opening.css'
 export function opening(){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  if(reduced.matches||!/^#?\/?(?:home\/?)?$/.test(location.hash)||location.search||document.hidden)return
- const flag='24th.opened.1'
+ const flag='24th.opened.3'
  try{if(localStorage.getItem(flag))return;localStorage.setItem(flag,'1')}catch{
   try{if(sessionStorage.getItem(flag))return;sessionStorage.setItem(flag,'1')}catch{return}
  }
@@ -20,8 +20,7 @@ export function opening(){
  for(let n=0;n<24;n++){
   const card=document.createElement('i')
   card.dataset.member='S'+String(n+1).padStart(2,'0')
-  card.style.animationDelay=(27*n)+'ms'
-  card.style.setProperty('--angle',((n-11.5)*5.1)+'deg')
+  card.style.animationDelay=(120*n)+'ms'
   card.style.backgroundPosition=(n%6*20)+'% '+(Math.floor(n/6)*100/3)+'%'
   fan.append(card)
  }
@@ -40,7 +39,7 @@ export function opening(){
   cover.close()
   cover.remove()
  }
- const timer=window.setTimeout(close,1430)
+ const timer=window.setTimeout(close,4850)
  cover.onclick=close
  cover.oncancel=close
  cover.onanimationend=e=>{if(e.target===cover)close()}

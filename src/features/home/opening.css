@@ -1,13 +1,20 @@
-dialog.opening24{position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;max-height:none;max-width:none;border:0;overflow:hidden;color:#ffe8b9;background:radial-gradient(ellipse at 50% 40%,#3a3430,#1b1b1f 52%,#121316);animation:veil24 1400ms both;touch-action:manipulation;cursor:pointer}
+dialog.opening24{position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;max-height:none;max-width:none;border:0;overflow:hidden;color:#ffe8b9;background:radial-gradient(ellipse at 50% 48%,#38312b,#202024 47%,#151619);animation:veil24 4800ms both;touch-action:manipulation;cursor:pointer}
 .opening24[open]{display:grid;place-items:center}
 .opening24::backdrop{background:transparent}
-.opening24 button{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));right:5%;font:13px var(--sans);color:#e7d4b5;padding:14px;cursor:pointer}
-.fan24{position:relative;width:min(94vw,113vh,740px);aspect-ratio:1.6;isolation:isolate}
-.fan24 i{position:absolute;left:42%;top:3%;width:16%;aspect-ratio:108/168;border-radius:6%;background:#51473b var(--sheet) 0 0/600% 400% no-repeat;box-shadow:0 0 0 1px #f9d59899,-3px 2px 7px #100b0966;transform-origin:50% 188%;animation:spread24 230ms cubic-bezier(.19,.77,.2,1) both}
-.fan24 b,.fan24 span{position:absolute;inset-inline:0;text-align:center;white-space:nowrap}
-.fan24 b{top:43%;font:italic 400 min(20vw,24vh,158px)/1 var(--serif);letter-spacing:-.075em;padding-right:.075em;background:linear-gradient(148deg,#ae793a 22%,#ffebbb 47%,#c28a43 63%,#fae8ba);background-clip:text;color:transparent;animation:lift24 240ms 825ms both}
-.fan24 span{top:86%;font:500 min(3.5vw,4.2vh,26px)/1.2 Georgia,serif;letter-spacing:.21em;padding-left:.21em;animation:lift24 170ms 995ms both}
-@keyframes spread24{from{transform:rotate(var(--angle)) translateY(56%) scale(.78);opacity:0}to{transform:rotate(var(--angle));opacity:1}}
-@keyframes lift24{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
-@keyframes veil24{0%,89%{opacity:1}100%{opacity:0;visibility:hidden}}
+.opening24 button{position:absolute;top:max(4px,env(safe-area-inset-top));right:2%;font:13px var(--sans);color:#e7d4b5;padding:14px;cursor:pointer}
+.fan24{position:relative;display:grid;grid-template-columns:repeat(4,1fr);width:min(91vw,51vh,490px);gap:min(1.5vw,1vh,9px);margin-top:8vh}
+.fan24 i{position:relative;aspect-ratio:1;border-radius:7%;overflow:hidden;box-shadow:0 0 0 1px #f6d39b40,0 4px 10px #0003;animation:hang24 360ms cubic-bezier(.16,.8,.2,1) both}
+.fan24 i:before{content:"";position:absolute;top:0;left:0;width:100%;aspect-ratio:108/168;background-image:var(--sheet);background-position:inherit;background-size:600% 400%;transform-origin:var(--focus,50% 0);transform:scale(var(--zoom,1.04))}
+.fan24 i[data-member=S02]{--zoom:1.7;--focus:14% 0}
+.fan24 i[data-member=S09]{--zoom:2.25;--focus:55% 0}
+.fan24 i[data-member=S14]{--zoom:1.9;--focus:47% 0}
+.fan24 i[data-member=S24]{--zoom:2;--focus:35% 0}
+.fan24 i:after{content:attr(data-member);position:absolute;inset:auto 0 0;padding:14% 7% 4%;font:500 clamp(9px,1.3vh,13px)/1.1 var(--sans);letter-spacing:.08em;color:#fff4df;background:linear-gradient(transparent,#100e0bbd)}
+.fan24 b,.fan24 span{position:absolute;bottom:100%;inset-inline:0;text-align:center}
+.fan24 b{font:italic 400 7vh/1 var(--serif);letter-spacing:-.07em;margin-bottom:4.6vh;background:linear-gradient(155deg,#aa7c45 38%,#ffeac1 48%,#c59a5f 59%);background-clip:text;color:transparent;animation:hang24 .5s both}
+.fan24 span{font:500 min(3.3vw,1.65vh)/1.4 Georgia,serif;letter-spacing:.24em;margin-bottom:1.7vh;animation:hang24 .6s .2s both}
+@media(min-aspect-ratio:3/4){.fan24{grid-template-columns:repeat(6,1fr);width:min(88vw,100vh,840px);margin-top:10vh}}
+@media(min-aspect-ratio:5/4){.fan24{grid-template-columns:repeat(8,1fr);width:min(88vw,159vh,1120px)}}
+@keyframes hang24{from{opacity:0;transform:translateY(10%) scale(.95)}to{opacity:1;transform:none}}
+@keyframes veil24{0%,92%{opacity:1}100%{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){dialog.opening24[open]{display:none}.opening24 *{animation:none!important}}

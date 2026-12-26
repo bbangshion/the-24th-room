@@ -1,3 +1,4 @@
+import PairMap from '../chemistry/PairMap'
 import {secretBase} from '../../data/secretBase'
 import {identity,rankVideos,updateLedger} from './discovery'
 import {useRef,useDeferredValue,useEffect,useMemo,useState} from 'react'
@@ -192,7 +193,7 @@ function Network({videos,photos}:{videos:Video[],photos:Photo[]}){
   const t=2*Math.PI*i/23-Math.PI/2
   return {id,n,x:50+43*Math.cos(t),y:50+43*Math.sin(t)}
  })
- return <><div className="muTools"><select aria-label="First member" value={id} onChange={e=>{focus(e.target.value as MemberId);compare(undefined)}}>{options()}</select>×<select aria-label="Second member" value={other} onChange={e=>compare(e.target.value as MemberId)}>{rank.map(x=><option key={x.id} value={x.id}>{nameFor(x.id)} · {x.n}</option>)}</select></div>
+ return <><PairMap videos={videos} left={id} right={other} onPick={(a,b)=>{focus(a);compare(b)}}/><div className="muTools"><select aria-label="First member" value={id} onChange={e=>{focus(e.target.value as MemberId);compare(undefined)}}>{options()}</select>×<select aria-label="Second member" value={other} onChange={e=>compare(e.target.value as MemberId)}>{rank.map(x=><option key={x.id} value={x.id}>{nameFor(x.id)} · {x.n}</option>)}</select></div>
  <Tabs names={[all(),'Photo','Video']} active={kind} pick={pick}/>
  <small>{L('공동 태그 기준 · 24인 단체 제외 · 연도별 집계는 날짜가 있는 기록만 포함','Shared tags · Full group excluded · Dated entries only for years','共通タグ・全員分を除く・年別は日付のある記録のみ')}</small>
  <div className="wavSplit"><div className="wavOrbit"><svg viewBox="0 0 100 100" aria-hidden>{nodes.map(m=><line key={m.id} x1="50" y1="50" x2={m.x} y2={m.y} stroke={m.id===other?'#d99459':'currentColor'} strokeWidth={m.id===other?1.2:.15+.6*m.n/(rank[0].n||1)} opacity={m.id===other?1:m.n?.26:.07}/>)}</svg>
