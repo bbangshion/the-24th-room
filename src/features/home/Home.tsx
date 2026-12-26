@@ -1,8 +1,9 @@
+import './entrance.css'
 import {registerCopy as addCaptions} from '../../i18n/locale'
 import '../../i18n/v7-nav'
 import { activityTitle } from '../../i18n/records'
 import { t } from '../../i18n/locale'
-import { ArrowRight, ArrowUpRight, BookOpen, CalendarDays, CircleDot, MoveUpRight, Swords } from 'lucide-react'
+import { Aperture,Archive,Boxes,ScanLine,ArrowRight, ArrowUpRight, BookOpen, CalendarDays, CircleDot, MoveUpRight, Swords } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { dateText, ddi, upcomingOn, useToday } from '../../app/dates'
@@ -48,16 +49,17 @@ export default function Home({route}: {route:IntranetRoute}) {
   const os=route.part==='os'
   const blog=route.part==='blog'
   return <>
-    <nav className="wrap home-sections" aria-label={t('메인 메뉴')}>
-      <a href={href('home')} aria-current={!blog&&!os?'page':undefined}>{t('메인')}</a>
-      <a href={href('home','blog')} aria-current={blog?'page':undefined}><BookOpen aria-hidden size={16}/>{t('공식 블로그')}</a>
-      <a href={href('home','os')} aria-current={os?'page':undefined}>WAV OS</a>
-    </nav>
+    {(os||blog)&&<Sections os={os} blog={blog}/>}
     {os?<Suspense fallback={<div role="status" className="wrap page">{t('기록을 불러오는 중')}</div>}><Workspace route={route}/></Suspense>:blog?<Suspense fallback={<div className="wrap page" role="status">{t('기록을 불러오는 중')}</div>}>
       <OfficialBlog route={route}/>
     </Suspense>:<Overview/>}
   </>
 }
+function Sections({os=false,blog=false}){return <nav className="wrap home-sections" aria-label={t('메인 메뉴')}>
+      <a href={href('home')} aria-current={!blog&&!os?'page':undefined}>{t('메인')}</a>
+      <a href={href('home','blog')} aria-current={blog?'page':undefined}><BookOpen aria-hidden size={16}/>{t('공식 블로그')}</a>
+      <a href={href('home','os')} aria-current={os?'page':undefined}>WAV OS</a>
+    </nav>}
 const Life=lazy(()=>import('./Life'))
 const DailyCards=lazy(()=>import('./DailyCards'))
 const Universe=lazy(()=>import('./Universe'))
@@ -67,6 +69,7 @@ function Overview() {
   const {value:data}=latest
   const today=useToday()
   const [preview,setPreview]=useState<Photo|Video|null>(null)
+  const [expanded,expand]=useState(false)
   const planned=upcomingOn(data.events,today).filter(item=>item.countdown)
   const upcoming=upcomingOn(data.events,today)
   const anniversary=anniversariesAt(today.slice(0,4),members).concat(anniversariesAt(String(Number(today.slice(0,4))+1),members)).find(item=>item.date>=today)
@@ -78,14 +81,22 @@ function Overview() {
         <Eyebrow>From a WAV</Eyebrow>
         <h1 id="platform-title" tabIndex={-1}><span>THE 24TH</span><em>PLATFORM</em></h1>
         <p>{t('트리플에스를 좋아하는 한 명의 WAV가 하나씩 모아온 기록입니다')}</p>
-        <div className="hero-actions"><a className="button primary" href={href('exhibition')}>{t('24개의 방')}</a><a className="button outline" href={href('archive','search')}>{t('기록관')}</a></div>
+
       </div>
       <figure className="hero-visual"><LazyImage src="media/hero-1024.webp" backup="media/entrance-group-640.jpg" alt={t('콘크리트 전시 공간에 모인 tripleS 완전체 콘셉트 사진')} label="tripleS LOVE&POP" srcSet={groupSet} sizes="(max-width: 820px) 100vw, (max-width: 1460px) 64vw, 905px"/>
         <figcaption><span>tripleS</span><span className="contact-strip" aria-hidden="true">{members.map(m=><i key={m.id} style={{background:m.color}}/>)}</span><span>LOVE&amp;POP</span></figcaption>
       </figure>
+      <nav className="doors24" aria-label={t('빠른 이동')}>
+        <button onClick={()=>{const node=document.getElementById('today24');node?.focus({preventScroll:true});node?.scrollIntoView({block:'start'})}}><CalendarDays aria-hidden/><span>{t('오늘의 WAV')}</span><small>{today.replaceAll('-','.')}</small></button>
+        <a href={href('exhibition')}><Aperture aria-hidden/><span>{t('전시')}</span><small>{t('24개의 방')}</small></a>
+        <a href={href('archive','search')}><Archive aria-hidden/><span>{t('아카이브')}</span><small>WAV ARCHIVE</small></a>
+        <a href={href('objekt','catalog')}><Boxes aria-hidden/><span>Objekt</span><small>{t('도감 · 월드컵').split('·')[0]}</small></a>
+        <a href={href('home','os')}><ScanLine aria-hidden/><span>WAV OS</span><small>WORKSPACE</small></a>
+      </nav>
     </section>
-    <DeferredRegion className="wrap"><Universe/></DeferredRegion>
-    <Suspense fallback={<div style={{minHeight:280}}/>}><Hub/></Suspense>
+    <details className="inside24" onToggle={e=>expand(e.currentTarget.open)}>
+      <summary className="wrap">{t('전체 메뉴')}</summary>
+      <Sections/>
     <nav className="wrap quick" aria-label={t('빠른 이동')}>{navigation.map(item=><a key={item.id} href={href(item.id)} className="quick-item">
       <i aria-hidden="true" className="folio">{String(navigation.indexOf(item)+1).padStart(2,"0")}</i><strong>{item.label}</strong><span>{t(item.korean)}</span>
     </a>)}</nav>
@@ -95,7 +106,13 @@ function Overview() {
       <a href={href('archive','era')}><BookOpen size={18} aria-hidden/><span>ERA REPLAY</span><span>{t('활동기 다시 보기')}</span></a>
       <a href={href('archive','era',{view:'guide'})}><BookOpen size={18} aria-hidden/><span>{t('입덕 가이드')}</span><span>{t('FIRST VISIT')}</span></a>
     </nav>
-    <div className="wrap home-content">
+    {expanded&&<>
+    <DeferredRegion className="wrap"><Universe/></DeferredRegion>
+    <Suspense fallback={<div style={{minHeight:280}}/>}><Hub/></Suspense>
+    </>}
+    </details>
+    <div className="wrap home-content" id="today24" tabIndex={-1}>
+      <h2 className="today24-title">{t('오늘의 WAV')}</h2>
       <DeferredRegion className="today-slot"><DailyCards/></DeferredRegion>
       <DeferredRegion className="life-slot"><Life/></DeferredRegion>
       <DeferredRegion className="home-pulse-slot"><LivePulseBar/></DeferredRegion>
@@ -128,6 +145,10 @@ function Overview() {
 }
 
 addCaptions({
+  "오늘의 WAV":["WAV Today","今日のWAV"],
+  "전시":["Exhibition","展示"],
+  "아카이브":["Archive","アーカイブ"],
+  "전체 메뉴":["All services","全メニュー"],
   "트리플에스를 좋아하는 한 명의 WAV가 하나씩 모아온 기록입니다": [
     "A collection of tripleS memories, kept by one WAV",
     "ひとりのWAVが少しずつ集めた、tripleSの記録です"

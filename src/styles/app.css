@@ -780,3 +780,9 @@ main[data-scene=os]{--wash:color-mix(in srgb,var(--os-tone,#86c1f5) 64%,#86c1f5)
 }
 .home:lang(ko) p{word-break:keep-all;text-wrap:pretty;overflow-wrap:anywhere}
 .home:lang(ko) .hero-copy p{text-wrap:balance}
+
+/* Exhibition lighting, dark theme only */
+:root:not([data-theme=light]){--ground:#17181b;--panel:#212226;--panel-top:#2a2b30;--line:#414147;--line-strong:#74634c;--accent:#ebc88b;--muted:#c1bdb5;--button:#e9c789;--button-ink:#292116}
+:root:not([data-theme=light]) body{background:linear-gradient(146deg,#26262a 0%,#1d1e22 38%,var(--ground) 78%) top center/100% 100svh no-repeat}
+:root:not([data-theme=light]) .site-header{background:linear-gradient(115deg,#222328,#191a1e)}
+:root:not([data-theme=light]) main[data-scene=home] .wav-backdrop:after{opacity:.045}

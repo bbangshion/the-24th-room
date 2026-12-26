@@ -7,7 +7,7 @@ test('WAV journal navigation and mobile layout',async({page,isMobile})=>{
   const hero=page.locator('.hero')
   await expect(hero.locator('.contact-strip i')).toHaveCount(24)
   await expect(hero.getByRole('link',{name:'24개의 방'})).toHaveAttribute('href',/#\/exhibition$/)
-  await expect(hero.getByRole('link',{name:'기록관'})).toHaveAttribute('href',/#\/archive\/search$/)
+  await expect(hero.getByRole('link',{name:/아카이브/})).toHaveAttribute('href',/#\/archive\/search$/)
   await expect(hero).not.toContainText(/[·•↗→]/)
   for(const part of ['members','exhibition','archive','media','lab','objekt','my','home/os']){
     await page.goto('/#/'+part)

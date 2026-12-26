@@ -1,3 +1,4 @@
+import {opening} from './features/home/opening'
 import { createRoot } from 'react-dom/client'
 import {getLocale,initLanguage,t} from './i18n/locale'
 import App from './app/App'
@@ -7,6 +8,7 @@ import './styles/words.css'
 
 const container=document.getElementById('root')!
 document.documentElement.lang=getLocale()
+opening()
 const loading=window.setTimeout(()=>{
   const status=document.createElement('p')
   status.className='wrap page'

@@ -96,6 +96,7 @@ test('unknown Objekt never resolves to another card',async({page})=>{
 })
 test('24 member shortcuts preserve the selected destination and omit user text in metrics',async({page})=>{
  await page.goto('/#/home')
+ await page.locator(".inside24 summary").first().click()
  const cards=page.locator('.hubRail a')
  await expect(cards).toHaveCount(24)
  await page.locator('.hubModes button').nth(2).click()

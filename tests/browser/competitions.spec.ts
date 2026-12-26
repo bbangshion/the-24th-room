@@ -1,4 +1,14 @@
-import { expect, test, type Locator } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
+
+async function openHighlights(page:Page){
+  await page.goto('/#/home')
+  const menu=page.locator('details.inside24')
+  const shortcuts=page.getByRole('navigation',{name:'기획 아카이브 바로가기'})
+  await expect(menu).toBeVisible()
+  await expect(shortcuts).toBeHidden()
+  await menu.locator('summary').filter({hasText:/^전체 메뉴$/}).click()
+  await expect(shortcuts).toBeVisible()
+}
 
 test.beforeEach(async ({page}) => {
   await page.route(/^https:\/\/(?:i\.ytimg\.com|(?:[^/.]+\.)?objekt\.top|resources\.cosmo\.fans)\//,route=>route.abort())
@@ -10,7 +20,7 @@ test('Gravity filters, official percentages, and round trips to dimension, track
     await link.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}))
     await link.click()
   })
-  await page.goto('/#/home')
+  await openHighlights(page)
   await follow(page.getByRole('navigation',{name:'기획 아카이브 바로가기'}).getByRole('link',{name:/GRAVITY/}))
   await expect(page.locator('.gravity-card').first()).toBeVisible()
   await page.getByLabel('Gravity 연도').selectOption('2022')
@@ -58,7 +68,7 @@ test('newest public poll, Special category, and empty-result recovery',async({pa
 })
 
 test('Badge War seasons, survival timeline, official playback and shared watch state',async({page})=>{
-  await page.goto('/#/home')
+  await openHighlights(page)
   await page.getByRole('navigation',{name:'기획 아카이브 바로가기'}).getByRole('link',{name:/BADGE WAR/}).click()
   await expect(page.locator('.badge-episode')).toHaveCount(4)
   await expect(page.locator('.badge-episode').first().locator('time')).toHaveAttribute('datetime','2023-12-07')
