@@ -1,3 +1,4 @@
+import {Studio} from './Studio'
 import {Reels} from './Reels'
 import {units,formats,params,parseStation,queue,type Station} from './station'
 import {useWav} from '../../app/wavState'
@@ -26,6 +27,7 @@ export default function TV({query=new URLSearchParams()}:{query?:URLSearchParams
  const [startAt,seek]=useState(0),[limit,more]=useState(12)
  const [repeat,loop]=useState(false)
  const wav=useWav()
+ const [view,changeView]=useState(0)
  const [term,search]=useState(''),[reels,show]=useState(false)
  const [stored,saveList,listError]=useLocal<string[]>('tv.playlist.1',[])
  const library=useMemo(()=>{
@@ -142,6 +144,8 @@ export default function TV({query=new URLSearchParams()}:{query?:URLSearchParams
  },[pos,limit,ch,signature])
  return <section className="panel70 tv70">
  <small>WAV TV　/　{channels.length} CHANNELS</small>
+ <nav className="tabs120">{["WAV TV",L("멀티뷰","Multiview","マルチビュー"),L("관제센터","Archive health","管理センター")].map((label,i)=><button key={i} aria-pressed={view===i} onClick={()=>{start(false);changeView(i)}}>{label}</button>)}</nav>
+ {view?<Studio mode={view}/>:<>
  <div className="line70"><button onClick={()=>{tune(ch===32?0:32);jump(0);seek(0);start(false)}}>{ch===32?'CH 01 · SIGNAL':'+ MY WAV TV'}</button>
  <button className="open119" aria-pressed={personal} onClick={()=>{show(false);tune(32);search('');edit({...parseStation(new URLSearchParams(),kstDay()),format:'Playlist'})}}>{L('내 재생목록','My playlist','再生リスト')} · {playlist.length}</button>
  {video&&<button className="add119" disabled={playlist.includes(video.id)} onClick={()=>saveList([...playlist,video.id])}>{playlist.includes(video.id)?L('✓ 추가됨','✓ Added','✓ 追加済み'):L('＋ 현재 영상 추가','＋ Add current','＋ 現在の動画を追加')}</button>}</div>
@@ -176,5 +180,6 @@ export default function TV({query=new URLSearchParams()}:{query?:URLSearchParams
  </>}
  </div></div>:<p>{L('이 채널에 등록된 영상이 없어요.','No clips available.','動画がありません。')}</p>}
  {ch===32&&editor}
+ </>}
  </section>
 }

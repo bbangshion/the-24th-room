@@ -1,0 +1,7 @@
+.agenda121{margin:16px 0;border:1px solid var(--line);padding:14px;border-radius:16px;max-height:360px;overflow:auto}
+.agenda121 summary{padding:10px;cursor:pointer;font-weight:600}
+.agenda121 button{display:grid;width:100%;text-align:left;gap:4px;min-height:48px;border-top:1px solid var(--line);padding:12px;color:inherit;cursor:pointer;overflow-wrap:anywhere}
+.agenda121 button:is(:hover,[aria-pressed=true]){background:#bd895924}
+.agenda121 small{color:var(--accent);font-variant-numeric:tabular-nums}
+.calendar-toolbar{scroll-margin-top:110px}
+@media(min-width:860px){.agenda121 button{grid-template-columns:210px 1fr}}

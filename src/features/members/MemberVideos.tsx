@@ -1,3 +1,5 @@
+import {useWav} from '../../app/wavState'
+import {L} from '../os/common'
 import {secretBase} from '../../data/secretBase'
 import { useEffect,useState,useMemo,useDeferredValue } from 'react'
 import { useFeed,asset,DataSyncService } from '../../data/DataSyncService'
@@ -38,11 +40,20 @@ function List({member,rows,fan,fallback=false}:Props&{rows:Video[];fallback?:boo
       (year==='all'||v.date?.startsWith(year))&&words.every(w=>key.includes(w))).map(x=>x.v)
   },[indexed,query,kind,era,year])
   const items=useMemo(()=>kind==='fancam'?matching.filter(v=>matchesSource(v,origin)):matching,[matching,kind,origin])
+  const {watched}=useWav()
+  const picks=useMemo(()=>{
+    const seen=(v:Video)=>[v.id,...v.alternateIds||[]].some(id=>watched[id])
+    const history=base.filter(seen)
+    const genres=new Map<string,number>()
+    for(const x of history)genres.set(x.kind,(genres.get(x.kind)||0)+1)
+    return {personal:!!history.length,rows:items.filter(v=>!v.unavailable&&!seen(v)).sort((a,b)=>(genres.get(b.kind)||0)-(genres.get(a.kind)||0)||(b.date||'').localeCompare(a.date||'')).slice(0,3)}
+  },[base,items,watched])
   const pages=usePagination(items,[member.id,era,year,kind,origin,query,references].join('|'),15)
   const change=(next:string)=>{setKind(next);setOrigin('all');setYear('all');setEra('all')}
   const reset=()=>{change('all');setQ('');setReferences(false)}
   const yt='https://www.youtube.com/results?search_query='+encodeURIComponent('tripleS '+member.ko+' '+member.en+' 직캠')
   return <>
+    {picks.rows.length>0&&<details className="focus-more rec121"><summary>{picks.personal?L('시청 기록 기반 추천','Based on viewing history','視聴履歴から'):L('처음 보는 최신 영상','Latest unseen videos','最新の未視聴動画')}</summary>{picks.rows.map(x=><button key={x.id} className="minor-date" onClick={()=>setSelected(x)}>{x.date}　▶ {x.title}</button>)}</details>}
     <div className="focus-lead">
       <button type="button" aria-pressed={kind==='fancam'} className="button outline" onClick={()=>{change(kind==='fancam'?'all':'fancam');setQ('')}}>{t('직캠 {0}개',formatted(cams.length))}</button>
       <TextLink href={href('media','fancam',origin==='fan'?{source:'fan'}:undefined)}>{t('멤버별 직캠 전체 보기')}</TextLink>

@@ -3,7 +3,7 @@ import Journal from './Journal'
 import SectionArt from '../../components/SectionArt'
 import {registerCopy as addCaptions} from '../../i18n/locale'
 import { MemberPhotos } from './PortraitIndex'
-import { memberName, memberFullName, optionsForMembers, recordText } from '../../i18n/records'
+import { activityTitle,memberName, memberFullName, optionsForMembers, recordText } from '../../i18n/records'
 import { t, getLocale } from '../../i18n/locale'
 import { ArrowLeft, ArrowRight, Heart } from 'lucide-react'
 import { lazy,Suspense,useDeferredValue, useMemo, useState } from 'react'
@@ -42,9 +42,12 @@ function Directory() {
 }
 
 function Profile({member}:{member:Member}) {
+  const today=useToday()
+  const next=useFeed('latest').value.events.filter(e=>e.date>=today&&e.members.includes(member.id)&&!['postponed','cancelled'].includes(e.status)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4)
   const memberDims=dimensions.filter(dim=>dim.members.includes(member.id))
   const rep=dimensionIndex.get(member.representative)
   return <div className="member-tab-body">
+    {next.length>0&&<div className="nextMember121"><small>UP NEXT · {member.id}</small>{next.map(x=><a key={x.id} className="minor-date" href={href('archive','schedule',{date:x.date})}><span>{x.date} {x.time&&!x.localDate?x.time+' KST':''}</span><strong>{activityTitle(x)} ↗</strong></a>)}</div>}
     <dl className="profile-details">
       <div><dt>{t('S넘버 · 합류 순서')}</dt><dd>{member.id} {member.index}{t('번째')}</dd></div>
       <div><dt>{t('본명')}</dt><dd>{memberFullName(member)}{memberFullName(member)!==member.fullNameEn && <small>{member.fullNameEn}</small>}</dd></div>

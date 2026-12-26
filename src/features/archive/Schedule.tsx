@@ -1,3 +1,4 @@
+import './agenda121.css'
 import {Planner,EventTools,usePlans} from '../wav70/Calendar'
 import { programs } from './programCalendar'
 import { fanMatch } from './fansigns'
@@ -26,7 +27,7 @@ export default function Schedule({initial,activeEvent}:{initial:string|null;acti
   const l=(ko:string,en:string,ja:string)=>({ko,en,ja})[locale]
   const feed=useFeed('latest')
   const {fans,live,air,applications,links}=useMemo(()=>programs(locale,feed.value.events),[locale,feed.value.events])
-  const extra=filter==='application'?applications:filter==='music-show'?air:null
+  const extra=filter==='application'?applications:filter==='music-show'?[...feed.value.events.filter(x=>x.id==='ena-27-aura'||x.id==='mbc-gayo-2026'),...air]:null
   const fanOnly=['fans','meet','call','film'].includes(filter)
   const dates=[...new Set(fans.filter(row=>!fanOnly||fanMatch(row.id,filter)).map(row=>row.date))]
   const upcoming=dates.filter(d=>d>=today)
@@ -44,6 +45,12 @@ export default function Schedule({initial,activeEvent}:{initial:string|null;acti
   const active=day?rows.filter(item=>item.date===day):rows
   const shift=(amount:number)=>{setView(shiftMonth(view.year,view.month,amount));setDay('')}
   return <section className="schedule" aria-label={t('공식 일정 캘린더')}>
+    <details className="agenda121" open={initial==null}>
+      <summary>{l('다가오는 일정','Coming up','今後の予定')}</summary>
+      {[...feed.value.events,...live,...fans,...air].filter(e=>e.date>=today&&!['cancelled','postponed'].includes(e.status)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).slice(0,16).map(e=>
+       <button key={e.id} aria-pressed={day===e.date} onClick={()=>{setView(fields(e.date));setDay(e.date);setFilter('all');document.querySelector('.calendar-toolbar')?.scrollIntoView({block:'start'})}}>
+        <small>{e.date} {e.time?e.time+(e.localDate?'':' KST'):''}</small>{activityTitle(e)}</button>)}
+    </details>
     <Planner plans={plans} all={[...feed.value.events,...live,...fans,...applications,...air,...anniversariesAt(String(view.year),members),...anniversariesAt(today.slice(0,4),members)]}/>
     <div className="calendar-toolbar"><div className="inline-actions">
       <button type="button" className="icon-button" onClick={()=>shift(-1)} aria-label={t('이전 달')}><ChevronLeft size={19} aria-hidden/></button>

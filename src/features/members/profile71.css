@@ -15,3 +15,6 @@
 .member-detail .member-identity h1{font-size:clamp(1.65rem,7.9vw,3.3rem)}
 .member-detail .member-identity>p span{display:block;margin:3px 0}
 }
+.nextMember121,.rec121{padding:16px 0;overflow-wrap:anywhere}
+.nextMember121 .minor-date,.rec121 button.minor-date{display:flex;flex-wrap:wrap;gap:8px 20px;width:100%;padding:12px 0;text-align:left;min-height:44px;color:inherit;cursor:pointer;border-bottom:1px solid var(--line)}
+.nextMember121 span{font-variant-numeric:tabular-nums;color:var(--accent)}

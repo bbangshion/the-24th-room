@@ -1,3 +1,4 @@
+import {schedule121} from './lib/schedule121.mjs'
 import {additions} from './lib/video-expansion.mjs'
 import {expandPhotos,isExtension} from './lib/photoExpansion.mjs'
 import {includeSecretBase,uploads} from './lib/secretBase.mjs'
@@ -321,8 +322,8 @@ if (verifyOnly) {
     return {...event,members:core.dimensions.find(d=>d.id===r.dimension)?.members || []}
   })
   const calendarEvents=arr(calendar?.events).map(r=>normalizeEvent(r,eras)).filter(r=>r && !/andless|love\s*&\s*pop|welcome to heaven|see you/i.test(r.title) && !/day 1 출연/i.test(r.title) || r?.id==='wa-2026-12-06-25')
-  const events=mergeEvents([...corrections.events,...editorial,...releaseEvents,...revealEvents,...privateArchives.flatMap(r=>r.events),...calendarEvents,...sony.schedule,
-    ...arr(oldLatest.events).filter(r=>!corrections.events.some(item=>item.id===r.id))])
+  const events=schedule121(mergeEvents([...corrections.events,...editorial,...releaseEvents,...revealEvents,...privateArchives.flatMap(r=>r.events),...calendarEvents,...sony.schedule,
+    ...arr(oldLatest.events).filter(r=>!corrections.events.some(item=>item.id===r.id))]))
   const dream=core.releases.find(x=>x.id==='dream-drip')
   if(dream?.upcoming || !dream || events.filter(x=>x.id==='aura-dream-release').length!==1)throw Error('Review Dream Drip status or calendar')
   const gravity = [...new Map([...curatedGravity,...arr(inbox.gravity)].map(row=>[row.id,row])).values()].sort(sortNewest)
@@ -362,7 +363,7 @@ if (verifyOnly) {
   const offlineIds=new Set([...badgeIds,...gravities.items.flatMap(row=>row.targets.filter(target=>target.type==='video').map(target=>target.id))])
   const mergedFallback={
     ...fallback,
-    latest:{...fallback.latest,events:uniqueShows(fallback.latest.events).map(x=>events.find(y=>y.id===x.id)??x),syncedAt,coverage,totals:latest.totals},
+    latest:{...fallback.latest,events:schedule121(uniqueShows(fallback.latest.events).map(x=>events.find(y=>y.id===x.id)??x)),syncedAt,coverage,totals:latest.totals},
     videos:{schema:1,items:mergeVideos([...videos.items.filter(row=>offlineIds.has(row.id)),...fallback.videos.items.map(withReviewedTags)])},
   }
   if (jsonText(fallback)!==jsonText(mergedFallback)) await atomically(seedPath,jsonText(mergedFallback))

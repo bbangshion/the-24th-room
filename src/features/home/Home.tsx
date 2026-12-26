@@ -106,6 +106,7 @@ function Overview() {
         <aside className="home-aside"><Countdown event={planned[0]} today={today}/>
           {planned[1] && <a className="minor-date" href={planned[1].source} target="_blank" rel="noopener noreferrer"><div><span className="mini-meta">{dateText(planned[1].date)}</span><strong>{activityTitle(planned[1])}</strong></div><span>{ddi(today,planned[1].date)}</span></a>}
           {anniversary && <a className="minor-date" href={href('archive','schedule',{date:anniversary.date})}><div><span className="mini-meta">{t('다음 멤버 기념일')}</span><strong>{activityTitle(anniversary)}</strong></div><span>{ddi(today,anniversary.date)}</span></a>}
+          {upcoming.filter(x=>['tour','broadcast'].includes(x.type)&&!planned.slice(0,2).includes(x)).slice(0,4).map(x=><a key={x.id} className="minor-date next121" href={href('archive','schedule',{date:x.date})}><div><small>{dateText(x.date)} {x.time&&!x.localDate?x.time+' KST':''}</small><strong>{activityTitle(x)}</strong></div><ArrowRight size={16}/></a>)}
           {upcoming.find(item=>item.type!=='release') && <TextLink href={href('archive','schedule')}>{t('공연 및 방송 일정')}</TextLink>}
         </aside>
       </section>
