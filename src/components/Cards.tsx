@@ -1,3 +1,4 @@
+import {useMoment} from '../features/records/resume'
 import {useEffect} from 'react'
 import { activityTitle, memberName, memberNames, recordText } from '../i18n/records'
 import { getLocale,sourceCopy,t,registerCopy } from '../i18n/locale'
@@ -99,8 +100,9 @@ export function VideoModal({ video,onClose,children,startAt,autoPlay=false }: {a
   },[loaded,video.id])
   const wav=useWav()
   const start=Number.isSafeInteger(startAt) && startAt!>0 ? startAt! : 0
+  const frame=useMoment(video.id,loaded,start)
   return <Modal label={recordText(video.title)} onClose={onClose} className="video-modal">
-    {loaded?<iframe className="video-embed" title={recordText(video.title)} src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&playsinline=1${start?'&start='+start:''}`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>:
+    {loaded?<iframe {...frame} className="video-embed" title={recordText(video.title)} src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}${start?'&start='+start:''}`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>:
       <button type="button" className="video-preview" onClick={()=>setLoaded(true)}><VideoThumbnail large id={video.id} unavailable={video.unavailable}/><span className="button primary"><Play size={16} aria-hidden/>{t('YouTube 영상 불러오기')}</span></button>}
     <div className="photo-caption"><div><p>{video.channel || t(videoLabels[video.kind])}{video.date?` ${videoDate(video)}`:''}</p>
       {!video.members.length && !!video.tagged?.length && <small>{t('출연 확인 전 ·')+ ' '}{memberNames(video.tagged)}</small>}</div>

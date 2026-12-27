@@ -1,3 +1,5 @@
+import {loadDraft} from '../records/collection'
+import {L} from '../os/common'
 import { Download, Link } from 'lucide-react'
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useToday } from '../../app/dates'
@@ -39,11 +41,12 @@ async function printCard(draft:TradeDraft, signal:AbortSignal) {
   } finally { canvas.width=0;canvas.height=0 }
 }
 
-export default function TradeCard() {
+export default function TradeCard({fromCatalog=false}:{fromCatalog?:boolean}={}) {
+  const [draft]=useState(()=>fromCatalog?loadDraft():{owned:[],wish:[]})
   const { owned,wish,theme,copies }=useWav()
   const archive=useFeed('archive')
   const locale=useLocale(), today=useToday()
-  const [picked,setPicked]=useState<Record<Group,string[]>>({owned:[],wish:[]})
+  const [picked,setPicked]=useState<Record<Group,string[]>>(draft)
   const [group,setGroup]=useState<Group>('wish')
   const [query,setQuery]=useState('')
   const filter=useDeferredValue(query.trim().toLowerCase())
@@ -57,8 +60,8 @@ export default function TradeCard() {
   const {creation,create,clear}=useShareableState()
   useEffect(()=>()=>scope.current?.abort(),[])
   const catalog=useMemo(()=>new Map(archive.value.objekts.map(item=>[item.id,item])),[archive.value.objekts])
-  const inventory=useMemo(()=>({owned:Object.keys(owned),wish:Object.keys(wish)}),[owned,wish])
-  const selected=useMemo(()=>({owned:picked.owned.filter(id=>id in owned),wish:picked.wish.filter(id=>id in wish)}),[picked,owned,wish])
+  const inventory=useMemo(()=>({owned:Object.keys(owned),wish:[...new Set([...draft.wish.filter(id=>catalog.has(id)&&!owned[id]),...Object.keys(wish)])]}),[owned,wish,draft,catalog])
+  const selected=useMemo(()=>({owned:picked.owned.filter(id=>id in owned),wish:picked.wish.filter(id=>id in wish||draft.wish.includes(id)&&catalog.has(id)&&!owned[id])}),[picked,owned,wish,draft,catalog])
   const shown=useMemo(()=>{
     const rows=inventory[group].filter(id=>{
       if (!filter) return true
@@ -118,6 +121,7 @@ export default function TradeCard() {
   }
   return <section className="trade-studio" aria-label={t('Objekt 교환표')}>
     <SectionTitle tag="TRADE CARD" title={t('Objekt 교환표')}/>
+    {fromCatalog&&<p className="feed-note">{L('도감에서 가져온 임시 교환표입니다. 소장과 위시 기록은 바뀌지 않아요.','Temporary picks from the catalog. Collection and wishes are unchanged.','図鑑からの一時選択です。所持・希望は変更されません。')}</p>}
     <button className="button outline" disabled={!!job} onClick={()=>{
       setPicked({owned:inventory.owned.filter(id=>(copies?.[id]||1)>1).slice(0,maxTradeGroup),wish:inventory.wish.filter(id=>!owned[id]).slice(0,maxTradeGroup)})
       clear();setResult(undefined);setNotice('')

@@ -24,10 +24,10 @@ function ObjektActions({ item }: {item:Objekt}) {
   </div>
   {owned&&<div className="wavQty"><button disabled={n<=1} aria-label={item.title+' −1'} onClick={()=>adjustQuantity(item.id,-1)}>−</button><output>× {n}</output><button disabled={n>=999} aria-label={item.title+' +1'} onClick={()=>adjustQuantity(item.id,1)}>+</button></div>}</>
 }
-export function ObjektCard({ item, open, readOnly=false }: {item:Objekt;open:()=>void;readOnly?:boolean}) {
+export function ObjektCard({ item, open, readOnly=false,choice }: {choice?:React.ReactNode;item:Objekt;open:()=>void;readOnly?:boolean}) {
   return <article className="media-card objekt-card">
     <button type="button" className="media-hit" aria-label={t('{0} 열기',recordText(item.title))} onClick={open}><HolographicObjektCard klass={item.klass}><LazyImage as="span" src={item.image} backup={item.original} alt={recordText(item.title)} label={item.serial} accent={item.colour || memberIndex.get(item.members[0])?.room.accent}/></HolographicObjektCard></button>
-    <div className="media-info"><div className="mini-meta">{item.season}<span>{item.klass}</span></div><h3><button type="button" onClick={open}>{recordText(item.title)}</button></h3>{!readOnly&&<ObjektActions item={item}/>}</div>
+    <div className="media-info"><div className="mini-meta">{item.season}<span>{item.klass}</span></div><h3><button type="button" onClick={open}>{recordText(item.title)}</button></h3>{!readOnly&&<ObjektActions item={item}/>}{choice}</div>
   </article>
 }
 export function ObjektModal({ item,onClose,readOnly=false }: {item:Objekt;onClose:()=>void;readOnly?:boolean}) {
@@ -35,7 +35,7 @@ export function ObjektModal({ item,onClose,readOnly=false }: {item:Objekt;onClos
   const origin=media(item.original || item.image)
   return <Modal label={recordText(item.title)} onClose={onClose} className="objekt-modal">
     <Suspense fallback={<LazyImage src={item.image} alt={recordText(item.title)} label={item.serial}/>}><OpticalViewer key={item.id} item={item} readOnly={readOnly}/></Suspense>
-    <div className="photo-caption"><div><p>{item.season} {item.klass} {item.serial}</p><small>{memberNames(item.members) || t('단체 Objekt')}{item.date?t(' · 등록 {0}',dateText(item.date)):''}</small></div></div>
+    <div className="photo-caption"><div><p>{item.season} {item.klass} {item.serial}　{item.colour&&/^#[0-9a-f]{6}$/i.test(item.colour)&&<span><i className="recChip" style={{backgroundColor:item.colour}}/>{item.colour}</span>}</p><small>{memberNames(item.members) || t('단체 Objekt')}{item.date?t(' · 등록 {0}',dateText(item.date)):''}</small></div></div>
     {!readOnly&&<ObjektActions item={item}/>}<div className="inline-actions"><TextLink href={item.source} external>{t('카탈로그 출처')}</TextLink>{origin && <TextLink href={origin} external>{t('고화질 원본')}</TextLink>}</div>
     <Suspense fallback={null}><EditionTrace key={item.id} id={item.id}/></Suspense>
   </Modal>

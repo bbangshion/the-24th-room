@@ -1,3 +1,4 @@
+import BackupDiff from '../records/BackupDiff'
 import {useEffect,useState,useRef,useMemo} from 'react'
 import {service as api} from './cloud'
 import {useWav,validateBackup,restoreWav,exportWav} from '../../app/wavState'
@@ -14,18 +15,23 @@ type Result={member:MemberId;total:number;day:string;mine:boolean}
 function Account({user}:{user:string}){
  const [copy,load]=useState<{revision:number;touched:string;payload:unknown}|null>()
  const [info,set]=useState(''),[busy,wait]=useState(false)
+ const verified=useMemo(()=>{try{return copy?validateBackup(JSON.stringify(copy.payload)):undefined}catch{return undefined}},[copy])
+ const [stale,requireRead]=useState(false)
  async function run(action='read'){
    if(!api||busy)return
    wait(true);set('')
    try{
+    if(action!=='read'&&(await api.auth.getSession()).data.session?.user.id!==user){requireRead(true);throw Error()}
     if(action==='send'){
      if(!confirm(L('이 기기의 MY WAV로 계정의 저장본을 갱신할까요?','Replace the account snapshot with this device’s MY WAV?','この端末のMY WAVでアカウントの保存内容を更新しますか？')))return
      const {error}=await api.rpc('wav9_save',{snapshot:JSON.parse(exportWav()),expected:copy?.revision??0})
-     if(error)throw error
+     if(error){requireRead(true);throw error}
     }
     if(action==='merge'&&copy){
-     const data=validateBackup(JSON.stringify(copy.payload))
-     restoreWav(data,'merge')
+     const result=await api.from('wav9_cloud').select('revision').eq('owner',user).maybeSingle()
+     if(result.error||result.data?.revision!==copy.revision||!verified){requireRead(true);throw Error()}
+     if((await api.auth.getSession()).data.session?.user.id!==user)throw Error()
+     restoreWav(verified,'merge')
      set(L('이 기기에 병합했어요','Merged on this device','この端末に統合しました'))
      return
     }
@@ -35,16 +41,19 @@ function Account({user}:{user:string}){
      if(error||!data?.length)throw Error()
     }
     const {data,error}=await api.from('wav9_cloud').select('revision,touched,payload').eq('owner',user).maybeSingle()
-    if(error)throw error
-    load(data)
+    if(error){requireRead(true);throw error}
+    load(data);requireRead(false)
     if(action==='send')set(L('올리기 완료','Uploaded','送信しました'))
    }catch{set(L('서버 설정이나 저장 버전을 확인하고 다시 읽어 주세요','Check setup and refresh the latest revision.','設定と保存バージョンを確認し再読込してください'))}
    finally{wait(false)}
  }
  useEffect(()=>{void run()},[user])
- return <article className="osPanel"><h2>MY WAV</h2><p>{L('수동 동기화 최애, 소장 위시, 시청 보관, 도장, 티켓, 활동기 기록과 테마를 포함해요. 메모 자막 전시 초안은 이 기기에만 남아요','Manual sync includes MY WAV preferences, collections, viewing history, stamps, tickets and eras. Notes, subtitles and drafts stay local.','推し・所持・希望・視聴・保存・スタンプ・チケット・活動記録・テーマを手動で同期。メモ、字幕、展示下書きは端末のみ')}</p>
+ return <article className="osPanel"><h2>MY WAV</h2><p>{L('최애, 소장, 위시, 시청 기록, 보관함, 도장, 티켓, 활동기와 테마를 직접 동기화할 수 있어요. 메모와 자막, 저장한 방송, 재생 위치, 전시 초안은 이 기기에만 남아요.','Manual sync includes MY WAV preferences, collections, viewing history, stamps, tickets and eras. Notes, subtitles, saved shows, playback positions and drafts stay local.','推し・所持・希望・視聴・保存・スタンプ・チケット・活動記録・テーマを手動で同期。メモ、字幕、保存した放送、再生位置、展示下書きは端末のみ')}</p>
  <p>{copy?'v'+copy.revision+' '+kstTimestamp(copy.touched):copy===null?L('첫 저장 전','No snapshot','未保存'):'…'}</p>
- <div className="osActions">{[['read',L('다시 읽기','Refresh','再読込')],['merge',L('기기에 병합','Merge to device','端末に統合')],['send',L('계정에 올리기','Upload','アップロード')],['delete',L('저장본 삭제','Delete backup','保存分を削除')]].map(([k,v])=><button className="osBtn" key={k} onClick={()=>run(k)} disabled={busy||(k==='send'?copy===undefined:k!=='read'&&!copy)}>{v}</button>)}</div><p role="status">{info}</p></article>
+ {verified&&<BackupDiff other={verified}/>}
+ {copy&&!verified&&<p role="alert">{L('백업 형식을 확인하지 못했어요.','Unrecognized backup.','バックアップ形式を確認できません。')}</p>}
+ {stale&&<p role="alert">{L('저장본을 다시 읽고 변경 내역을 확인해 주세요.','Refresh the backup and review changes.','バックアップを再読込してください。')}</p>}
+ <div className="osActions">{[['read',L('다시 읽기','Refresh','再読込')],['merge',L('기기에 병합','Merge to device','端末に統合')],['send',L('계정에 올리기','Upload','アップロード')],['delete',L('저장본 삭제','Delete backup','保存分を削除')]].map(([k,v])=><button className="osBtn" key={k} onClick={()=>run(k)} disabled={busy||(k!=='read'&&(stale||!!copy&&!verified))||(k==='send'?copy===undefined:k!=='read'&&!copy)}>{v}</button>)}</div><p role="status">{info}</p></article>
 }
 function Poll({member,user}:{member:MemberId;user:string}){
  const [choice,choose]=useState(member),[rows,set]=useState<Result[]>([]),[fail,error]=useState(false)
@@ -74,6 +83,7 @@ function Poll({member,user}:{member:MemberId;user:string}){
 }
 function Offers({user}:{user:string}){
  const wav=useWav(),cards=useFeed('archive').value.objekts
+ const [expiry,expires]=useState(0)
  const [loading,hold]=useState(true),inFlight=useRef(false)
  const [nick,set]=useState(''),[offer,give]=useState<string[]>([]),[want,wish]=useState<string[]>([])
  const [text,search]=useState(''),[matches,show]=useState<Match[]>([]),[state,say]=useState('')
@@ -96,10 +106,12 @@ function Offers({user}:{user:string}){
     }else if(action==='delete'){
      const r=await api.from('wav9_trade').delete().eq('owner',user)
      if(r.error)throw Error()
-     show([]);give([]);wish([]);say(L('등록 해제','Removed','登録解除'));return
-    }else{
-     const r=await api.from('wav9_trade').select('give,want,handle').eq('owner',user).maybeSingle()
+     expires(0);show([]);give([]);wish([]);say(L('등록 해제','Removed','登録解除'));return
+    }
+    {
+     const r=await api.from('wav9_trade').select('give,want,handle,touched').eq('owner',user).maybeSingle()
      if(r.error)throw Error()
+     expires(r.data?.touched?Date.parse(r.data.touched)+7*86400000:0)
      if(r.data){give(r.data.give);wish(r.data.want);set(r.data.handle)}else{give([]);wish([]);set('')}
     }
     const r=await api.rpc('wav9_matches')
@@ -110,6 +122,7 @@ function Offers({user}:{user:string}){
  }
  useEffect(()=>{void run('read')},[user])
  return <article className="osPanel"><p>{L('등록하면 7일간 서로 일치한 카드와 닉네임이 상대에게 표시돼요. 외부 계정의 실제 소유 여부는 검증하지 않아요','For seven days, matches see your handle and matching cards. External ownership is unverified.','登録後7日間、一致する相手にニックネームと該当カードを公開します。外部の所持状況は未確認です')}</p>
+ {!!expiry&&<p>{expiry>Date.now()?L('교환 후보 공개 종료','Listing expires','掲載期限'):L('만료됨 · 갱신 가능','Expired · renew to list','期限切れ・更新可能')}　{kstTimestamp(new Date(expiry).toISOString())}</p>}
  <fieldset style={{minWidth:0}} disabled={loading}><div className="osActions"><input placeholder="COSMO ID / handle" value={nick} onChange={e=>set(e.target.value)} maxLength={32}/><input placeholder={L('전체 도감 검색','Search catalog','図鑑検索')} type="search" value={text} onChange={e=>search(e.target.value)}/></div>
  <div className="osDuo">{(['owned','wish'] as const).map((key,i)=>{
   const selected=i?want:offer,change=i?wish:give

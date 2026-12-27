@@ -69,7 +69,8 @@ function Overview() {
   const {value:data}=latest
   const today=useToday()
   const [preview,setPreview]=useState<Photo|Video|null>(null)
-  const [expanded,expand]=useState(false)
+  const [backToPair]=useState(()=>history.state?.pair14?.hash===location.hash)
+  const [expanded,expand]=useState(backToPair)
   const planned=upcomingOn(data.events,today).filter(item=>item.countdown)
   const upcoming=upcomingOn(data.events,today)
   const anniversary=anniversariesAt(today.slice(0,4),members).concat(anniversariesAt(String(Number(today.slice(0,4))+1),members)).find(item=>item.date>=today)
@@ -94,7 +95,7 @@ function Overview() {
         <a href={href('home','os')}><i aria-hidden="true" className="doorPhoto doorPhoto-os"/><ScanLine aria-hidden/><span>WAV OS</span><small>WORKSPACE</small></a>
       </nav>
     </section>
-    <details className="inside24" onToggle={e=>expand(e.currentTarget.open)}>
+    <details className="inside24" open={expanded} onToggle={e=>expand(e.currentTarget.open)}>
       <summary className="wrap">{t('전체 메뉴')}</summary>
       <Sections/>
     <nav className="wrap quick" aria-label={t('빠른 이동')}>{navigation.map(item=><a key={item.id} href={href(item.id)} className="quick-item">
@@ -107,7 +108,7 @@ function Overview() {
       <a href={href('archive','era',{view:'guide'})}><BookOpen size={18} aria-hidden/><span>{t('입덕 가이드')}</span><span>{t('FIRST VISIT')}</span></a>
     </nav>
     {expanded&&<>
-    <DeferredRegion className="wrap"><Universe/></DeferredRegion>
+    {backToPair?<div className="wrap"><Suspense fallback={<progress/>}><Universe/></Suspense></div>:<DeferredRegion className="wrap"><Universe/></DeferredRegion>}
     <Suspense fallback={<div style={{minHeight:280}}/>}><Hub/></Suspense>
     </>}
     </details>

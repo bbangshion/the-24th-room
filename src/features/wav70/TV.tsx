@@ -18,7 +18,7 @@ export type History=Record<string,Record<string,{sec:number;plays:number}>>
 const host='https://www.youtube-nocookie.com'
 export default function TV({query=new URLSearchParams()}:{query?:URLSearchParams}){
  const feed=useFeed('videos')
- const [ch,tune]=useState(query.get('custom')==='1'?32:0),[index,jump]=useState(0),[on,start]=useState(false)
+ const [ch,tune]=useState(query.get('custom')==='1'?32:query.get('intro')==='1'?6:0),[index,jump]=useState(0),[on,start]=useState(false)
  const [warning,warn]=useState(false)
  const frame=useRef<HTMLIFrameElement>(null)
  const [station,setStation]=useState(()=>parseStation(query,kstDay()))

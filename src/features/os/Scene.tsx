@@ -1,3 +1,5 @@
+import '../records/records.css'
+import {timeHref} from '../records/segments'
 import {Faces} from '../../components/Cast'
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {VideoModal} from '../../components/Cards'
@@ -10,6 +12,7 @@ export default function Scene({initial=''}:{initial?:string}){
  const data=useJson<Cue[]>('data/os/chapters.json',[])
  const [local,set]=useState<Cue[]>([]),[q,search]=useState(''),[film,filter]=useState(initial)
  const [pick,select]=useState(''),[time,stamp]=useState('00:00'),[memo,write]=useState('')
+ const [lang,language]=useState('und')
  const [issue,error]=useState(false),[signal,limit]=useState(false)
  const [active,show]=useState<Cue>(),[max,more]=useState(40)
  const idx=useMemo(()=>new Map(videos.map(v=>[v.id,v])),[videos])
@@ -49,8 +52,10 @@ export default function Scene({initial=''}:{initial?:string}){
  <input type="search" placeholder={L('영상 제목 또는 YouTube ID','Video title or YouTube ID','タイトル・YouTube ID')} value={film} onChange={e=>filter(e.target.value)}/>
  <select aria-label="YouTube" value={vid?.id??''} onChange={e=>select(e.target.value)}>{choices.map(x=><option key={x.id} value={x.id}>{recordText(x.title)} {x.id}</option>)}</select>
  {vid?<div>
+ <fieldset className="recTools"><legend>{L('가져올 자막 언어','Language of your file','読み込む字幕の言語')}</legend>
+ {['und','ko','en','ja','other'].map((id,i)=><label key={id}><input name="caption-language" type="radio" checked={id===lang} onChange={()=>language(id)}/>{[L('미지정','Unspecified','未指定'),'한국어','English','日本語',L('기타','Other','その他')][i]}</label>)}</fieldset>
  <label>{L('사용 권한이 있는 SRT/VTT 기존 자막 교체','Authorized SRT/VTT replaces current subtitles','利用権のあるSRT/VTT・既存の字幕を置換')}
- <input type="file" accept=".vtt,.srt" onChange={async e=>{const file=e.target.files?.[0];e.currentTarget.value="";if(file)try{select(vid.id);if(file.size>3000000)throw Error();await save(vid.id,readCues(vid.id,await file.text()))}catch{error(true)}}}/></label>
+ <input type="file" accept=".vtt,.srt" onChange={async e=>{const file=e.target.files?.[0];e.currentTarget.value="";if(file)try{select(vid.id);if(file.size>3000000)throw Error();await save(vid.id,readCues(vid.id,await file.text()).map(c=>({...c,lang})))}catch{error(true)}}}/></label>
  {local.some(x=>x.video===vid.id&&x.kind==='sub')&&<button className="osBtn" onClick={()=>save(vid.id)}>{L('이 자막 삭제','Remove subtitles','字幕を削除')}</button>}
  <div className="osActions"><input value={time} onChange={e=>stamp(e.target.value)} aria-label="mm:ss" placeholder="mm:ss"/>
  <input value={memo} onChange={e=>write(e.target.value)} maxLength={200} placeholder={L('장면 메모','Scene note','場面メモ')}/>
@@ -59,7 +64,7 @@ export default function Scene({initial=''}:{initial?:string}){
  <p>{L('검색 가능한 구간','Indexed segments','検索できる区間')} {num(rows.length)}</p>
  {rows.slice(0,max).map(r=><div className="osLine" key={r.kind+r.id}><button onClick={()=>show(r)}>
  <Faces members={idx.get(r.video)?.members||[]}/><small>{recordText(idx.get(r.video)?.title)} {labels[r.kind]}</small>▶ {new Date(r.sec*1000).toISOString().slice(11,19)}　{r.text}</button>
- <CopyLink url={'https://www.youtube.com/watch?v='+r.video+'&t='+r.sec+'s'}/>
+ {r.kind==='chapter'&&<CopyLink url={timeHref(r.video,r.sec)}/>}
  {r.kind==='note'&&<button className="osBtn" onClick={()=>save(r.id)}>{L('삭제','Remove','削除')}</button>}</div>)}
  {rows.length>max&&<button className="osBtn" onClick={()=>more(max+40)}>{L('더 보기','More','もっと見る')}</button>}
  {active&&idx.has(active.video)&&<VideoModal video={idx.get(active.video)!} startAt={active.sec} autoPlay onClose={()=>show(undefined)}/>}

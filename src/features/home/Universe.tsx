@@ -1,3 +1,4 @@
+import {timeHref} from '../records/segments'
 import {lazy,Suspense} from 'react'
 const Chemistry=lazy(()=>import('../chemistry/ChemistryAnalyzer'))
 import {secretBase} from '../../data/secretBase'
@@ -82,7 +83,7 @@ function Scenes({videos}:{videos:Video[]}){
  {!count&&<p>{L('결과가 없어요. 필터를 변경하거나 등록한 자막·메모를 확인하세요.','No matches. Check filters or imported tracks.','該当なし。条件や字幕を確認してください。')}</p>}
  {gaps.slice(0,max).map(v=><a className="muLine" key={v.id} href={href('home','os',{film:v.id},'scenes')}><span><Highlight terms={terms} text={recordText(v.title)}/><small>{v.date} · {v.id}</small></span>＋</a>)}
  {hits.slice(0,max).map(({c},i)=><div className="muCue" key={key(c)+i}><button className="muLine" onClick={()=>play(c)}><b>{Math.floor(c.sec/60)}:{String(c.sec%60).padStart(2,'0')}</b><span><Highlight terms={terms} text={c.text}/><small>{types[c.kind]} · <Highlight terms={terms} text={recordText(index.get(c.video)!.v.title)}/></small></span></button>
- <div className="muTools"><button className="muBtn" aria-pressed={marked.has(key(c))} onClick={()=>save(marked.has(key(c))?marks.filter(x=>key(x)!==key(c)):[c,...marks])}>{marked.has(key(c))?'★':'☆'} {types.saved}</button><CopyLink url={'https://www.youtube.com/watch?v='+c.video+'&t='+Math.floor(c.sec)+'s'}/></div></div>)}
+ <div className="muTools"><button className="muBtn" aria-pressed={marked.has(key(c))} onClick={()=>save(marked.has(key(c))?marks.filter(x=>key(x)!==key(c)):[c,...marks])}>{marked.has(key(c))?'★':'☆'} {types.saved}</button>{c.kind==='chapter'&&<CopyLink url={timeHref(c.video,c.sec)}/>}</div></div>)}
  {count>max&&<button className="muBtn" onClick={()=>more(max+20)}>+ {Math.min(20,count-max)}</button>}
  {film&&active&&<VideoModal video={film} startAt={active.sec} autoPlay onClose={()=>play(undefined)}/>}</>
 }
@@ -177,8 +178,8 @@ function Discovery({videos,photos,cards,ready}:{videos:Video[],photos:Photo[],ca
  <Shelf key={mode+String(fav)} rows={rows}/></>:null}
  </section>
 }
-export function PairYears({id,other,compare}:{id:MemberId;other:MemberId;compare:(who:MemberId)=>void}){
- const [year,choose]=useState(''),[kind,pick]=useState(0)
+export function PairYears({id,other,compare,year,choose}:{year:string;choose:(y:string)=>void;id:MemberId;other:MemberId;compare:(who:MemberId)=>void}){
+ const [kind,pick]=useState(0)
  const {value:{items:videos}}=useFeed('videos')
  const {value:{photos}}=useFeed('archive')
  const today=useToday()
@@ -304,7 +305,8 @@ function Tabs({names,active,pick}:{names:string[],active:number,pick:(i:number)=
  return <div className="muTools">{names.map((s,i)=><button key={s} className="muBtn" aria-pressed={active===i} onClick={()=>pick(i)}>{s}</button>)}</div>
 }
 export default function Universe(){
- const [tab,pick]=useState(0),[open,expand]=useState(false)
+ const backToPair=history.state?.pair14?.hash===location.hash
+ const [tab,pick]=useState(backToPair?3:0),[open,expand]=useState(backToPair)
  return <section className="mu"><button className="muTitle" aria-expanded={open} onClick={()=>expand(!open)}><span><small>WAV  /  01 — 07</small>My Universe</span><span>{open?'−':'＋'}</span></button>
  <Tabs names={['Feed',L('장면','Scenes','シーン'),'Objekt',L('케미','Pairs','ケミ'),'Recap','SecretBase',L('타임머신','Time Machine','タイムマシン')]} active={open?tab:-1} pick={i=>{pick(i);expand(true)}}/>
  <a className="muBtn" style={{display:"inline-flex",alignItems:"center",marginBottom:12}} href={href("media","tv",{custom:"1"})}>▶ WAV TV</a>

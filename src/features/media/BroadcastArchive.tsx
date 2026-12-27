@@ -1,3 +1,7 @@
+import {href} from '../../app/routes'
+import {showId} from '../records/shows'
+import {L} from '../os/common'
+import '../records/records.css'
 import {Cast,Face,Faces} from '../../components/Cast'
 import { useDeferredValue, useMemo, useState } from 'react'
 import { Play } from 'lucide-react'
@@ -53,6 +57,7 @@ function Program({group,open}:{group:Song;open:(video:Video)=>void}) {
       <Play size={18} fill="currentColor" aria-hidden/>
     </button>
     <div className="show-titles"><span className="eyebrow">{t(show)}</span><h3>{recordText(song)}</h3>
+      <a className="recordLink" href={href('media','record',{event:showId(main.date,show)})}>{L('회차 기록','Show record','放送記録')} ↗</a>
       <Cast video={main}/><div className="show-actions">
         {[main,...others.filter(v=>v.broadcast.cut!=='focus')].map(v=>
           <button key={v.id} title={recordText(v.title)} type="button" onClick={()=>open(v)}>{v!==main&&<Faces members={v.members} limit={2}/>}<Play size={12} aria-hidden/>{cutLabel(v)}</button>)}

@@ -27,10 +27,17 @@ function EntryLink({ entry }: {entry:JointEntry}) {
   return <External href={entry.source}>{recordText(entry.title)}</External>
 }
 
-export default function ChemistryAnalyzer({ initialLeft,initialRight }: { initialLeft?:string|null;initialRight?:string|null }) {
+export default function ChemistryAnalyzer({ initialLeft,initialRight,params }: { params?:URLSearchParams;initialLeft?:string|null;initialRight?:string|null }) {
   const locale = useLocale(), today = useToday()
+  const returning=history.state?.pair14
+  if(returning?.hash===location.hash){
+    params=new URLSearchParams(returning.search)
+    initialLeft=params.get('left')
+    initialRight=params.get('right')
+  }
   const [left,setLeft] = useState<MemberId>(()=>memberIndex.has(initialLeft as MemberId)?initialLeft as MemberId:'S01')
   const [right,setRight] = useState<MemberId>(()=>memberIndex.has(initialRight as MemberId)&&initialRight!==left?initialRight as MemberId:left==='S24'?'S01':'S24')
+  const [year,choose]=useState(/^20[0-9]{2}$/.test(params?.get('year')||'')?params!.get('year')!:'')
   const [detail,setDetail]=useState('photos')
   const [mode,setMode] = useState<typeof allModes[number]>('all')
   const [print,setPrint] = useState<'idle'|'saving'|'saved'|'error'>('idle')
@@ -72,14 +79,14 @@ export default function ChemistryAnalyzer({ initialLeft,initialRight }: { initia
       <Select label={t('두 번째 멤버')} value={right} choices={flags.filter(([id])=>id!==left)} onChange={id=>{setRight(id as MemberId);setPrint('idle')}}/>
       <button type="button" className="button outline" disabled={!valid} onClick={()=>{setLeft(right);setRight(left);setPrint('idle')}}>{t('멤버 순서 바꾸기')}</button>
     </div>
-    <PairMap videos={videos.items} left={left} right={right} onPick={choosePair}/>
+    <PairMap year={year} choose={choose} initialDuet={params?.get('duet')==='1'} initialScenes={params?.get('scenes')==='1'} videos={videos.items} left={left} right={right} onPick={choosePair}/>
     <div className="pairSections">
       <button aria-pressed={detail==='photos'} onClick={()=>setDetail('photos')}>{L('함께 찍은 사진','Photos together','一緒の写真')}</button>
       <button aria-pressed={detail==='years'} onClick={()=>setDetail('years')}>{L('연도별 기록','By year','年別記録')}</button>
       <button aria-pressed={detail==='history'} onClick={()=>setDetail('history')}>{L('디멘션과 활동 기록','Dimensions & activities','ディメンションと活動')}</button>
     </div>
     <div hidden={detail!=='photos'}><PairAlbums left={left} right={right}/></div>
-    {detail==='years'&&<Suspense fallback={<p>…</p>}><PairYears id={left} other={right} compare={id=>choosePair(left,id)}/></Suspense>}
+    {detail==='years'&&<Suspense fallback={<p>…</p>}><PairYears year={year} choose={choose} id={left} other={right} compare={id=>choosePair(left,id)}/></Suspense>}
     {detail==='history'&&<div className="pairHistory">
     <p className="feed-note">{L('지도는 24인 단체를 제외한 영상 수예요. 아래는 공식 SIGNAL, 배지전쟁 미션, 공동 일정을 따로 셉니다.','The map excludes full-group videos. These counts track official SIGNAL, Badge War missions and shared events separately.','マップは24人の動画を除外。ここでは公式SIGNAL、バッジ戦のミッション、共同日程を別々に集計します。')}</p>
     <FeedNote fallback={partial}/>

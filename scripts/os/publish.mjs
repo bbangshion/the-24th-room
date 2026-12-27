@@ -1,12 +1,23 @@
 import fs from 'node:fs'
 import sharp from 'sharp'
+import {associated,groupShows,photoFile} from '../../src/features/records/shows.ts'
 const read=(path,fallback)=>fs.existsSync(path)?JSON.parse(fs.readFileSync(path,'utf8')):fallback
 const output='dist/data/os/'
 fs.mkdirSync(output,{recursive:true})
 const fresh=x=>Date.parse(x.at)>Date.now()-29*86400000&&Date.parse(x.at)<=Date.now()+120000
 const mv=read('.sync-work/os/mv.json',read('content/os-observations.json',[])).filter(fresh)
 fs.writeFileSync(output+'mv.json',JSON.stringify(mv))
-fs.writeFileSync(output+'chapters.json',JSON.stringify(read('.sync-work/os/timings.json',[]).filter(fresh).flatMap(x=>x.cues)))
+// Count only actual observations in the rolling cache. No observations is not zero coverage.
+const videos14=read('public/data/videos.json',{items:[]}).items
+const official14=new Set(videos14.filter(v=>v.kind==='signal'&&v.official).map(v=>v.id))
+const measured14=new Map(read('.sync-work/os/timings.json',[]).filter(x=>fresh(x)&&official14.has(x.video)&&Array.isArray(x.cues)).map(x=>[x.video,x]))
+const chapterRows=[...measured14.values()].flatMap(x=>x.cues.filter(c=>c.video===x.video&&c.kind==='chapter'&&Number.isSafeInteger(c.sec)&&c.sec>=0&&c.sec<86400&&typeof c.text==='string'&&c.text.trim()).map(c=>({...c,checkedAt:x.at})))
+fs.writeFileSync(output+'chapters.json',JSON.stringify(chapterRows))
+fs.writeFileSync(output+'coverage.json',JSON.stringify({
+ at:[...measured14.values()].map(x=>x.at).sort().at(-1)||null,
+ total:official14.size,checked:measured14.size,withChapters:measured14.size?new Set(chapterRows.map(x=>x.video)).size:null,
+ videos:new Set(videos14.map(x=>x.id)).size,untagged:new Set(videos14.filter(x=>!x.members.length).map(x=>x.id)).size
+}))
 const base=new URL((process.env.SITE_URL||'https://24tharchive.wav.haus/').replace(/\/?$/,'/'))
 if(!/^https?:$/.test(base.protocol)||base.username||base.password)throw Error('Expected a public site URL')
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -32,7 +43,15 @@ async function include(row,path){
  const hash=(await sharp('dist/'+path).resize(8,8,{fit:'fill'}).removeAlpha().toColourspace('srgb').raw().toBuffer()).toString('base64')
  lens.push({...row,hash})
 }
-for(const item of read('dist/data/archive.json').photos){
+const photos=read('dist/data/archive.json').photos
+// Keep a single performance independent from the full photo and card catalog.
+for(const event of groupShows(videos14)){
+ const filename=photoFile(event.id)
+ if(!filename)continue
+ const {images}=associated(event,[],photos)
+ fs.writeFileSync(output+filename,JSON.stringify(images))
+}
+for(const item of photos){
  if(/^media\/cache\/[\w-]+\.webp$/.test(item.image||'')&&!lens.some(e=>e.id===item.id)){
   await include({id:item.id,kind:'photo'},item.image)
  }

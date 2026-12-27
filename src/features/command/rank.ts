@@ -74,7 +74,8 @@ export interface SearchReply {id:number;partial?:boolean;results?:SearchMatch[];
 export function searchPage(input:string,index:ReturnType<typeof makeSearchIndex>,semantic:boolean,f?:SearchFilters,translations?:ReadonlyMap<string,string>) {
   const query=searchText(input)
   const plan=facets(semantic?input:'',index.members)
-  const {ids,terms,tags:needs,date,days}=plan
+  const {ids,terms,tags:needs,date,days,onlyPair}=plan
+  const today=onlyPair?new Date(Date.now()+32400000).toISOString().slice(0,10):''
   let residual=semantic?plan.text:query
   const requested=semantic?(Object.keys(expressions) as (keyof typeof expressions)[]).filter(k=>expressions[k].test(residual)):[]
   const years=semantic?[...residual.matchAll(yearPattern)].map(m=>m[0].length===4&&!/[년年]/.test(m[0])?m[0]:'20'+m[0].slice(0,2)):[]
@@ -89,7 +90,7 @@ export function searchPage(input:string,index:ReturnType<typeof makeSearchIndex>
   const start=f?Math.max(0,f.page-1)*20:0,limit=f?20:12
   const exact=semantic?undefined:index.members.find(m=>[m.id,m.ko,m.en,m.ja,m.fullName,m.fullNameEn].some(a=>a&&searchText(a)===query))?.id
   let total=0
-  if(!plan.invalid&&(!query||words.length||ids.length||terms.length||needs.length||date!==undefined||years.length||requested.length)){
+  if(!plan.invalid&&(!query||onlyPair||words.length||ids.length||terms.length||needs.length||date!==undefined||years.length||requested.length)){
     for(const doc of index.docs){
       if(f&&(f.kind!=='all'&&doc.type!==f.kind||f.record&&doc.id!==f.record||
         f.member!=='all'&&!doc.members.includes(f.member as MemberId)||
@@ -100,6 +101,7 @@ export function searchPage(input:string,index:ReturnType<typeof makeSearchIndex>
         total++
         continue
       }
+      if(onlyPair&&(doc.type!=='video'||doc.members.length!==2||doc.members[0]===doc.members[1]||doc.date&&doc.date>today||(doc.preview as Video|undefined)?.unavailable))continue
       if(ids.length&&!ids.every(id=>doc.members.includes(id)))continue
       if(needs.length&&!needs.every(k=>doc.tags.includes(k)))continue
       if(terms.length&&!terms.every(key=>doc.scene.includes(' '+key+' ')))continue

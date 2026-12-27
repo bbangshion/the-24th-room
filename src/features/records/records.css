@@ -1,0 +1,86 @@
+.osFold input[type=file]{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden}
+.osFold>div,.osFold label{min-width:0;max-width:100%}
+.osFold>summary{min-height:44px;line-height:1.5;padding-block:10px}
+.osFold input[type=file]::file-selector-button{max-width:100%;white-space:normal}
+.momentLine .recSource{min-height:44px;display:inline-flex;align-items:center;color:var(--accent);font-size:13px}
+.first14{padding-block:16px}.first14 .recLine{margin-bottom:4px}.first14 .recClip .wavFaces,.recScenes .recClip .wavFaces{display:flex;width:fit-content;margin-block:4px}
+/* v14. One set of tools for a show, a pair and a collection. */
+.recordPage,.recScenes,.recordFold,.backupDiff,.recTools,.recordClips,.return14,.recordShelf{min-width:0;max-width:100%;word-break:keep-all;overflow-wrap:anywhere;line-height:1.58;color:var(--ink);font-family:var(--sans);font-variant-numeric:tabular-nums}
+.recordPage{margin-block:24px 42px}
+.recordPage section{margin-top:clamp(28px,4vw,48px)}
+.recordPage h3,.recScenes h3,.recordShelf h3{font:550 clamp(19px,2.2vw,26px)/1.4 var(--sans);letter-spacing:-.02em;margin:14px 0}
+.recordPage time,.recordPage small,.recClip small,.recHint,.recordFold p{font:400 13px/1.65 var(--sans);color:var(--muted);margin-block:10px}
+.recTools,.recLine,.momentLine{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;min-width:0}
+.recTools{margin:14px 0}
+.recLine,.momentLine{padding:10px 0;border-bottom:1px solid var(--line);justify-content:space-between;width:100%;text-align:start;min-height:50px}
+.recLine>*{min-width:0;max-width:100%}
+.recLine strong,.recClip strong{font:550 15px/1.54 var(--sans);color:var(--ink)}
+.recLine span,.recordLink,.recordPage a,.momentLine b{color:var(--accent)}
+.recTools label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:44px}
+.recTools input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+:root :is(.recButton,.recTools button,.recTools select,.recTools input:not([type=checkbox]),.recTools>a,.recLine button,.momentLine button,.recordFold input:not([type=checkbox]),.recordShelf textarea){
+ min-width:0;max-width:100%;background:var(--panel);border:1px solid var(--line);color:var(--ink);
+ border-radius:8px;padding:9px 13px;font:500 14px/1.45 var(--sans);min-height:44px;text-align:start;overflow-wrap:anywhere;white-space:normal
+}
+.recTools>*{min-width:0;max-width:100%}
+.recTools input[type=search]{flex:1 1 220px}
+.recTools>a,.recordLink{display:inline-flex;align-items:center;min-height:44px;font-size:14px}
+.recTools button b{margin-left:5px;font-weight:550}
+:root :is(.recButton,.recTools button,.momentLine button)[aria-pressed=true],:root .recTools button[aria-expanded=true],:root .recTools button:hover,:root .recTools a:hover,.recordLink:hover{color:var(--accent);border-color:var(--line-strong)}
+.recTools :disabled,.recButton:disabled{opacity:.6;cursor:default}
+.recordLead{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:center;gap:clamp(20px,3vw,44px);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(13px,2.5vw,28px)}
+.recordLead h2{font:550 clamp(23px,3vw,42px)/1.25 var(--sans);margin:10px 0;letter-spacing:-.04em}
+.recScreen{position:relative;min-width:0;width:100%;overflow:hidden;aspect-ratio:16/9;border-radius:9px;background:var(--ground)}
+.recScreen>span:last-child{position:absolute;bottom:12px;left:12px;background:#161719e8;color:#fff;padding:7px 12px;border-radius:6px;font-size:13px}
+.recNumbers{display:flex;gap:clamp(14px,3vw,40px);margin:16px 0;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.recNumbers b{font-size:23px;font-weight:600;display:block;color:var(--ink)}
+.recordClips,.recordChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px}
+.recClip{display:grid;grid-template-columns:clamp(90px,32%,160px) minmax(0,1fr);align-items:center;gap:14px;text-align:start;min-width:0;width:100%;padding:10px 0}
+.recClip>.image-frame{width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:8px;display:block}
+.recClip strong,.recClip small{display:block;margin:4px 0;overflow-wrap:anywhere}
+.recClip:hover strong,.recLine:hover strong{color:var(--accent)}
+.recordFold{margin:16px 0 20px;border-block:1px solid var(--line);padding-block:3px;font-size:14px}
+.recordFold[open]{padding-bottom:16px}
+.recordFold summary{padding:13px 2px;min-height:48px;cursor:pointer;font-weight:550}
+.recordFold summary::marker{color:var(--accent)}
+.recordChoices{grid-template-columns:repeat(auto-fill,minmax(min(100%,132px),1fr));margin-top:14px}
+.recordChoices button{display:flex;align-items:center;text-align:start;gap:9px;font-size:13px}
+.recordChoices .image-frame{width:42px;flex:none;border-radius:5px}
+.sceneAnchor{scroll-margin-top:90px}
+.recScenes{border-top:1px solid var(--line);padding:16px 0}
+.sceneRow{padding:8px 0;border-top:1px solid var(--line)}
+.sceneCounts{margin-bottom:16px;color:var(--muted)}
+:root .momentLine button:first-child{flex:1 1 235px;background:none;border:none;padding-inline:0}
+:root .momentLine{border:none;padding:2px 0}
+.backupDiff{margin-block:14px}
+.backupDiff table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:14px;text-align:end}
+.backupDiff caption{text-align:start;padding-bottom:9px}
+.backupDiff :is(td,th){text-align:end;padding:8px 4px;border-bottom:1px solid var(--line);font-weight:500}
+.backupDiff th:first-child{text-align:start;color:var(--muted)}
+.return14{margin:10px 0}
+.return14 .recLine:last-child{border:0}
+@media(max-width:760px){
+ .recordLead{grid-template-columns:minmax(0,1fr);gap:15px}
+ .recTools{gap:6px}
+ :root .recTools :is(button,select,a){padding:9px 10px;font-size:13px}
+ .recClip{gap:10px}
+ .recClip strong{font-size:14px}
+ .recordPage .recTools>a{flex:1 1 auto;justify-content:center}
+ .return14 .recLine strong{font-size:14px}
+}
+@media(max-width:370px){.recNumbers{font-size:12px}.recTools label{width:100%}}
+
+:root .recTools.mark14 input:not([type=checkbox]){flex:1;min-width:80px;width:150px}
+:root fieldset.recTools{border:0;padding:0}
+.recordShelf textarea{width:100%;display:block;resize:vertical;margin-top:5px}
+.twoLists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.recChip{display:inline-block;vertical-align:middle;flex:none;border-radius:50%;width:15px;height:15px;border:1px solid #8888;margin-right:6px}
+:root .objekt-card .pickCard{width:100%;margin-top:5px;text-align:center}
+:root .recordShelf .recordChoices button{padding:8px;background:var(--panel);border-radius:8px;border:1px solid var(--line)}
+.recordShelf .recordChoices{grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr))}
+.recordShelf .recordChoices button:disabled{opacity:.72}
+.recTools.catalogPick p{font-size:13px;color:var(--muted)}
+.coverage14{padding-bottom:6px}
+.recordPage .recordClips>.media-card{max-width:430px}
+.recTools input[type=radio]{width:17px;height:17px;accent-color:var(--accent)}
+@media(max-width:640px){.twoLists{grid-template-columns:1fr}.pairActions>*{flex:1}}

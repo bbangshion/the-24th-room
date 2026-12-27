@@ -1,5 +1,7 @@
+import {lastMoment} from '../records/resume'
+import '../records/records.css'
 import {Faces} from '../../components/Cast'
-import {useEffect,useState} from 'react'
+import {useEffect,useMemo,useState} from 'react'
 import {useToday,dayDistance,upcomingOn} from '../../app/dates'
 import {useWav} from '../../app/wavState'
 import {href} from '../../app/routes'
@@ -48,6 +50,34 @@ function Picks({today}:{today:string}){
  {open&&<VideoModal video={open} onClose={()=>show(undefined)}/>}
  </div>
 }
+function ReturnShelf(){
+ const {favorites,watched}=useWav()
+ const {value,status}=useFeed('videos')
+ const [previous]=useState(()=>read<string[]>('life.visit14',[]))
+ const [playing,play]=useState<Video>()
+ const [resume,update]=useState(lastMoment)
+ useEffect(()=>{
+   const get=()=>update(lastMoment())
+   window.addEventListener('wav:resume',get)
+   return ()=>window.removeEventListener('wav:resume',get)
+ },[])
+ const [all,expand]=useState(false)
+ const [take,more]=useState(12)
+ const today=useToday()
+ useEffect(()=>{if(status==='live'&&value.items.length)write('life.visit14',value.items.map(v=>v.id))},[status,value])
+ const known=useMemo(()=>new Set(Array.isArray(previous)?previous:[]),[previous])
+ const fresh=useMemo(()=>known.size&&status==='live'?value.items.filter(v=>!known.has(v.id)&&!v.unavailable&&(!v.date||v.date<=today)&&v.members.some(m=>favorites.includes(m))&&!inHistory(v,watched)):[],[known,status,value,favorites,watched,today])
+ const replay=resume&&value.items.find(x=>x.id===resume.id&&!x.unavailable&&!inHistory(x,watched))
+ const airing=value.items.find(v=>v.broadcast&&v.date&&v.date<=today&&!v.unavailable)
+ return <div className="return14">
+ {replay&&<button className="recLine" onClick={()=>play(replay)}><Faces members={replay.members}/><span>{L('이어서 보기','Resume','続きから')} · {new Date(resume.sec*1000).toISOString().slice(11,19)}</span><strong>{recordText(replay.title)}</strong></button>}
+ {!!fresh.length&&<><button className="recLine" aria-expanded={all} onClick={()=>expand(!all)}><span>{L('지난 방문 이후 최애 새 영상','New for your favorites','前回からの推しの新着')} · {fresh.length}</span>{all?'−':'＋'}</button>
+ {all&&fresh.slice(0,take).map(v=><button className="recLine" key={v.id} onClick={()=>play(v)}><Faces members={v.members}/><strong>{recordText(v.title)}</strong></button>)}{all&&fresh.length>take&&<button className="recButton" onClick={()=>more(take+12)}>{L('영상 더 보기','Show more','もっと見る')} · {take}/{fresh.length}</button>}</>}
+ {!known.size&&!replay&&<a className="recLine" href={href('media','tv',{intro:'1'})}>{L('처음이라면 이 영상부터','Start watching here','初めての方はこちら')} <span>WAV TV ↗</span></a>}
+ {airing?.broadcast&&<a className="recLine" href={href('media','record',{event:'air-'+airing.date+'-'+airing.broadcast.show})}><span>{L('한 회차 모아보기','Explore a show','放送記録を見る')}</span><strong>{airing.date}　{recordText(airing.broadcast.song)} ↗</strong></a>}
+ {playing&&<VideoModal video={playing} autoPlay startAt={playing.id===resume?.id?resume.sec:0} onClose={()=>play(undefined)}/>}
+ </div>
+}
 export default function Life(){
  const today=useToday(),{favorites,owned}=useWav(),{value}=useFeed('latest')
  const [expanded,set]=useState(false)
@@ -59,6 +89,7 @@ export default function Life(){
  <header><a href={link('desk',{member})}><img width="50" height="50" alt="" src={portrait(member)}/><span><small>{L('오늘의 멤버','Today’s member','今日のメンバー')}</small>{member} {nameFor(member)}</span></a>
  <a href={href('objekt','binder')}><span><small>MY OBJEKT　{Object.keys(owned).length}</small>{L('나의 바인더','My binder','マイバインダー')}</span></a></header>
  {event&&<a className="lifeNext" href={href('archive','schedule',{date:event.date,event:event.id})}><small>{days?'D−'+days:'TODAY'}　{event.date}</small>{activityTitle(event)}</a>}
+ <ReturnShelf/>
  <button className="lifeOpen" aria-expanded={expanded} onClick={()=>set(!expanded)}>{expanded?L('추천 접기','Collapse','閉じる'):L('오늘 뭐 볼까?','What to watch today','今日は何を見る？')}</button>
  {expanded&&<><div className="lifeNames">{favorites.length?favorites.map(id=><a key={id} href={link('desk',{member:id})}>{nameFor(id)}</a>):<a href={href('my')}>{L('최애를 등록하면 관련 영상을 먼저 찾아드려요.','Choose a bias for tailored picks.','推しを登録して動画を探す')}</a>}</div><Picks today={today}/></>}
  </section>

@@ -50,16 +50,21 @@ export function facets(input:string,people:Member[]){
     text=text.replace(timeRE,' ').replace(span?.[0]??'',' ').replace(near,' ')
   }
   text=searchText(text)
+  const twoTags=/(?:^|\s)(?:두\s*명만(?:\s*태그)?|2\s*명만(?:\s*태그)?|둘만\s*태그|(?:two|2)\s+tags?\s+only|only\s+(?:two|2)\s+tags?|2人(?:だけ|のみ)(?:の)?(?:タグ)?|2人タグのみ)(?=\s|$)/u
+  const onlyPair=twoTags.test(text)
+  if(onlyPair)text=text.replace(twoTags,' ')
   const ids=new Set<MemberId>()
   text=text.replace(/(?<![a-z0-9])s\s*0?(\d{1,2})(?![0-9a-z])/g,(_,n:string)=>{
     const id=people[Number(n)-1]?.id
     if(id)ids.add(id);else invalid=true
     return ' '
   })
+  // A short name such as リン must not consume the end of ソルリン.
+  text=text.replace(/(?<=[ァ-ヿー])と(?=[ァ-ヿー])/gu,' ')
   for(const m of people){
     const aliases=[m.fullName,m.fullNameEn,m.ko,m.en,m.ja,m.ja.split('・').at(-1)??'',m.ko.length===3?m.ko.slice(-2):'']
     for(const alias of aliases.map(searchText).filter(Boolean).sort((a,b)=>b.length-a.length)){
-      const exp=new RegExp('(?<![a-z0-9가-힣])'+alias+'(?:이의|이가|의|이|가|은|는|와|과|の|を|が)?(?=$|[\\sのをがと])','u')
+      const exp=new RegExp('(?<![a-z0-9가-힣ァ-ヿー])'+alias+'(?:이의|이가|의|이|가|은|는|와|과|の|を|が)?(?=$|[\\sのをがと])','u')
       if(exp.test(text)){ids.add(m.id);text=text.replace(exp,' ');break}
     }
   }
@@ -70,7 +75,7 @@ export function facets(input:string,people:Member[]){
   for(const [key,rx] of sceneRules)text=text.replace(rx,()=>{tags.push(key);return ' '})
   text=text.replace(/(?:^|\s)(?:때|때의|당시|즈음|근방|나온|나왔던|입었던|멤버|에서|에|좀|해줘|목록|頃|ごろ)(?=\s|$)/gu,' ')
   text=text.replace(/\b(?:wearing|outfits?|look|era|during|featuring|concepts?|from|with|on|and|at|tag|tags)\b|착장|의상|입은|입고|활동기|시절|옷|방송일|衣装|時代|着用|の|を|と/gu,' ')
-  return {ids:[...ids],tags,terms,date,days,invalid,text:searchText(text)}
+  return {ids:[...ids],tags,terms,date,days,invalid,onlyPair,text:searchText(text)}
 }
 export function sceneKey(text:string) {
   return ' '+searchText(text)

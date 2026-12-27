@@ -1,5 +1,8 @@
 import SectionArt from '../../components/SectionArt'
 import './section.css'
+import {L} from '../os/common'
+import {showId} from '../records/shows'
+import '../records/records.css'
 import {registerCopy as addCaptions} from '../../i18n/locale'
 import '../../i18n/v7-nav'
 import { memberNames, nameFor, optionsForMembers, recordText } from '../../i18n/records'
@@ -93,7 +96,10 @@ function Search({params}:{params:URLSearchParams}) {
     })}</div>
     {response&&!response.failed&&!rows.length&&<Empty action={<button type="button" className="button outline" onClick={reset}>{t('필터 초기화')}</button>}>{t('맞는 자료가 없어요')}</Empty>}
     <Pagination page={filters.page} size={20} total={response?.total??0} change={page=>{update({page});section.current?.scrollIntoView({block:'start'})}}/>
-    {opened&&(opened.kind==='photo'?<PhotoModal photo={opened} onClose={close}/>:opened.kind==='objekt'?<ObjektModal item={opened} onClose={close}/>:<VideoModal video={opened} onClose={close}/>)}
+    {opened&&(opened.kind==='photo'?<PhotoModal photo={opened} onClose={close}/>:opened.kind==='objekt'?<ObjektModal item={opened} onClose={close}/>:<VideoModal video={opened} onClose={close}>
+     {opened.broadcast&&opened.date&&!opened.unavailable&&<a className="recordLink" href={href('media','record',{event:showId(opened.date,opened.broadcast.show)})}>{L('이날의 무대와 직캠','Stage and cams from this show','この日の舞台と個人映像')} ↗</a>}
+     {opened.members.length===2&&<a className="recordLink" href={href('lab','chemistry',{left:opened.members[0],right:opened.members[1],duet:'1',scenes:'1'})}>{L('두 사람의 장면 찾기','Find moments for this pair','二人の場面を探す')} ↗</a>}
+    </VideoModal>)}
   </section>
 }
 

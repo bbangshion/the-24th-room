@@ -1,4 +1,4 @@
-export type Cue={id:string;video:string;sec:number;text:string;kind:'sub'|'chapter'|'note'}
+export type Cue={id:string;video:string;sec:number;text:string;kind:'sub'|'chapter'|'note';lang?:string;checkedAt?:string;pair?:string[]}
 export function parseTime(s:string){
  const parts=s.trim().replace(',','.').split(':')
  if(!/^\d{1,3}:\d{2}(?::\d{2})?(?:\.\d{1,3})?$/.test(s.trim().replace(',','.'))||parts.slice(1).some(x=>+x>=60))return -1
@@ -32,7 +32,7 @@ export async function cueStore(key?:string,value?:Cue[]):Promise<Cue[]>{
   const store=tx.objectStore('tracks')
   if(key){if(value)store.put(value,key);else store.delete(key)}
   const rows=store.getAll()
-  tx.oncomplete=()=>resolve(rows.result.flat())
+  tx.oncomplete=()=>{resolve(rows.result.flat());if(key)window.dispatchEvent(new Event('wav:segments'))}
   tx.onabort=()=>reject()
   tx.onerror=()=>reject()
  })}finally{db.close()}

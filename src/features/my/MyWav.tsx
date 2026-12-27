@@ -1,3 +1,4 @@
+import BackupDiff from '../records/BackupDiff'
 import SectionArt from '../../components/SectionArt'
 import "../exhibition/section.css"
 import './section.css'
@@ -16,6 +17,7 @@ import type { WavState } from '../../app/wavState'
 import { Empty, Eyebrow, Heading, Modal, SectionTitle, Select, TextLink, formatted, styleVar } from '../../components/ui'
 import { memberIndex, members } from '../../data/catalog'
 
+const SavedShows=lazy(()=>import('../records/SavedShows'))
 const Atelier=lazy(()=>import('../atelier/Atelier'))
 const Trade=lazy(()=>import('../trade/TradeCard'))
 const Share=lazy(()=>import('../share/WavShare'))
@@ -60,7 +62,7 @@ function Backup() {
     }}/></label></div>
     {notice&&<p className="feed-note" role="status">{t(notice)}</p>}{error&&<p className="feed-note" role="alert">{t(error)}</p>}
     {draft&&<Modal label={t('MY WAV 기록 복원')} onClose={()=>setDraft(null)}><p>{t('최애')+ ' '}{draft.favorites.length}{t('명 · 소장')+ ' '}{Object.keys(draft.owned).length}{t('점 · 관람')+ ' '}{Object.keys(draft.stamps).length}{t('실 · 시청')+ ' '}{Object.keys(draft.watched).length}{t('개')}</p>
-      <p>{t('백업으로 교체를 선택하면 이 기기에 있는 기록을 파일의 내용으로 바꿔요')}</p>
+      <BackupDiff other={draft}/><p>{t('백업으로 교체를 선택하면 이 기기에 있는 기록을 파일의 내용으로 바꿔요')}</p>
       <div className="inline-actions"><button type="button" className="button primary" onClick={()=>{restoreWav(draft,'merge');setDraft(null);setNotice('백업 기록을 합쳤어요')}}>{t('현재 기록에 합치기')}</button>
         <button type="button" className="button outline" onClick={()=>{restoreWav(draft,'replace');setDraft(null);setNotice('백업 기록을 복원했어요')}}>{t('백업으로 교체')}</button></div>
     </Modal>}
@@ -76,7 +78,7 @@ export default function MyWav({route}:{route:IntranetRoute}) {
       <a href={href('my','atelier')} aria-current={route.part==='atelier'?'page':undefined}>{t('포토카드 스튜디오')}</a>
       <a href={href('my','share')} aria-current={route.part==='share'||route.part==='shared'?'page':undefined}>{t('내 전시와 컬렉션 공유')}</a>
       <a href={href('my','trade')} aria-current={route.part==='trade'?'page':undefined}>{t('Objekt 교환표')}</a></nav>
-    {route.part==='trade'?<Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><Trade/></Suspense>:
+    {route.part==='trade'?<Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><Trade key={route.query.toString()} fromCatalog={route.query.get("draft")==="catalog"}/></Suspense>:
       route.part==='atelier'?<Suspense fallback={<p className="feed-note">{t('기록을 불러오는 중')}</p>}><Atelier/></Suspense>:
       route.part==='share'||route.part==='shared'?<Suspense fallback={<p className="feed-note">{t('기록을 불러오는 중')}</p>}>
         <Share key={route.query.toString()+route.part} token={route.part==='shared'?route.query.get('share') ?? 'invalid':undefined} exhibitionId={route.query.get('exhibition')}/>
@@ -92,7 +94,7 @@ export default function MyWav({route}:{route:IntranetRoute}) {
     </section><Recap/></div>
     <section className="ticket-shelf"><SectionTitle tag="TICKET STUBS" title={t('내 관람권')}><TextLink href={href('exhibition')}>{t('관람권 발급')}</TextLink></SectionTitle>
       {wav.tickets.length?<div className="ticket-grid">{wav.tickets.map(ticket=><article key={ticket.id} className="ticket-paper"><Eyebrow>{ticket.id}</Eyebrow><h3>{ticket.nickname}</h3><p>{dateText(ticket.date)} {ticket.room ? memberIndex.get(ticket.room)?.room.title || ticket.room : t('전체 전시')}</p><span>{ticket.visits} / 24</span></article>)}</div>:<Empty>{t('발급한 관람권이 여기에 모여요')}</Empty>}
-    </section><Suspense fallback={null}><EraJournal/></Suspense><Backup/></>}
+    </section><Suspense fallback={null}><EraJournal/></Suspense><Suspense fallback={null}><SavedShows/></Suspense><Backup/></>}
   </div>
 }
 

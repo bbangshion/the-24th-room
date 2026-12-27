@@ -1,6 +1,6 @@
 import {Face,Faces,foreground} from '../../components/Cast'
 import {useLocale} from '../../i18n/locale'
-import {memo,useMemo,useState} from 'react'
+import {lazy,Suspense,memo,useMemo,useState,useEffect,useRef} from 'react'
 import {members} from '../../data/catalog'
 import type {MemberId,Video} from '../../data/model'
 import {useToday} from '../../app/dates'
@@ -10,7 +10,9 @@ import {href} from '../../app/routes'
 
 import {L} from '../os/common'
 import './pairs.css'
+import '../records/records.css'
 
+const PairScenes=lazy(()=>import('../records/PairScenes'))
 const nodes=members.map(({id},i)=>{
  const theta=Math.PI*i/12
  return {id,x:50+44*Math.sin(theta),y:50-44*Math.cos(theta)}
@@ -45,12 +47,34 @@ function indexPairs(videos:Video[],today:string){
  }
  return {pairs,lookup}
 }
-type Props={videos:Video[],left:MemberId,right:MemberId,onPick:(a:MemberId,b:MemberId)=>void}
-function PairMap({videos,left,right,onPick}:Props){
+type Props={year:string;choose:(y:string)=>void;initialDuet:boolean;initialScenes:boolean;videos:Video[],left:MemberId,right:MemberId,onPick:(a:MemberId,b:MemberId)=>void}
+function PairMap({year,choose,initialDuet,initialScenes,videos,left,right,onPick}:Props){
  useLocale()
  const today=useToday()
- const [duets,onlyTwo]=useState(false)
+ const [duets,onlyTwo]=useState(initialDuet)
+ const [openScenes,toggle]=useState(initialScenes)
  const {pairs,lookup}=useMemo(()=>indexPairs(videos,today),[videos,today])
+ const browse=useRef<HTMLAnchorElement>(null)
+ const restored=useRef(false)
+ function remember(e:React.MouseEvent<HTMLAnchorElement>){
+  if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+  const search=new URLSearchParams({left,right,year,duet:duets?'1':'0',scenes:openScenes?'1':'0'}).toString()
+  const top=e.currentTarget.getBoundingClientRect().top
+  history.replaceState({...history.state,pair14:{hash:location.hash,search,top}},'')
+ }
+ useEffect(()=>{
+  const data=history.state?.pair14
+  if(restored.current||data?.hash!==location.hash||!Number.isFinite(data?.top)||!browse.current)return
+  const id=requestAnimationFrame(()=>{
+   if(!browse.current)return
+   window.scrollBy({top:browse.current.getBoundingClientRect().top-data.top,behavior:'instant'})
+   restored.current=true
+   const next={...history.state}
+   delete next.pair14
+   history.replaceState(next,'')
+  })
+  return ()=>cancelAnimationFrame(id)
+ },[videos,left,right,duets,year])
  const bucket=duets?'duets':'clips'
  const [view,change]=useState({mode:'all',left,right})
  const mode=view.left===left&&view.right===right?view.mode:'pair'
@@ -61,7 +85,9 @@ function PairMap({videos,left,right,onPick}:Props){
  const strong=new Set(top.map(r=>r.p.k))
  const current=lookup.get(key(left,right))
  const clips=current?.[bucket]||[]
- const dated=clips.filter(c=>c.date)
+ const years=useMemo(()=>[...new Set(clips.flatMap(c=>c.date?[c.date.slice(0,4)]:[]))].sort().reverse(),[clips])
+ const selected=year?clips.filter(v=>v.date?.startsWith(year)):clips
+ const dated=selected.filter(c=>c.date)
  function pick(a:MemberId,b:MemberId){set('pair',a,b);onPick(a,b)}
  function tap(id:MemberId){
   if(mode==='focus'&&left!==id)return pick(left,id)
@@ -73,7 +99,7 @@ function PairMap({videos,left,right,onPick}:Props){
  }
  const level=(k:string)=>mode==='all'?1:mode==='pair'?Number(current?.k===k)*3:strong.has(k)?2:0
  return <section className="pairAtlas">
- <header><h3>{L('케미 지도','Pair map','ケミマップ')}</h3><button onClick={()=>{onlyTwo(false);set('all')}}>{L('전체 연결','All pairs','すべて')} · {pairs.length}</button></header>
+ <header><h3>{L('케미 지도','Pair map','ケミマップ')}</h3><button onClick={()=>{onlyTwo(false);choose('');set('all')}}>{L('전체 연결','All pairs','すべて')} · {pairs.length}</button></header>
  <div className="duets13">{[false,true].map(x=><button key={String(x)} aria-pressed={duets===x} onClick={()=>onlyTwo(x)}>{x?L('두 명만 태그','Two tags only','2人タグのみ'):L('전체 공동 출연','All appearances','共演すべて')}</button>)}</div>
  <div className="pairLayout"><div className="pairWheel">
  <svg viewBox="0 0 100 100" aria-hidden="true" onClick={event=>{
@@ -89,14 +115,18 @@ function PairMap({videos,left,right,onPick}:Props){
  <div className="pairInfo">
  <small>{L('한 명을 눌러 TOP 5 보기 · 두 번째 멤버 또는 선을 눌러 비교','Tap a member for Top 5, then a second member or a line','1人で上位5組、2人目か線をタップして比較')}</small>
  <div aria-live="polite"><h3 className="duoNames"><Face id={left}/>{nameFor(left)} <em>×</em> <Face id={right}/>{nameFor(right)}</h3>
- <dl><div><dt>{L('함께 나온 영상','Joint videos','共演動画')}</dt><dd>{clips.length}</dd></div><div><dt>{L('첫 동시 출연일','First dated video','初共演日')}</dt><dd>{dated.at(-1)?.date||'—'}</dd></div></dl> <small>{L('전체 기간 공동 태그 영상 기준 · 24인 단체 제외 · 첫 날짜는 기록된 영상 중 가장 이른 날짜입니다.','All-time shared video tags, excluding full-group clips. First date refers to the earliest dated record.','全期間の共通タグ動画。24人全員を除外。初日は記録上の最古の日付です。')}</small></div>
- <h4>{L('최근 영상','Recent videos','最近の動画')}{clips.length>0&&<a className="pairBrowse" href={href('media','all',{member:left,with:right,...(duets?{duet:'1'}:{})})}>{L('전체 보기','View all','すべて見る')} ↗</a>}</h4>
- {clips.slice(0,3).map(v=><button className="pairClip" key={v.id} onClick={()=>play(v)}><span><time>{v.date||'—'}</time>{recordText(v.title)}</span><Faces members={foreground(v.members,[left,right])} limit={2}/>▷</button>)}
- {!clips.length&&<p>{L('공동 영상 기록이 없어요','No shared videos','共演記録なし')}</p>}
+ <dl><div><dt>{L('공동 태그 영상','Co-tagged videos','共通タグ動画')}</dt><dd>{selected.length}</dd></div><div><dt>{L('가장 이른 기록','First dated video','最初の記録')}</dt><dd>{dated.at(-1)?.date||'—'}</dd></div></dl> <small>{L('24인 전체 태그는 제외합니다. TOP 5는 전체 기간 기준이에요.','Full-group tags excluded. Top 5 spans all years.','24人全員のタグは除きます。上位5組は全期間。')}</small></div>
+ <div className="recTools pairActions">
+ <select aria-label={L('케미 연도','Pair year','ケミ年')} value={year} onChange={e=>choose(e.target.value)}><option value="">{L('모든 연도','All years','全年')}</option>{[...new Set([...years,...(year?[year]:[])])].map(y=><option key={y}>{y}</option>)}</select>
+ <button aria-expanded={openScenes} onClick={()=>{toggle(!openScenes);if(!openScenes)setTimeout(()=>document.querySelector('.sceneAnchor')?.scrollIntoView({block:'start'}),60)}}>{openScenes?L('장면 접기','Hide moments','閉じる'):L('장면 찾기','Find moments','シーン検索')}</button></div>
+ <h4>{L('최근 영상','Recent videos','最近の動画')}{selected.length>0&&<a className="pairBrowse" ref={browse} onClick={remember} href={href('media','all',{member:left,with:right,...(year?{year}:{}),...(duets?{duet:'1'}:{})})}>{L('전체 보기','View all','すべて見る')} ↗</a>}</h4>
+ {selected.slice(0,3).map(v=><button className="pairClip" key={v.id} onClick={()=>play(v)}><span><time>{v.date||'—'}</time>{recordText(v.title)}</span><Faces members={foreground(v.members,[left,right])} limit={2}/>▷</button>)}
+ {!selected.length&&<p>{L('공동 영상 기록이 없어요','No shared videos','共演記録なし')}</p>}
  <h4>{nameFor(left)}　/　TOP 5</h4>
  <div className="pairTop">{top.map(({id,p})=><button key={id} aria-pressed={right===id} onClick={()=>pick(left,id)}>{nameFor(id)} <b>{p[bucket].length}</b></button>)}</div>
  </div></div>
 
+ {openScenes&&<div className="sceneAnchor"><Suspense fallback={<progress/>}><PairScenes key={left+right+String(duets)} left={left} right={right} clips={clips} years={years} year={year} choose={choose}/></Suspense></div>}
  {playing&&<VideoModal video={playing} onClose={()=>play(undefined)}/>}
  </section>
 }
