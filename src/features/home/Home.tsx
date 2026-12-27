@@ -106,6 +106,7 @@ function Overview() {
       <a href={href('media','badge-war')}><Swords size={18} aria-hidden/><span>BADGE WAR</span><span>{t('시즌별 회차와 게임 기록')}</span></a>
       <a href={href('archive','era')}><BookOpen size={18} aria-hidden/><span>ERA REPLAY</span><span>{t('활동기 다시 보기')}</span></a>
       <a href={href('archive','era',{view:'guide'})}><BookOpen size={18} aria-hidden/><span>{t('입덕 가이드')}</span><span>{t('FIRST VISIT')}</span></a>
+      <a href={href("media","vault")}><BookOpen size={18} aria-hidden/><span>WAV+</span><span>THE 24TH ARCHIVE</span></a>
     </nav>
     {expanded&&<>
     {backToPair?<div className="wrap"><Suspense fallback={<progress/>}><Universe/></Suspense></div>:<DeferredRegion className="wrap"><Universe/></DeferredRegion>}

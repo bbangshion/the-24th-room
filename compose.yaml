@@ -1,0 +1,73 @@
+name: wav15
+x-wav: &wav
+  image: the-24th-archive:15-rc1
+  build:
+    context: .
+    dockerfile: Dockerfile.wav15
+    args:
+      VITE_WAV_URL: ${VITE_WAV_URL:-}
+      VITE_WAV_PUBLIC: ${VITE_WAV_PUBLIC:-}
+      SITE_URL: ${SITE_URL:-http://127.0.0.1:8080/}
+  env_file:
+    - path: ./vault/private/settings.env
+      required: false
+  environment: &runtime
+    DATABASE_URL: postgresql://wav:${POSTGRES_PASSWORD:-local-dev-only}@db:5432/wav
+  volumes:
+    - ./vault/private:/inputs:ro
+  restart: unless-stopped
+  depends_on:
+    init:
+      condition: service_completed_successfully
+  security_opt:
+    - no-new-privileges:true
+services:
+  db:
+    image: postgres:16-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: wav
+      POSTGRES_USER: wav
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-only}
+    volumes:
+      - wav-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wav -d wav"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+  init:
+    <<: *wav
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["sh","-ec","python -m vault init && python -m vault seed && python -m vault audit"]
+  web:
+    <<: *wav
+    environment:
+      <<: *runtime
+      SERVE_BUILD: "1"
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/v1/catalog/health',timeout=8).close()"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+  worker:
+    <<: *wav
+    command: ["python","-m","vault","daemon","worker"]
+  audit:
+    <<: *wav
+    command: ["python","-m","vault","daemon","audit"]
+  instagram:
+    <<: *wav
+    profiles: ["instagram"]
+    command: ["python","-m","vault","daemon","instagram"]
+  youtube:
+    <<: *wav
+    profiles: ["youtube"]
+    command: ["python","-m","vault","daemon","youtube"]
+volumes:
+  wav-pg:

@@ -4,3 +4,12 @@ museum/dist/
 playwright-report/
 test-results/
 .sync-work/
+
+__pycache__/
+*.pyc
+.venv/
+.env
+.env.*
+!.env.example
+vault/private/
+*.local

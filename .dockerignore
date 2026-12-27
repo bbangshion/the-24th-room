@@ -1,0 +1,16 @@
+.git
+.github
+**/node_modules
+**/dist
+**/__pycache__
+**/*.pyc
+**/*.env*
+**/.env*
+**/*.local
+**/*.zip
+**/*.pem
+**/*.key
+**/.sync-work
+vault/private
+playwright-report
+test-results

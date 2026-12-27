@@ -1,0 +1,644 @@
+.v15 {
+  --v-gap: clamp(12px, 2vw, 22px);
+  font: inherit;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.55;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  min-width: 0;
+  max-width: 100%;
+}
+.v15 * {
+  min-width: 0;
+  box-sizing: border-box;
+}
+.v15 :is(button, input, select, a, summary) {
+  font: inherit;
+  color: inherit;
+  max-width: 100%;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+.v15 :is(button, summary, a) {
+  cursor: pointer;
+}
+.v15 button,
+.v15 input:not([type='range']),
+.v15 select {
+  padding: 9px 13px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.v15 :is(button[aria-pressed='true'], button:hover:enabled) {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.v15 :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.v15 button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.v15 button.vPrimary {
+  background: var(--button);
+  color: var(--button-ink);
+  font-weight: 600;
+}
+.v15 .vPrimary:hover:enabled {
+  background: var(--panel);
+}
+.v15 a {
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+  text-decoration: none;
+}
+.v15 :is(h2, h3, p, dl) {
+  margin: 0;
+}
+.v15 h2 {
+  font-size: clamp(24px, 3vw, 36px);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+}
+.v15 h3 {
+  font-size: clamp(17px, 1.7vw, 21px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  margin: 20px 0 12px;
+}
+.v15 :is(p, small, dt, label) {
+  color: var(--muted);
+  font-size: 13px;
+}
+.v15 p {
+  margin: 12px 0 20px;
+  line-height: 1.8;
+}
+.v15 small {
+  display: block;
+  line-height: 1.5;
+}
+.v15 :is(progress, input) {
+  accent-color: var(--accent);
+}
+.v15 progress {
+  width: 100%;
+}
+.vNav,
+.vRow,
+.vFilters,
+.vHead,
+.vControls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.vNav {
+  border-block: 1px solid var(--line);
+  gap: 0 16px;
+  padding: 6px 0;
+}
+.v15 .vNav a {
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+}
+.v15 .vNav a[aria-current='page'] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.vHead {
+  justify-content: space-between;
+  margin: 24px 0;
+}
+.vFilters {
+  gap: 12px;
+  align-items: end;
+}
+.vFilters label {
+  flex: 1 1 135px;
+  display: grid;
+  gap: 6px;
+  max-width: 100%;
+}
+.vFilters label:first-child {
+  flex-basis: 185px;
+}
+.vFilters label :is(input, select) {
+  width: 100%;
+  font-size: 16px;
+  color: var(--ink);
+  height: 46px;
+}
+.v15 .vFilters button {
+  min-height: 46px;
+}
+.v15 details {
+  border-block: 1px solid var(--line);
+  margin: 18px 0;
+  padding: 6px 0;
+}
+.v15 summary {
+  line-height: 44px;
+  color: var(--accent);
+}
+.vCount {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 8px 0;
+}
+.vScroll {
+  height: min(72svh, 810px);
+  overflow: auto;
+  overflow-anchor: none;
+  scrollbar-width: thin;
+  padding-right: 3px;
+}
+.vTiles {
+  display: grid;
+  gap: var(--v-gap);
+  width: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 3px 3px var(--v-gap);
+}
+.v15 .vTile {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  text-align: left;
+  border-radius: 10px;
+}
+.vThumb {
+  display: block;
+  aspect-ratio: 4/5;
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--panel);
+}
+.vThumb > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.vThumb > :last-child {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  color: #fff;
+  background: rgb(18 18 18 / 0.78);
+  font-size: 12px;
+}
+.vMissing {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--panel-top);
+  font:
+    italic 32px Georgia,
+    serif;
+  color: var(--soft);
+}
+.v15 .vTile b,
+.v15 .vQueue small,
+.v15 .vCue small {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+.vCast {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+.vCast img {
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+dialog.modal.vDialog {
+  width: min(730px, 96vw);
+  max-height: 94dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.vDialog .modal-content {
+  min-width: 0;
+}
+.vDialog .modal-content > header h2 {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.vFrame {
+  width: 100%;
+  text-align: center;
+}
+.vFrame iframe,
+.vFrame video,
+.vSplit video {
+  border: 0;
+  width: 100%;
+  max-height: 62svh;
+  display: block;
+  object-fit: contain;
+  background: #101011;
+  border-radius: 10px;
+  min-height: 202px;
+}
+.vFrame iframe {
+  aspect-ratio: 16/9;
+}
+.vFrame iframe[title='Instagram'] {
+  height: 60svh;
+  background: white;
+}
+.vFrame .vMovie video:not(.vSound),
+.vImage[data-zoom='false'] {
+  touch-action: pinch-zoom;
+}
+.v15 video.vSound {
+  height: 1px;
+  min-height: 1px;
+}
+.vSoundArt,
+.vImage {
+  max-height: 60svh;
+  overflow: auto;
+}
+.vImage[data-zoom='false'] img {
+  height: auto;
+  max-height: 59svh;
+  object-fit: contain;
+}
+.v15 .vSoundArt img {
+  display: block;
+  max-height: 32svh;
+  object-fit: contain;
+  width: 100%;
+}
+.vDialog .vRow,
+.vControls {
+  justify-content: center;
+}
+.vControls button,
+.v15 .vDots button,
+.vCards button {
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  min-width: 44px;
+}
+.vControls input {
+  flex: 1;
+  min-width: 96px;
+}
+.v15 .vCaption {
+  white-space: pre-line;
+  font-size: 15px;
+}
+.vSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(270px, 1fr);
+  gap: var(--v-gap);
+}
+.vQueue {
+  overflow: auto;
+  max-height: 72svh;
+}
+.vQueue > strong {
+  display: block;
+  padding: 12px 0;
+}
+.v15 .vQueue button,
+.v15 .vCue {
+  display: grid;
+  grid-template-columns: minmax(74px, 30%) minmax(0, 1fr);
+  width: 100%;
+  gap: 12px;
+  text-align: left;
+  align-items: center;
+  border-radius: 0;
+  border-width: 0 0 1px;
+  background: transparent;
+  padding: 14px 4px;
+  font-size: 14px;
+}
+.v15 .vQueue img,
+.v15 .vQueue .vMissing,
+.v15 .vJourney img,
+.v15 .vJourney .vMissing {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.v15 .vQueue small,
+.v15 .vCue small {
+  font-size: 12px;
+  margin-top: 5px;
+}
+.v15 .vPoster {
+  display: block;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  background: transparent;
+  border: none;
+}
+.vPoster img,
+.vPoster .vMissing {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/9;
+  object-fit: contain;
+  background: var(--panel);
+  border-radius: 10px;
+}
+.v15 .vCue {
+  grid-template-columns: 104px minmax(0, 1fr);
+}
+.vCue b {
+  font-size: 13px;
+  color: var(--accent);
+}
+.vPeople,
+.vCards,
+.vMetrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(132px, 100%), 1fr));
+  gap: 12px;
+}
+.vPeople {
+  grid-template-columns: repeat(12, 1fr);
+  gap: 7px;
+}
+.v15 .vPeople button {
+  display: grid;
+  justify-items: center;
+  font-size: 13px;
+  gap: 5px;
+  padding: 6px 0;
+}
+.vPeople img {
+  width: min(48px, 82%);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.vHeat {
+  overflow: auto;
+  max-height: 44svh;
+  padding-bottom: 8px;
+}
+.vHeat > div {
+  display: flex;
+  width: max-content;
+  gap: 5px;
+  align-items: center;
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+.vHeat strong {
+  width: 100px;
+  position: sticky;
+  left: 0;
+  background: var(--ground);
+}
+.v15 .vHeat button {
+  width: 66px;
+  padding: 7px;
+}
+.vHeat b {
+  display: block;
+  font-size: 16px;
+}
+.vJourney > div {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 0;
+  border-top: 1px solid var(--line);
+}
+.v15 .vJourney button {
+  display: grid;
+  grid-template-columns: minmax(75px, 20%) 1fr;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.vMonth {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  gap: 3px;
+}
+.v15 .vMonth button {
+  padding: 6px 0;
+  border-radius: 6px;
+  min-height: 58px;
+}
+.vMonth small {
+  color: var(--accent);
+  font-size: 12px;
+}
+.vEvent {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+.vEvent > div {
+  flex: 1 1 140px;
+  font-size: 14px;
+}
+.v15 .vMetrics {
+  margin: 16px 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+}
+.vMetrics div {
+  padding: 16px;
+  background: var(--panel);
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.vMetrics dd {
+  margin: 5px 0 0;
+  line-height: 1.3;
+  font-size: clamp(19px, 2vw, 26px);
+  font-weight: 500;
+}
+.vChart {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 4px;
+  overflow: auto;
+}
+.v15 .vChart button {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  min-width: 46px;
+  padding: 6px 0;
+  font-size: 13px;
+}
+.vChart i {
+  background: var(--accent);
+  width: 44%;
+}
+.vCards {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+.vCards img,
+.vCards .vMissing {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2/3;
+  object-fit: contain;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+.vCards b {
+  display: block;
+  font-size: 14px;
+}
+.vCards > div {
+  display: flex;
+  flex-direction: column;
+}
+.vCards .vRow {
+  margin-top: auto;
+  padding-top: 8px;
+  justify-content: space-between;
+}
+@media (max-width: 940px) {
+  .vPeople {
+    grid-template-columns: repeat(8, 1fr);
+  }
+}
+@media (max-width: 720px) {
+  .vSplit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vPeople {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .vJourney > div {
+    grid-template-columns: 1fr;
+  }
+  .vChart {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .v15 .vChart button {
+    min-width: 0;
+  }
+  .vControls small {
+    order: 5;
+    width: 100%;
+  }
+  .v15 .vMetrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .vMetrics div {
+    padding: 12px;
+  }
+  .vNav {
+    gap: 0 13px;
+  }
+  .v15 .vNav a {
+    font-size: 13px;
+  }
+  .vFilters {
+    gap: 8px;
+  }
+  .vFilters label,
+  .vFilters label:first-child {
+    flex-basis: 130px;
+  }
+}
+@media (max-width: 400px) {
+  .vPeople {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .vCards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .vCards .vRow button {
+    padding: 4px;
+  }
+  .vCards .vRow {
+    gap: 3px;
+  }
+  .v15 .vCue {
+    grid-template-columns: 1fr;
+  }
+  .v15 .vMonth small {
+    font-size: 11px;
+  }
+  .v15 .vFilters label {
+    flex-basis: 130px;
+  }
+  .v15 .vFilters label:has(input[type='search']) {
+    flex-basis: 100%;
+  }
+}
+
+.v15 .vTile .vThumb > .vMissing {
+  font-size: 25px;
+}
+.v15 .vPrimary:disabled {
+  cursor: default;
+}
+@media (max-width: 480px) {
+  .vNav {
+    flex-wrap: nowrap;
+    overflow: auto;
+    scrollbar-width: thin;
+    gap: 0 17px;
+  }
+  .vNav a {
+    white-space: nowrap;
+    flex: none;
+  }
+  .v15 .vNav a {
+    font-size: 14px;
+  }
+  .v15 .vNav a[aria-current='page'] {
+    font-weight: 600;
+  }
+}

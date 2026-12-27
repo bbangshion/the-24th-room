@@ -25,6 +25,7 @@ import { recordIndex, searchText, sortedOptions } from '../../data/search'
 import { useGravityFeed } from '../../data/CompetitionFeeds'
 import BroadcastArchive from './BroadcastArchive'
 import BadgeWar from '../badgewar/BadgeWar'
+const Vault=lazy(()=>import("../vault/Vault"))
 const InstagramPosts=lazy(()=>import('../instagram/InstagramPosts'))
 registerCopy({
   '두 명만 태그':['Two tags only','2人タグのみ'],'같이 나온 멤버':['Co-star','共演メンバー'],'영상 유형':['Format','映像形式'],'케미 지도':['Pair map','ケミマップ'],
@@ -38,7 +39,7 @@ registerCopy({
 const Coverage=lazy(()=>import('../records/Coverage'))
 const ShowRecord=lazy(()=>import('../records/ShowRecord'))
 const TV=lazy(()=>import('../wav70/TV'))
-const tabs=[['all','전체'],['tv','WAV TV'],['official','공식 콘텐츠'],['personal','멤버 전용'],['project','유닛·프로젝트'],['fanmade','팬메이드'],['signal','SIGNAL'],['stage','음악방송 무대'],['fancam','직캠'],['other-stage','그 외 무대'],['latest','공식 최신 피드'],['instagram','공식 인스타그램'],['badge-war','BADGE WAR'],['saved','보관함'],['watched','시청 완료']] as const
+const tabs=[['all','전체'],['tv','WAV TV'],['official','공식 콘텐츠'],['personal','멤버 전용'],['project','유닛·프로젝트'],['fanmade','팬메이드'],['signal','SIGNAL'],['stage','음악방송 무대'],['fancam','직캠'],['other-stage','그 외 무대'],['latest','공식 최신 피드'],['instagram','공식 인스타그램'],['vault','WAV+'],['badge-war','BADGE WAR'],['saved','보관함'],['watched','시청 완료']] as const
 const all = ['all','전체'] as const
 function videoKey(row:Video){
   return videoSearchKey(row,recordIndex(row))+' '+searchText(row.series==='hayeon'?'마법소녀 정하연 '+row.channel:row.channel||'')+' '+searchText(recordText(row.title))
@@ -145,7 +146,7 @@ export default function Media({route}:{route:IntranetRoute}) {
   const mode=route.part==='record'?'record':tabs.some(([id])=>id===route.part)?route.part!:'all'
   return <div className="wrap page media-page"><Heading art={<SectionArt kind="media"/>} tag="SCREENING ROOM" title="Signal & Media" description={t('오늘은 시그널 한 편 볼까요? 무대랑 직캠도 모아뒀어요')}/>
     <nav className="tabs route-tabs" aria-label={t('미디어 메뉴')}>{tabs.map(([id,label])=><a key={id} aria-current={id===mode||id==='stage'&&mode==='record'?'page':undefined} href={href('media',id)}>{t(label)}</a>)}</nav>
-    <div className="feature-body">{mode==='record'?<Suspense fallback={<progress/>}><ShowRecord id={route.query.get('event')||''}/></Suspense>:mode==='tv'?<Suspense fallback={<progress/>}><TV key={route.query.toString()} query={route.query}/></Suspense>:mode==='badge-war'?<BadgeWar params={route.query}/>:mode==='instagram'?
+    <div className="feature-body">{mode==='vault'?<Suspense fallback={<progress/>}><Vault query={route.query}/></Suspense>:mode==='record'?<Suspense fallback={<progress/>}><ShowRecord id={route.query.get('event')||''}/></Suspense>:mode==='tv'?<Suspense fallback={<progress/>}><TV key={route.query.toString()} query={route.query}/></Suspense>:mode==='badge-war'?<BadgeWar params={route.query}/>:mode==='instagram'?
       <Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><InstagramPosts/></Suspense>:
       <MediaIndex key={mode+route.query.toString()} mode={mode} params={route.query}/>}</div>
   </div>

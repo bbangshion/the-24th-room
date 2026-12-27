@@ -1,3 +1,4 @@
+import {record as log15} from './record15'
 import { useSyncExternalStore } from 'react'
 import { memberIndex } from '../data/catalog'
 import { kstDay, validDay } from './dates'
@@ -141,6 +142,8 @@ export function toggleItem(field: Collection, id: string, aliases?:string[]) {
     else next[id]=kstDay()
     return {...state,[field]:next}
   },field==='stamps')
+  if((field==='watched'||field==='saved')&&ytId(id))
+    void log15(field==='watched'?(current.watched[id]?'watch':'unwatch'):(current.saved[id]?'save':'unsave'),'youtube:'+id)
 }
 export function flagRoom(id: MemberId, stamp = false) {
   if (!roomId(id)) return
@@ -149,6 +152,7 @@ export function flagRoom(id: MemberId, stamp = false) {
 export function setTheme(theme: WavState['theme']) { update(state=>({...state,theme})) }
 export function setSince(since: string) { if (since==='' || (validDay(since) && since<=kstDay())) update(state=>({...state,since})) }
 export function toggleFavorite(id: MemberId) {
+  if(roomId(id))void log15(current.favorites.includes(id)?"unfavorite":"favorite",id)
   if (roomId(id)) update(state=>({...state,favorites:state.favorites.includes(id)?state.favorites.filter(x=>x!==id):[...state.favorites,id]}))
 }
 export function issueTicket(name: string, room?: MemberId) {
