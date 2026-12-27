@@ -1,0 +1,95 @@
+name: WAV15 Supabase Import v2
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Check rolls back. Import commits to an empty archive.
+        type: choice
+        required: true
+        default: check
+        options: [check, import]
+permissions:
+  contents: read
+concurrency:
+  group: wav15-first-import
+  cancel-in-progress: false
+jobs:
+  catalog:
+    if: github.ref_name == github.event.repository.default_branch && github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare catalog
+        run: |
+          test -f vault/app/db.py
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/vault-events.mjs > "$RUNNER_TEMP/events.json"
+          python -m pip install 'psycopg[binary]==3.3.11'
+      - name: Connect and verify v15
+        env:
+          DATABASE_URL: ${{ secrets.WAV_DATABASE_URL }}
+          MODE: ${{ inputs.mode }}
+          VAULT_EVENTS: ${{ runner.temp }}/events.json
+        run: |
+          python - <<'PY'
+          import sys,os,psycopg
+          from psycopg.rows import dict_row
+          from psycopg.conninfo import conninfo_to_dict
+          from vault.app.db import ingest
+          mode=os.environ['MODE']
+          if mode not in ('check','import'):sys.exit('Invalid mode')
+          url=os.getenv('DATABASE_URL','').strip()
+          if not url:sys.exit('::error::MISSING_SECRET WAV_DATABASE_URL')
+          phase='URI'
+          try:
+              if not url.startswith(('postgresql://','postgres://')):sys.exit('::error::URI_FORMAT')
+              cfg=conninfo_to_dict(url)
+              host=cfg.get('host','')
+              if not host.endswith('.pooler.supabase.com') or cfg.get('port','5432')!='5432':
+                  sys.exit('::error::SESSION_POOLER_5432')
+              if not cfg.get('user','').startswith('postgres.'):sys.exit('::error::POOLER_USERNAME')
+              if not cfg.get('password') or '[YOUR-PASSWORD]' in cfg['password']:sys.exit('::error::PASSWORD_PLACEHOLDER')
+              params={k:cfg[k] for k in ('host','user','password','dbname','port') if k in cfg}
+              phase='connection'
+              with psycopg.connect(**params,sslmode='require',connect_timeout=25,autocommit=True,prepare_threshold=None,row_factory=dict_row) as db, db.transaction(force_rollback=mode=='check'):
+                  print('CONNECTION OK',flush=True)
+                  phase='schema'
+                  db.execute('set local search_path=wav15,pg_catalog')
+                  db.execute("set local lock_timeout='15s'")
+                  db.execute("set local statement_timeout='300s'")
+                  db.execute("select pg_advisory_xact_lock(hashtext('seed15'))")
+                  n = db.execute("select count(*) n from information_schema.tables where table_schema='wav15' and table_type='BASE TABLE'").fetchone()['n']
+                  if n < 23: sys.exit('Install the wav15 schema first')
+                  if mode=='import':
+                      for table in ('posts','members','objekts','events','accounts','stages'):
+                          if db.execute(f'select 1 from wav15.{table} limit 1').fetchone():
+                              sys.exit('Initial import stopped. Existing rows in '+table)
+                  phase = 'catalog'
+                  totals = ingest(db)
+                  phase = 'verification'
+                  for table,key,minimum in [('posts','id',35779),('media_items','post,sequence_index',35901),('members','id',24),('objekts','id',12470),('events','id',411)]:
+                      count = totals[table]
+                      if count < minimum: sys.exit('Source below RC1 baseline: '+table)
+                      missing = db.execute(f'select {key} from tmp_{table} except select {key} from wav15.{table} limit 1').fetchone()
+                      if missing: sys.exit('Missing keys: '+table)
+                      print(table,count)
+                  phase = 'transaction end'
+          except Exception as exc:
+              message=str(exc).lower()
+              label='URI_FORMAT' if phase=='URI' else 'UNCLASSIFIED'
+              for pattern,code in [('tenant or user','PROJECT_OR_USER'),('password authentication','AUTH_FAILED'),('authentication failed','AUTH_FAILED'),('not translate','DNS'),('resolve','DNS'),('network is unreachable','NETWORK'),('timeout','TIMEOUT'),('timed out','TIMEOUT'),('refused','REFUSED'),('too many','POOL_LIMIT'),('max client','POOL_LIMIT'),('certificate','TLS'),('ssl','TLS'),('permission denied','PERMISSION'),('circuit breaker','AUTH_COOLDOWN'),('not allowed','ACCESS_RESTRICTED')]:
+                  if pattern in message:
+                      label=code
+                      break
+              sys.exit(f"::error::{phase} / {label} / {type(exc).__name__} / {getattr(exc,'sqlstate',None)}")
+          print('CHECK OK - rolled back' if mode=='check' else 'IMPORT OK - committed')
+          PY
