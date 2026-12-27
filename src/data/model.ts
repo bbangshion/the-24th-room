@@ -46,6 +46,11 @@ interface Linkable {
 }
 
 export interface Photo extends Linkable, ImageRef {
+  evidence?:string
+  sameAs?:string
+  dateBasis?:'blog'
+  publishedSource?:string
+  albumOriginal?:string
   kind: 'photo'
   collection?: 'concept' | 'editorial' | 'archive' | 'stage' | 'behind' | 'polaroid' | 'twitter' | 'x-post' | 'instagram' | 'sns' | 'fan' | 'official'
   gallery?: string
@@ -70,6 +75,7 @@ export interface BroadcastCut {
   cut:'stage'|'group'|'focus'
 }
 export interface Video extends Linkable {
+  evidence?:string
   catalogGenre?:string
   memberBasis?:string
   shortForm?:boolean

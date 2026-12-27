@@ -1,5 +1,5 @@
 import {useMoment} from '../features/records/resume'
-import {useEffect} from 'react'
+import {lazy,Suspense,useEffect} from 'react'
 import { activityTitle, memberName, memberNames, recordText } from '../i18n/records'
 import { getLocale,sourceCopy,t,registerCopy } from '../i18n/locale'
 import type { ReactNode } from 'react'
@@ -41,23 +41,22 @@ export function PhotoCard({ photo, open }: {photo:Photo;open:()=>void}) {
   const first=memberIndex.get(photo.members[0])
   return <article className="media-card photo-card">
     <button type="button" className="media-hit" onClick={open} aria-label={t('{0} 열기',recordText(photo.title))}><LazyImage src={photo.image} backup={photo.original} alt={recordText(photo.title)} accent={first?.room.accent} label={t('원문 보기')}/></button>
-    <div className="media-info"><div className="mini-meta">{recordText(photo.era) || (photo.reference?t('원문 아카이브'):t('PHOTO'))}<span>{photo.date?dateText(photo.date):photo.year?t('{0}년',photo.year):''}</span></div>
-      <h3><button type="button" onClick={open}>{recordText(photo.title)}</button></h3></div>
+    <div className="media-info"><div className="mini-meta">{recordText(photo.era) || (photo.reference?t('원문 아카이브'):t('PHOTO'))}<span>{photo.date&&(photo.dateBasis==='blog'||photo.origin==='official-blog'||photo.origin==='chemi-album')?t('게시일')+' ':''}{photo.date?<time>{dateText(photo.date)}</time>:photo.year?t('{0}년',photo.year):''}</span></div>
+      <h3><button type="button" onClick={open}><span>{recordText(photo.title)}</span></button></h3></div>
   </article>
 }
-export function PhotoModal({ photo, onClose }: {photo:Photo;onClose:()=>void}) {
+const PhotoView=lazy(()=>import('../features/records/PhotoView'))
+const Correction=lazy(()=>import('../features/records/Correction'))
+export function PhotoModal({onClose,...props}:import('../features/records/PhotoView').PhotoProps&{onClose:()=>void}){
+  const {photo}=props
   useEffect(()=>{void import('../app/activity').then(m=>m.openMedia('photo')).catch(()=>{})},[photo.id])
   return <Modal label={recordText(photo.title)} onClose={onClose} className="photo-modal">
-    <LazyImage src={photo.high || photo.original || photo.image} backup={photo.image} alt={recordText(photo.title)} label={t('원문 보기')} accent={memberIndex.get(photo.members[0])?.room.accent}/>
-    <div className="photo-caption"><div>{photo.credit && <p>{recordText(photo.credit)}</p>}<small>{photo.date?dateText(photo.date):photo.year?t('{0}년',photo.year):t('날짜 미상')}{photo.reference && t(' · 원문 아카이브 표기')}</small></div>
-      <div className="photo-references">
-        {photo.original&&photo.original!==photo.source&&<TextLink href={photo.original} external>{t('큰 사진 보기')}</TextLink>}
-        <TextLink href={photo.source} external>{t('원문 보기')}</TextLink>
-        {photo.gallery&&photo.gallery!==photo.source&&<TextLink href={photo.gallery} external>{t('보관처')}</TextLink>}
-      </div></div>
+    <Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><PhotoView {...props}/></Suspense>
   </Modal>
 }
 registerCopy({
+  '태그 출처':['Tag source','タグの出典'],
+  '같은 날의 사진과 영상':['More from this date','同じ日の写真と動画'],
   '팬 직캠':['Fan-shot','ファン撮影'],
   '방송사 직캠':['Broadcaster','放送局'],
   '같은 채널과 제목의 다른 업로드':['Other uploads with the same title and channel','同じチャンネル・同じタイトルの別の投稿'],
@@ -108,6 +107,11 @@ export function VideoModal({ video,onClose,children,startAt,autoPlay=false }: {a
       {!video.members.length && !!video.tagged?.length && <small>{t('출연 확인 전 ·')+ ' '}{memberNames(video.tagged)}</small>}</div>
       <TextLink href={watchAt(video.id)+(start?'&t='+start+'s':'')} external>{t('YouTube 원문')}</TextLink></div>
     <Cast key={video.id} full video={video}/>
+    <div className="rollContext">
+      {video.evidence&&<TextLink href={video.evidence} external>{t('태그 출처')}</TextLink>}
+      {video.date&&<a href={href('archive','photos',{date:video.date})}>{t('같은 날의 사진과 영상')} ↗</a>}
+    </div>
+    <Suspense fallback={null}><Correction key={video.id} row={video}/></Suspense>
     {getLocale()!=='ko'&&recordText(video.title)!==video.title&&/[가-힣]/u.test(video.title)&&<details className="source-text">
       <summary>{!video.fanFocus&&!video.broadcast&&sourceCopy(video.title)&&t('자동 번역')+' '}{t('원제')}</summary>
       <p lang="ko">{video.title}</p>

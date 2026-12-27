@@ -88,3 +88,22 @@ html{scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 :root .yearRecords .muBar{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;overflow-wrap:anywhere}
 :root .pairSections button{word-break:keep-all}
 :root .live-pulse .eyebrow,.muTitle small{display:none}
+
+/* Keep date tokens, names and captions readable across the archive. */
+:root :is(.page,.modal,.home,.os) :is(h2,h3,h4,.button,.media-info,.recLine,.wavCast a,.mini-meta,.clip40,.recClip,p,.text-link){word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
+:root :is(.page,.modal,.home) :is(h2,h3,h4){text-wrap:balance}
+:root :is(.page,.modal,.home) :is(p,.recHint){text-wrap:pretty}
+:root :is(.first14,.clip40,.photo-caption,.recLine) time,:root .mini-meta>span{display:inline-block;word-break:keep-all;white-space:normal;overflow-wrap:normal;max-width:100%;font-variant-numeric:tabular-nums}
+:root :is(.first14,.photo-caption,.recLine) time{white-space:nowrap}
+:root .journal40 a.recLine,:root .recScenes a.recLine{display:flex;align-items:center;min-height:44px;line-height:1.6;color:var(--accent)}
+:root .media-card .mini-meta{align-items:baseline;flex-wrap:wrap;min-width:0}
+:root .media-card .mini-meta>span{font-size:clamp(11px,.85vw,13px);text-wrap:balance}
+:root .media-card .media-info h3 button{width:100%;min-width:0;min-height:44px;line-height:1.48;text-align:start;overflow-wrap:anywhere}
+:root .media-card .media-info h3{display:block;overflow:visible}
+:root .media-card.photo-card h3 button>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-height:2.96em;overflow:hidden}
+:root .media-card.photo-card h3 button:focus-visible>span{max-height:none;-webkit-line-clamp:unset}
+:root .modal .modal-content>header h2{white-space:normal;overflow-wrap:anywhere;line-height:1.45;min-width:0;max-height:none;display:block}
+:root .modal .modal-content>header .icon-button{flex:none;width:44px;height:44px}
+:root .modal .photo-caption>div{min-width:0;max-width:100%;overflow-wrap:anywhere}
+:root .modal .photo-references a{min-height:44px}
+:root :lang(ja) :is(.page,.modal,.home) :is(h2,h3,h4,.button,.media-info,.recLine,.mini-meta,.recClip,p,.text-link){word-break:normal}

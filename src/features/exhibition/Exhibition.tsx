@@ -127,7 +127,7 @@ function IndividualRoom({member,openTicket}:{member:Member;openTicket:()=>void})
       <div className="room-gallery media-grid">{record.map(photo=><PhotoCard key={photo.id} photo={photo} open={()=>setSelection(photo)}/>)}</div>
       {essay.length>0&&<details className="outline-details"><summary>{t('큐레이터 노트')}</summary>{essay.map(line=><p key={line}>{recordText(line)}</p>)}</details>}
     </section>
-    {selection && <PhotoModal photo={selection} onClose={()=>setSelection(null)}/>}
+    {selection && <PhotoModal photo={selection} photos={record} select={setSelection} onClose={()=>setSelection(null)}/>}
   </div>
 }
 

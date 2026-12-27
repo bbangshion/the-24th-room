@@ -56,14 +56,22 @@ function Portraits({member,photos:catalogue,fallback=false}:{member:Member;photo
   const [selected,setSelected]=useState<Photo|null>(null)
   const filters=useMemo(()=>{
     const groups = new Map<PhotoGroup,number>()
+    const ids=new Set<string>()
+    const seen=new Set<string>()
     const byId = new Map<string,PhotoGroup[]>()
     for(const p of photos) {
       const tags=photoGroups(p)
       byId.set(p.id,tags)
-      for(const key of tags)groups.set(key,(groups.get(key)??0)+1)
+      const id=p.sameAs||p.id
+      ids.add(id)
+      for(const key of tags){
+        const pair=key+'/'+id
+        if(!seen.has(pair))groups.set(key,(groups.get(key)??0)+1)
+        seen.add(pair)
+      }
     }
     const years=[...new Set(photos.map(p=>p.date?.slice(0,4) || p.year || '').filter(Boolean))].sort().reverse()
-    return {byId,groups,years,eras:sortedOptions(photos.map(p=>p.era))}
+    return {byId,groups,years,total:ids.size,eras:sortedOptions(photos.map(p=>p.era))}
   },[photos])
   const items=useMemo(()=>photos.filter(p=>
     (dateMode==='all'||(dateMode==='known'?!!p.date:!p.date)) &&
@@ -83,7 +91,11 @@ function Portraits({member,photos:catalogue,fallback=false}:{member:Member;photo
     if(!x||!y)return x?-1:y?1:a.title.localeCompare(b.title,'en',{numeric:true})
     return (sort==='oldest'?-1:1)*y.localeCompare(x) || a.title.localeCompare(b.title,'en',{numeric:true})
   }),[photos,filters,group,era,year,scope,sort,dateMode])
-  const pages=usePagination(items,[member.id,group,era,year,scope,sort,dateMode].join(':'),18)
+  const distinct=useMemo(()=>{
+    const present=new Set(items.map(p=>p.id))
+    return items.filter(p=>!p.sameAs||!present.has(p.sameAs))
+  },[items])
+  const pages=usePagination(distinct,[member.id,group,era,year,scope,sort,dateMode].join(':'),18)
   const handles:string[] = photography.sources[member.id as keyof typeof photography.sources] ?? []
   const labels:Record<PhotoGroup,string>={all:t('전체'),concept:t('프로모션'),editorial:t('화보'),behind:t('비하인드'),stage:t('무대'),social:'SNS',polaroid:t('폴라로이드'),blog:t('공식 블로그 사진'),fan:t('팬 아카이브'),post:t('X 원문'),other:t('기타')}
   const reset=()=>{dates('all');setSort('newest');changeGroup('all');setScope('all');setYear('all');setEra('all')}
@@ -91,7 +103,7 @@ function Portraits({member,photos:catalogue,fallback=false}:{member:Member;photo
     {member.officialPost&&<p className="feed-note"><TextLink href={member.officialPost} external>LOVE&amp;POP pt.2 AndlessX</TextLink></p>}
     <div className="portrait-sources" role="group" aria-label={t('사진 유형')}>
       {(Object.keys(labels) as PhotoGroup[]).map(key=>{
-        const count=key==='all'?photos.length:filters.groups.get(key)
+        const count=key==='all'?filters.total:filters.groups.get(key)
         return <button disabled={!count} type="button" key={key} aria-pressed={group===key} onClick={()=>changeGroup(key)}>{labels[key]} <span>{formatted(count||0)}</span></button>
       })}
     </div>
@@ -104,7 +116,7 @@ function Portraits({member,photos:catalogue,fallback=false}:{member:Member;photo
       <Select label={t('정렬')} value={sort} onChange={setSort} choices={[['portraits',t('개인 사진 먼저')],['newest',t('최신순')],['oldest',t('오래된 순')]]}/>
     </div>
     <FeedNote fallback={fallback}/>
-    <div className="portrait-line"><p className="result-count" aria-live="polite">{formatted(items.length)}{t('점')}</p>
+    <div className="portrait-line"><p className="result-count" aria-live="polite">{formatted(distinct.length)}{t('점')}</p>
       {(sort!=='newest'||dateMode!=='all'||group!=='all'||scope!=='all'||year!=='all'||era!=='all')&&<button type="button" className="text-link" onClick={reset}>{t('필터 초기화')}</button>}</div>
     {!!handles.length&&<details className="portrait-attribution"><summary>{t('팬사이트 사진 더 보기')} X</summary>
       <div>{handles.map(handle=><a key={handle} target="_blank" rel="noopener noreferrer" href={'https://x.com/'+handle+'/media'}>@{handle}</a>)}
@@ -114,8 +126,8 @@ function Portraits({member,photos:catalogue,fallback=false}:{member:Member;photo
       {pages.rows.map(photo=><PhotoCard key={photo.id} photo={photo} open={()=>setSelected(photo)}/>)}
     </div>
     {!items.length&&<Empty>{t('선택한 조건에 맞는 사진이 없어요')}</Empty>}
-    <Pagination page={pages.page} size={pages.size} total={items.length} change={pages.move}/>
-    {selected&&<PhotoModal photo={selected} onClose={()=>setSelected(null)}/>}
+    <Pagination page={pages.page} size={pages.size} total={distinct.length} change={pages.move}/>
+    {selected&&<PhotoModal photo={selected} photos={distinct} select={setSelected} onClose={()=>setSelected(null)}/>}
   </section>
 }
 

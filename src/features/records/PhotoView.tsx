@@ -1,0 +1,74 @@
+import {useEffect,useRef} from 'react'
+import {Bookmark,ChevronLeft,ChevronRight} from 'lucide-react'
+import {dateText} from '../../app/dates'
+import {href} from '../../app/routes'
+import {memberIndex} from '../../data/catalog'
+import type {Photo} from '../../data/model'
+import {nameFor,recordText} from '../../i18n/records'
+import {t} from '../../i18n/locale'
+import {LazyImage,TextLink} from '../../components/ui'
+import {L,storageWarning} from '../os/common'
+import {keepPhoto,useRoll} from './roll'
+import Correction from './Correction'
+import './roll.css'
+
+export type PhotoProps={photo:Photo; photos?:Photo[]; select?:(p:Photo)=>void}
+export default function PhotoView({photo:p,photos,select}:PhotoProps){
+ const {ids,volatile}=useRoll()
+ const saved=ids.includes(p.sameAs||p.id)
+ const start=useRef<[number,number]|null>(null)
+ const index=photos?.findIndex(x=>x.id===p.id)??-1
+ const canPage=!!photos&&!!select&&photos.length>1&&index>=0
+ const move=(by:number)=>{
+  if(canPage&&photos[index+by])select(photos[index+by])
+ }
+ useEffect(()=>{
+  if(!canPage)return
+  function step(e:KeyboardEvent){
+   if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||(e.target instanceof Element&&e.target.closest('input,select,textarea,[contenteditable]')))return
+   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}
+  }
+  document.addEventListener('keydown',step)
+  return ()=>document.removeEventListener('keydown',step)
+ })
+ const stamp=p.date?dateText(p.date):p.year?t('{0}년',p.year):t('날짜 미상')
+ return <>
+ <div className="rollFrame" onTouchStart={e=>{start.current=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null}}
+  onTouchCancel={()=>{start.current=null}}
+  onTouchEnd={e=>{
+    const point=start.current;start.current=null
+    if(!point||e.touches.length||!e.changedTouches[0]||(window.visualViewport?.scale??1)>1.05)return
+    const dx=e.changedTouches[0].clientX-point[0],dy=e.changedTouches[0].clientY-point[1]
+    if(Math.abs(dx)>54&&Math.abs(dx)>1.8*Math.abs(dy))move(dx>0?-1:1)
+  }}>
+  <LazyImage key={p.id} src={p.albumOriginal||p.high||p.original||p.image} backup={p.image} alt={recordText(p.title)} label={t('원문 보기')} accent={memberIndex.get(p.members[0])?.room.accent}/>
+ </div>
+ <div className="rollBar">
+ {canPage&&<div role="group" aria-label={L('사진 넘기기','Browse photos','写真をめくる')}>
+  <button type="button" disabled={!index} aria-label={L('이전 사진','Previous photo','前の写真')} onClick={()=>move(-1)}><ChevronLeft size={19}/></button>
+  <span aria-live="polite">{index+1} / {photos.length}</span>
+  <button type="button" disabled={index===photos.length-1} aria-label={L('다음 사진','Next photo','次の写真')} onClick={()=>move(1)}><ChevronRight size={19}/></button>
+ </div>}
+ <button type="button" onClick={()=>keepPhoto(p)} aria-pressed={saved}><Bookmark size={16} fill={saved?'currentColor':'none'}/>{saved?L('사진첩에 보관됨','Saved to album','保存済み'):L('사진첩에 보관','Save to album','アルバムに保存')}</button>
+ </div>
+ {volatile&&<p role="alert">{storageWarning()}</p>}
+ <div className="photo-caption">
+  <div>{p.credit&&<p>{recordText(p.credit)}</p>}
+   <small>{p.origin==='official-blog'||p.origin==='chemi-album'||p.dateBasis==='blog'?t('게시일')+' ':''}<time>{stamp}</time></small>
+  </div>
+  <div className="photo-references">
+   {p.albumOriginal&&<TextLink href={p.albumOriginal} external>{L('공식 블로그 사진','Official blog image','公式ブログの写真')}</TextLink>}
+   {p.original&&p.original!==p.source&&<TextLink href={p.original} external>{t('큰 사진 보기')}</TextLink>}
+   <TextLink href={p.source} external>{t('원문 보기')}</TextLink>
+   {p.gallery&&p.gallery!==p.source&&<TextLink href={p.gallery} external>{t('보관처')}</TextLink>}
+   {p.publishedSource&&<TextLink href={p.publishedSource} external>{L('게시일 출처','Date source','公開日の出典')}</TextLink>}
+   {p.evidence&&<TextLink href={p.evidence} external>{L('태그 출처','Tag source','タグの出典')}</TextLink>}
+  </div>
+ </div>
+ <div className="rollContext">
+ {p.members.length?p.members.map(id=><a key={id} href={href('members',id)}>{id} {nameFor(id)}</a>):<span>{L('이 사진의 멤버는 아직 확인하지 못했어요.','Members in this photo are unconfirmed.','この写真のメンバーは未確認です。')}</span>}
+ {p.date&&<a href={href('archive','photos',{date:p.date})}>{L('같은 날의 사진과 영상','More from this date','同じ日の写真と動画')} ↗</a>}
+ </div>
+ <Correction key={p.id} row={p}/>
+ </>
+}

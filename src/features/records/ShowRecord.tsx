@@ -23,7 +23,7 @@ function PersonalCards({id}:{id:string}){
  const [chosen,save,failed]=useLocal<string[]>('show.cards.'+id,[])
  const selected=Array.isArray(chosen)?chosen.filter(k=>!!owned[k]):[]
  return <details className="recordFold" onToggle={e=>toggle(e.currentTarget.open)}>
-  <summary>{L('이 무대와 함께 기억할 내 Objekt','My Objekts for this show','このステージと残すマイObjekt')} · {selected.length}</summary>
+  <summary>{L('이 무대와 함께 간직한 Objekt','My Objekts for this show','このステージと残すマイObjekt')} · {selected.length}</summary>
   <p>{L('직접 고른 소장 카드는 이 기기에만 남아요. 방송 발행 카드와 구분해요.','Personal picks on this device only. No official connection to the show is implied.','端末だけに保存する個人の選択です。番組の公式発行とは別です。')}</p>
   {failed&&<p role="alert">{storageWarning()}</p>}
   {visible&&(Object.keys(owned).length?<CardList selected={selected} save={save}/>:<a className="recordLink" href={href('objekt','catalog')}>{L('먼저 소장 카드를 등록하세요','Add an Objekt first','所持カードを登録')} ↗</a>)}
@@ -57,7 +57,7 @@ function ShowPhotos({event}:{event:Show}){
  {!!images.length&&<section><h3>{L('방송 관련 사진','Show photos','番組関連写真')} · {images.length}</h3><p className="recHint">{L('방송명과 날짜를 출처에서 대조했어요. 사진을 누르면 원문을 볼 수 있어요.','Archive images matched by date and show. Open a photo for its source.','日付と番組名を照合した写真です。写真から出典を確認できます。')}</p>
  <div className="media-grid">{images.slice(0,count).map(p=><PhotoCard photo={p} open={()=>view(p)} key={p.id}/>)}</div>
  {images.length>4&&<button className="recButton" onClick={()=>more(expanded?4:count+12)}>{expanded?L('접기','Less','閉じる'):L('사진 더 보기','More photos','写真をもっと見る')+' · '+count+'/'+images.length}</button>}</section>}
- {photo&&<PhotoModal photo={photo} onClose={()=>view(undefined)}/>}
+ {photo&&<PhotoModal photo={photo} photos={images} select={view} onClose={()=>view(undefined)}/>}
  </>
 }
 const urlFor=(id:string)=>href('media','record',{event:id})

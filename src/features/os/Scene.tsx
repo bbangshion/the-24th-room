@@ -48,7 +48,7 @@ export default function Scene({initial=''}:{initial?:string}){
  <div className="osPanel"><label><input type="checkbox" checked={signal} onChange={()=>limit(!signal)}/> SIGNAL</label>
  <input type="search" className="osSearch" placeholder={L('대사 장면 제목 검색','Dialogue, scene, title','セリフ・場面・タイトル')} value={q} onChange={e=>search(e.target.value)}/>
  <p className="osHint">{L('공개 챕터와 이 기기에 저장한 자막 메모를 검색해요. 자막은 서버로 전송되지 않아요','Search published chapters and local captions or notes. Files stay on this device.','公開チャプターと端末内の字幕・メモを検索します。ファイルは送信されません')}</p>
- <details className="osFold" open={!!initial} onToggle={e=>{if(e.currentTarget.open&&vid)select(vid.id)}}><summary>{L('장면 기록 자막 파일 추가','Mark a scene or import subtitles','場面を記録・字幕を追加')}</summary>
+ <details className="osFold" open={!!initial} onToggle={e=>{if(e.currentTarget.open&&vid)select(vid.id)}}><summary>{L('장면 기록과 자막 추가','Mark a scene or import subtitles','場面を記録・字幕を追加')}</summary>
  <input type="search" placeholder={L('영상 제목 또는 YouTube ID','Video title or YouTube ID','タイトル・YouTube ID')} value={film} onChange={e=>filter(e.target.value)}/>
  <select aria-label="YouTube" value={vid?.id??''} onChange={e=>select(e.target.value)}>{choices.map(x=><option key={x.id} value={x.id}>{recordText(x.title)} {x.id}</option>)}</select>
  {vid?<div>

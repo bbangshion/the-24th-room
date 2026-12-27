@@ -78,11 +78,11 @@ function Time({query}:{query:URLSearchParams}){
  <p>{L('공개된 멤버','Members revealed','公開済みのメンバー')} {roster.length}/24</p>
  <div className="osActions">{roster.map(m=><a key={m.id} href={link('desk',{member:m.id})}>{m.id} {nameFor(m.id)}</a>)}</div>
  <div className="osPanel osStats">{[L('사진','Photos','写真'),L('영상','Videos','動画'),'Objekt',L('음반','Releases','リリース')].map((n,i)=><div key={n}>{n}<strong>{num([photos,videos,objekts,dated(releases)][i].length)}</strong></div>)}</div>
- <p className="osHint">{L('자료별 기록일 기준 날짜 미상 제외 유형별 최신 8개 미리보기','Indexed dates only. Showing up to eight recent records per type.','日付不明を除き、各種類の新しい8件を表示')}</p>
+ <p className="osHint">{L('날짜가 있는 기록을 종류별로 최근 8개씩 보여 드려요.','Indexed dates only. Showing up to eight recent records per type.','日付不明を除き、各種類の新しい8件を表示')}</p>
  {dated(events).slice(0,8).map(x=><ActivityLine key={x.id} item={x}/>)}
  {dated(releases).slice(0,8).map(x=><a className="osLine" key={x.id} href={href('archive','discography',{release:x.id})}>{x.date} {recordText(x.title)}</a>)}
  <div className="osTiles">{photos.slice(0,8).map(x=><PhotoCard key={x.id} photo={x} open={()=>show(x)}/>)}</div>
- {preview&&<PhotoModal photo={preview} onClose={()=>show(undefined)}/>}
+ {preview&&<PhotoModal photo={preview} photos={photos.slice(0,8)} select={show} onClose={()=>show(undefined)}/>}
  <div className="osThumbs">{objekts.slice(0,8).map(x=><a key={x.id} href={link('ar',{card:x.id})}><img loading="lazy" src={x.image} alt={x.title}/>{x.title}</a>)}</div>
  <PlayerGrid rows={videos.slice(0,8)}/></>}
  </>

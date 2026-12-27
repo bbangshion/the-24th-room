@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useState} from 'react'
 import {readBlogIndex,albumPath,briefTitle,postLink,validPhotos,type BlogCard} from '../../data/officialBlog'
-import {asset} from '../../data/DataSyncService'
+import {asset,useFeed} from '../../data/DataSyncService'
 import {dimensions} from '../../data/catalog'
 import type {Member,Photo} from '../../data/model'
 import {PhotoCard,PhotoModal} from '../../components/Cards'
@@ -36,6 +36,7 @@ function mentions(p:BlogCard,m:Member){
  return Object.entries(units).some(([key,id])=>(key==='∞'||key==='kr)ystal'?title.includes(key):new RegExp('\\b'+key+'\\b').test(title))&&dimensions.some(d=>d.id===id&&d.members.includes(m.id)))
 }
 function Album({post}:{post:BlogCard}){
+ const feed=useFeed('archive')
  const [rows,set]=useState<Photo[]>([]),[failed,error]=useState(false),[active,open]=useState<Photo>()
  useEffect(()=>{
   const extra=references.get(post.id)
@@ -52,12 +53,16 @@ function Album({post}:{post:BlogCard}){
   }).catch(()=>{if(!c.signal.aborted)error(true)})
   return ()=>c.abort()
  },[post])
- const pages=usePagination(rows,post.id,6)
+ const indexed=useMemo(()=>{
+   const known=new Map(feed.value.photos.filter(x=>x.original).map(x=>[x.original!.split('?')[0],x]))
+   return rows.map(p=>known.get(p.original?.split('?')[0]||'')??p)
+ },[rows,feed.value])
+ const pages=usePagination(indexed,post.id,6)
  return <><div className="folioHeading"><a href={source(post)} target="_blank" rel="noreferrer">{briefTitle(post.title)} ↗</a><span>{post.published} · {post.count}</span></div>
  {!rows.length&&<p role="status">{failed?L('원문 링크에서 확인해 주세요','Open the original above','上の原文をご確認ください'):L('사진을 불러오는 중','Loading images','読み込み中')}</p>}
  <div ref={pages.section} className="media-grid portrait-grid">{pages.rows.map(x=><PhotoCard key={x.id} photo={x} open={()=>open(x)}/>)}</div>
  <Pagination page={pages.page} size={pages.size} total={rows.length} change={pages.move}/>
- {active&&<PhotoModal photo={active} onClose={()=>open(undefined)}/>}</>
+ {active&&<PhotoModal photo={active} photos={indexed} select={open} onClose={()=>open(undefined)}/>}</>
 }
 export default function PhotoAlbums({member}:{member:Member}){
  const [posts,set]=useState<BlogCard[]>([]),[failed,error]=useState(false),[related,limit]=useState(true),[q,search]=useState(''),[chosen,select]=useState('')

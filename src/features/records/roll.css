@@ -1,0 +1,58 @@
+.wavRoll{padding-block:12px 28px;min-width:0}
+.wavRoll>header,.rollBar,.rollBar>div,.rollModes,.rollContext{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;min-width:0}
+.wavRoll>header,.rollBar{justify-content:space-between}
+.wavRoll>p{margin-block:8px 18px}
+.wavRoll>header h2{font:550 var(--title)/1.4 var(--sans);letter-spacing:-.03em;margin:0}
+.wavRoll p,.rollCorrection small,.rollContext,.rollReview{color:var(--muted);font-size:.89rem;line-height:1.68;overflow-wrap:anywhere}
+.rollModes{gap:0 20px}
+.rollModes button,.rollBar button{min-width:44px}
+.rollModes button,.rollBar button,.rollContext a{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:.88rem;color:var(--muted);font-weight:540}
+.rollModes button{border-bottom:2px solid transparent}
+.rollModes button[aria-pressed=true]{border-color:var(--accent)}
+.rollModes button[aria-pressed=true],.rollModes button:hover,.rollBar button[aria-pressed=true],.rollBar button:hover,.rollContext a,.rollCorrection summary:hover{color:var(--accent)}
+.rollFields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;align-items:end}
+.rollFields label,.rollCorrection label{color:var(--muted);font-size:.8rem;line-height:1.45;display:grid;gap:7px;min-width:0}
+:root :is(.rollFields,.rollBar,.rollCorrection) :is(input,select,textarea){font:inherit;font-size:1rem;line-height:1.35;min-width:0;width:100%;max-width:100%;border:1px solid var(--line-strong);border-radius:var(--control);background:var(--panel);color:var(--ink);padding:9px 10px;min-height:45px;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
+:root :is(.rollFields,.rollBar,.rollCorrection) select:disabled{opacity:.62}
+:root .rollBar select{width:auto;font-size:.87rem}
+.rollBar{font-variant-numeric:tabular-nums;margin-block:12px;gap:5px 14px}
+.rollBar>span:first-child{margin-inline-end:auto;font-size:.93rem}
+.rollBar>div{gap:3px}
+.rollBar>div button{width:44px}
+.rollBar>div span{font-size:.84rem;min-width:65px;text-align:center}
+.rollBar button:disabled{opacity:.42}
+.rollBar button.osBtn{padding-inline:8px;background:none;border:none}
+.rollGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.8vw,24px);align-items:start;scroll-margin-top:100px}
+:root .rollGrid>.media-card{width:100%;min-width:0}
+:root .rollGrid .card-actions button{min-height:44px}
+:root .rollGrid .mini-meta time{white-space:nowrap}
+:root .rollGrid .media-info h3 button{min-height:44px}
+:root .rollGrid .photo-card .image-frame{aspect-ratio:4/5;background:var(--ground)}
+:root .rollGrid .photo-card .image-frame img{object-fit:contain}
+.rollReview,.moreRoll,.rollCorrection{border-top:1px solid var(--line);margin-block:18px 0}
+.moreRoll{border-bottom:1px solid var(--line)}
+:is(.rollReview,.moreRoll,.rollCorrection)>summary{padding:13px 0;min-height:46px;color:var(--muted);cursor:pointer;font-size:.88rem;line-height:1.65;overflow-wrap:anywhere}
+.moreRoll summary b{display:inline-block;margin-inline-start:12px;font-weight:500;color:var(--accent)}
+.rollCorrection form{display:grid;gap:14px;justify-items:start;padding:0 0 12px}
+.rollCorrection label{width:100%}
+:root .rollCorrection textarea{min-height:90px;resize:vertical;overflow:auto}
+.rollCorrection button{white-space:normal}
+.rollEmpty{padding-block:32px;text-align:center}
+.rollFrame{touch-action:pan-y pinch-zoom}
+.rollFrame .image-frame{display:flex;justify-content:center}
+.rollFrame .image-frame img{object-fit:contain}
+.rollContext{gap:0 17px}
+:root .rollContext a{font-size:.84rem}
+@media(max-width:1050px){.rollGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.rollFields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:740px){.rollGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.rollFields{gap:12px 9px}.rollBar{gap:4px 12px}.rollModes{gap:0 16px}.rollModes button{font-size:.86rem}.rollBar>span:first-child{flex-basis:100%}}
+@media(max-width:420px){.rollGrid{grid-template-columns:1fr}.rollFields label{font-size:.78rem}.rollBar button{font-size:.82rem}.rollBar>div{gap:0}:root .rollGrid .photo-card .image-frame{aspect-ratio:1}}
+@media(max-width:355px){.rollFields{grid-template-columns:1fr}.rollModes{gap:0 13px}}
+.wavRoll .moreRoll>p{margin-block:12px 16px}
+@media(max-width:680px){
+ .wavRoll{padding-top:0}
+ .wavRoll>p{font-size:.84rem;line-height:1.6}
+ .wavRoll .rollModes{gap:0 8px}
+ .wavRoll .rollModes button{font-size:.83rem}
+ .wavRoll .rollFields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .wavRoll .rollFields select{padding-inline:6px;font-size:.9rem}
+}

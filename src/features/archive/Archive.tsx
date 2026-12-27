@@ -27,8 +27,9 @@ import Gravity from '../gravity/Gravity'
 import { useGravityFeed } from '../../data/CompetitionFeeds'
 import type { GravityRecord } from '../../data/competitions'
 
+const Timeline=lazy(()=>import('../records/Timeline'))
 const EraReplay=lazy(()=>import('../era/EraReplay'))
-const archiveTabs=[['search','통합 검색'],['era','활동기 다시 보기'],['dimensions','디멘션'],['gravity','Gravity'],['schedule','캘린더'],['discography','디스코그래피'],['sources','자료 출처']] as const
+const archiveTabs=[['search','통합 검색'],['photos','사진과 영상'],['era','활동기 다시 보기'],['dimensions','디멘션'],['gravity','Gravity'],['schedule','캘린더'],['discography','디스코그래피'],['sources','자료 출처']] as const
 const tabs = new Map<string,string>(archiveTabs)
 const kinds=[['all','전체 자료'],['member','멤버'],['dimension','디멘션'],['photo','사진'],['objekt','Objekt'],['video','영상'],['release','음반'],['activity','활동'],['gravity','Gravity'],['episode','배지전쟁']] as const
 const all=['all','전체'] as const
@@ -170,7 +171,7 @@ export default function Archive({route}:{route:IntranetRoute}) {
   return <div className="wrap page archive-page"><Heading art={<SectionArt kind="archive"/>} tag="WAV ARCHIVE" title="The Archive" description={t('처음 본 무대도, 몇 번씩 돌려본 시그널도 여기 모았어요')}/>
     <nav className="tabs route-tabs" aria-label={t('WAV ARCHIVE 메뉴')}>{archiveTabs.map(([id,title])=><a key={id} href={href('archive',id)} aria-current={id===panel?'page':undefined}>{t(title)}</a>)}</nav>
     <div className="feature-body" key={panel==='era'?panel:panel+route.query.toString()}>
-      {panel==='search'?<Search params={route.query}/>:panel==='schedule'?<Schedule initial={route.query.get('date')} activeEvent={route.query.get('event')}/>:panel==='gravity'?<Gravity params={route.query} detail={route.detail}/>:
+      {panel==='photos'?<Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><Timeline query={route.query}/></Suspense>:panel==='search'?<Search params={route.query}/>:panel==='schedule'?<Schedule initial={route.query.get('date')} activeEvent={route.query.get('event')}/>:panel==='gravity'?<Gravity params={route.query} detail={route.detail}/>:
         panel==='era'?<Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><EraReplay query={route.query}/></Suspense>:
         panel==='dimensions'?<Dimensions initial={route.query.get('dimension')} gravity={route.query.get('gravity')}/>:panel==='discography'?<Discography release={route.query.get('release')} track={route.detail} gravity={route.query.get('gravity')}/>:<Sources/>}
     </div>
@@ -178,6 +179,7 @@ export default function Archive({route}:{route:IntranetRoute}) {
 }
 
 addCaptions({
+  '사진과 영상':['Photos and videos','写真と動画'],
   "처음 본 무대도, 몇 번씩 돌려본 시그널도 여기 모았어요": [
     "From your first stage to the SIGNAL you keep replaying",
     "初めて見たステージも、何度も見返したSIGNALもここに"

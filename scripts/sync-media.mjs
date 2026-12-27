@@ -184,6 +184,7 @@ function normalizeInbox() {
 }
 
 import {creditsForSync} from './lib/publicCredits.mjs'
+import {review,measure} from './lib/review145.mjs'
 import {applyExplorer} from './lib/explorer.mjs'
 import {uniqueShows,withReviewedTags} from './lib/review932.mjs'
 function mergeEvents(parts) {
@@ -335,6 +336,8 @@ if (verifyOnly) {
   const blog=await json(new URL('content/official-blog.json',root))
   archive.photos=expandPhotos(archive.photos,core,blog,day)
   console.log('Chemi Explorer',applyExplorer(archive,videos,day,blog.posts,await creditsForSync(!fixture&&!pinned&&process.env.ARCHIVE_CHEMI_REFRESH!=='off')))
+  console.log('Reviewed photos & credits',review(archive,videos,core,day))
+  console.log('Media audit',measure(archive.photos,videos.items))
   const {report:coverage,repaired}=await repairCoverage(core,archive,videos,resolve(disk,'public'))
   assertCoverage(coverage)
   if (repaired.length) console.log('Repaired member media links:',repaired)

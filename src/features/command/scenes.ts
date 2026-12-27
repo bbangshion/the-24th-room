@@ -3,6 +3,7 @@ import { searchText } from '../../data/search'
 import looks from './looks.json'
 
 const sceneNames:Record<string,string>={
+  pinkHair:'pink hair|pink-haired|핑크 머리|핑크머리|분홍 머리|분홍머리|ピンク髪|ピンクの髪',blackHair:'black hair|검은 머리|흑발|黒髪',
   black:'black|블랙|검은색|검정색|검정|검은|黒い|黒',white:'white|화이트|흰색|하얀|흰|白い|白',
   pink:'pink|핑크|분홍색|분홍|ピンク',blue:'blue|블루|파란색|파란|青い|青',red:'red|레드|빨간색|빨간|赤い|赤',
   cap:'cap|hat|beanie|모자|비니|帽子',plaid:'checkered|plaid|체크무늬|체크|チェック',tie:'necktie|tie|넥타이|ネクタイ',

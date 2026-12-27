@@ -1,3 +1,5 @@
+import {L} from '../os/common'
+import {useRoll} from '../records/roll'
 import BackupDiff from '../records/BackupDiff'
 import SectionArt from '../../components/SectionArt'
 import "../exhibition/section.css"
@@ -70,11 +72,13 @@ function Backup() {
 }
 export default function MyWav({route}:{route:IntranetRoute}) {
   const wav=useWav(), today=useToday()
+  const {ids}=useRoll()
   const stamps=Object.keys(wav.stamps).length
   const owned=Object.keys(wav.owned).length
   const watched=Object.keys(wav.watched).length
   return <div className="wrap page my-page"><Heading art={<SectionArt kind="my"/>} tag="PERSONAL ARCHIVE" title="My WAV" description={t('내가 WAV가 된 날부터 차곡차곡. 이 브라우저에 남긴 기록이에요')}/>
     <nav className="tabs route-tabs" aria-label={t('MY WAV 메뉴')}><a href={href('my')} aria-current={!route.part?'page':undefined}>{t('내 기록')}</a>
+      <a href={href('archive','photos',{saved:'1'})}>{L('내 사진첩','My album','マイアルバム')} {ids.length.toLocaleString()}</a>
       <a href={href('my','atelier')} aria-current={route.part==='atelier'?'page':undefined}>{t('포토카드 스튜디오')}</a>
       <a href={href('my','share')} aria-current={route.part==='share'||route.part==='shared'?'page':undefined}>{t('내 전시와 컬렉션 공유')}</a>
       <a href={href('my','trade')} aria-current={route.part==='trade'?'page':undefined}>{t('Objekt 교환표')}</a></nav>

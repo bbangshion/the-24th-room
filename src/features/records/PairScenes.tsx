@@ -1,3 +1,4 @@
+import {href} from '../../app/routes'
 import {useState,useMemo,useDeferredValue} from 'react'
 import {VideoModal,inHistory} from '../../components/Cards'
 import {Faces,foreground} from '../../components/Cast'
@@ -58,6 +59,7 @@ export default function PairScenes({clips,left,right,year,choose,years}:Props){
  const total=rows.reduce((n,r)=>n+r.hits.length,0)
  return <section className="recScenes">
  <h3>{nameFor(left)} × {nameFor(right)}</h3>
+ <a className="recLine" href={href('archive','photos',{member:left,with:right})}>{L('두 사람이 함께 나온 사진과 영상','Photos and videos together','2人が一緒の写真と動画')} ↗</a>
  <p className="recHint">{L('영상은 공동 태그 기준이에요. 함께 나온 순간은 재생 화면에서 시각을 적고 직접 확인해 주세요. 메모와 자막은 기기에만 저장돼요.','Shared tags apply to the whole video. Mark a time while watching to confirm a scene. Notes and subtitles stay local.','共通タグは動画単位です。再生中に時刻を記録して共演を確認できます。メモ・字幕は端末のみ。')}</p>
  <div className="recTools">
  <input type="search" maxLength={150} aria-label={L('장면 검색','Find a moment','シーン検索')} placeholder={L('영상 제목, 대사, 메모','Title, dialogue or note','タイトル、台詞、メモ')} value={q} onChange={e=>{search(e.target.value);more(8)}}/>

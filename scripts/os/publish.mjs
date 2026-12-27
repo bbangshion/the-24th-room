@@ -1,3 +1,4 @@
+import {measure} from '../lib/review145.mjs'
 import fs from 'node:fs'
 import sharp from 'sharp'
 import {associated,groupShows,photoFile} from '../../src/features/records/shows.ts'
@@ -44,6 +45,7 @@ async function include(row,path){
  lens.push({...row,hash})
 }
 const photos=read('dist/data/archive.json').photos
+fs.writeFileSync(output+'review.json',JSON.stringify(measure(photos,videos14)))
 // Keep a single performance independent from the full photo and card catalog.
 for(const event of groupShows(videos14)){
  const filename=photoFile(event.id)

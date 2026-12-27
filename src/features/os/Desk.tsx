@@ -74,7 +74,7 @@ function MemberDesk({person}:{person:Member}){
  <div className="osActions"><select aria-label="Year" value={year} onChange={e=>period(e.target.value)}><option value="">{L('전체 연도','All years','全年')}</option>
  {[...new Set([...films,...photos].map(x=>x.date?.slice(0,4)).filter(Boolean))].sort().reverse().map(y=><option key={y}>{y}</option>)}</select>
  {['unseen','videos','photos'].map((x,i)=><button className="osBtn" key={x} aria-pressed={sort===x} onClick={()=>order(x)}>{[L('미시청','Unwatched','未視聴'),L('영상','Videos','動画'),L('사진','Photos','写真')][i]}</button>)}</div>
- <p>{L('함께 태그된 자료 수 두 명 외에 다른 멤버가 포함될 수 있어요','Shared tags include group records','共通タグにはグループの記録も含まれます')}</p>
+ <p>{L('두 멤버가 함께 태그된 자료를 셌어요. 다른 멤버가 함께 나온 기록도 포함해요.','Shared tags include group records','共通タグにはグループの記録も含まれます')}</p>
  <div className="osList chemi93">{matrix.map(r=><a className="osLine" key={r.id} href={sort==='photos'?href('lab','chemistry',{left:id,right:r.id}):link('channel',{member:id,pair:r.id,unseen:sort==='unseen'?'1':'0',year})}>
  <span><small>{r.id}</small>　{nameFor(r.id)}</span><b>{num(sort==='photos'?r.photos:sort==='videos'?r.videos:r.unseen)}</b></a>)}</div></article>
  <label className="osPanel"><span className="osTiny">03 / {L('이 기기의 멤버별 메모','Private note on this device','この端末のメモ')}</span>
