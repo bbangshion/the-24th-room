@@ -1,0 +1,80 @@
+name: WAV15 Supabase Import
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Check rolls back. Import commits the initial catalog."
+        type: choice
+        required: true
+        default: check
+        options: [check, import]
+permissions:
+  contents: read
+concurrency:
+  group: wav15-first-import
+  cancel-in-progress: false
+jobs:
+  catalog:
+    if: github.ref_name == github.event.repository.default_branch && github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare v15 catalog without database credentials
+        run: |
+          test -f vault/app/db.py || { echo "::error::Install v15 RC1 first"; exit 1; }
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/vault-events.mjs > "$RUNNER_TEMP/events.json"
+          python -m pip install 'psycopg[binary]==3.3.11'
+      - name: Check or import in one transaction
+        env:
+          DATABASE_URL: ${{ secrets.WAV_DATABASE_URL }}
+          MODE: ${{ inputs.mode }}
+          VAULT_EVENTS: ${{ runner.temp }}/events.json
+        run: |
+          python - <<'PY'
+          import os, sys
+          from psycopg.conninfo import conninfo_to_dict
+          from vault.app.db import connect, ingest
+          mode = os.environ['MODE']
+          if mode not in ('check','import'): sys.exit('Invalid mode')
+          url = os.getenv('DATABASE_URL','').strip()
+          if not url or '[YOUR-PASSWORD]' in url: sys.exit('Check WAV_DATABASE_URL')
+          phase = 'connection'
+          try:
+              options = conninfo_to_dict(url)
+              options.update(sslmode='require',connect_timeout='20')
+              from psycopg.conninfo import make_conninfo
+              os.environ['DATABASE_URL'] = make_conninfo(**options)
+              with connect() as db, db.transaction(force_rollback=mode=='check'):
+                  phase = 'schema'
+                  db.execute("set local statement_timeout='300s'")
+                  db.execute("select pg_advisory_xact_lock(hashtext('seed15'))")
+                  n = db.execute("select count(*) n from information_schema.tables where table_schema='wav15' and table_type='BASE TABLE'").fetchone()['n']
+                  if n < 23: sys.exit('Install the wav15 schema first')
+                  if mode=='import':
+                      for table in ('posts','members','objekts','events','accounts','stages'):
+                          if db.execute(f'select 1 from wav15.{table} limit 1').fetchone():
+                              sys.exit('Initial import stopped. Existing rows in '+table)
+                  phase = 'catalog'
+                  totals = ingest(db)
+                  phase = 'verification'
+                  for table,key,minimum in [('posts','id',35779),('media_items','post,sequence_index',35901),('members','id',24),('objekts','id',12470),('events','id',411)]:
+                      count = totals[table]
+                      if count < minimum: sys.exit('Source below RC1 baseline: '+table)
+                      missing = db.execute(f'select {key} from tmp_{table} except select {key} from wav15.{table} limit 1').fetchone()
+                      if missing: sys.exit('Missing keys: '+table)
+                      print(table,count)
+                  phase = 'transaction end'
+          except Exception as exc:
+              sys.exit('Failed at '+phase+' / '+type(exc).__name__+' / '+str(getattr(exc,'sqlstate',None)))
+          print('CHECK OK - rolled back' if mode=='check' else 'IMPORT OK - committed')
+          PY
