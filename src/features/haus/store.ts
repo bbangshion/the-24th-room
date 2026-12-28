@@ -41,6 +41,8 @@ export type LightstickState = {
   badgeCharms?: string[]
 }
 export type HomeData = {
+  bookmarks?: string[]
+  display?: { card: string; x: number; y: number; scale: number }
   claims: SignalClaim[]
   notes: GuestbookEntry[]
   deliveries: DeliveryReward[]

@@ -15,7 +15,7 @@ export const sizes: Record<Room | 'suite', Layout> = {
   lounge: { width: 5.5, depth: 5.15, eye: [0.82, 2.24, 0.172, -0.173] },
   mine: { width: 4.12, depth: 4.32, eye: [0.14, 1.858, 0.076, -0.166] },
   hall: { width: 2.24, depth: 18.8, eye: [0.2, 8.85, 0.1, -0.11] },
-  gallery: { width: 5.12, depth: 6.84, eye: [0, 1.28, 0, -0.051] },
+  gallery: { width: 6.4, depth: 7.6, eye: [0, 2.23, 0, -0.138] },
   suite: { width: 3.96, depth: 4.42, eye: [0, 1.89, 0, -0.162] },
 }
 export function plan(room: Room, theme?: MemberTheme): Spot[] {
@@ -30,9 +30,18 @@ export function plan(room: Room, theme?: MemberTheme): Spot[] {
     ]
   if (room === 'gallery')
     return [
-      spot('albums', '음반 목록', 0, -3.31),
-      spot('portraits', '24명 보기', 0, 3.31),
-      spot('lobby', '로비로', 2.47, 0),
+      spot('centerpiece', '스물네 빛', 0, -0.68),
+      spot('group', 'LOVE&POP 단체 사진', 0, -3.61),
+      spot('albums', '음반 목록', -3.05, 0.52),
+      spot('portraits', '24명 보기', 3.05, 0.52),
+      spot('collection', '시즌 팩과 응원봉', -2.34, -3.32),
+      spot('display', '내 소장품', 2.34, -3.32),
+      spot('pulse', 'MV와 Base 기록', 3.02, -2.05),
+      spot('creator', '휴대폰', -2.94, -1.98),
+      spot('seoul', '서울 창가', -3.09, -2.17),
+      spot('tours', '공연 연표', 1.88, 3.62),
+      spot('capture', '포토존', -1.92, 3.56),
+      spot('lobby', '로비로', 0, 3.62),
     ]
   if (room === 'hall')
     return members.map((m, i) =>

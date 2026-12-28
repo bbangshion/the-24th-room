@@ -1,3 +1,6 @@
+import { Bookmark, ExhibitionGuide, Pocket, exhibitsIndex } from './ExhibitionGuide'
+import { lazy, Suspense } from 'react'
+import { useWeather } from './weather'
 import { CreatorPhone, SeoulView } from './WindowSeat'
 import { Journal } from './Journal'
 import { editions } from './folio'
@@ -23,6 +26,7 @@ import { members } from '../../data/catalog'
 import { useEntry } from './entryState'
 import { plan, spaces, type Room } from './plan'
 import './haus.css'
+const Readings = lazy(() => import('./Readings'))
 export default function Haus({ route, exit }: { route: IntranetRoute; exit: () => void }) {
   const e = useEntry(),
     q = route.query
@@ -47,6 +51,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   const [debug, setDebug] = useState(false)
   const [powered, setPowered] = useState(true)
   const [audio, setAudio] = useState(isAudible)
+  const weather = useWeather(audio, panel, room)
   const effects = useRef({
     debug: false,
     blocked: false,
@@ -84,8 +89,19 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     go('lounge')
     show('tv')
   }
-  const exhibits = useExhibits(members.find((x) => x.id === q.get('member')) ?? e.rotation, room === 'mine')
-  const art = room === 'mine' ? JSON.stringify(exhibits) : ''
+  const exhibits = useExhibits(
+    members.find((x) => x.id === q.get('member')) ?? e.rotation,
+    room === 'mine',
+    room === 'gallery',
+  )
+  const art =
+    room === 'mine'
+      ? JSON.stringify(exhibits)
+      : room === 'gallery'
+        ? JSON.stringify([home.display, exhibits.showcase, exhibits.portraits])
+        : room === 'hall'
+          ? JSON.stringify(exhibits.portraits)
+          : ''
   useEffect(
     () =>
       update((d) => ({
@@ -103,21 +119,24 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   const [theme, visit] = useState<MemberTheme | undefined>(() =>
     room === 'hall' ? suites.get(q.get('member') || '') : undefined,
   )
-  const [face, setFace] = useState<'albums' | 'portraits'>(() =>
-    q.get('wall') === 'portraits' ? 'portraits' : 'albums',
-  )
+  const [face, setFace] = useState<SceneData['face']>(() => {
+    const side = q.get('wall')
+    return side === 'albums' || side === 'portraits' || side === 'tours' ? side : 'front'
+  })
   const strip = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     if (strip.current) strip.current.scrollLeft = 0
   }, [room, theme])
   function turn(next: typeof face) {
+    show('')
     setFace(next)
-    if (mode !== '3d') show(next)
+    if (mode !== '3d') show(next === 'front' ? 'group' : next)
     else engine.current?.wall(next)
   }
   const spots = plan(room, theme)
   function go(r: Room) {
     if (room !== r || theme) sound('door')
+    if (r === 'gallery' && room !== r) setFace('front')
     visit(undefined)
     setRoom(r)
     show('')
@@ -156,7 +175,9 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   const latest = useRef<SceneData>({
     room,
     theme,
-    day: e.day,
+    day: weather.day,
+    light: weather.light,
+    rain: weather.rain,
     high,
     exhibits,
     snapshot: snapshot.current,
@@ -168,7 +189,9 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   latest.current = {
     room,
     theme,
-    day: e.day,
+    day: weather.day,
+    light: weather.light,
+    rain: weather.rain,
     high,
     exhibits,
     snapshot: snapshot.current,
@@ -179,7 +202,21 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   }
   useLayoutEffect(() => {
     engine.current?.sync(latest.current)
-  }, [room, theme, e.day, e.today, high, art, face, debug, home.stick, panel, tune.ch, powered])
+  }, [
+    room,
+    theme,
+    weather.light,
+    weather.rain,
+    e.today,
+    high,
+    art,
+    face,
+    debug,
+    home.stick,
+    panel,
+    tune.ch,
+    powered,
+  ])
   useEffect(() => {
     let done = false
     const el = host.current
@@ -236,6 +273,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             ? '발매 음반'
             : '') ||
     spots.find((s) => s.id === panel)?.title ||
+    exhibitsIndex[panel] ||
     (
       {
         creator: '제작자 휴대폰',
@@ -335,7 +373,8 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             aria-label={spots.find((s) => s.id === closeTo)?.title + ' 상호작용'}
             onClick={() => open(closeTo)}
           >
-            {spots.find((s) => s.id === closeTo)?.title} ›
+            {spots.find((s) => s.id === closeTo)?.title}
+            {room === 'gallery' && closeTo !== 'lobby' ? ' · 자세히 보기' : ''} ›
           </button>
         )}
       </div>
@@ -365,11 +404,16 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             <button onClick={() => show('journal')}>{theme.memberId} 활동 기록</button>
           )}
           {room === 'mine' && <button onClick={() => show('creator')}>휴대폰</button>}
-          <button onClick={() => show('seoul')}>서울 창가</button>
+          {room !== 'gallery' && <button onClick={() => show('seoul')}>서울 창가</button>}
           {room === 'gallery' && (
             <>
+              <button onClick={() => show('guide')}>전시 안내</button>
               <button onClick={() => turn('albums')}>음반 벽</button>
               <button onClick={() => turn('portraits')}>멤버 벽</button>
+              <button onClick={() => turn('tours')}>공연 벽</button>
+              <button onClick={() => turn('front')}>입구 시점</button>
+              <button onClick={() => show('capture')}>포토존</button>
+              <button onClick={() => show('seoul')}>서울 창가</button>
             </>
           )}
           {room === 'lobby' && <button onClick={() => go('gallery')}>음반과 멤버 전시실</button>}
@@ -383,7 +427,11 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
           {room === 'mine' && <button onClick={() => show('capture')}>포토존</button>}
           {room === 'lounge' && <button onClick={() => show('creator')}>휴대폰</button>}
           {spots
-            .filter((s) => !(room === 'lobby' && s.id === 'gallery'))
+            .filter((s) =>
+              room === 'gallery'
+                ? ['albums', 'portraits'].includes(s.id)
+                : !(room === 'lobby' && s.id === 'gallery'),
+            )
             .map((s) => (
               <button
                 key={s.id}
@@ -410,12 +458,13 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 닫기 ×
               </button>
             </header>
+            {panel !== 'guide' && panel !== 'tickets' && <Bookmark id={panel} />}
             {panel === 'hunt' ? (
               <Hunt hunt={hunt} go={go} />
             ) : panel === 'book' ? (
               <Book owner={q.get('owner')} />
             ) : panel === 'capture' ? (
-              <Capture source={snapshot.current} />
+              <Capture source={snapshot.current} gallery={room === 'gallery'} />
             ) : panel === 'stick' ? (
               <Controls />
             ) : panel === 'options' ? (
@@ -475,9 +524,20 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 )}
               </>
             ) : panel === 'seoul' ? (
-              <SeoulView day={e.day} />
+              <SeoulView {...weather} />
             ) : panel === 'creator' ? (
-              <CreatorPhone />
+              <>
+                <CreatorPhone />
+                <Pocket open={open} />
+              </>
+            ) : panel === 'tickets' ? (
+              <RoomPanel panel="tickets" q={q} play={play} />
+            ) : panel === 'pulse' ? (
+              <Suspense fallback={<p>기록을 확인하고 있어요.</p>}>
+                <Readings play={play} />
+              </Suspense>
+            ) : Object.hasOwn(exhibitsIndex, panel) ? (
+              <ExhibitionGuide panel={panel} open={open} turn={turn} />
             ) : isGallery ? (
               <Gallery panel={panel} open={open} play={play} />
             ) : panel === 'journal' && theme ? (

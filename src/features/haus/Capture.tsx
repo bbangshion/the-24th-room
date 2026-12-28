@@ -1,15 +1,16 @@
 import { useState, useEffect } from 'react'
 import { useHaus } from './store'
 import { usePictures } from './photos'
+import { asset } from '../../data/DataSyncService'
 import { kstDay } from '../../app/dates'
 
 export type Snapshot = { capture?: (canvas: HTMLCanvasElement) => void }
-export function Capture({ source }: { source: Snapshot }) {
+export function Capture({ source, gallery = false }: { source: Snapshot; gallery?: boolean }) {
   const { wall } = useHaus(),
-    pictures = usePictures(wall.slots)
+    pictures = usePictures(gallery ? [] : wall.slots)
   const [shot, set] = useState<{ file: File; url: string }>(),
     [message, tell] = useState('')
-  const personal = wall.slots.some((s) => s.isPublic && s.imageUrl.startsWith('private:'))
+  const personal = !gallery && wall.slots.some((s) => s.isPublic && s.imageUrl.startsWith('private:'))
   useEffect(
     () => () => {
       if (shot) URL.revokeObjectURL(shot.url)
@@ -21,7 +22,14 @@ export function Capture({ source }: { source: Snapshot }) {
     const canvas = document.createElement('canvas')
     try {
       if (source.capture) source.capture(canvas)
-      else {
+      else if (gallery) {
+        const img = new Image()
+        img.src = asset('media/hero-1024.webp')
+        await img.decode()
+        canvas.width = img.naturalWidth
+        canvas.height = img.naturalHeight
+        canvas.getContext('2d')!.drawImage(img, 0, 0)
+      } else {
         canvas.width = 960
         canvas.height = 800
         const c = canvas.getContext('2d')!
@@ -55,7 +63,13 @@ export function Capture({ source }: { source: Snapshot }) {
       ctx.drawImage(canvas, 28, 28)
       ctx.fillStyle = '#f2cd91'
       ctx.font = 'bold ' + Math.min(26, framed.width / 26) + 'px Georgia'
-      ctx.fillText('THE 24TH PLATFORM     /     HAUS      ' + kstDay(), 28, framed.height - 32, framed.width - 56)
+      ctx.fillText(
+        (gallery ? 'THE 24TH HAUS    /    GALLERY     ' : 'THE 24TH PLATFORM     /     HAUS      ') +
+          kstDay(),
+        28,
+        framed.height - 32,
+        framed.width - 56,
+      )
       const blob = await new Promise<Blob>((ok, no) => framed.toBlob((b) => (b ? ok(b) : no()), 'image/png'))
       const file = new File([blob], 'HAUS-' + kstDay() + '.png', { type: 'image/png' })
       set({ file, url: URL.createObjectURL(file) })
@@ -64,7 +78,10 @@ export function Capture({ source }: { source: Snapshot }) {
     }
   }
   function share(download = false) {
-    if (!shot || (personal && !window.confirm('공유 허용한 개인 사진이 포함될 수 있어요. 미리보기를 확인했나요?')))
+    if (
+      !shot ||
+      (personal && !window.confirm('공유 허용한 개인 사진이 포함될 수 있어요. 미리보기를 확인했나요?'))
+    )
       return
     const files = [shot.file]
     if (!download && navigator.canShare?.({ files }))
@@ -79,8 +96,12 @@ export function Capture({ source }: { source: Snapshot }) {
   return (
     <>
       <p>
-        포토월에서 공유를 허용한 사진만 담아요.{' '}
-        {source.capture ? '현재 시점으로 촬영합니다.' : '2D 포토월을 촬영합니다.'}
+        {gallery
+          ? source.capture
+            ? '지금 보이는 전시실과 방문일을 담아요.'
+            : '대표 전시 사진과 방문일을 담아요.'
+          : '포토월에서 공유를 허용한 사진만 담아요. ' +
+            (source.capture ? '현재 시점으로 촬영합니다.' : '2D 포토월을 촬영합니다.')}
       </p>
       <button onClick={take}>사진 찍기</button>
       {shot && (

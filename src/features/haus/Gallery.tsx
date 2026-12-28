@@ -1,3 +1,4 @@
+import { usePrints } from './prints'
 import { useState, useRef, useEffect, type CSSProperties } from 'react'
 import {
   artist,
@@ -22,18 +23,20 @@ export function ImagePrint({
   src,
   high,
   alt,
+  onFailure,
   zoom = false,
 }: {
   src: string
   high?: string
   alt: string
+  onFailure?: () => void
   zoom?: boolean
 }) {
   // Keep the local print visible throughout download and on offline WebViews.
   const [ready, set] = useState('')
   return (
     <span className="hpImage" data-zoom={zoom}>
-      <img alt={alt} decoding="async" src={src} />
+      <img alt={alt} decoding="async" src={src} onError={onFailure} />
       {high && high !== src && (
         <img
           alt=""
@@ -54,17 +57,28 @@ export function ImagePrint({
 export function PortraitPrint({ m, open, inside = false }: { m: Member; open: Open; inside?: boolean }) {
   const [pos, setPos] = useState(0),
     [zoom, magnify] = useState(false)
-  const page = useFeed('latest').value.officialPortraits[m.id]
+  const prints = usePrints()
+  const [missing, failed] = useState(false)
+  const candidate = useFeed('latest').value.officialPortraits[m.id]
+  const page =
+    candidate?.members.length === 1 &&
+    candidate.members[0] === m.id &&
+    candidate.source &&
+    !candidate.unavailable
+      ? candidate
+      : undefined
   const win = selectedPrint(m.id),
     edition = currentPortrait(m.id)
   const images = [
-    {
-      label: '이번 전시',
-      src: asset(win.image),
-      high: win.original,
-      credit: win.credit + ' · ' + win.date,
-      source: win.source,
-    },
+    !missing
+      ? prints[m.id]
+      : {
+          label: '이번 전시',
+          src: asset(win.image),
+          high: win.original,
+          credit: win.credit + ' · ' + win.date,
+          source: win.source,
+        },
     {
       label: '공식 프로필',
       src: media(page?.image) || asset(edition.image),
@@ -88,7 +102,17 @@ export function PortraitPrint({ m, open, inside = false }: { m: Member; open: Op
         aria-label={zoom ? '사진 줄이기' : '사진 크게 보기'}
         onClick={() => magnify(!zoom)}
       >
-        <ImagePrint key={pick.src} src={pick.src} high={pick.high} alt={m.id + ' ' + m.ko} zoom={zoom} />
+        <ImagePrint
+          onFailure={() => {
+            failed(true)
+            setPos(0)
+          }}
+          key={pick.src}
+          src={pick.src}
+          high={zoom ? pick.high : undefined}
+          alt={m.id + ' ' + m.ko}
+          zoom={zoom}
+        />
       </button>
       <div className="hpCopy">
         <div className="hpMeta">
@@ -151,7 +175,12 @@ function RecordDetail({ r, play, open }: { r: Release; play: Play; open: Open })
           onClick={() => enlarge(!wide)}
           aria-label={wide ? '재킷 줄이기' : '재킷 크게 보기'}
         >
-          <ImagePrint src={recordCover(r.id)} high={highJacket(r.id)} alt={r.title} zoom={wide} />
+          <ImagePrint
+            src={recordCover(r.id)}
+            high={wide ? highJacket(r.id) : undefined}
+            alt={r.title}
+            zoom={wide}
+          />
         </button>
         <div className="hpCopy">
           <div className="hpMeta">
@@ -230,11 +259,15 @@ function RecordDetail({ r, play, open }: { r: Release; play: Play; open: Open })
   )
 }
 export function AlbumTiles({ open, member }: { open: Open; member?: MemberId }) {
+  const [year, setYear] = useState('')
+  const [unit, setUnit] = useState('')
   const [only, filter] = useState('all')
   const [q, search] = useState('')
   const base = (member ? memberAlbums(member) : [...records]).reverse()
   const found = base.filter(
     (r) =>
+      (!year || r.date.startsWith(year)) &&
+      (!unit || artist(r) === unit || r.tracks.some((t) => trackUnit(r, t.title) === unit)) &&
       (only === 'all' || (r.members.length > 1 && r.members.length < 24) || r.id === 'beyond-beauty') &&
       [
         r.title,
@@ -266,6 +299,31 @@ export function AlbumTiles({ open, member }: { open: Open; member?: MemberId }) 
           </button>
         </div>
       )}
+      {!member && (
+        <div className="heSelect">
+          <select aria-label="발매 연도" value={year} onChange={(e) => setYear(e.target.value)}>
+            <option value="">모든 연도</option>
+            {[...new Set(base.map((r) => r.date.slice(0, 4)))].map((y) => (
+              <option key={y}>{y}</option>
+            ))}
+          </select>
+          <select
+            aria-label="아티스트와 유닛"
+            value={unit}
+            onChange={(e) => {
+              setUnit(e.target.value)
+              filter('all')
+            }}
+          >
+            <option value="">모든 아티스트</option>
+            {[...new Set(base.flatMap((r) => [artist(r), ...r.tracks.map((t) => trackUnit(r, t.title))]))]
+              .filter(Boolean)
+              .map((a) => (
+                <option key={a}>{a}</option>
+              ))}
+          </select>
+        </div>
+      )}
       <div className="hpTiles">
         {found.map((r) => (
           <button key={r.id} data-release={r.id} onClick={() => open('album-' + r.id)}>
@@ -282,6 +340,7 @@ export function AlbumTiles({ open, member }: { open: Open; member?: MemberId }) 
 export function Gallery({ panel, open, play }: { panel: string; open: Open; play: Play }) {
   const m = memberIndex.get(panel.slice(5) as MemberId)
   const r = recordMap.get(panel.slice(6))
+  const prints = usePrints()
   const list = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const sheet = list.current?.closest('.hsSheet')
@@ -295,7 +354,16 @@ export function Gallery({ panel, open, play }: { panel: string; open: Open; play
         <div className="hpTiles hpPeople">
           {members.map((m) => (
             <button key={m.id} onClick={() => open('face-' + m.id)} data-member={m.id}>
-              <img alt="" loading="lazy" decoding="async" src={asset(selectedPrint(m.id).image)} />
+              <img
+                alt=""
+                loading="lazy"
+                decoding="async"
+                src={prints[m.id].src}
+                onError={(e) => {
+                  const url = asset(selectedPrint(m.id).image)
+                  if (e.currentTarget.src !== url) e.currentTarget.src = url
+                }}
+              />
               <span>
                 <i style={{ background: m.color }} />
                 {m.id} {m.ko}

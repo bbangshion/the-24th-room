@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { asset } from '../../data/DataSyncService'
-import { W, H, panorama, traffic, deck, lanePosition } from './skyline'
+import { times, type useWeather } from './weather'
+import { droplets, W, H, panorama, traffic, deck, lanePosition } from './skyline'
 import './window.css'
 
-export function SeoulView({ day }: { day: boolean }) {
-  const [sun, light] = useState(day)
+export function SeoulView({ day: sun, mode, choose, light, rain, setRain }: ReturnType<typeof useWeather>) {
   const [moving, move] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches)
   const time = useRef(0),
     ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const canvas = ref.current!,
       ctx = canvas.getContext('2d')!
-    const sky = panorama(sun),
+    const sky = panorama(sun, light, rain),
+      wet = rain ? droplets().canvas : undefined,
       cars = deck.map((_, k) => traffic(sun, k))
     let frame = 0,
       prev = 0
@@ -25,6 +26,11 @@ export function SeoulView({ day }: { day: boolean }) {
           ctx.drawImage(lane.canvas, x, deck[i] - 14)
           ctx.drawImage(lane.canvas, x - W, deck[i] - 14)
         })
+        if (wet) {
+          const dy = ((time.current * 0.043) % 1) * H
+          ctx.drawImage(wet, 0, dy, W, H)
+          ctx.drawImage(wet, 0, dy - H, W, H)
+        }
       }
       if (moving && !document.hidden) frame = requestAnimationFrame(draw)
     }
@@ -39,7 +45,7 @@ export function SeoulView({ day }: { day: boolean }) {
       cancelAnimationFrame(frame)
       document.removeEventListener('visibilitychange', change)
     }
-  }, [sun, moving])
+  }, [sun, light, rain, moving])
   return (
     <section className="hsView">
       <div className="hsRiverHead">
@@ -57,16 +63,24 @@ export function SeoulView({ day }: { day: boolean }) {
         <span>한강</span>
         <span>롯데월드타워</span>
       </div>
+      <div className="hsHours" role="group" aria-label="서울 조명">
+        {(Object.keys(times) as (keyof typeof times)[]).map((k) => (
+          <button key={k} aria-pressed={mode === k} onClick={() => choose(k)}>
+            {times[k]}
+          </button>
+        ))}
+      </div>
       <div className="hsRow">
-        <button aria-pressed={sun} onClick={() => light(true)}>
-          낮
-        </button>
-        <button aria-pressed={!sun} onClick={() => light(false)}>
-          밤
+        <button aria-pressed={rain} onClick={() => setRain(!rain)}>
+          창가에 비
         </button>
         <button onClick={() => move(!moving)}>{moving ? '차량 멈추기' : '차량 움직이기'}</button>
       </div>
-      <p>HAUS에서 재구성한 서울 풍경이에요. 낮과 밤은 이 창에서만 바뀌어요.</p>
+      <p aria-live="polite">
+        {mode === 'auto' ? '서울 시각' : '직접 선택'} · {times[light]}
+        {rain ? ' · 비' : ''}　방 안의 조명도 함께 바뀌어요.
+      </p>
+      <small>날씨와 차량은 가상 연출이에요. 빗소리는 공간 효과음을 켜면 들려요.</small>
     </section>
   )
 }

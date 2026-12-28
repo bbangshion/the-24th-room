@@ -5,7 +5,7 @@ import { decorate } from './interior'
 import { Surfaces } from './surfaces'
 import { bounds, damp, ease, input, limit, walkSpeed, type Point } from './motion'
 import { Quality } from './quality'
-import { sound } from './foley'
+import { sound, rainDistance } from './foley'
 export type SceneData = {
   theme?: import('./MemberSuite').MemberTheme
   snapshot: import('./Capture').Snapshot
@@ -21,8 +21,10 @@ export type SceneData = {
   exhibits: ReturnType<typeof import('./Exhibits').useExhibits>
   room: Room
   day: boolean
+  light: import('./weather').Light
+  rain: boolean
   high: boolean
-  face: 'albums' | 'portraits'
+  face: 'albums' | 'portraits' | 'front' | 'tours'
   today: string
   art: string
 }
@@ -113,7 +115,7 @@ export function mount(
     arrange = 0
   let seated = false,
     prior: Pose | undefined,
-    cameraMove: { from: Pose; to: Pose; t: number } | undefined
+    cameraMove: { from: Pose; to: Pose; t: number; cut?: boolean } | undefined
   let path: Point[] = [],
     vx = 0,
     vz = 0,
@@ -240,10 +242,7 @@ export function mount(
     collision = bounds(dims.width, dims.depth, b.obstacles)
     if (!again) {
       Object.assign(pose, { x, z, y: eyeHeight, yaw, pitch, fov: width < height ? 67 : 62 })
-      if (data.room === 'gallery' && data.face === 'portraits') {
-        pose.z = -z
-        pose.yaw = Math.PI
-      }
+      if (data.room === 'gallery') Object.assign(pose, galleryPose(data.face))
       prior = cameraMove = undefined
       seated = false
       halt()
@@ -267,23 +266,44 @@ export function mount(
     )
     sun.target.position.set(0, 0, -1)
     sun.intensity = day ? 1.88 : 1.27
+    if (!hall) {
+      if (data.light === 'dawn' || data.light === 'dusk') {
+        const early = data.light === 'dawn'
+        fill.color.set(early ? '#efe6dc' : '#e6d5cd')
+        sun.color.set(early ? '#ffdda9' : '#ffb375')
+        sun.position.y = early ? 2.75 : 2.15
+        sun.intensity = early ? 1.52 : 1.63
+        renderer.toneMappingExposure = early ? 1.015 : 1.03
+      }
+      if (data.rain) {
+        sun.intensity *= day ? 0.57 : 0.91
+        fill.color.lerp(new T.Color('#c6d3dd'), day ? 0.63 : 0.25)
+      }
+    }
     renderer.shadowMap.needsUpdate = true
     ambient.set(data.effects.tv ? data.effects.ambient : '#211b13')
     needs = true
   }
+  function galleryPose(side: SceneData['face']) {
+    const sideWall = side === 'portraits' || side === 'albums'
+    const back = side === 'tours'
+    const sign = side === 'portraits' ? -1 : 1
+    const portrait = width < height
+    const [x, z, yaw, pitch] = world!.dims.eye
+    if (side === 'front') return { x, z: portrait ? z : 1.55, yaw, pitch }
+    return {
+      x: sideWall ? sign * (portrait ? 1.6 : -0.56) : 1.862,
+      z: sideWall ? 0.52 : portrait ? 0.62 : 1.36,
+      yaw: back ? Math.PI : (sign * Math.PI) / 2,
+      pitch: -0.069,
+    }
+  }
   function wall(side: SceneData['face']) {
     if (!world || active.room !== 'gallery' || leaving) return
     halt()
-    const back = side === 'portraits'
-    const to = {
-      x: 0,
-      z: (back ? -1 : 1) * world.dims.eye[1],
-      yaw: back ? Math.PI : 0,
-      pitch: -0.051,
-      y: eyeHeight,
-      fov: width < height ? 67 : 62,
-    }
-    cameraMove = { from: { ...pose }, to, t: 0 }
+    const to = { ...galleryPose(side), y: eyeHeight, fov: width < height ? 67 : 62 }
+    // A short cut under an opaque fade avoids crossing the pedestal or a cabinet.
+    cameraMove = { from: { ...pose }, to, t: 0, cut: true }
     redraw()
   }
   function beginMove() {
@@ -323,7 +343,12 @@ export function mount(
         leaving = false
         canvas.style.opacity = '1'
       }
-      if (data.art !== active.art || data.day !== active.day || data.today !== active.today) {
+      if (
+        data.art !== active.art ||
+        data.light !== active.light ||
+        data.rain !== active.rain ||
+        data.today !== active.today
+      ) {
         try {
           replace(data, true)
         } catch {
@@ -394,7 +419,7 @@ export function mount(
   function proximity() {
     if (!world) return
     let value = '',
-      best = world.hall ? 1.19 : 1.35
+      best = active.room === 'gallery' ? 1.7 : world.hall ? 1.19 : 1.35
     for (const s of world.spots) {
       if (s.id === 'delivery' && !active.exhibits.waiting) continue
       const dx = s.x - pose.x,
@@ -505,6 +530,8 @@ export function mount(
     if (!reduced.matches) finishes.moveTraffic(now / 1000)
     renderer.render(scene, cam)
     const glass = world.b.hits.find((h) => h.id === 'seoul')
+    if (active.rain && !blocked())
+      rainDistance(glass ? glass.box.getCenter(windowCenter).distanceTo(cam.position) : 10)
     if (
       glass &&
       !blocked() &&
@@ -569,7 +596,10 @@ export function mount(
         if (cameraMove) {
           const m = cameraMove
           m.t = reduced.matches ? 1 : Math.min(1, m.t + elapsed / 0.73)
-          Object.assign(pose, planPose(m.from, m.to, ease(m.t)))
+          if (m.cut) {
+            canvas.style.opacity = String(Math.abs(1 - 2 * m.t))
+            if (m.t >= 0.5) Object.assign(pose, m.to)
+          } else Object.assign(pose, planPose(m.from, m.to, ease(m.t)))
           if (m.t === 1) {
             cameraMove = undefined
             if (!seated) prior = undefined

@@ -34,29 +34,41 @@ import { furnishStudio } from './studioRoom'
 export function decorate(data: SceneData, finishes: Surfaces) {
   const { room, theme, day } = data,
     hall = room === 'hall' && !theme
-  finishes.beginRoom(day, room === 'mine')
+  finishes.beginRoom(day, room === 'mine', data.light, data.rain, room === 'gallery')
   const b = new Batch(finishes)
   const dims = sizes[theme ? 'suite' : room],
     x = dims.width / 2,
     z = dims.depth / 2
   const spots = plan(room, theme)
   try {
-    const fixtures = hall
-      ? Array.from({ length: 7 }, (_, i) => [0, 2.29, 8.4 - i * 2.8, 0.78])
-      : room === 'lobby'
+    const fixtures =
+      room === 'gallery'
         ? [
-            [-0.32, 1.3, -2.38, 1.68],
-            [1.87, 1.92, -0.63, 1.24],
+            [0, 1.6, -3.25, 1.6],
+            [-2.3, 1.2, -3.5, 1.25],
+            [2.3, 1.2, -3.5, 1.25],
+            [0, 0.68, -0.68, 1.35],
+            [-2.96, 1.65, 0.52, 1.3],
+            [2.96, 1.65, 0.52, 1.3],
+            [1.82, 1.56, 3.35, 1.45],
+            [-1.7, 1.56, 3.35, 1.34],
           ]
-        : room === 'lounge'
-          ? [
-              [1.94, 1.45, -2.24, 1.83],
-              [0, 0.39, -2.4, 0.49],
-            ]
-          : [
-              [-0.92, 1.08, -1.96, 1.54],
-              [-1.75, 1.3, -0.51, 1.13],
-            ]
+        : hall
+          ? Array.from({ length: 7 }, (_, i) => [0, 2.29, 8.4 - i * 2.8, 0.78])
+          : room === 'lobby'
+            ? [
+                [-0.32, 1.3, -2.38, 1.68],
+                [1.87, 1.92, -0.63, 1.24],
+              ]
+            : room === 'lounge'
+              ? [
+                  [1.94, 1.45, -2.24, 1.83],
+                  [0, 0.39, -2.4, 0.49],
+                ]
+              : [
+                  [-0.92, 1.08, -1.96, 1.54],
+                  [-1.75, 1.3, -0.51, 1.13],
+                ]
     shell(b, x, z, hall, fixtures)
     if (hall) {
       for (let i = 0; i < 7; i++) {
@@ -85,9 +97,9 @@ export function decorate(data: SceneData, finishes: Surfaces) {
       plant(b, 0.66, 0, -z + 0.34, 1.08)
       b.hit('', 0.66, 0.48, -z + 0.35, 0.35, 0.92, 0.35, true)
     } else if (theme) {
-      furnishSuite(b, theme, x, z)
+      furnishSuite(b, theme, x, z, data.exhibits.portraits[theme.memberId])
     } else if (room === 'gallery') {
-      walls(b, x, z)
+      walls(b, x, z, data)
     } else if (room === 'lobby') {
       b.at({ z, ry: Math.PI }, () => door(b, 'gallery', 'GALLERY', '#c69972', true, 'S01 – S24'))
       b.at({ x: -x, z: 0.18, ry: half }, () => windowBay(b, 1.79))
@@ -160,10 +172,10 @@ export function decorate(data: SceneData, finishes: Surfaces) {
       })
     } else if (room === 'lounge') living(b, x, z)
     else furnishStudio(b, data, x, z)
-    if (room === 'lounge' || room === 'mine') {
-      const X = room === 'mine' ? 1.45 : 1.22,
+    if (room === 'lounge' || room === 'mine' || room === 'gallery') {
+      const X = room === 'gallery' ? -2.05 : room === 'mine' ? 1.45 : 1.22,
         Z = -z + 0.3,
-        Y = room === 'mine' ? 0.69 : 0.456
+        Y = room === 'gallery' ? 0.85 : room === 'mine' ? 0.69 : 0.456
       b.hit('stick', X, Y + 0.189, Z, 0.21, 0.46, 0.22)
       b.lathe(X, Y + 0.024, Z, 0.083, 0.048, walnut, 'timber', 0.84)
       b.lathe(X, Y + 0.057, Z, 0.042, 0.024, bronze, 'brass')

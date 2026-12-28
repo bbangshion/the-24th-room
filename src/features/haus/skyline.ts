@@ -59,7 +59,25 @@ function pen(c: Pen) {
   }
   return { box, dot, wash, beam, poly, glow }
 }
-export function panorama(day: boolean) {
+// Independent shallow depth-of-field layer, shared by the glass quad and the window viewer.
+export function droplets() {
+  const c = page(512, 384),
+    rng = seeded(2405)
+  const { beam, dot } = pen(c)
+  for (let i = 0; i < 365; i++) {
+    const x = rng() * 512,
+      y = 17 + rng() * 362,
+      r = 0.3 + rng() ** 3 * 1.27
+    if (r > 1.18) beam(x, y, x + 0.8, y - rng() * 16, '#eeece831', r * 0.8)
+    dot(x, y, r, '#15202c68')
+    dot(x + r * 0.18, y + r * 0.34, r * 0.72, '#e4ece783')
+    dot(x - r * 0.3, y - r * 0.4, r * 0.27, '#ffffffc9')
+  }
+  return c
+}
+export function panorama(day: boolean, light: import('./weather').Light, rain: boolean) {
+  const dawn = light === 'dawn',
+    dusk = light === 'dusk'
   const c = page(W, H),
     rng = seeded(9867),
     { box, dot, wash, beam, poly, glow } = pen(c)
@@ -68,15 +86,21 @@ export function panorama(day: boolean) {
     0,
     W,
     457,
-    day
-      ? wash(0, 438, '#6c99bc', '#a8c7db', '#dfddd5', '#ffe4ba')
-      : wash(0, 445, '#101c2b', '#22354a', '#586375', '#d59569'),
+    dawn
+      ? wash(0, 405, '#7c9cab', '#ead7bd', '#ffbf8d', '#fff1dc')
+      : dusk
+        ? wash(0, 400, '#394858', '#997d77', '#f9a363', '#ffdd95')
+        : day
+          ? wash(0, 438, '#6c99bc', '#a8c7db', '#dfddd5', '#ffe4ba')
+          : wash(0, 445, '#101c2b', '#22354a', '#586375', '#d59569'),
   )
-  const sx = day ? 579 : 561,
-    sy = day ? 248 : 123
+  const sx = dawn ? 430 : dusk ? 682 : day ? 579 : 561,
+    sy = dawn ? 284 : dusk ? 304 : day ? 248 : 123
+  if (dusk) glow(sx, sy, 201, '#ffb25bbc')
   glow(sx, sy, day ? 250 : 73, day ? '#ffefc99e' : '#fff2c32b')
-  dot(sx, sy, day ? 25 : 12, day ? '#fff9d8' : '#fff3da')
-  if (!day) for (let i = 0; i < 115; i++) dot(rng() * W, rng() * 261, 0.25 + rng() * 0.65, '#fff1d085')
+  if (!rain) dot(sx, sy, dusk ? 28 : day ? 25 : 12, day ? '#fff9d8' : '#fff3da')
+  if (light === 'night' && !rain)
+    for (let i = 0; i < 115; i++) dot(rng() * W, rng() * 261, 0.25 + rng() * 0.65, '#fff1d085')
   for (let i = 0; i < 42; i++) {
     const x = rng() * W,
       y = 47 + rng() * 270,
@@ -268,6 +292,23 @@ export function panorama(day: boolean) {
         i % 4
       ],
     )
+  }
+  if (dusk || dawn) {
+    box(0, 302, W, 314, wash(302, 616, '#efa47100', '#ee9d632e', '#e7b08314'))
+    for (let i = 0; i < 175; i++) {
+      const y = 476 + rng() * 77
+      box(sx + (rng() - 0.5) * (32 + (y - 476) * 1.26), y, rng() * 18, 1.2, '#ffdf9259')
+    }
+  }
+  if (rain) {
+    box(0, 0, W, H, wash(0, H, day ? '#647786c0' : '#3646518a', '#87919869', '#36435130'))
+    for (let i = 0; i < 620; i++) {
+      const x = rng() * W,
+        y = rng() * H,
+        r = rng() * 1.8
+      dot(x, y, r, '#17232452')
+      dot(x, y + r * 0.4, r * 0.61, '#fafdfb70')
+    }
   }
   return c
 }

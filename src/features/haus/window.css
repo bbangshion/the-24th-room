@@ -102,3 +102,24 @@
   margin: 24px auto 3px;
   background: #deddd6;
 }
+.hsHours {
+  display: grid;
+  grid-template-columns: 1.9fr repeat(4, 1fr);
+  gap: 4px;
+  margin: 1rem 0 0.7rem;
+}
+dialog.hs .hsHours button {
+  min-height: 44px;
+  padding: 0;
+  font-size: 13px;
+  word-break: keep-all;
+}
+dialog.hs .hsHours button[aria-pressed='true'],
+dialog.hs .hsView .hsRow button[aria-pressed='true'] {
+  background: #e7c897;
+  color: #2b2118;
+}
+.hsView small {
+  color: #c2b8a8;
+  line-height: 1.6;
+}

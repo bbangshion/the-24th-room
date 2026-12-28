@@ -1,3 +1,4 @@
+import { usePrints } from './prints'
 import { selectedPrint } from './collection'
 import { fanMember } from './Parcel'
 import { useMemo, useEffect, useSyncExternalStore } from 'react'
@@ -5,14 +6,16 @@ import { media, DataSyncService } from '../../data/DataSyncService'
 import { useHaus } from './store'
 import { usePictures } from './photos'
 import type { Member } from '../../data/model'
-export function useExhibits(rotation: Member, enabled: boolean) {
-  const { room, wall, deliveries } = useHaus(),
+export function useExhibits(rotation: Member, enabled: boolean, gallery: boolean) {
+  const { room, wall, deliveries, display } = useHaus(),
     pics = usePictures(enabled ? wall.slots : [])
+  const prints = usePrints()
   const { archive } = DataSyncService
   const { objekts } = useSyncExternalStore(archive.subscribe, archive.get).value
   useEffect(() => {
+    if (gallery && display?.card) void archive.refresh()
     if (enabled && (room.featuredObjektId || room.exhibitSlotIds.some(Boolean))) void archive.refresh()
-  }, [enabled, room, archive])
+  }, [enabled, room, archive, gallery, display?.card])
   const cards = useMemo(
     () =>
       [room.featuredObjektId, ...room.exhibitSlotIds].map(
@@ -25,6 +28,11 @@ export function useExhibits(rotation: Member, enabled: boolean) {
     [room, objekts],
   )
   return {
+    showcase:
+      gallery && display?.card
+        ? { ...display, url: media(objekts.find((o) => o.id === display.card)?.image) }
+        : undefined,
+    portraits: Object.fromEntries(Object.entries(prints).map(([k, v]) => [k, v.src])),
     waiting: deliveries.some((x) => x.status === 'pending'),
     wall: wall.slots.map((v, i) => ({ ...v, url: pics[i] })),
     frames: cards.map((c) => ({ url: media(c?.image), grade: c?.klass })),

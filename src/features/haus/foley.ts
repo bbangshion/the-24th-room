@@ -30,6 +30,7 @@ export function unlock() {
   }
 }
 export function stopSound() {
+  bed = undefined
   if (ctx) {
     const previous = ctx
     void previous.close().catch(() => {})
@@ -109,4 +110,52 @@ export function sound(cue: Cue, side = 0, soft = false) {
     layer(0, 0.052, 2083, 0.091)
     layer(0.019, cue === 'frame' ? 0.18 : 0.079, 575, 0.16, 1.7, 318)
   }
+}
+
+// Shared, filtered room tone. The short one-shot buffer would produce a noticeable loop.
+let bed:
+  | { source: AudioBufferSourceNode; volume: GainNode; filter: BiquadFilterNode; level: number }
+  | undefined
+export function rainBed(level: number) {
+  const ac = ctx
+  if (!ac || !enabled || !bus) return
+  if (!level) {
+    if (!bed) return
+    const { source, volume, filter } = bed
+    bed = undefined
+    volume.gain.setTargetAtTime(0, ac.currentTime, 0.04)
+    source.onended = () => {
+      source.disconnect()
+      filter.disconnect()
+      volume.disconnect()
+    }
+    source.stop(ac.currentTime + 0.24)
+    return
+  }
+  if (!bed) {
+    const source = ac.createBufferSource(),
+      filter = ac.createBiquadFilter(),
+      volume = ac.createGain()
+    const buffer = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate)
+    const samples = buffer.getChannelData(0)
+    let splash = 0
+    for (let i = 0; i < samples.length; i++) {
+      splash = Math.random() < 38 / ac.sampleRate ? Math.random() : splash * 0.996
+      samples[i] = (Math.random() - 0.5) * (0.55 + splash)
+    }
+    source.buffer = buffer
+    source.loop = true
+    filter.type = 'lowpass'
+    volume.gain.value = 0
+    source.connect(filter).connect(volume).connect(bus)
+    source.start()
+    bed = { source, volume, filter, level: 0 }
+  }
+  if (Math.abs(level - bed.level) < 0.025) return
+  bed.level = level
+  bed.filter.frequency.setTargetAtTime(750 + level * 2600, ac.currentTime, 0.22)
+  bed.volume.gain.setTargetAtTime(0.32 * level, ac.currentTime, 0.18)
+}
+export function rainDistance(metres: number) {
+  if (bed && bed.level < 1) rainBed(0.12 + 0.66 / (1 + metres * 0.65))
 }

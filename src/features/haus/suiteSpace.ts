@@ -33,7 +33,7 @@ const plans = [
   ['gallery', 'film', 'linen', 'arch', 'desk', 'shelf'],
   ['shelf', 'linen', 'film', 'desk', 'arch', 'gallery'],
 ].flat()
-export function furnishSuite(b: Batch, t: MemberTheme, x: number, z: number) {
+export function furnishSuite(b: Batch, t: MemberTheme, x: number, z: number, portrait: string) {
   const e = editions[t.memberId]
   if (e) journalTable(b, t, e)
   const n = Number(t.memberId.slice(1)) - 1,
@@ -94,7 +94,16 @@ export function furnishSuite(b: Batch, t: MemberTheme, x: number, z: number) {
     b.face(center + 0.04, y - 0.04, 0.058, pw * 1.94, ph * 1.44, 'shade', '#24150f')
     b.box(center, y, 0.081, pw + 0.103, ph + 0.128, 0.049, frameWood, 'timber')
     b.box(center, y, 0.108, pw + 0.086, ph + 0.109, 0.01, layout === 'film' ? a : cream)
-    b.face(center, y, 0.117, pw, ph, 'photo', '#fffdfa', b.mat.photo(printUrl(t.memberId), 312, 451))
+    b.face(
+      center,
+      y,
+      0.117,
+      pw,
+      ph,
+      'photo',
+      '#fffdfa',
+      b.mat.portrait(portrait, printUrl(t.memberId), 312, 451),
+    )
     b.hit('portrait', center, y, 0.11, pw + 0.096, ph + 0.11, 0.048)
     b.box(center, y + ph / 2 + 0.124, 0.186, pw * 0.688, 0.031, 0.054, bronze, 'brass')
     b.box(center, y + ph / 2 + 0.106, 0.185, pw * 0.665, 0.007, 0.029, '#fff4db', 'bulb')

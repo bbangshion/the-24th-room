@@ -1,4 +1,4 @@
-import { panorama, traffic, lanePosition } from './skyline'
+import { droplets, panorama, traffic, lanePosition } from './skyline'
 import { lightProbe, relief } from './daylight'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -6,7 +6,10 @@ import { limit, type Obstacle } from './motion'
 export type Paint = CanvasRenderingContext2D
 type Colour = T.ColorRepresentation
 type Kind =
+  | 'edition'
+  | 'glass'
   | 'runner'
+  | 'droplets'
   | 'seoul'
   | 'lane0'
   | 'lane1'
@@ -141,8 +144,9 @@ class Page {
   }
 }
 export class Surfaces {
-  readonly paper = new Page(1024, 512)
+  paper = new Page(1024, 512)
   photos?: Page
+  edition?: Page
   private maps = new Map<string, T.CanvasTexture>()
   private mats = new Map<Kind, T.Material>()
   private loads = new Set<HTMLImageElement>()
@@ -150,6 +154,8 @@ export class Surfaces {
   private uploadSheet() {
     clearTimeout(this.flush)
     this.flush = 0
+    const print = this.maps.get('edition')
+    if (print) print.needsUpdate = true
     const tex = this.maps.get('photo')
     if (tex) tex.needsUpdate = true
     this.redraw()
@@ -164,7 +170,15 @@ export class Surfaces {
   // Drop the previous photos entirely, without retaining private pixels on the GPU.
   private probe?: T.DataTexture
   private probeKey = ''
-  beginRoom(day: boolean, backWindow = false) {
+  light: import('./weather').Light = 'day'
+  rain = false
+  beginRoom(
+    day: boolean,
+    backWindow: boolean,
+    light: import('./weather').Light,
+    rain: boolean,
+    gallery: boolean,
+  ) {
     const key = String(day) + String(backWindow)
     if (key !== this.probeKey) {
       const next = lightProbe(day, backWindow)
@@ -174,7 +188,7 @@ export class Surfaces {
       this.probeKey = key
       for (const m of this.mats.values()) if (m instanceof T.MeshStandardMaterial && m.envMap) m.envMap = next
     }
-    if (this.day !== day) {
+    if (this.light !== light || this.rain !== rain) {
       for (const k of ['seoul', 'lane0', 'lane1'] as const) {
         const tex = this.maps.get(k)
         if (tex) {
@@ -186,18 +200,33 @@ export class Surfaces {
         }
       }
     }
+    this.light = light
+    this.rain = rain
     this.day = day
     this.cancelLoads()
-    const photo = this.maps.get('photo')
-    if (photo) {
-      this.bytes -= photo.image.width * photo.image.height * 4
-      photo.dispose()
-      photo.image.width = photo.image.height = 1
-      this.maps.delete('photo')
-      this.mats.get('photo')?.dispose()
-      this.mats.delete('photo')
+    for (const slot of ['photo', 'edition'] as const) {
+      const photo = this.maps.get(slot)
+      if (photo) {
+        this.bytes -= photo.image.width * photo.image.height * 4
+        photo.dispose()
+        photo.image.width = photo.image.height = 1
+        this.maps.delete(slot)
+        this.mats.get(slot)?.dispose()
+        this.mats.delete(slot)
+      }
     }
-    this.photos = undefined
+    this.edition = this.photos = undefined
+    if (!gallery && this.paper.h > 512) {
+      const old = this.maps.get('paper')
+      if (old) {
+        this.bytes -= 1024 * 1024 * 4
+        old.dispose()
+        this.maps.delete('paper')
+        this.mats.get('paper')?.dispose()
+        this.mats.delete('paper')
+      }
+      this.paper = new Page(1024, 512)
+    }
     const p = this.paper
     p.x = p.y = 2
     p.line = 0
@@ -231,6 +260,8 @@ export class Surfaces {
     if (!this.maps.has('runner')) this.texture('runner', make())
   }
   moveTraffic(t: number) {
+    const wet = this.maps.get('droplets')
+    if (this.rain && wet) wet.offset.y = (t * 0.043) % 1
     for (const i of [0, 1]) {
       const map = this.maps.get('lane' + i)
       if (map) map.offset.x = -lanePosition(i, t)
@@ -240,9 +271,25 @@ export class Surfaces {
     const old = this.mats.get(k)
     if (old) return old
     let m: T.Material
-    if (k === 'seoul' || k === 'lane0' || k === 'lane1') {
+    if (k === 'glass') {
+      m = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.11, depthWrite: false })
+    } else if (k === 'edition') {
+      m = new T.MeshBasicMaterial({
+        map: this.texture(k, this.edition!.ctx, false),
+        vertexColors: true,
+        toneMapped: false,
+      })
+    } else if (k === 'droplets') {
+      const map = this.texture(k, droplets(), false)
+      map.wrapT = T.RepeatWrapping
+      m = new T.MeshBasicMaterial({ map, toneMapped: false, transparent: true, depthWrite: false })
+    } else if (k === 'seoul' || k === 'lane0' || k === 'lane1') {
       const road = k !== 'seoul'
-      const map = this.texture(k, road ? traffic(this.day, k === 'lane0' ? 0 : 1) : panorama(this.day), false)
+      const map = this.texture(
+        k,
+        road ? traffic(this.day, k === 'lane0' ? 0 : 1) : panorama(this.day, this.light, this.rain),
+        false,
+      )
       if (road) map.wrapS = T.RepeatWrapping
       m = new T.MeshBasicMaterial({ map, toneMapped: false, transparent: road, depthWrite: !road })
     } else if (k === 'runner') {
@@ -282,7 +329,7 @@ export class Surfaces {
         envMap: polished ? this.probe : null,
         envMapIntensity: k === 'brass' ? 1.1 : k === 'timber' ? 0.38 : 0.54,
         vertexColors: true,
-        roughness: { planks: 0.365, lime: 0.96, linen: 0.94, timber: 0.545, matte: 0.83, brass: 0.34 }[k],
+        roughness: { planks: 0.424, lime: 0.96, linen: 0.987, timber: 0.545, matte: 0.83, brass: 0.34 }[k],
         metalness: k === 'brass' ? 0.44 : 0,
       })
     }
@@ -294,10 +341,28 @@ export class Surfaces {
     if (mat) mat.color.copy(color)
   }
   largePage() {
+    if (this.paper.h < 1024) {
+      const tex = this.maps.get('paper')
+      this.paper = new Page(1024, 1024)
+      if (tex) {
+        this.bytes -= 1024 * 512 * 4
+        tex.dispose()
+        this.maps.delete('paper')
+        this.mats.get('paper')?.dispose()
+        this.mats.delete('paper')
+      }
+    }
     this.photos ??= new Page(1024, 1024)
   }
-  photo(url: string, w: number, h: number, strip = false) {
-    const page = this.photos ?? (this.photos = new Page(768, 768))
+  printPhoto(url: string, w: number, h: number) {
+    this.edition ??= new Page(1024, 1024)
+    return this.photo(url, w, h, false, this.edition)
+  }
+  portrait(url: string, backup: string, w: number, h: number) {
+    return this.photo(url, w, h, false, undefined, backup)
+  }
+  photo(url: string, w: number, h: number, strip = false, destination?: Page, backup?: string) {
+    const page = destination ?? this.photos ?? (this.photos = new Page(768, 768))
     const cell = page.alloc(w, h)
     cell.paint((c, W, H) => {
       c.fillStyle = '#c2ad91'
@@ -308,7 +373,12 @@ export class Surfaces {
     im.crossOrigin = 'anonymous'
     im.decoding = 'async'
     this.loads.add(im)
-    im.onerror = () => this.loads.delete(im)
+    im.onerror = () => {
+      if (backup && backup !== url) {
+        im.src = backup
+        backup = undefined
+      } else this.loads.delete(im)
+    }
     im.onload = () => {
       this.loads.delete(im)
       if (this.disposed || !im.naturalWidth) return

@@ -152,6 +152,7 @@ export function outlet(b: Batch, x: number, y: number) {
 export function windowBay(b: Batch, w: number) {
   b.box(0, 1.44, 0.032, w + 0.17, 1.76, 0.062, walnut, 'timber')
   b.face(0, 1.44, 0.068, w, 1.62, 'seoul')
+  if (b.mat.rain) b.face(0, 1.44, 0.071, w, 1.62, 'droplets')
   b.hit('seoul', 0, 1.44, 0.081, w, 1.62, 0.062)
   for (const i of [0, 1]) {
     b.face(
@@ -181,6 +182,7 @@ export function windowBay(b: Batch, w: number) {
         'linen',
         0.044,
       )
+      b.box(x, 0.183, 0.212 + 0.024 * Math.cos(i * 3), 0.101, 0.021, 0.004, '#bcaf97', 'linen')
       b.oval(x, 2.332, 0.165, 0.03, 0.066, 0.046, bronze, 'brass')
     }
   }

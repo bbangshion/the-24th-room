@@ -332,3 +332,134 @@
     width: min(750px, 94%);
   }
 }
+.heDirectory,
+.heSelect,
+.heColors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin: 12px 0 20px;
+}
+.heColors {
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+}
+.hs .heColors button {
+  padding-inline: 4px;
+  font-size: 12px;
+}
+.heColors i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 50%;
+}
+.hs .heDirectory button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 9px;
+  padding: 7px;
+  font-size: 13px;
+  min-width: 0;
+  word-break: keep-all;
+}
+.heDirectory :is(img, i) {
+  display: block;
+  height: 44px;
+  width: 40px;
+  object-fit: cover;
+  flex: none;
+  text-align: center;
+  font: italic 24px/44px var(--serif);
+  color: var(--hs);
+}
+.heSelect select {
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 9px;
+  font-size: 13px;
+}
+.hs .heLine {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  text-align: left;
+  background: none;
+  width: 100%;
+  padding: 14px 0;
+  border: none;
+  border-radius: 0;
+  border-bottom: 1px solid var(--hl);
+  font-size: 14px;
+  color: inherit;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.heLine small {
+  color: var(--hs);
+}
+.hs .heSave {
+  display: block;
+  margin: 0 0 12px auto;
+  padding: 5px 11px;
+  font-size: 12px;
+}
+.hs .heSave[aria-pressed='true'] {
+  color: var(--hs);
+  border-color: currentColor;
+}
+.heMount {
+  position: relative;
+  background: #283a33;
+  aspect-ratio: 1.355;
+  width: min(100%, 335px);
+  margin: auto;
+  box-shadow: inset 0 0 0 3px #856442;
+}
+.heMount img {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  box-shadow:
+    0 0 0 5px #fff2dd,
+    0 0 0 8px #ad905d,
+    3px 6px 13px #0007;
+  aspect-ratio: 0.644;
+  object-fit: cover;
+}
+.heRange {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 4px;
+}
+.heRange input {
+  min-width: 0;
+  flex: 1;
+  accent-color: var(--hs);
+}
+.hePocket {
+  border-top: 1px solid var(--hl);
+  margin-top: 16px;
+}
+.hePoster {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 14px 0;
+  font-size: 13px;
+}
+.hePoster img {
+  width: 84px;
+  max-height: 123px;
+  object-fit: contain;
+}
+.heFoil {
+  height: 190px;
+  max-width: 100%;
+  object-fit: contain;
+  margin: 16px auto;
+  display: block;
+}
