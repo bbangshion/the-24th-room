@@ -1,0 +1,162 @@
+name: WAV15 Media Pilot
+on:
+  workflow_dispatch:
+    inputs:
+      item:
+        description: "Leave blank for audit, or enter one authorized candidate ID including #index"
+        required: false
+        type: string
+      authorized:
+        description: "I have permission to privately archive this specific item"
+        type: boolean
+        default: false
+concurrency: wav15-media-pilot
+
+permissions:
+  contents: read
+
+jobs:
+  storage-test:
+    if: github.ref_name == github.event.repository.default_branch && github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install Storage SDK
+        run: python -m pip install boto3==1.45.8 'psycopg[binary]==3.3.11'
+
+      - name: Verify private Storage
+        env:
+          ITEM: ${{ inputs.item }}
+          AUTHORIZED: ${{ inputs.authorized }}
+          DATABASE_URL: ${{ secrets.WAV_DATABASE_URL }}
+          ACCESS_KEY: ${{ secrets.WAV15_S3_ACCESS_KEY_ID }}
+          SECRET_KEY: ${{ secrets.WAV15_S3_SECRET_ACCESS_KEY }}
+          PROJECT_URL: ${{ vars.ARCHIVE_SUPABASE_URL }}
+          BUCKET: ${{ vars.WAV_STORAGE_BUCKET }}
+          REGION: ${{ vars.WAV_STORAGE_REGION }}
+        run: |
+          python - <<'PY'
+          import os, re, sys, uuid
+          import boto3, psycopg
+          from psycopg.conninfo import conninfo_to_dict
+          from botocore.config import Config
+          from botocore.exceptions import ClientError
+
+          def required(name):
+              value = os.getenv(name, '').strip()
+              if not value:
+                  sys.exit('::error::Missing ' + name)
+              return value
+
+          bucket = required('BUCKET')
+          if bucket != 'wav-archive':
+              sys.exit('::error::Check WAV_STORAGE_BUCKET')
+          project = required('PROJECT_URL').rstrip('/')
+          match = re.fullmatch(r'https://([a-z0-9]+)\.supabase\.co', project)
+          if not match:
+              sys.exit('::error::Check ARCHIVE_SUPABASE_URL')
+          ref = match.group(1)
+          endpoint = f'https://{ref}.storage.supabase.co/storage/v1/s3'
+          region = required('REGION')
+          access, secret = required('ACCESS_KEY'), required('SECRET_KEY')
+          phase = 'Database verification'
+          try:
+              uri = required('DATABASE_URL')
+              if conninfo_to_dict(uri).get('user') != 'postgres.' + ref:
+                  sys.exit('::error::Check Session pooler and project match')
+              with psycopg.connect(uri, sslmode='require', connect_timeout=20,
+                                   prepare_threshold=None) as db:
+                  db.execute('SET TRANSACTION READ ONLY')
+                  row = db.execute('SELECT public FROM storage.buckets WHERE id = %s',
+                                   (bucket,)).fetchone()
+                  if not row:
+                      sys.exit('::error::Bucket not found')
+                  if row[0] is not False:
+                      sys.exit('::error::Bucket is not private')
+                  phase='Catalog audit'
+                  def report(line):
+                      print(line)
+                      with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:
+                          print(line,file=out)
+                  report('### WAV15 · Instagram')
+                  counts=db.execute("""
+                      SELECT count(distinct p.id), count(m.post),
+                      count(*) filter(where m.post is not null and nullif(trim(m.storage_url),'') is null),
+                      count(*) filter(where m.status='ready'),
+                      count(distinct p.id) filter(where p.expected is null or m.post is null)
+                      FROM wav15.posts p LEFT JOIN wav15.media_items m on m.post=p.id
+                      WHERE p.platform='instagram'
+                  """).fetchone()
+                  for label,n in zip(['게시물','미디어 행','저장 경로 없음','DB ready','예상 수량 미상 또는 미디어 없는 게시물'],counts):
+                      report(f'- {label} {n:,}')
+                  item=os.getenv('ITEM','').strip()
+                  if item and os.getenv('AUTHORIZED')!='true':
+                      sys.exit('::error::Confirm permission for the selected item')
+                  rows=db.execute("""
+                      SELECT p.id||'#'||m.sequence_index,m.kind,m.remote_url,p.published
+                      FROM wav15.posts p join wav15.media_items m on p.id=m.post
+                      WHERE p.platform='instagram' and p.published is not null
+                      and m.kind in ('IMAGE','VIDEO') and m.status in ('reference','pending')
+                      and nullif(trim(m.storage_url),'') is null
+                      and m.remote_url ~ '^https://[a-zA-Z0-9.-]+[.](cdninstagram[.]com|fbcdn[.]net)/'
+                      and p.id ~ '^instagram:[a-zA-Z0-9_.:-]+$'
+                      and (%s='' or p.id||'#'||m.sequence_index=%s)
+                      ORDER BY p.published desc,p.id,m.sequence_index limit 10
+                  """,(item,item)).fetchall()
+                  if not item:
+                      report('### 원본 URL 후보 (최대 10건, 다운로드 가능 여부 미확인)')
+                      for ident,kind,_,day in rows:
+                          report(f'- {kind} `{ident}` {day}')
+                      if not rows: report('후보 없음 · 원본 URL 및 수집 상태 확인 필요')
+                      report('AUDIT ONLY · 파일 및 DB 변경 없음')
+                      sys.exit(0)
+                  if len(rows)!=1: sys.exit('::error::No matching eligible candidate')
+                  ident,kind,url,day=rows[0]
+
+              phase = 'S3 connection'
+              client = boto3.client(
+                  's3', endpoint_url=endpoint, region_name=region,
+                  aws_access_key_id=access, aws_secret_access_key=secret,
+                  config=Config(signature_version='s3v4',
+                      s3={'addressing_style':'path'},
+                      request_checksum_calculation='when_required',
+                      response_checksum_validation='when_required',
+                      connect_timeout=15, read_timeout=30,
+                      retries={'max_attempts':3}))
+              import urllib.request as req, urllib.parse as parse, hashlib
+              phase='Source'
+              u=parse.urlsplit(url)
+              if not re.fullmatch(r'[a-z0-9.-]+[.](cdninstagram[.]com|fbcdn[.]net)',u.netloc.lower()):
+                  sys.exit('::error::Invalid host')
+              class NoRedirect(req.HTTPRedirectHandler):
+                  def redirect_request(self,*args): return None
+              limit=5_000_000 if kind=='IMAGE' else 20_000_000
+              with req.build_opener(NoRedirect).open(url,timeout=30) as response:
+                  if response.status!=200: raise ValueError()
+                  data=response.read(limit+1)
+              if not 0<len(data)<=limit: sys.exit('::error::Empty or above pilot limit')
+              ext=('jpg' if data.startswith(bytes.fromhex('ffd8ff')) else
+                   'png' if data.startswith(bytes.fromhex('89504e470d0a1a0a')) else
+                   'webp' if data[:4]==b'RIFF' and data[8:12]==b'WEBP' else
+                   'mp4' if data[4:8]==b'ftyp' else None)
+              if not ext or (kind=='VIDEO')!=(ext=='mp4'): sys.exit('::error::Unexpected file type')
+              digest=hashlib.sha256(data).hexdigest()
+              key=f'pilot/instagram/{day:%Y-%m}/{digest}.{ext}'
+              phase='Check existing file'
+              if not client.list_objects_v2(Bucket=bucket,Prefix=key,MaxKeys=1).get('Contents'):
+                  phase='Upload'
+                  client.put_object(Bucket=bucket,Key=key,Body=data,ContentType='application/octet-stream')
+              phase='Read back'
+              with client.get_object(Bucket=bucket,Key=key)['Body'] as stream:
+                  if stream.read(limit+1)!=data: sys.exit('::error::Byte mismatch')
+              report(f'PILOT VERIFIED · {len(data)} bytes · {key}')
+              report('Private pilot copy only · DB unchanged')
+          except ClientError as exc:
+              sys.exit(f"::error::{phase} / {exc.response['Error']['Code']}")
+          except Exception as exc:
+              sys.exit(f'::error::{phase} / {type(exc).__name__}')
+          PY
