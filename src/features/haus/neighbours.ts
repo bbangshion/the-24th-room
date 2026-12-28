@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import type { StageOptions } from './arenaSeats'
+import type { LightCue, StageOptions } from './arenaSeats'
 
 function part(
   build: (
@@ -81,18 +81,26 @@ export function neighbours(scene: T.Scene) {
     const lamp = new T.Mesh(g, new T.MeshBasicMaterial({ color: [0xffe6bb, 0xf7fffa, 0xfffdfa][i] }))
     rig.add(lamp)
     arm.add(rig)
-    return { body, head, arm }
+    return { body, head, arm, lamp }
   })
-  function frame(o: StageOptions, t: number, reduced: boolean, origin: T.Vector3, yaw: number) {
-    rows.visible = !o.focus && !o.free && o.seat === 0 && !o.dim
+  function frame(
+    o: StageOptions,
+    t: number,
+    reduced: boolean,
+    origin: T.Vector3,
+    yaw: number,
+    cue: LightCue,
+  ) {
+    rows.visible = cue.fans && !o.focus && !o.free && o.seat === 0 && !o.dim
     if (!rows.visible) return
     rows.position.copy(origin)
     rows.rotation.y = yaw
-    friends.forEach(({ body, head, arm }, i) => {
+    friends.forEach(({ body, head, arm, lamp }, i) => {
+      lamp.material.color.set(0xd2e1ff).multiplyScalar(cue.tip * 0.63)
       const beat = reduced ? 0 : Math.sin(t * (o.mood ? 3.8 : 1.84) + i * 2.1)
       body.position.set(
         [-0.75, -0.33, 0.53][i],
-        -1.43 + (o.mood === 3 ? 0.06 : 0) + (o.mood === 1 ? Math.max(0, beat) * 0.13 : 0),
+        -1.67 + (o.mood === 3 ? 0.06 : 0) + (o.mood === 1 ? Math.max(0, beat) * 0.13 : 0),
         -1.31,
       )
       body.rotation.y = Math.PI + (i - 1) * 0.1

@@ -435,6 +435,7 @@
   transform: var(--map, none);
   background: black;
 }
+.arPlayer video,
 .arPlayer iframe {
   display: block;
   border: 0;
@@ -650,4 +651,23 @@
   .arScene.active .arCorner {
     display: none;
   }
+}
+.arPlayer video {
+  background: #000;
+  object-fit: contain;
+}
+.arOpening {
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+}
+.arOpening > div {
+  flex: 1;
+}
+.arOpening b {
+  font: 600 15px var(--sans);
+}
+.hs .ar .arOpening button {
+  font-size: 13px;
+  padding-inline: 11px;
 }

@@ -322,6 +322,7 @@ export function useConcert(seat: number, menuOpen: boolean) {
     adjust,
     retry,
     full,
+    seconds: () => api.current?.getCurrentTime?.() || 0,
     dismiss: () => banner(''),
   }
 }

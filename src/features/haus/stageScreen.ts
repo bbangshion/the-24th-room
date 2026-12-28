@@ -48,6 +48,7 @@ export function projection(player: HTMLDivElement) {
     tilt: number,
     focus: boolean,
     high: boolean,
+    local = false,
   ) {
     // In playback the camera is locked to the chosen seat. Keep the previous
     // projection while only the audience or the lightstick is moving.
@@ -59,6 +60,7 @@ export function projection(player: HTMLDivElement) {
       tilt,
       focus,
       high,
+      local,
       devicePixelRatio,
       cam.position.x,
       cam.position.y,
@@ -74,19 +76,20 @@ export function projection(player: HTMLDivElement) {
     const sx = right - left,
       sy = bottom - top
     const fit = Math.min((w - 14) / sx, roomY / sy)
-    const base = Math.min(
-      fit,
-      Math.max(224 / sx, Math.min((w * 0.69) / sx, Math.max(214, h * 0.51) / sy, fit * 0.78)),
-    )
+    // Personal files can use a wider 3-panel sightline. Hosted embeds
+    // keep the independent player size and interaction constraints below.
+    const base = local
+      ? Math.min(fit, (w * 0.356) / sx, (h * 0.43) / sy)
+      : Math.min(fit, Math.max(224 / sx, Math.min((w * 0.69) / sx, Math.max(214, h * 0.51) / sy, fit * 0.78)))
     output.max = Math.max(1, Math.min(3, Math.floor((100 * fit) / base) / 100))
-    let focal = focus ? fit : Math.min(fit, Math.max(206 / sx, base * zoom))
+    let focal = focus ? fit : Math.min(fit, Math.max((local ? 104 : 206) / sx, base * zoom))
     // Keep small screens usable by extending the player in the vertical direction
     // when necessary. The source aspect is left to YouTube (letterbox, no crop).
     const nativeW = Math.ceil(limit(w * (high ? Math.min(devicePixelRatio, 2) : 1), 480, 1440) / 16) * 16
     let nativeH = (nativeW * 9) / 16
     // At an oblique seat increasing the frame height changes both the near and
     // the far edge. Re-project the corners, including the new perspective divide.
-    const minHeight = Math.min(203, roomY)
+    const minHeight = local ? 0 : Math.min(203, roomY)
     for (let i = 0; i < 6; i++) {
       const span = (bottom - top) * focal
       if (span >= minHeight - 0.05) break
@@ -101,7 +104,12 @@ export function projection(player: HTMLDivElement) {
     const l = focus ? padX : limit(padX + pan * w, Math.min(padX, 6), Math.max(padX, 2 * padX - 6))
     const t = focus
       ? (h - vh) / 2
-      : cap + limit(padY * 0.67 + tilt * h, Math.min(gutter, padY), Math.max(padY, 2 * padY - gutter))
+      : cap +
+        limit(
+          padY * (local ? 0.91 : 0.67) + tilt * h,
+          Math.min(gutter, padY),
+          Math.max(padY, 2 * padY - gutter),
+        )
     const cx = l - left * focal,
       cy = t - top * focal
     cam.fov = MathUtils.radToDeg(2 * Math.atan(h / (2 * focal)))

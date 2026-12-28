@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import type { StageOptions } from './arenaSeats'
+import type { LightCue, StageOptions } from './arenaSeats'
 
 // A faceted grip and a pair of interlocking acrylic prisms, based on the
 // supplied lightstick reference. The origin is the centre of the grasp.
@@ -134,6 +134,20 @@ export function wrist(camera: T.PerspectiveCamera) {
   const root = new T.Group(),
     { grip, light } = wand()
   root.add(grip, light, glove())
+  const halo = new T.Mesh(
+    new T.PlaneGeometry(0.274, 0.261),
+    new T.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+      uniforms: { tint: { value: new T.Color() }, gain: { value: 0 } },
+      vertexShader: `varying vec2 v;void main(){v=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader: `varying vec2 v;uniform vec3 tint;uniform float gain;
+    void main(){gl_FragColor=vec4(tint,gain*exp(-dot(v,v)*24.));}`,
+    }),
+  )
+  halo.position.set(0, 0.152, 0.024)
+  root.add(halo)
   camera.add(root)
   const accent = new T.Color()
   const center = new T.Vector3()
@@ -148,6 +162,7 @@ export function wrist(camera: T.PerspectiveCamera) {
     right: number,
     t: number,
     reduced: boolean,
+    cue: LightCue,
   ) {
     // On landscape screens the audience often has more room at stage right
     // than below the LED. Reserve enough clearance for the entire wave arc.
@@ -164,7 +179,7 @@ export function wrist(camera: T.PerspectiveCamera) {
     const phase = (t - since) / 2.3
     const pulse = reduced ? 0 : phase >= 0 && phase < 1 ? Math.sin(Math.PI * phase) ** 0.75 : 0
     const moving = reduced ? 0 : Math.sin(t * (o.mood === 0 ? 2.3 : 4.2))
-    const length = Math.min(h * 0.39, w * 0.55, room * 0.93)
+    const length = Math.min(h * 0.32, w * (o.media ? 0.43 : 0.32), room * 0.93)
     const px = w - length * 0.27 - 11,
       py = h - 0.047 * length
     // Unproject in the actual (possibly off-axis) camera. The lightstick keeps its
@@ -184,6 +199,10 @@ export function wrist(camera: T.PerspectiveCamera) {
     )
     accent.set(o.stick)
     light.material.color.set(0xfffcf5).lerp(accent, 0.28 + pulse * 0.28 + 0.05 * moving)
+    light.material.color.multiplyScalar(cue.tip * 1.42 + cue.wait * 0.52 + 0.012 * cue.sweep)
+    halo.visible = cue.glow > 0
+    halo.material.uniforms.gain.value = cue.glow * (0.43 + cue.pulse * 0.42)
+    halo.material.uniforms.tint.value.set(0xa9caff).lerp(accent, 0.26)
     root.updateWorldMatrix(true, false)
     center.set(0, 0.15, 0).applyMatrix4(root.matrixWorld).project(camera)
     hit.x = ((center.x + 1) * w) / 2
