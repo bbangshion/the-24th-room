@@ -26,6 +26,7 @@ import { members } from '../../data/catalog'
 import { useEntry } from './entryState'
 import { plan, spaces, type Room } from './plan'
 import './haus.css'
+const Arena = lazy(() => import('./Arena'))
 const Readings = lazy(() => import('./Readings'))
 export default function Haus({ route, exit }: { route: IntranetRoute; exit: () => void }) {
   const e = useEntry(),
@@ -34,6 +35,9 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     route.detail && Object.hasOwn(spaces, route.detail) ? (route.detail as Room) : 'lobby',
   )
   const [panel, show] = useState(q.get('panel') || '')
+  const inArena = panel === 'arena'
+  const priorPanel = useRef('')
+  const lastFocus = useRef<HTMLElement | null>(null)
   const home = useHaus()
   const snapshot = useRef<Snapshot>({})
   const hunt = useHunt(e.today)
@@ -143,6 +147,12 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     near('')
   }
   function open(id: string) {
+    if (id === 'arena') {
+      priorPanel.current = panel
+      lastFocus.current = document.activeElement as HTMLElement | null
+      show(id)
+      return
+    }
     if (suites.has(id)) {
       sound('door')
       setRoom('hall')
@@ -219,6 +229,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   ])
   useEffect(() => {
     let done = false
+    if (inArena) return
     const el = host.current
     if (flat || !el || !('WebGL2RenderingContext' in window)) {
       status('2d')
@@ -246,7 +257,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
       engine.current?.dispose()
       engine.current = null
     }
-  }, [flat])
+  }, [flat, inArena])
   useEffect(() => () => stopSound(), [])
   const stickHeld = useRef(home.stick.held)
   const oldArt = useRef(home.room.updatedAt)
@@ -257,7 +268,15 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     stickHeld.current = home.stick.held
   }, [home.stick.held, home.room.updatedAt, room])
   function back() {
-    if (panel) show('')
+    if (inArena) {
+      show(priorPanel.current)
+      requestAnimationFrame(() => {
+        const target = lastFocus.current
+        if (target?.isConnected) target.focus()
+        else ref.current?.querySelector<HTMLButtonElement>('.hsSheet header button, [data-arena-entry]')?.focus()
+      })
+    }
+    else if (panel) show('')
     else exit()
   }
   const isGallery =
@@ -300,6 +319,9 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
         back()
       }}
     >
+      {inArena ? <Suspense fallback={<div className="hsFlat" role="status">장충체육관으로 입장 중…<button onClick={back}>돌아가기</button></div>}>
+        <Arena exit={back} high={high} flat={flat} debug={debug} />
+      </Suspense> : <>
       <header>
         <button onClick={exit}>← 돌아가기</button>
         <strong>
@@ -314,6 +336,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             {label}
           </button>
         ))}
+        <button data-arena-entry onClick={() => open('arena')}>공연장</button>
       </nav>
       <div className="hsStage">
         <div className="hsCanvas" ref={host} />
@@ -403,6 +426,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
           {theme && editions[theme.memberId] && (
             <button onClick={() => show('journal')}>{theme.memberId} 활동 기록</button>
           )}
+          {room === 'lobby' && <button onClick={() => open('arena')}>장충 공연장</button>}
           {room === 'mine' && <button onClick={() => show('creator')}>휴대폰</button>}
           {room !== 'gallery' && <button onClick={() => show('seoul')}>서울 창가</button>}
           {room === 'gallery' && (
@@ -570,6 +594,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
           </section>
         </div>
       )}
+    </>}
     </dialog>
   )
 }

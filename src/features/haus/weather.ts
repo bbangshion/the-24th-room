@@ -24,7 +24,7 @@ export function useWeather(sound: boolean, panel: string, room: string) {
     }
   }, [])
   useEffect(() => {
-    if (!rain || !sound || panel === 'tv') return
+    if (!rain || !sound || panel === 'tv' || panel === 'arena') return
     const adjust = () => rainBed(document.hidden ? 0 : panel === 'seoul' ? 1 : room === 'hall' ? 0.14 : 0.36)
     adjust()
     document.addEventListener('visibilitychange', adjust)

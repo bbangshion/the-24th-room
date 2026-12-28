@@ -202,7 +202,7 @@ function Display() {
     </article>
   )
 }
-function Shows() {
+function Shows({ open }: { open: Open }) {
   const latest = useFeed('latest').value
   const [year, filter] = useState('')
   const shows = latest.events
@@ -212,6 +212,7 @@ function Shows() {
   return (
     <article>
       <div className="hpMeta">LIVE ARCHIVE　/　TOUR</div>
+      <button className="hot" onClick={() => open('arena')}>ANDLESS · 장충 공연장 입장</button>
       {poster && (
         <a className="hePoster" href={poster.source} target="_blank" rel="noreferrer">
           <img alt={poster.title} src={media(poster.image)} />
@@ -246,7 +247,7 @@ export function ExhibitionGuide({ panel, open, turn }: Visit & { panel: string }
   const [zoom, enlarge] = useState(false)
   if (panel === 'guide') return <Directory open={open} turn={turn} />
   if (panel === 'display') return <Display />
-  if (panel === 'tours') return <Shows />
+  if (panel === 'tours') return <Shows open={open} />
   if (panel === 'collection')
     return (
       <article>

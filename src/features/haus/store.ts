@@ -41,6 +41,8 @@ export type LightstickState = {
   badgeCharms?: string[]
 }
 export type HomeData = {
+  arena?: { seat: string; day: number; dim: boolean; program?: string }
+  concerts?: Record<string, { video: string; seconds: number; seat: string }>
   bookmarks?: string[]
   display?: { card: string; x: number; y: number; scale: number }
   claims: SignalClaim[]

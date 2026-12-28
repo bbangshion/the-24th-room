@@ -1,0 +1,616 @@
+.hs .ar {
+  position: absolute;
+  inset: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  color: #ede9df;
+  background: #151516;
+  --ar: #f2c899;
+  --hair: #ffffff21;
+  font-variant-numeric: tabular-nums;
+}
+.hs .ar button,
+.hs .ar a {
+  background: #282727;
+  padding: 8px 11px;
+  border: 1px solid var(--hair);
+  border-radius: 7px;
+  gap: 7px;
+  line-height: 1.32;
+  min-height: 42px;
+  white-space: normal;
+  color: inherit;
+  touch-action: manipulation;
+}
+.hs .ar button:focus-visible {
+  outline: 2px solid #fad89d;
+  outline-offset: -2px;
+}
+.hs .ar button:disabled {
+  opacity: 0.44;
+  cursor: default;
+}
+.hs .ar button[aria-pressed='true'],
+.hs .ar button.arAccent {
+  background: var(--ar);
+  color: #231b17;
+  border-color: var(--ar);
+  font-weight: 650;
+}
+.hs .arTop,
+.arHead,
+.arNow,
+.arTicket > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hs .arTop {
+  border-bottom: 1px solid var(--hair);
+  padding: 6px max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left));
+}
+.hs .arTop strong {
+  font: 23px var(--serif);
+  white-space: nowrap;
+  letter-spacing: 0.025em;
+}
+.arTop strong i {
+  color: var(--ar);
+}
+.hs .arTop button,
+.hs .arHead button {
+  background: none;
+  border-color: transparent;
+  padding: 5px;
+  min-width: 42px;
+}
+.arScene {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: #0b0c0e;
+}
+.arScene canvas,
+.arFlat {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  z-index: -1;
+  outline-offset: -3px;
+}
+.arScene canvas:focus:not(:focus-visible) {
+  outline: none;
+}
+.arFlat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  letter-spacing: 0.15em;
+  font-size: 11px;
+  color: #f7dfbd;
+  background: #322424;
+}
+.arFlat i {
+  font: italic clamp(36px, 14vw, 132px) var(--serif);
+  margin: 4px 0;
+}
+.arCorner,
+.arStats {
+  position: absolute;
+  top: 12px;
+  left: max(12px, env(safe-area-inset-left));
+  display: flex;
+  gap: 6px;
+}
+.arStats {
+  background: #141416;
+  color: #f4ca91;
+  top: auto;
+  bottom: 8px;
+  padding: 3px 7px;
+  font-size: 11px;
+  font-family: monospace;
+  pointer-events: none;
+}
+.arStats[hidden] {
+  display: none;
+}
+.arFoot {
+  border-top: 1px solid var(--hair);
+  padding: 12px max(16px, env(safe-area-inset-right)) 14px max(16px, env(safe-area-inset-left));
+}
+.arFoot > div {
+  max-width: 900px;
+  margin-inline: auto;
+}
+.arNow > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.arNow b {
+  font: 24px/1.15 var(--serif);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.arNow small,
+.arMeta {
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  color: var(--ar);
+}
+.arBar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.hs .ar .arBar button {
+  flex: 1 1 auto;
+  padding: 8px;
+  font-size: 13px;
+}
+.arShade {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: #0706056e;
+}
+.arPane {
+  width: min(100%, 520px);
+  padding: 0 18px 18px;
+  background: #201f1e;
+  max-height: 94%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--hair);
+  border-radius: 14px 14px 0 0;
+}
+.arHead {
+  position: sticky;
+  top: 0;
+  background: #201f1e;
+  z-index: 2;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--hair);
+  margin-bottom: 14px;
+}
+.arHead b {
+  font-size: 16px;
+}
+.hs .ar .arFull {
+  width: 100%;
+  margin-top: 10px;
+}
+.arTicket {
+  background: #efdfc6;
+  color: #32281e;
+  border-radius: 6px;
+  padding: 15px 16px 12px;
+  font-size: 12px;
+}
+.arTicket span,
+.arTicket small {
+  letter-spacing: 0.12em;
+  font-size: 10px;
+  color: #574331;
+}
+.arTicket i {
+  display: block;
+  font:
+    italic clamp(36px, 11vw, 58px) / 1.2 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  margin: 7px 0;
+}
+.arTicket div:last-child {
+  border-top: 1px dashed #806a52;
+  margin-top: 15px;
+  padding-top: 12px;
+}
+.arTicket strong {
+  font-size: 15px;
+}
+.arPane p {
+  margin: 12px 0;
+  line-height: 1.7;
+  color: #c5bdb0;
+  font-size: 13px;
+  word-break: keep-all;
+}
+@media (min-width: 730px) {
+  .arShade {
+    align-items: center;
+  }
+  .arPane {
+    border-radius: 12px;
+  }
+  .arFoot {
+    display: flex;
+    gap: 24px;
+    justify-content: space-between;
+  }
+  .arNow {
+    flex: 1;
+  }
+  .arFoot > .arBar {
+    margin-top: 0;
+    min-width: 320px;
+  }
+}
+@media (max-height: 500px) {
+  .arFoot {
+    padding-block: 4px;
+  }
+  .hs .arTop {
+    padding-block: 0;
+  }
+  .arNow b {
+    font-size: 17px;
+  }
+  .arCorner {
+    top: 4px;
+  }
+  .arFoot > .arBar {
+    margin-top: 0;
+  }
+}
+@media (max-width: 365px) {
+  .hs .ar .arBar button {
+    font-size: 12px;
+    padding-inline: 5px;
+    gap: 3px;
+  }
+  .hs .arTop strong {
+    font-size: 18px;
+  }
+  .hs .arTop button {
+    font-size: 12px;
+  }
+}
+.hs .ar {
+  grid-template-columns: minmax(0, 1fr);
+}
+.hs .ar button:hover:not(.arAccent):not([aria-pressed='true']) {
+  border-color: #efce9e;
+  color: #fff5e6;
+}
+.arCredit {
+  display: block;
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 11px;
+  color: #d0bfa9;
+}
+.arRow,
+.arTransport,
+.arNotice {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+}
+.arRow {
+  margin-top: 12px;
+}
+.hs .ar .arRow a {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #f3d8b8;
+  font-size: 12px;
+}
+.hs .ar .arRow button {
+  padding-inline: 8px;
+  font-size: 12px;
+}
+.arPane .arRow + p {
+  margin: 8px 0;
+  font-size: 12px;
+}
+.hs label.arFind {
+  position: sticky;
+  top: 54px;
+  display: block;
+  background: #201f1e;
+  padding-block: 10px;
+  z-index: 1;
+}
+.hs .ar .arFind input {
+  width: 100%;
+  background: #121211;
+  padding-left: 12px;
+  font-size: 16px;
+  border-radius: 6px;
+  outline-color: var(--ar);
+}
+.hs .ar .arSet button {
+  display: grid;
+  grid-template-columns: 24px 1fr 20px;
+  gap: 10px;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--hair);
+  width: 100%;
+  background: none;
+  padding: 12px 4px;
+  border-radius: 0;
+}
+.hs .ar .arSet button[aria-current='true'] {
+  color: var(--ar);
+  background: #3e352b;
+}
+.arSet button > span:first-child {
+  font:
+    italic 17px Georgia,
+    serif;
+  color: #ccae89;
+}
+.arSet b {
+  display: block;
+  font-size: 15px;
+}
+.arSet small {
+  display: block;
+  font-size: 11px;
+  color: #cbbdad;
+  margin-top: 4px;
+}
+.arSet:not(:empty) + .arEmpty {
+  display: none;
+}
+.arFoot {
+  min-width: 0;
+  flex-wrap: wrap;
+  row-gap: 5px;
+}
+.arFoot .arNow {
+  min-width: 0;
+}
+.arNow > button {
+  flex-shrink: 0;
+}
+.arFoot.streaming .arNow b {
+  font: 600 16px/1.45 var(--sans);
+}
+.arFoot.streaming .arBar {
+  margin-block: 5px 0;
+}
+.arNotice {
+  color: var(--ar);
+  font-size: 12px;
+  line-height: 1.4;
+  margin-bottom: 5px;
+  word-break: keep-all;
+  flex-basis: 100%;
+}
+.hs .ar .arNotice :is(button, a) {
+  padding: 4px 6px;
+  background: transparent;
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-height: 34px;
+  font-size: 12px;
+}
+.arTransport {
+  margin-top: 6px;
+  gap: 3px;
+}
+.hs .ar .arTransport button {
+  flex-shrink: 0;
+  width: auto;
+  min-width: 40px;
+  padding: 5px;
+  border-color: transparent;
+  background: none;
+  font-size: 11px;
+  gap: 3px;
+}
+.hs .ar .arTransport input {
+  flex: 1 1 auto;
+  width: 72px;
+  min-width: 20px;
+  height: 28px;
+  margin-inline: 6px;
+  accent-color: var(--ar);
+}
+.arPlayer:not([hidden]) {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: var(--sw, 100%);
+  height: var(--sh, 100%);
+  min-height: 200px;
+  max-height: 100%;
+  background: #000;
+}
+.arPlayer iframe {
+  display: block;
+  border: 0;
+  width: 100%;
+  height: 100%;
+  color-scheme: normal;
+}
+.arPlayer:fullscreen,
+.arScene.flat .arPlayer:not([hidden]) {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+}
+.arScene.split {
+  --strip: clamp(200px, 56.25vw, 49%);
+}
+.arScene.split canvas {
+  height: calc(100% - var(--strip));
+  bottom: auto;
+}
+.arScene.split .arStats {
+  bottom: var(--strip);
+}
+.arScene.split .arPlayer {
+  inset: auto 0 0;
+  transform: none;
+  width: 100%;
+  height: var(--strip);
+}
+.arScene .arPlayer:fullscreen {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+}
+@media (min-width: 730px) and (min-height: 521px) {
+  .arFoot.streaming {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 350px) minmax(245px, 330px);
+    align-items: center;
+    gap: 8px 15px;
+  }
+  .arFoot.streaming > div {
+    margin: 0;
+    width: 100%;
+    min-width: 0;
+  }
+  .arFoot.streaming .arNotice {
+    grid-column: 1/-1;
+  }
+  .hs .ar .arFoot.streaming .arBar button {
+    padding: 5px;
+    gap: 4px;
+    font-size: 12px;
+  }
+}
+@media (min-width: 730px) and (max-width: 925px) and (min-height: 521px) {
+  .arFoot.streaming {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+  .arFoot.streaming > .arBar {
+    grid-column: 1/-1;
+    justify-content: center;
+  }
+}
+@media (min-aspect-ratio: 1/1) {
+  .arScene.split {
+    --strip: 54%;
+  }
+  .arScene.split canvas {
+    height: 100%;
+    width: calc(100% - var(--strip));
+  }
+  .arScene.split .arStats {
+    bottom: 5px;
+    font-size: 9px;
+    max-width: 42%;
+  }
+  .arScene.split .arPlayer {
+    inset: 0 0 0 auto;
+    height: 100%;
+    width: var(--strip);
+  }
+}
+@media (max-height: 520px) and (min-width: 545px) {
+  .hs .ar:has(.streaming) {
+    grid-template-columns: minmax(0, 1fr) clamp(223px, 31vw, 320px);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .arTop {
+    grid-column: 1/-1;
+  }
+  .arFoot.streaming {
+    display: flex;
+    flex-direction: column;
+    padding: 6px 8px;
+    flex-wrap: nowrap;
+    border-left: 1px solid var(--hair);
+    overflow-y: auto;
+    gap: 4px;
+    justify-content: center;
+    justify-content: safe center;
+  }
+  .arFoot.streaming > div {
+    min-width: 0;
+    width: 100%;
+    flex: 0 0 auto;
+  }
+  .arFoot.streaming .arNow,
+  .arFoot.streaming .arTransport {
+    flex-wrap: wrap;
+  }
+  .arFoot.streaming .arNow div,
+  .arFoot.streaming .arNow button {
+    width: 100%;
+  }
+  .arFoot.streaming .arTransport input {
+    order: 2;
+    flex-basis: 100%;
+  }
+  .hs .ar .arFoot.streaming button {
+    min-height: 36px;
+  }
+  .hs .ar .arFoot.streaming .arBar button {
+    padding: 4px 3px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .arFoot.streaming .arBar svg,
+  .arFoot.streaming .arTransport button[aria-label='소리 켜기'] svg {
+    display: none;
+  }
+  .arFoot.streaming .arTransport button[aria-label='소리 켜기'] {
+    padding-inline: 0;
+  }
+}
+@media (max-width: 365px) {
+  .arFoot {
+    padding-inline: 8px;
+  }
+  .hs .ar .arTransport button {
+    min-width: 35px;
+    padding-inline: 3px;
+  }
+  .arPane {
+    padding-inline: 12px;
+  }
+  .arTicket {
+    padding-inline: 10px;
+  }
+  .arTicket strong {
+    font-size: 14px;
+  }
+}
+@media (max-height: 510px) and (max-width: 544px) {
+  .arFoot.streaming {
+    max-height: calc(100dvh - 250px);
+    overflow: auto;
+  }
+  .hs .ar .arFoot button {
+    min-height: 35px;
+    padding-block: 4px;
+  }
+}
+.arChoice {
+  color: #d9cbbb;
+  font-size: 12px;
+}
+.arFlow {
+  display: flex;
+  color: var(--ar);
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 12px;
+}
+.arFlow span:not(:last-child)::after {
+  content: '　→';
+}
