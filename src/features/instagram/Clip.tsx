@@ -8,6 +8,7 @@ export function clips(id:string,slot:number,mirror?:string,original?:string){
  return [...new Set([files[base+'.mp4'],files[base+'.webm'],mirror,availableInstagramAsset(original)].filter((s):s is string=>!!s))]
 }
 export function Clip({urls,poster,permalink,postId,slot=0}:{postId?:string;slot?:number;urls:string[];poster?:string;permalink:string}){
+ postId=postId||permalink.match(/\/(?:reel|p|tv)\/([A-Za-z0-9_-]+)/)?.[1]
  const [bad,skip]=useState<string[]>([])
  const [local,set]=useState('')
  const ref=useRef<HTMLVideoElement>(null)
@@ -50,12 +51,9 @@ export function Clip({urls,poster,permalink,postId,slot=0}:{postId?:string;slot?
    return ()=>{live=false;stop?.()}
  },[postId,slot,fallback])
  const src=fallback||(backup&&!bad.includes(backup)?backup:'')
- const message=state==='checking'&&postId?L('보관 영상 확인 중…','Checking archive…','保存動画を確認中…'):
- state==='error'?L('보관 영상 조회에 실패했어요.','Archive lookup failed.','保存動画を取得できません。'):
- state==='guest'?L('현재 공개된 재생 링크가 없어요.','No public playback link.','公開再生リンクがありません。'):
- bad.length?L('영상을 재생할 수 없어요.','Playback failed.','再生できません。'):
- L('이 계정에서 재생할 수 있는 보관 영상이 없어요.','No archived video available for this account.','このアカウントで再生できる保存動画はありません。')
-
+ const message=bad.length?L('영상을 재생할 수 없어요.','Playback failed.','再生できません。'):L('아직 연결된 영상이 없어요.','No video file is linked.','動画は未登録です。')
+ const detail=state==='checking'&&postId?L('보관 영상 확인 중…','Checking archive…','保存動画を確認中…'):
+ state==='error'?L('보관 영상 조회 설정을 확인해 주세요.','Check archive settings.','保存動画の設定をご確認ください。'):''
  useEffect(()=>()=>{if(local)URL.revokeObjectURL(local)},[local])
  useEffect(()=>{
    const el=ref.current
@@ -69,7 +67,8 @@ export function Clip({urls,poster,permalink,postId,slot=0}:{postId?:string;slot?
  return src?<video key={src} className="instagram-clip" ref={ref} playsInline controls preload="metadata" poster={poster} aria-label={t('릴스 재생')} onError={e=>{if(e.currentTarget.hasAttribute('src'))skip(v=>[...v,src])}}/>:
  <div className="clipMissing">
  {poster&&<img src={poster} alt="" onError={e=>{e.currentTarget.hidden=true}}/>}
- <p role="status">{message}</p>
+ <p role="status">{detail && state==='checking'?detail:message}</p>
+ {detail&&state==='error'&&<small>{detail}</small>}
  <a className="button primary" href={permalink} target="_blank" rel="noopener noreferrer">{t('원본 릴스 열기')}</a>
  <label className="button outline">{L('내 기기에서 영상 열기','Play a local video','端末の動画を開く')}<input type="file" accept="video/*" onChange={e=>{const f=e.target.files?.[0];if(f)set(URL.createObjectURL(f))}}/></label>
  </div>
