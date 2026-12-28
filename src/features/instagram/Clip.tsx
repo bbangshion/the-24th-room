@@ -7,13 +7,55 @@ export function clips(id:string,slot:number,mirror?:string,original?:string){
  const base='/src/playback/reels/'+id+(slot?'.'+slot:'')
  return [...new Set([files[base+'.mp4'],files[base+'.webm'],mirror,availableInstagramAsset(original)].filter((s):s is string=>!!s))]
 }
-export function Clip({urls,poster,permalink}:{urls:string[];poster?:string;permalink:string}){
+export function Clip({urls,poster,permalink,postId,slot=0}:{postId?:string;slot?:number;urls:string[];poster?:string;permalink:string}){
  const [bad,skip]=useState<string[]>([])
  const [local,set]=useState('')
  const ref=useRef<HTMLVideoElement>(null)
  const locale=useLocale()
  const L=(ko:string,en:string,ja:string)=>locale==='ja'?ja:locale==='en'?en:ko
- const src=[local,...urls].find(u=>u&&!bad.includes(u))
+ const [backup,save]=useState('')
+ const [state,status]=useState<'checking'|'empty'|'error'|'guest'|'ready'>('checking')
+ const fallback=[local,...urls].find(u=>u&&!bad.includes(u))
+ useEffect(()=>{
+   if(fallback||!postId)return
+   let live=true,rev=0,stop:(()=>void)|undefined
+   import('../os/cloud').then(({service})=>{
+     if(!live)return
+     if(!service){status('error');return}
+     const {data}=service.auth.onAuthStateChange((_event,session)=>{
+       const run=++rev
+       if(!live)return
+       save('')
+       if(!session){status('guest');return}
+       status('checking')
+       window.setTimeout(async()=>{
+         if(!live||run!==rev)return
+         try{
+           const {data,error}=await service.rpc('wav15_owner_media_v1',{post_key:'instagram:'+postId})
+           if(!live||run!==rev)return
+           if(error||!Array.isArray(data)){status('error');return}
+           const row=data.find(x=>x.kind==='VIDEO'&&x.seq===slot)
+           if(!row){status('empty');return}
+           const url=new URL(row.src)
+           if(url.protocol!=='https:'||url.username||url.password||url.port||
+              !((url.hostname==='s3.us-west-004.backblazeb2.com'&&url.pathname.startsWith('/the24tharchive-bbangshion/instagram/'))||
+              (url.hostname===new URL(import.meta.env.VITE_WAV_URL).hostname.replace('.supabase.co','.storage.supabase.co')&&url.pathname.startsWith('/storage/v1/s3/wav-archive/instagram/'))))throw Error()
+           save(url.href)
+           status('ready')
+         }catch{if(live&&run===rev)status('error')}
+       },0)
+     })
+     stop=()=>data.subscription.unsubscribe()
+   }).catch(()=>{if(live)status('error')})
+   return ()=>{live=false;stop?.()}
+ },[postId,slot,fallback])
+ const src=fallback||(backup&&!bad.includes(backup)?backup:'')
+ const message=state==='checking'&&postId?L('보관 영상 확인 중…','Checking archive…','保存動画を確認中…'):
+ state==='error'?L('보관 영상 조회에 실패했어요.','Archive lookup failed.','保存動画を取得できません。'):
+ state==='guest'?L('현재 공개된 재생 링크가 없어요.','No public playback link.','公開再生リンクがありません。'):
+ bad.length?L('영상을 재생할 수 없어요.','Playback failed.','再生できません。'):
+ L('이 계정에서 재생할 수 있는 보관 영상이 없어요.','No archived video available for this account.','このアカウントで再生できる保存動画はありません。')
+
  useEffect(()=>()=>{if(local)URL.revokeObjectURL(local)},[local])
  useEffect(()=>{
    const el=ref.current
@@ -27,7 +69,7 @@ export function Clip({urls,poster,permalink}:{urls:string[];poster?:string;perma
  return src?<video key={src} className="instagram-clip" ref={ref} playsInline controls preload="metadata" poster={poster} aria-label={t('릴스 재생')} onError={e=>{if(e.currentTarget.hasAttribute('src'))skip(v=>[...v,src])}}/>:
  <div className="clipMissing">
  {poster&&<img src={poster} alt="" onError={e=>{e.currentTarget.hidden=true}}/>}
- <p role="status">{bad.length?L('영상을 재생할 수 없어요.','Playback failed.','再生できません。'):L('아직 연결된 영상이 없어요.','No video file is linked.','動画は未登録です。')}</p>
+ <p role="status">{message}</p>
  <a className="button primary" href={permalink} target="_blank" rel="noopener noreferrer">{t('원본 릴스 열기')}</a>
  <label className="button outline">{L('내 기기에서 영상 열기','Play a local video','端末の動画を開く')}<input type="file" accept="video/*" onChange={e=>{const f=e.target.files?.[0];if(f)set(URL.createObjectURL(f))}}/></label>
  </div>

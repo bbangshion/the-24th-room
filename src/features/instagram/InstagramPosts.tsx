@@ -68,7 +68,7 @@ export function PostDialog({post,close}:{post:InstagramPost;close:()=>void}) {
         title={t(hasVideo?'인스타그램 영상 플레이어':'인스타그램 원본 게시물')}
         sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
         allow="autoplay; encrypted-media; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>
-        : viewer==='video' && hasVideo ? <Clip key={post.id+':'+slot} urls={clips(post.id,slot,mirror,asset?.original)} poster={preview} permalink={canonical}/>
+        : viewer==='video' && hasVideo ? <Clip postId={post.id} slot={slot} key={post.id+':'+slot} urls={clips(post.id,slot,mirror,asset?.original)} poster={preview} permalink={canonical}/>
         : <div className="instagram-stage"><Picture key={slot} full urls={urls} name={name}
           onEmpty={!hasVideo && viewer==='cover'?()=>setViewer('embed'):undefined}/>
           {hasVideo && <button className="button instagram-play" onClick={()=>setViewer('video')} type="button">
