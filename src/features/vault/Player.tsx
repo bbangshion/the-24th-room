@@ -365,6 +365,44 @@ export function Marks({ p, a }: { p: Post; a: Activity }) {
   )
 }
 export type Pick = { p: Post; index?: number; start?: number }
+function usePrivateParts(p: Post): Part[] {
+  const [backup, update] = useState<{ post: string; parts: Part[] }>()
+  useEffect(() => {
+    let active = true, revision = 0
+    let stop: (() => void) | undefined
+    update(undefined)
+    if (p.platform !== 'instagram') return
+    void import('../os/cloud').then(({service}) => {
+      if (!service || !active) return
+      const {data} = service.auth.onAuthStateChange((_event, session) => {
+        const rev = ++revision
+        update(undefined)
+        if (!session) return
+        window.setTimeout(async () => {
+          if (!active || revision !== rev) return
+          try {
+            const result = await service.rpc('wav15_owner_media_v1', {post_key: p.id})
+            if (!active || rev !== revision || result.error || !Array.isArray(result.data)) return
+            const parts = [...p.assets]
+            const valid = (s: unknown) => typeof s === 'string' &&
+              /^https:\/\/(?:[a-z0-9]+\.storage\.supabase\.co\/storage\/v1\/s3\/wav-archive|s3\.us-west-004\.backblazeb2\.com\/the24tharchive-bbangshion)\/instagram\//.test(s)
+            for (const row of result.data) {
+              if (!Number.isInteger(row.seq) || row.seq < 0 || row.seq > 99 ||
+                  !['IMAGE','VIDEO'].includes(row.kind) || !valid(row.src) || !valid(row.poster)) continue
+              parts[row.seq] = { seq: row.seq, kind: row.kind, url: row.src, preview: row.poster,
+                backed: true, tags: parts[row.seq]?.tags || {} }
+            }
+            if (parts.some(part => part?.backed)) update({post: p.id, parts: parts.filter(Boolean)})
+          } catch { /* Keep the existing catalog available offline. */ }
+        }, 0)
+      })
+      stop = () => data.subscription.unsubscribe()
+    }).catch(() => {})
+    return () => { active = false; stop?.() }
+  }, [p.id, p.assets, p.platform])
+  return backup?.post === p.id ? backup.parts : p.assets
+}
+
 export function Viewer({
   list,
   pick,
@@ -378,9 +416,10 @@ export function Viewer({
 }) {
   const [idx, choose] = useState(pick)
   const { p, index = 0, start } = list[idx],
-    parts = p.assets
+    parts = usePrivateParts(p)
   const [i, set] = useState(index)
   const touch = useRef<[number, number] | null>(null)
+  useEffect(() => { if (i >= parts.length) set(0) }, [i, parts.length])
   useDwell(p.id)
   function go(n: number) {
     if (list[n]) {
@@ -425,7 +464,7 @@ export function Viewer({
             else go(idx + Math.sign(y))
           }}
         >
-          <Frame key={p.id + ':' + i} post={p} part={parts[i]} at={start} />
+          <Frame key={p.id + ':' + i + ':' + Boolean(parts[i]?.backed)} post={p} part={parts[i]} at={start} />
         </div>
         {parts.length > 1 && (
           <div className="vRow vDots">
