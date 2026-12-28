@@ -9,7 +9,7 @@ import {outfit} from '../command/scenes'
 import {L,num,CopyLink,storageWarning} from '../os/common'
 import {download} from './Correction'
 import {useRoll} from './roll'
-import {empty,initial,result,recordYear,type Moment,type Filter} from './timeline'
+import {empty,initial,result,pureMedia,recordYear,type Moment,type Filter} from './timeline'
 import './roll.css'
 
 const looks=()=>new Map([
@@ -44,7 +44,7 @@ export default function Timeline({query}:{query:URLSearchParams}){
     const tags=item.kind==='photo'?outfit(item.id):[]
     for(const t of tags)styles.add(t)
     const words=[item.title,item.era,item.date,item.members.map(id=>names.get(id)).join(' '),item.kind==='photo'?item.collection:item.channel].join(' ').normalize('NFKC').toLowerCase()
-    return {item,words,looks:tags}
+    return {item,words,looks:tags,pure:pureMedia(item)}
    })
    return {index,eras:[...eras].sort(),years:[...years].sort().reverse(),styles}
  },[photos.value,videos.value,local,f.mode==='saved'])
@@ -75,6 +75,7 @@ export default function Timeline({query}:{query:URLSearchParams}){
     <option value="pair">{L('두 명만','Duos only','2人のみ')}</option>
     {!f.with&&<option value="solo">{L('한 명만','Solo only','1人のみ')}</option>}
     {!f.member&&<><option value="tagged">{L('멤버 태그 있음','Tagged','タグあり')}</option><option value="unknown">{L('멤버 미확인','No member tags','メンバー未確認')}</option></>}
+    <option value="sourced">{L('태그 출처 있음','Sourced tags','出典付きタグ')}</option>
     <option value="nodate">{L('날짜 미확인','No exact date','日付未確認')}</option>
   </select></label>
   <label>{L('제목·멤버 검색','Search titles or members','タイトル・メンバー検索')}<input type="search" maxLength={125} value={f.q} onChange={e=>patch({q:e.target.value})}/></label>
@@ -89,6 +90,9 @@ export default function Timeline({query}:{query:URLSearchParams}){
   </div>
   <p>{L('날짜는 각 자료의 기록일이나 게시일이에요. 착장과 머리색은 확인한 사진만 나와요.','Dates reflect records or publication. Styling covers reviewed photos only.','日付は記録日または公開日です。衣装と髪色は確認した写真に限ります。')}</p>
  </details>
+ {!active&&<div className="rollModes"><button type="button" aria-pressed={f.pure==='1'} onClick={()=>patch({pure:f.pure?'':'1'})}>
+   {f.pure?'✓ ':''}{L('인스타 제외','Exclude Instagram','Instagram を除く')}
+ </button>{f.pure&&<small>{L('출처에 인스타그램이 표시된 자료와 열 수 없는 항목을 제외해요.','Hides marked Instagram sources and unavailable items.','Instagram と明記された資料と閲覧不可の項目を除きます。')}</small>}</div>}
  <div className="rollBar">
   <span aria-live="polite">{pending?L('기본 자료로 표시 중','Showing sample data','基本データを表示中'):L('사진 '+num(shots.length)+'장 · 영상 '+num(rows.length-shots.length)+'편',num(shots.length)+' photos · '+num(rows.length-shots.length)+' videos','写真 '+num(shots.length)+'枚 · 動画 '+num(rows.length-shots.length)+'本')}</span>
   <select aria-label={L('정렬','Sort','並び順')} value={f.order} onChange={e=>patch({order:e.target.value})}>

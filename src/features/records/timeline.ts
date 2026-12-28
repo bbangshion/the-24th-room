@@ -1,12 +1,13 @@
 import type {Photo,Video} from '../../data/model'
 
 export type Moment=Photo|Video
-export type Filter={q:string;member:string;with:string;date:string;year:string;era:string;look:string;mode:string;scope:string;order:string}
-export const empty:Filter={q:'',member:'',with:'',date:'',year:'',era:'',look:'',mode:'',scope:'',order:''}
+export type Filter={q:string;member:string;with:string;date:string;year:string;era:string;look:string;mode:string;scope:string;order:string;pure:string}
+export const empty:Filter={q:'',member:'',with:'',date:'',year:'',era:'',look:'',mode:'',scope:'',order:'',pure:''}
 export const recordYear=(x:Moment)=>x.date?.slice(0,4)??(x.kind==='photo'?x.year:'')??''
 export function initial(query:URLSearchParams){
  const data={...empty}
  for(const k of Object.keys(data) as (keyof Filter)[])data[k]=(query.get(k)||'').trim().slice(0,125)
+ if(data.pure!=='1')data.pure=''
  if(query.get('saved')==='1')data.mode='saved'
  for(const k of ['member','with'] as const)if(!/^S(?:0[1-9]|1\d|2[0-4])$/.test(data[k]))data[k]=''
  if(!data.member||data.with===data.member)data.with=''
@@ -16,10 +17,23 @@ export function initial(query:URLSearchParams){
  if(data.look&&data.mode!=='saved')data.mode='photo'
  return data
 }
-export function result(index:{item:Moment;words:string;looks:string[]}[],f:Filter,saved:string[]){
+// Only explicit source metadata is considered. Unmarked cross-posts may remain.
+const instagram=/instagram|instagr\.am|인스타|인별|cdninstagram|(?:^|[^a-z])(?:ig|insta)(?![a-z])/i
+export function pureMedia(item:Moment){
+ const metadata=item.kind==='photo'?[item.title,item.source,item.origin,item.credit,item.original,item.image,item.gallery,item.collection].join(' '):[item.title,item.channel].join(' ')
+ if(item.unavailable||item.kind==='photo'&&!item.image||instagram.test(metadata))return false
+ if(/%[a-f0-9]{2}/i.test(metadata)){
+  const decoded=metadata.replace(/(?:%[a-f0-9]{2})+/gi,part=>{try{return decodeURIComponent(part)}catch{return part}})
+  return !instagram.test(decoded)
+ }
+ return true
+}
+export function result(index:{item:Moment;words:string;looks:string[];pure?:boolean}[],f:Filter,saved:string[]){
  const keep=new Map(saved.map((id,i)=>[id,i]))
  const terms=f.q.normalize('NFKC').toLowerCase().trim().split(/\s+/).filter(Boolean)
- const found=index.filter(({item:r,words,looks})=>{
+ const found=index.filter(({item:r,words,looks,pure})=>{
+  if(f.pure==='1'&&!(pure??pureMedia(r)))return false
+  if(f.scope==='sourced'&&(r.kind==='photo'?!r.members.length||!r.evidence:!r.members.length||!['episode','official','explorer'].includes(r.memberBasis||'')))return false
   if(f.mode==='saved'&&(r.kind!=='photo'||!keep.has(r.id)))return false
   if(f.mode==='photo'&&r.kind!=='photo'||f.mode==='video'&&r.kind==='photo')return false
   if(f.member&&!r.members.some(s=>s===f.member)||f.with&&!r.members.some(s=>s===f.with))return false

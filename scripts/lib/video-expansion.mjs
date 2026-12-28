@@ -1,5 +1,5 @@
 import {readFile} from 'node:fs/promises'
-import {namedMembers} from './focus.mjs'
+import {blocked,titleMembers} from './castRules.mjs'
 import {kstDate,clean} from './records.mjs'
 import {channel} from '../../content/curation.mjs'
 const queries=['트리플에스 음악방송 직캠','tripleS concert fancam','트리플에스 라디오','트리플에스 예능','tripleS KCON Japan','트리플에스 축제 직캠','tripleS world tour','tripleS LOVElution','tripleS EVOLution','tripleS VV','tripleS msnz','트리플에스 팬콘','tripleS interview','트리플에스 배지전쟁']
@@ -16,8 +16,8 @@ export async function additions(old,members,day,key,officialIndex=[]){
  const slot=Math.floor(Date.now()/21600000)
  async function api(method,params){
   const url=new URL('https://www.googleapis.com/youtube/v3/'+method)
-  url.search=new URLSearchParams({...params,key,maxResults:'50'})
-  const r=await fetch(url,{signal:AbortSignal.timeout(12000)})
+  url.search=new URLSearchParams({...params,maxResults:'50'})
+  const r=await fetch(url,{redirect:'error',headers:{'X-Goog-Api-Key':key},signal:AbortSignal.timeout(12000)})
   if(!r.ok)throw Error('YouTube unavailable')
   return (await r.json()).items
  }
@@ -32,11 +32,12 @@ export async function additions(old,members,day,key,officialIndex=[]){
   for(const {id,snippet:s,status,contentDetails} of await api('videos',{part:'snippet,status,contentDetails',id:batch.join(',')})){
    if(!status.embeddable||status.privacyStatus!=='public'||status.uploadStatus!=='processed'||s.liveBroadcastContent!=='none')continue
    const title=clean(s.title),own=s.channelId===channel
-   if(official&&!own)continue
+   if(official&&!own||blocked.test(title)||blocked.test(s.channelTitle))continue
    if(!own&&(!/트리플에스|\btripleS\b|トリプルエス/i.test(title)||!/방송|캠|무대|예능|팬콘|콘서트|공연|축제|배지전쟁|라디오|인터뷰|fancam|concert|live|tour|festival|kcon|radio|interview|stage|badge war|チッケム/i.test(title)||/reaction|reupload|리액션|재업|커버댄스|dance cover|fan edit/i.test(title)))continue
    if(own&&/signal|시그널/i.test(title))continue
    const shortForm=own&&(/#shorts\b/i.test(title)||/#tripleS/i.test(title)&&/^PT(?:1M|2M)?(?:\d+S)?$/.test(contentDetails.duration))
-   add({id,title,channel:s.channelTitle,date:kstDate(s.publishedAt),dateBasis:'published',members:namedMembers(title,members),official:own,shortForm,kind:own?'official':/직캠|fancam|チッケム/i.test(title)?'fancam':'fan'})
+   const ids=titleMembers(title,members,kstDate(s.publishedAt),own)
+   add({id,title,channel:s.channelTitle,date:kstDate(s.publishedAt),dateBasis:'published',members:ids,...(ids.length?{memberBasis:'title'}:{}),official:own,shortForm,kind:own?'official':/직캠|fancam|チッケム/i.test(title)?'fancam':'fan'})
   }
  }catch{console.warn('Video discovery unavailable for '+(official?'uploads':'search')+'; retaining saved entries');if(official)break}
  return rows

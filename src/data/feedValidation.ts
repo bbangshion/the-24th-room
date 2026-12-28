@@ -12,9 +12,10 @@ export function publicUrl(value: unknown): value is string {
 export const mediaPath = (value: unknown): value is string => typeof value === 'string' &&
   ((/^(?:media|portraits)\/[\w./-]+\.(?:png|webp|avif|jpe?g)$/i.test(value) && !value.includes('..')) || publicUrl(value))
 const validDay = (value: unknown) => typeof value === 'string' && /^\d{4}-\d\d-\d\d$/.test(value) && Number.isFinite(Date.parse(value))
+const roster = (ids: unknown) => Array.isArray(ids) && ids.length<=24 && new Set(ids).size===ids.length &&
+  ids.every(id=>typeof id==='string'&&/^S(?:0[1-9]|1\d|2[0-4])$/.test(id))
 const record = (value: unknown): value is Unknown => object(value) && text(value.id) && text(value.title) &&
-  (value.date === undefined || value.date === null || validDay(value.date)) && Array.isArray(value.members) &&
-  value.members.every(id => typeof id === 'string' && /^S(?:0[1-9]|1\d|2[0-4])$/.test(id))
+  (value.date === undefined || value.date === null || validDay(value.date)) && roster(value.members)
 const onlyFields = (value: Unknown, fields: string[], check: (value: unknown) => boolean) => fields.every(field => value[field] === undefined || value[field] === null || check(value[field]))
 const image = (row: unknown) => record(row) && publicUrl(row.source) && onlyFields(row, ['image', 'high', 'original', 'back'], mediaPath)
 const photo = (row: unknown) => image(row) && (row as Unknown).kind === 'photo' && onlyFields(row as Unknown, ['gallery','evidence','publishedSource','albumOriginal'],publicUrl) && onlyFields(row as Unknown, ['collection','credit','year','era'],text)
@@ -33,7 +34,9 @@ const video = (row: unknown) => record(row) && /^[a-zA-Z\d_-]{11}$/.test(String(
     row.alternateIds.every(id=>typeof id==='string'&&/^[a-zA-Z\d_-]{11}$/.test(id)&&id!==row.id)&&
     new Set(row.alternateIds).size===row.alternateIds.length) &&
   (row.dateBasis===undefined||row.dateBasis==='title'||row.dateBasis==='published') &&
-  onlyFields(row,['evidence'],publicUrl) && broadcast(row) && (row.tagged === undefined || Array.isArray(row.tagged))
+  onlyFields(row,['evidence'],publicUrl) && broadcast(row) && (row.tagged===undefined||roster(row.tagged)) &&
+  (row.memberBasis===undefined||['title','episode','explorer','official'].includes(String(row.memberBasis))&&typeof row.memberBasis==='string') &&
+  (row.memberBasis!=='episode'||typeof row.evidence==='string'&&/^https:\/\/triples\.fandom\.com\/wiki\/(?:SS)?SIGNAL_(?:WEEKLY_)?\d{1,4}$/.test(row.evidence))
 const event = (row: unknown) => record(row) && publicUrl(row.source) && validDay(row.date) &&
   ['release','tour','broadcast','award','event','milestone','objekt','photo','birthday','notice'].includes(String(row.type)) &&
   ['confirmed','announced','cancelled','postponed'].includes(String(row.status)) &&

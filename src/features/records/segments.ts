@@ -44,6 +44,8 @@ export function useSegments(enabled=true){
 export function hasEvidence(v:Video,key:string,index:Map<string,Cue[]>){
  switch(key){
  case 'missing':return !v.members.length
+ case 'sources':return !!v.members.length&&['episode','explorer','official'].includes(v.memberBasis||'')
+ case 'mentioned':return !v.members.length&&!!v.tagged?.length
  case 'title':return v.memberBasis==='title'
  case 'officialSignal':return v.kind==='signal'&&v.official
  case 'chapters':return !!index.get(v.id)?.some(c=>c.kind==='chapter')

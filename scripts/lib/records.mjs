@@ -1,3 +1,4 @@
+import {titleMembers} from './castRules.mjs'
 import { createHash } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
 import { load } from 'cheerio'
@@ -223,10 +224,9 @@ export function parseRss(text, expectedChannel, resolve, eras, members) {
     const title=clean(r.title) || 'tripleS official · Shorts'
     const published=kstDate(r.published)
     if (!id || r['yt:channelId']!==expectedChannel || !published) return []
-    const codes=(title.match(/\bS(?:0[1-9]|1\d|2[0-4])\b/gi)||[]).map(resolve)
-    const named=members.filter(m=>title.includes(m.ko) || new RegExp(`(?:^|\\W)${m.en}(?:$|\\W)`,'i').test(title)).map(m=>m.id)
+    const named=titleMembers(title,members,published,true)
     const kind=classifyVideo(title,undefined,undefined,true)
-    return [{id,title,date:published,members:listIds([...codes,...named]),kind,official:true,channel:'tripleS official',rss:true,...eras(title),
+    return [{id,title,date:published,members:named,...(named.length?{memberBasis:'title'}:{}),kind,official:true,channel:'tripleS official',rss:true,...eras(title),
       signalKind:kind==='signal' && /\bLIVE\b/i.test(title)?'LIVE':undefined}]
   })
 }
@@ -248,7 +248,7 @@ export function archiveVideos(payload, member, eras) {
     const official=r.channelId===channel || r.publisher==='official' || /^tripleS official$/i.test(r.source || '')
     const sub=r.subCategory || r.kind
     const kind=classifyVideo(title,r.category,sub,official)
-    const soloNamed=title.includes(member.ko) || new RegExp(`(?:^|\\W)${member.en}(?:$|\\W)`,'i').test(title)
+    const soloNamed=titleMembers(title,[member],date(r.publishedAt),true).includes(member.id)
     const claim= r.individualAppearanceVerified===true || r.approvalMethod==='editorial-manual' || soloNamed || (!r.approvalMethod && r.verified===true && r.scope!=='unknown')
     return [{id,title,kind,official,date:date(r.publishedAt),members:claim?listIds(r.memberIds || [member.id]):[],
       channel:clean(r.source || r.channel,85), tagged:claim?undefined:[member.id],...eras(`${title} ${r.song || ''}`)}]

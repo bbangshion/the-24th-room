@@ -1,3 +1,6 @@
+import {growMedia} from './lib/mediaGrowth.mjs'
+import {mediaDiscovery} from './lib/mediaDiscovery.mjs'
+import {validRoster,blocked} from './lib/castRules.mjs'
 import {schedule121} from './lib/schedule121.mjs'
 import {additions} from './lib/video-expansion.mjs'
 import {expandPhotos,isExtension} from './lib/photoExpansion.mjs'
@@ -214,7 +217,7 @@ function checkData(archive,videos,latest) {
   if ([archive,videos,latest].some(value=>value.schema!==1)) throw new Error('Snapshot schema mismatch')
   check(archive.photos,'photos',r=>r.kind==='photo' && url(r.source) && (!r.image || resource(r.image)) && (!r.high || resource(r.high)) && (!r.original || resource(r.original)))
   check(archive.objekts,'Objekts',r=>r.kind==='objekt' && r.season && r.klass && r.serial && url(r.source) && (!r.image || resource(r.image)))
-  check(videos.items,'videos',r=>videoId(r.id) && ['signal','stage','fancam','official','fan'].includes(r.kind) && typeof r.official==='boolean')
+  check(videos.items,'videos',r=>validRoster(r.members) && (r.tagged===undefined||validRoster(r.tagged)) && videoId(r.id) && ['signal','stage','fancam','official','fan'].includes(r.kind) && typeof r.official==='boolean')
   check(latest.events,'events',r=>date(r.date) && url(r.source))
   check(latest.gravity,'Gravity',r=>/^\d{4}(?:-\d\d)?$/.test(r.date) && url(r.source) && Array.isArray(r.candidates) && r.result)
   const totals=latest.totals
@@ -272,12 +275,15 @@ if (verifyOnly) {
     ...oldArchive.photos.filter(p=>!p.collection && !((profile || []).length && p.origin==='official-profile'))]).filter(r=>!r.date || r.date<=day)
   const officialIndex=[]
   const youtubeKey=fixture||pinned?null:process.env.ARCHIVE_YOUTUBE_API_KEY
+  const expand=!fixture&&!pinned&&process.env.ARCHIVE_VIDEO_EXPANSION==='on'
+  const [additionalPictures,additionalClips]=expand
+    ?await mediaDiscovery(oldArchive,oldVideo,core.members,day,youtubeKey):[[],[]]
   const secretIndex=await uploads(youtubeKey,fetch,officialIndex)
   const extra=await additions(oldVideo.items,core.members,day,process.env.ARCHIVE_VIDEO_EXPANSION==="on"?youtubeKey:null,officialIndex)
   const baseVideos=mergeVideos([...corrections.videos,...badgeVideos(badgeWar), ...normalizeSignal(signalRaw,eras), ...(rss || []),
     ...core.releases.flatMap(release=>release.tracks.filter(t=>t.video).map(track=>({id:track.video,title:track.title,kind:'official',official:true,
       date:release.date,members:track.members.length?track.members:release.members,era:release.title,dimension:release.dimension,channel:'tripleS official'}))),
-    ...featuredVideos.map(v=>({...v,members:[],official:true,channel:'tripleS official'})),...privateArchives.flatMap(r=>r.videos),...oldVideo.items,...extra]
+    ...featuredVideos.map(v=>({...v,members:[],official:true,channel:'tripleS official'})),...privateArchives.flatMap(r=>r.videos),...oldVideo.items,...extra,...additionalClips]
     .filter(r=>!r.date || r.date<=day))
 
   const broadcastVideos=await withBroadcasts(baseVideos,day,core.members,
@@ -291,7 +297,7 @@ if (verifyOnly) {
   const discovered=key?await discoverFanFocus(core.members,Date.now(),key,fetch,!saved.length):[]
   const {combine}=await import('./programs.mjs')
   const {default:programs}=await import('../src/data/programs.json',{with:{type:'json'}})
-  const sourceVideos=combine(consolidateVideos(broadcastVideos,[...saved,...registry,...discovered],core.members,day),programs.clips.filter(clip=>!corrections.videos.some(edit=>edit.id===clip.id)),day)
+  const sourceVideos=combine(consolidateVideos(broadcastVideos,[...saved,...registry,...discovered.filter(x=>!blocked.test(x.title))],core.members,day),programs.clips.filter(clip=>!corrections.videos.some(edit=>edit.id===clip.id)),day)
   console.log('Fan camera · '+sourceVideos.filter(v=>v.fanFocus).length+' titles · '+discovered.length+' API matches')
   const known=new Set([...oldArchive.photos,...oldArchive.objekts].flatMap(r=>[r.original,r.image,r.source,r.back]))
   oldVideo.items.forEach(r=>known.add(`https://i.ytimg.com/vi/${r.id}/hqdefault.jpg`))
@@ -337,6 +343,7 @@ if (verifyOnly) {
   archive.photos=expandPhotos(archive.photos,core,blog,day)
   console.log('Chemi Explorer',applyExplorer(archive,videos,day,blog.posts,await creditsForSync(!fixture&&!pinned&&process.env.ARCHIVE_CHEMI_REFRESH!=='off')))
   console.log('Reviewed photos & credits',review(archive,videos,core,day))
+  console.log('Media v16',growMedia(archive,videos,core,day,{oldPhotos:oldArchive.photos,fresh:additionalPictures}))
   console.log('Media audit',measure(archive.photos,videos.items))
   const {report:coverage,repaired}=await repairCoverage(core,archive,videos,resolve(disk,'public'))
   assertCoverage(coverage)

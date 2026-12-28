@@ -57,7 +57,7 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
   const duo=mode==='all'&&member!==partner&&memberIndex.has(member as MemberId)&&memberIndex.has(partner as MemberId)
   const duoIds=[member,partner] as MemberId[]
   const [year,setYear]=useState(/^20[0-9]{2}$/.test(params.get('year')||'')?params.get('year')!:'all')
-  const [scope,chooseScope]=useState('all')
+  const [scope,chooseScope]=useState(()=>['sources','mentioned','title','missing'].includes(params.get('cast')||'')?params.get('cast')!:'all')
   const [expanded,expand]=useState(false)
   const index=useSegments(expanded||scope!=='all')
   const stamp=/^\d{1,5}$/.test(params.get('at')||'')?Number(params.get('at')):0
@@ -92,7 +92,8 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
     if(retained)return retained
     if(mode==='stage'||pending)return []
     const search=query.split(' ').filter(Boolean)
-    const filtered=source.filter((row,i)=>(scope==="all"||hasEvidence(row,scope,index.byVideo))&&search.every(word=>keys![i].includes(word))&&(member==='all'||row.members.includes(member as MemberId))&&
+    const filtered=source.filter((row,i)=>(scope==="all"||hasEvidence(row,scope,index.byVideo))&&search.every(word=>keys![i].includes(word))&&(member==='all'||row.members.includes(member as MemberId)||
+      (!duo&&scope==='mentioned'&&row.tagged?.includes(member as MemberId)))&&
       (!duo||(!row.unavailable&&(!row.date||row.date<=today)&&row.members.length<24&&(!duets||row.members.length===2)&&row.members.includes(partner as MemberId)))&&
       (genre==='all'||row.catalogGenre===genre||genre==='shorts'&&row.shortForm)&&
       (year==='all'||row.date?.startsWith(year))&&(kind==='all'||row.signalKind===kind))
@@ -122,13 +123,13 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
        <a href={href('lab','chemistry',{left:member,right:partner,scenes:'1',...(duets?{duet:'1'}:{}),...(year!=='all'?{year}:{})})}>{L('장면 찾기','Find moments','シーン検索')} ↗</a>
        <button onClick={()=>{pick('all');setMember('all');onlyTwo(false)}}>{t('멤버 조건 해제')}</button></div>}
     <div className="filters"><TextSearch label={t('영상 검색')} value={q} onChange={setQ} placeholder={t('제목, 활동기, 채널')}/>
-      <Select label={t('멤버')} value={member} onChange={id=>{setMember(id);if(id==='all'||partner===id)pick('all')}} choices={[all,...optionsForMembers()]}/>
-      {mode==='all'&&member!=='all'&&<Select label={t('같이 나온 멤버')} value={partner===member?'all':partner} onChange={pick} choices={[all,...optionsForMembers().filter(([id])=>id!==member)]}/>}
+      <Select label={t('멤버')} value={member} onChange={id=>{setMember(id);if(id!=='all'&&scope==='missing')chooseScope('all');if(id==='all'||partner===id)pick('all')}} choices={[all,...optionsForMembers()]}/>
+      {mode==='all'&&member!=='all'&&<Select label={t('같이 나온 멤버')} value={partner===member?'all':partner} onChange={id=>{pick(id);if(id!=='all'&&['mentioned','title','missing'].includes(scope))chooseScope('all')}} choices={[all,...optionsForMembers().filter(([id])=>id!==member)]}/>}
       {mode==='all'&&<Select label={t('영상 유형')} value={genre} onChange={filterGenre} choices={[all,...Object.entries(genreNames)]}/>}<Select label={t('연도')} value={year} onChange={setYear} choices={[all,...years]}/>
       {mode==='fancam'&&member==='all'&&<Select label={t('직캠 정렬')} value={sort} onChange={setSort} choices={[['members','멤버별 한 편씩'],['latest','최신순']]}/>}
       {mode==='signal'&&<Select label={t('SIGNAL 유형')} value={kind} onChange={setKind} choices={[all,...sortedOptions(source.map(row=>row.signalKind))]}/>}</div>
     <details className="recordFold" onToggle={e=>expand(e.currentTarget.open)}><summary>{L('출연 정보와 자막으로 찾기','Find by credits and captions','出演情報と字幕で探す')}{scope!=='all'?' ✓':''}</summary>
-    {expanded&&<Suspense fallback={<progress/>}><Coverage segments={index} videos={source} current={scope} change={chooseScope} partial={feed.status==='fallback'}/></Suspense>}</details>
+    {expanded&&<Suspense fallback={<progress/>}><Coverage segments={index} videos={source} current={scope} change={value=>{chooseScope(value);if(['mentioned','title','missing'].includes(value)){pick('all');onlyTwo(false)}if(value==='missing')setMember('all')}} partial={feed.status==='fallback'}/></Suspense>}</details>
     {scope!=='all'&&!expanded&&<button className="recButton" onClick={()=>chooseScope('all')}>{L('출연·자막 조건 해제','Clear credit filter','条件解除')} ×</button>}
     {mode==='fancam'&&<CameraFilter items={matching} value={origin} change={setOrigin}/>}
      {locale!=='ko'&&<p className="feed-note">{t('일부 영상 제목은 자동 번역되며 직캠은 요약 제목으로 표시돼요. 영상을 열면 원제를 확인할 수 있어요')}</p>}
