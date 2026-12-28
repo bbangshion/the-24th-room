@@ -1,0 +1,119 @@
+name: WAV15 Private Viewer
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [check, enable, disable]
+        default: check
+  schedule:
+    - cron: '34 * * * *'
+permissions: {}
+concurrency: wav15-private-viewer
+jobs:
+  links:
+    if: github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch && (github.event_name == 'workflow_dispatch' || vars.WAV15_VIEWER == 'ON')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install boto3==1.45.8 'psycopg[binary]==3.3.11'
+      - name: Prepare private viewer
+        env:
+          MODE: ${{ github.event_name == 'schedule' && 'refresh' || inputs.mode }}
+          DB: ${{ secrets.WAV_DATABASE_URL }}
+          OWNER: ${{ secrets.WAV15_OWNER_UID }}
+          API: ${{ vars.ARCHIVE_SUPABASE_URL }}
+          REGION: ${{ vars.WAV_STORAGE_REGION }}
+          SKEY: ${{ secrets.WAV15_S3_ACCESS_KEY_ID }}
+          SSECRET: ${{ secrets.WAV15_S3_SECRET_ACCESS_KEY }}
+          BKEY: ${{ secrets.WAV15_B2_KEY_ID }}
+          BSECRET: ${{ secrets.WAV15_B2_APP_KEY }}
+        run: |
+          python - <<'PY'
+          import os,sys,re,uuid,psycopg,boto3
+          from psycopg.conninfo import conninfo_to_dict
+          from botocore.config import Config
+          env=os.environ
+          def report(text):
+              with open(env['GITHUB_STEP_SUMMARY'],'a') as f: print(text,file=f)
+          def client(prefix,endpoint,region):
+              if not env.get(prefix+'KEY') or not env.get(prefix+'SECRET'): sys.exit('Missing storage credentials')
+              return boto3.client('s3',endpoint_url=endpoint,region_name=region,aws_access_key_id=env[prefix+'KEY'],aws_secret_access_key=env[prefix+'SECRET'],config=Config(signature_version='s3v4',s3={'addressing_style':'path'}))
+          def run():
+              mode=env['MODE']
+              ref=re.fullmatch(r'https://([a-z0-9]+)\.supabase\.co/?',env['API'])
+              if not ref or conninfo_to_dict(env['DB']).get('user')!='postgres.'+ref[1]: sys.exit('Project mismatch')
+              with psycopg.connect(env['DB'],sslmode='require',connect_timeout=20,prepare_threshold=None) as db:
+                  q=db.execute
+                  if mode=='disable':
+                      if q("select to_regclass('wav15.viewer_links_v1')").fetchone()[0]:
+                          q('delete from wav15.viewer_links_v1')
+                      report('Disabled · existing signed URLs expire within two hours')
+                      return
+                  try: uid=uuid.UUID(env['OWNER'].strip())
+                  except ValueError: sys.exit('Check WAV15_OWNER_UID')
+                  if not q('select 1 from auth.users where id=%s and deleted_at is null',(uid,)).fetchone():sys.exit('Owner not found')
+                  if mode=='refresh' and (not q("select to_regclass('wav15.viewer_links_v1')").fetchone()[0] or not q('select 1 from wav15.viewer_links_v1 where viewer=%s limit 1',(uid,)).fetchone()):
+                      sys.exit('Run enable first')
+                  if q("select public from storage.buckets where id='wav-archive'").fetchone()!=(False,):sys.exit('Check Supabase privacy')
+                  sb=client('S',f'https://{ref[1]}.storage.supabase.co/storage/v1/s3',env['REGION'])
+                  b2=client('B','https://s3.us-west-004.backblazeb2.com','us-west-004')
+                  b='the24tharchive-bbangshion'
+                  acl=b2.get_bucket_acl(Bucket=b)
+                  if not acl.get('Grants') or any(g['Grantee']['Type']!='CanonicalUser' or g['Grantee']['ID']!=acl['Owner']['ID'] for g in acl['Grants']):sys.exit('Check B2 privacy')
+                  rows=q("""select m.post,m.sequence_index,m.kind,m.storage_url,m.thumbnail_url,p.post_id,p.published
+                    from wav15.media_items m join wav15.posts p on p.id=m.post
+                    where p.platform='instagram' and m.status='ready' and m.kind in ('IMAGE','VIDEO')
+                    and m.grant_ref like 'github:%%' and not m.public_ok""".replace('%%','%')).fetchall()
+                  links=[]
+                  counts=[0,0]
+                  for post,i,kind,url,thumb,pid,day in rows:
+                      if not day or not re.fullmatch('[A-Za-z0-9_-]+',pid) or post!='instagram:'+pid:continue
+                      base=f'instagram/{day:%Y-%m}/{pid}_{i}'
+                      remote=url.startswith('b2://')
+                      prefix='b2://'+b+'/' if remote else ''
+                      if thumb!=prefix+base+'.thumb.webp' or url not in [prefix+base+'.'+e for e in (['mp4'] if kind=='VIDEO' else ['png','jpg','webp'])]:continue
+                      def sign(x):
+                          return (b2 if remote else sb).generate_presigned_url('get_object',Params={'Bucket':b if remote else 'wav-archive','Key':x[len(prefix):]},ExpiresIn=7200)
+                      link,preview=sign(url),sign(thumb)
+                      if not counts[remote]:
+                          import urllib.request
+                          class Strict(urllib.request.HTTPRedirectHandler):
+                              def redirect_request(self,*args):return None
+                          for target in [link,preview]:
+                              with urllib.request.build_opener(Strict).open(urllib.request.Request(target,headers={'Range':'bytes=0-0'}),timeout=15) as res:
+                                  if res.status!=206 or len(res.read(1))!=1:sys.exit('Range check failed')
+                      counts[remote]+=1
+                      links.append((uid,post,i,kind,link,preview,url,thumb))
+                  report(f"### {mode} · Supabase {counts[0]} · B2 {counts[1]} · skipped {len(rows)-len(links)}")
+                  if not links:sys.exit('No eligible ready items')
+                  if mode=='check':return
+                  if mode not in ('enable','refresh'):sys.exit('Invalid mode')
+                  q("""create table if not exists wav15.viewer_links_v1(
+                    viewer uuid not null,post text not null,seq int not null,kind text not null,
+                    src text not null,poster text not null,original_key text not null,poster_key text not null,
+                    expires timestamptz not null default now()+interval '105 minutes',primary key(post,seq))""")
+                  q('revoke all on wav15.viewer_links_v1 from public,anon,authenticated')
+                  q('alter table wav15.viewer_links_v1 enable row level security')
+                  q('delete from wav15.viewer_links_v1')
+                  with db.cursor().copy('copy wav15.viewer_links_v1(viewer,post,seq,kind,src,poster,original_key,poster_key) from stdin') as cp:
+                      for row in links:cp.write_row(row)
+                  q("""create or replace function public.wav15_owner_media_v1(post_key text)
+                  returns table(seq int,kind text,src text,poster text)
+                  language sql stable security definer set search_path='' as $body$
+                  select v.seq,v.kind,v.src,v.poster from wav15.viewer_links_v1 v
+                  join wav15.media_items m on m.post=v.post and m.sequence_index=v.seq
+                  where v.viewer=auth.uid() and v.post=post_key and v.expires>now()
+                  and m.status='ready' and m.storage_url=v.original_key and m.thumbnail_url=v.poster_key
+                  and m.grant_ref like 'github:%' and not m.public_ok order by v.seq
+                  $body$""")
+                  q('revoke all on function public.wav15_owner_media_v1(text) from public,anon')
+                  q('grant execute on function public.wav15_owner_media_v1(text) to authenticated')
+                  q("notify pgrst,'reload schema'")
+              report('Owner links updated')
+          try:run()
+          except Exception as e:sys.exit(f"::error::{type(e).__name__} / {getattr(e,'sqlstate',None)} / {getattr(e,'code',None)}")
+          PY
