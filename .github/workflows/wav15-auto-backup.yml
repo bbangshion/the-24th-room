@@ -1,0 +1,250 @@
+name: WAV15 Auto Backup
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+concurrency: wav15-media-pilot
+
+permissions:
+  contents: read
+
+jobs:
+  storage-test:
+    if: github.ref_name == github.event.repository.default_branch && github.ref_type == 'branch' && (github.event_name == 'workflow_dispatch' || vars.WAV15_AUTO == 'ON')
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install FFmpeg for backup
+        if: vars.WAV15_AUTO == 'ON'
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+      - name: Install Storage SDK
+        run: python -m pip install Pillow==13.0.0 ImageHash==5.0.3 boto3==1.45.8 'psycopg[binary]==3.3.11'
+
+      - name: Verify media and update catalog
+        env:
+          CAP: ${{ vars.WAV15_CAP_MB }}
+          MODE: ${{ vars.WAV15_AUTO == 'ON' && 'backup' || 'preview' }}
+          DATABASE_URL: ${{ secrets.WAV_DATABASE_URL }}
+          ACCESS_KEY: ${{ secrets.WAV15_S3_ACCESS_KEY_ID }}
+          SECRET_KEY: ${{ secrets.WAV15_S3_SECRET_ACCESS_KEY }}
+          PROJECT_URL: ${{ vars.ARCHIVE_SUPABASE_URL }}
+          BUCKET: ${{ vars.WAV_STORAGE_BUCKET }}
+          REGION: ${{ vars.WAV_STORAGE_REGION }}
+        run: |
+          python - <<'PY'
+          import os, re, sys, uuid
+          import boto3, psycopg
+          from psycopg.conninfo import conninfo_to_dict
+          from botocore.config import Config
+          from botocore.exceptions import ClientError
+
+          def required(name):
+              value = os.getenv(name, '').strip()
+              if not value:
+                  sys.exit('::error::Missing ' + name)
+              return value
+
+          bucket = required('BUCKET')
+          if bucket != 'wav-archive':
+              sys.exit('::error::Check WAV_STORAGE_BUCKET')
+          project = required('PROJECT_URL').rstrip('/')
+          match = re.fullmatch(r'https://([a-z0-9]+)\.supabase\.co', project)
+          if not match:
+              sys.exit('::error::Check ARCHIVE_SUPABASE_URL')
+          ref = match.group(1)
+          endpoint = f'https://{ref}.storage.supabase.co/storage/v1/s3'
+          region = required('REGION')
+          access, secret = required('ACCESS_KEY'), required('SECRET_KEY')
+          phase = 'Database verification'
+          try:
+              uri = required('DATABASE_URL')
+              if conninfo_to_dict(uri).get('user') != 'postgres.' + ref:
+                  sys.exit('::error::Check Session pooler and project match')
+              with psycopg.connect(uri, sslmode='require', connect_timeout=20,
+                                   prepare_threshold=None) as db:
+                  db.execute('SET TRANSACTION READ ONLY')
+                  row = db.execute('SELECT public FROM storage.buckets WHERE id = %s',
+                                   (bucket,)).fetchone()
+                  if not row:
+                      sys.exit('::error::Bucket not found')
+                  if row[0] is not False:
+                      sys.exit('::error::Bucket is not private')
+                  phase='Catalog audit'
+                  def report(line):
+                      print(line)
+                      with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:
+                          print(line,file=out)
+                  report('### WAV15 · Instagram')
+                  counts=db.execute("""
+                      SELECT count(distinct p.id), count(m.post),
+                      count(*) filter(where m.post is not null and nullif(trim(m.storage_url),'') is null),
+                      count(*) filter(where m.status='ready'),
+                      count(distinct p.id) filter(where p.expected is null or m.post is null)
+                      FROM wav15.posts p LEFT JOIN wav15.media_items m on m.post=p.id
+                      WHERE p.platform='instagram'
+                  """).fetchone()
+                  for label,n in zip(['게시물','미디어 행','저장 경로 없음','DB ready','예상 수량 미상 또는 미디어 없는 게시물'],counts):
+                      report(f'- {label} {n:,}')
+                  for kind,n in db.execute("""
+                      select m.kind,count(*) from wav15.media_items m join wav15.posts p on p.id=m.post
+                      where p.platform='instagram' and m.status='ready' group by m.kind
+                  """).fetchall():
+                      report(f"- {kind} ready {n}")
+                  rows=db.execute("""
+                      select p.post_id,p.published,m.sequence_index,m.remote_url,m.sha256,m.kind,count(*) over()
+                      from wav15.posts p join wav15.media_items m on p.id=m.post
+                      where p.platform='instagram' and p.published is not null
+                      and p.id='instagram:'||p.post_id and p.post_id ~ '^[A-Za-z0-9_-]+$'
+                      and m.kind in ('IMAGE','VIDEO') and m.status in ('reference','pending')
+                      and nullif(trim(m.storage_url),'') is null and m.thumbnail_url is null
+                      and m.grant_ref is null and not m.public_ok
+                      and m.remote_url ~ '^https://[a-zA-Z0-9.-]+[.](cdninstagram[.]com|fbcdn[.]net)/'
+                      and (m.checked_at is null or m.checked_at < now()-interval '24 hours')
+                      order by m.checked_at nulls first,p.published desc,p.id,m.sequence_index limit 50
+                  """).fetchall()
+                  total=rows[0][-1] if rows else 0
+                  report(f"### 처리 가능 후보 {total}건 · 이번 배치 {len(rows)}건")
+                  if not rows or required("MODE")!="backup":
+                      report("변경 없음 · WAV15_AUTO 또는 후보 수 확인")
+                      sys.exit(0)
+              phase = 'S3 connection'
+              client = boto3.client(
+                  's3', endpoint_url=endpoint, region_name=region,
+                  aws_access_key_id=access, aws_secret_access_key=secret,
+                  config=Config(signature_version='s3v4',
+                      s3={'addressing_style':'path'},
+                      request_checksum_calculation='when_required',
+                      response_checksum_validation='when_required',
+                      connect_timeout=15, read_timeout=30,
+                      retries={'max_attempts':3}))
+              import urllib.request as req, urllib.parse as parse, hashlib
+              import io,time,warnings,imagehash
+              class NoRedirect(req.HTTPRedirectHandler):
+                  def redirect_request(self,*args): return None
+              from PIL import Image,ImageOps
+              Image.MAX_IMAGE_PIXELS=24000000
+              warnings.simplefilter("error",Image.DecompressionBombWarning)
+              def fetch(url):
+                  u=parse.urlsplit(url)
+                  if u.scheme!="https" or not re.fullmatch(r"[a-z0-9.-]+[.](cdninstagram[.]com|fbcdn[.]net)",u.netloc.lower()):
+                      raise ValueError("host")
+                  for attempt in range(3):
+                      try:
+                          with req.build_opener(NoRedirect).open(url,timeout=20) as r:
+                              if r.status!=200: raise ValueError("status")
+                              data=r.read(45000001)
+                              if not 0<len(data)<=45000000: raise ValueError("size")
+                              return data
+                      except req.HTTPError as e:
+                          if attempt==2 or e.code not in (429,500,502,503,504): raise
+                          time.sleep(2**(attempt+1))
+              def digest(data): return hashlib.sha256(data).hexdigest()
+              def store(key,data,mime):
+                  args=dict(Bucket=bucket,Key=key)
+                  try:
+                      client.head_object(**args)
+                  except ClientError as e:
+                      if e.response["ResponseMetadata"]["HTTPStatusCode"]!=404: raise
+                      client.put_object(**args,Body=data,ContentType=mime,Metadata={"sha256":digest(data)},CacheControl="private, max-age=300")
+                  head=client.head_object(**args)
+                  if head.get("Metadata",{}).get("sha256")!=digest(data): raise ValueError("metadata")
+                  with client.get_object(**args)["Body"] as r:
+                      if r.read(len(data)+1)!=data: raise ValueError("mismatch")
+              ok=0
+              grant="github:"+os.environ["GITHUB_REPOSITORY"]+"/actions/runs/"+os.environ["GITHUB_RUN_ID"]
+              cap=int(os.getenv("CAP") or "800")*1000000
+              used=sum(o["Size"] for page in client.get_paginator("list_objects_v2").paginate(Bucket=bucket) for o in page.get("Contents",[]))
+              report(f"- 버킷 사용량 {used/1e6:.1f} MB / 설정 상한 {cap/1e6:.1f} MB")
+              started=time.monotonic()
+              failed=0
+              for pid,day,idx,url,old,kind,_ in rows:
+                  post="instagram:"+pid
+                  if time.monotonic()-started>1650 or used>=cap:
+                      report("시간 또는 용량 상한 도달")
+                      break
+                  try:
+                      phase="source"
+                      if not re.fullmatch("[A-Za-z0-9_-]+",pid): raise ValueError("id")
+                      data=fetch(url)
+                      sha=digest(data)
+                      if old and old!=sha: raise ValueError("changed")
+                      if kind=="VIDEO":
+                          phase="MP4 frame"
+                          import subprocess,tempfile
+                          if data[4:8]!=b'ftyp': raise ValueError("container")
+                          with tempfile.TemporaryDirectory() as tmp:
+                              with open(tmp+"/in.mp4","wb") as f: f.write(data)
+                              subprocess.run(["ffmpeg","-nostdin","-loglevel","error","-max_alloc","134217728",
+                                  "-protocol_whitelist","file","-threads","2","-f","mov","-i","in.mp4","-map","0:v:0",
+                                  "-frames:v","1","-vf","scale=640:640:force_original_aspect_ratio=decrease",
+                                  "-threads","1","frame.png"],check=True,cwd=tmp,timeout=45,
+                                  env={"PATH":"/usr/bin:/bin"},stderr=subprocess.DEVNULL)
+                              with Image.open(tmp+"/frame.png") as pic:
+                                  ph=format(int(str(imagehash.phash(pic)),16),"064b")
+                                  out=io.BytesIO()
+                                  pic.save(out,"WEBP",quality=82)
+                                  thumb=out.getvalue()
+                          ext,mime="mp4","video/mp4"
+                      else:
+                          phase="image"
+                          with Image.open(io.BytesIO(data),formats=["JPEG","PNG","WEBP"]) as im:
+                              if getattr(im,"is_animated",False): raise ValueError("animated")
+                              ext={"JPEG":"jpg","PNG":"png","WEBP":"webp"}[im.format]
+                              mime=Image.MIME[im.format]
+                              pic=ImageOps.exif_transpose(im).convert("RGB")
+                              ph=format(int(str(imagehash.phash(pic)),16),"064b")
+                              pic.thumbnail((640,640))
+                              out=io.BytesIO()
+                              pic.save(out,"WEBP",quality=82)
+                              thumb=out.getvalue()
+                      if used+len(data)+len(thumb)>cap:
+                          report("용량 상한으로 중단 · WAV15_AUTO를 OFF로 변경하고 공간 확인")
+                          break
+                      used+=len(data)+len(thumb)
+                      prefix=f"instagram/{day:%Y-%m}/{pid}_{idx}"
+                      key=prefix+"."+ext
+                      poster=prefix+".thumb.webp"
+                      phase="private storage"
+                      with psycopg.connect(uri,sslmode="require",connect_timeout=15,prepare_threshold=None) as conn:
+                          if conn.execute("select public from storage.buckets where id=%s",(bucket,)).fetchone()!=(False,): raise ValueError("privacy")
+                          current=conn.execute("""select remote_url,sha256 from wav15.media_items
+                              where post=%s and sequence_index=%s and kind=%s and status in ('reference','pending')
+                              and nullif(trim(storage_url),'') is null and thumbnail_url is null
+                              and grant_ref is null and not public_ok for update nowait""",(post,idx,kind)).fetchone()
+                          if current!=(url,old): raise ValueError("state")
+                          phase="original"
+                          store(key,data,mime)
+                          phase="thumbnail"
+                          store(poster,thumb,"image/webp")
+                          phase="database"
+                          if conn.execute("""update wav15.media_items set storage_url=%s,thumbnail_url=%s,
+                              size_bytes=%s,sha256=%s,phash=%s::bit(64),mime=%s,grant_ref=%s,
+                              public_ok=false,status='ready',checked_at=now()
+                              where post=%s and sequence_index=%s""",(key,poster,len(data),sha,ph,mime,grant,post,idx)).rowcount!=1:
+                              raise ValueError("update")
+                      ok+=1
+                      report(f"- {post}#{idx} VERIFIED · {len(data)} bytes · DB ready")
+                  except Exception as e:
+                      reason=e.code if isinstance(e,req.HTTPError) else type(e).__name__
+                      report(f"- {post}#{idx} FAILED · {phase} · {reason}")
+                      failed+=1
+                      if reason==429 or phase not in ("source","image","MP4 frame"): break
+                      with psycopg.connect(uri,sslmode="require",connect_timeout=15) as retry:
+                          retry.execute("""update wav15.media_items set checked_at=now()
+                              where post=%s and sequence_index=%s and status in ('reference','pending')
+                              and remote_url=%s and grant_ref is null""",(post,idx,url))
+                  time.sleep(1)
+              report(f"### DB ready +{ok} · 실패 {failed} · 미처리 {len(rows)-ok-failed}")
+              report(f"- 시작 시 저장 경로 없는 행 기준 잔여 추정 {counts[2]-ok}건")
+              if failed or ok<len(rows): sys.exit("::error::Partial run. See summary for limits or errors")
+          except Exception as exc:
+              sys.exit(f"::error::{phase} / {type(exc).__name__}")
+          PY
