@@ -1,4 +1,4 @@
-name: WAV15 Base Recovery v2
+name: WAV15 Base Recovery v3
 on:
   workflow_dispatch:
     inputs:
@@ -7,19 +7,23 @@ on:
         type: choice
         options: [repair, audit]
         default: repair
+  workflow_run:
+    workflows: ['THE 24TH PLATFORM · v15 Sync and Publish']
+    types: [completed]
+    branches: [main]
   schedule:
-    - cron: '7,22,37,52 * * * *'
+    - cron: '7,17,27,37,47,57 * * * *'
 
 permissions:
   contents: read
 jobs:
   monitor:
-    if: github.repository == 'bbangshion/the-24th-room' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.WAV15_BASE_PAUSE != 'true')
+    if: github.repository == 'bbangshion/the-24th-room' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.conclusion == 'success')) && (github.event_name == 'workflow_dispatch' || vars.WAV15_BASE_PAUSE != 'true')
     runs-on: ubuntu-latest
     concurrency:
       group: wav15-base-rescue
       cancel-in-progress: false
-    timeout-minutes: 17
+    timeout-minutes: 50
     env:
       MODE: ${{ inputs.mode || 'repair' }}
     steps:
@@ -58,9 +62,19 @@ jobs:
           line('유통 '+kst(m?.through)+' · 최근 카드 '+kst(Date.parse(r?.through)))
           line('MV '+kst(Date.parse(p?.videos?.at))+' · 5분 집계 '+kst(Date.parse(p?.objekt?.through)))
           if(lag<0)process.exit(1)
-          const recover=lag>=5&&process.env.MODE!=='audit'
+          const recover=(lag>=4||(lag>=2&&health.status==='retrying'))&&process.env.MODE!=='audit'
+          if(process.env.MODE==='verify'||(!recover&&process.env.MODE==='repair')){
+           const now=Date.now(), delay=v=>Number.isFinite(v)&&v<=now+60000?Math.floor((now-v)/60000):Infinity
+           const market=delay(m?.through), recent=delay(Date.parse(r?.through)), pulse=delay(Date.parse(p?.objekt?.through))
+           if(lag>=5||market>=6||recent>=6||pulse>=12||health.status!=='live'){
+             line('확인 필요 · 수집/공개 피드가 아직 정상 범위에 들지 않았습니다. DB 기준과 위 시각을 비교하세요.')
+             process.exit(1)
+           }
+           line('수집기와 세 공개 피드의 갱신을 확인했습니다.')
+           process.exit(0)
+          }
           if(process.env.GITHUB_OUTPUT)appendFileSync(process.env.GITHUB_OUTPUT,'needed='+recover+'\n')
-          if(!recover)line(lag<5?'수집 지연 5분 미만 · 기본 수집기 유지':'조회 전용 · 변경 없음')
+          if(!recover)line(process.env.MODE==='audit'?'조회 전용 · 변경 없음':'기본 수집기 유지')
           __PAYLOAD__
           node guard.mjs
       - uses: actions/checkout@v6
@@ -89,6 +103,12 @@ jobs:
            raw=raw.replace('      if(when>=until-3800)return','      // Leave enough budget for one slow canonical metadata response.\n      // A timeout must not advance the verified cursor past an unknown token.\n      if(when>=until-13000)return').replace('error||Date.now()>=until-3200','error||Date.now()>=until-12500').replace('Math.min(5000,until-Date.now())','Math.min(12000,until-Date.now())')
           }
           if(sha()!=='b9326b99e4e80950b024d79199f91c59456639d622659b94d4926876cd23423d')throw Error('Unexpected collector. Review recovery version.')
+          // Runner-only patience budget. Keep the authenticated upstream decoder, address,
+          // history windows, confirmed prefix and checkpoint rules byte-for-byte intact.
+          for(const [needle,value] of [['when>=until-13000','when>=until-22500'],['until-12500','until-22000'],['Math.min(12000,until-Date.now())','Math.min(21500,until-Date.now())']]){
+           if(raw.split(needle).length!==2)throw Error('Observer timing guard failed')
+           raw=raw.replace(needle,value)
+          }
           writeFileSync(new URL('./observer.mts',import.meta.url),raw+'\nexport {batch,metadataBase,validCheckpoint,json as readJSON,validCard}\n')
           __PAYLOAD__
           cat > read.mjs <<'__PAYLOAD__'
@@ -108,30 +128,24 @@ jobs:
             await send(msg)
             return receive()
           }
-          // This exact immutable token came from the contract's official tokenURI.
-          // Only its validated traits are needed. Never infer artist from a token range.
-          const initialToken={"name":"Atom02 Xinyu 301A #8757992","attributes":[{"trait_type":"Artist","value":"tripleS"},{"trait_type":"Class","value":"Double"},{"trait_type":"Member","value":"Xinyu"},{"trait_type":"Season","value":"Atom02"},{"trait_type":"Collection","value":"301A"}],"image":"https://imagedelivery.net/qQuMkbHJ-0s6rwu8vup_5w/f3a1f800-3852-42ba-de5e-3f29c55d3d00/original"}
-          function checkedCard(id,raw){
-           if(!raw?.name?.endsWith(' #'+id))throw Error('identity')
-           return parseCard(raw,id)
-          }
           function source(reader,stats){
            return async(url,opts)=>{
             if(!url.startsWith(metadataBase))return reader(url,opts)
             const id=url.slice(metadataBase.length)
             if(!/^[1-9]\d{0,17}$/.test(id))throw Error('token')
-            const until=Date.now()+11600
-            for(let attempt=0;attempt<2;attempt++){
+            const until=Date.now()+20900
+            for(let attempt=0;attempt<3;attempt++){
              try {
               const get=(u,o)=>reader(u,{...o,signal:AbortSignal.any([o.signal,opts.signal])})
-              const raw=await readJSON(get,url,{headers:{accept:'application/json'}},48000,Math.min(8500,until-Date.now()),'metadata')
+              const raw=await readJSON(get,url,{headers:{accept:'application/json'}},48000,Math.max(1,Math.min([9400,6700,3300][attempt],until-Date.now())),'metadata')
+              if(!raw?.name?.endsWith(' #'+id))throw Error('invalid token identity')
               parseCard(raw,id)
               stats.primary++
               return Response.json(raw)
              }catch(e){
-              if(e.code==='limit'){stats.missed++;return new Response(null,{status:429})}
-              if(attempt||opts.signal.aborted||Date.now()>until-2400)break
-              await new Promise(resolve=>setTimeout(resolve,600))
+              if(e.code==='limit'){stats.limited++;return new Response(null,{status:429})}
+              if(attempt===2||opts.signal.aborted||Date.now()>until-2400)break
+              await new Promise(resolve=>setTimeout(resolve,400*(attempt+1)))
              }
             }
             stats.missed++
@@ -139,24 +153,17 @@ jobs:
            }
           }
 
-          const stats={primary:0,secondary:0,missed:0}
+          const stats={primary:0,limited:0,missed:0}
           async function observe(before,deadline){
            const db=async(name,args)=>{
              if(name==='cache'&&Array.isArray(args.ids)&&args.ids.length<=900&&args.ids.every(x=>/^[1-9]\d{0,17}$/.test(x))){
                const values=await request({op:'cache',ids:args.ids})
-               if(before.at<=1798448389600&&args.ids.includes('8757992')&&!Object.hasOwn(values,'8757992')){
-                 const pin=checkedCard('8757992',initialToken)
-                 if(!pin||pin.editionId!=='atom02-xinyu-301a'||pin.members.join()!=='S15')throw Error('token')
-                 values['8757992']=pin
-                 stats.secondary++
-               }
                return values
              }
              if(name==='history'&&Number.isSafeInteger(args.stop_ms))return request({op:'history',ms:args.stop_ms})
              throw Error('invalid-db-op')
            }
            const r=await batch(before,db,source(fetch,stats),deadline)
-           if(stats.secondary&&r.next_doc?.at>1798448389600)r.additions['8757992']=checkedCard('8757992',initialToken)
            if(r.next_doc&&!validCheckpoint(r.next_doc))throw Error('checkpoint')
            return r
           }
@@ -286,7 +293,7 @@ jobs:
                   stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
               try:
                   signal.signal(signal.SIGALRM,alarm)
-                  signal.alarm(85)
+                  signal.alarm(97)
                   send(proc,dict(document=s['document'],audit=audit,deadline=deadline))
                   for _ in range(3):
                       stage('BASE-READ')
@@ -344,42 +351,59 @@ jobs:
                   require(verified['document']==d and not verified['busy'],'READBACK')
               return True
 
-          def run(db,audit,limit=96):
+          def run(db,audit,limit=260):
               s=preflight(db)
-              note('기준 시각 '+when(s['at_ms'])+' · 시계 일치')
+              note('기준 시각 '+when(s['at_ms'])+' · DB 시계 일치')
               if audit:
                   compute(db,s,True,now()+10000)
                   note('읽기 전용 점검 완료 · DB 변경 없음')
                   return
-              stop=now()+11*60000
-              changes=0
-              collisions=0
-              while now()<stop-20000 and changes<limit:
+              # Each claim remains short. No waiting or external requests in a transaction.
+              stop=now()+43*60000
+              changes=collisions=retries=0
+              stalled=None
+              while now()<stop-30000 and changes<limit:
                   s=current(db)
-                  if now()-s['at_ms']<180000:break
+                  if now()-s['at_ms']<145000:break
                   if s['busy']:
                       collisions+=1
-                      require(collisions<=24,'LIVE-COLLECTOR-BUSY')
+                      require(collisions<=42,'LIVE-COLLECTOR-BUSY')
                       time.sleep(4)
                       continue
-                  result=compute(db,s,False,min(stop,now()+43000))
-                  if not finish(db,s,result):
-                      collisions+=1
-                      require(collisions<=24,'COLLECTOR-RACE')
-                      time.sleep(2)
-                      continue
-                  changes+=1
-                  collisions=0
-                  note('저장 완료 '+str(changes)+' · '+when(result['next_doc']['at']))
-                  if result['problem'] not in (None,'delayed'):raise Check(result['problem'])
-                  time.sleep(.75)
+                  point=(s['at_ms'],s['pos'])
+                  if stalled!=point:
+                      retries=0
+                      stalled=point
+                  try:
+                      result=compute(db,s,False,min(stop,now()+66000))
+                      issue=result.get('problem')
+                      if not finish(db,s,result):
+                          collisions+=1
+                          require(collisions<=42,'COLLECTOR-RACE')
+                          time.sleep(2)
+                          continue
+                      changes+=1
+                      collisions=0
+                      end=result['next_doc']
+                      note(f"저장 {changes} · {when(end['at'])} · 확인한 새 토큰 {len(result['additions'])} · {issue or 'ok'}")
+                      if issue in ('limit','metadata','rpc'):raise Check(issue)
+                      time.sleep(.5)
+                  except Check as err:
+                      reason=str(err)
+                      if reason not in ('metadata','rpc','limit','delayed'):raise
+                      retries+=1
+                      require(retries<=4,'RETRY-EXHAUSTED-'+reason)
+                      pause=([60,90,120,180] if reason=='limit' else [6,15,35,70])[retries-1]
+                      if now()+pause*1000>=stop:break
+                      note(f'{reason} · {pause}초 후 DB에서 마지막 확인 위치를 다시 읽습니다.')
+                      time.sleep(pause)
               s=current(db)
               lag=max(0,(now()-s['at_ms'])//60000)
               note('마지막 DB 수집 기준 '+when(s['at_ms'])+' · 지연 '+str(lag)+'분')
               if lag>=5:
-                  note('밀린 구간이 남아 있어 다음 실행에서 이어서 처리합니다.')
-                  print('::warning::Catch-up pending, last confirmed progress retained.')
-              else:note('수집 지연 5분 미만 · 기본 수집기로 인계')
+                  note('미완료 · 확인된 내역은 보존했습니다. 다음 실행에서 이어갑니다.')
+                  raise Check('CATCHUP-PENDING')
+              note('수집 지연 5분 미만 · 기본 수집기로 인계')
 
           if __name__=='__main__':
               try:
@@ -388,7 +412,7 @@ jobs:
               except Exception as exc:
                   reason=classify(exc)
                   note('복구 미완료 · '+p+' · '+reason+' · 마지막 검증 지점 유지')
-                  print('::error title=Base Recovery v2::'+p+' / '+reason)
+                  print('::error title=Base Recovery v3::'+p+' / '+reason)
                   sys.exit(1)
           __PAYLOAD__
           cd "$GITHUB_WORKSPACE"
@@ -405,10 +429,14 @@ jobs:
           cd "$RUNNER_TEMP/wav-base"
           python -I recover.py
       - name: Compare the public timestamps after recovery
-        if: always() && !cancelled() && steps.health.outputs.needed == 'true'
+        if: success() && steps.health.outputs.needed == 'true'
         env:
-          MODE: audit
+          MODE: verify
         shell: bash
         run: |
-          sleep 22
-          node "$RUNNER_TEMP/wav-base/guard.mjs"
+          set -euo pipefail
+          sleep 24
+          if ! node "$RUNNER_TEMP/wav-base/guard.mjs"; then
+            sleep 45
+            node "$RUNNER_TEMP/wav-base/guard.mjs"
+          fi
