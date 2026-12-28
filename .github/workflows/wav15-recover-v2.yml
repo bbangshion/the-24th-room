@@ -1,0 +1,169 @@
+name: WAV15 Instagram Recovery v2
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [preview, recover]
+        default: preview
+  schedule:
+    - cron: '47 * * * *'
+permissions: {}
+concurrency: wav15-recovery
+jobs:
+  recovery:
+    if: github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch && (github.event_name == 'workflow_dispatch' || vars.WAV15_RECOVER_V2 == 'ON')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'psycopg[binary]==3.3.11'
+      - name: Compare Instagram metadata
+        env:
+          MODE: ${{ github.event_name == 'schedule' && 'recover' || inputs.mode }}
+          DB: ${{ secrets.WAV_DATABASE_URL }}
+          TOKEN: ${{ secrets.ARCHIVE_IG_TOKEN }}
+          OWNER: ${{ vars.ARCHIVE_IG_USER_ID }}
+          VERSION: ${{ vars.ARCHIVE_IG_GRAPH_VERSION }}
+        run: |
+          python - <<'PY'
+          import os,re,sys,json,time,uuid,hashlib,psycopg
+          from urllib import request,parse,error
+          from collections import Counter
+          env=os.environ
+          version=env.get('VERSION') or 'v27.0'
+          owner=env['OWNER']
+          token=env['TOKEN']
+          if not (re.fullmatch('v[0-9]+[.][0-9]+',version) and owner.isdigit() and token):
+              sys.exit('::error::Check ARCHIVE_IG_USER_ID, ARCHIVE_IG_TOKEN and Graph version')
+          class Strict(request.HTTPRedirectHandler):
+              def redirect_request(self,*args): return None
+          def next_cursor(data,current):
+              pg=data.get('paging') or {}
+              nxt=(pg.get('cursors') or {}).get('after')
+              if not nxt and pg.get('next'):
+                  nxt=parse.parse_qs(parse.urlsplit(pg['next']).query).get('after',[None])[0]
+              if nxt and (not isinstance(nxt,str) or nxt==current or token in nxt or not re.fullmatch(r'[A-Za-z0-9_+/-]{1,1200}={0,4}',nxt)):
+                  sys.exit('::error::Invalid or repeated cursor')
+              return nxt
+          def fetch(cursor,light=False):
+              if cursor and not re.fullmatch(r'[A-Za-z0-9_+/-]{1,1200}={0,4}',cursor): raise ValueError('cursor')
+              for i in range(5):
+                  edge='media.limit(16)'+('.after('+cursor+')' if cursor else '')
+                  fields='business_discovery.username(triplescosmos){username,'+edge+'{id,permalink,media_type,media_url,thumbnail_url,children.limit(20){id,media_type,media_url,thumbnail_url}}}'
+                  if light: fields=fields.replace(',children.limit(20){id,media_type,media_url,thumbnail_url}','')
+                  url=f'https://graph.facebook.com/{version}/{owner}?'+parse.urlencode({'fields':fields})
+                  try:
+                      with request.build_opener(Strict).open(request.Request(url,headers={'Authorization':'Bearer '+token}),timeout=30) as r:
+                          a=json.loads(r.read(4000000))['business_discovery']
+                      if a['username'].lower()!='triplescosmos': raise ValueError()
+                      return a['media']
+                  except error.HTTPError as e:
+                      try: code=int(json.loads(e.read(65536))['error']['code'])
+                      except Exception: code=e.code
+                      if i==4 or (code not in (1,2,4,17,32,613,80004) and e.code not in (429,500,502,503,504)):
+                          sys.exit(f'::error::Meta HTTP {e.code} / code {code}. Page not committed')
+                      time.sleep(3*2**i)
+          def clean(u):
+              return u if isinstance(u,str) and re.fullmatch(r'https://[A-Za-z0-9.-]+[.](cdninstagram[.]com|fbcdn[.]net)/[^\s]+',u) else None
+          def decode(a):
+              u=parse.urlsplit(a['permalink'])
+              m=re.fullmatch(r'/(?:p|reel|tv)/([A-Za-z0-9_-]+)/?',u.path)
+              if u.hostname not in ('www.instagram.com','instagram.com') or not m: return
+              children=a.get('children') or {}
+              album=a['media_type']=='CAROUSEL_ALBUM'
+              items=children.get('data',[]) if album else [a]
+              if album and (len(items)<2 or (children.get('paging') or {}).get('next')): return
+              if any(x.get('media_type') not in ('IMAGE','VIDEO') or not str(x.get('id','')).isdigit() for x in items): return
+              if len(set(str(x['id']) for x in items))!=len(items): return
+              return 'instagram:'+m[1],items
+          def merge(q,a,c,write):
+              result=decode(a)
+              if result:
+                  for child in result[1]:
+                      if not child.get('media_url'): c['URL absent in API']+=1
+                      elif not clean(child['media_url']): c['URL host excluded']+=1
+              if not result: c['incomplete response']+=1; return
+              post,items=result
+              p=q("select expected from wav15.posts where id=%s and platform='instagram' and source_type='legacy' for update",(post,)).fetchone()
+              if not p: c['outside legacy catalog']+=1; return
+              old={r[0]:r[1:] for r in q("""select sequence_index,child_id,kind,remote_url,status,storage_url,grant_ref,thumbnail_url,public_ok
+                  from wav15.media_items where post=%s for update""",(post,)).fetchall()}
+              if (p[0] or 0)>len(items) or any(i>=len(items) or (r[0] and r[0]!=str(items[i]['id'])) or r[1]!=items[i]['media_type'] for i,r in old.items()):
+                  c['conflict skipped']+=1;return
+              for i,x in enumerate(items):
+                  url=clean(x.get('media_url'))
+                  preview=clean(x.get('thumbnail_url'))
+                  child=str(x['id'])
+                  kind=x['media_type']
+                  if not url: c['source URL unavailable']+=1
+                  if i not in old:
+                      c['new rows']+=1
+                      if write: q("""insert into wav15.media_items(post,sequence_index,child_id,kind,remote_url,preview_url)
+                        values(%s,%s,%s,%s,%s,%s)""",(post,i,child,kind,url,preview))
+                  else:
+                      _,_,prior,status,path,grant,thumb,public=old[i]
+                      if status not in ('pending','reference') or path or grant or thumb or public: continue
+                      if url and not prior: c['missing URL filled']+=1
+                      elif url and prior!=url: c['URL refreshed']+=1
+                      if write: q("""update wav15.media_items set child_id=%s,remote_url=coalesce(%s,remote_url),
+                        preview_url=coalesce(%s,preview_url),checked_at=case when %s::text is not null and remote_url is distinct from %s::text then null else checked_at end
+                        where post=%s and sequence_index=%s""",(child,url,preview,url,url,post,i))
+              if write: q("update wav15.posts set expected=%s where id=%s",(len(items),post))
+              c['matched posts']+=1
+          def main():
+              write=env['MODE']=='recover'
+              name='legacy'
+              with psycopg.connect(env['DB'],sslmode='require',autocommit=True,prepare_threshold=None,connect_timeout=15) as db:
+                  q=db.execute
+                  if not q('select pg_try_advisory_lock(241517) from (values(1)) x(n)').fetchone()[0]: sys.exit('Already running')
+                  r=q("select cursor_value,run_id,done from wav15.sync_checkpoints where platform='instagram' and account_id=%s",(name,)).fetchone()
+                  if r and r[2] and write: print('Scan already finished');return
+                  cursor,run=(r[0],r[1]) if r and write else (None,uuid.uuid4())
+                  with open(env['GITHUB_STEP_SUMMARY'],'a') as out:
+                      print('## '+('RECOVER · DB metadata' if write else 'PREVIEW · DB unchanged')+' · triplescosmos',file=out)
+                      seen=set()
+                      for page in range(12 if write else 3):
+                          data=fetch(cursor)
+                          rows=data['data']
+                          if not isinstance(rows,list) or not rows: sys.exit('::error::Empty response, check access')
+                          ids=[str(x['id']) for x in rows]
+                          if seen.intersection(ids) or len(set(ids))!=len(ids): sys.exit('::error::Overlapping pages. Stopped before writing repeated page')
+                          seen.update(ids)
+                          pg=data.get('paging') or {}
+                          nxt=next_cursor(data,cursor)
+                          print(f"- page {page+1} · next={bool(pg.get('next'))} · after={bool((pg.get('cursors') or {}).get('after'))}",file=out,flush=True)
+                          if not nxt and len(rows)>=16:
+                              light=fetch(cursor,True)
+                              if [str(x['id']) for x in light['data']]==ids:
+                                  nxt=next_cursor(light,cursor)
+                              print(f"- metadata-only cursor available: {bool(nxt)}",file=out,flush=True)
+                          blocked=not nxt and (len(rows)>=16 or not cursor or bool(pg.get('next')))
+                          if blocked and write: sys.exit('::error::Pagination unconfirmed. Checkpoint unchanged.')
+                          if write and nxt and q("select 1 from wav15.cursor_history where run_id=%s and cursor_value=%s",(run,hashlib.sha256(nxt.encode()).hexdigest())).fetchone(): sys.exit("::error::Repeated cursor")
+                          c=Counter()
+                          with db.transaction():
+                              q("set local lock_timeout='5s'")
+                              for a in rows: merge(q,a,c,write)
+                              if write:
+                                  if nxt: q("insert into wav15.cursor_history values(%s,%s)",(run,hashlib.sha256(nxt.encode()).hexdigest()))
+                                  q("""insert into wav15.sync_checkpoints as s(platform,account_id,cursor_value,run_id,pages,scanned,done)
+                                  values('instagram',%s,%s,%s,1,%s,%s) on conflict(platform,account_id) do update set
+                                  cursor_value=excluded.cursor_value,pages=s.pages+1,scanned=s.scanned+excluded.scanned,done=excluded.done,updated_at=now()""",(name,nxt,run,len(rows),not nxt))
+                          print(f"- page {page+1} · {len(rows)} posts · "+' / '.join(f'{k} {v}' for k,v in c.items()),file=out,flush=True)
+                          if blocked:
+                              print("**BLOCKED · 다음 커서 없음. recover 실행 보류**",file=out)
+                              break
+                          if not nxt: print('API response ended · catalog coverage unverified',file=out);break
+                          cursor=nxt
+                          if write: time.sleep(2)
+                      if not write and len(seen)>=32:
+                          print(f"**서로 다른 게시물 {len(seen)}건 확인 · DB 변경 없음**",file=out)
+          if __name__=='__main__':
+              try: main()
+              except Exception as e:
+                  import traceback
+                  sys.exit(f"::error::{type(e).__name__} line {traceback.extract_tb(e.__traceback__)[-1].lineno} SQL {getattr(e,'sqlstate',None)}")
+          PY
