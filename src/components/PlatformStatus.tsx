@@ -1,20 +1,30 @@
+import '../features/haus/entry.css'
 import { t } from '../i18n/locale'
-import { useEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
 import { href } from '../app/routes'
 import type { Section } from '../app/routes'
 import { navigation } from '../app/navigation'
 import { useFeed } from '../data/DataSyncService'
 import { kstTimestamp } from '../app/dates'
 
+// Entry indicators share the portal chunk. A link is available even before it arrives.
+const HausIndicator = lazy(() => import('../features/haus/Entry'))
+export function HausDoor({ desktop=false }:{ desktop?:boolean }) {
+  return <a className={desktop?'hausTop':'hausDock'} href="#/home/haus/lobby">
+    <i><Suspense fallback={<span aria-hidden>24</span>}><HausIndicator/></Suspense></i>
+    <span>HAUS</span>
+  </a>
+}
+
 const bottom = [
-  ['home','홈'],['exhibition','전시'],['archive','아카이브'],['media','미디어'],['my','MY WAV'],
+  ['home','홈'],['exhibition','전시'],['archive','아카이브'],['objekt','Objekt'],['media','미디어'],['my','MY WAV'],
 ] as const
 
 export function MobileNavigation({ section }: { section:Section }) {
   return <nav className="mobile-dock" aria-label={t('모바일 주 메뉴')}>
-    {bottom.map(([id,label])=>{
+    {bottom.flatMap(([id,label],i)=>{
       const Icon = navigation.find(item=>item.id===id)!.icon
-      return <a key={id} href={href(id)} aria-current={id===section?'page':undefined}><Icon size={19} strokeWidth={1.65} aria-hidden/><span>{t(label)}</span></a>
+      return [i===3?<HausDoor key='haus'/>:null,<a key={id} href={href(id)} aria-current={id===section?'page':undefined}><Icon size={19} strokeWidth={1.65} aria-hidden/><span>{t(label)}</span></a>]
     })}
   </nav>
 }

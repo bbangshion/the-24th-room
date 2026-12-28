@@ -1,0 +1,123 @@
+.hsReveal {
+  text-align: center;
+  padding: 8px;
+  position: relative;
+  border-radius: 14px;
+  isolation: isolate;
+  overflow: hidden;
+}
+.hsReveal[data-rare='true'] {
+  background: radial-gradient(ellipse at 50% 10%, #edb95499, #0c090b 67%);
+}
+.hsReveal .hsRow {
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+}
+.hs .hsReveal button.hsPack {
+  display: flex;
+  margin: 18px auto;
+  width: min(52vw, 22dvh, 205px);
+  aspect-ratio: 0.67;
+  color: #fff7dc;
+  font: 26px var(--serif);
+  background: linear-gradient(133deg, #92634f, #282238 45%, #6b5872);
+  border: 2px solid #d8b988;
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  overflow: hidden;
+  box-shadow: 0 8px 18px #0008;
+  transform: rotate(var(--shake, 0deg));
+}
+.hs .hsReveal button.hsPack[data-step='1'] {
+  transform: none;
+}
+.hsPack i {
+  position: absolute;
+  inset: 11% 0 auto;
+  border-top: 2px dashed #fff;
+  background: linear-gradient(90deg, #160f0c calc(var(--pull) * 100%), transparent 0);
+  height: 8px;
+}
+.hsWrap {
+  position: absolute;
+  bottom: 65px;
+  width: 58%;
+  height: 43%;
+  left: 21%;
+  padding: 16px;
+  background: linear-gradient(135deg, #402835, #a17150);
+  border-top: 2px dashed #f6d79b;
+  pointer-events: none;
+}
+.hs .hsReveal button.hsPack[data-step='2'] {
+  transform: translateY(calc(60% - var(--pull) * 65%));
+}
+.hsFace img {
+  width: 100%;
+  height: 83%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.hsFace b {
+  font: 12px var(--sans);
+}
+.hsPack[data-step='4'] .hsFace {
+  position: absolute;
+  inset: 6px;
+  background: #161419;
+  animation: hsFlip 0.48s;
+}
+.hsPack[data-step='4']:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at var(--hx, 20%) var(--hy, 18%), #fff9, transparent 35%),
+    linear-gradient(135deg, var(--tint), transparent, #ccf5);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  opacity: 0.65;
+}
+.hsReveal[data-saving='true'] .hsPack {
+  animation: hsFly 0.62s forwards;
+}
+.hsBox,
+.hsReveal {
+  animation: hsFlip 0.38s ease;
+}
+@keyframes hsFlip {
+  from {
+    transform: rotateY(85deg);
+    opacity: 0.45;
+  }
+}
+@keyframes hsFly {
+  to {
+    transform: translate(90%, 50%) rotate(21deg) scale(0.13);
+    opacity: 0.2;
+  }
+}
+.hs .hsReveal button.hsPack[data-step='2'] {
+  transform: none;
+}
+.hsPack[data-step='2'] .hsFace {
+  transform: translateY(calc(52% - var(--pull) * 80%));
+}
+.hsReveal .hsWrap {
+  bottom: 74px;
+  height: min(42.5vw, 27dvh, 248px);
+  max-width: 240px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 3px 3px 11px 11px;
+  box-shadow: 0 10px 22px #120a0d88;
+}
+.hs .hsReveal button.hsPack[data-step='2']:before {
+  content: 'HAUS';
+  position: absolute;
+  top: 4%;
+  font-size: 14px;
+  letter-spacing: 0.3em;
+}

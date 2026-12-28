@@ -1,4 +1,5 @@
-import { ArrowUpRight, Menu, Moon, Music2, Search, Sun } from 'lucide-react'
+import {readRoute} from './routes'
+import { Menu, Moon, Music2, Search, Sun } from 'lucide-react'
 import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { ErrorInfo, ReactNode } from 'react'
 import { useScrollReveal } from './useScrollReveal'
@@ -8,13 +9,14 @@ import type { IntranetRoute, Section } from './routes'
 import { setTheme, useStorageError, useWav } from './wavState'
 import { asset } from '../data/DataSyncService'
 import { External, Modal, styleVar } from '../components/ui'
-import { LastUpdated, MobileNavigation, ScrollProgress } from '../components/PlatformStatus'
+import { HausDoor, LastUpdated, MobileNavigation, ScrollProgress } from '../components/PlatformStatus'
 import '../i18n/v7-nav'
 import { locales, setLocale, useLanguageError, useLocale, t } from '../i18n/locale'
 import { memberIndex } from '../data/catalog'
 import type { MemberId } from '../data/model'
 import { EditorialAudioProvider, useEditorialAudio } from '../features/audio/EditorialAudioPlayer'
 
+const Haus=lazy(()=>import('../features/haus/Haus'))
 const CommandPalette=lazy(()=>import('../features/command/CommandPalette'))
 
 const views = {
@@ -64,7 +66,7 @@ function Header({ section }: {section:Section}) {
   return <header className="site-header"><ScrollProgress/><div className="header-inner wrap">
     <Wordmark />
     <nav aria-label={t('주 메뉴')} className="header-nav">{navigation.map(item=><a key={item.id} aria-current={item.id===section?'page':undefined} href={href(item.id)}>{locale==='ko'?item.label:t(item.korean)}</a>)}</nav>
-    <div className="header-actions">
+    <HausDoor desktop/><div className="header-actions">
       <div className="language-switch" role="group" aria-label={t('표시 언어')}>{locales.map(lang=>
         <button key={lang} type="button" aria-pressed={locale===lang} aria-label={({ko:'한국어',en:'English',ja:'日本語'})[lang]} onClick={()=>setLocale(lang)}>{lang.toUpperCase()}</button>)}</div>
       <button type="button" className="icon-button" aria-label={t('통합 검색 열기')} aria-keyshortcuts="Meta+K Control+K" title={t('통합 검색')} onClick={()=>setModal('search')}><Search size={18} aria-hidden/></button>
@@ -96,7 +98,11 @@ function Footer() {
 export default function App() {
   const locale=useLocale()
   const languageError=useLanguageError()
-  const current=useRoute()
+  const locationRoute=useRoute()
+  const inside=locationRoute.section==='home'&&locationRoute.part==='haus'
+  const background=useRef<IntranetRoute|null>(null)
+  if(!inside) background.current=locationRoute
+  const current=inside?(background.current??readRoute('#/home')):locationRoute
   const {theme}=useWav()
   const storageError=useStorageError()
   const previous=useRef<IntranetRoute|null>(null)
@@ -146,5 +152,6 @@ export default function App() {
       <ViewBoundary key={current.section}><Suspense fallback={<div className="wrap page page-loading" role="status">{t('기록을 불러오는 중')}</div>}><Page route={current}/></Suspense></ViewBoundary>
     </main>
     <Footer/><MobileNavigation section={current.section}/>
+    {inside&&<ViewBoundary key="haus"><Suspense fallback={<div className="hausLoad" role="status">THE 24TH HAUS · 입장 중…</div>}><Haus route={locationRoute} exit={()=>background.current?history.back():location.replace('#/home')}/></Suspense></ViewBoundary>}
   </EditorialAudioProvider>
 }

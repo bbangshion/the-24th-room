@@ -105,7 +105,7 @@ export function VideoModal({ video,onClose,children,startAt,autoPlay=false }: {a
       <button type="button" className="video-preview" onClick={()=>setLoaded(true)}><VideoThumbnail large id={video.id} unavailable={video.unavailable}/><span className="button primary"><Play size={16} aria-hidden/>{t('YouTube 영상 불러오기')}</span></button>}
     <div className="photo-caption"><div><p>{video.channel || t(videoLabels[video.kind])}{video.date?` ${videoDate(video)}`:''}</p>
       {!video.members.length && !!video.tagged?.length && <small>{t('출연 확인 전 ·')+ ' '}{memberNames(video.tagged)}</small>}</div>
-      <TextLink href={watchAt(video.id)+(start?'&t='+start+'s':'')} external>{t('YouTube 원문')}</TextLink></div>
+      <a className="text-link" href={'#/home/haus/lounge?panel=tv&ch='+(video.kind==='fancam'?2:video.kind==='stage'||video.kind==='signal'?3:1)+'&video='+video.id}>Haus TV로 보기</a><TextLink href={watchAt(video.id)+(start?'&t='+start+'s':'')} external>{t('YouTube 원문')}</TextLink></div>
     <Cast key={video.id} full video={video}/>
     <div className="rollContext">
       {video.evidence&&<TextLink href={video.evidence} external>{t('태그 출처')}</TextLink>}

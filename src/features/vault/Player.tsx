@@ -45,7 +45,7 @@ type YTAPI = {
   ) => YTPlayer
 }
 let loader: Promise<YTAPI> | undefined
-function youtube() {
+export function youtube() {
   const w = window as Window & { YT?: YTAPI; onYouTubeIframeAPIReady?: () => void }
   if (w.YT?.Player) return Promise.resolve(w.YT)
   if (loader) return loader
@@ -356,7 +356,7 @@ export function Marks({ p, a }: { p: Post; a: Activity }) {
       <button aria-pressed={!!a.save[p.id]} onClick={() => a.toggle(p, 'save')}>
         {a.save[p.id] ? L('보관됨', 'Saved', '保存済み') : L('보관', 'Save', '保存')}
       </button>
-      {/^https:\/\//.test(p.source) && (
+      {p.source?.startsWith('https://') && (
         <a target="_blank" rel="noreferrer" href={p.source}>
           {L('원문', 'Source', '原文')} ↗
         </a>

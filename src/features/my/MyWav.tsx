@@ -8,7 +8,7 @@ import {registerCopy as addCaptions} from '../../i18n/locale'
 import '../../i18n/v6-copy'
 import { memberName, nameFor } from '../../i18n/records'
 import { t } from '../../i18n/locale'
-import { ArrowRight, Download, Heart, Upload } from 'lucide-react'
+import { Download, Heart, Upload } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { dateText, dayCount, useToday } from '../../app/dates'
 import { saveFile, savePrint } from '../../app/export'
@@ -77,6 +77,7 @@ export default function MyWav({route}:{route:IntranetRoute}) {
   const owned=Object.keys(wav.owned).length
   const watched=Object.keys(wav.watched).length
   return <div className="wrap page my-page"><Heading art={<SectionArt kind="my"/>} tag="PERSONAL ARCHIVE" title="My WAV" description={t('내가 WAV가 된 날부터 차곡차곡. 이 브라우저에 남긴 기록이에요')}/>
+    <div className="inline-actions"><a className="button primary" href="#/home/haus/mine">HAUS · 내 방</a><a className="button outline" href="#/home/haus/mine?panel=wall">포토월 설정</a></div>
     <nav className="tabs route-tabs" aria-label={t('MY WAV 메뉴')}><a href={href('my')} aria-current={!route.part?'page':undefined}>{t('내 기록')}</a>
       <a href={href('archive','photos',{saved:'1'})}>{L('내 사진첩','My album','マイアルバム')} {ids.length.toLocaleString()}</a>
       <a href={href('my','atelier')} aria-current={route.part==='atelier'?'page':undefined}>{t('포토카드 스튜디오')}</a>

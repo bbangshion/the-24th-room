@@ -1,0 +1,87 @@
+.hsTV {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  padding: 10px 6px 30px;
+  background: #140e10a8;
+  z-index: 2;
+}
+.hsDisplay {
+  margin-top: auto;
+  aspect-ratio: 16/9;
+  flex: none;
+  width: min(98%, 82dvh, 850px);
+  background: #100d0e;
+  border: 6px solid #282126;
+  box-shadow: 0 0 35px color-mix(in srgb, var(--glow) 70%, transparent);
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  animation: hsChannel 0.48s ease-out;
+}
+.hsDisplay:fullscreen {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.hsDisplay iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  min-height: 0;
+}
+.hsRemote {
+  background: #211e1df5;
+  width: min(98%, 660px);
+  border: 1px solid var(--hl);
+  border-radius: 18px;
+  padding: 8px 12px;
+  margin: 16px 0 auto;
+}
+.hsRemote .hsRow {
+  justify-content: center;
+  margin: 4px 0;
+  gap: 5px;
+}
+.hs .hsRemote button,
+.hs .hsRemote a {
+  padding: 6px 9px;
+  min-height: 38px;
+}
+.hsRemote p {
+  text-align: center;
+  font-size: 12px;
+  max-height: 3em;
+  overflow: auto;
+}
+.hsRemote input[type='range'] {
+  width: 22%;
+  accent-color: var(--glow);
+}
+.hs .hsRemote .hsProgram {
+  display: flex;
+  width: 100%;
+  justify-content: start;
+  text-align: left;
+  gap: 8px;
+  margin-top: 4px;
+}
+.hsProgram img {
+  width: 68px;
+}
+.hs:has(.hsTV) footer {
+  display: none;
+}
+.hs:has(.hsTV) .hsStage {
+  grid-row: 3/5;
+}
+@keyframes hsChannel {
+  from {
+    opacity: 0;
+    transform: scale(0.83);
+  }
+}

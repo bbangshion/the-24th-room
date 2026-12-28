@@ -1,0 +1,32 @@
+import { fanMember } from './Parcel'
+import { useMemo, useEffect, useSyncExternalStore } from 'react'
+import { media, DataSyncService } from '../../data/DataSyncService'
+import { useHaus } from './store'
+import { usePictures } from './photos'
+import type { Member } from '../../data/model'
+export function useExhibits(rotation: Member, enabled: boolean) {
+  const { room, wall, deliveries } = useHaus(),
+    pics = usePictures(enabled ? wall.slots : [])
+  const { archive } = DataSyncService
+  const { objekts } = useSyncExternalStore(archive.subscribe, archive.get).value
+  useEffect(() => {
+    if (enabled && (room.featuredObjektId || room.exhibitSlotIds.some(Boolean))) void archive.refresh()
+  }, [enabled, room, archive])
+  const cards = useMemo(
+    () =>
+      [room.featuredObjektId, ...room.exhibitSlotIds].map(
+        (id) =>
+          (id ? objekts.find((o) => o.id === id) : undefined) ?? {
+            image: fanMember(id)?.portrait.image,
+            klass: id.split('-')[2],
+          },
+      ),
+    [room, objekts],
+  )
+  return {
+    waiting: deliveries.some((x) => x.status === 'pending'),
+    wall: wall.slots.map((v, i) => ({ ...v, url: pics[i] })),
+    frames: cards.map((c) => ({ url: media(c?.image), grade: c?.klass })),
+    rotation: media(rotation.portrait.image),
+  }
+}

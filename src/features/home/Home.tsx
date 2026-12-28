@@ -1,9 +1,10 @@
+import {Portal} from '../haus/Entry'
 import './entrance.css'
 import {registerCopy as addCaptions} from '../../i18n/locale'
 import '../../i18n/v7-nav'
 import { activityTitle } from '../../i18n/records'
 import { t } from '../../i18n/locale'
-import { Aperture,Archive,Boxes,ScanLine,ArrowRight, ArrowUpRight, BookOpen, CalendarDays, CircleDot, MoveUpRight, Swords } from 'lucide-react'
+import { Aperture,Archive,Boxes,ScanLine,ArrowRight, BookOpen, CalendarDays, CircleDot, Swords } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { dateText, ddi, upcomingOn, useToday } from '../../app/dates'
@@ -76,7 +77,7 @@ function Overview() {
   const anniversary=anniversariesAt(today.slice(0,4),members).concat(anniversariesAt(String(Number(today.slice(0,4))+1),members)).find(item=>item.date>=today)
   const recent=data.events.filter(item=>item.date<=today && (item.featured || item.type==='award') && item.status!=='cancelled').slice(0,5)
   const once=data.events.filter(item=>item.date<today && item.date.slice(5)===today.slice(5) && item.status!=='cancelled'&&item.status!=='postponed')
-  return <div className="home">
+  return <div className="home"><Portal/>
     <section className="wrap hero" aria-labelledby="platform-title">
       <div className="hero-copy">
         <Eyebrow>From a WAV</Eyebrow>

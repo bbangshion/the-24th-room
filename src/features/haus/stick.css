@@ -1,0 +1,69 @@
+.hsWand {
+  position: absolute;
+  bottom: 3%;
+  right: 14%;
+  z-index: 3;
+  width: 15px;
+  height: 105px;
+  border-radius: 10px;
+  transform-origin: center bottom;
+  background: linear-gradient(90deg, #726b67, #fff6cf, #877461);
+  color: #211623;
+  pointer-events: none;
+  animation: hsWave 1.55s ease-in-out infinite alternate;
+}
+.hsWand i {
+  position: absolute;
+  left: -22px;
+  top: -52px;
+  width: 60px;
+  height: 62px;
+  background: var(--light);
+  border: 3px double #ffefc3;
+  border-radius: 7px 33px;
+  transform: rotate(45deg);
+  box-shadow:
+    0 0 24px var(--light),
+    0 0 64px var(--light);
+  filter: brightness(var(--shine, 1));
+}
+.hsWand span {
+  position: absolute;
+  top: -39px;
+  left: -6px;
+  font: 27px var(--serif);
+  color: #fff;
+  text-shadow: 0 0 6px #111;
+}
+.hsWand[data-skin='Aurora'] i {
+  border-radius: 45% 5%;
+  border: 5px double white;
+}
+.hsWand.isTV {
+  right: 6%;
+  bottom: 5%;
+  scale: 0.66;
+}
+.hs[data-concert='true'] .hsCanvas,
+.hs[data-concert='true'] .hsFlat {
+  filter: brightness(0.22);
+}
+.hs[data-concert='true'] .hsTV {
+  background: #08070ad9;
+}
+@keyframes hsWave {
+  from {
+    transform: rotate(-28deg);
+  }
+  to {
+    transform: rotate(21deg);
+  }
+}
+.hsWand span {
+  white-space: nowrap;
+}
+.hs .hsWand.isTV {
+  bottom: 10px;
+  right: 5%;
+  scale: 0.5;
+}

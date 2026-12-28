@@ -91,6 +91,7 @@ export default function Schedule({initial,activeEvent}:{initial:string|null;acti
         <button type="button" className="button outline" disabled={!active.length} onClick={()=>downloadCalendar(active,day||monthKey)}><Download size={16} aria-hidden/>{t('선택 일정 .ics')}</button>
       </div></SectionTitle>
       {active.length?<div className="activity-list">{active.map(item=><div className="calendar-result" key={item.id} data-current={item.id===activeEvent||undefined}>
+        <a className="text-link" href={'#/home/haus/mine?panel=rotation&member='+(item.members[0]??'')+'&date='+item.date}>HAUS · 기념 액자</a>
         {links.has(item.id)?<div style={{minWidth:0}}><ActivityLine item={item}/><a className="text-link" href={links.get(item.id)}>{l('무대 직캠 모아보기','Stage & cams','ステージ・チッケム')} – </a><a className="text-link" href={href('media','record',{event:item.id})}>{l('회차 기록','Show record','放送記録')} ↗</a></div>:<ActivityLine item={item}/>}<button className="text-link calendar-export" type="button" aria-label={t('{0} .ics 내려받기',activityTitle(item))}
           onClick={()=>downloadCalendar([item],item.date)}><Download size={14} aria-hidden/>.ics</button><EventTools plans={plans} item={item}/>
       </div>)}</div>:<Empty>{t('이 기간에 수록된 일정이 없어요')}</Empty>}

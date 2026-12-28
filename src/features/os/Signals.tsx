@@ -90,7 +90,7 @@ function Charts({base,recorded}:{base?:string;recorded?:import('../../data/archi
  {picked?<div className="osDuo chartGrid"><div className="osList">
   {visible.map(e=><button className="osLine" key={e.id} aria-pressed={picked===e} onClick={()=>choose(e.id)}><b>{latest.indexOf(e)+1}</b><span>{recordText(e.title)}<small>{kstTimestamp(e.at)}</small></span><strong>{num(e.views)}</strong></button>)}
  </div><div><Graph key={picked.id} points={history.filter(e=>e.id===picked.id)}/>
- <button className="osBtn" onClick={()=>play(films.find(x=>x.id===picked.id)??{id:picked.id,title:picked.title,members:[],kind:'official',official:true})}>▶ YouTube</button></div></div>:
+ <button className="osBtn" onClick={()=>play(films.find(x=>x.id===picked.id)??{id:picked.id,title:picked.title,members:[],kind:'official',official:true})}>▶ YouTube</button><a className="osBtn" href={"#/home/haus/lounge?panel=tv&ch=1&video="+picked.id}>Haus TV로 보기</a></div></div>:
  <p>{latest.length?empty():L('확인된 조회수 없음','No available measurements','確認できる再生数がありません')}</p>}
  {playing&&<VideoModal video={playing} onClose={()=>play(undefined)}/>}</>
 }

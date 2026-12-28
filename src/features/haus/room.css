@@ -1,0 +1,132 @@
+.hsStrip {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  margin: 12px 0;
+  padding: 4px;
+}
+.hsStrip button,
+.hsStrip a {
+  flex: none;
+}
+.hsStrip img {
+  width: 70px;
+  height: 92px;
+  object-fit: cover;
+}
+.hsWall {
+  margin: 14px 0;
+  position: relative;
+  aspect-ratio: 1.65;
+  background: linear-gradient(125deg, #b28b68, #795439);
+  border: 7px solid #583720;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.hs .hsFrame {
+  width: 22%;
+  height: 42%;
+  min-height: 0;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 3px;
+  border-radius: 0;
+  background: #f9ebd2;
+  box-shadow: 2px 5px 10px #20140d77;
+  touch-action: none;
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  overflow: hidden;
+  gap: 2px;
+}
+.hsFrame img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.hs .hsFrame:first-child {
+  width: 40%;
+  height: 83%;
+}
+.hs .hsFrame[data-style='폴라로이드'] {
+  padding-bottom: 4%;
+}
+.hs .hsFrame[data-style='인생네컷'] {
+  width: 16%;
+  height: 75%;
+  background: #231918;
+}
+.hs .hsFrame[aria-pressed='true'] {
+  outline: 2px solid var(--hs);
+}
+.hsPortrait {
+  text-align: center;
+}
+.hsPortrait img {
+  width: 180px;
+  margin: auto;
+  border: 6px solid var(--hs);
+}
+.hsFrames {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-block: 12px;
+}
+.hsFrames > div:first-child {
+  grid-column: 1/-1;
+  width: 42%;
+  justify-self: center;
+}
+.hsFrames button {
+  width: 100%;
+  flex-direction: column;
+}
+.hsFrames img {
+  width: 100%;
+  max-height: 150px;
+  object-fit: contain;
+}
+.hsFrames [data-grade] {
+  border: 2px solid #ccb59b;
+  box-shadow: 0 0 8px #ffffff44;
+}
+.hsFrames
+  :is(
+    [data-grade='Special'],
+    [data-grade='Double'],
+    [data-grade='Premier'],
+    [data-grade='Nova'],
+    [data-grade='Glow']
+  ) {
+  border-color: gold;
+  box-shadow: 0 0 22px #efa63766;
+}
+.hsStub {
+  background: #f4ddbc;
+  color: #271615;
+  padding: 10px;
+  border-radius: 5px;
+  border-left: 6px dotted #33211a;
+}
+.hs summary {
+  cursor: pointer;
+}
+.hs .hsWall button.hsFrame {
+  display: grid;
+  grid-template-columns: 100%;
+  min-height: 0;
+  grid-auto-rows: minmax(0, 1fr);
+  padding: 3px;
+  gap: 2px;
+  border-radius: 1px;
+  text-align: center;
+}
+.hs .hsWall button.hsFrame[data-style='폴라로이드'] {
+  padding-bottom: 4%;
+}
+.hs .hsWall button.hsFrame img {
+  min-height: 0;
+}

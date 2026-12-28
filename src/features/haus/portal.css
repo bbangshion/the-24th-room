@@ -1,0 +1,91 @@
+.hausGate.wrap {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: clamp(15px, 4vw, 55px);
+  padding: 20px 5%;
+  margin-block: 18px 0;
+  background:
+    radial-gradient(ellipse at 15% 110%, #c38552, transparent 40%),
+    linear-gradient(117deg, #59433e, #252638 70%, #181b28);
+  color: #fff1d7;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  line-height: 1.2;
+}
+.hausGate[data-day='true'] {
+  background:
+    radial-gradient(ellipse at 20% 90%, #fff0bd, transparent 37%),
+    linear-gradient(100deg, #d8b28b, #f1ddc6 65%, #e5c29d);
+  color: #432917;
+}
+.hausGate:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(116deg, transparent 0 9%, #ffebc41a 9% 13%);
+  z-index: -1;
+}
+.hausGate strong {
+  font: clamp(26px, 4.2vw, 58px) / 1.2 var(--serif);
+  display: block;
+  margin: 4px 0;
+}
+.hausGate small {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+}
+.hausGate span {
+  font-size: clamp(10px, 2.7vw, 13px);
+  font-weight: 600;
+}
+.hausGate svg {
+  margin-left: auto;
+  flex: none;
+}
+.hausArch {
+  flex: none;
+  width: clamp(54px, 10vw, 100px);
+  aspect-ratio: 0.73;
+  border-radius: 80px 80px 0 0;
+  background: #ffe6ae;
+  box-shadow:
+    0 0 35px #ffa85c99,
+    0 0 0 4px #694631,
+    0 0 0 6px #cf976c;
+  perspective: 250px;
+}
+.hausArch i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(110deg, #905635, #492820);
+  text-align: center;
+  padding-top: 32%;
+  color: #ffdc99;
+  font: 24px var(--serif);
+  transform-origin: left;
+  transform: rotateY(-31deg);
+  transition: 0.5s;
+}
+.hausGate:hover i {
+  transform: rotateY(-58deg);
+}
+@media (max-width: 700px) {
+  .hausGate.wrap {
+    padding: 16px 12px;
+    gap: 12px;
+  }
+  .hausGate svg {
+    width: 16px;
+  }
+  .hausGate strong {
+    font-size: clamp(19px, 6vw, 34px);
+  }
+  .hausGate span {
+    letter-spacing: -0.04em;
+  }
+}
