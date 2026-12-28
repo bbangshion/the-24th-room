@@ -44,7 +44,7 @@ export function forward(q: Queue): Queue | null {
   return { list: n, at: programs[n].opening, start: 0, retries: 0, left: left - 1 }
 }
 
-export function useConcert(seat: number) {
+export function useConcert(seat: number, menuOpen: boolean) {
   const [q, select] = useState<Queue | null>(null)
   const [playing, setPlaying] = useState(false),
     [muted, setMute] = useState(false)
@@ -115,6 +115,21 @@ export function useConcert(seat: number) {
     }
   }
 
+  // Sheets replace the viewing area. Don't play a hidden iframe or restart a
+  // viewer-paused video. A newly selected clip owns its own onReady callback.
+  const menu = useRef(menuOpen),
+    resumeAfter = useRef<Queue | null>(null)
+  menu.current = menuOpen
+  useEffect(() => {
+    if (menuOpen && q && playing && api.current) {
+      resumeAfter.current = q
+      api.current.pauseVideo()
+    }
+    if (!menuOpen && resumeAfter.current) {
+      if (resumeAfter.current === q) api.current?.playVideo()
+      resumeAfter.current = null
+    }
+  }, [menuOpen, playing, q])
   useEffect(() => {
     mark(false)
     setPlaying(false)
@@ -202,7 +217,8 @@ export function useConcert(seat: number) {
               player.setVolume(prefs.current.volume)
               if (prefs.current.muted) player.mute()
               mark(true)
-              player.playVideo()
+              if (menu.current) resumeAfter.current = q
+              else player.playVideo()
             },
             onAutoplayBlocked() {
               if (!alive() || !player) return

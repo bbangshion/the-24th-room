@@ -1,3 +1,4 @@
+import { led } from './stageScreen'
 import * as T from 'three'
 import { seats, type StageOptions } from './arenaSeats'
 
@@ -11,9 +12,16 @@ const black = 0x15191f,
   edge = 0xd7c5a9
 export function bowl(scene: T.Scene) {
   const cube = new T.BoxGeometry(),
-    bulb = new T.OctahedronGeometry(0.98),
+    bulb = new T.PlaneGeometry(1, 1),
     ball = new T.IcosahedronGeometry(1, 0),
+    shoulders = new T.LatheGeometry(
+      [new T.Vector2(0.46, -0.5), new T.Vector2(0.5, 0.32), new T.Vector2(0.238, 0.51)],
+      7,
+    ),
     rod = new T.CylinderGeometry(1, 1, 1, 6)
+  // Smooth the silhouettes at close range without multiplying the number
+  // of vertices in every tier.
+  ball.setAttribute('normal', ball.attributes.position.clone())
   const solid = new T.MeshLambertMaterial(),
     luminous = new T.MeshBasicMaterial({ toneMapped: false })
   const batches = new Map<T.Material, Map<T.BufferGeometry, Batch>>()
@@ -188,8 +196,9 @@ export function bowl(scene: T.Scene) {
   const ctx = canvas.getContext('2d')!
   const tex = new T.CanvasTexture(canvas)
   tex.colorSpace = T.SRGBColorSpace
-  tex.minFilter = T.LinearFilter
-  tex.generateMipmaps = false
+  tex.minFilter = T.LinearMipmapLinearFilter
+  tex.anisotropy = 4
+  tex.generateMipmaps = true
   function panel(
     x: number,
     y: number,
@@ -212,12 +221,12 @@ export function bowl(scene: T.Scene) {
     m.rotation.y = a
     scene.add(m)
   }
-  panel(0, 6.4, -15.9, 14, 7.875, 0, 0, 0, 1024, 576)
+  panel(led.x, led.y, led.z, led.width, led.height, 0, 0, 0, 1024, 576)
   for (const i of [-1, 1])
     panel(i * 10.2, 6.26, -15.86, 4.5, 6.7, -i * 0.17, i === -1 ? 0 : 128, 576, 128, 192)
   let content = ''
   function print(o: StageOptions) {
-    const id = [o.day, o.label, o.number].join('/')
+    const id = [o.media, o.day, o.label, o.number].join('/')
     if (content === id) return
     content = id
     const g = ctx.createLinearGradient(0, 0, 340, 590)
@@ -250,6 +259,10 @@ export function bowl(scene: T.Scene) {
       ctx.fillText(x === 64 ? 'D' + o.day : o.number || '24', x, 684, 113)
       ctx.font = 'bold 11px sans-serif'
       ctx.fillText(x === 64 ? 'A N D L E S S' : o.label || 'W A V', x, 738, 119)
+    }
+    if (o.media) {
+      ctx.fillStyle = '#080808'
+      ctx.fillRect(0, 0, 1024, 576)
     }
     tex.needsUpdate = true
   }
@@ -322,11 +335,13 @@ export function bowl(scene: T.Scene) {
   const shader = (lit: boolean) =>
     new T.ShaderMaterial({
       uniforms: { clock, action, lower, density, still },
+      alphaToCoverage: lit,
       vertexShader: `
+    ${lit ? 'varying vec2 stick;' : ''}
     uniform float clock,action,lower,density,still;
     varying vec3 colorOut;
     void main(){
-      vec4 p=instanceMatrix*vec4(position,1.);
+      vec4 p=${lit ? 'instanceMatrix[3]' : 'instanceMatrix*vec4(position,1.)'};
       vec3 base=instanceMatrix[3].xyz;
       float d=distance(cameraPosition.xz,base.xz);
       float phase=fract(sin(floor(base.x*3.)*11.+floor(base.z*3.)*9.)*322.54);
@@ -336,11 +351,42 @@ export function bowl(scene: T.Scene) {
       float encore=action==3.?(.5+.5*sin(clock*2.35-d*.48))*.26:0.;
       p.y+=(jump+encore)*(1.-still)-lower*max(0.,1.-d/5.)*.86;
       p.x+=sway*(1.-still);
-      ${lit ? 'p.x+=sway*2.3*(1.-still);p.y+=action==2.?-.21:.03;' : ''}
-      colorOut=instanceColor*${lit ? '(.82+encore*1.4+.08*sin(clock*1.75+base.x))' : '(.68+.32*dot(normal,vec3(.15,.5,.45)))'};
-      gl_Position=projectionMatrix*viewMatrix*vec4(p.xyz,1.);
+      ${
+        lit
+          ? `
+      // One camera-facing quad per light. Pivot at the raised hand.
+      vec4 eye=viewMatrix*vec4(base+vec3(sway*(1.-still),p.y-base.y,0.),1.);
+      stick=position.xy*vec2(.225,.375)+vec2(0.,.114);
+      float a=sway*6.5*(1.-still)+(phase-.5)*.49;
+      if(action==2.)a+=(phase>.5?1.03:-1.03);
+      eye.xy+=mat2(cos(a),sin(a),-sin(a),cos(a))*stick;
+      colorOut=instanceColor*(.88+encore*1.35+.08*sin(clock*1.75+base.x));
+      gl_Position=projectionMatrix*eye;`
+          : `
+      colorOut=instanceColor*(.68+.32*dot(normal,vec3(.15,.5,.45)));
+      gl_Position=projectionMatrix*viewMatrix*vec4(p.xyz,1.);`
+      }
     }`,
-      fragmentShader: `varying vec3 colorOut;void main(){gl_FragColor=vec4(colorOut,1.);
+      fragmentShader: lit
+        ? `varying vec2 stick;varying vec3 colorOut;
+    void main(){
+      vec2 tip=stick-vec2(0.,.203);
+      float shell=min(abs(abs(tip.x+.019)+abs(tip.y)-.058),
+                      abs(abs(tip.x-.019)+abs(tip.y)-.058));
+      float aa=min(.035,max(.0006,.56*(fwidth(tip.x)+fwidth(tip.y))));
+      float ring=1.-smoothstep(.006,.009+aa,shell);
+      float grip=max(abs(stick.x)-.014-.021*stick.y,abs(stick.y-.045)-.111);
+      float body=1.-smoothstep(-.001,aa*.56,grip);
+      float coverage=max(ring,body);
+      vec3 graphite=mix(vec3(.012,.014,.022),vec3(.35),step(.139,stick.y));
+      float knuckles=length((stick-vec2(0.,.003))/vec2(.035,.039));
+      if(knuckles<1.){graphite=vec3(.34,.21,.145)*(1.-.46*knuckles);coverage=1.;}
+      if(coverage<.035)discard;
+      if(length(stick-vec2(.001,.106))<.004)graphite=vec3(.75);
+      gl_FragColor=vec4(mix(graphite,colorOut,smoothstep(.01,.50,ring)),coverage);
+      #include <colorspace_fragment>
+    }`
+        : `varying vec3 colorOut;void main(){gl_FragColor=vec4(colorOut,1.);
     #include <colorspace_fragment>
     }`,
     })
@@ -353,10 +399,10 @@ export function bowl(scene: T.Scene) {
     const cos = Math.cos(a),
       sin = Math.sin(a)
     batch(
-      cube,
+      shoulders,
       cloth,
-      v(x, y + height - 0.43, z),
-      v(0.405, 0.56, 0.29),
+      v(x, y + height - 0.414, z),
+      v(0.45, 0.603, 0.317),
       [0x4a4b53, 0x685559, 0x252839, 0x88888a, 0x28282c, 0x44454b][Math.floor(seed * 6)],
       rotation(a),
     )
@@ -364,7 +410,7 @@ export function bowl(scene: T.Scene) {
       ball,
       cloth,
       v(x, y + height, z),
-      v(0.225, 0.245, 0.21),
+      v(0.185 + seed * 0.019, 0.202 + seed * 0.044, 0.19),
       [0x201c21, 0x392d2a, 0x292933, 0x40323b, 0x16191e][Math.floor(seed * 5)],
       rotation(a),
     )
@@ -374,8 +420,8 @@ export function bowl(scene: T.Scene) {
     batch(
       bulb,
       tips,
-      v(x1, y + height + 0.225, z1),
-      v(0.064, 0.094, 0.059),
+      v(x1, y + height + 0.19, z1),
+      v(0.24, 0.62, 0.24),
       pick() > 0.76 ? 0xffce93 : pick() > 0.29 ? 0xfff7ea : 0xc4dedb,
       rotation(a),
     )

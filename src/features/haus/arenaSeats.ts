@@ -13,12 +13,13 @@ export type StageOptions = {
   day: number
   mood: number
   dim: boolean
-  podong: boolean
+  media: boolean
+  held: boolean
+  zoom: number
+  clarity: 'ultra' | 'auto' | 'eco'
   wave: number
   free: boolean
-  high: boolean
   debug: boolean
-  low: boolean
   playing: boolean
   focus: boolean
   label: string

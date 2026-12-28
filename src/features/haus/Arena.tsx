@@ -1,5 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, Armchair, SlidersHorizontal, RotateCcw, X, Ticket, Move3D } from 'lucide-react'
+import {
+  ArrowLeft,
+  Armchair,
+  SlidersHorizontal,
+  RotateCcw,
+  X,
+  Ticket,
+  Move3D,
+  Plus,
+  Minus,
+} from 'lucide-react'
 import { seats, moods, showDate, type StageOptions } from './arenaSeats'
 import { update, useHaus } from './store'
 import { members } from '../../data/catalog'
@@ -38,8 +48,13 @@ export default function Arena({ exit, high, flat, debug }: Props) {
   })
   const [query, search] = useState(''),
     [all, chain] = useState(false)
-  const [split, side] = useState(false)
-  const play = useConcert(seat)
+  const [large, setLarge] = useState(false)
+  const [zoom, setZoom] = useState(1)
+  const [max, setMax] = useState(3)
+  const [held, hold] = useState(last?.stick ?? true)
+  const [clarity, selectClarity] = useState(last?.clarity ?? (high ? 'ultra' : 'auto'))
+  const [sheet, open] = useState<Sheet>('ticket')
+  const play = useConcert(seat, !!sheet)
   const { q, program, id, playing } = play
   const selection = programs[index]
   const day = program?.day ?? selection.day
@@ -59,7 +74,7 @@ export default function Arena({ exit, high, flat, debug }: Props) {
     play.start(index, at, from, all)
     open('')
     walk(false)
-    look(false)
+
     search('')
   }
   function browse(key: Sheet) {
@@ -118,12 +133,9 @@ export default function Arena({ exit, high, flat, debug }: Props) {
       {pos && resume < 0 && <p>저장된 영상이 목록에 없어요. 다른 무대를 선택해 주세요.</p>}
     </>
   )
-  const [sheet, open] = useState<Sheet>('ticket')
-  const [dim, lower] = useState(last?.dim ?? false),
-    [low, save] = useState(!high)
+  const [dim, lower] = useState(last?.dim ?? false)
   const [mood, setMood] = useState(0),
-    [free, walk] = useState(false),
-    [podong, look] = useState(false)
+    [free, walk] = useState(false)
   const [wave, wake] = useState(0),
     [reset, recenter] = useState(0)
   const [stats, toggle] = useState(debug)
@@ -135,16 +147,17 @@ export default function Arena({ exit, high, flat, debug }: Props) {
     seat,
     day,
     dim,
-    high,
-    low,
+    clarity,
+    zoom,
+    held,
     mood,
     free,
-    podong,
+    media: !!q,
     wave,
     reset,
     debug: stats,
     stick,
-    focus: !!q && !split,
+    focus: !!q && large,
     playing,
     label,
     number,
@@ -162,10 +175,19 @@ export default function Arena({ exit, high, flat, debug }: Props) {
     void import('./arenaView')
       .then((m) => {
         if (!active) return
-        close = m.mountArena(el, opts, fail, () => {
-          look(true)
-          wake((w) => w + 1)
-        })
+        close = m.mountArena(
+          el,
+          opts,
+          fail,
+          (z, maximum) => {
+            if (!active) return
+            setMax(maximum)
+            setZoom(z)
+          },
+          () => {
+            if (active) wake((n) => n + 1)
+          },
+        )
         start(true)
       })
       .catch(fail)
@@ -176,15 +198,16 @@ export default function Arena({ exit, high, flat, debug }: Props) {
   }, [two])
   const savedId = (program ?? selection).id
   useEffect(() => {
-    update(() => ({ arena: { day, seat: seats[seat].name, dim, program: savedId } }))
-  }, [seat, day, dim, savedId])
+    update(() => ({ arena: { day, seat: seats[seat].name, dim, program: savedId, stick: held, clarity } }))
+  }, [seat, day, dim, savedId, held, clarity])
   useEffect(() => {
     if (q && !sheet) choose(q.list)
   }, [q, sheet])
   function sit(i: number) {
-    if (q) side(true)
+    if (q) setLarge(false)
     place(i)
-    look(false)
+    setZoom(1)
+
     walk(false)
     recenter((n) => n + 1)
     open('')
@@ -233,7 +256,7 @@ export default function Arena({ exit, high, flat, debug }: Props) {
         </button>
       </div>
       <div
-        className={'arScene' + (q ? ' active' : '') + (split && !two ? ' split' : '') + (two ? ' flat' : '')}
+        className={'arScene' + (q ? ' active' : '') + (large && q ? ' cinema' : '') + (two ? ' flat' : '')}
         ref={host}
         inert={!!sheet}
         aria-hidden={sheet ? true : undefined}
@@ -252,22 +275,37 @@ export default function Arena({ exit, high, flat, debug }: Props) {
             </div>
           )
         )}
-        {!two && !sheet && (!q || split) && (
+        {!two && !sheet && (!q || !large) && (
           <div className="arCorner">
-            <button aria-label="기본 시야" onClick={() => sit(seat)}>
-              <RotateCcw size={18} />
-            </button>
-            {seat === 0 && !free && (
+            <div className="arLens" role="group" aria-label="시야 확대">
               <button
-                aria-pressed={podong}
-                onClick={() => {
-                  look(!podong)
-                  wake((w) => w + 1)
-                }}
+                aria-label="시야 축소"
+                disabled={zoom <= 0.8}
+                onClick={() => setZoom((z) => Math.max(0.8, +(z - 0.15).toFixed(2)))}
               >
-                포동이
+                <Minus size={16} />
               </button>
-            )}
+              <button aria-label="기본 시야" onClick={() => sit(seat)}>
+                <RotateCcw size={13} />
+                {Number(zoom.toFixed(2))}×
+              </button>
+              <button
+                aria-label="시야 확대"
+                disabled={zoom >= max}
+                onClick={() => setZoom((z) => Math.min(max, +(z + 0.15).toFixed(2)))}
+              >
+                <Plus size={16} />
+              </button>
+            </div>
+            <button
+              className="arCheer"
+              onClick={() => {
+                hold(true)
+                wake((n) => n + 1)
+              }}
+            >
+              {held ? '흔들기' : '응원봉 들기'}
+            </button>
           </div>
         )}
       </div>
@@ -360,16 +398,16 @@ export default function Arena({ exit, high, flat, debug }: Props) {
           {q ? (
             <>
               {!two && (
-                <button onClick={() => side(!split)}>
+                <button onClick={() => setLarge(!large)}>
                   <Monitor size={16} />
-                  {split ? '대형 화면' : '좌석 시야'}
+                  {large ? '좌석 시야' : '대형 화면'}
                 </button>
               )}
               <button
                 onClick={() => {
                   choose(q.list)
                   play.stop()
-                  side(false)
+                  setLarge(false)
                 }}
               >
                 <X size={16} />
@@ -385,7 +423,6 @@ export default function Arena({ exit, high, flat, debug }: Props) {
                 disabled={two}
                 onClick={() => {
                   walk(!free)
-                  look(false)
                 }}
               >
                 <Move3D size={16} />
@@ -530,8 +567,8 @@ export default function Arena({ exit, high, flat, debug }: Props) {
                     aria-pressed={free}
                     onClick={() => {
                       walk(true)
-                      look(false)
-                      side(true)
+
+                      setLarge(false)
                       closeSheet()
                     }}
                   >
@@ -563,13 +600,48 @@ export default function Arena({ exit, high, flat, debug }: Props) {
                   <button aria-pressed={dim} onClick={() => lower(!dim)}>
                     앞줄 낮추기
                   </button>
-                  <button aria-pressed={low} onClick={() => save(!low)}>
-                    저부하
+                  <button aria-pressed={held} onClick={() => hold(!held)}>
+                    {held ? '응원봉 내려놓기' : '응원봉 들기'}
                   </button>
                   <button aria-pressed={stats} onClick={() => toggle(!stats)}>
                     성능 표시
                   </button>
                 </div>
+                {!two && (
+                  <>
+                    <h3 className="arOptionTitle">공연장 화질</h3>
+                    <div className="arBar">
+                      {(['ultra', 'auto', 'eco'] as const).map((x, i) => (
+                        <button key={x} aria-pressed={clarity === x} onClick={() => selectClarity(x)}>
+                          {['최고', '자동', '저부하'][i]}
+                        </button>
+                      ))}
+                    </div>
+                    <p>
+                      최고 화질은 배터리를 더 사용해요. 영상 화질은 YouTube 플레이어의 설정에서 조절해 주세요.
+                    </p>
+                    {(!q || !large) && (
+                      <>
+                        <label className="arScale">
+                          좌석 확대　{Number(zoom.toFixed(2))}×
+                          <input
+                            type="range"
+                            aria-label="좌석 확대"
+                            min=".8"
+                            max={max}
+                            step=".01"
+                            value={zoom}
+                            onChange={(e) => setZoom(+e.target.value)}
+                          />
+                        </label>
+                        <p>
+                          관객석이나 천장에서 두 손가락을 벌려 확대해요. 재생 중에는 영상 전체가 보이는
+                          범위에서 움직여요.
+                        </p>
+                      </>
+                    )}
+                  </>
+                )}
                 {q && (
                   <button className="arFull" onClick={() => browse('ticket')}>
                     <Ticket size={16} /> 내 티켓 · 회차 바꾸기
@@ -585,10 +657,7 @@ export default function Arena({ exit, high, flat, debug }: Props) {
                 >
                   {two ? '3D로 다시 열기' : '2D로 전환'}
                 </button>
-                <p>
-                  관중의 움직임을 골라 보세요. 모션 감소 설정을 사용하면 관중이 멈춰요. 2층 B2에서 옆자리
-                  포동이를 만날 수 있어요.
-                </p>
+                <p>응원봉을 탭해 흔들 수 있어요. 기기의 모션 감소 설정을 사용하면 자동 움직임이 멈춰요.</p>
                 <button className="arFull arAccent" onClick={closeSheet}>
                   적용하고 돌아가기
                 </button>

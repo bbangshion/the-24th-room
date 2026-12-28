@@ -1,3 +1,5 @@
+import { wrist } from './arenaStick'
+import { projection, led } from './stageScreen'
 import * as T from 'three'
 import { neighbours } from './neighbours'
 import { bowl } from './amphitheatre'
@@ -9,13 +11,26 @@ export function mountArena(
   el: HTMLDivElement,
   opts: { current: StageOptions },
   fail: () => void,
-  bear: () => void,
+  onZoom: (value: number, max: number) => void,
+  wave: () => void,
 ) {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(60, 1, 0.035, 110)
   const r = new T.WebGLRenderer({ alpha: false, antialias: true, powerPreference: 'low-power' })
   const cv = r.domElement,
     quality = new Quality()
+  // Keep the GPU command stream bounded. On a saturated GPU the browser may
+  // accept RAFs much faster than it can finish drawing a full audience.
+  const gpu = r.getContext() as WebGL2RenderingContext
+  let fence: WebGLSync | null = null,
+    pendingDraw = false
+  function frameBusy() {
+    if (!fence) return false
+    if (gpu.clientWaitSync(fence, 0, 0) === gpu.TIMEOUT_EXPIRED) return true
+    gpu.deleteSync(fence)
+    fence = null
+    return false
+  }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let raf = 0,
     closed = false
@@ -29,6 +44,7 @@ export function mountArena(
     h = 0,
     dpr = 0,
     changed = true
+  const screen = projection(el.querySelector<HTMLDivElement>('.arPlayer')!)
   const resize = new ResizeObserver(() => {
     changed = true
   })
@@ -38,6 +54,8 @@ export function mountArena(
     cancelAnimationFrame(raf)
     events.abort()
     resize.disconnect()
+    if (fence && !gpu.isContextLost()) gpu.deleteSync(fence)
+    fence = null
     const used = new Set<T.BufferGeometry | T.Material | T.Texture | T.InstancedMesh>()
     scene.traverse((m) => {
       if (!(m instanceof T.Mesh)) return
@@ -49,6 +67,7 @@ export function mountArena(
       }
     })
     used.forEach((g) => g.dispose())
+    screen.clear()
     scene.clear()
     r.dispose()
     r.forceContextLoss()
@@ -62,40 +81,67 @@ export function mountArena(
   }
   try {
     const house = bowl(scene),
-      fans = neighbours(scene)
+      fans = neighbours(scene),
+      hand = wrist(camera)
+    scene.add(camera)
     cv.tabIndex = 0
-    cv.setAttribute('aria-label', '장충 공연장 시야 · 드래그 또는 방향키로 둘러보기')
+    cv.setAttribute('aria-label', '장충 공연장 시야 · 드래그로 둘러보기 · 두 손가락이나 휠로 확대')
     el.append(cv, stats)
     resize.observe(el)
     resize.observe(cv)
     cv.addEventListener('webglcontextlost', lose, { signal })
     let ax = 0,
       ay = 0,
-      zoom = 1,
+      maxZoom = 3,
       dx = 0,
       dz = 0
-    let drag: { x: number; y: number; id: number; steps: number } | undefined
+    const points = new Map<number, { x: number; y: number; steps: number }>()
+    let pendingZoom = 1,
+      lastZoom = 0
+    function scale(factor: number, reset = false) {
+      if (opts.current.focus) return
+      const value = performance.now()
+      const before = value - lastZoom < 80 ? pendingZoom : opts.current.zoom
+      pendingZoom = reset ? 1 : limit(before * factor, 0.8, maxZoom)
+      lastZoom = value
+      onZoom(+pendingZoom.toFixed(3), maxZoom)
+      changed = true
+    }
     cv.addEventListener(
       'pointerdown',
       (e) => {
-        if (drag || opts.current.focus) return
+        if (opts.current.focus || points.size >= 2 || e.button !== 0) return
         cv.focus({ preventScroll: true })
         cv.setPointerCapture(e.pointerId)
-        drag = { x: e.clientX, y: e.clientY, id: e.pointerId, steps: 0 }
+        points.set(e.pointerId, { x: e.clientX, y: e.clientY, steps: 0 })
+        if (points.size === 2)
+          points.forEach((p) => {
+            p.steps = Infinity
+          })
       },
       { signal },
     )
     cv.addEventListener(
       'pointermove',
       (e) => {
-        if (drag?.id !== e.pointerId) return
-        const x = e.clientX - drag.x,
-          y = e.clientY - drag.y
-        ax += ((x / Math.max(w, 300)) * 1.58) / zoom
-        ay += ((y / Math.max(300, h)) * 1.27) / zoom
-        drag.steps += Math.abs(x) + Math.abs(y)
-        drag.x = e.clientX
-        drag.y = e.clientY
+        const p = points.get(e.pointerId)
+        if (!p) return
+        const x = e.clientX - p.x,
+          y = e.clientY - p.y
+        if (points.size === 2) {
+          for (const b of points.values())
+            if (b !== p) {
+              const prev = Math.hypot(b.x - p.x, b.y - p.y)
+              const next = Math.hypot(b.x - e.clientX, b.y - e.clientY)
+              if (prev > 10 && next > 10) scale(next / prev)
+            }
+        } else {
+          ax += ((x / Math.max(w, 300)) * 1.58) / opts.current.zoom
+          ay += ((y / Math.max(h, 300)) * 1.27) / opts.current.zoom
+        }
+        p.steps += Math.abs(x) + Math.abs(y)
+        p.x = e.clientX
+        p.y = e.clientY
         changed = true
       },
       { signal },
@@ -103,33 +149,22 @@ export function mountArena(
     cv.addEventListener(
       'pointerup',
       (e) => {
-        if (drag?.id !== e.pointerId) return
-        if (drag.steps < 6 && opts.current.seat === 0 && !opts.current.free && !opts.current.focus) {
-          const a = cv.getBoundingClientRect(),
-            ray = new T.Raycaster()
-          ray.setFromCamera(
-            new T.Vector2(((e.clientX - a.left) * 2) / a.width - 1, 1 - ((e.clientY - a.top) * 2) / a.height),
-            camera,
-          )
-          if (ray.intersectObject(fans.target).length) bear()
+        const p = points.get(e.pointerId)
+        points.delete(e.pointerId)
+        if (p && p.steps < 6) {
+          const a = cv.getBoundingClientRect()
+          if (hand.tap(e.clientX - a.left, e.clientY - a.top)) wave()
         }
-        drag = undefined
       },
       { signal },
     )
-    cv.addEventListener(
-      'lostpointercapture',
-      () => {
-        drag = undefined
-      },
-      { signal },
-    )
+    cv.addEventListener('pointercancel', (e) => points.delete(e.pointerId), { signal })
+    cv.addEventListener('lostpointercapture', (e) => points.delete(e.pointerId), { signal })
     cv.addEventListener(
       'wheel',
       (e) => {
         e.preventDefault()
-        zoom = limit(zoom - e.deltaY * 0.001, 0.8, 1.75)
-        changed = true
+        scale(Math.exp(-limit(e.deltaY * (e.deltaMode ? 16 : 1) * 0.0015, -0.55, 0.55)))
       },
       { signal, passive: false },
     )
@@ -137,6 +172,11 @@ export function mountArena(
     cv.addEventListener(
       'keydown',
       (e) => {
+        if (!e.ctrlKey && !e.metaKey && ['+', '=', '-', '0'].includes(e.key)) {
+          e.preventDefault()
+          scale(e.key === '-' ? 1 / 1.12 : 1.12, e.key === '0')
+          return
+        }
         if (!/^(Arrow(Left|Right|Up|Down)|Key[WASD])$/.test(e.code)) return
         e.preventDefault()
         keys.add(e.code)
@@ -148,6 +188,7 @@ export function mountArena(
       'blur',
       () => {
         keys.clear()
+        points.clear()
       },
       { signal },
     )
@@ -165,25 +206,32 @@ export function mountArena(
       if (closed || document.hidden) return
       raf = requestAnimationFrame(loop)
       const o = opts.current
-      const key = [o.seat, o.reset, o.podong, o.free, o.focus].join('/')
+      const high = o.clarity === 'ultra',
+        low = o.clarity === 'eco'
+      const key = [o.seat, o.reset, o.media, o.free, o.focus].join('/')
       const instant = !stamp || reduced.matches
       if (key !== lastReset) {
         cv.tabIndex = o.focus ? -1 : 0
         lastReset = key
         ax = ay = dx = dz = 0
-        zoom = 1
-        drag = undefined
+        points.clear()
+        lastZoom = 0
         changed = true
       }
       const state = Object.values(o).join(':')
       const gap = prior ? (ms - prior) / 1000 : 0.016
       if (
+        !pendingDraw &&
         !changed &&
         !keys.size &&
         stamp === state &&
-        ((reduced.matches && !standing) || (o.low && o.focus && gap < 1 / 31 && !standing))
+        ((reduced.matches && !standing) || (low && gap < 1 / 31 && !standing))
       )
         return
+      const busy = frameBusy()
+      // A moved camera still maps the interactive iframe this frame. Only
+      // defer the WebGL draw, so the controls do not queue behind the GPU.
+      if (busy && !changed && !keys.size && stamp === state) return
       if (!w || changed) {
         w = cv.clientWidth
         h = cv.clientHeight
@@ -191,12 +239,20 @@ export function mountArena(
       }
       if (!w || !h) return
       const dt = Math.min(0.06, gap)
-      if (!(o.focus && o.low) && !reduced.matches) quality.sample(gap)
+      if (!low && !reduced.matches) quality.sample(gap)
       if (!reduced.matches) quality.elapsed += dt
       prior = ms
       stamp = state
       t += dt
-      const profile = quality.profile(w, h, devicePixelRatio, w < 850, o.high && !o.low, o.focus || o.playing)
+      const profile = quality.profile(w, h, devicePixelRatio, w < 850, !low, o.focus || o.playing)
+      if (high)
+        profile.ratio = Math.min(
+          2,
+          devicePixelRatio || 1,
+          Math.sqrt(3400000 / (w * h)),
+          [2, 2, 1.85, 1.65][quality.tier],
+        )
+      if (low) profile.ratio = Math.min(profile.ratio, 1)
       if (
         dpr !== profile.ratio ||
         cv.width !== Math.floor(w * profile.ratio) ||
@@ -220,64 +276,69 @@ export function mountArena(
       p.fromArray(seat.eye)
       target.fromArray(seat.look)
       const yaw = Math.atan2(p.x - target.x, p.z - target.z)
-      if (o.free) {
+      if (o.media) {
+        if (o.focus) p.set(led.x, led.y, led.z + 17)
+        target.set(led.x, led.y, led.z)
+      } else if (o.free) {
         p.set(Math.sin(ax) * 12 + dx, limit(5 + ay * 7, 1.7, 11), Math.cos(ax) * 10 + 4 + dz)
         target.set(0, 4, -12)
-      } else if (o.podong) {
-        target
-          .set(1.15, -0.19, -0.47)
-          .applyAxisAngle(new T.Vector3(0, 1, 0), yaw)
-          .add(p)
-        p.add(new T.Vector3(0.24, 0, 0.22).applyAxisAngle(new T.Vector3(0, 1, 0), yaw))
-      } else if (!o.focus) {
+      } else {
         const vec = target.sub(p)
         vec.applyAxisAngle(new T.Vector3(0, 1, 0), ax)
         vec.y += Math.hypot(vec.x, vec.z) * ay
         target.copy(vec.add(p))
       }
-      const hfov = o.podong ? 53 : seats[o.seat].name === 'SSS' ? 86 : 56
-      let fov = limit(
-        T.MathUtils.radToDeg(2 * Math.atan(Math.tan((hfov * Math.PI) / 360) / aspect)),
-        46,
-        o.podong ? 76 : 86,
-      )
-      if (o.focus) {
-        const width = Math.min(w * 0.96, Math.max(356, h * 1.24), 1100)
-        const height = Math.max(200, Math.min(h, (width * 9) / 16))
-        const scale = width / 14
-        const dist = 17
-        p.set(0, 6.4, -15.9 + dist)
-        target.set(0, 6.4, -15.9)
-        fov = T.MathUtils.radToDeg(2 * Math.atan(h / (2 * dist * scale)))
-        if (
-          el.style.getPropertyValue('--sw') !== width + 'px' ||
-          el.style.getPropertyValue('--sh') !== height + 'px'
-        ) {
-          el.style.setProperty('--sw', width + 'px')
-          el.style.setProperty('--sh', height + 'px')
-        }
-      }
-      const alpha = instant || o.focus ? 1 : damp(dt, 9)
+      const alpha = instant || o.media ? 1 : damp(dt, 9)
       camera.position.lerp(p, alpha)
       aim.lerp(target, alpha)
       standing = camera.position.distanceToSquared(p) + aim.distanceToSquared(target) > 0.0001
       camera.aspect = aspect
-      camera.fov = o.focus ? fov : limit(fov / zoom, 27, 93)
-      camera.updateProjectionMatrix()
       camera.lookAt(aim)
+      let bottom = 0,
+        right = w,
+        maximum = 3
+      if (o.media) {
+        const rect = screen.pose(camera, w, h, o.zoom, ax * 0.55, ay * 0.6, o.focus, high)
+        bottom = rect.floor
+        right = rect.right
+        if (!o.focus) maximum = rect.max
+      } else {
+        screen.clear()
+        if (camera.view?.enabled) camera.clearViewOffset()
+        const hfov = seat.name === 'SSS' ? 86 : 56
+        const vFov = limit((2 * Math.atan(Math.tan((hfov * Math.PI) / 360) / aspect) * 180) / Math.PI, 46, 86)
+        camera.fov = limit(
+          (2 * Math.atan(Math.tan((vFov * Math.PI) / 360) / o.zoom) * 180) / Math.PI,
+          15,
+          104,
+        )
+        camera.updateProjectionMatrix()
+      }
+      if (maxZoom !== maximum || o.zoom > maximum) {
+        maxZoom = maximum
+        onZoom(Math.min(o.zoom, maximum), maximum)
+      }
+      camera.updateMatrixWorld()
+      pendingDraw = busy
+      if (busy) return
+      hand.frame(o, w, h, bottom, right, t, reduced.matches)
       house.print(o)
-      house.frame(o, t, reduced.matches, o.low || quality.scale < 0.7 || quality.tier >= 2)
+      house.frame(o, t, reduced.matches, low || (!high && (quality.scale < 0.7 || quality.tier >= 2)))
       fans.frame(o, t, reduced.matches, baseEye.fromArray(seat.eye), yaw)
       r.render(scene, camera)
+      if (!reduced.matches) {
+        fence = gpu.fenceSync(gpu.SYNC_GPU_COMMANDS_COMPLETE, 0)
+        gpu.flush()
+      }
       if (!el.dataset.ready) {
         el.dataset.ready = 'true'
         el.dataset.audience = String(house.count)
       }
-      stats.hidden = !o.debug || (o.focus && h < 330)
+      stats.hidden = !o.debug || (o.media && bottom > h - 35)
       if (o.debug && (reduced.matches || ms - latest > 450 || !latest)) {
         const { calls, triangles } = r.info.render
         stats.textContent = [
-          reduced.matches ? '정지 화면' : o.focus ? Math.round(1 / gap) + ' FPS' : quality.fps + ' FPS',
+          reduced.matches ? '정지 화면' : low ? Math.round(1 / gap) + ' FPS' : quality.fps + ' FPS',
           calls + ' calls',
           triangles + ' tris',
           dpr.toFixed(2) + '×',
@@ -292,6 +353,7 @@ export function mountArena(
         cancelAnimationFrame(raf)
         prior = 0
         keys.clear()
+        points.clear()
         changed = true
         if (!document.hidden) raf = requestAnimationFrame(loop)
       },
