@@ -21,7 +21,7 @@
   aspect-ratio: 0.67;
   color: #fff7dc;
   font: 26px var(--serif);
-  background: linear-gradient(133deg, #92634f, #282238 45%, #6b5872);
+
   border: 2px solid #d8b988;
   position: relative;
   touch-action: none;
@@ -29,6 +29,9 @@
   overflow: hidden;
   box-shadow: 0 8px 18px #0008;
   transform: rotate(var(--shake, 0deg));
+  transition: transform 0.18s cubic-bezier(0.2, 0.76, 0.3, 1);
+  background: linear-gradient(92deg, #71523f, #ac805b 5%, #815c45 13%, #654737 89%, #463120);
+  border-radius: 5px;
 }
 .hs .hsReveal button.hsPack[data-step='1'] {
   transform: none;
@@ -42,18 +45,15 @@
 }
 .hsWrap {
   position: absolute;
-  bottom: 65px;
+
   width: 58%;
-  height: 43%;
-  left: 21%;
+
   padding: 16px;
-  background: linear-gradient(135deg, #402835, #a17150);
+  background: linear-gradient(112deg, #533a28, #936847);
   border-top: 2px dashed #f6d79b;
   pointer-events: none;
 }
-.hs .hsReveal button.hsPack[data-step='2'] {
-  transform: translateY(calc(60% - var(--pull) * 65%));
-}
+
 .hsFace img {
   width: 100%;
   height: 83%;
@@ -75,18 +75,12 @@
   inset: 0;
   background:
     radial-gradient(circle at var(--hx, 20%) var(--hy, 18%), #fff9, transparent 35%),
-    linear-gradient(135deg, var(--tint), transparent, #ccf5);
+    linear-gradient(135deg, var(--tint), transparent, #ece1b855);
   mix-blend-mode: screen;
   pointer-events: none;
   opacity: 0.65;
 }
-.hsReveal[data-saving='true'] .hsPack {
-  animation: hsFly 0.62s forwards;
-}
-.hsBox,
-.hsReveal {
-  animation: hsFlip 0.38s ease;
-}
+
 @keyframes hsFlip {
   from {
     transform: rotateY(85deg);
@@ -120,4 +114,30 @@
   top: 4%;
   font-size: 14px;
   letter-spacing: 0.3em;
+}
+.hs .hsReveal button.hsPack[data-step='1'] i {
+  transform-origin: left;
+  transform: rotate(calc(var(--pull) * -5deg));
+}
+.hsBox,
+.hsReveal {
+  animation: hsParcel 0.48s cubic-bezier(0.22, 0.81, 0.29, 1.04);
+}
+.hsPack[data-step='4'] .hsFace {
+  animation-timing-function: cubic-bezier(0.16, 0.68, 0.18, 1);
+}
+.hsReveal[data-saving='true'] .hsPack {
+  animation: hsFly 0.62s cubic-bezier(0.48, 0.08, 0.67, 0.85) forwards;
+}
+@keyframes hsParcel {
+  from {
+    transform: perspective(750px) translateY(16px) rotateX(-14deg);
+    opacity: 0.18;
+  }
+  70% {
+    transform: perspective(750px) translateY(-2px) rotateX(2deg);
+  }
+  to {
+    transform: perspective(750px) translateY(0) rotateX(0deg);
+  }
 }

@@ -51,8 +51,8 @@ export function Controls() {
         ))}
       </div>
       <small>
-        HAUS STICK · 팬메이드　/　박자 정보가 없으면 채널 패턴을 사용해요. 시각이 정해진 발매 이벤트는 서버 시각에
-        맞춰 점등합니다.
+        HAUS STICK · 팬메이드　/　박자 정보가 없으면 채널 패턴을 사용해요. 시각이 정해진 발매 이벤트는 서버
+        시각에 맞춰 점등합니다.
       </small>
     </>
   )
@@ -92,7 +92,10 @@ export function Stick({
       .filter((x) => x.type === 'release' && x.status !== 'cancelled' && x.status !== 'postponed' && x.time)
       .map((x) => ({ at: Date.parse(x.date + 'T' + x.time + '+09:00'), duration: 15000, hex: '#ffd986' }))
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+    let previousLight = '',
+      previousShine = ''
     function glow() {
+      if (document.hidden) return
       const { time, id, playing } = playback.current,
         c = cues[id]
       const now = Date.now() + (drift ?? 0)
@@ -102,13 +105,15 @@ export function Stick({
       const chant = playing && c?.chant.some(([a, b]) => a <= time && time < b)
       const power =
         event || chant ? 1.75 : playing && !reduce ? 1 + 0.3 * Math.sin((phase * 2 * Math.PI) / beat) : 1
-      el!.style.setProperty('--shine', String(power))
-      el!.style.setProperty('--light', event?.hex ?? (chant ? '#ffffff' : color))
+      const light = event?.hex ?? (chant ? '#ffffff' : color)
+      const shine = power.toFixed(2)
+      if (previousShine !== shine) el!.style.setProperty('--shine', (previousShine = shine))
+      if (previousLight !== light) el!.style.setProperty('--light', (previousLight = light))
     }
     glow()
-    const timer = window.setInterval(glow, reduce ? 1000 : 90)
+    const timer = window.setInterval(glow, reduce || !onTv ? 1000 : 90)
     return () => clearInterval(timer)
-  }, [stick.held, feed, playback, ch, color])
+  }, [stick.held, feed, playback, ch, color, onTv, drift])
   if (!stick.held) return null
   return (
     <div

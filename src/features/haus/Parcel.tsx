@@ -1,3 +1,4 @@
+import { sound } from './foley'
 import { useState, useRef, useEffect, type PointerEvent, type CSSProperties } from 'react'
 import { useFeed, media } from '../../data/DataSyncService'
 import { members } from '../../data/catalog'
@@ -18,8 +19,7 @@ export function Parcel({ drawer = false }: { drawer?: boolean }) {
     [step, stepTo] = useState(0),
     [amount, drag] = useState(0),
     [saving, fly] = useState(false)
-  const audio = useRef<AudioContext | null>(null),
-    timer = useRef(0),
+  const timer = useRef(0),
     start = useRef({ x: 0, y: 0, at: 0, step: -1 }),
     last = useRef(0)
   const reward = d.deliveries.find((x) => x.rewardId === id && x.status === 'pending'),
@@ -30,26 +30,11 @@ export function Parcel({ drawer = false }: { drawer?: boolean }) {
   useEffect(
     () => () => {
       clearTimeout(timer.current)
-      void audio.current?.close()
     },
     [],
   )
   function noise(strong = false) {
-    try {
-      const ctx = audio.current ?? (audio.current = new AudioContext())
-      void ctx.resume()
-      const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * (strong ? 0.28 : 0.1)), ctx.sampleRate)
-      const a = buffer.getChannelData(0)
-      for (let i = 0; i < a.length; i++)
-        a[i] =
-          (Math.random() * 2 - 1) * (1 - i / a.length) * (0.06 + (strong ? 0.11 : 0)) * Math.abs(Math.sin(i / 432))
-      const src = ctx.createBufferSource()
-      src.buffer = buffer
-      src.connect(ctx.destination)
-      src.start()
-    } catch {
-      /* Audio is optional */
-    }
+    sound(strong ? 'tear' : 'rustle')
   }
   function advance() {
     if (step === 1) {
@@ -60,6 +45,8 @@ export function Parcel({ drawer = false }: { drawer?: boolean }) {
         /* optional */
       }
     }
+    if (step === 2) sound('rustle')
+    if (step === 3) sound('switch')
     drag(0)
     stepTo((n) => n + 1)
   }
@@ -82,7 +69,9 @@ export function Parcel({ drawer = false }: { drawer?: boolean }) {
       return
     }
     const ratio =
-      step === 1 ? Math.abs(ev.clientX - s.x) / (rect.width * 0.68) : (s.y - ev.clientY) / (rect.height * 0.52)
+      step === 1
+        ? Math.abs(ev.clientX - s.x) / (rect.width * 0.68)
+        : (s.y - ev.clientY) / (rect.height * 0.52)
     const next = Math.max(0, Math.min(1, ratio))
     drag(next)
     if (next >= 1) {
@@ -92,6 +81,7 @@ export function Parcel({ drawer = false }: { drawer?: boolean }) {
   }
   function store(frame: boolean) {
     if (saving) return
+    sound('frame')
     fly(true)
     timer.current = window.setTimeout(
       () => {
@@ -160,7 +150,7 @@ export function Parcel({ drawer = false }: { drawer?: boolean }) {
                 onClick={() => {
                   pick(x.rewardId)
                   stepTo(0)
-                  noise()
+                  sound('box')
                 }}
               >
                 ▣ {x.rewardId.startsWith('practice-') ? '연습 · ' : ''}
@@ -168,7 +158,9 @@ export function Parcel({ drawer = false }: { drawer?: boolean }) {
               </button>
             ))}
         </div>
-        {!d.deliveries.some((x) => x.status === 'pending') && <p>모든 택배를 열었어요. 비밀 서랍을 확인하세요.</p>}
+        {!d.deliveries.some((x) => x.status === 'pending') && (
+          <p>모든 택배를 열었어요. 비밀 서랍을 확인하세요.</p>
+        )}
         <h2>내 소장 Objekt · 다시 연출</h2>
         <small>추가 지급이나 소장 수량 변경이 없어요.</small>
         <div className="hsRow">
@@ -224,7 +216,7 @@ export function Parcel({ drawer = false }: { drawer?: boolean }) {
       <button
         className="hsPack"
         data-step={step}
-        style={{ '--pull': amount, '--tint': member?.color || '#ad8ae8' } as CSSProperties}
+        style={{ '--pull': amount, '--tint': member?.color || '#cda574' } as CSSProperties}
         onPointerDown={(ev) => {
           ev.currentTarget.setPointerCapture(ev.pointerId)
           start.current = { x: ev.clientX, y: ev.clientY, at: performance.now(), step }
@@ -233,7 +225,12 @@ export function Parcel({ drawer = false }: { drawer?: boolean }) {
         onPointerMove={move}
         onPointerCancel={() => drag(0)}
         onClick={() => {
-          if (step === 3 && start.current.step === 3 && amount === 0 && performance.now() - start.current.at < 380)
+          if (
+            step === 3 &&
+            start.current.step === 3 &&
+            amount === 0 &&
+            performance.now() - start.current.at < 380
+          )
             advance()
         }}
       >
@@ -269,7 +266,13 @@ export function Parcel({ drawer = false }: { drawer?: boolean }) {
           className="hsWrap"
           style={{
             height:
-              'min(' + (42 - 41 * amount) + 'vw,' + (27 - 26 * amount) + 'dvh,' + (242 - 240 * amount) + 'px)',
+              'min(' +
+              (42 - 41 * amount) +
+              'vw,' +
+              (27 - 26 * amount) +
+              'dvh,' +
+              (242 - 240 * amount) +
+              'px)',
             overflow: 'hidden',
             padding: 0,
           }}

@@ -1,3 +1,4 @@
+import { sound } from './foley'
 import { Controls } from './Stick'
 import { useState, useMemo, useEffect, useRef, type CSSProperties } from 'react'
 import { useFeed } from '../../data/DataSyncService'
@@ -9,7 +10,7 @@ import type { Tune } from './Room'
 import { useEntry } from './entryState'
 import './tv.css'
 export const channels = ['편성표', '공식 뮤비', '직캠', '무대 · SIGNAL', '내 플레이리스트']
-export const ambient = ['#ffc685', '#db749e', '#6ad1df', '#8a7cf8', '#e9b667']
+export const ambient = ['#c3a576', '#c19070', '#92a598', '#cfaa77', '#aca081']
 type Player = {
   playVideo(): void
   pauseVideo(): void
@@ -26,10 +27,12 @@ export function TV({
   setTune,
   leave,
   signal,
+  notifyPower,
 }: {
   tune: Tune
   setTune: (v: Tune) => void
   leave: () => void
+  notifyPower: (on: boolean) => void
   signal: (playing: boolean, time: number, id: string) => void
 }) {
   const { ch, member, video } = tune,
@@ -44,6 +47,7 @@ export function TV({
     [volume, vol] = useState(60),
     [error, err] = useState(''),
     [filter, search] = useState('')
+  useEffect(() => notifyPower(power), [notifyPower, power])
   const player = useRef<Player | null>(null),
     frame = useRef<HTMLIFrameElement>(null),
     screen = useRef<HTMLDivElement>(null)
@@ -74,6 +78,7 @@ export function TV({
     id = power && current ? current.id : ''
   const start = useMemo(() => Math.floor(history[id]?.lastPositionSec || 0), [id])
   useEffect(() => {
+    sound('channel')
     err('')
     playingNow(false)
     mute(true)
@@ -274,7 +279,9 @@ export function TV({
                 onClick={() => {
                   if (document.fullscreenElement) void document.exitFullscreen()
                   else if (screen.current?.requestFullscreen)
-                    void screen.current.requestFullscreen().catch(() => err('영상 안의 전체화면을 이용하세요.'))
+                    void screen.current
+                      .requestFullscreen()
+                      .catch(() => err('영상 안의 전체화면을 이용하세요.'))
                   else err('영상 안의 전체화면을 이용하세요.')
                 }}
               >
@@ -296,7 +303,9 @@ export function TV({
               <button
                 onClick={() =>
                   update((d) => ({
-                    playlist: d.playlist.includes(id) ? d.playlist.filter((x) => x !== id) : [id, ...d.playlist],
+                    playlist: d.playlist.includes(id)
+                      ? d.playlist.filter((x) => x !== id)
+                      : [id, ...d.playlist],
                   }))
                 }
               >

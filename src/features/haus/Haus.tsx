@@ -1,3 +1,5 @@
+import { isAudible, soundPreference, sound, stopSound, unlock } from './foley'
+import type { SceneData, Engine } from './scene'
 import { Suite, suites, type MemberTheme } from './MemberSuite'
 import { useHunt, Book, Hunt, Token } from './Social'
 import { Capture, type Snapshot } from './Capture'
@@ -37,12 +39,25 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]?.videoId),
   })
   const playback = useRef({ playing: false, time: 0, id: '' })
-  const effects = useRef({ tv: false, ambient: ambient[0], concert: false, held: false, stickColor: '#fff' })
+  const [debug, setDebug] = useState(false)
+  const [powered, setPowered] = useState(true)
+  const [audio, setAudio] = useState(isAudible)
+  const effects = useRef({
+    debug: false,
+    blocked: false,
+    tv: false,
+    ambient: ambient[0],
+    concert: false,
+    held: false,
+    stickColor: '#fff',
+  })
+  effects.current.debug = debug
+  effects.current.blocked = !!panel
   effects.current.concert = home.stick.concert && home.stick.held
   effects.current.held = home.stick.held
   effects.current.stickColor = members.find((m) => m.id === home.stick.colorMemberId)?.color ?? '#fff'
   effects.current.tv = panel === 'tv'
-  effects.current.ambient = ambient[tune.ch]
+  effects.current.ambient = powered ? ambient[tune.ch] : '#211b13'
   useEffect(() => {
     if (panel === 'tv' && home.channel !== tune.ch) update(() => ({ channel: tune.ch }))
   }, [panel, tune.ch, home.channel])
@@ -76,13 +91,14 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   )
   const [closeTo, near] = useState('')
   const [mode, status] = useState<'loading' | '2d' | '3d'>('loading')
-  const [high, quality] = useState(() => innerWidth > 850)
+  const [high, quality] = useState(true)
   const [flat, setFlat] = useState(false)
   const ref = useRef<HTMLDialogElement>(null),
     host = useRef<HTMLDivElement>(null)
   const [theme, visit] = useState<MemberTheme>()
   const spots = plan(room, theme)
   function go(r: Room) {
+    if (room !== r || theme) sound('door')
     visit(undefined)
     setRoom(r)
     show('')
@@ -90,6 +106,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   }
   function open(id: string) {
     if (room === 'hall' && suites.has(id)) {
+      sound('door')
       visit(suites.get(id))
       near('')
       show('')
@@ -115,39 +132,71 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
       document.body.style.overflow = old
     }
   }, [])
+  const engine = useRef<Engine | null>(null)
+  const latest = useRef<SceneData>({
+    room,
+    theme,
+    day: e.day,
+    high,
+    exhibits,
+    snapshot: snapshot.current,
+    effects: effects.current,
+    today: e.today,
+    art,
+  })
+  latest.current = {
+    room,
+    theme,
+    day: e.day,
+    high,
+    exhibits,
+    snapshot: snapshot.current,
+    effects: effects.current,
+    today: e.today,
+    art,
+  }
+  useLayoutEffect(() => {
+    engine.current?.sync(latest.current)
+  }, [room, theme, e.day, e.today, high, art, debug, home.stick, panel, tune.ch, powered])
   useEffect(() => {
-    let off: (() => void) | undefined,
-      done = false
-    if (flat) {
+    let done = false
+    const el = host.current
+    if (flat || !el || !('WebGL2RenderingContext' in window)) {
       status('2d')
+      near('')
       return
     }
     status('loading')
     const fail = () => {
-      if (!done) status('2d')
+      if (!done) {
+        engine.current = null
+        status('2d')
+        near('')
+      }
     }
-    if (!('WebGL2RenderingContext' in window)) {
-      fail()
-      return
-    }
+    const startedAt = performance.now()
     void import('./scene')
       .then((m) => {
-        if (done || !host.current) return
-        off = m.mount(
-          host.current,
-          { room, theme, day: e.day, high, exhibits, snapshot: snapshot.current, effects: effects.current },
-          near,
-          (id) => opener.current(id),
-          fail,
-        )
+        if (done) return
+        engine.current = m.mount(el, latest.current, near, (id) => opener.current(id), fail, startedAt)
         status('3d')
       })
       .catch(fail)
     return () => {
       done = true
-      off?.()
+      engine.current?.dispose()
+      engine.current = null
     }
-  }, [room, theme, high, e.day, flat, art])
+  }, [flat])
+  useEffect(() => () => stopSound(), [])
+  const stickHeld = useRef(home.stick.held)
+  const oldArt = useRef(home.room.updatedAt)
+  useEffect(() => {
+    if (home.stick.held !== stickHeld.current) sound('stick', 0.36)
+    if (room === 'mine' && home.room.updatedAt !== oldArt.current) sound('frame')
+    oldArt.current = home.room.updatedAt
+    stickHeld.current = home.stick.held
+  }, [home.stick.held, home.room.updatedAt, room])
   function back() {
     if (panel) show('')
     else exit()
@@ -162,6 +211,9 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
       data-concert={home.stick.held && home.stick.concert}
       ref={ref}
       aria-label="THE 24TH HAUS"
+      onPointerDownCapture={unlock}
+      onKeyDownCapture={unlock}
+      data-room={room}
       onCancel={(ev) => {
         ev.preventDefault()
         back()
@@ -188,21 +240,25 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
           ch={tune.ch}
           playback={playback}
           onTv={panel === 'tv'}
-          member={home.stick.autoColorEnabled && closeTo === 'wall' ? home.wall.slots[0]?.memberId : undefined}
+          member={
+            home.stick.autoColorEnabled && closeTo === 'wall' ? home.wall.slots[0]?.memberId : undefined
+          }
         />
         {panel === 'tv' && (
           <TV
             tune={tune}
             setTune={setTune}
             leave={back}
+            notifyPower={setPowered}
             signal={(playing, time, id) => {
               playback.current = { playing, time, id }
             }}
           />
         )}
         {mode === 'loading' && (
-          <div className="hsFlat">
-            공간 준비 중… <progress />
+          <div className="hsFlat" aria-busy="true">
+            <em>24</em>
+            <span>HAUS · 공간을 준비하고 있어요</span> <progress aria-label="공간 불러오는 중" />
           </div>
         )}
         {mode === '2d' && (
@@ -212,27 +268,46 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             <span>{flat ? '아래 소품을 선택하세요' : 'WebGL을 사용할 수 없어 2D로 열었어요.'}</span>
           </div>
         )}
-        {room === 'lobby' && (
+        {room === 'lobby' && mode === '2d' && (
           <button className="hsSign" onClick={() => show('news')}>
-            {mode === '3d' ? '오늘의 공지' : '상상을 전부 구현해버리기'}
+            상상을 전부 구현해버리기
             <br />
             <small>
               {e.birthday ? e.birthday.ko + ' 생일' : e.events[0]?.title || '오늘의 시그널'} · {e.progress}/3
             </small>
           </button>
         )}
-        {closeTo && (
-          <button className="hsPrompt" onClick={() => open(closeTo)}>
+        {closeTo && !panel && mode === '3d' && (
+          <button
+            className="hsPrompt"
+            aria-label={spots.find((s) => s.id === closeTo)?.title + ' 상호작용'}
+            onClick={() => open(closeTo)}
+          >
             {spots.find((s) => s.id === closeTo)?.title} ›
           </button>
         )}
       </div>
       <footer>
         {home.error && <small>저장 공간 부족 · 이 탭에서만 유지됩니다</small>}
-        <small>
-          {theme ? theme.memberId + ' ' + theme.name + '의 방' : spaces[room]}　 /　
-          {mode === '2d' ? '소품 선택' : '탭 · WASD 이동　드래그로 둘러보기'}
-        </small>
+        <div className="hsLocation">
+          <small>{theme ? theme.memberId + ' ' + theme.name + '의 방' : spaces[room]}</small>
+          {mode === '3d' && (
+            <>
+              <small className="hsTouch">왼쪽 이동　·　오른쪽 둘러보기</small>
+              <small className="hsKeys">WASD / 방향키 이동　·　Shift 달리기　·　드래그 회전</small>
+            </>
+          )}
+          <button
+            aria-pressed={audio}
+            aria-label="공간 효과음"
+            onClick={() => {
+              soundPreference(!audio)
+              setAudio(!audio)
+            }}
+          >
+            효과음 {audio ? 'ON' : 'OFF'}
+          </button>
+        </div>
         <div className="hsRow">
           <button onClick={() => show('hunt')}>✧ {hunt.progress}/3</button>
           {room === 'lobby' && <button onClick={() => show('book')}>방명록</button>}
@@ -257,7 +332,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
         >
           <section key={panel} className="hsSheet">
             <header>
-              <b>{panel === 'options' ? '화질 설정' : title}</b>
+              <b>{panel === 'options' ? '공간 설정' : title}</b>
               <button autoFocus onClick={back}>
                 닫기 ×
               </button>
@@ -271,25 +346,61 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             ) : panel === 'stick' ? (
               <Controls />
             ) : panel === 'options' ? (
-              <div className="hsRow">
-                <button
-                  onClick={() => {
-                    quality(false)
-                    setFlat(false)
-                  }}
-                >
-                  3D 절약
-                </button>
-                <button
-                  onClick={() => {
-                    quality(true)
-                    setFlat(false)
-                  }}
-                >
-                  3D 선명
-                </button>
-                <button onClick={() => setFlat(true)}>2D 안내</button>
-              </div>
+              <>
+                <div className="hsRow">
+                  <button
+                    aria-pressed={!high && !flat && mode === '3d'}
+                    onClick={() => {
+                      quality(false)
+                      setFlat(false)
+                    }}
+                  >
+                    3D 절약
+                  </button>
+                  <button
+                    aria-pressed={high && !flat && mode === '3d'}
+                    onClick={() => {
+                      quality(true)
+                      setFlat(false)
+                    }}
+                  >
+                    3D 선명
+                  </button>
+                  <button aria-pressed={mode === '2d'} onClick={() => setFlat(true)}>
+                    2D 안내
+                  </button>
+                </div>
+                <p>
+                  3D 선명은 주 조명의 그림자를 사용해요. 두 모드 모두 프레임 속도와 사용 시간에 맞춰 해상도를
+                  조절합니다.
+                </p>
+                <div className="hsRow">
+                  <button aria-pressed={debug} onClick={() => setDebug(!debug)}>
+                    성능 표시 {debug ? 'ON' : 'OFF'}
+                  </button>
+                  <button
+                    aria-pressed={audio}
+                    onClick={() => {
+                      soundPreference(!audio)
+                      setAudio(!audio)
+                    }}
+                  >
+                    공간 효과음 {audio ? 'ON' : 'OFF'}
+                  </button>
+                </div>
+                <p>
+                  왼쪽을 누른 채 움직여 걷고 오른쪽을 드래그해 둘러보세요. 바닥을 탭해도 이동해요. PC에서는
+                  WASD와 방향키로 걷고 Shift로 달릴 수 있어요.
+                </p>
+                {debug && (
+                  <p>
+                    이동 중에는 3D FPS와 드로우콜을 표시해요. IDLE은 다시 그릴 필요가 없는 상태예요. MiB는
+                    장면 텍스처 추정량, T0~3은 이용 시간 단계예요. 3D 준비 시간은 모듈 요청부터 첫 프레임
+                    제출까지 측정해요. TV의 UI Hz는 브라우저의 화면 갱신 콜백 빈도예요. 영상 자체의 FPS는
+                    측정하지 않아요.
+                  </p>
+                )}
+              </>
             ) : theme ? (
               <Suite theme={theme} panel={panel} play={play} />
             ) : panel === 'news' ? (

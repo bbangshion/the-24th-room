@@ -5,23 +5,30 @@
   display: flex;
   align-items: center;
   flex-direction: column;
-  padding: 10px 6px 30px;
-  background: #140e10a8;
+  background: #120f0b45;
+  padding: clamp(8px, 2vh, 20px);
+  animation: hsSit 0.68s ease-out;
   z-index: 2;
 }
 .hsDisplay {
   margin-top: auto;
   aspect-ratio: 16/9;
   flex: none;
-  width: min(98%, 82dvh, 850px);
-  background: #100d0e;
-  border: 6px solid #282126;
-  box-shadow: 0 0 35px color-mix(in srgb, var(--glow) 70%, transparent);
-  border-radius: 10px;
+
+  width: min(100%, 83dvh, 852px);
+  background: #100f0c;
+  border: 5px solid #201f1c;
+  border-radius: 5px;
+  overflow: hidden;
+  box-shadow:
+    0 6px 18px #160e0a70,
+    0 0 24px color-mix(in srgb, var(--glow) 20%, transparent);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  animation: hsChannel 0.26s ease-out;
   display: grid;
   place-items: center;
   text-align: center;
-  animation: hsChannel 0.48s ease-out;
 }
 .hsDisplay:fullscreen {
   width: 100%;
@@ -35,22 +42,27 @@
   min-height: 0;
 }
 .hsRemote {
-  background: #211e1df5;
-  width: min(98%, 660px);
-  border: 1px solid var(--hl);
-  border-radius: 18px;
-  padding: 8px 12px;
-  margin: 16px 0 auto;
+  background: #24231f;
+  border: 1px solid #494338;
+  padding: 11px 12px;
+  width: min(100%, 494px);
+  box-shadow: 0 10px 18px #130d0763;
+  border-radius: 16px;
+  margin: 14px 0 auto;
 }
 .hsRemote .hsRow {
   justify-content: center;
-  margin: 4px 0;
-  gap: 5px;
+  font-size: 13px;
+  gap: 6px;
+  margin: 7px auto;
 }
 .hs .hsRemote button,
 .hs .hsRemote a {
   padding: 6px 9px;
-  min-height: 38px;
+  min-height: 40px;
+  background: #393732;
+  color: #f4ecdf;
+  border-radius: 8px;
 }
 .hsRemote p {
   text-align: center;
@@ -76,12 +88,104 @@
 .hs:has(.hsTV) footer {
   display: none;
 }
-.hs:has(.hsTV) .hsStage {
-  grid-row: 3/5;
+@media (min-height: 501px), (orientation: portrait) {
+  .hs:has(.hsTV) .hsStage {
+    grid-row: 3/5;
+  }
+}
+.hsRemote summary {
+  padding: 5px 0 10px;
+  font-size: 12px;
+  color: #d4c2a9;
+}
+.hs .hsRemote button:hover,
+.hs .hsRemote a:hover {
+  background: #5b5043;
+}
+.hs .hsRemote button[aria-pressed='true'] {
+  background: #f0dbae;
+  color: #2d2c23;
+}
+
+.hsRemote .hsRow:nth-child(3) {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.hsRemote p {
+  margin: 8px 0;
+}
+.hsRemote details {
+  margin-bottom: 6px;
+}
+.hsRemote details + div b {
+  text-align: center;
+}
+.hsRemote details > summary {
+  cursor: pointer;
+}
+.hsRemote details button {
+  margin-bottom: 3px;
+}
+.hsRemote > div:last-child:not(.hsRow) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: center;
+}
+@keyframes hsSit {
+  0%,
+  25% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
 }
 @keyframes hsChannel {
   from {
-    opacity: 0;
-    transform: scale(0.83);
+    opacity: 0.24;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (max-width: 390px) {
+  .hsRemote .hsRow {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .hs .hsRemote button,
+  .hs .hsRemote a {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+}
+@media (min-aspect-ratio: 1.45/1) and (max-height: 700px) {
+  .hsTV {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+  .hsTV .hsDisplay:not(:fullscreen) {
+    width: min(55%, 132dvh);
+    margin: auto 0;
+  }
+  .hsTV .hsRemote {
+    height: auto;
+    max-height: 100%;
+    overflow: auto;
+    margin: auto;
+  }
+}
+.hs[data-concert='true'] .hsTV {
+  background: #13110dd9;
+}
+@media (max-height: 690px) and (orientation: portrait) {
+  .hsTV {
+    padding: 6px;
+  }
+  .hsRemote {
+    margin-top: 6px;
+    padding: 6px 8px;
   }
 }

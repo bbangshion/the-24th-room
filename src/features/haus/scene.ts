@@ -1,537 +1,655 @@
 import * as T from 'three'
-import { members } from '../../data/catalog'
-import { plan, type Room } from './plan'
-
+import { type Room } from './plan'
+import { suites } from './MemberSuite'
+import { decorate } from './interior'
+import { Surfaces } from './surfaces'
+import { bounds, damp, ease, input, limit, walkSpeed, type Point } from './motion'
+import { Quality } from './quality'
+import { sound } from './foley'
 export type SceneData = {
   theme?: import('./MemberSuite').MemberTheme
   snapshot: import('./Capture').Snapshot
-  effects: { tv: boolean; ambient: string; concert: boolean; held: boolean; stickColor: string }
+  effects: {
+    tv: boolean
+    ambient: string
+    concert: boolean
+    held: boolean
+    stickColor: string
+    blocked: boolean
+    debug: boolean
+  }
   exhibits: ReturnType<typeof import('./Exhibits').useExhibits>
   room: Room
   day: boolean
   high: boolean
+  today: string
+  art: string
 }
+export type Engine = { sync: (data: SceneData) => void; dispose: () => void }
+const keyOf = (d: SceneData) => d.theme?.memberId ?? d.room
+const eyeHeight = 1.6
+type Pose = { x: number; z: number; y: number; yaw: number; pitch: number; fov: number }
+const planPose = (p: Pose, q: Pose, f: number): Pose => ({
+  x: p.x + (q.x - p.x) * f,
+  y: p.y + (q.y - p.y) * f,
+  z: p.z + (q.z - p.z) * f,
+  yaw: p.yaw + Math.atan2(Math.sin(q.yaw - p.yaw), Math.cos(q.yaw - p.yaw)) * f,
+  pitch: p.pitch + (q.pitch - p.pitch) * f,
+  fov: p.fov + (q.fov - p.fov) * f,
+})
 export function mount(
   host: HTMLDivElement,
-  data: SceneData,
+  initial: SceneData,
   near: (s: string) => void,
   open: (s: string) => void,
   fail: () => void,
-) {
-  const { room, day, high } = data,
-    hall = room === 'hall' && !data.theme,
-    width = hall ? 20 : 10,
-    spots = plan(room, data.theme)
-  const renderer = new T.WebGLRenderer({ antialias: high, alpha: false })
-  const canvas = renderer.domElement
-  host.append(canvas)
-  renderer.setPixelRatio(Math.min(high ? 1.65 : 1, devicePixelRatio))
+  startedAt: number,
+): Engine {
+  const mobile = matchMedia('(pointer: coarse)').matches || innerWidth < 850
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  // Size the drawing buffer before getContext. Resizing an existing WebGL canvas
+  // immediately after generating the wall atlas can force a blocking GPU flush.
+  const q = new Quality()
+  const canvas = document.createElement('canvas')
+  const initialRatio = q.profile(
+    host.clientWidth,
+    host.clientHeight,
+    devicePixelRatio,
+    mobile,
+    initial.high,
+    initial.effects.tv,
+  ).ratio
+  canvas.width = Math.max(1, Math.floor(host.clientWidth * initialRatio))
+  canvas.height = Math.max(1, Math.floor(host.clientHeight * initialRatio))
+  const renderer = new T.WebGLRenderer({
+    canvas,
+    antialias: !mobile,
+    alpha: false,
+    stencil: false,
+    powerPreference: 'high-performance',
+  })
+  const stats = document.createElement('output')
+  stats.className = 'hsStats'
+  stats.hidden = true
+  stats.setAttribute('aria-live', 'off')
+  canvas.setAttribute('aria-label', 'HAUS 3D 공간')
+  host.append(canvas, stats)
+  renderer.shadowMap.type = T.PCFShadowMap
+  renderer.shadowMap.autoUpdate = false
   const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(61, 1, 0.07, 40)
-  camera.rotation.order = 'YXZ'
-  const cream = day ? '#f3d9b6' : '#c29887',
-    wood = '#935b3e',
-    dark = '#482e2a',
-    gold = '#f8bc64',
-    green = '#486052'
-  const boxGeometry = new T.BoxGeometry(),
-    round = new T.CylinderGeometry(1, 1, 1, 24)
-  const materials = new Map<string, T.Material>(),
-    textures = new Set<T.Texture>()
-  const privateFrames: T.Object3D[] = []
-  const interactive: T.Object3D[] = []
-  function box(
-    x: number,
-    y: number,
-    z: number,
-    w: number,
-    h: number,
-    d: number,
-    c: string,
-    id = '',
-    geo: T.BufferGeometry = boxGeometry,
-  ) {
-    if (!materials.has(c)) materials.set(c, new T.MeshLambertMaterial({ color: c }))
-    const m = new T.Mesh(geo, materials.get(c))
-    m.position.set(x, y, z)
-    m.scale.set(w, h, d)
-    scene.add(m)
-    if (id) {
-      m.userData.id = id
-      interactive.push(m)
-    }
-    return m
-  }
-  function text(
-    label: string,
-    x: number,
-    y: number,
-    z: number,
-    w: number,
-    h: number,
-    id: string,
-    bg = dark,
-    reverse = false,
-  ) {
-    const c = document.createElement('canvas')
-    c.width = 768
-    c.height = 256
-    const ctx = c.getContext('2d')!
-    ctx.fillStyle = bg
-    ctx.fillRect(0, 0, 768, 256)
-    ctx.textAlign = 'center'
-    ctx.fillStyle = '#ffedcf'
-    ctx.font = 'bold 66px sans-serif'
-    ctx.fillText(label, 384, 150, 720)
-    const t = new T.CanvasTexture(c)
-    textures.add(t)
-    t.colorSpace = T.SRGBColorSpace
-    const m = box(x, y, z, w, h, 0.035, dark, id)
-    m.material = new T.MeshBasicMaterial({ map: t })
-    if (reverse) m.rotation.y = Math.PI
-    return m
-  }
-  const light = new T.HemisphereLight(day ? 0xfff2e2 : 0xffe4cd, 0xffc59c, day ? 1.85 : 1.24)
-  scene.add(light)
-  const lamp = new T.PointLight(0xffc487, day ? 19 : 26, 12, 1.6)
-  lamp.position.set(0, 3.55, 0)
-  scene.add(lamp)
-  const sun = new T.DirectionalLight(0xfff3d5, day ? 1.6 : 0.67)
-  sun.position.set(-3, 6, 3)
-  scene.add(sun)
-  for (let i = 0; i < 19; i++)
-    box(0, -0.06, -4 + i * 0.44, width, 0.1, 0.436, ['#9e694a', '#b57e55', '#aa734f'][i % 3])
-  box(0, 4.2, 0, width, 0.2, 8, cream)
-  for (const side of [-1, 1]) {
-    box(0, 2, 4 * side, width, 4.25, 0.12, cream)
-    box((width / 2) * side, 2, 0, 0.12, 4.25, 8, cream)
-    for (const y of [0.12, 3.75]) {
-      box(0, y, 3.9 * side, width, 0.21, 0.13, wood)
-      box((width / 2 - 0.11) * side, y, 0, 0.13, 0.21, 8, wood)
-    }
-    for (let i = 0; i < width / 2; i++) box(-width / 2 + 1 + i * 2, 2, 3.92 * side, 0.055, 3.5, 0.09, '#bc8666')
-  }
-  for (let x = -width / 2 + 2; x < width / 2; x += 3) {
-    box(x, 3.95, 0, 0.04, 0.5, 0.04, dark)
-    box(x, 3.6, 0, 0.32, 0.27, 0.32, gold, '', round)
-  }
-  box(0, 0.015, 0, hall ? 18 : 5.5, 0.035, hall ? 2 : 3.45, '#884537')
-  box(0, 0.039, 0, hall ? 17.7 : 5.2, 0.02, hall ? 1.75 : 3.14, '#f4bd86')
-  box(0, 0.055, 0, hall ? 17.5 : 5, 0.02, hall ? 1.53 : 2.95, hall ? '#875041' : '#aa5846')
-  for (let i = -2; i <= 2; i++) box(i, 0.071, 0, 0.35, 0.012, 0.35, '#efb97c').rotation.y = 0.785
-  function plant(x: number, z: number) {
-    box(x, 0.29, z, 0.32, 0.58, 0.32, '#aa5030', '', round)
-    for (let i = -2; i <= 2; i++)
-      box(
-        x + i * 0.11,
-        0.86,
-        z + i * 0.06,
-        0.14,
-        0.96 - Math.abs(i) * 0.12,
-        0.14,
-        i % 2 ? green : '#829058',
-      ).rotation.z = -i * 0.32
-  }
-  function door(x: number, z: number, id: string, label: string, color: string) {
-    const s = z < 0 ? 1 : -1,
-      w = hall ? 1.24 : 1.72
-    box(x, 1.5, z, w + 0.15, 3, 0.18, dark, id)
-    box(x, 1.44, z + 0.1 * s, w, 2.85, 0.12, color, id)
-    box(x, 1.37, z + 0.19 * s, w - 0.25, 2.42, 0.06, wood, id)
-    box(x, 1.35, z + 0.24 * s, w - 0.36, 2.26, 0.05, color, id)
-    box(x + w * 0.33, 1.22, z + 0.3 * s, 0.095, 0.12, 0.13, gold, id)
-    text(label, x, 1.98, z + 0.29 * s, w * 0.79, 0.43, id, dark, z > 0)
-  }
-  if (data.theme) {
-    const t = data.theme
-    lamp.color.set(t.color)
-    box(0, 1.85, -3.83, 7.2, 3.5, 0.07, t.color)
-    text(t.memberId + '  ·  ' + t.name, 0, 2.78, -3.6, 2.75, 0.66, 'portrait')
-    for (const spot of spots.slice(0, 3)) {
-      box(spot.x, 0.67, -3.18, 1.63, 1.28, 0.84, wood, spot.id)
-      box(spot.x, 1.37, -3.18, 1.72, 0.15, 0.89, dark, spot.id)
-      text(spot.title, spot.x, 1, -2.72, 1.35, 0.36, spot.id)
-      for (let i = 0; i < 5; i++)
-        box(
-          spot.x + (i - 2) * 0.22,
-          1.73,
-          -3.1,
-          0.19,
-          0.55 + (i % 2) * 0.21,
-          0.47,
-          [cream, t.color, dark, gold, green][i],
-          spot.id,
-        )
-    }
-    text(t.prop, 0, 3.41, -3.7, 3.1, 0.4, 'reading')
-    plant(3.7, -2.3)
-    plant(-3.7, -2.3)
-    box(4.82, 1.4, 0, 0.18, 2.82, 1.7, t.color, 'hall')
-  }
-  if (hall)
-    members.forEach((m, i) =>
-      door(
-        spots[i].x,
-        spots[i].z * 0.965,
-        m.id,
-        m.id + (spots[i].title.includes('준비 중') ? ' · 준비 중' : ' · OPEN'),
-        m.color,
-      ),
-    )
-  if (room === 'lobby') {
-    door(-2.7, -3.73, 'lounge', 'LOUNGE', green)
-    door(2.7, -3.73, 'mine', 'MY ROOM', '#bb675c')
-    text('상상을 전부 구현해버리기', 0, 2.38, -3.79, 3, 0.68, 'news')
-    text('TODAY   ✦   24', 0, 1.62, -3.79, 1.75, 0.49, 'news', '#8d4931')
-    box(0, 0.5, -2.98, 2, 1, 0.74, wood, 'news')
-    box(0, 1.03, -2.98, 2.2, 0.11, 0.86, dark, 'news')
-    box(4.8, 1.4, 0, 0.2, 2.8, 1.5, green, 'hall')
-    plant(-4.2, -2.6)
-    plant(4.2, -2.6)
-  }
-  if (room === 'lounge') {
-    box(0, 1.88, -3.77, 4.64, 2.66, 0.2, '#21191b', 'tv')
-    text('HAUS   /   TV', 0, 1.88, -3.63, 4.42, 2.46, 'tv', '#392538').name = 'screen'
-    box(0, 0.34, -3.35, 5.55, 0.55, 0.79, wood)
-    for (const x of [-1.8, 0, 1.8]) box(x, 0.35, -2.93, 1.7, 0.41, 0.05, dark)
-    box(0, 0.4, 1.75, 4, 0.69, 1.25, green)
-    box(0, 0.91, 2.32, 4.05, 1, 0.38, green)
-    for (const x of [-1.25, 0, 1.25]) box(x, 0.78, 1.64, 1.2, 0.19, 1.02, '#80917a')
-    for (const x of [-1.94, 1.94]) box(x, 0.78, 1.79, 0.31, 0.64, 1.4, green)
-    box(0, 0.4, -0.15, 2.42, 0.15, 0.96, wood)
-    box(0, 0.2, -0.15, 1.95, 0.4, 0.66, dark)
-    box(0.8, 0.65, -0.15, 0.16, 0.38, 0.16, '#d84f42', '', round)
-    for (let i = -1; i <= 1; i++)
-      box(0.8 + i * 0.087, 0.85 + (i === 0 ? 0.05 : 0), -0.15, 0.1, 0.11, 0.11, '#ffedbe')
-    plant(-3.54, -3.07)
-  }
-  if (room === 'mine') {
-    for (const p of spots) {
-      if (p.id === 'delivery') {
-        if (data.exhibits.waiting) {
-          box(0, 0.39, -1.25, 1, 0.74, 0.83, '#b17c51', 'delivery')
-          box(0, 0.78, -1.25, 1.04, 0.14, 0.87, '#daa269', 'delivery')
-          box(0, 0.87, -1.25, 0.13, 0.04, 0.9, '#893732', 'delivery')
-          text('HAUS', 0, 0.42, -0.823, 0.58, 0.26, 'delivery')
-        }
-        continue
-      }
-      if (p.id === 'wall' || p.id === 'frames' || p.id === 'rotation') {
-        const count = p.id === 'wall' ? 4 : p.id === 'frames' ? 7 : 1
-        for (let i = 0; i < count; i++) {
-          const { wall, frames, rotation } = data.exhibits
-          const photo = p.id === 'wall' ? wall[i] : undefined
-          const card = p.id === 'frames' ? frames[i] : undefined
-          const url = p.id === 'rotation' ? rotation : photo?.url || card?.url
-          const x = photo
-            ? -4.4 + (3.45 * photo.position.x) / 100
-            : p.x + ((i % 4) - (count === 1 ? 0 : 1.5)) * 0.79
-          const y = photo ? 3.35 - photo.position.y * 0.03 : i >= 4 ? 1.18 : 2.23
-          const size = photo ? (i ? 0.73 : 1.65) : 1
-          const strip = photo?.frameStyle === '인생네컷'
-          const border = photo?.frameStyle === '폴라로이드'
-          const frameWidth = strip ? 0.37 : 0.73
-          const z = -3.78 + i * 0.018
-          box(
-            x,
-            y,
-            z,
-            frameWidth * size,
-            size,
-            0.06,
-            card?.grade && ['Double', 'Special', 'Premier', 'Glow', 'Nova'].includes(card.grade)
-              ? gold
-              : photo
-                ? cream
-                : dark,
-            p.id,
-          )
-          const target = text(
-            card ? 'O' + (i + 1) : photo ? photo.memberId : p.id === 'wall' ? 'WAV' : '★',
-            x,
-            y + (border ? size * 0.06 : 0),
-            z + 0.05,
-            (frameWidth - 0.075) * size,
-            (border ? 0.78 : 0.91) * size,
-            p.id,
-            i % 2 ? '#b77e65' : green,
-          )
-          if (photo) target.userData.id = 'photo-' + photo.memberId
-          if (photo && !photo.isPublic) privateFrames.push(target)
-          if (url) {
-            const loader = new T.TextureLoader()
-            const tex = loader.load(
-              url,
-              (texture) => {
-                if (!textures.has(texture)) {
-                  texture.dispose()
-                  return
-                }
-                texture.colorSpace = T.SRGBColorSpace
-                if (strip) {
-                  texture.wrapT = T.RepeatWrapping
-                  texture.repeat.y = 4
-                }
-                const mat = target.material as T.MeshBasicMaterial
-                mat.map = texture
-                mat.needsUpdate = true
-                dirty = true
-              },
-              undefined,
-              () => {},
-            )
-            textures.add(tex)
-          }
-        }
-      } else if (p.id === 'desk' || p.id === 'drawer') {
-        box(-4.42, 0.45, p.z, 1, 0.9, 1.6, wood, p.id)
-        box(-4.42, 0.97, p.z, 1.1, 0.1, 1.68, dark, p.id)
-        if (p.id === 'desk') {
-          box(-4.45, 1.62, p.z, 0.11, 0.83, 1.35, dark, p.id)
-          box(-4.36, 1.62, p.z, 0.05, 0.71, 1.2, '#799c99', p.id)
-        } else for (const y of [0.23, 0.66]) box(-3.89, y, p.z, 0.08, 0.1, 0.25, gold, p.id)
-      } else if (p.id !== 'stick') {
-        box(p.x, 1.55, p.z, 0.26, 2, 1.74, wood, p.id)
-        for (let i = 0; i < 6; i++)
-          box(
-            p.x * 0.96,
-            1.2 + (i % 2) * 0.81,
-            p.z + (Math.floor(i / 2) - 1) * 0.5,
-            0.16,
-            0.64,
-            0.39,
-            p.id === 'badges' ? gold : i % 3 ? cream : green,
-            p.id,
-          )
-      }
-    }
-    box(-2.55, 2, 3.84, 3.5, 2.46, 0.12, day ? '#87bdda' : '#262d58')
-    for (const x of [-4.25, -2.55, -0.85]) box(x, 2, 3.69, 0.13, 2.63, 0.12, wood)
-    box(-2.55, 2, 3.69, 3.5, 0.1, 0.1, wood)
-    plant(-3.55, 3)
-  }
-  const stand = spots.find((x) => x.id === 'stick')
-  if (stand) {
-    const x = stand.x,
-      z = -3.12
-    box(x, 0.48, z, 0.28, 0.94, 0.28, dark, 'stick', round)
-    box(x, 1, z, 0.33, 0.12, 0.33, gold, 'stick', round)
-    const shaft = box(x, 1.38, z, 0.08, 0.76, 0.08, cream, 'stick')
-    shaft.name = 'wand-shaft'
-    const head = box(x, 1.83, z, 0.4, 0.4, 0.12, data.effects.stickColor, 'stick')
-    head.rotation.z = 0.785
-    head.name = 'wand-head'
-    head.material = new T.MeshBasicMaterial({ color: data.effects.stickColor })
-  }
-  const ray = new T.Raycaster(),
+    cam = new T.PerspectiveCamera(65, 1, 0.038, 28)
+  cam.rotation.order = 'YXZ'
+  const fill = new T.HemisphereLight(),
+    sun = new T.DirectionalLight()
+  scene.add(fill, sun, sun.target)
+  sun.shadow.mapSize.set(mobile ? 512 : 1024, mobile ? 512 : 1024)
+  Object.assign(sun.shadow.camera, { left: -4.6, right: 4.6, bottom: -4.6, top: 4.6, near: 0.12, far: 15 })
+  sun.shadow.camera.updateProjectionMatrix()
+  sun.shadow.normalBias = 0.013
+  sun.shadow.bias = -0.00035
+  sun.shadow.radius = 2
+  const ground = new T.Plane(new T.Vector3(0, 1, 0), 0),
     pointer = new T.Vector2(),
-    keys = new Set<string>()
-  let yaw = 0,
-    pitch = -0.08,
-    target: T.Vector3 | null = null,
-    last = 0,
-    raf = 0,
+    ray = new T.Raycaster(),
+    at = new T.Vector3()
+  const finishes = new Surfaces(initial.day, redraw)
+  const seat: Pose = { x: 0, y: 1.15, z: 1.048, yaw: 0, pitch: 0, fov: 60 }
+  const pose: Pose = { x: 0, y: eyeHeight, z: 0, yaw: 0, pitch: 0, fov: 65 }
+  let active = initial,
+    pending = initial,
+    world: ReturnType<typeof decorate> | undefined,
+    collision: ReturnType<typeof bounds>
+  let travel = 0,
+    leaving = false,
+    entering = false,
+    hinge: T.Group | undefined,
+    angle = 0,
+    arrange = 0
+  let seated = false,
+    prior: Pose | undefined,
+    cameraMove: { from: Pose; to: Pose; t: number } | undefined
+  let path: Point[] = [],
+    vx = 0,
+    vz = 0,
+    distance = 0,
+    foot = 1,
     closest = '',
-    dirty = true
-  const start = new T.Vector3(0, 1.69, room === 'lounge' ? 1.02 : 2.52)
-  camera.position.copy(start)
+    bob = 0,
+    wasWalking = false
+  let width = 0,
+    height = 0,
+    ratio = 0,
+    needs = true,
+    raf = 0,
+    previous = 0,
+    lastSample = 0,
+    foreground = performance.now(),
+    disposed = false
+  let probe = 0,
+    uiStart = 0,
+    uiFrames = 0,
+    uiHz = 0,
+    readyMs = 0
+  let statTime = 0,
+    lastCalls = 0,
+    tri = 0,
+    idleTimer = 0
+  const ambient = new T.Color(),
+    target = new T.Color()
+  function wake() {
+    if (!disposed && !raf && !document.hidden) raf = requestAnimationFrame(frame)
+  }
+  function redraw() {
+    needs = true
+    wake()
+  }
+  function blocked() {
+    return disposed || pending.effects.blocked || pending.effects.tv || leaving || !!cameraMove
+  }
+  const control = input(
+    canvas,
+    blocked,
+    (keep) => {
+      if (!keep) path = []
+      wake()
+    },
+    pick,
+    (x, y) => {
+      pose.yaw -= x * (mobile ? 0.0054 : 0.0042)
+      pose.pitch = limit(pose.pitch - y * 0.004, -1.18, 0.87)
+      needs = true
+    },
+    (n) => {
+      pose.fov = limit(pose.fov + n * 0.021, 60, 70)
+      needs = true
+    },
+  )
+  function halt() {
+    control.reset()
+    vx = vz = distance = bob = 0
+    wasWalking = false
+    path = []
+  }
+  function pick(x: number, y: number) {
+    if (!world) return
+    const rect = canvas.getBoundingClientRect()
+    pointer.set(((x - rect.left) * 2) / rect.width - 1, 1 - ((y - rect.top) * 2) / rect.height)
+    ray.setFromCamera(pointer, cam)
+    let nearest = Infinity,
+      id = ''
+    for (const h of world.b.hits) {
+      if (!ray.ray.intersectBox(h.box, at)) continue
+      const d = at.distanceToSquared(cam.position)
+      if (d < nearest) {
+        nearest = d
+        id = h.id
+      }
+    }
+    if (id) {
+      open(id)
+      return
+    }
+    if (ray.ray.intersectPlane(ground, at)) path = collision.route(pose, { x: at.x, z: at.z })
+  }
   function resize() {
     const w = host.clientWidth,
       h = host.clientHeight
-    if (!w || !h) return
-    camera.aspect = w / h
-    camera.fov = w < h ? 78 : 60
-    camera.updateProjectionMatrix()
-    renderer.setSize(w, h, false)
-    dirty = true
+    if (!w || !h || (w === width && h === height)) return
+    width = w
+    height = h
+    cam.aspect = w / h
+    cam.updateProjectionMatrix()
+    if (!cameraMove && !seated) pose.fov = width < height ? 67 : 62
+    ratio = 0
+    redraw()
   }
   const observer = new ResizeObserver(resize)
-  observer.observe(host)
-  resize()
-  const key = (e: KeyboardEvent) => {
-    if (
-      !/^(Key[WASD]|Arrow(Left|Right|Up|Down))$/.test(e.code) ||
-      document.querySelector('.hsSheet') ||
-      e.target instanceof HTMLInputElement
-    )
-      return
-    if (e.type === 'keydown') {
-      keys.add(e.code)
-      target = null
-    } else keys.delete(e.code)
-  }
-  const blur = () => keys.clear()
-  window.addEventListener('keydown', key)
-  window.addEventListener('keyup', key)
-  window.addEventListener('blur', blur)
-  let drag: { x: number; y: number; a: number; b: number } | null = null
-  canvas.onpointerdown = (e) => {
-    canvas.setPointerCapture(e.pointerId)
-    drag = { x: e.clientX, y: e.clientY, a: yaw, b: pitch }
-    target = null
-  }
-  canvas.onpointermove = (e) => {
-    if (drag) {
-      yaw = T.MathUtils.clamp(drag.a + (e.clientX - drag.x) * 0.005, -Math.PI * 2, Math.PI * 2)
-      pitch = T.MathUtils.clamp(drag.b + (e.clientY - drag.y) * 0.004, -0.94, 0.52)
-      dirty = true
-    }
-  }
-  canvas.onpointercancel = () => {
-    drag = null
-  }
-  canvas.onpointerup = (e) => {
-    const tap = drag && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8
-    drag = null
-    if (!tap) return
-    const rect = canvas.getBoundingClientRect()
-    pointer.set((2 * (e.clientX - rect.left)) / rect.width - 1, 1 - (2 * (e.clientY - rect.top)) / rect.height)
-    ray.setFromCamera(pointer, camera)
-    const hit = ray.intersectObjects(interactive, false)[0]
-    if (hit) {
-      open(hit.object.userData.id)
-      return
-    }
-    target = ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), 0), new T.Vector3())
-    if (target) {
-      target.y = start.y
-      target.x = T.MathUtils.clamp(target.x, -width / 2 + 0.65, width / 2 - 0.65)
-      target.z = T.MathUtils.clamp(target.z, -3, 3)
-    }
-  }
-  canvas.onwheel = (e) => {
-    e.preventDefault()
-    camera.zoom = T.MathUtils.clamp(camera.zoom - e.deltaY * 0.001, 0.86, 1.46)
-    camera.updateProjectionMatrix()
-    dirty = true
-  }
-  let prior: { p: T.Vector3; a: number; b: number } | undefined
-  const sofa = new T.Vector3(0, 1.32, 1.74),
-    reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-  const tint = new T.Color()
-  const shaft = scene.getObjectByName('wand-shaft'),
-    head = scene.getObjectByName('wand-head') as T.Mesh<T.BoxGeometry, T.MeshBasicMaterial> | undefined
-  let lastColor = ''
-  function tick(now: number) {
-    if (head && shaft && (head.visible === data.effects.held || lastColor !== data.effects.stickColor)) {
-      head.visible = shaft.visible = !data.effects.held
-      lastColor = data.effects.stickColor
-      head.material.color.set(lastColor)
-      dirty = true
-    }
-    const dt = Math.min(0.06, (now - last) / 1000)
-    last = now
-    const p = camera.position
-    if (data.effects.tv) {
-      const screen = scene.getObjectByName('screen')
-      if (screen) screen.visible = false
-      if (!prior) prior = { p: p.clone(), a: yaw, b: pitch }
-      const f = reduced ? 1 : Math.min(1, dt * 7)
-      const animating =
-        p.distanceToSquared(sofa) > 0.00001 || Math.abs(yaw) > 0.001 || Math.abs(0.1 - pitch) > 0.001
-      p.lerp(sofa, f)
-      yaw *= 1 - f
-      pitch += (0.1 - pitch) * f
-      tint.set(data.effects.ambient)
-      if (
-        animating ||
-        Math.abs(lamp.color.r - tint.r) + Math.abs(lamp.color.g - tint.g) + Math.abs(lamp.color.b - tint.b) > 0.005
-      ) {
-        lamp.color.lerp(tint, f)
-        dirty = true
+  function applyProfile() {
+    const prof = q.profile(width, height, devicePixelRatio, mobile, pending.high, pending.effects.tv)
+    if (prof.ratio !== ratio) {
+      ratio = prof.ratio
+      if (canvas.width !== Math.floor(width * ratio) || canvas.height !== Math.floor(height * ratio)) {
+        renderer.setDrawingBufferSize(width, height, ratio)
       }
-    } else if (prior) {
-      const screen = scene.getObjectByName('screen')
-      if (screen) screen.visible = true
-      p.copy(prior.p)
-      yaw = prior.a
-      pitch = prior.b
-      prior = undefined
-      lamp.color.set(0xffc487)
-      dirty = true
+      needs = true
     }
-    if (data.effects.tv || ((keys.size || target) && host.closest('dialog')?.querySelector('.hsSheet'))) {
-      keys.clear()
-      target = null
+    const shadow = prof.shadow && !world?.hall
+    if (sun.castShadow !== shadow) {
+      sun.castShadow = renderer.shadowMap.enabled = shadow
+      renderer.shadowMap.needsUpdate = shadow
+      needs = true
     }
-    if (keys.size) {
-      const k = (a: string, b: string) => Number(keys.has(a) || keys.has(b))
-      p.add(
-        new T.Vector3(
-          k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft'),
-          0,
-          k('KeyS', 'ArrowDown') - k('KeyW', 'ArrowUp'),
-        )
-          .normalize()
-          .applyAxisAngle(new T.Vector3(0, 1, 0), yaw)
-          .multiplyScalar(dt * 3.8),
-      )
-      dirty = true
+  }
+  function replace(data: SceneData, again = false) {
+    if (world) {
+      scene.remove(world.b.root)
+      world.b.dispose()
+      world = undefined
     }
-    if (target) {
-      p.lerp(target, Math.min(1, dt * 5))
-      if (p.distanceTo(target) < 0.035) target = null
-      dirty = true
-    }
-    if (dirty) {
-      p.x = T.MathUtils.clamp(p.x, -width / 2 + 0.65, width / 2 - 0.65)
-      p.z = T.MathUtils.clamp(p.z, -3, 3)
-      camera.rotation.set(pitch, yaw, 0)
-      let spot = '',
-        nearest = 1.7
-      for (const s of spots) {
-        if (s.id === 'delivery' && !data.exhibits.waiting) continue
-        const distance = Math.hypot(s.x - p.x, s.z - p.z)
-        if (distance < nearest) {
-          nearest = distance
-          spot = s.id
+    world = decorate(data, finishes)
+    active = data
+    const { b, dims, hall } = world
+    scene.add(b.root)
+    const [x, z, yaw, pitch] = dims.eye
+    collision = bounds(dims.width, dims.depth, b.obstacles)
+    if (!again) {
+      Object.assign(pose, { x, z, y: eyeHeight, yaw, pitch, fov: width < height ? 67 : 62 })
+      prior = cameraMove = undefined
+      seated = false
+      halt()
+      closest = ''
+      near('')
+      entering = !reduced.matches
+      travel = 0
+    } else if (!seated && !cameraMove) collision.resolve(pose)
+    arrange = again && data.room === 'mine' && !reduced.matches ? 0.51 : 0
+    const day = data.day && !hall
+    scene.background = new T.Color(day ? '#d9c4a7' : '#523c2c')
+    fill.color.set(day ? '#fff7e9' : '#ffe1b9')
+    fill.groundColor.set(day ? '#d4b795' : '#ba8d70')
+    fill.intensity = day ? 2.36 : 1.95
+    sun.color.set(day ? '#fff6e4' : '#ffcf9c')
+    sun.position.set(day ? -4.4 : 0.7, day ? 5.5 : 4.8, day ? 0.54 : 1.7)
+    sun.target.position.set(0, 0, -1)
+    sun.intensity = day ? 2.06 : 1.53
+    renderer.shadowMap.needsUpdate = true
+    ambient.set(data.effects.tv ? data.effects.ambient : '#211b13')
+    needs = true
+  }
+  function beginMove() {
+    if (!world || active.room !== 'lounge' || seated === pending.effects.tv) return
+    const toTV = pending.effects.tv
+    if (toTV && !prior) prior = { ...pose }
+    const to = toTV ? seat : prior
+    if (!to) return
+    halt()
+    seated = toTV
+    cameraMove = { from: { ...pose }, to: { ...to }, t: 0 }
+  }
+  function sync(data: SceneData) {
+    if (disposed) return
+    pending = data
+    if (data.effects.blocked || data.effects.tv) halt()
+    if (keyOf(data) !== keyOf(active)) {
+      if (!leaving) {
+        travel = 0
+        leaving = true
+        entering = false
+        halt()
+      }
+      const next = world?.b.doors.get(keyOf(data))
+      if (hinge && hinge !== next) hinge.rotation.y = 0
+      hinge = next
+      if (hinge) {
+        // Open toward the visitor without swinging the leaf through the lens.
+        const normal = hinge.userData.inward as T.Vector3
+        const gap = (pose.x - hinge.position.x) * normal.x + (pose.z - hinge.position.z) * normal.z
+        angle = Math.asin(limit((gap - 0.14) / 0.94, 0.068, 0.948))
+      }
+    } else {
+      if (leaving) {
+        if (hinge) hinge.rotation.y = 0
+        hinge = undefined
+        leaving = false
+        canvas.style.opacity = '1'
+      }
+      if (data.art !== active.art || data.day !== active.day || data.today !== active.today) {
+        try {
+          replace(data, true)
+        } catch {
+          error()
+          return
         }
       }
-      if (spot !== closest) {
-        closest = spot
-        near(spot)
-      }
-      renderer.render(scene, camera)
-      dirty = false
     }
-    raf = requestAnimationFrame(tick)
+    stats.hidden = !data.effects.debug
+    updateProbe()
+    redraw()
   }
-  data.snapshot.capture = (c) => {
+  function updateMovement(dt: number) {
+    if (!world || blocked()) return false
+    const { keys, stick } = control
+    const pressed = (a: string, b: string) => Number(keys.has(a) || keys.has(b))
+    const x = pressed('KeyD', 'ArrowRight') - pressed('KeyA', 'ArrowLeft') + stick.x
+    const z = pressed('KeyS', 'ArrowDown') - pressed('KeyW', 'ArrowUp') + stick.z
+    const len = Math.max(1, Math.hypot(x, z)),
+      speed = keys.has('ShiftLeft') || keys.has('ShiftRight') ? 2.92 : walkSpeed
+    let dx = ((x * Math.cos(pose.yaw) + z * Math.sin(pose.yaw)) * speed) / len
+    let dz = ((z * Math.cos(pose.yaw) - x * Math.sin(pose.yaw)) * speed) / len
+    const wp = path[0]
+    if (wp) {
+      const a = wp.x - pose.x,
+        b = wp.z - pose.z,
+        d = Math.hypot(a, b)
+      if (d < 0.07) path.shift()
+      const f = Math.min(5, walkSpeed / Math.max(0.001, d))
+      dx = a * f
+      dz = b * f
+    }
+    const k = damp(dt, wp ? 18 : dx || dz ? 10 : 14)
+    vx += (dx - vx) * k
+    vz += (dz - vz) * k
+    if (!wp && !dx && !dz && Math.hypot(vx, vz) < 0.009) {
+      vx = vz = 0
+    }
+    if (!vx && !vz && !dx && !dz && !wp && !wasWalking) return false
+    const ox = pose.x,
+      oz = pose.z
+    collision.move(pose, vx * dt, vz * dt)
+    const moved = Math.hypot(pose.x - ox, pose.z - oz)
+    if (moved < 0.00001 && dt > 0 && wp) path = []
+    distance += moved
+    const stride = speed > 2 ? 0.94 : 0.713
+    if (distance > stride) {
+      distance %= stride
+      foot *= -1
+      sound('step', 0.13 * foot, Math.abs(pose.x) < 1 && Math.abs(pose.z) < 1.26)
+    }
+    bob = reduced.matches ? 0 : Math.sin((Math.PI * distance) / stride) ** 2 * Math.min(0.003, moved * 0.16)
+    wasWalking = !!(vx || vz || dx || dz || path.length)
+    if (moved > 0.000001 || !wasWalking) needs = true
+    if (!wp && (dx || dz))
+      for (const s of world.spots) {
+        if (!world.b.doors.has(s.id)) continue
+        const xx = s.x - pose.x,
+          zz = s.z - pose.z
+        if (Math.hypot(xx, zz) < 0.325 && xx * dx + zz * dz > 0.18 && (!world.hall || suites.has(s.id))) {
+          halt()
+          open(s.id)
+          break
+        }
+      }
+    return wasWalking
+  }
+  function proximity() {
+    if (!world) return
+    let value = '',
+      best = world.hall ? 1.19 : 1.35
+    for (const s of world.spots) {
+      if (s.id === 'delivery' && !active.exhibits.waiting) continue
+      const dx = s.x - pose.x,
+        dz = s.z - pose.z
+      const d = Math.hypot(dx, dz)
+      const front = (-Math.sin(pose.yaw) * dx - Math.cos(pose.yaw) * dz) / Math.max(d, 0.001)
+      const score = d - 0.18 * front
+      if (score < best && front > -0.07) {
+        best = score
+        value = s.id
+      }
+    }
+    if (closest !== value) {
+      closest = value
+      near(value)
+    }
+  }
+  // Sample the browser clock only while a tester has the HUD on in TV mode.
+  // This never requests a WebGL draw or reads a cross-origin video frame.
+  function tickUI(now: number) {
+    if (disposed || document.hidden || stats.hidden || !pending.effects.tv) {
+      probe = 0
+      return
+    }
+    if (!uiStart) uiStart = now
+    else uiFrames++
+    const elapsed = now - uiStart
+    if (elapsed >= 1000) {
+      uiHz = Math.round((uiFrames * 1000) / elapsed)
+      uiStart = now
+      uiFrames = 0
+      if (!raf) report(now, true)
+    }
+    probe = requestAnimationFrame(tickUI)
+  }
+  function updateProbe() {
+    const enabled = pending.effects.tv && !document.hidden && !stats.hidden
+    if (enabled && !probe) probe = requestAnimationFrame(tickUI)
+    if (!enabled && probe) {
+      cancelAnimationFrame(probe)
+      probe = uiStart = uiFrames = uiHz = 0
+    }
+  }
+  function report(now: number, idle = false) {
+    if (stats.hidden || !world) return
+    if (!idle && now - statTime < 260) return
+    statTime = now
+    const shadowBytes = sun.shadow.map ? sun.shadow.mapSize.x * sun.shadow.mapSize.y * 8 : 0
+    const bytes = world.b.mat.bytes
+    const hz = idle ? 'IDLE' : q.fps ? String(q.fps) + ' FPS' : '… FPS'
+    stats.textContent =
+      hz +
+      '   /   ' +
+      lastCalls +
+      ' calls   /   ' +
+      tri +
+      ' tris\nDPR ' +
+      ratio.toFixed(2) +
+      '   ·   ' +
+      (bytes / 1048576).toFixed(2) +
+      ' MiB   ·   T' +
+      q.tier +
+      '\n3D ' +
+      readyMs +
+      ' ms' +
+      (uiHz ? '   ·   UI ' + uiHz + ' Hz' : '')
+    Object.assign(stats.dataset, {
+      calls: lastCalls,
+      readyMs,
+      uiHz,
+      triangles: tri,
+      bytes,
+      shadowBytes,
+      ratio,
+      quality: q.tier,
+      x: pose.x.toFixed(3),
+      y: pose.y.toFixed(3),
+      z: pose.z.toFixed(3),
+      yaw: pose.yaw.toFixed(3),
+      pitch: pose.pitch.toFixed(3),
+      room: keyOf(active),
+      fps: idle ? 'idle' : q.fps,
+      shadows: sun.castShadow,
+      frames: renderer.info.render.frame,
+    })
+  }
+  function draw(now: number) {
+    if (!world) return
+    cam.position.set(pose.x, pose.y + bob, pose.z)
+    cam.rotation.set(pose.pitch, pose.yaw, 0)
+    const angle =
+      pose.fov + (entering ? Math.min(2, 70 - pose.fov) * (1 - ease(limit(travel / 0.42, 0, 1))) : 0)
+    if (cam.fov !== angle) {
+      cam.fov = angle
+      cam.updateProjectionMatrix()
+    }
+    world.b.stand.visible = !pending.effects.held
+    world.b.display.visible = !seated || !!cameraMove
+    world.b.mat.tint('wand', target.set(pending.effects.stickColor))
+    world.b.mat.tint('tvLight', ambient)
+    renderer.render(scene, cam)
+    lastCalls = renderer.info.render.calls
+    tri = renderer.info.render.triangles
+    if (!seated && !leaving && !cameraMove) proximity()
+    needs = false
+    if (!host.dataset.ready) {
+      readyMs = Math.round(performance.now() - startedAt)
+      host.dataset.ready = 'true'
+    }
+    report(now)
+  }
+  function frame(now: number) {
+    raf = 0
+    if (disposed || !world || !width || !height || document.hidden) return
     try {
-      privateFrames.forEach((m) => (m.visible = false))
-      renderer.render(scene, camera)
+      const elapsed = previous ? (now - previous) * 0.001 : 1 / 60
+      const dt = limit(elapsed, 0, 0.125)
+      previous = now
+      let run = false
+      if (leaving) {
+        travel += elapsed
+        const t = reduced.matches ? 1 : ease(limit(travel / (hinge ? 0.33 : 0.18), 0, 1))
+        if (hinge) {
+          hinge.rotation.y = -t * angle
+          renderer.shadowMap.needsUpdate = sun.castShadow
+        }
+        canvas.style.opacity = String(1 - t * t)
+        needs = run = true
+        if (t >= 1) {
+          hinge = undefined
+          leaving = false
+          replace(pending)
+          if (!entering) canvas.style.opacity = '1'
+        }
+      }
+      if (entering) {
+        travel += elapsed
+        const t = ease(limit(travel / 0.42, 0, 1))
+        canvas.style.opacity = String(0.13 + 0.87 * t)
+        needs = run = true
+        if (t === 1) entering = false
+      }
+      if (arrange > 0) {
+        arrange = Math.max(0, arrange - elapsed)
+        const offset = 0.028 * Math.sin(arrange * 15) * arrange
+        world.b.pictures.position.y = world.b.privateLayer.position.y = offset
+        needs = run = true
+      }
+      if (!leaving) {
+        beginMove()
+        if (cameraMove) {
+          const m = cameraMove
+          m.t = reduced.matches ? 1 : Math.min(1, m.t + elapsed / 0.73)
+          Object.assign(pose, planPose(m.from, m.to, ease(m.t)))
+          if (m.t === 1) {
+            cameraMove = undefined
+            if (!seated) prior = undefined
+          }
+          needs = run = true
+        } else run = updateMovement(dt) || run
+      }
+      target.set(seated ? pending.effects.ambient : '#211b13')
+      if (
+        Math.abs(ambient.r - target.r) + Math.abs(ambient.g - target.g) + Math.abs(ambient.b - target.b) >
+        0.007
+      ) {
+        ambient.lerp(target, reduced.matches ? 1 : damp(dt, 8))
+        needs = run = true
+      }
+      if (needs) {
+        if (lastSample && (wasWalking || control.looking()) && !leaving && !entering)
+          q.sample((now - lastSample) * 0.001)
+        lastSample = wasWalking || control.looking() ? now : 0
+        applyProfile()
+        draw(now)
+      } else lastSample = 0
+      if (run) wake()
+      else {
+        previous = 0
+        if (!control.looking()) {
+          lastSample = 0
+          q.reset()
+        }
+        if (!stats.hidden || control.looking()) {
+          clearTimeout(idleTimer)
+          idleTimer = window.setTimeout(() => {
+            if (!raf && !disposed) {
+              q.reset()
+              lastSample = 0
+              report(performance.now(), true)
+            }
+          }, 300)
+        }
+      }
+    } catch {
+      error()
+    }
+  }
+  function countTime() {
+    const now = performance.now(),
+      tier = q.tier
+    if (foreground) q.elapsed += Math.max(0, now - foreground) / 1000
+    foreground = document.hidden ? 0 : now
+    if (q.tier !== tier) redraw()
+  }
+  const time = window.setInterval(countTime, 15000)
+  function visibility() {
+    updateProbe()
+    countTime()
+    halt()
+    q.reset()
+    previous = lastSample = 0
+    if (document.hidden) {
+      cancelAnimationFrame(raf)
+      raf = 0
+    } else redraw()
+  }
+  function capture(c: HTMLCanvasElement) {
+    if (!world || disposed) throw Error('Room not ready')
+    // A quick tap on the photo zone may overtake a door transition.
+    if (leaving) {
+      hinge = undefined
+      leaving = false
+      replace(pending)
+      entering = false
+      canvas.style.opacity = '1'
+      applyProfile()
+      draw(performance.now())
+    }
+    const layer = world.b.privateLayer
+    try {
+      layer.visible = false
+      renderer.render(scene, cam)
       c.width = canvas.width
       c.height = canvas.height
       c.getContext('2d')!.drawImage(canvas, 0, 0)
     } finally {
-      privateFrames.forEach((m) => (m.visible = true))
-      dirty = true
+      layer.visible = true
+      redraw()
     }
   }
-  canvas.addEventListener('webglcontextlost', fail)
-  raf = requestAnimationFrame(tick)
-  return () => {
-    delete data.snapshot.capture
+  function dispose() {
+    if (disposed) return
+    disposed = true
+    delete initial.snapshot.capture
+    delete host.dataset.ready
+    clearInterval(time)
+    clearTimeout(idleTimer)
     cancelAnimationFrame(raf)
+    cancelAnimationFrame(probe)
     observer.disconnect()
-    window.removeEventListener('keydown', key)
-    window.removeEventListener('keyup', key)
-    window.removeEventListener('blur', blur)
-    canvas.removeEventListener('webglcontextlost', fail)
-    const mats = new Set<T.Material>(materials.values())
-    const geometries = new Set<T.BufferGeometry>([boxGeometry, round])
-    scene.traverse((o) => {
-      if (o instanceof T.Mesh) {
-        geometries.add(o.geometry)
-        mats.add(o.material)
-      }
-    })
-    geometries.forEach((g) => g.dispose())
-    mats.forEach((m) => m.dispose())
-    textures.forEach((t) => t.dispose())
-    textures.clear()
+    control.dispose()
+    document.removeEventListener('visibilitychange', visibility)
+    canvas.removeEventListener('webglcontextlost', error)
+    world?.b.dispose()
+    finishes.dispose()
+    world = undefined
+    scene.clear()
+    sun.shadow.dispose()
     renderer.dispose()
     renderer.forceContextLoss()
     canvas.remove()
+    stats.remove()
   }
+  function error() {
+    dispose()
+    fail()
+  }
+  try {
+    initial.snapshot.capture = capture
+    canvas.addEventListener('webglcontextlost', error)
+    document.addEventListener('visibilitychange', visibility)
+    observer.observe(host)
+    resize()
+    replace(initial)
+    sync(initial)
+    // Submit the first full frame before unrelated page hydration can delay the next rAF.
+    cancelAnimationFrame(raf)
+    raf = 0
+    entering = false
+    frame(performance.now())
+    if (disposed) throw Error('HAUS first frame unavailable')
+  } catch (e) {
+    dispose()
+    throw e
+  }
+  return { sync, dispose }
 }

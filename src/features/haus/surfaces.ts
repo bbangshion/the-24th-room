@@ -1,0 +1,568 @@
+import * as T from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { limit, type Obstacle } from './motion'
+export type Paint = CanvasRenderingContext2D
+type Colour = T.ColorRepresentation
+type Kind =
+  | 'lime'
+  | 'linen'
+  | 'timber'
+  | 'planks'
+  | 'matte'
+  | 'brass'
+  | 'ink'
+  | 'paper'
+  | 'photo'
+  | 'shade'
+  | 'halo'
+  | 'tvLight'
+  | 'bulb'
+  | 'wand'
+type Options = { x?: number; y?: number; z?: number; rx?: number; ry?: number; rz?: number }
+type Rect = [number, number, number, number]
+export function random(seed: number) {
+  return () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return seed / 4294967296
+  }
+}
+export function plane(w: number, h: number) {
+  const el = document.createElement('canvas')
+  el.width = w
+  el.height = h
+  // These are upload sources, never composited DOM layers. Use CPU backing
+  // so rasterising the paper atlas cannot stall WebGL's first shader query.
+  return el.getContext('2d', { willReadFrequently: true })!
+}
+
+function grain(kind: string) {
+  const rng = random(572),
+    floor = kind === 'planks',
+    wood = kind === 'timber' || floor
+  const w = floor ? 512 : wood ? 256 : 128,
+    h = floor ? 512 : 128,
+    c = plane(w, h)
+  const data = c.createImageData(w, h),
+    pixels = data.data
+  const levels = Array.from({ length: 32 }, () => rng() * 16)
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const offset = (y * w + x) * 4
+      let v = 244 + (rng() - 0.5) * (kind === 'linen' ? 30 : 15)
+      if (wood) {
+        const bend = y + Math.sin(x * 0.02454 + y * 0.02) * 1.7 + Math.sin(x * 0.049 - y * 0.03) * 0.65
+        v =
+          239 +
+          (rng() - 0.5) * 15 -
+          4 * Math.sin(bend * 1.8) -
+          4 * Math.sin(bend * 4.8) -
+          4 * Math.sin(bend * 0.39)
+        if (floor) {
+          const row = y >> 6,
+            seam = (x + ((row * 111) % 256)) % 256
+          v -= levels[row * 2 + Math.floor(seam / 128)] * 0.59
+          if (y % 64 === 0 || seam === 0) v *= 0.74
+          if (y % 64 === 1 || seam === 1) v += 8
+        }
+      } else if (kind === 'linen') v -= ((x + y) % 2) * 13 + Math.sin(x * 1.57) * 6
+      pixels[offset] = pixels[offset + 1] = pixels[offset + 2] = v
+      pixels[offset + 3] = 255
+    }
+  c.putImageData(data, 0, 0)
+  return c
+}
+function soft() {
+  const c = plane(96, 96)
+  const g = c.createRadialGradient(48, 48, 0, 48, 48, 48)
+  for (const [s, a] of [
+    [0, 1],
+    [0.38, 0.75],
+    [0.69, 0.26],
+    [0.91, 0.04],
+    [1, 0],
+  ])
+    g.addColorStop(s, 'rgba(255,255,255,' + a + ')')
+  c.fillStyle = g
+  c.fillRect(0, 0, 96, 96)
+  return c
+}
+// Pack labels into one page. The separate photo atlas is allocated only when needed.
+class Page {
+  x = 2
+  y = 2
+  line = 0
+  ctx: Paint
+  constructor(
+    public w: number,
+    public h: number,
+  ) {
+    this.ctx = plane(w, h)
+  }
+  alloc(w: number, h: number) {
+    if (this.x + w + 2 > this.w) {
+      this.x = 2
+      this.y += this.line + 4
+      this.line = 0
+    }
+    if (this.y + h + 2 > this.h) throw Error('HAUS print atlas overflow')
+    const x = this.x,
+      y = this.y
+    this.x += w + 4
+    this.line = Math.max(h, this.line)
+    const rect: Rect = [(x + 0.5) / this.w, 1 - (y + h - 0.5) / this.h, (w - 1) / this.w, (h - 1) / this.h]
+    return {
+      rect,
+      paint: (draw: (c: Paint, w: number, h: number) => void) => {
+        const c = this.ctx
+        c.save()
+        c.translate(x, y)
+        c.beginPath()
+        c.rect(0, 0, w, h)
+        c.clip()
+        draw(c, w, h)
+        c.restore()
+      },
+    }
+  }
+}
+export class Surfaces {
+  readonly paper = new Page(1024, 512)
+  photos?: Page
+  private maps = new Map<string, T.CanvasTexture>()
+  private mats = new Map<Kind, T.Material>()
+  private loads = new Set<HTMLImageElement>()
+  disposed = false
+  bytes = 0
+  constructor(
+    public day: boolean,
+    private redraw: () => void,
+  ) {}
+  // Reuse the same grain, label sheet and shader programs across room changes.
+  // Drop the previous photos entirely, without retaining private pixels on the GPU.
+  beginRoom(day: boolean) {
+    this.day = day
+    this.cancelLoads()
+    const photo = this.maps.get('photo')
+    if (photo) {
+      this.bytes -= photo.image.width * photo.image.height * 4
+      photo.dispose()
+      photo.image.width = photo.image.height = 1
+      this.maps.delete('photo')
+      this.mats.get('photo')?.dispose()
+      this.mats.delete('photo')
+    }
+    this.photos = undefined
+    const p = this.paper
+    p.x = p.y = 2
+    p.line = 0
+    p.ctx.clearRect(0, 0, p.w, p.h)
+    const tex = this.maps.get('paper')
+    if (tex) tex.needsUpdate = true
+  }
+  private texture(kind: string, ctx: Paint, mip = true) {
+    const stored = this.maps.get(kind)
+    if (stored) return stored
+    const map = new T.CanvasTexture(ctx.canvas)
+    map.colorSpace = T.SRGBColorSpace
+    if (mip) {
+      map.wrapS = map.wrapT = T.RepeatWrapping
+      map.anisotropy = 2
+    } else {
+      map.generateMipmaps = false
+      map.minFilter = T.LinearFilter
+    }
+    this.maps.set(kind, map)
+    let { width: w, height: h } = ctx.canvas
+    for (;;) {
+      this.bytes += w * h * 4
+      if (!mip || (w === 1 && h === 1)) break
+      w = Math.max(1, w >> 1)
+      h = Math.max(1, h >> 1)
+    }
+    return map
+  }
+  material(k: Kind) {
+    const old = this.mats.get(k)
+    if (old) return old
+    let m: T.Material
+    if (k === 'shade' || k === 'halo' || k === 'tvLight') {
+      const opacity = k === 'shade' ? 0.62 : k === 'halo' ? 0.42 : 0.26
+      m = new T.MeshBasicMaterial({
+        map: this.maps.get('soft') ?? this.texture('soft', soft(), false),
+        vertexColors: true,
+        transparent: true,
+        depthWrite: false,
+        opacity,
+        blending: k === 'shade' ? T.NormalBlending : T.AdditiveBlending,
+      })
+    } else if (k === 'ink' || k === 'paper' || k === 'photo' || k === 'bulb' || k === 'wand') {
+      const map =
+        k === 'paper'
+          ? this.texture(k, this.paper.ctx, false)
+          : k === 'photo'
+            ? this.texture(k, this.photos!.ctx, false)
+            : null
+      m = new T.MeshBasicMaterial({ map, vertexColors: true, toneMapped: false })
+    } else {
+      const map = k === 'matte' || k === 'brass' ? null : this.texture(k, grain(k))
+      m = new T.MeshStandardMaterial({
+        map,
+        vertexColors: true,
+        roughness: { planks: 0.47, lime: 0.96, linen: 0.94, timber: 0.65, matte: 0.83, brass: 0.34 }[k],
+        metalness: k === 'brass' ? 0.44 : 0,
+      })
+    }
+    this.mats.set(k, m)
+    return m
+  }
+  tint(k: 'wand' | 'tvLight', color: T.Color) {
+    const mat = this.mats.get(k) as T.MeshBasicMaterial | undefined
+    if (mat) mat.color.copy(color)
+  }
+  photo(url: string, w: number, h: number, strip = false) {
+    const page = this.photos ?? (this.photos = new Page(768, 768))
+    const cell = page.alloc(w, h)
+    cell.paint((c, W, H) => {
+      c.fillStyle = '#c2ad91'
+      c.fillRect(0, 0, W, H)
+    })
+    if (!url || url.startsWith('private:')) return cell.rect
+    const im = new Image()
+    im.crossOrigin = 'anonymous'
+    im.decoding = 'async'
+    this.loads.add(im)
+    im.onerror = () => this.loads.delete(im)
+    im.onload = () => {
+      this.loads.delete(im)
+      if (this.disposed || !im.naturalWidth) return
+      cell.paint((c, W, H) => {
+        const n = strip ? 4 : 1,
+          b = H / n,
+          ratio = Math.max(W / im.naturalWidth, b / im.naturalHeight)
+        const sw = W / ratio,
+          sh = b / ratio
+        for (let j = 0; j < n; j++)
+          c.drawImage(
+            im,
+            (im.naturalWidth - sw) / 2,
+            (im.naturalHeight - sh) * 0.36,
+            sw,
+            sh,
+            0,
+            j * b,
+            W,
+            b - (strip ? 2 : 0),
+          )
+      })
+      const tex = this.maps.get('photo')
+      if (tex) tex.needsUpdate = true
+      this.redraw()
+    }
+    im.src = url
+    return cell.rect
+  }
+  private cancelLoads() {
+    for (const im of this.loads) {
+      im.onload = im.onerror = null
+      im.removeAttribute('src')
+    }
+    this.loads.clear()
+  }
+  dispose() {
+    this.disposed = true
+    this.cancelLoads()
+    this.maps.forEach((tex) => {
+      tex.dispose()
+      tex.image.width = 1
+      tex.image.height = 1
+    })
+    this.mats.forEach((mat) => mat.dispose())
+    this.maps.clear()
+    this.mats.clear()
+  }
+}
+type Stream = { p: number[]; n: number[]; uv: number[]; rgb: number[]; faces: number[] }
+type Modulate = (x: number, y: number, z: number) => number
+const WHITE = '#ffffff'
+// Bake transforms, UVs and per-vertex occlusion once. Each surface in a rigid batch
+// is a single indexed draw. Object selection uses separate CPU boxes, never GPU IDs.
+export class Batch {
+  private streams = new Map<T.Group, Map<Kind, Stream>>()
+  private source = new Map<string, T.BufferGeometry>()
+  private basis = new T.Matrix4()
+  private group: T.Group
+  readonly root = new T.Group()
+  readonly privateLayer = new T.Group()
+  readonly stand = new T.Group()
+  readonly doors = new Map<string, T.Group>()
+  readonly hits: { id: string; box: T.Box3 }[] = []
+  readonly obstacles: Obstacle[] = []
+  readonly pictures = new T.Group()
+  readonly geometry: T.BufferGeometry[] = []
+  readonly display = new T.Group()
+  constructor(readonly mat: Surfaces) {
+    this.group = this.root
+    this.root.add(this.privateLayer, this.stand, this.pictures, this.display)
+  }
+  at(o: Options, draw: () => void) {
+    const old = this.basis
+    this.basis = old
+      .clone()
+      .multiply(
+        new T.Matrix4()
+          .makeRotationFromEuler(new T.Euler(o.rx || 0, o.ry || 0, o.rz || 0, 'YXZ'))
+          .setPosition(o.x || 0, o.y || 0, o.z || 0),
+      )
+    draw()
+    this.basis = old
+  }
+  inGroup(group: T.Group, draw: () => void) {
+    const old = this.group
+    this.group = group
+    draw()
+    this.group = old
+  }
+  pivot(id: string, x: number, z: number, draw: () => void) {
+    const hinge = new T.Group()
+    hinge.position.set(x, 0, z).applyMatrix4(this.basis)
+    hinge.userData.inward = new T.Vector3(0, 0, 1).transformDirection(this.basis)
+    this.root.add(hinge)
+    this.doors.set(id, hinge)
+    const old = this.basis
+    this.basis = old.clone()
+    this.basis.elements[12] -= hinge.position.x
+    this.basis.elements[14] -= hinge.position.z
+    this.inGroup(hinge, draw)
+    this.basis = old
+  }
+  hit(id: string, x: number, y: number, z: number, w: number, h: number, d: number, solid = false) {
+    const box = new T.Box3()
+      .setFromCenterAndSize(new T.Vector3(x, y, z), new T.Vector3(w, h, d))
+      .applyMatrix4(this.basis)
+    if (id) this.hits.push({ id, box })
+    if (solid)
+      this.obstacles.push({
+        x: (box.min.x + box.max.x) / 2,
+        z: (box.min.z + box.max.z) / 2,
+        w: box.max.x - box.min.x,
+        d: box.max.z - box.min.z,
+      })
+  }
+  shape(key: string, make: () => T.BufferGeometry) {
+    let geo = this.source.get(key)
+    if (!geo) this.source.set(key, (geo = make()))
+    return geo
+  }
+  add(
+    g: T.BufferGeometry,
+    k: Kind,
+    c: Colour,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    uv?: Rect,
+    light?: Modulate,
+  ) {
+    let batch = this.streams.get(this.group)
+    if (!batch) this.streams.set(this.group, (batch = new Map()))
+    let stream = batch.get(k)
+    if (!stream) batch.set(k, (stream = { p: [], n: [], uv: [], rgb: [], faces: [] }))
+    const v = new T.Vector3(),
+      normal = new T.Vector3()
+    const m = this.basis.clone().multiply(new T.Matrix4().makeScale(w, h, d).setPosition(x, y, z))
+    const nm = new T.Matrix3().getNormalMatrix(m)
+    const offset = stream.p.length / 3,
+      { position, normal: n, uv: t } = g.attributes
+    const col = new T.Color(c)
+    const tiling =
+      k === 'planks' ? 0.58 : k === 'timber' ? 1.45 : k === 'linen' ? 3.8 : k === 'lime' ? 2.2 : 0
+    const vertical = k === 'timber' && h > w * 1.8
+    for (let i = 0; i < position.count; i++) {
+      v.fromBufferAttribute(position, i).applyMatrix4(m)
+      normal.fromBufferAttribute(n, i).applyNormalMatrix(nm)
+      const gain = light ? light(v.x, v.y, v.z) : 1
+      stream.p.push(v.x, v.y, v.z)
+      stream.n.push(normal.x, normal.y, normal.z)
+      stream.rgb.push(col.r * gain, col.g * gain, col.b * gain)
+      let u = t.getX(i),
+        b = t.getY(i)
+      if (uv) {
+        u = uv[0] + u * uv[2]
+        b = uv[1] + b * uv[3]
+      } else if (tiling) {
+        const a = (Math.abs(n.getX(i)) > 0.7 ? d : w) * u,
+          e = (Math.abs(n.getY(i)) > 0.7 ? d : h) * b
+        u = (vertical ? e : a) * tiling + x * 0.36
+        b = (vertical ? a : e) * tiling * (k === 'timber' ? 2 : 1) + z * 0.46
+      }
+      stream.uv.push(u, b)
+    }
+    const idx = g.index
+    for (let i = 0; i < (idx?.count ?? position.count); i++)
+      stream.faces.push(offset + (idx ? idx.getX(i) : i))
+  }
+  box(
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    c: Colour,
+    k: Kind = 'matte',
+    radius = 0,
+  ) {
+    if (radius) {
+      const key = [w, h, d, radius].join()
+      const geo = this.shape(key, () => new RoundedBoxGeometry(w, h, d, radius > 0.05 ? 2 : 1, radius))
+      this.add(geo, k, c, x, y, z, 1, 1, 1)
+    } else
+      this.add(
+        this.shape('box', () => new T.BoxGeometry()),
+        k,
+        c,
+        x,
+        y,
+        z,
+        w,
+        h,
+        d,
+      )
+  }
+  lathe(
+    x: number,
+    y: number,
+    z: number,
+    r: number,
+    h: number,
+    c: Colour,
+    k: Kind = 'matte',
+    top = 1,
+    n = 18,
+  ) {
+    this.add(
+      this.shape('c' + top + '-' + n, () => new T.CylinderGeometry(top, 1, 1, n)),
+      k,
+      c,
+      x,
+      y,
+      z,
+      r,
+      h,
+      r,
+    )
+  }
+  oval(x: number, y: number, z: number, w: number, h: number, d: number, c: Colour, k: Kind = 'matte') {
+    this.add(
+      this.shape('oval', () => new T.SphereGeometry(0.5, 12, 9)),
+      k,
+      c,
+      x,
+      y,
+      z,
+      w,
+      h,
+      d,
+    )
+  }
+  line(points: number[][], r: number, c: Colour, k: Kind = 'matte') {
+    const path = new T.CatmullRomCurve3(points.map(([x, y, z]) => new T.Vector3(x, y, z)))
+    const g = new T.TubeGeometry(path, Math.max(6, points.length * 3), r, 6, false)
+    this.add(g, k, c, 0, 0, 0, 1, 1, 1)
+    g.dispose()
+  }
+  face(
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    k: Kind,
+    c: Colour = WHITE,
+    uv?: Rect,
+    light?: Modulate,
+  ) {
+    const a = light ? Math.ceil(w * 6) : 1,
+      b = light ? Math.ceil(h * 6) : 1
+    this.add(
+      this.shape('p' + a + ':' + b, () => new T.PlaneGeometry(1, 1, a, b)),
+      k,
+      c,
+      x,
+      y,
+      z,
+      w,
+      h,
+      1,
+      uv,
+      light,
+    )
+  }
+  contact(x: number, z: number, w: number, d: number, y = 0.005) {
+    this.at({ x, y, z, rx: -Math.PI / 2 }, () => this.face(0, 0, 0, w, d, 'shade', '#301b0d'))
+  }
+  print(
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    pw: number,
+    ph: number,
+    draw: (c: Paint, w: number, h: number) => void,
+  ) {
+    const cell = this.mat.paper.alloc(pw, ph)
+    cell.paint(draw)
+    this.face(x, y, z, w, h, 'paper', this.mat.day ? '#fffaf1' : '#e9cfb2', cell.rect)
+  }
+  finish() {
+    for (const [group, materials] of this.streams)
+      for (const [k, s] of materials) {
+        const g = new T.BufferGeometry()
+        g.setAttribute('position', new T.Float32BufferAttribute(s.p, 3))
+        g.setAttribute('normal', new T.Float32BufferAttribute(s.n, 3))
+        g.setAttribute('uv', new T.Float32BufferAttribute(s.uv, 2))
+        g.setAttribute('color', new T.Float32BufferAttribute(s.rgb, 3))
+        g.setIndex(s.faces)
+        g.computeBoundingSphere()
+        const mesh = new T.Mesh(g, this.mat.material(k))
+        mesh.castShadow = ['timber', 'matte', 'linen', 'brass'].includes(k)
+        mesh.receiveShadow = mesh.castShadow || k === 'planks' || k === 'lime'
+        mesh.frustumCulled = true
+        mesh.matrixAutoUpdate = false
+        group.add(mesh)
+        this.geometry.push(g)
+      }
+    this.streams.clear()
+    this.source.forEach((g) => g.dispose())
+    this.source.clear()
+  }
+  dispose() {
+    this.geometry.forEach((g) => g.dispose())
+    this.source.forEach((g) => g.dispose())
+    this.root.clear()
+  }
+}
+// An indirect fill gradient at the joints and a local pool below each fixture.
+export function bounce(w: number, d: number, day: boolean, fixtures: number[][], hall: boolean): Modulate {
+  return (x, y, z) => {
+    const shortest = Math.min(w - Math.abs(x), d - Math.abs(z))
+    const vertical = y > 0.002 && y < 2.577
+    const edge = vertical
+      ? Math.min(y, 2.58 - y, Math.abs(x) > w - 0.001 ? d - Math.abs(z) : w - Math.abs(x))
+      : shortest
+    let v = (0.58 + 0.42 * limit(edge / 0.34, 0, 1)) * (day ? 0.97 : 0.69)
+    if (day && !hall) {
+      v += 0.3 * limit(0.45 - x / w, 0, 1)
+      if (y < 0.01 && z - x * 0.6 > -0.86 && z - x * 0.6 < 1.15 && x < 0.86) v += 0.46
+    }
+    for (const [fx, fy, fz, gain] of fixtures) {
+      const r = (x - fx) ** 2 + ((y - fy) * 0.87) ** 2 + (z - fz) ** 2
+      if (r < 3.6) v += gain * (day ? 0.54 : 1) * Math.exp(-r * 2.2)
+    }
+    return v
+  }
+}
