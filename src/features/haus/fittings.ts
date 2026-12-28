@@ -1,3 +1,4 @@
+import { deck, H } from './skyline'
 import * as T from 'three'
 import { Batch, bounce, plane, random, type Paint } from './surfaces'
 export const walnut = '#74523c',
@@ -149,11 +150,21 @@ export function outlet(b: Batch, x: number, y: number) {
   }
 }
 export function windowBay(b: Batch, w: number) {
-  const day = b.mat.day
   b.box(0, 1.44, 0.032, w + 0.17, 1.76, 0.062, walnut, 'timber')
-  b.print(0, 1.44, 0.068, w, 1.62, 360, 240, (c, W, H) => vista(c, W, H, day, true))
+  b.face(0, 1.44, 0.068, w, 1.62, 'seoul')
+  b.hit('seoul', 0, 1.44, 0.081, w, 1.62, 0.062)
+  for (const i of [0, 1]) {
+    b.face(
+      0,
+      1.44 + (0.5 - deck[i] / H) * 1.62,
+      0.069 + i * 0.0005,
+      w,
+      (28 / H) * 1.62,
+      i ? 'lane1' : 'lane0',
+    )
+  }
   for (const x of [-w / 2, -w * 0.082, w / 2]) b.box(x, 1.44, 0.085, 0.046, 1.67, 0.05, '#584638', 'timber')
-  b.box(0, 1.94, 0.086, w, 0.035, 0.05, '#584638', 'timber')
+  b.box(0, 2.125, 0.086, w, 0.035, 0.05, '#584638', 'timber')
   b.box(0, 0.61, 0.096, w + 0.24, 0.068, 0.205, oak, 'timber')
   b.box(0, 2.35, 0.165, w + 0.64, 0.028, 0.028, bronze, 'brass')
   for (const side of [-1, 1]) {

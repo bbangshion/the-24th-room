@@ -1,3 +1,6 @@
+import { CreatorPhone, SeoulView } from './WindowSeat'
+import { Journal } from './Journal'
+import { editions } from './folio'
 import { isAudible, soundPreference, sound, stopSound, unlock } from './foley'
 import type { SceneData, Engine } from './scene'
 import { Gallery } from './Gallery'
@@ -233,7 +236,16 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             ? '발매 음반'
             : '') ||
     spots.find((s) => s.id === panel)?.title ||
-    ({ capture: '포토존', book: '방명록', hunt: 'Signal Hunt' } as Record<string, string>)[panel] ||
+    (
+      {
+        creator: '제작자 휴대폰',
+        seoul: '서울 창가',
+        journal: '활동 기록',
+        capture: '포토존',
+        book: '방명록',
+        hunt: 'Signal Hunt',
+      } as Record<string, string>
+    )[panel] ||
     'HAUS'
   return (
     <dialog
@@ -349,6 +361,11 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
           </button>
         </div>
         <div className="hsRow" ref={strip}>
+          {theme && editions[theme.memberId] && (
+            <button onClick={() => show('journal')}>{theme.memberId} 활동 기록</button>
+          )}
+          {room === 'mine' && <button onClick={() => show('creator')}>휴대폰</button>}
+          <button onClick={() => show('seoul')}>서울 창가</button>
           {room === 'gallery' && (
             <>
               <button onClick={() => turn('albums')}>음반 벽</button>
@@ -364,6 +381,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
           )}
           {room === 'lobby' && <button onClick={() => show('book')}>방명록</button>}
           {room === 'mine' && <button onClick={() => show('capture')}>포토존</button>}
+          {room === 'lounge' && <button onClick={() => show('creator')}>휴대폰</button>}
           {spots
             .filter((s) => !(room === 'lobby' && s.id === 'gallery'))
             .map((s) => (
@@ -456,8 +474,14 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                   </p>
                 )}
               </>
+            ) : panel === 'seoul' ? (
+              <SeoulView day={e.day} />
+            ) : panel === 'creator' ? (
+              <CreatorPhone />
             ) : isGallery ? (
               <Gallery panel={panel} open={open} play={play} />
+            ) : panel === 'journal' && theme ? (
+              <Journal theme={theme} open={open} />
             ) : theme ? (
               <Suite theme={theme} panel={panel} play={play} open={open} />
             ) : panel === 'news' ? (

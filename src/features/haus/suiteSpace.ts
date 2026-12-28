@@ -1,3 +1,5 @@
+import { editions } from './folio'
+import { surround, journalTable } from './studios'
 import { Color } from 'three'
 import { currentPortrait } from '../../data/currentPortrait'
 import { asset } from '../../data/DataSyncService'
@@ -32,13 +34,16 @@ const plans = [
   ['shelf', 'linen', 'film', 'desk', 'arch', 'gallery'],
 ].flat()
 export function furnishSuite(b: Batch, t: MemberTheme, x: number, z: number) {
+  const e = editions[t.memberId]
+  if (e) journalTable(b, t, e)
   const n = Number(t.memberId.slice(1)) - 1,
     layout = plans[n],
-    a = t.accent,
-    base = t.wall
+    a = e?.cloth ?? t.accent,
+    base = e?.wall ?? t.wall
   const mirror = [1, -1, -1, 1, -1, 1][n % 6]
   const mat = new Color(a).lerp(new Color('#ccc0a7'), 0.22)
-  const wood = layout === 'desk' || layout === 'shelf' ? walnut : layout === 'arch' ? oak : '#584637'
+  const wood =
+    e?.wood ?? (layout === 'desk' || layout === 'shelf' ? walnut : layout === 'arch' ? oak : '#584637')
   const center =
     (
       { desk: -0.242, linen: 0.18, shelf: 0.296, film: -0.131, arch: 0, gallery: 0.322 } as Record<
@@ -60,14 +65,15 @@ export function furnishSuite(b: Batch, t: MemberTheme, x: number, z: number) {
   b.at({ x, ry: -half, z: 0.86 }, () => door(b, 'hall', 'HALL', t.color, true, '24'))
   b.at({ z: -z }, () => {
     const dark = layout === 'gallery' || layout === 'film' || layout === 'shelf'
-    b.box(0, 1.275, 0.013, x * 2 - 0.08, 2.45, 0.022, dark ? base : mat, cloth ? 'linen' : 'lime')
+    b.box(0, 1.275, 0.013, x * 2 - 0.08, 2.45, 0.022, e ? base : dark ? base : mat, cloth ? 'linen' : 'lime')
+    if (e) surround(b, e, center, y, pw, ph)
     if (layout === 'shelf' || layout === 'desk') {
       for (let i = 0; i < 24; i++)
         b.box(
           left * (1.895 - i * 0.052),
           1.297,
           0.037,
-          0.043,
+          0.031,
           2.38,
           0.039,
           i % 3 === 0 ? wood : '#89644b',
@@ -75,9 +81,9 @@ export function furnishSuite(b: Batch, t: MemberTheme, x: number, z: number) {
         )
     } else if (layout === 'arch') {
       b.at({ x: center, y: 1.519, z: 0.038, rx: half }, () =>
-        b.lathe(0, 0, 0, 0.824, 0.024, base, 'matte', 1, 40),
+        b.lathe(0, 0, 0, 0.824, 0.024, e.inset, 'matte', 1, 40),
       )
-      b.box(center, 0.876, 0.04, 1.648, 1.294, 0.03, base)
+      b.box(center, 0.876, 0.04, 1.648, 1.294, 0.03, e.inset)
     } else {
       for (const dx of [-1.76, -1.69, 1.69, 1.76]) b.box(dx, 1.32, 0.044, 0.021, 2.32, 0.018, wood, 'timber')
       b.box(0, 2.352, 0.044, 3.55, 0.019, 0.019, wood, 'timber')
@@ -238,18 +244,19 @@ export function furnishSuite(b: Batch, t: MemberTheme, x: number, z: number) {
     b.hit('portraits', 0, 0.997, 0.045, 1.07, 0.17, 0.04)
   })
   // Keep the centre and the door swing clear.
-  b.at({ x: -1.46, z: layout === 'desk' ? 0.167 : 0.81, ry: half + 0.18 }, () => {
-    b.contact(0, 0, 1.365, 1.143)
-    b.hit('', 0, 0.431, 0, 0.818, 0.862, 0.811, true)
-    for (const s of [-1, 1])
-      for (const f of [-1, 1]) b.lathe(s * 0.291, 0.152, f * 0.264, 0.026, 0.303, walnut, 'timber')
-    b.box(0, 0.35, 0, 0.78, 0.201, 0.705, base, 'linen', 0.068)
-    b.box(0, 0.422, 0.038, 0.712, 0.115, 0.635, a, 'linen', 0.049)
-    b.at({ rx: -0.135 }, () => b.box(0, 0.578, -0.296, 0.81, 0.632, 0.133, base, 'linen', 0.065))
-    b.at({ rx: -0.238, rz: -0.133 }, () =>
-      b.box(-0.091, 0.577, 0.064, 0.408, 0.372, 0.151, a, 'linen', 0.074),
-    )
-  })
-  rug(b, 0.026, 0.039, layout === 'desk' ? 1.823 : 2.31, 2.25, base)
+  if (!['daybed', 'moon', 'flowers', 'travel', 'library', 'mobile'].includes(e?.station))
+    b.at({ x: -1.46, z: layout === 'desk' ? 0.167 : 0.81, ry: half + 0.18 }, () => {
+      b.contact(0, 0, 1.365, 1.143)
+      b.hit('', 0, 0.431, 0, 0.818, 0.862, 0.811, true)
+      for (const s of [-1, 1])
+        for (const f of [-1, 1]) b.lathe(s * 0.291, 0.152, f * 0.264, 0.026, 0.303, walnut, 'timber')
+      b.box(0, 0.35, 0, 0.78, 0.201, 0.705, base, 'linen', 0.068)
+      b.box(0, 0.422, 0.038, 0.712, 0.115, 0.635, a, 'linen', 0.049)
+      b.at({ rx: -0.135 }, () => b.box(0, 0.578, -0.296, 0.81, 0.632, 0.133, base, 'linen', 0.065))
+      b.at({ rx: -0.238, rz: -0.133 }, () =>
+        b.box(-0.091, 0.577, 0.064, 0.408, 0.372, 0.151, a, 'linen', 0.074),
+      )
+    })
+  rug(b, 0.026, 0.039, layout === 'desk' ? 1.823 : 2.31, 2.25, e?.cloth ?? base)
   pendant(b, mirror * 1.096, -0.49, 2.207, layout === 'linen' ? 0.95 : 0.72)
 }

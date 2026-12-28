@@ -1,3 +1,4 @@
+import { phoneDock } from './creator'
 import { studioRail } from './joinery'
 import { recordCover } from './collection'
 import { asset } from '../../data/DataSyncService'
@@ -159,6 +160,7 @@ export function furnishStudio(b: Batch, data: SceneData, x: number, z: number) {
           col === 0 && row === 0 ? '#ae6550' : '#aaa696',
         )
     b.oval(-0.232, 0.8, 0.453, 0.062, 0.049, 0.093, cream)
+    phoneDock(b, 0.585, 0.771, 0.356)
     outlet(b, 0.52, 0.282)
     b.line(
       [

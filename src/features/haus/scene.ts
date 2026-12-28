@@ -481,6 +481,12 @@ export function mount(
       frames: renderer.info.render.frame,
     })
   }
+  // No second animation loop. While the camera is idle, request a low-cost
+  // traffic frame only for a visible window, never while watching TV.
+  let roadTimer = 0
+  const view = new T.Frustum(),
+    clip = new T.Matrix4(),
+    windowCenter = new T.Vector3()
   function draw(now: number) {
     if (!world) return
     cam.position.set(pose.x, pose.y + bob, pose.z)
@@ -495,7 +501,22 @@ export function mount(
     world.b.display.visible = !seated || !!cameraMove
     world.b.mat.tint('wand', target.set(pending.effects.stickColor))
     world.b.mat.tint('tvLight', ambient)
+    clearTimeout(roadTimer)
+    if (!reduced.matches) finishes.moveTraffic(now / 1000)
     renderer.render(scene, cam)
+    const glass = world.b.hits.find((h) => h.id === 'seoul')
+    if (
+      glass &&
+      !blocked() &&
+      !reduced.matches &&
+      !document.hidden &&
+      glass.box.getCenter(windowCenter).distanceToSquared(cam.position) < 36
+    ) {
+      clip.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)
+      if (view.setFromProjectionMatrix(clip).intersectsBox(glass.box)) {
+        roadTimer = window.setTimeout(redraw, q.tier > 0 || !pending.high ? 68 : 36)
+      }
+    }
     lastCalls = renderer.info.render.calls
     tri = renderer.info.render.triangles
     if (!seated && !leaving && !cameraMove) proximity()
@@ -642,6 +663,7 @@ export function mount(
     delete initial.snapshot.capture
     delete host.dataset.ready
     clearInterval(time)
+    clearTimeout(roadTimer)
     clearTimeout(idleTimer)
     cancelAnimationFrame(raf)
     cancelAnimationFrame(probe)

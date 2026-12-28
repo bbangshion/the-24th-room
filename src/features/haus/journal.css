@@ -1,0 +1,60 @@
+.hsJournal {
+  padding: 2px 2px 12px;
+}
+.hsJCover {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 15px;
+  background: #eee2cc;
+  color: #31271e;
+  border-radius: 5px;
+}
+.hsJCover img {
+  width: 35%;
+  aspect-ratio: 0.69;
+  object-fit: cover;
+  object-position: 50% 30%;
+  border: 4px solid #fffdf7;
+  box-shadow: 0 3px 7px #3a1b1033;
+  transform: rotate(-2deg);
+}
+.hs .hsJCover h2 {
+  font-size: 23px;
+  margin: 6px 0;
+  color: inherit;
+}
+.hs .hsJCover p {
+  color: #675341;
+}
+.hsJCover small {
+  font: 600 10px var(--sans);
+  letter-spacing: 1px;
+}
+.hs .hsJCover button {
+  margin: 3px 4px 2px 0;
+  background: #352e26;
+  color: #fff4e1;
+}
+.hs .hsJRecord {
+  display: grid;
+  grid-template-columns: 54px 1fr 10px;
+  gap: 14px;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--hl);
+  border-radius: 0;
+  padding: 11px 4px;
+}
+.hsJRecord img {
+  width: 54px;
+  height: 54px;
+}
+.hsJRecord small {
+  display: block;
+  margin-top: 4px;
+  color: #d6c4aa;
+}

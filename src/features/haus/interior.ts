@@ -1,3 +1,4 @@
+import { phoneDock } from './creator'
 import { foyer, listeningWall, sofaThrow } from './joinery'
 import { runner } from './weave'
 import { walls } from './walls'
@@ -33,7 +34,7 @@ import { furnishStudio } from './studioRoom'
 export function decorate(data: SceneData, finishes: Surfaces) {
   const { room, theme, day } = data,
     hall = room === 'hall' && !theme
-  finishes.beginRoom(day && !hall, room === 'mine')
+  finishes.beginRoom(day, room === 'mine')
   const b = new Batch(finishes)
   const dims = sizes[theme ? 'suite' : room],
     x = dims.width / 2,
@@ -274,6 +275,7 @@ function living(b: Batch, x: number, z: number) {
     b.box(0, 0.372, 0, 1.16, 0.046, 0.572, oak, 'timber', 0.021)
     for (const i of [-1, 1]) b.box(i * 0.437, 0.192, 0.01, 0.067, 0.365, 0.412, walnut, 'timber', 0.02)
     books(b, -0.31, 0.396, 0.065, 2)
+    phoneDock(b, -0.401, 0.396, -0.134)
     b.contact(-0.115, 0.116, 0.215, 0.221, 0.399)
     b.lathe(-0.115, 0.404, 0.116, 0.071, 0.011, '#714a35', 'timber')
     b.lathe(-0.115, 0.453, 0.116, 0.042, 0.089, cream, 'matte', 1.09)

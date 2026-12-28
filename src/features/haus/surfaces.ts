@@ -1,3 +1,4 @@
+import { panorama, traffic, lanePosition } from './skyline'
 import { lightProbe, relief } from './daylight'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -6,6 +7,9 @@ export type Paint = CanvasRenderingContext2D
 type Colour = T.ColorRepresentation
 type Kind =
   | 'runner'
+  | 'seoul'
+  | 'lane0'
+  | 'lane1'
   | 'lime'
   | 'linen'
   | 'timber'
@@ -170,6 +174,18 @@ export class Surfaces {
       this.probeKey = key
       for (const m of this.mats.values()) if (m instanceof T.MeshStandardMaterial && m.envMap) m.envMap = next
     }
+    if (this.day !== day) {
+      for (const k of ['seoul', 'lane0', 'lane1'] as const) {
+        const tex = this.maps.get(k)
+        if (tex) {
+          this.bytes -= tex.image.width * tex.image.height * 4
+          tex.dispose()
+          this.maps.delete(k)
+          this.mats.get(k)?.dispose()
+          this.mats.delete(k)
+        }
+      }
+    }
     this.day = day
     this.cancelLoads()
     const photo = this.maps.get('photo')
@@ -214,11 +230,22 @@ export class Surfaces {
   carpet(make: () => Paint) {
     if (!this.maps.has('runner')) this.texture('runner', make())
   }
+  moveTraffic(t: number) {
+    for (const i of [0, 1]) {
+      const map = this.maps.get('lane' + i)
+      if (map) map.offset.x = -lanePosition(i, t)
+    }
+  }
   material(k: Kind) {
     const old = this.mats.get(k)
     if (old) return old
     let m: T.Material
-    if (k === 'runner') {
+    if (k === 'seoul' || k === 'lane0' || k === 'lane1') {
+      const road = k !== 'seoul'
+      const map = this.texture(k, road ? traffic(this.day, k === 'lane0' ? 0 : 1) : panorama(this.day), false)
+      if (road) map.wrapS = T.RepeatWrapping
+      m = new T.MeshBasicMaterial({ map, toneMapped: false, transparent: road, depthWrite: !road })
+    } else if (k === 'runner') {
       m = new T.MeshStandardMaterial({ map: this.maps.get('runner'), roughness: 0.99, vertexColors: true })
     } else if (k === 'shade' || k === 'halo' || k === 'tvLight') {
       const opacity = k === 'shade' ? 0.62 : k === 'halo' ? 0.42 : 0.26
