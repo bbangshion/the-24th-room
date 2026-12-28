@@ -1,9 +1,11 @@
+import { lightProbe, relief } from './daylight'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { limit, type Obstacle } from './motion'
 export type Paint = CanvasRenderingContext2D
 type Colour = T.ColorRepresentation
 type Kind =
+  | 'runner'
   | 'lime'
   | 'linen'
   | 'timber'
@@ -44,7 +46,7 @@ function grain(kind: string) {
     c = plane(w, h)
   const data = c.createImageData(w, h),
     pixels = data.data
-  const levels = Array.from({ length: 32 }, () => rng() * 16)
+  const levels = Array.from({ length: 32 }, () => rng() * 27)
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       const offset = (y * w + x) * 4
@@ -59,12 +61,15 @@ function grain(kind: string) {
           4 * Math.sin(bend * 0.39)
         if (floor) {
           const row = y >> 6,
-            seam = (x + ((row * 111) % 256)) % 256
-          v -= levels[row * 2 + Math.floor(seam / 128)] * 0.59
+            offsetX = (x + ((row * 137) % 512)) % 512,
+            seam = offsetX % 256
+          v -= levels[row * 2 + Math.floor(offsetX / 256)] * 0.84
+          const ring = Math.hypot((seam - 116) * 0.28, (y % 64) - 32)
+          if (row % 3 === 1 && ring < 25) v -= Math.exp(-ring * 0.12) * (37 + 16 * Math.sin(ring * 2))
           if (y % 64 === 0 || seam === 0) v *= 0.74
           if (y % 64 === 1 || seam === 1) v += 8
         }
-      } else if (kind === 'linen') v -= ((x + y) % 2) * 13 + Math.sin(x * 1.57) * 6
+      } else if (kind === 'linen') v -= ((x + (y % 16 < 8 ? y : -y) + 128) % 4) * 7 + Math.sin(x * 1.57) * 7
       pixels[offset] = pixels[offset + 1] = pixels[offset + 2] = v
       pixels[offset + 3] = 255
     }
@@ -153,7 +158,18 @@ export class Surfaces {
   ) {}
   // Reuse the same grain, label sheet and shader programs across room changes.
   // Drop the previous photos entirely, without retaining private pixels on the GPU.
-  beginRoom(day: boolean) {
+  private probe?: T.DataTexture
+  private probeKey = ''
+  beginRoom(day: boolean, backWindow = false) {
+    const key = String(day) + String(backWindow)
+    if (key !== this.probeKey) {
+      const next = lightProbe(day, backWindow)
+      if (!this.probe) this.bytes += next.image.data.byteLength
+      this.probe?.dispose()
+      this.probe = next
+      this.probeKey = key
+      for (const m of this.mats.values()) if (m instanceof T.MeshStandardMaterial && m.envMap) m.envMap = next
+    }
     this.day = day
     this.cancelLoads()
     const photo = this.maps.get('photo')
@@ -195,11 +211,16 @@ export class Surfaces {
     }
     return map
   }
+  carpet(make: () => Paint) {
+    if (!this.maps.has('runner')) this.texture('runner', make())
+  }
   material(k: Kind) {
     const old = this.mats.get(k)
     if (old) return old
     let m: T.Material
-    if (k === 'shade' || k === 'halo' || k === 'tvLight') {
+    if (k === 'runner') {
+      m = new T.MeshStandardMaterial({ map: this.maps.get('runner'), roughness: 0.99, vertexColors: true })
+    } else if (k === 'shade' || k === 'halo' || k === 'tvLight') {
       const opacity = k === 'shade' ? 0.62 : k === 'halo' ? 0.42 : 0.26
       m = new T.MeshBasicMaterial({
         map: this.maps.get('soft') ?? this.texture('soft', soft(), false),
@@ -218,11 +239,23 @@ export class Surfaces {
             : null
       m = new T.MeshBasicMaterial({ map, vertexColors: true, toneMapped: false })
     } else {
-      const map = k === 'matte' || k === 'brass' ? null : this.texture(k, grain(k))
+      const base = k === 'matte' || k === 'brass' ? null : grain(k)
+      const map = base ? this.texture(k, base) : null
+      const normalMap = base
+        ? this.texture(
+            k + '-relief',
+            relief(base, k === 'linen' ? 0.012 : k === 'lime' ? 0.004 : k === 'timber' ? 0.006 : 0.0035),
+          )
+        : null
+      if (normalMap) normalMap.colorSpace = T.NoColorSpace
+      const polished = k === 'planks' || k === 'brass' || k === 'timber'
       m = new T.MeshStandardMaterial({
         map,
+        normalMap,
+        envMap: polished ? this.probe : null,
+        envMapIntensity: k === 'brass' ? 1.1 : k === 'timber' ? 0.38 : 0.54,
         vertexColors: true,
-        roughness: { planks: 0.47, lime: 0.96, linen: 0.94, timber: 0.65, matte: 0.83, brass: 0.34 }[k],
+        roughness: { planks: 0.365, lime: 0.96, linen: 0.94, timber: 0.545, matte: 0.83, brass: 0.34 }[k],
         metalness: k === 'brass' ? 0.44 : 0,
       })
     }
@@ -295,6 +328,7 @@ export class Surfaces {
       tex.image.height = 1
     })
     this.mats.forEach((mat) => mat.dispose())
+    this.probe?.dispose()
     this.maps.clear()
     this.mats.clear()
   }
@@ -446,7 +480,11 @@ export class Batch {
     for (let i = 0; i < position.count; i++) {
       v.fromBufferAttribute(position, i).applyMatrix4(m)
       normal.fromBufferAttribute(n, i).applyNormalMatrix(nm)
-      const gain = light ? light(v.x, v.y, v.z) : 1
+      const gain = light
+        ? light(v.x, v.y, v.z)
+        : tiling || k === 'matte' || k === 'brass'
+          ? (0.72 + 0.28 * limit(v.y / 0.55, 0, 1)) * (0.86 + 0.14 * normal.y)
+          : 1
       stream.p.push(v.x, v.y, v.z)
       stream.n.push(normal.x, normal.y, normal.z)
       stream.rgb.push(col.r * gain, col.g * gain, col.b * gain)
@@ -584,6 +622,18 @@ export class Batch {
   finish() {
     for (const [group, materials] of this.streams)
       for (const [k, s] of materials) {
+        // Bake contact occlusion into the floor vertices once, including low-quality mode.
+        if (k === 'planks')
+          for (let i = 0; i < s.p.length; i += 3) {
+            let distance = 1
+            for (const o of this.obstacles) {
+              const dx = Math.max(0, Math.abs(s.p[i] - o.x) - o.w * 0.5),
+                dz = Math.max(0, Math.abs(s.p[i + 2] - o.z) - o.d * 0.5)
+              distance = Math.min(distance, dx * dx + dz * dz)
+            }
+            const shade = 1 - 0.59 * Math.exp(-distance * 24)
+            for (let j = i; j < i + 3; j++) s.rgb[j] *= shade
+          }
         const g = new T.BufferGeometry()
         g.setAttribute('position', new T.Float32BufferAttribute(s.p, 3))
         g.setAttribute('normal', new T.Float32BufferAttribute(s.n, 3))
@@ -598,7 +648,7 @@ export class Batch {
         g.computeBoundingSphere()
         const mesh = new T.Mesh(g, this.mat.material(k))
         mesh.castShadow = ['timber', 'matte', 'linen', 'brass'].includes(k)
-        mesh.receiveShadow = mesh.castShadow || k === 'planks' || k === 'lime'
+        mesh.receiveShadow = mesh.castShadow || k === 'runner' || k === 'planks' || k === 'lime'
         mesh.frustumCulled = true
         mesh.matrixAutoUpdate = false
         group.add(mesh)
@@ -624,10 +674,16 @@ export function bounce(w: number, d: number, day: boolean, fixtures: number[][],
     const edge = vertical
       ? Math.min(y, 2.58 - y, Math.abs(x) > w - 0.001 ? d - Math.abs(z) : w - Math.abs(x))
       : shortest
-    let v = (0.58 + 0.42 * limit(edge / 0.34, 0, 1)) * (day ? 0.97 : 0.69)
+    let v = (1 - 0.57 * Math.exp(-Math.max(0, edge) * 6.4)) * (day ? 0.97 : 0.69)
     if (day && !hall) {
-      v += 0.3 * limit(0.45 - x / w, 0, 1)
-      if (y < 0.01 && z - x * 0.6 > -0.86 && z - x * 0.6 < 1.15 && x < 0.86) v += 0.46
+      v += 0.48 * limit(0.4 - x / w, 0, 1)
+      const pane = Math.abs(z - x * 0.55 - 0.12)
+      if (y < 0.01)
+        v +=
+          0.88 *
+          limit((1.15 - pane) * 5, 0, 1) *
+          limit((1.05 - x) * 3, 0, 1) *
+          (0.38 + 0.62 * limit(pane * 6, 0, 1))
     }
     for (const [fx, fy, fz, gain] of fixtures) {
       const r = (x - fx) ** 2 + ((y - fy) * 0.87) ** 2 + (z - fz) ** 2

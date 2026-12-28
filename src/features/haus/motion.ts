@@ -207,6 +207,15 @@ export function input(
     },
     opt,
   )
+  // A canvas tap is resolved on pointerup. Android may otherwise send a
+  // compatibility click to the sheet that has just appeared under the finger.
+  canvas.addEventListener(
+    'touchend',
+    (event) => {
+      if (event.cancelable) event.preventDefault()
+    },
+    { ...opt, passive: false },
+  )
   function end(e: PointerEvent) {
     const p = e.pointerId === walk?.id ? walk : e.pointerId === pan?.id ? pan : undefined
     if (!p) return

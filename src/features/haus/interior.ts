@@ -1,3 +1,5 @@
+import { foyer, listeningWall, sofaThrow } from './joinery'
+import { runner } from './weave'
 import { walls } from './walls'
 import { furnishSuite } from './suiteSpace'
 import { asset } from '../../data/DataSyncService'
@@ -31,7 +33,7 @@ import { furnishStudio } from './studioRoom'
 export function decorate(data: SceneData, finishes: Surfaces) {
   const { room, theme, day } = data,
     hall = room === 'hall' && !theme
-  finishes.beginRoom(day)
+  finishes.beginRoom(day && !hall, room === 'mine')
   const b = new Batch(finishes)
   const dims = sizes[theme ? 'suite' : room],
     x = dims.width / 2,
@@ -91,12 +93,13 @@ export function decorate(data: SceneData, finishes: Surfaces) {
       b.at({ z: -z }, () => {
         for (const [i, id] of ['lounge', 'mine'].entries()) {
           b.at({ x: spots[i ? 2 : 0].x }, () =>
-            door(b, id, i ? 'MY ROOM' : 'LOUNGE', i ? '#9c5942' : '#345c4e', true, i ? '02' : '01'),
+            door(b, id, i ? 'MY ROOM' : 'LOUNGE', i ? '#935239' : '#234537', true, i ? '02' : '01'),
           )
         }
+        foyer(b)
         b.box(-0.004, 1.27, 0.009, 1.16, 2.53, 0.016, '#5f4937', 'timber')
         for (let i = 0; i < 29; i++)
-          b.box(-0.563 + i * 0.04, 1.27, 0.025, 0.033, 2.53, 0.05, '#97694a', 'timber')
+          b.box(-0.563 + i * 0.04, 1.27, 0.025, 0.033, 2.53, 0.05, '#74513a', 'timber')
         b.face(-0.02, 1.55, 0.059, 1.08, 1.47, 'shade', '#2e1b0d')
         b.at({ x: -0.045, y: 1.632, rz: -0.014 }, () => {
           b.box(0, 0, 0.086, 0.82, 0.968, 0.066, ink, 'timber')
@@ -140,6 +143,8 @@ export function decorate(data: SceneData, finishes: Surfaces) {
       plant(b, -1.81, 0, -1.15, 1.44)
       b.hit('', -1.81, 0.48, -1.15, 0.4, 0.96, 0.4, true)
       rug(b, -0.03, 0.03, 1.82, 2.62, '#914f3e')
+      b.mat.carpet(runner)
+      b.at({ x: -0.03, y: 0.024, z: 0.03, rx: -half }, () => b.face(0, 0, 0, 1.765, 2.565, 'runner'))
       pendant(b, 0.59, -0.78, 2.225, 1.08)
       b.at({ x: 1.9, z: 1.62, ry: -half }, () => {
         sideboard(b, 0, 0, 1, 0.44)
@@ -190,9 +195,10 @@ export function decorate(data: SceneData, finishes: Surfaces) {
 function living(b: Batch, x: number, z: number) {
   b.at({ x: -x, z: -0.38, ry: half }, () => windowBay(b, 2.58))
   b.at({ z: -z }, () => {
-    b.box(0.22, 1.254, 0.016, 3.33, 2.48, 0.03, '#af8968', 'timber')
+    listeningWall(b)
+    b.box(0.22, 1.254, 0.016, 3.33, 2.48, 0.03, '#916c4f', 'timber')
     for (let i = 0; i < 21; i++) b.box(0.992 + i * 0.042, 1.277, 0.04, 0.032, 2.51, 0.044, walnut, 'timber')
-    b.box(-0.18, 1.298, 0.039, 2.293, 2.366, 0.036, '#c5b6a2', 'lime')
+    b.box(-0.18, 1.298, 0.039, 2.293, 2.366, 0.036, '#9a9c8e', 'lime')
     b.face(0, 1.144, 0.069, 3.33, 2.4, 'tvLight')
     b.face(0.04, 1.125, 0.074, 2.76, 1.78, 'shade', '#372413')
     b.box(0, 1.15, 0.109, 1.82, 1.042, 0.06, '#211f1c', 'matte', 0.012)
@@ -213,8 +219,8 @@ function living(b: Batch, x: number, z: number) {
     b.box(0.843, 0.649, 0.142, 0.008, 0.008, 0.002, '#eb6b38', 'bulb')
     sideboard(b, 0, 0.27, 2.9, 0.456, 'tv')
     b.box(-0.06, 0.49, 0.33, 0.85, 0.067, 0.105, ink, 'linen', 0.015)
-    books(b, -1.13, 0.456, 0.32, 2)
-    b.lathe(-1.16, 0.572, 0.33, 0.036, 0.098, cream, 'matte', 1.18)
+    books(b, -1.28, 0.456, 0.32, 2)
+    b.lathe(-1.28, 0.572, 0.33, 0.036, 0.098, cream, 'matte', 1.18)
     outlet(b, -1.59, 0.27)
     b.line(
       [
@@ -233,7 +239,7 @@ function living(b: Batch, x: number, z: number) {
     plant(b, -1.969, 0, 0.524, 1.31)
     b.hit('', -1.97, 0.42, 0.524, 0.38, 0.85, 0.38, true)
   })
-  rug(b, -0.08, -0.27, 3.01, 2.12, '#bca581')
+  rug(b, -0.08, -0.27, 3.01, 2.12, '#c2b89f')
   // Height at the top of a loaded seat is 45 cm. Unequal cushion pitches break up the silhouette.
   b.at({ z: 1.082 }, () => {
     b.hit('', 0, 0.44, 0, 2.53, 0.88, 1.04, true)
@@ -257,6 +263,7 @@ function living(b: Batch, x: number, z: number) {
         },
       )
     }
+    sofaThrow(b)
     b.box(-1.129, 0.681, 0.073, 0.365, 0.028, 0.453, '#ded2ba', 'linen', 0.013)
     b.box(-1.292, 0.492, 0.073, 0.033, 0.386, 0.453, '#ded2ba', 'linen', 0.014)
     for (const v of [-0.112, -0.072, 0.21]) b.box(-1.129, 0.696, v, 0.363, 0.003, 0.014, walnut, 'linen')
@@ -267,6 +274,20 @@ function living(b: Batch, x: number, z: number) {
     b.box(0, 0.372, 0, 1.16, 0.046, 0.572, oak, 'timber', 0.021)
     for (const i of [-1, 1]) b.box(i * 0.437, 0.192, 0.01, 0.067, 0.365, 0.412, walnut, 'timber', 0.02)
     books(b, -0.31, 0.396, 0.065, 2)
+    b.contact(-0.115, 0.116, 0.215, 0.221, 0.399)
+    b.lathe(-0.115, 0.404, 0.116, 0.071, 0.011, '#714a35', 'timber')
+    b.lathe(-0.115, 0.453, 0.116, 0.042, 0.089, cream, 'matte', 1.09)
+    b.lathe(-0.115, 0.499, 0.116, 0.041, 0.003, '#40281e')
+    b.line(
+      [
+        [-0.074, 0.474, 0.116],
+        [-0.048, 0.474, 0.116],
+        [-0.048, 0.438, 0.116],
+        [-0.074, 0.438, 0.116],
+      ],
+      0.006,
+      cream,
+    )
     b.contact(0.31, 0.136, 0.115, 0.247, 0.399)
     b.contact(0.117, -0.067, 0.32, 0.32, 0.399)
     b.box(0.31, 0.414, 0.136, 0.059, 0.029, 0.18, ink, 'matte', 0.009)

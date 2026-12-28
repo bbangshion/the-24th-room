@@ -1,3 +1,5 @@
+import { studioRail } from './joinery'
+import { recordCover } from './collection'
 import { asset } from '../../data/DataSyncService'
 import type { Batch } from './surfaces'
 import type { SceneData } from './scene'
@@ -23,9 +25,10 @@ export function furnishStudio(b: Batch, data: SceneData, x: number, z: number) {
   const { wall, frames, rotation, waiting } = data.exhibits
   b.at({ x: -0.48, z, ry: Math.PI }, () => windowBay(b, 1.75))
   b.at({ z: -z }, () => {
+    studioRail(b)
     sideboard(b, 0.118, 0.26, 3.12, 0.69)
     b.box(-0.902, 1.539, 0.034, 1.494, 1.25, 0.06, walnut, 'timber')
-    b.box(-0.902, 1.539, 0.07, 1.444, 1.2, 0.022, '#b09777', 'linen')
+    b.box(-0.902, 1.539, 0.07, 1.444, 1.2, 0.022, '#8a8267', 'linen')
     b.hit('wall', -0.892, 1.529, 0.071, 1.5, 1.266, 0.03)
     b.box(0.161, 1.603, 0.047, 0.521, 0.715, 0.069, walnut, 'timber')
     b.box(0.161, 1.603, 0.083, 0.475, 0.66, 0.018, cream)
@@ -76,9 +79,9 @@ export function furnishStudio(b: Batch, data: SceneData, x: number, z: number) {
             b.mat.photo(asset('media/haus/mark.webp'), 184, 250),
           )
         } else {
-          b.face(0, 0.012, 0.011, imageW, imageH, 'linen', ['', '#85796a', '#c79870', '#637665'][i])
-          b.box(0, 0.012, 0.014, 0.051, 0.003, 0.001, cream)
-          b.box(0, 0.012, 0.014, 0.003, 0.051, 0.001, cream)
+          // Empty pegs display release artwork. No write to the user's photo slots.
+          const id = ['', 'access', 'dream-drip', 'lit-pop'][i]
+          b.face(0, 0.014, 0.011, imageW, imageW, 'photo', '#fffdf7', b.mat.photo(recordCover(id), 120, 120))
         }
         b.oval(0, h * 0.5 - 0.018, 0.018, 0.019, 0.019, 0.012, bronze, 'brass')
       })
@@ -98,7 +101,7 @@ export function furnishStudio(b: Batch, data: SceneData, x: number, z: number) {
     }
     lamp(b, -1.15, 0.69, 0.27)
     b.face(-1.11, 1.09, 0.247, 1.365, 1.88, 'halo', '#ffbf7b')
-    books(b, 0.73, 0.69, 0.304, 3)
+    books(b, 1.194, 0.69, 0.304, 3, true)
     books(b, -0.57, 0.69, 0.32, 7, true)
     plant(b, 0.18, 0.69, 0.224, 0.54)
   })
@@ -114,7 +117,7 @@ export function furnishStudio(b: Batch, data: SceneData, x: number, z: number) {
       b.box(0.123, 0.297, 0.014, 0.141, 0.004, 0.092, cream)
     })
   }
-  rug(b, 0.26, 0.2, 1.79, 1.95, '#9a624b')
+  rug(b, 0.26, 0.2, 1.79, 1.95, '#758573')
   b.at({ x: -x, ry: half }, () => {
     b.hit('calendar', 1.32, 1.53, 0.05, 0.43, 0.673, 0.11)
     b.box(1.32, 1.53, 0.046, 0.422, 0.661, 0.054, walnut, 'timber')
@@ -144,6 +147,17 @@ export function furnishStudio(b: Batch, data: SceneData, x: number, z: number) {
     b.box(0.108, 1.184, 0.207, 0.674, 0.402, 0.057, ink, 'matte', 0.018)
     b.print(0.108, 1.186, 0.238, 0.629, 0.35, 250, 135, label('THE 24TH', '#354642'))
     b.box(0.123, 0.791, 0.475, 0.449, 0.037, 0.139, '#d9d3bd', 'matte', 0.013)
+    for (let row = 0; row < 5; row++)
+      for (let col = 0; col < 15; col++)
+        b.box(
+          -0.079 + col * 0.029,
+          0.811,
+          0.422 + row * 0.026,
+          0.025,
+          0.005,
+          0.022,
+          col === 0 && row === 0 ? '#ae6550' : '#aaa696',
+        )
     b.oval(-0.232, 0.8, 0.453, 0.062, 0.049, 0.093, cream)
     outlet(b, 0.52, 0.282)
     b.line(

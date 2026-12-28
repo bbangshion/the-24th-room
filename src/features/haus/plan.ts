@@ -12,8 +12,8 @@ export type Layout = {
 // All distances are metres. The last two eye components are yaw and pitch in radians.
 export const sizes: Record<Room | 'suite', Layout> = {
   lobby: { width: 4.4, depth: 5.3, eye: [0, 2.2, 0, -0.154] },
-  lounge: { width: 5.5, depth: 5.15, eye: [0.86, 2.21, 0.205, -0.22] },
-  mine: { width: 4.12, depth: 4.32, eye: [0.2, 1.7, 0.056, -0.2] },
+  lounge: { width: 5.5, depth: 5.15, eye: [0.82, 2.24, 0.172, -0.173] },
+  mine: { width: 4.12, depth: 4.32, eye: [0.14, 1.858, 0.076, -0.166] },
   hall: { width: 2.24, depth: 18.8, eye: [0.2, 8.85, 0.1, -0.11] },
   gallery: { width: 5.12, depth: 6.84, eye: [0, 1.28, 0, -0.051] },
   suite: { width: 3.96, depth: 4.42, eye: [0, 1.89, 0, -0.162] },

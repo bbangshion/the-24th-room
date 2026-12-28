@@ -126,8 +126,8 @@ export function label(s: string, bg = '#3d382e', fg = '#f8e6c2') {
 export function shell(b: Batch, x: number, z: number, hall: boolean, fixtures: number[][]) {
   const day = b.mat.day,
     lit = bounce(x, z, day, fixtures, hall)
-  const plaster = day ? '#e1d6c6' : '#decbb8'
-  b.at({ rx: -half }, () => b.face(0, 0, 0, 2 * x, 2 * z, 'planks', '#bd9069', undefined, lit))
+  const plaster = day ? '#dfdcd4' : '#d4c8b8'
+  b.at({ rx: -half }, () => b.face(0, 0, 0, 2 * x, 2 * z, 'planks', '#b89374', undefined, lit))
   b.at({ y: 2.58, rx: half }, () => b.face(0, 0, 0, 2 * x, 2 * z, 'lime', '#e9dec9', undefined, lit))
   for (let i = 0; i < 4; i++) {
     const w = i % 2 ? z : x
@@ -347,9 +347,23 @@ export function sideboard(b: Batch, x: number, z: number, w: number, h: number, 
       w / n - 0.009,
       h - 0.149,
       0.019,
-      i % 2 ? '#865c40' : '#90664a',
+      i % 2 ? '#714e3a' : '#805c43',
       'timber',
     )
+    if (i === 0 || i === n - 1)
+      for (let j = 0; j < 13; j++) {
+        const width = w / n
+        b.box(
+          cx + width * ((j + 0.5) / 13 - 0.5),
+          h / 2 + 0.042,
+          z + 0.213,
+          0.012,
+          h - 0.159,
+          0.011,
+          '#55382a',
+          'timber',
+        )
+      }
     b.box(cx, h - 0.113, z + 0.22, 0.095, 0.014, 0.025, bronze, 'brass')
   }
 }

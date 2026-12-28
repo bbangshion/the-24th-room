@@ -79,6 +79,7 @@ export function mount(
   stats.setAttribute('aria-live', 'off')
   canvas.setAttribute('aria-label', 'HAUS 3D 공간')
   host.append(canvas, stats)
+  renderer.toneMapping = T.ACESFilmicToneMapping
   renderer.shadowMap.type = T.PCFShadowMap
   renderer.shadowMap.autoUpdate = false
   const scene = new T.Scene(),
@@ -254,13 +255,18 @@ export function mount(
     arrange = again && data.room === 'mine' && !reduced.matches ? 0.51 : 0
     const day = data.day && !hall
     scene.background = new T.Color(day ? '#d9c4a7' : '#523c2c')
-    fill.color.set(day ? '#fff7e9' : '#ffe1b9')
-    fill.groundColor.set(day ? '#d4b795' : '#ba8d70')
-    fill.intensity = day ? 2.36 : 1.95
+    renderer.toneMappingExposure = day ? 1.09 : 0.97
+    fill.color.set(day ? '#f4f6ff' : '#f5d9bd')
+    fill.groundColor.set(day ? '#c1ab98' : '#ba8d70')
+    fill.intensity = day ? 1.52 : 1.12
     sun.color.set(day ? '#fff6e4' : '#ffcf9c')
-    sun.position.set(day ? -4.4 : 0.7, day ? 5.5 : 4.8, day ? 0.54 : 1.7)
+    sun.position.set(
+      day ? (data.room === 'mine' ? -1.4 : -4.4) : 0.7,
+      4.8,
+      day ? (data.room === 'mine' ? 4.4 : 0.54) : 1.7,
+    )
     sun.target.position.set(0, 0, -1)
-    sun.intensity = day ? 2.06 : 1.53
+    sun.intensity = day ? 1.88 : 1.27
     renderer.shadowMap.needsUpdate = true
     ambient.set(data.effects.tv ? data.effects.ambient : '#211b13')
     needs = true
