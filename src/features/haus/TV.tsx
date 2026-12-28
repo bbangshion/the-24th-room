@@ -2,7 +2,8 @@ import { sound } from './foley'
 import { Controls } from './Stick'
 import { useState, useMemo, useEffect, useRef, type CSSProperties } from 'react'
 import { useFeed } from '../../data/DataSyncService'
-import { watchAt, releases, thumbOf } from '../../data/catalog'
+import { watchAt, thumbOf } from '../../data/catalog'
+import { records as releases } from './collection'
 import { youtube } from '../vault/Player'
 import { update, userId, useHaus } from './store'
 import { useWav } from '../../app/wavState'
@@ -66,6 +67,13 @@ export function TV({
             : ch === 4 && (playlist.includes(v.id) || !!wav.saved[v.id]),
     )
     const map = new Map(selected.map((v) => [v.id, { id: v.id, title: v.title }]))
+    if (ch === 1) {
+      const removed = new Set(videos.filter((v) => v.unavailable).map((v) => v.id))
+      for (const r of [...releases].reverse())
+        for (const t of r.tracks)
+          if (t.video && valid(t.video) && !map.has(t.video) && !removed.has(t.video))
+            map.set(t.video, { id: t.video, title: r.artist + ' · ' + t.title })
+    }
     if (ch === 4) for (const id of playlist) if (valid(id) && !map.has(id)) map.set(id, { id, title: id })
     if (ch && video && valid(video) && !map.has(video)) {
       const item =

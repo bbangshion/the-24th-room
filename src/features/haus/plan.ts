@@ -1,7 +1,7 @@
 import { suites, type MemberTheme } from './MemberSuite'
 import { members } from '../../data/catalog'
 
-export const spaces = { lobby: '로비', lounge: '거실', mine: '내 방', hall: '복도' }
+export const spaces = { lobby: '로비', lounge: '거실', mine: '내 방', hall: '복도', gallery: '전시실' }
 export type Room = keyof typeof spaces
 export type Spot = { id: string; title: string; x: number; z: number }
 export type Layout = {
@@ -15,23 +15,24 @@ export const sizes: Record<Room | 'suite', Layout> = {
   lounge: { width: 5.5, depth: 5.15, eye: [0.86, 2.21, 0.205, -0.22] },
   mine: { width: 4.12, depth: 4.32, eye: [0.2, 1.7, 0.056, -0.2] },
   hall: { width: 2.24, depth: 18.8, eye: [0.2, 8.85, 0.1, -0.11] },
-  suite: { width: 3.96, depth: 4.42, eye: [0.12, 1.76, 0.035, -0.18] },
+  gallery: { width: 5.12, depth: 6.84, eye: [0, 1.28, 0, -0.051] },
+  suite: { width: 3.96, depth: 4.42, eye: [0, 1.89, 0, -0.162] },
 }
 export function plan(room: Room, theme?: MemberTheme): Spot[] {
   const spot = (id: string, title: string, x: number, z: number) => ({ id, title, x, z })
   if (theme)
     return [
-      ...theme.exhibitSlotIds.map((id, i) =>
-        spot(
-          id,
-          ({ portrait: '프로필', reading: '플레이리스트', schedule: '멤버 일정' } as Record<string, string>)[
-            id
-          ] || id,
-          (i - 1) * 1.08,
-          -1.9,
-        ),
-      ),
+      spot('portrait', '프로필', 0, -2.1),
+      spot('reading', '플레이리스트', -0.46, -1.84),
+      spot('works', '참여 음반', 1.37, -2.08),
+      spot('schedule', '멤버 일정', 1.91, -0.65),
       spot('hall', '복도로 돌아가기', 1.92, 0.86),
+    ]
+  if (room === 'gallery')
+    return [
+      spot('albums', '음반 목록', 0, -3.31),
+      spot('portraits', '24명 보기', 0, 3.31),
+      spot('lobby', '로비로', 2.47, 0),
     ]
   if (room === 'hall')
     return members.map((m, i) =>
@@ -48,6 +49,7 @@ export function plan(room: Room, theme?: MemberTheme): Spot[] {
       spot('news', '오늘의 공지', 0, -2.34),
       spot('mine', '내 방으로', 1.17, -2.54),
       spot('hall', '복도로', 2.1, 0.38),
+      spot('gallery', '전시실로', 0, 2.54),
     ]
   if (room === 'lounge')
     return [

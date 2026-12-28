@@ -1,3 +1,4 @@
+import { asset } from '../../data/DataSyncService'
 import type { Batch } from './surfaces'
 import type { SceneData } from './scene'
 import {
@@ -15,7 +16,6 @@ import {
   outlet,
   windowBay,
   label,
-  botanical,
 } from './fittings'
 import { limit } from './motion'
 
@@ -65,7 +65,16 @@ export function furnishStudio(b: Batch, data: SceneData, x: number, z: number) {
             b.face(0, pola ? 0.012 : 0, 0.011, imageW, imageH, 'photo', b.mat.day ? '#fffaf2' : '#e8d4ba', uv)
           })
         } else if (!i) {
-          b.print(0, 0, 0.011, imageW, imageH, 218, 264, botanical)
+          b.face(
+            0,
+            0,
+            0.011,
+            imageW,
+            imageH,
+            'photo',
+            '#fffdfa',
+            b.mat.photo(asset('media/haus/mark.webp'), 184, 250),
+          )
         } else {
           b.face(0, 0.012, 0.011, imageW, imageH, 'linen', ['', '#85796a', '#c79870', '#637665'][i])
           b.box(0, 0.012, 0.014, 0.051, 0.003, 0.001, cream)

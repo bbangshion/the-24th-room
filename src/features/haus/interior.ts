@@ -1,3 +1,7 @@
+import { walls } from './walls'
+import { furnishSuite } from './suiteSpace'
+import { asset } from '../../data/DataSyncService'
+import { recordCover } from './collection'
 import { members } from '../../data/catalog'
 import { plan, sizes } from './plan'
 import type { SceneData } from './scene'
@@ -78,21 +82,11 @@ export function decorate(data: SceneData, finishes: Surfaces) {
       plant(b, 0.66, 0, -z + 0.34, 1.08)
       b.hit('', 0.66, 0.48, -z + 0.35, 0.35, 0.92, 0.35, true)
     } else if (theme) {
-      b.at({ x: -x, ry: half, z: 0.08 }, () => windowBay(b, 1.74))
-      b.at({ x, ry: -half, z: 0.86 }, () => door(b, 'hall', 'HALL', theme.color, true, '24'))
-      sideboard(b, 0, -z + 0.24, 3.12, 0.73)
-      b.box(0, 1.49, -z + 0.04, 1.43, 1.31, 0.07, walnut, 'timber')
-      b.box(0, 1.49, -z + 0.08, 1.36, 1.24, 0.025, theme.color, 'linen')
-      b.print(0, 1.49, -z + 0.096, 0.79, 0.98, 252, 224, (c, w, h) => vista(c, w, h, true))
-      b.print(-1.08, 1.42, -z + 0.078, 0.62, 0.257, 180, 64, label(theme.memberId + ' ' + theme.name))
-      b.print(1.08, 1.42, -z + 0.078, 0.62, 0.257, 176, 64, label(theme.schedule[0]))
-      lamp(b, -0.94, 0.73, -1.95)
-      books(b, -0.52, 0.73, -1.96, 12, true)
-      plant(b, 1.18, 0.73, -1.96, 0.55)
-      for (const p of spots.slice(0, 3)) b.hit(p.id, p.x, 1.42, -1.98, 1.04, 1.48, 0.41)
-      rug(b, 0, 0.02, 2.38, 2.42, '#66644f')
-      pendant(b, -0.84, -0.66)
+      furnishSuite(b, theme, x, z)
+    } else if (room === 'gallery') {
+      walls(b, x, z)
     } else if (room === 'lobby') {
+      b.at({ z, ry: Math.PI }, () => door(b, 'gallery', 'GALLERY', '#c69972', true, 'S01 – S24'))
       b.at({ x: -x, z: 0.18, ry: half }, () => windowBay(b, 1.79))
       b.at({ z: -z }, () => {
         for (const [i, id] of ['lounge', 'mine'].entries()) {
@@ -107,7 +101,17 @@ export function decorate(data: SceneData, finishes: Surfaces) {
         b.at({ x: -0.045, y: 1.632, rz: -0.014 }, () => {
           b.box(0, 0, 0.086, 0.82, 0.968, 0.066, ink, 'timber')
           b.box(0, 0, 0.121, 0.776, 0.927, 0.012, '#e7ddcc')
-          b.print(0, 0.024, 0.13, 0.684, 0.78, 292, 324, (c, w, h) => vista(c, w, h, true))
+          b.box(0, 0.024, 0.128, 0.74, 0.822, 0.01, '#0b0a09')
+          b.face(
+            0,
+            0.024,
+            0.134,
+            0.42,
+            0.674,
+            'photo',
+            '#fff7ed',
+            b.mat.photo(asset('media/haus/mark.webp'), 228, 367),
+          )
           b.print(
             0,
             -0.415,
@@ -140,6 +144,13 @@ export function decorate(data: SceneData, finishes: Surfaces) {
       b.at({ x: 1.9, z: 1.62, ry: -half }, () => {
         sideboard(b, 0, 0, 1, 0.44)
         books(b, 0.21, 0.44, 0.02, 2)
+        for (const [i, k] of ['access', 'dream-drip', 'lit-pop'].entries()) {
+          const cx = (i - 1) * 0.336
+          b.box(cx, 1.363, -0.23, 0.32, 0.32, 0.038, walnut, 'timber')
+          b.face(cx, 1.363, -0.207, 0.293, 0.293, 'photo', '#ffffff', b.mat.photo(recordCover(k), 142, 142))
+          b.hit('album-' + k, cx, 1.363, -0.207, 0.316, 0.316, 0.054)
+        }
+        b.print(0, 1.68, -0.22, 0.88, 0.101, 286, 35, label('HAUS    /    RECORDS'))
       })
     } else if (room === 'lounge') living(b, x, z)
     else furnishStudio(b, data, x, z)
@@ -151,12 +162,18 @@ export function decorate(data: SceneData, finishes: Surfaces) {
       b.lathe(X, Y + 0.024, Z, 0.083, 0.048, walnut, 'timber', 0.84)
       b.lathe(X, Y + 0.057, Z, 0.042, 0.024, bronze, 'brass')
       b.inGroup(b.stand, () => {
-        b.lathe(X, Y + 0.173, Z, 0.017, 0.22, cream)
-        b.lathe(X, Y + 0.283, Z, 0.024, 0.015, bronze, 'brass')
-        b.at({ x: X, y: Y + 0.342, z: Z, rz: Math.PI / 4 }, () => {
-          b.box(0, 0, 0, 0.117, 0.117, 0.049, cream, 'matte', 0.018)
-          b.box(0, 0, 0.021, 0.106, 0.106, 0.024, '#ffffff', 'wand', 0.01)
-        })
+        b.lathe(X, Y + 0.171, Z, 0.016, 0.218, '#19181a', 'matte', 1.4)
+        b.lathe(X, Y + 0.282, Z, 0.024, 0.014, '#d5d1cb', 'brass')
+        b.box(X, Y + 0.246, Z + 0.022, 0.008, 0.01, 0.003, '#d4d0ce', 'brass')
+        for (const d of [-1, 1])
+          b.at({ x: X + d * 0.015, y: Y + 0.335, z: Z + d * 0.006, rz: Math.PI / 4 }, () => {
+            for (const s of [-1, 1])
+              for (const rz of [0, half])
+                b.at({ rz }, () => {
+                  b.box(s * 0.036, 0, 0, 0.01, 0.082, 0.012, '#d7d6cf', 'brass')
+                  b.box(s * 0.036, 0, 0.007, 0.006, 0.078, 0.003, '#fff', 'wand')
+                })
+          })
       })
     }
     if (!theme && (room === 'mine' || room === 'lounge')) {
@@ -276,6 +293,17 @@ function living(b: Batch, x: number, z: number) {
     books(b, -0.62, 0.76, 0.03, 7, true)
     plant(b, 0.44, 0.76, 0, 0.83)
     b.box(-0.125, 1.568, -0.076, 0.885, 0.715, 0.048, walnut, 'timber')
-    b.print(-0.125, 1.568, -0.045, 0.836, 0.676, 168, 128, (c, w, h) => vista(c, w, h, true))
+    b.box(-0.125, 1.568, -0.046, 0.85, 0.686, 0.014, cream)
+    b.face(
+      -0.125,
+      1.568,
+      -0.036,
+      0.793,
+      0.529,
+      'photo',
+      '#fffaf1',
+      b.mat.photo(asset('media/entrance-group-640.jpg'), 516, 344),
+    )
+    b.hit('portraits', -0.125, 1.568, -0.038, 0.9, 0.72, 0.09)
   })
 }

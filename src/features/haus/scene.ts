@@ -22,10 +22,15 @@ export type SceneData = {
   room: Room
   day: boolean
   high: boolean
+  face: 'albums' | 'portraits'
   today: string
   art: string
 }
-export type Engine = { sync: (data: SceneData) => void; dispose: () => void }
+export type Engine = {
+  wall: (side: SceneData['face']) => void
+  sync: (data: SceneData) => void
+  dispose: () => void
+}
 const keyOf = (d: SceneData) => d.theme?.memberId ?? d.room
 const eyeHeight = 1.6
 type Pose = { x: number; z: number; y: number; yaw: number; pitch: number; fov: number }
@@ -234,6 +239,10 @@ export function mount(
     collision = bounds(dims.width, dims.depth, b.obstacles)
     if (!again) {
       Object.assign(pose, { x, z, y: eyeHeight, yaw, pitch, fov: width < height ? 67 : 62 })
+      if (data.room === 'gallery' && data.face === 'portraits') {
+        pose.z = -z
+        pose.yaw = Math.PI
+      }
       prior = cameraMove = undefined
       seated = false
       halt()
@@ -255,6 +264,21 @@ export function mount(
     renderer.shadowMap.needsUpdate = true
     ambient.set(data.effects.tv ? data.effects.ambient : '#211b13')
     needs = true
+  }
+  function wall(side: SceneData['face']) {
+    if (!world || active.room !== 'gallery' || leaving) return
+    halt()
+    const back = side === 'portraits'
+    const to = {
+      x: 0,
+      z: (back ? -1 : 1) * world.dims.eye[1],
+      yaw: back ? Math.PI : 0,
+      pitch: -0.051,
+      y: eyeHeight,
+      fov: width < height ? 67 : 62,
+    }
+    cameraMove = { from: { ...pose }, to, t: 0 }
+    redraw()
   }
   function beginMove() {
     if (!world || active.room !== 'lounge' || seated === pending.effects.tv) return
@@ -278,7 +302,7 @@ export function mount(
         halt()
       }
       const next = world?.b.doors.get(keyOf(data))
-      if (hinge && hinge !== next) hinge.rotation.y = 0
+      if (hinge && hinge !== next) world?.b.swing(hinge, 0)
       hinge = next
       if (hinge) {
         // Open toward the visitor without swinging the leaf through the lens.
@@ -288,7 +312,7 @@ export function mount(
       }
     } else {
       if (leaving) {
-        if (hinge) hinge.rotation.y = 0
+        if (hinge) world?.b.swing(hinge, 0)
         hinge = undefined
         leaving = false
         canvas.style.opacity = '1'
@@ -488,7 +512,7 @@ export function mount(
         travel += elapsed
         const t = reduced.matches ? 1 : ease(limit(travel / (hinge ? 0.33 : 0.18), 0, 1))
         if (hinge) {
-          hinge.rotation.y = -t * angle
+          world?.b.swing(hinge, -t * angle)
           renderer.shadowMap.needsUpdate = sun.castShadow
         }
         canvas.style.opacity = String(1 - t * t)
@@ -651,5 +675,5 @@ export function mount(
     dispose()
     throw e
   }
-  return { sync, dispose }
+  return { sync, wall, dispose }
 }

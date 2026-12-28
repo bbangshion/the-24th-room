@@ -1,3 +1,4 @@
+import { selectedPrint } from './collection'
 import { Desk } from './Desk'
 import { fanMember } from './Parcel'
 import { useRef, useState } from 'react'
@@ -23,10 +24,16 @@ export function PhotoWall({ play }: { play: Play }) {
     member = choice ?? active?.memberId ?? favorites[0]
   const pics = usePictures(slots)
   const { photos } = useFeed('archive').value
-  const portrait = memberIndex.get(member)?.portrait
-  const sources = [portrait, ...photos.filter((p) => p.members.includes(member) && p.image).slice(0, 12)].filter(
-    (x) => x?.image,
-  )
+  const profile = useFeed('latest').value.officialPortraits[member]
+  const portrait = member ? selectedPrint(member) : undefined
+  const sources = [
+    portrait,
+    profile,
+    ...photos
+      .filter((p) => p.members.length === 1 && p.members.includes(member) && !p.unavailable && p.image)
+      .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+      .slice(0, 12),
+  ].filter((x) => x?.image)
   function save(list: Frame[]) {
     update((d) => ({ wall: { ...d.wall, slots: list, favoriteMemberIds: favorites } }))
   }
@@ -107,11 +114,15 @@ export function PhotoWall({ play }: { play: Play }) {
                     rect = el.parentElement!.getBoundingClientRect()
                   const clamp = (n: number, d: number) => Math.max(d, Math.min(100 - d, n))
                   el.style.left =
-                    clamp(t.left + (100 * (ev.clientX - t.x)) / rect.width, (50 * el.offsetWidth) / rect.width) +
-                    '%'
+                    clamp(
+                      t.left + (100 * (ev.clientX - t.x)) / rect.width,
+                      (50 * el.offsetWidth) / rect.width,
+                    ) + '%'
                   el.style.top =
-                    clamp(t.top + (100 * (ev.clientY - t.y)) / rect.height, (50 * el.offsetHeight) / rect.height) +
-                    '%'
+                    clamp(
+                      t.top + (100 * (ev.clientY - t.y)) / rect.height,
+                      (50 * el.offsetHeight) / rect.height,
+                    ) + '%'
                 }}
                 onPointerUp={(ev) => {
                   if (drag.current?.moved)
@@ -176,7 +187,8 @@ export function PhotoWall({ play }: { play: Play }) {
                 <button
                   onClick={() => {
                     save(slots.filter((_, i) => i !== idx))
-                    if (active.imageUrl.startsWith('private:')) void removeUpload(active.imageUrl).catch(() => {})
+                    if (active.imageUrl.startsWith('private:'))
+                      void removeUpload(active.imageUrl).catch(() => {})
                     select(0)
                   }}
                 >
@@ -203,7 +215,7 @@ export function PhotoWall({ play }: { play: Play }) {
           </div>
           <div className="hsStrip">
             {sources.map((p, i) => (
-              <button key={i} onClick={() => replace(p!.image!)}>
+              <button key={i} onClick={() => replace((p && 'high' in p && p.high) || p!.image!)}>
                 <img loading="lazy" alt={member + ' 사진 ' + (i + 1)} src={media(p?.image)} />
               </button>
             ))}
@@ -239,7 +251,7 @@ export function RoomPanel({ panel, q, play }: { panel: string; q: URLSearchParam
   const { objekts } = useFeed('archive').value
   const [pick, setPick] = useState(q.get('objekt') || Object.keys(wav.owned)[0] || ''),
     [query, search] = useState('')
-  const [album, setAlbum] = useState(releases[0])
+
   const ids = [d.room.featuredObjektId, ...d.room.exhibitSlotIds]
   const m = members.find((x) => x.id === q.get('member')) ?? e.rotation
   const events = useFeed('latest').value.events
@@ -288,7 +300,7 @@ export function RoomPanel({ panel, q, play }: { panel: string; q: URLSearchParam
             const obj =
               objekts.find((x) => x.id === id) ??
               (fanMember(id)
-                ? { title: id, image: fanMember(id)?.portrait.image, klass: id.split('-')[2] }
+                ? { title: id, image: selectedPrint(fanMember(id)!.id).image, klass: id.split('-')[2] }
                 : undefined)
             return (
               <div key={i}>
@@ -315,7 +327,7 @@ export function RoomPanel({ panel, q, play }: { panel: string; q: URLSearchParam
   if (panel === 'rotation')
     return (
       <div className="hsPortrait">
-        <img src={media(m.portrait.image)} alt={m.ko} />
+        <img src={media(selectedPrint(m.id).image)} alt={m.ko} />
         <p>
           {q.get('date') || e.today} · {m.id} {m.ko}
         </p>
@@ -348,7 +360,9 @@ export function RoomPanel({ panel, q, play }: { panel: string; q: URLSearchParam
         {d.tickets.map((x, i) => (
           <p className="hsStub" key={i}>
             {x.title}　{x.date} · {x.place}{' '}
-            <button onClick={() => update((s) => ({ tickets: s.tickets.filter((_, n) => i !== n) }))}>삭제</button>
+            <button onClick={() => update((s) => ({ tickets: s.tickets.filter((_, n) => i !== n) }))}>
+              삭제
+            </button>
           </p>
         ))}
         {wav.tickets.map((x) => (
@@ -371,27 +385,6 @@ export function RoomPanel({ panel, q, play }: { panel: string; q: URLSearchParam
           </p>
         ))}
         <a href="#/exhibition">전시관 가기</a>
-      </>
-    )
-  if (panel === 'albums')
-    return (
-      <>
-        <select aria-label="앨범" onChange={(ev) => setAlbum(releases[Number(ev.target.value)])}>
-          {releases.map((a, i) => (
-            <option value={i} key={a.id}>
-              {a.title}
-            </option>
-          ))}
-        </select>
-        <h2>
-          {album.artist} · {album.date}
-        </h2>
-        {album.tracks.map((t, i) => (
-          <div className="hsRow" key={i}>
-            {i + 1}. {t.title}{' '}
-            {t.video && <button onClick={() => play({ ch: 1, video: t.video })}>TV 재생</button>}
-          </div>
-        ))}
       </>
     )
   if (panel === 'calendar')

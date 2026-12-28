@@ -15,6 +15,7 @@ export type ObjektUnboxing = {
   objektId: string
   rarity: string
   openedAt: string
+  season?: string
   isRandomReward: boolean
 }
 export const odds =
@@ -39,7 +40,7 @@ export function enqueue(d: HomeData, items: DeliveryReward[]) {
   const ids = new Set(d.deliveries.map((x) => x.rewardId))
   return [...d.deliveries, ...items.filter((x) => !ids.has(x.rewardId) && ids.add(x.rewardId))]
 }
-export function finish(id: string, frame = false) {
+export function finish(id: string, frame = false, season?: string) {
   update((d) => {
     const item = d.deliveries.find((x) => x.rewardId === id)
     if (!item || item.status !== 'pending') return {}
@@ -48,14 +49,18 @@ export function finish(id: string, frame = false) {
         deliveries: d.deliveries.map((x) => (x === item ? { ...x, status: 'opened', openedAt: at } : x)),
       }
     if (item.rewardType === 'pack' && item.selection) {
-      next.unboxed = [{ userId, packId: id, openedAt: at, isRandomReward: true, ...item.selection }, ...d.unboxed]
+      next.unboxed = [
+        { userId, packId: id, openedAt: at, season, isRandomReward: true, ...item.selection },
+        ...d.unboxed,
+      ]
       if (frame) next.room = { ...d.room, featuredObjektId: item.selection.objektId }
     }
     if (item.rewardType === 'skin')
       next.stick = { ...d.stick, unlockedSkinIds: [...new Set([...d.stick.unlockedSkinIds, 'Aurora'])] }
     if (item.rewardType === 'furniture')
       next.room = { ...d.room, unlockedFurnitureIds: [...new Set([...d.room.unlockedFurnitureIds, id])] }
-    if (item.rewardType === 'badge') next.stick = { ...d.stick, badgeCharms: [...(d.stick.badgeCharms ?? []), id] }
+    if (item.rewardType === 'badge')
+      next.stick = { ...d.stick, badgeCharms: [...(d.stick.badgeCharms ?? []), id] }
     return next
   })
 }

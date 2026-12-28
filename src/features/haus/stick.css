@@ -1,52 +1,62 @@
+.hs .hsLens {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--light);
+}
+.hsPrism {
+  filter: brightness(var(--shine, 1));
+  transition: filter 0.1s linear;
+}
+.hs [data-skin='Aurora'] .hsPrism {
+  filter: brightness(var(--shine, 1)) drop-shadow(0 0 4px var(--light));
+}
 .hs .hsWand {
   position: absolute;
   z-index: 3;
   pointer-events: none;
-  border-radius: 10px;
-  color: #211623;
   animation: hsWave 1.74s cubic-bezier(0.42, 0.03, 0.38, 0.98) infinite;
-  bottom: 10%;
-  right: 12%;
-  width: 13px;
-  height: 86px;
-  transform-origin: 50% 110%;
-  background: linear-gradient(90deg, #625746, #cdb58b 17%, #eddfca 47%, #78654c);
-}
-.hs .hsWand i {
-  position: absolute;
-  transform: rotate(45deg);
-  background: var(--light);
-  filter: brightness(var(--shine, 1));
-  transition:
-    filter 0.1s linear,
-    background-color 0.2s ease;
-  left: -17px;
-  top: -44px;
-  width: 47px;
-  height: 47px;
-  border: 3px double #fbf3d8;
-  border-radius: 9px;
-  box-shadow:
-    inset 2px 2px 9px #ffffff79,
-    0 0 15px color-mix(in srgb, var(--light) 43%, transparent);
-}
-.hs .hsWand span {
-  position: absolute;
-  white-space: nowrap;
-  left: -4px;
-  top: -33px;
-  font: 21px var(--serif);
-  color: white;
-  text-shadow: 0 1px 3px #452e1f;
-}
-.hs .hsWand[data-skin='Aurora'] i {
-  border-radius: 45% 5%;
-  border: 5px double white;
+  bottom: 8%;
+  right: 10%;
+  width: clamp(67px, 12dvh, 116px);
+  transform-origin: 50% 94%;
 }
 .hs .hsWand.isTV {
-  right: 5%;
+  right: 4%;
   bottom: 5%;
-  scale: 0.5;
+  width: clamp(44px, 7dvh, 78px);
+}
+.hs .hsStickCase {
+  display: grid;
+  grid-template-columns: clamp(72px, 20vw, 112px) 1fr;
+  gap: 20px;
+  align-items: center;
+  padding: 12px 4px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #99826650;
+}
+.hs .hsStickCase h2 {
+  font: 22px var(--serif);
+  color: #ffecd1;
+}
+.hs .hsSwatches {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin: 15px auto;
+}
+.hs .hsSheet .hsSwatches button {
+  padding: 5px 2px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+@media (min-width: 490px) {
+  .hs .hsSwatches {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
 }
 .hs[data-concert='true'] .hsCanvas canvas,
 .hs[data-concert='true'] .hsFlat {

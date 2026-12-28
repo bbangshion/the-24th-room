@@ -4,7 +4,7 @@ test.beforeEach(async ({ page }) => {
     localStorage.setItem('24th.opened.4', '1')
   })
 })
-test('HAUS entry, locked doors, template, day progress and return', async ({ page, isMobile }) => {
+test('HAUS entry, 24 suites, member schedule, day progress and return', async ({ page, isMobile }) => {
   const errors: string[] = []
   page.on('pageerror', (err) => errors.push(err.message))
   await page.goto('/#/home')
@@ -21,7 +21,8 @@ test('HAUS entry, locked doors, template, day progress and return', async ({ pag
   const button = (name: string | RegExp) =>
     hs.getByRole('button', { name, exact: typeof name === 'string' }).first()
   await button('복도').click()
-  await expect(hs.locator('footer button').filter({ hasText: /준비 중/ })).toHaveCount(23)
+  await expect(hs.locator('footer button').filter({ hasText: /준비 중/ })).toHaveCount(0)
+  await expect(hs.locator('footer button').filter({ hasText: /S[0-9]{2} .*입장/ })).toHaveCount(24)
   await button(/S01 .*입장/).click()
   await button('멤버 일정').click()
   await expect(hs.locator('.hsSheet')).toContainText('08-06')
@@ -140,7 +141,10 @@ test('HAUS desk connects to the data room, Badge War and MV charts', async ({ pa
     'href',
     '#/media/badge-war',
   )
-  await expect(panel.getByRole('link', { name: 'WAV+', exact: true })).toHaveAttribute('href', '#/media/vault')
+  await expect(panel.getByRole('link', { name: 'WAV+', exact: true })).toHaveAttribute(
+    'href',
+    '#/media/vault',
+  )
   await panel.getByRole('searchbox').fill('뮤비')
   await panel.getByRole('link', { name: '뮤비 랭킹과 추이', exact: true }).click()
   await expect(page).toHaveURL(/#\/home\/os\/pulse$/)
@@ -163,4 +167,62 @@ test('HAUS private frame survives reload and opens the matching fancam', async (
   await hs.locator('.hsFrame').click()
   await expect(hs.locator('.hsRemote')).toContainText('CH.02 직캠 S21')
   await expect(hs.locator('.hsDisplay iframe')).toHaveAttribute('src', /youtube-nocookie\.com\/embed\//)
+})
+test('HAUS album and portrait walls, credits, navigation and member room', async ({ page }) => {
+  await page.goto('/#/home/haus/gallery')
+  const hs = page.locator('dialog.hs')
+  const click = (name: string | RegExp) =>
+    hs
+      .getByRole('button', { name, exact: typeof name === 'string' })
+      .first()
+      .click()
+  await click('음반 목록')
+  const albums = hs.locator('[data-release]')
+  await expect.poll(() => albums.count()).toBeGreaterThanOrEqual(47)
+  await hs.getByLabel('발매곡 검색').fill('Generation')
+  await hs.locator('[data-release="access"]').click()
+  await expect(hs.locator('.hpTracks')).toContainText('Generation')
+  await click(/닫기/)
+  await click('24명 보기')
+  await expect(hs.locator('[data-member]')).toHaveCount(24)
+  await hs.locator('[data-member="S21"]').click()
+  await click('사진 크게 보기')
+  await expect(hs.locator('.hpImage')).toHaveAttribute('data-zoom', 'true')
+  await click('김채원의 방 입장')
+  await expect(hs).toHaveAttribute('data-suite', 'S21')
+  await click('참여 음반')
+  await hs.locator('[data-release="dna"]').click()
+  await expect(hs.locator('.hpTracks')).toContainText('DNA')
+  await click(/닫기/)
+  await click('다른 멤버의 방')
+  await hs.locator('[data-member="S24"]').click()
+  await click(/의 방 입장/)
+  await expect(hs).toHaveAttribute('data-suite', 'S24')
+})
+test('HAUS seasonal preview leaves the binder and delivery intact, stick colour', async ({ page }) => {
+  await page.goto('/#/home/haus/mine')
+  const hs = page.locator('dialog.hs')
+  const click = (name: string | RegExp) =>
+    hs
+      .getByRole('button', { name, exact: typeof name === 'string' })
+      .first()
+      .click()
+  await click(/택배 1/)
+  const select = hs.getByLabel('팩 시즌')
+  await expect(select.locator('option')).toHaveCount(9)
+  await expect(hs.locator('.hsFoil')).toHaveAttribute('data-season', 'Binary01')
+  await select.selectOption('Divine02')
+  await click('Divine02 팩 체험')
+  await expect(hs.locator('.hsFoil')).toHaveAttribute('data-season', 'Divine02')
+  for (const step of ['절취선 열기', '버튼으로 뜯기', '버튼으로 꺼내기', '뒤집기', '체험 종료'])
+    await click(step)
+  await click(/닫기/)
+  await expect(hs.getByRole('button', { name: /택배 1/ }).first()).toBeVisible()
+  await click('비밀 서랍')
+  await expect(hs.locator('.hsSheet')).toContainText('바인더 · 0')
+  await click(/닫기/)
+  await click('응원봉')
+  await click('S21')
+  await expect(hs.locator('.hsSwatches button')).toHaveCount(24)
+  await expect(hs.locator('.hsWand .hsPrism')).toBeVisible()
 })

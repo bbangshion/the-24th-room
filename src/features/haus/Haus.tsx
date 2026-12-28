@@ -1,5 +1,7 @@
 import { isAudible, soundPreference, sound, stopSound, unlock } from './foley'
 import type { SceneData, Engine } from './scene'
+import { Gallery } from './Gallery'
+import { asset } from '../../data/DataSyncService'
 import { Suite, suites, type MemberTheme } from './MemberSuite'
 import { useHunt, Book, Hunt, Token } from './Social'
 import { Capture, type Snapshot } from './Capture'
@@ -95,7 +97,21 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   const [flat, setFlat] = useState(false)
   const ref = useRef<HTMLDialogElement>(null),
     host = useRef<HTMLDivElement>(null)
-  const [theme, visit] = useState<MemberTheme>()
+  const [theme, visit] = useState<MemberTheme | undefined>(() =>
+    room === 'hall' ? suites.get(q.get('member') || '') : undefined,
+  )
+  const [face, setFace] = useState<'albums' | 'portraits'>(() =>
+    q.get('wall') === 'portraits' ? 'portraits' : 'albums',
+  )
+  const strip = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (strip.current) strip.current.scrollLeft = 0
+  }, [room, theme])
+  function turn(next: typeof face) {
+    setFace(next)
+    if (mode !== '3d') show(next)
+    else engine.current?.wall(next)
+  }
   const spots = plan(room, theme)
   function go(r: Room) {
     if (room !== r || theme) sound('door')
@@ -105,8 +121,9 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     near('')
   }
   function open(id: string) {
-    if (room === 'hall' && suites.has(id)) {
+    if (suites.has(id)) {
       sound('door')
+      setRoom('hall')
       visit(suites.get(id))
       near('')
       show('')
@@ -143,6 +160,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     effects: effects.current,
     today: e.today,
     art,
+    face,
   })
   latest.current = {
     room,
@@ -154,10 +172,11 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     effects: effects.current,
     today: e.today,
     art,
+    face,
   }
   useLayoutEffect(() => {
     engine.current?.sync(latest.current)
-  }, [room, theme, e.day, e.today, high, art, debug, home.stick, panel, tune.ch, powered])
+  }, [room, theme, e.day, e.today, high, art, face, debug, home.stick, panel, tune.ch, powered])
   useEffect(() => {
     let done = false
     const el = host.current
@@ -201,7 +220,18 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     if (panel) show('')
     else exit()
   }
+  const isGallery =
+    panel === 'albums' || panel === 'portraits' || panel.startsWith('album-') || panel.startsWith('face-')
   const title =
+    (panel.startsWith('album-')
+      ? '음반 정보'
+      : panel.startsWith('face-')
+        ? '멤버 사진'
+        : panel === 'portraits'
+          ? '멤버 사진 · S01 – S24'
+          : panel === 'albums'
+            ? '발매 음반'
+            : '') ||
     spots.find((s) => s.id === panel)?.title ||
     ({ capture: '포토존', book: '방명록', hunt: 'Signal Hunt' } as Record<string, string>)[panel] ||
     'HAUS'
@@ -214,6 +244,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
       onPointerDownCapture={unlock}
       onKeyDownCapture={unlock}
       data-room={room}
+      data-suite={theme?.memberId}
       onCancel={(ev) => {
         ev.preventDefault()
         back()
@@ -222,6 +253,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
       <header>
         <button onClick={exit}>← 돌아가기</button>
         <strong>
+          <img className="hpMark" alt="" src={asset('media/haus/mark.webp')} />
           THE 24TH <i>HAUS</i>
         </strong>
         <button onClick={() => show('options')}>{mode === '2d' ? '2D' : '3D'} 설정</button>
@@ -257,13 +289,13 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
         )}
         {mode === 'loading' && (
           <div className="hsFlat" aria-busy="true">
-            <em>24</em>
+            <img className="hpLoading" src={asset('media/haus/mark.webp')} alt="" />
             <span>HAUS · 공간을 준비하고 있어요</span> <progress aria-label="공간 불러오는 중" />
           </div>
         )}
         {mode === '2d' && (
           <div className="hsFlat">
-            <em>24</em>
+            <img className="hpLoading" src={asset('media/haus/mark.webp')} alt="" />
             <b>{theme ? theme.memberId + ' ' + theme.name + '의 방' : spaces[room]} · 2D 안내</b>
             <span>{flat ? '아래 소품을 선택하세요' : 'WebGL을 사용할 수 없어 2D로 열었어요.'}</span>
           </div>
@@ -276,6 +308,14 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
               {e.birthday ? e.birthday.ko + ' 생일' : e.events[0]?.title || '오늘의 시그널'} · {e.progress}/3
             </small>
           </button>
+        )}
+        {theme && !panel && mode === '3d' && (
+          <div className="hpPlaque" key={theme.memberId}>
+            <span>
+              {theme.memberId}　{theme.name}
+            </span>
+            <i>{theme.title}</i>
+          </div>
         )}
         {closeTo && !panel && mode === '3d' && (
           <button
@@ -308,19 +348,34 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             효과음 {audio ? 'ON' : 'OFF'}
           </button>
         </div>
-        <div className="hsRow">
-          <button onClick={() => show('hunt')}>✧ {hunt.progress}/3</button>
+        <div className="hsRow" ref={strip}>
+          {room === 'gallery' && (
+            <>
+              <button onClick={() => turn('albums')}>음반 벽</button>
+              <button onClick={() => turn('portraits')}>멤버 벽</button>
+            </>
+          )}
+          {room === 'lobby' && <button onClick={() => go('gallery')}>음반과 멤버 전시실</button>}
+          {room === 'hall' && !theme && <button onClick={() => show('portraits')}>24명 보기</button>}
+          {room !== 'gallery' && !theme && (
+            <button aria-label={'시그널 ' + hunt.progress + '/3'} onClick={() => show('hunt')}>
+              시그널 {hunt.progress}/3
+            </button>
+          )}
           {room === 'lobby' && <button onClick={() => show('book')}>방명록</button>}
           {room === 'mine' && <button onClick={() => show('capture')}>포토존</button>}
-          {spots.map((s) => (
-            <button
-              key={s.id}
-              onClick={() => open(s.id)}
-              style={{ borderColor: members.find((m) => m.id === s.id)?.color }}
-            >
-              {s.id === 'delivery' ? s.title + ' ' + e.deliveries : s.title}
-            </button>
-          ))}
+          {spots
+            .filter((s) => !(room === 'lobby' && s.id === 'gallery'))
+            .map((s) => (
+              <button
+                key={s.id}
+                onClick={() => open(s.id)}
+                style={{ borderColor: members.find((m) => m.id === s.id)?.color }}
+              >
+                {s.id === 'delivery' ? s.title + ' ' + e.deliveries : s.title}
+              </button>
+            ))}
+          {theme && <button onClick={() => show('portraits')}>다른 멤버의 방</button>}
         </div>
       </footer>
       {panel && panel !== 'tv' && (
@@ -401,8 +456,10 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                   </p>
                 )}
               </>
+            ) : isGallery ? (
+              <Gallery panel={panel} open={open} play={play} />
             ) : theme ? (
-              <Suite theme={theme} panel={panel} play={play} />
+              <Suite theme={theme} panel={panel} play={play} open={open} />
             ) : panel === 'news' ? (
               <>
                 <h2>{e.today} · 오늘의 소식</h2>

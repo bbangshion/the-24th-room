@@ -1,3 +1,4 @@
+import { selectedPrint } from './collection'
 import { fanMember } from './Parcel'
 import { useMemo, useEffect, useSyncExternalStore } from 'react'
 import { media, DataSyncService } from '../../data/DataSyncService'
@@ -17,7 +18,7 @@ export function useExhibits(rotation: Member, enabled: boolean) {
       [room.featuredObjektId, ...room.exhibitSlotIds].map(
         (id) =>
           (id ? objekts.find((o) => o.id === id) : undefined) ?? {
-            image: fanMember(id)?.portrait.image,
+            image: fanMember(id) ? selectedPrint(fanMember(id)!.id).image : undefined,
             klass: id.split('-')[2],
           },
       ),
@@ -27,6 +28,6 @@ export function useExhibits(rotation: Member, enabled: boolean) {
     waiting: deliveries.some((x) => x.status === 'pending'),
     wall: wall.slots.map((v, i) => ({ ...v, url: pics[i] })),
     frames: cards.map((c) => ({ url: media(c?.image), grade: c?.klass })),
-    rotation: media(rotation.portrait.image),
+    rotation: media(selectedPrint(rotation.id).image),
   }
 }

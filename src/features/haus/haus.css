@@ -490,3 +490,59 @@ dialog.hs {
   accent-color: var(--hs);
   height: 4px;
 }
+
+.hs .hpMark {
+  display: inline-block;
+  width: 15px;
+  height: 24px;
+  object-fit: contain;
+  margin-right: 8px;
+  vertical-align: -5px;
+  mix-blend-mode: screen;
+}
+.hs .hpLoading {
+  width: 56px;
+  height: 90px;
+  mix-blend-mode: screen;
+}
+.hs .hsFlat {
+  background: #191816;
+}
+.hs .hpPlaque {
+  position: absolute;
+  bottom: 14px;
+  left: 15px;
+  pointer-events: none;
+  color: #f9f5e9;
+  text-shadow:
+    0 1px 5px #000a,
+    0 1px 12px #0009;
+  line-height: 1.25;
+}
+.hpPlaque span {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.hpPlaque i {
+  display: block;
+  font: italic clamp(21px, 3vw, 30px) var(--serif);
+}
+@media (max-width: 400px) {
+  .hs .hpMark {
+    height: 18px;
+    width: 12px;
+    margin-right: 5px;
+    vertical-align: -3px;
+  }
+  .hs .hsLocation small {
+    font-size: 10px;
+  }
+  .hs .hsLocation small:first-child {
+    font-size: 11px;
+  }
+  .hs[data-suite] .hsTouch {
+    display: none;
+  }
+}

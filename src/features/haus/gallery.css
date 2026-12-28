@@ -1,0 +1,334 @@
+.hs .hpGallery,
+.hs .hpSuite {
+  padding-bottom: 4px;
+  word-break: keep-all;
+}
+.hs .hpFilter {
+  display: flex;
+  gap: 5px;
+  margin: 0 0 16px;
+}
+.hs .hpFilter input {
+  min-width: 0;
+  flex: 1;
+  background: #191817;
+  border-radius: 6px;
+  padding-inline: 12px;
+}
+.hs .hpFilter button,
+.hs .hpTabs button {
+  font-size: 12px;
+  border-radius: 6px;
+  padding: 6px 12px;
+}
+.hpTiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(25%, 120px), 1fr));
+  gap: 18px 11px;
+}
+.hs .hpTiles button,
+.hs button.hpZoom,
+.hs button.hpTextLink {
+  display: block;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  padding: 0;
+  text-align: left;
+  overflow: visible;
+  color: #eeeae2;
+  border-radius: 0;
+}
+.hpTiles img {
+  width: 100%;
+  aspect-ratio: 1/1;
+  object-fit: cover;
+  border-radius: 2px;
+  box-shadow: 0 4px 9px #16120777;
+  transition: transform 0.2s;
+}
+.hpTiles button:hover img {
+  transform: translateY(-3px);
+}
+.hpTiles span {
+  display: block;
+  margin-top: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: 600;
+}
+.hpTiles small,
+.hs .hpTracks small {
+  display: block;
+  color: #c2b8a6;
+  font-size: 11px;
+}
+.hpPeople img {
+  aspect-ratio: 0.648;
+}
+.hpPeople span {
+  font-size: 12px;
+  text-align: center;
+}
+.hpPeople i {
+  display: inline-block;
+  margin-right: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  vertical-align: 2px;
+}
+.hpPortrait,
+.hpAlbum {
+  display: grid;
+  grid-template-columns: minmax(144px, 39%) minmax(0, 1fr);
+  gap: clamp(15px, 3vw, 31px);
+  align-items: center;
+  margin-bottom: 20px;
+}
+.hs button.hpZoom {
+  cursor: zoom-in;
+  width: 100%;
+  align-self: start;
+}
+.hpImage,
+.hpImage img {
+  display: block;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  object-fit: contain;
+}
+.hpImage {
+  border-radius: 3px;
+  box-shadow: 0 6px 12px #0004;
+  background: #1b1917;
+}
+.hpAlbum .hpImage img {
+  aspect-ratio: 1;
+}
+.hpPortrait .hpImage img {
+  max-height: 53dvh;
+}
+.hpImage img + img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.22s;
+}
+.hpImage img[data-visible='true'] {
+  opacity: 1;
+}
+:is(.hpAlbum, .hpPortrait):has([data-zoom='true']) {
+  grid-template-columns: 1fr;
+}
+.hs button.hpZoom:has([data-zoom='true']) {
+  cursor: zoom-out;
+}
+.hpImage[data-zoom='true'] img {
+  max-height: none;
+}
+.hpMeta {
+  font: 500 11px/1.5 var(--sans);
+  color: var(--hs);
+  letter-spacing: 0.12em;
+}
+.hs .hpCopy h2,
+.hs .hpSuite h2 {
+  margin: 6px 0;
+  color: #fff8ef;
+  font: 500 clamp(22px, 4.2vw, 30px) / 1.27 var(--serif);
+  overflow-wrap: anywhere;
+}
+.hs .hpCopy h2 i {
+  font-size: 19px;
+  color: #d1bfa8;
+}
+.hs .hpCopy p,
+.hs .hpSuite p {
+  font-size: 14px;
+  line-height: 1.75;
+  color: #dfd6c6;
+}
+.hpCopy :is(a, button),
+.hs .hpNav button,
+.hs .hpLineup button,
+.hs .hpTracks :is(a, button) {
+  padding: 7px 10px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+.hs .hpCopy .hpDate {
+  font-size: 12px;
+}
+.hpPortrait .hpMeta {
+  border-left: 4px solid var(--swatch);
+  padding-left: 10px;
+}
+.hpTabs,
+.hpNav,
+.hpLineup {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-block: 12px;
+}
+.hs button.hpTextLink,
+.hs .hpNav button {
+  color: var(--hs);
+  background: none;
+  border: 0;
+  font-size: 13px;
+}
+.hs .hpNav button:disabled {
+  color: #888276;
+  cursor: default;
+}
+.hpNav {
+  justify-content: space-between;
+  border-block: 1px solid var(--hl);
+}
+.hpLineup {
+  margin-block: 15px;
+}
+.hs .hpLineup button {
+  background: #312f28;
+  color: #efe6d9;
+}
+.hs .hpLineup button:hover {
+  background: #473e34;
+}
+.hpRule {
+  margin: 22px 0 5px;
+}
+.hpTracks {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.hpTracks li {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--hl);
+  min-height: 50px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.hpTracks li > span {
+  color: #bdb192;
+  font: 12px var(--sans);
+}
+.hpTracks em {
+  font: 11px var(--sans);
+  color: var(--hs);
+  white-space: nowrap;
+}
+.hpTracks small {
+  margin-top: 3px;
+}
+.hpSuite > p:first-child {
+  margin-top: 0;
+}
+.hs .hpFilms button {
+  display: grid;
+  grid-template-columns: 105px 1fr;
+  gap: 12px;
+  width: 100%;
+  background: transparent;
+  color: #f3eddf;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--hl);
+  border-radius: 0;
+  padding: 10px 0;
+}
+.hpFilms img {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  background: #191915;
+}
+.hpFilms small {
+  display: block;
+  margin-top: 4px;
+}
+.hs .hpSuite .hpEssay {
+  font: 16px/1.7 var(--serif);
+  text-wrap: pretty;
+  max-width: 42ch;
+  padding: 13px 0 17px;
+  border-bottom: 1px solid var(--hl);
+  color: #e6d6bd;
+}
+@media (max-width: 540px) {
+  .hpPortrait {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .hpPortrait .hpImage:not([data-zoom='true']) {
+    width: max-content;
+    max-width: 100%;
+    margin: auto;
+  }
+  .hpPortrait .hpImage:not([data-zoom='true']) img:first-of-type {
+    height: min(37dvh, 330px);
+    width: auto;
+    max-width: 100%;
+  }
+  .hpAlbum {
+    grid-template-columns: 38% 1fr;
+    gap: 12px;
+  }
+  .hpCopy .hsRow {
+    gap: 5px;
+  }
+  .hs .hpCopy :is(a, button) {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  .hpAlbum .hpMeta {
+    font-size: 10px;
+    letter-spacing: 0.05em;
+  }
+  .hs .hpAlbum button.hpZoom {
+    align-self: center;
+  }
+  .hpTiles {
+    gap: 17px 9px;
+  }
+}
+@media (max-width: 365px) {
+  .hpPeople span {
+    font-size: 11px;
+  }
+  .hpPeople i {
+    display: none;
+  }
+  .hpAlbum {
+    grid-template-columns: 1fr;
+  }
+  .hs .hpAlbum .hpImage:not([data-zoom='true']) {
+    max-width: 145px;
+    margin: auto;
+  }
+  .hpTabs {
+    gap: 2px;
+  }
+}
+@media (min-width: 800px) and (min-height: 580px) {
+  .hsVeil:has(.hpGallery, .hpSuite) {
+    align-items: center;
+  }
+  .hsSheet:has(.hpGallery, .hpSuite) {
+    border-radius: 10px;
+    padding-inline: 24px;
+    width: min(750px, 94%);
+  }
+}

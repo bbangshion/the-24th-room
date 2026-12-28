@@ -98,13 +98,19 @@ class Page {
   ) {
     this.ctx = plane(w, h)
   }
+  newRow() {
+    this.x = 2
+    this.y += this.line + 4
+    this.line = 0
+  }
   alloc(w: number, h: number) {
     if (this.x + w + 2 > this.w) {
       this.x = 2
       this.y += this.line + 4
       this.line = 0
     }
-    if (this.y + h + 2 > this.h) throw Error('HAUS print atlas overflow')
+    if (this.y + h + 2 > this.h)
+      throw Error('HAUS print atlas overflow ' + [this.w, this.h, this.x, this.y, w, h].join(','))
     const x = this.x,
       y = this.y
     this.x += w + 4
@@ -131,6 +137,14 @@ export class Surfaces {
   private maps = new Map<string, T.CanvasTexture>()
   private mats = new Map<Kind, T.Material>()
   private loads = new Set<HTMLImageElement>()
+  private flush = 0
+  private uploadSheet() {
+    clearTimeout(this.flush)
+    this.flush = 0
+    const tex = this.maps.get('photo')
+    if (tex) tex.needsUpdate = true
+    this.redraw()
+  }
   disposed = false
   bytes = 0
   constructor(
@@ -219,6 +233,9 @@ export class Surfaces {
     const mat = this.mats.get(k) as T.MeshBasicMaterial | undefined
     if (mat) mat.color.copy(color)
   }
+  largePage() {
+    this.photos ??= new Page(1024, 1024)
+  }
   photo(url: string, w: number, h: number, strip = false) {
     const page = this.photos ?? (this.photos = new Page(768, 768))
     const cell = page.alloc(w, h)
@@ -254,14 +271,15 @@ export class Surfaces {
             b - (strip ? 2 : 0),
           )
       })
-      const tex = this.maps.get('photo')
-      if (tex) tex.needsUpdate = true
-      this.redraw()
+      if (!this.loads.size || page.w < 1024) this.uploadSheet()
+      else if (!this.flush) this.flush = window.setTimeout(() => this.uploadSheet(), 85)
     }
     im.src = url
     return cell.rect
   }
   private cancelLoads() {
+    clearTimeout(this.flush)
+    this.flush = 0
     for (const im of this.loads) {
       im.onload = im.onerror = null
       im.removeAttribute('src')
@@ -300,6 +318,8 @@ export class Batch {
   readonly pictures = new T.Group()
   readonly geometry: T.BufferGeometry[] = []
   readonly display = new T.Group()
+  private leaves = new Map<T.Group, { stream: Stream; start: number; count: number }[]>()
+  private attributes = new Map<Stream, { p: T.BufferAttribute; n: T.BufferAttribute }>()
   constructor(readonly mat: Surfaces) {
     this.group = this.root
     this.root.add(this.privateLayer, this.stand, this.pictures, this.display)
@@ -328,6 +348,20 @@ export class Batch {
     hinge.userData.inward = new T.Vector3(0, 0, 1).transformDirection(this.basis)
     this.root.add(hinge)
     this.doors.set(id, hinge)
+    if (/^S\d{2}$/.test(id)) {
+      const runs = this.streams.get(this.root)!
+      const starts = new Map([...runs].map(([k, g]) => [k, g.p.length]))
+      draw()
+      this.leaves.set(
+        hinge,
+        [...runs].flatMap(([k, stream]) => {
+          const start = starts.get(k) ?? 0,
+            count = stream.p.length - start
+          return count ? [{ stream, start, count }] : []
+        }),
+      )
+      return
+    }
     const old = this.basis
     this.basis = old.clone()
     this.basis.elements[12] -= hinge.position.x
@@ -347,6 +381,35 @@ export class Batch {
         w: box.max.x - box.min.x,
         d: box.max.z - box.min.z,
       })
+  }
+  swing(hinge: T.Group, angle: number) {
+    const slices = this.leaves.get(hinge)
+    if (!slices) {
+      hinge.rotation.y = angle
+      return
+    }
+    const c = Math.cos(angle),
+      s = Math.sin(angle),
+      ox = hinge.position.x,
+      oz = hinge.position.z
+    for (const { stream, start, count } of slices) {
+      const attrs = this.attributes.get(stream)!
+      for (let i = start; i < start + count; i += 3) {
+        const dx = stream.p[i] - ox,
+          dz = stream.p[i + 2] - oz
+        attrs.p.setXYZ(i / 3, ox + c * dx + s * dz, stream.p[i + 1], oz - s * dx + c * dz)
+        attrs.n.setXYZ(
+          i / 3,
+          c * stream.n[i] + s * stream.n[i + 2],
+          stream.n[i + 1],
+          -s * stream.n[i] + c * stream.n[i + 2],
+        )
+      }
+      for (const a of [attrs.p, attrs.n]) {
+        a.addUpdateRange(start, count)
+        a.needsUpdate = true
+      }
+    }
   }
   shape(key: string, make: () => T.BufferGeometry) {
     let geo = this.source.get(key)
@@ -526,6 +589,11 @@ export class Batch {
         g.setAttribute('normal', new T.Float32BufferAttribute(s.n, 3))
         g.setAttribute('uv', new T.Float32BufferAttribute(s.uv, 2))
         g.setAttribute('color', new T.Float32BufferAttribute(s.rgb, 3))
+        if (this.leaves.size && [...this.leaves.values()].some((runs) => runs.some((r) => r.stream === s)))
+          this.attributes.set(s, {
+            p: g.attributes.position as T.BufferAttribute,
+            n: g.attributes.normal as T.BufferAttribute,
+          })
         g.setIndex(s.faces)
         g.computeBoundingSphere()
         const mesh = new T.Mesh(g, this.mat.material(k))
@@ -543,6 +611,8 @@ export class Batch {
   dispose() {
     this.geometry.forEach((g) => g.dispose())
     this.source.forEach((g) => g.dispose())
+    this.attributes.clear()
+    this.leaves.clear()
     this.root.clear()
   }
 }
