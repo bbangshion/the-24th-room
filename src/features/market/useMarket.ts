@@ -3,39 +3,103 @@ import { asset } from '../../data/DataSyncService'
 import { workerTask } from '../../app/workerTask'
 import type { MarketQuery, Snapshot } from './rolling'
 
-type Tick={key:string;value?:Snapshot;error:boolean}
-const recent=new Map<string,Snapshot>()
-export function useMarket(edition?:string) {
-  const key=edition??''
-  const [state,set]=useState<Tick>(()=>({key,value:recent.get(key),error:false}))
-  useEffect(()=>{
-    let stopped=false,active:AbortController|undefined
-    async function poll(){
-      if(stopped||active||document.hidden)return
-      const controller=new AbortController()
-      active=controller
-      try{
-        const result=await workerTask<{base:string;query:MarketQuery},{value:Snapshot|null}>(
-          new Worker(new URL('../live/archiveLive.worker.ts',import.meta.url),{type:'module'}),
-          {base:asset('./'),query:{kind:'market',edition}},controller.signal,9500)
-        if(stopped||active!==controller)return
-        const prior=recent.get(key)
-        const value=result.value
-        if(!value||prior&&value.through<prior.through)throw Error('Old reading')
-        recent.delete(key)
-        if(recent.size>=16)recent.delete(recent.keys().next().value!)
-        recent.set(key,value)
-        set({key,value,error:false})
-      }catch{if(!stopped&&active===controller)set({key,value:recent.get(key),error:true})}
-      finally{if(active===controller)active=undefined}
+type Tick = { key: string; value?: Snapshot; error: boolean }
+const recent = new Map<string, Snapshot>()
+async function load(edition: string | undefined, signal: AbortSignal) {
+  const base = asset('./')
+  // Some in-app browsers cannot start a module worker. Keep the same validator
+  // and the same read-only endpoint on the fallback path.
+  if (typeof Worker !== 'undefined')
+    try {
+      const result = await workerTask<{ base: string; query: MarketQuery }, { value: Snapshot | null }>(
+        new Worker(new URL('../live/archiveLive.worker.ts', import.meta.url), { type: 'module' }),
+        { base, query: { kind: 'market', edition } },
+        signal,
+        9200,
+      )
+      return result.value
+    } catch (e) {
+      if (signal.aborted) throw e
     }
-    const wake=()=>{if(document.hidden){active?.abort();active=undefined}else void poll()}
-    wake()
-    const timer=window.setInterval(wake,60000)
-    document.addEventListener('visibilitychange',wake)
-    window.addEventListener('online',wake)
-    return ()=>{stopped=true;active?.abort();clearInterval(timer);document.removeEventListener('visibilitychange',wake);window.removeEventListener('online',wake)}
-  },[key,edition])
-  return state.key===key?state:{key,error:false}
+  const [{ marketSnapshot }, { v8Request }] = await Promise.all([
+    import('./rolling'),
+    import('../../data/v8Api'),
+  ])
+  const filter = edition ? '&edition=' + encodeURIComponent(edition) : ''
+  return marketSnapshot(await v8Request(base, '?view=market' + filter, signal), edition)
 }
-
+export function useMarket(edition?: string) {
+  const key = edition ?? ''
+  const [state, set] = useState<Tick>(() => ({ key, value: recent.get(key), error: false }))
+  const [revision, retry] = useState(0)
+  const [busy, loading] = useState(false)
+  useEffect(() => {
+    let stopped = false,
+      active: AbortController | undefined,
+      timeout = 0,
+      last = 0
+    async function poll() {
+      if (stopped || active || document.hidden) return
+      const controller = (active = new AbortController())
+      loading(true)
+      const guard = window.setTimeout(() => controller.abort(), 12500)
+      let interval = 60000
+      try {
+        const value = await load(edition, controller.signal)
+        if (stopped || active !== controller) return
+        const prior = recent.get(key)
+        if (controller.signal.aborted || !value || (prior && value.through < prior.through))
+          throw Error('Old reading')
+        recent.delete(key)
+        if (recent.size >= 16) recent.delete(recent.keys().next().value!)
+        recent.set(key, value)
+        set({ key, value, error: false })
+        if (Date.now() - value.through >= 300000) interval = 30000
+      } catch {
+        if (!stopped && active === controller) {
+          set({ key, value: recent.get(key), error: true })
+          interval = 30000
+        }
+      } finally {
+        clearTimeout(guard)
+        if (active === controller && !stopped) {
+          active = undefined
+          loading(false)
+          last = Date.now()
+          timeout = window.setTimeout(poll, interval)
+        }
+      }
+    }
+    const cancel = () => {
+      active?.abort()
+      active = undefined
+      clearTimeout(timeout)
+    }
+    const wake = (ev: Event) => {
+      if (ev.type === 'pagehide' || document.hidden) {
+        cancel()
+        last = 0
+        loading(false)
+      } else if (!active && (ev.type !== 'focus' || Date.now() - last > 15000)) {
+        clearTimeout(timeout)
+        void poll()
+      }
+    }
+    void poll()
+    document.addEventListener('visibilitychange', wake)
+    const events = ['pageshow', 'pagehide', 'online', 'focus']
+    for (const name of events) window.addEventListener(name, wake)
+    return () => {
+      stopped = true
+      cancel()
+      document.removeEventListener('visibilitychange', wake)
+      for (const name of events) window.removeEventListener(name, wake)
+    }
+  }, [key, edition, revision])
+  return {
+    ...(state.key === key ? state : { key, error: false, value: undefined }),
+    busy,
+    revision,
+    refresh: () => retry((n) => n + 1),
+  }
+}

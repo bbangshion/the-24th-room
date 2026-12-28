@@ -73,14 +73,16 @@ export function useLiveArchive(kind: 'home'|'objekt'|'mirrors', partitionKey = '
     const online=()=>refresh(true)
     refresh()
     const interval=window.setInterval(reopen,90_000)
-    document.addEventListener('visibilitychange',reopen)
+    document.addEventListener('visibilitychange',online)
     window.addEventListener('online',online)
+    window.addEventListener('pageshow',online)
     return ()=>{
       mounted=false
       pending?.abort()
       window.clearInterval(interval)
-      document.removeEventListener('visibilitychange',reopen)
+      document.removeEventListener('visibilitychange',online)
       window.removeEventListener('online',online)
+      window.removeEventListener('pageshow',online)
     }
   },[key,kind,partitionKey])
   return result.key===key?result.state:entries.get(key)??empty

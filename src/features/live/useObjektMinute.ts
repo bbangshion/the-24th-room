@@ -42,12 +42,14 @@ export function useObjektMinute(base:string|undefined,attempt=0) {
     const timer=window.setInterval(wake,60000)
     document.addEventListener('visibilitychange',wake)
     window.addEventListener('online',wake)
+    window.addEventListener('pageshow',wake)
     return ()=>{
       stopped=true
       window.clearInterval(timer)
       pending?.abort()
       document.removeEventListener('visibilitychange',wake)
       window.removeEventListener('online',wake)
+      window.removeEventListener('pageshow',wake)
     }
   },[base,attempt])
   return current?.origin===base?current:undefined

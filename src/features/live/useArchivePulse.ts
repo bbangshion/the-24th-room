@@ -45,12 +45,14 @@ export function useArchivePulse(origin: string | undefined) {
     const timer = window.setInterval(()=>void refresh(),30_000)
     document.addEventListener('visibilitychange',visibility)
     window.addEventListener('online',visibility)
+    window.addEventListener('pageshow',visibility)
     return ()=>{
       stopped=true
       window.clearInterval(timer)
       request?.abort()
       document.removeEventListener('visibilitychange',visibility)
       window.removeEventListener('online',visibility)
+      window.removeEventListener('pageshow',visibility)
     }
   },[origin])
   return reading?.origin===origin?reading?.snapshot??null:null

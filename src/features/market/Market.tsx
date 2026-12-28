@@ -7,6 +7,7 @@ import { kstTimestamp } from '../../app/dates'
 import { href } from '../../app/routes'
 import { getLocale, t, useLocale } from '../../i18n/locale'
 import { nameFor } from '../../i18n/records'
+import { BaseState } from './BaseState'
 import { useMarket } from './useMarket'
 import type { MemberId } from '../../data/model'
 import type { Edition, Market } from './rolling'
@@ -39,7 +40,7 @@ function Rank({rows,kind}:{rows:Market['periods'][number]['members'];kind:'membe
 export default function MarketPanel(){
   const locale=useLocale()
   const [index,choose]=useState(0)
-  const {value,error}=useMarket()
+  const {value,error,busy,revision,refresh}=useMarket()
   const market=value?.type==='overview'?value:undefined
   const period=market?.periods[index]
   const fmt=new Intl.NumberFormat(locale,{maximumFractionDigits:1})
@@ -49,6 +50,7 @@ export default function MarketPanel(){
       <div className="market-windows">{['1시간','24시간','7일'].map((label,i)=><button type="button" key={label} aria-pressed={index===i} onClick={()=>choose(i)}>{t(label)}</button>)}</div>
     </div>
     <Note error={error} through={market?.through}/>
+    <BaseState through={market?.through} failed={error} busy={busy} revision={revision} refresh={refresh}/>
     {market&&period&&<>
       {!period.complete&&<p className="flow-partial">{t('수집 중 · 최근 {0}분만 반영했어요',fmt.format(period.observedMs/60000))}</p>}
       <dl>{[[t('순증'),signed(period.totals.net)],[t('민팅'),fmt.format(period.totals.minted)],[t('스핀 투입'),fmt.format(period.totals.spun)],[t('전송'),fmt.format(period.totals.sent)],[t('시간당 이동'),fmt.format(period.perHour)]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>

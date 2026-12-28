@@ -290,14 +290,16 @@ async function getEntries(rows:Event[],db:Db,reader:typeof fetch,until:number,pa
   async function lane(){
     while(!error&&next<pending.length){
       const when=Math.max(Date.now(),after)
-      if(when>=until-3800)return
+      // Leave enough budget for one slow canonical metadata response.
+      // A timeout must not advance the verified cursor past an unknown token.
+      if(when>=until-13000)return
       after=when+pace
       const token=pending[next++]!
       if(when>Date.now())await delay(when-Date.now())
-      if(error||Date.now()>=until-3200)return
+      if(error||Date.now()>=until-12500)return
       try{
         const value=await json(reader,metadataBase+token,{headers:{accept:'application/json'}},
-          48_000,Math.max(500,Math.min(5000,until-Date.now())),'metadata')
+          48_000,Math.max(500,Math.min(12000,until-Date.now())),'metadata')
         const parsed=parseCard(value,token)
         additions[token]=parsed
         known.set(token,parsed)

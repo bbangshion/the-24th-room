@@ -31,3 +31,8 @@
 .sweeps a time{font-family:var(--sans);letter-spacing:0;font-size:.78rem}
 .sweeps a span:first-of-type{font-weight:540;overflow-wrap:anywhere}
 .sweeps a span:last-child{font-size:.78rem;text-decoration:underline;text-underline-offset:4px}
+.baseState{font-size:.83rem;line-height:1.6;margin:0 0 14px;overflow-wrap:anywhere}
+.baseState>div{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.baseState button{min-height:44px;min-width:74px;color:var(--accent);border:1px solid var(--line);border-radius:8px;padding-inline:10px}
+.baseState p{border-left:2px solid var(--line-strong);margin:6px 0;padding:2px 10px}
+.baseState a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
