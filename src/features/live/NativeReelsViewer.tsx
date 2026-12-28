@@ -56,7 +56,7 @@ export default function NativeReelsViewer({posts,close}:{posts:readonly Instagra
           const delta=event.clientY-start.y
           if (Math.abs(delta)>44 && Math.abs(delta)>Math.abs(event.clientX-start.x)*1.2) go(delta<0?1:-1)
         }}>
-        {playback==='native'?<Clip key={post.id} urls={sources} poster={posterior} permalink={post.permalink}/>:
+        {playback==='native'?<Clip postId={post.id} slot={Math.max(0,post.assets.findIndex(a=>a.kind==='video'))} key={post.id} urls={sources} poster={posterior} permalink={post.permalink}/>:
             <>
               <LazyImage key={post.id} src={posterior} alt="" label="@triplescosmos" className="reels-poster"/>
               <button className="button primary reels-play" type="button" onClick={()=>setSelected({id:post.id,mode:'native'})}>
