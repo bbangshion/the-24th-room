@@ -1,3 +1,5 @@
+import EditionBook from './EditionBook'
+import {editionKey} from '../../data/objektMinute'
 import {MemberGrid,EditionRadar,EditionNet} from '../pulse15/flow'
 import {registerCopy as addCaptions} from '../../i18n/locale'
 import '../../i18n/market-copy'
@@ -101,10 +103,12 @@ function Trace({data}:{data:Edition}){
   </>
 }
 export function EditionTrace({id}:{id:string}){
-  const {value,error}=useMarket(id)
-  const data=value?.type==='edition'&&value.edition===id?value:null
+  const key=editionKey(id)
+  const {value,error,refresh,busy}=useMarket(key)
+  const data=value?.type==='edition'&&value.edition===key?value:null
   return <section className="market-view trace" aria-label={t('에디션 흐름')}>
     <header className="market-line"><span className="eyebrow">EDITION / 7D</span><Note error={error} through={data?.through}/></header>
+    {data&&<EditionBook data={data} stale={error} refresh={refresh} busy={busy}/>}
     {data&&<Trace key={data.edition} data={data}/>}
   </section>
 }

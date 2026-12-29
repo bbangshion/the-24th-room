@@ -391,11 +391,11 @@ export function mountArena(
       const profile = quality.profile(w, h, devicePixelRatio, w < 850, !low, o.focus || o.playing)
       if (high)
         profile.ratio = Math.min(
-          2,
+          2.35,
           devicePixelRatio || 1,
-          Math.sqrt((o.playing ? 1700000 : 2800000) / (w * h)),
-          Math.max(0.85, Math.floor(quality.scale * 40) / 20),
-          [2, 2, 1.85, 1.65][quality.tier],
+          Math.sqrt((o.playing ? 1950000 : 3300000) / (w * h)),
+          Math.max(1, Math.floor(quality.scale * 23) / 10),
+          [2.3, 2.2, 2.0, 1.8][quality.tier],
         )
       if (low) profile.ratio = Math.min(profile.ratio, 1)
       changed = false

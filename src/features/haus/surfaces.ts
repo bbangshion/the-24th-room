@@ -1,3 +1,4 @@
+import { RoomLight } from './roomLight'
 import { aperture } from './sunroom'
 import { droplets, panorama, traffic, lanePosition } from './skyline'
 import { lightProbe, relief } from './daylight'
@@ -82,6 +83,8 @@ function grain(kind: string) {
           4 * Math.sin(bend * 1.8) -
           4 * Math.sin(bend * 4.8) -
           4 * Math.sin(bend * 0.39)
+        const grainLine=bend+Math.sin(bend*0.11 + Math.cos(x*0.049))*0.85
+        v-=Math.pow(Math.abs(Math.sin(grainLine*.32)),12)*11 + 3*Math.sin(grainLine*0.18+x*0.025)
         if (floor) {
           const row = y >> 6,
             offsetX = (x + ((row * 137) % 512)) % 512,
@@ -123,8 +126,11 @@ class Page {
   constructor(
     public w: number,
     public h: number,
+    public density=1,
   ) {
-    this.ctx = plane(w, h)
+    this.ctx = plane(w*density, h*density)
+    this.ctx.scale(density,density)
+    this.ctx.imageSmoothingQuality='high' 
   }
   newRow() {
     this.x = 2
@@ -160,7 +166,8 @@ class Page {
   }
 }
 export class Surfaces {
-  paper = new Page(1024, 512)
+  readonly lighting=new RoomLight()
+  paper:Page
   photos?: Page
   edition?: Page
   private maps = new Map<string, T.CanvasTexture>()
@@ -181,7 +188,9 @@ export class Surfaces {
   constructor(
     public day: boolean,
     private redraw: () => void,
-  ) {}
+    private detail=1,
+    private filtering=2
+  ) {this.paper=new Page(1024,512,detail)}
   // Reuse the same grain, label sheet and shader programs across room changes.
   // Drop the previous photos entirely, without retaining private pixels on the GPU.
   private probe?: T.DataTexture
@@ -235,13 +244,13 @@ export class Surfaces {
     if (!gallery && this.paper.h > 512) {
       const old = this.maps.get('paper')
       if (old) {
-        this.bytes -= 1024 * 1024 * 4
+        this.bytes -= old.image.width * old.image.height * 4
         old.dispose()
         this.maps.delete('paper')
         this.mats.get('paper')?.dispose()
         this.mats.delete('paper')
       }
-      this.paper = new Page(1024, 512)
+      this.paper = new Page(1024, 512,this.detail)
     }
     const p = this.paper
     p.x = p.y = 2
@@ -257,7 +266,7 @@ export class Surfaces {
     map.colorSpace = T.SRGBColorSpace
     if (mip) {
       map.wrapS = map.wrapT = T.RepeatWrapping
-      map.anisotropy = 2
+      map.anisotropy = this.filtering
     } else {
       map.generateMipmaps = false
       map.minFilter = T.LinearFilter
@@ -343,20 +352,21 @@ export class Surfaces {
         map,
         normalMap,
         envMap: polished ? this.probe : null,
-        envMapIntensity: k === 'brass' ? 1.1 : k === 'timber' ? 0.38 : 0.54,
+        envMapIntensity: k === 'brass' ? 1.1 : k === 'timber' ? 0.47 : 0.61,
         vertexColors: true,
         roughness: {
-          planks: 0.424,
+          planks: 0.38,
           marble: 0.33,
           lime: 0.96,
           linen: 0.987,
-          timber: 0.545,
+          timber: 0.46,
           matte: 0.83,
           brass: 0.34,
         }[k],
         metalness: k === 'brass' ? 0.44 : 0,
       })
     }
+    if(m instanceof T.MeshStandardMaterial)this.lighting.install(m)
     this.mats.set(k, m)
     return m
   }
@@ -367,19 +377,19 @@ export class Surfaces {
   largePage() {
     if (this.paper.h < 1024) {
       const tex = this.maps.get('paper')
-      this.paper = new Page(1024, 1024)
+      this.paper = new Page(1024, 1024,this.detail)
       if (tex) {
-        this.bytes -= 1024 * 512 * 4
+        this.bytes -= tex.image.width * tex.image.height * 4
         tex.dispose()
         this.maps.delete('paper')
         this.mats.get('paper')?.dispose()
         this.mats.delete('paper')
       }
     }
-    this.photos ??= new Page(1024, 1024)
+    this.photos ??= new Page(1024, 1024,this.detail)
   }
   printPhoto(url: string, w: number, h: number) {
-    this.edition ??= new Page(1024, 1024)
+    this.edition ??= new Page(1024, 1024,this.detail)
     return this.photo(url, w, h, false, this.edition)
   }
   portrait(url: string, backup: string, w: number, h: number) {
@@ -394,7 +404,7 @@ export class Surfaces {
     backup?: string,
     paint?: (c: Paint, w: number, h: number, im: HTMLImageElement) => void,
   ) {
-    const page = destination ?? this.photos ?? (this.photos = new Page(768, 768))
+    const page = destination ?? this.photos ?? (this.photos = new Page(768, 768,this.detail))
     const cell = page.alloc(w, h)
     cell.paint((c, W, H) => {
       c.fillStyle = '#c2ad91'

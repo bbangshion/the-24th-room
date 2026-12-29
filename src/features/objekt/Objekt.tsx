@@ -8,7 +8,7 @@ import { optionsForMembers, recordText } from '../../i18n/records'
 import '../live/liveCopy'
 import { t } from '../../i18n/locale'
 import { ChevronsUpDown } from 'lucide-react'
-import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useDeferredValue, useMemo, useState } from 'react'
 import { href } from '../../app/routes'
 import type { IntranetRoute } from '../../app/routes'
 import { useWav } from '../../app/wavState'
@@ -46,6 +46,12 @@ function Catalogue({mode,param}:{mode:string;param:URLSearchParams}) {
   const [focus,setFocus]=useState<Item|null>(null)
   const search=useDeferredValue(q)
   const objekts=feed.value.objekts
+  const requested=useRef(param.get('edition'))
+  useEffect(()=>{
+    if(!requested.current)return
+    const card=objekts.find(x=>x.id===requested.current)
+    if(card){requested.current=null;setFocus(card)}
+  },[objekts])
   const query=searchText(search)
   const keys=useTextIndex(objekts,!!query,recordIndex)
   const pending=!!query&&!keys

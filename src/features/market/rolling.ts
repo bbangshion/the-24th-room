@@ -8,12 +8,36 @@ type Point={n:Counts;m:Record<string,Counts>;s:Record<string,Counts>}
 type Range={since:number;through:number}
 type Alert={ms:number;tx:string;metric:'sent'|'spun';units:number;edition:string}
 export type Market=Range & {type:'overview'; queue?:QueueSnapshot; periods:ReturnType<typeof velocity>[]; alerts:Alert[]}
-export type Edition=Range & {type:'edition';edition:string;bins:Counts[];liquidity:number;scarcity:number;totals:Counts}
+export type Proof={ms:number;index:number;metric:keyof Counts;token:string;tx:string}
+export type Ledger=Counts & Range & {first:number|null;last:number|null;active:number;proof:Proof[]}
+export type Edition=Range & {book?:Ledger;type:'edition';edition:string;bins:Counts[];liquidity:number;scarcity:number;totals:Counts}
 export type MarketQuery={kind:'market';edition?:string}
 export type Snapshot=Market|Edition
 const natural=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0
 const empty=():Counts=>({sent:0,spun:0,minted:0})
 const valid=(c:unknown):c is Counts=>object(c)&&natural(c.minted)&&natural(c.sent)&&natural(c.spun)
+// An older server or invalid optional archive must not disable the live trace.
+export function parseBook(raw:unknown,edge:number):Ledger|undefined {
+  if(!object(raw))return
+  const {first,last,active,since,through,minted,spun,sent,proof}=raw
+  if(!natural(since)||!natural(through)||since<=0||through>edge||since>=through||since%60000||through%60000||
+     !natural(active)||active>(through-since)/60000||!natural(minted)||!natural(spun)||!natural(sent)||
+     !Number.isSafeInteger(minted+spun+sent)||active>minted+spun+sent||!Array.isArray(proof)||proof.length>8)return
+  if(active){
+    if(!natural(first)||!natural(last)||first%60000||last%60000||first<since||last<first||last>=through||
+       active>(last-first)/60000+1||(active===1)!==(first===last))return
+  }else if(first!==null||last!==null||minted+spun+sent>0||proof.length)return
+  const logs:Proof[]=[]
+  for(const row of proof){
+    if(!Array.isArray(row)||row.length!==5)continue
+    const [ms,index,metric,token,tx]=row
+    if(first===null||last===null||!natural(ms)||ms<Math.max(first,through-WEEK)||ms>=last+60000||!natural(index)||
+      !['minted','sent','spun'].includes(metric)||typeof token!=='string'||!/^[1-9][0-9]{0,17}$/.test(token)||
+      typeof tx!=='string'||!/^0x[a-f0-9]{64}$/.test(tx)||logs.some(v=>v.ms===ms&&v.index===index))continue
+    logs.push({ms,index,metric,token,tx})
+  }
+  return {since,through,first,last,minted,spun,sent,active,proof:logs}
+}
 function series(data:unknown,pattern:RegExp):data is Record<string,Counts>{
   return object(data)&&Object.keys(data).length<=64&&Object.entries(data).every(([id,c])=>pattern.test(id)&&valid(c))
 }
@@ -62,7 +86,7 @@ export function marketSnapshot(raw:unknown,edition?:string,now=Date.now()):Snaps
     requireData(valid(totals))
     // Descriptive activity only. A half-saturation rate of 10 events per observed week.
     const scale=10*(through-since)/WEEK
-    return {type:'edition',edition,since,through,bins,totals,
+    return {type:'edition',edition,since,through,bins,totals,book:parseBook(raw.book,through),
       liquidity:Math.round(100*totals.sent/(totals.sent+scale)),scarcity:Math.round(100*scale/(totals.minted+scale))}
   }
   const {points,alerts}=raw

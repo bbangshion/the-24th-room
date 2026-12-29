@@ -42,19 +42,33 @@ export class Quality {
       this.good = 0
     }
   }
-  profile(w: number, h: number, dpr: number, mobile: boolean, high: boolean, tv: boolean) {
+  profile(w: number, h: number, dpr: number, mobile: boolean, high: boolean, tv: boolean, settled = false) {
     const tier = this.tier
-    const budget = tv ? 610000 : !high ? 825000 : mobile ? 1500000 : 2750000
+    const restful = settled && high && !tv
+    const budget = !high
+      ? tv
+        ? 610000
+        : 825000
+      : tv
+        ? 1280000
+        : mobile
+          ? restful
+            ? 2160000
+            : 1560000
+          : restful
+            ? 3960000
+            : 3020000
     const max = Math.min(
       dpr || 1,
-      high ? (mobile ? 1.5 : 2) : 1.05,
+      high ? (restful ? 2.5 : 2) : 1.05,
       Math.sqrt(budget / Math.max(1, w * h)),
-      tv ? 1 : 2,
+      tv ? (high ? 1.75 : 1) : 2.5,
     )
-    const ratio = Math.min(
-      max,
-      Math.max(0.56, Math.floor(20 * max * this.scale * [1, 0.9, 0.78, 0.66][tier]) / 20),
-    )
-    return { ratio: limit(ratio, 0.35, 2), shadow: high && !tv && tier === 0 && this.scale > 0.82 }
+    // Recover detail at rest without a continuous high-rate render loop.
+    const fraction = restful
+      ? [1, 1, 0.94, 0.86][tier]
+      : this.scale * (high ? [1, 0.96, 0.9, 0.83] : [1, 0.9, 0.78, 0.66])[tier]
+    const ratio = Math.min(max, Math.max(high ? 1 : 0.56, Math.floor(10 * max * fraction) / 10))
+    return { ratio: limit(ratio, 0.1, 2.5), shadow: high && !tv && tier === 0 && this.scale > 0.82 }
   }
 }

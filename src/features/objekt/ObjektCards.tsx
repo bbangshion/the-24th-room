@@ -1,5 +1,5 @@
 import './quantity.css'
-import {useEffect} from 'react'
+import {useEffect,useState} from 'react'
 import { Check, Heart } from 'lucide-react'
 import { lazy, Suspense } from 'react'
 import { dateText } from '../../app/dates'
@@ -12,6 +12,7 @@ import { memberNames, recordText } from '../../i18n/records'
 import { LazyImage, Modal, TextLink } from '../../components/ui'
 import { HolographicObjektCard } from '../hologram/HolographicObjektCard'
 
+const Family=lazy(()=>import('./Family'))
 const EditionTrace=lazy(()=>import('../market/Market').then(m=>({default:m.EditionTrace})))
 const OpticalViewer=lazy(()=>import('../hologram/OpticalObjektViewer'))
 
@@ -30,13 +31,16 @@ export function ObjektCard({ item, open, readOnly=false,choice }: {choice?:React
     <div className="media-info"><div className="mini-meta">{item.season}<span>{item.klass}</span></div><h3><button type="button" onClick={open}>{recordText(item.title)}</button></h3>{!readOnly&&<ObjektActions item={item}/>}{choice}</div>
   </article>
 }
-export function ObjektModal({ item,onClose,readOnly=false }: {item:Objekt;onClose:()=>void;readOnly?:boolean}) {
+export function ObjektModal({ item:initial,onClose,readOnly=false }: {item:Objekt;onClose:()=>void;readOnly?:boolean}) {
+  const [selected,pick]=useState<{root:string;item:Objekt}>()
+  const item=selected?.root===initial.id?selected.item:initial
   useEffect(()=>{void import('../../app/activity').then(m=>m.openMedia('objekt')).catch(()=>{})},[item.id])
   const origin=media(item.original || item.image)
   return <Modal label={recordText(item.title)} onClose={onClose} className="objekt-modal">
     <Suspense fallback={<LazyImage src={item.image} alt={recordText(item.title)} label={item.serial}/>}><OpticalViewer key={item.id} item={item} readOnly={readOnly}/></Suspense>
     <div className="photo-caption"><div><p>{item.season} {item.klass} {item.serial}　{item.colour&&/^#[0-9a-f]{6}$/i.test(item.colour)&&<span><i className="recChip" style={{backgroundColor:item.colour}}/>{item.colour}</span>}</p><small>{memberNames(item.members) || t('단체 Objekt')}{item.date?t(' · 등록 {0}',dateText(item.date)):''}</small></div></div>
     {!readOnly&&<ObjektActions item={item}/>}<div className="inline-actions"><a className="button outline" href={'#/home/haus/mine?panel=frames&objekt='+encodeURIComponent(item.id)}>액자에 걸기</a><TextLink href={item.source} external>{t('카탈로그 출처')}</TextLink>{origin && <TextLink href={origin} external>{t('고화질 원본')}</TextLink>}</div>
+    <Suspense fallback={null}><Family key={item.id} item={item} initial={initial} readOnly={readOnly} choose={card=>pick({root:initial.id,item:card})}/></Suspense>
     <Suspense fallback={null}><EditionTrace key={item.id} id={item.id}/></Suspense>
   </Modal>
 }

@@ -196,7 +196,12 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   const [hint, showHint] = useState(true)
   const [closeTo, near] = useState('')
   const [mode, status] = useState<'loading' | '2d' | '3d'>('loading')
-  const [high, quality] = useState(true)
+  const [high, quality] = useState(()=>{try{return localStorage.getItem('haus.v8.detail')!=='eco'}catch{return true}})
+  const [mood,setMood]=useState<0|1|2>(()=>{try{const m=localStorage.getItem('haus.v8.lighting');return m==='1'?1:m==='2'?2:0}catch{return 0}})
+  useEffect(()=>{try{
+    localStorage.setItem('haus.v8.detail',high?'sharp':'eco')
+    localStorage.setItem('haus.v8.lighting',String(mood))
+  }catch{/* Settings stay in memory when storage is disabled. */}},[mood,high])
   const [flat, setFlat] = useState(false)
   const ref = useRef<HTMLDialogElement>(null),
     host = useRef<HTMLDivElement>(null)
@@ -333,7 +338,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     day: weather.day,
     light: weather.light,
     rain: weather.rain,
-    high,
+    high, mood,
     exhibits,
     snapshot: snapshot.current,
     effects: effects.current,
@@ -352,7 +357,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     day: weather.day,
     light: weather.light,
     rain: weather.rain,
-    high,
+    high, mood,
     exhibits,
     snapshot: snapshot.current,
     effects: effects.current,
@@ -369,7 +374,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     weather.light,
     weather.rain,
     e.today,
-    high,
+    high, mood,
     art,
     face,
     wing,
@@ -840,9 +845,15 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                       </button>
                     </div>
                     <p>
-                      3D 선명은 주 조명의 그림자를 사용해요 두 모드 모두 프레임 속도와 사용 시간에 맞춰
-                      해상도를 조절합니다
+                      3D 선명에서는 시선이 멈추면 사진과 글자를 더 또렷하게 그려요
                     </p>
+                    {high && !flat && mode==='3d' && <>
+                     <div className="hsRow" role="group" aria-label="실내 조명">
+                      {(['자연스러운 빛','따뜻한 조명','영화 감상'] as const).map((v,i)=><button key={v}
+                       aria-pressed={i===mood} onClick={()=>setMood(i as 0|1|2)}>{v}</button>)}
+                     </div>
+                     <p>실내 조명만 바뀌어요　영상과 전시 사진의 색은 그대로예요</p>
+                    </>}
                     <div className="hsRow">
                       <button aria-pressed={debug} onClick={() => setDebug(!debug)}>
                         성능 표시 {debug ? 'ON' : 'OFF'}

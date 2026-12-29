@@ -51,6 +51,13 @@ export function useMarket(edition?: string) {
         const prior = recent.get(key)
         if (controller.signal.aborted || !value || (prior && value.through < prior.through))
           throw Error('Old reading')
+        if (prior?.type==='overview' && value.type==='overview' && value.through===prior.through &&
+          prior.queue && Date.now()-prior.queue.asOf<180000 &&
+          (!value.queue || value.queue.asOf < prior.queue.asOf || value.queue.at < prior.queue.at))
+          value.queue=prior.queue
+        if (prior?.type==='edition' && value.type==='edition' && value.through===prior.through &&
+           prior.book && value.book && value.book.through < prior.book.through)
+          value.book=prior.book
         recent.delete(key)
         if (recent.size >= 16) recent.delete(recent.keys().next().value!)
         recent.set(key, value)

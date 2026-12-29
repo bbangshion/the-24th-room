@@ -45,6 +45,7 @@ export function decorate(data: SceneData, finishes: Surfaces) {
   const dims = sizes[theme ? 'suite' : room],
     x = dims.width / 2,
     z = dims.depth / 2
+  finishes.lighting.geometry.value.set(x,z,room==='lounge'?1:0,room==='mine'?1:0)
   const spots = (data.wing ? wingSpots(data.wing) : plan(room, theme)).map((s) => {
     if (room !== 'mine') return s
     const k = s.id === 'rest' ? 'bed' : s.id
@@ -106,6 +107,16 @@ export function decorate(data: SceneData, finishes: Surfaces) {
       room === 'entry' || room === 'lobby',
       room === 'mine' ? data.decor : undefined,
     )
+    if(!hall && room!=='balcony'){
+      // Recessed ceiling fittings and twin wall washers, batched with existing materials.
+      for (const side of [-1,1]){
+        const xx=side*x*0.42, zz=-z+0.32
+        b.lathe(xx,2.571,zz,0.069,0.015,'#665645','brass')
+        b.lathe(xx,2.56,zz,0.059,0.012,'#29241f','matte')
+        b.lathe(xx,2.551,zz,0.039,0.007,'#ffebc2','bulb')
+        b.at({x:xx,y:2.547,z:zz,rx:half},()=>b.face(0,0,0,.41,.41,'halo','#ffd6a8'))
+      }
+    }
     if (hall) {
       for (let i = 0; i < 7; i++) {
         const pos = 8.4 - i * 2.8
@@ -246,8 +257,17 @@ function living(b: Batch, x: number, z: number) {
     b.inGroup(b.display, () =>
       b.print(0, glass.y, glass.inset, glass.width, glass.height, 632, 356, (c, w, h) => {
         vista(c, w, h, false)
-        c.fillStyle = '#171e1bd4'
+        c.fillStyle = '#151d20cf'
         c.fillRect(0, 0, w, h)
+        const glint=c.createLinearGradient(0,0,w*.6,h*.15)
+        glint.addColorStop(0,'#c2d7f325')
+        glint.addColorStop(.24,'#c7d6e412')
+        glint.addColorStop(.25,'#aac4d004')
+        glint.addColorStop(.28,'#aac4d006')
+        glint.addColorStop(.29,'#b2dafe0f')
+        glint.addColorStop(1,'#abbfff00')
+        c.fillStyle=glint
+        c.fillRect(0,0,w,h)
         c.textAlign = 'center'
         c.fillStyle = '#f4dfbb'
         c.font = 'italic 64px Georgia,serif'

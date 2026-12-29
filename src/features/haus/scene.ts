@@ -35,6 +35,7 @@ export type SceneData = {
   light: import('./weather').Light
   rain: boolean
   high: boolean
+  mood?:0|1|2
   wing?: import('./museum').Wing
   face: 'albums' | 'portraits' | 'front' | 'tours'
   today: string
@@ -77,13 +78,13 @@ export function mount(
     devicePixelRatio,
     mobile,
     initial.high,
-    initial.effects.tv,
+    initial.effects.tv,true,
   ).ratio
   canvas.width = Math.max(1, Math.floor(host.clientWidth * initialRatio))
   canvas.height = Math.max(1, Math.floor(host.clientHeight * initialRatio))
   const renderer = new T.WebGLRenderer({
     canvas,
-    antialias: !mobile,
+    antialias: !mobile || (initial.high && (devicePixelRatio || 1) < 2.6),
     alpha: false,
     stencil: false,
     powerPreference: 'high-performance',
@@ -103,7 +104,7 @@ export function mount(
   const fill = new T.HemisphereLight(),
     sun = new T.DirectionalLight()
   scene.add(fill, sun, sun.target)
-  sun.shadow.mapSize.set(mobile ? 512 : 1024, mobile ? 512 : 1024)
+  sun.shadow.mapSize.set(mobile && !initial.high ? 512 : 1024, mobile && !initial.high ? 512 : 1024)
   Object.assign(sun.shadow.camera, { left: -4.6, right: 4.6, bottom: -4.6, top: 4.6, near: 0.12, far: 15 })
   sun.shadow.camera.updateProjectionMatrix()
   sun.shadow.normalBias = 0.013
@@ -113,7 +114,9 @@ export function mount(
     pointer = new T.Vector2(),
     ray = new T.Raycaster(),
     at = new T.Vector3()
-  const finishes = new Surfaces(initial.day, redraw)
+  const memory=(navigator as Navigator & {deviceMemory?:number}).deviceMemory
+  const dense=initial.high && renderer.capabilities.maxTextureSize>=2048 && (!memory||memory>=4)
+  const finishes = new Surfaces(initial.day, redraw,dense?1.5:1,Math.min(initial.high?8:2,renderer.capabilities.getMaxAnisotropy()||1))
   const seat: Pose = { x: 0, y: tvGlass.y, z: 1.048, yaw: 0, pitch: 0, fov: 60 }
   const pose: Pose = { x: 0, y: eyeHeight, z: 0, yaw: 0, pitch: 0, fov: 65 }
   let active = initial,
@@ -225,8 +228,13 @@ export function mount(
     redraw()
   }
   const observer = new ResizeObserver(resize)
+  let settled=true
+  let settleHandle=0
   function applyProfile() {
-    const prof = q.profile(width, height, devicePixelRatio, mobile, pending.high, pending.effects.tv)
+    const isDay = pending.day && !world?.hall
+    const daylight=pending.rain?0.20:pending.light==='day'?1:isDay?0.64:0
+    finishes.lighting.grade.value.set(pending.high?1:0,daylight,pending.mood===1?1:0,pending.mood===2?1:0)
+    const prof = q.profile(width, height, devicePixelRatio, mobile, pending.high, pending.effects.tv,settled)
     if (prof.ratio !== ratio) {
       ratio = prof.ratio
       if (canvas.width !== Math.floor(width * ratio) || canvas.height !== Math.floor(height * ratio)) {
@@ -297,10 +305,10 @@ export function mount(
     const day = data.day && !hall
     scene.background = new T.Color(day ? '#d9c4a7' : '#523c2c')
     renderer.toneMappingExposure = day ? 1.09 : 0.97
-    fill.color.set(day ? '#f4f6ff' : '#f5d9bd')
+    fill.color.set(day ? '#f4f6ff' : '#f4e9db')
     fill.groundColor.set(day ? '#c1ab98' : '#ba8d70')
-    fill.intensity = day ? 1.52 : 1.12
-    sun.color.set(day ? '#fff6e4' : '#ffcf9c')
+    fill.intensity = day ? 1.54 : 1.24
+    sun.color.set(day ? '#fff6e4' : '#ffdbb4')
     sun.position.set(
       day ? (data.room === 'mine' ? -1.4 : -4.4) : 0.7,
       4.8,
@@ -733,6 +741,15 @@ export function mount(
         needs = run = true
       }
       if (needs) {
+        if (wasWalking || control.looking() || cameraMove || entering || leaving){
+          settled=false
+          clearTimeout(settleHandle)
+          settleHandle=window.setTimeout(()=>{
+            if(disposed)return
+            settled=true
+            if(pending.high && !document.hidden)redraw()
+          },320)
+        }
         if (lastSample && (wasWalking || control.looking()) && !leaving && !entering)
           q.sample((now - lastSample) * 0.001)
         lastSample = wasWalking || control.looking() ? now : 0
@@ -810,6 +827,7 @@ export function mount(
     delete initial.snapshot.capture
     delete host.dataset.ready
     host.removeAttribute('data-tv-seated')
+    clearTimeout(settleHandle)
     clearInterval(time)
     clearTimeout(roadTimer)
     clearTimeout(idleTimer)
