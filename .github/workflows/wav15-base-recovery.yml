@@ -1,4 +1,4 @@
-name: WAV15 Base Auto v4
+name: WAV15 Base Auto v5
 on:
   push:
     branches: [main]
@@ -8,10 +8,10 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'repair 자동 복구 · audit 읽기 전용'
+        description: 'auto 자동 감시 및 복구 · repair 호환 · audit 읽기 전용'
         type: choice
-        options: [repair, audit]
-        default: repair
+        options: [auto, repair, audit]
+        default: auto
       hop:
         description: '자동 이어받기 횟수 (직접 실행 시 0)'
         type: number
@@ -39,7 +39,7 @@ jobs:
       state: ${{ steps.collect.outputs.state }}
       lag: ${{ steps.collect.outputs.lag }}
     env:
-      MODE: ${{ inputs.mode || 'repair' }}
+      MODE: ${{ inputs.mode || 'auto' }}
     steps:
       - uses: actions/setup-node@v6
         with:
@@ -72,10 +72,11 @@ jobs:
           line('### WAV15 · Base')
           line('수집 기준 '+kst(Date.parse(health.observedThrough))+' · 지연 '+lag+'분 · '+(health.issue??health.status))
           if(lag<0)process.exit(1)
-          const recover=process.env.MODE==='repair'&&(lag>=3||health.status==='retrying'&&lag>=1)
+          // Stay for a verification window even if a single reading is fresh.
+          const recover=['repair','auto'].includes(process.env.MODE)
           if(process.env.GITHUB_OUTPUT)appendFileSync(process.env.GITHUB_OUTPUT,'needed='+recover+'\n')
           if(recover){
-           line('마지막 검증 지점에서 자동 수집 시작')
+           line('최근 지점 검증 후 자동 관찰 · 원래 수집기가 정상 진행하면 대기 해제')
            process.exit(0)
           }
           const feeds=await Promise.allSettled(['super-task?view=market','archive-pulse','objekt-sync?view=recent'].map(read))
@@ -85,7 +86,7 @@ jobs:
           if(process.env.MODE==='audit')process.exit(0)
           const now=Date.now(), delay=v=>Number.isFinite(v)&&v<=now+60000?Math.floor((now-v)/60000):Infinity
           if(lag>=4||delay(m?.through)>=5||delay(Date.parse(r?.through))>=5||
-             delay(Date.parse(p?.objekt?.through))>=11||health.status!=='live'||health.partialBlock){
+             delay(Date.parse(p?.objekt?.through))>=11||health.partialBlock||health.status!=='live'){
            line('공개 집계가 아직 정상 범위에 들지 않았습니다. 세 피드의 지연을 확인하세요.')
            process.exit(1)
           }
@@ -214,7 +215,7 @@ jobs:
             async hydrate(ids,cache,until){
               if(!Array.isArray(ids)||ids.length>900||!ids.every(idOK)||!Number.isSafeInteger(until))throw fault('database')
               this.pending=[]
-              if(this.denied)throw fault('metadata')
+              if(this.denied)throw fault('access')
               const source=ids.length?await cache(ids):{}
               if(!source||Array.isArray(source)||typeof source!=='object')throw fault('database')
               const known=new Map()
@@ -251,7 +252,8 @@ jobs:
                 known.set(id,value)
                 additions[id]=value
               }
-              const error=Date.now()<this.blocked?'limit':this.denied||this.failed?'metadata':null
+              if(this.denied)throw fault('access')
+              const error=Date.now()<this.blocked?'limit':this.failed?'metadata':null
               return {known,additions,error}
             }
             stop(){
@@ -299,7 +301,7 @@ jobs:
              }
            }catch(err){
              q.stop()
-             const kind=['rpc','limit','metadata','history','schema','database','delayed','configuration'].includes(err?.code)?err.code:'decoder'
+             const kind=['access','rpc','limit','metadata','history','schema','database','delayed','configuration'].includes(err?.code)?err.code:'decoder'
              await send({op:'error',kind,...info()})
            }
           }
@@ -318,7 +320,7 @@ jobs:
           from psycopg.rows import dict_row
 
           PROJECT = "nlhikxosqzgtypfqlsbd"
-          CHECK = """SELECT s.document, s.issue, c.at_ms, c.pos,
+          CHECK = """SELECT s.document, s.issue, (extract(epoch from s.retry_after)*1000)::bigint AS backoff_ms, c.at_ms, c.pos,
               ((s.lease IS NOT NULL AND coalesce(s.locked_until>clock_timestamp(),true))
                 OR (s.ticket IS NOT NULL AND coalesce(s.expires>clock_timestamp(),true))) AS busy
               FROM archive24_private.os10 s JOIN archive24_private.os8_clock c ON c.id WHERE s.id"""
@@ -448,7 +450,7 @@ jobs:
                           proc.cooldown=min(9999999,max(0,int(msg.get('cooldown',0))))
                       if op=='error':
                           code=msg.get('kind')
-                          raise Check(code if code in ('rpc','limit','metadata','history','schema','database','delayed','configuration','decoder','checkpoint') else 'READ-FAILED')
+                          raise Check(code if code in ('access','rpc','limit','metadata','history','schema','database','delayed','configuration','decoder','checkpoint') else 'READ-FAILED')
                       require(not audit,'AUDIT-READ-ONLY')
                       if op=='cache':
                           stage('DB-CACHE')
@@ -497,7 +499,7 @@ jobs:
                       print('state='+state,file=f)
                       print('lag='+str(lag),file=f)
 
-          def run(db,audit,limit=240):
+          def run(db,audit,limit=240,window=1200):
               s=preflight(db)
               start=now()
               origin=(s['at_ms'],s['pos'])
@@ -507,16 +509,36 @@ jobs:
                   note('읽기 전용 점검 완료 · DB 변경 없음')
                   outcome('audit',max(0,(now()-origin[0])//60000))
                   return
-              # Stop with room for DB finalization, public feed checks and handoff.
-              stop=start+20*60000
-              changes=collisions=retries=0
+              # Native Edge retains priority. A checkpoint we wrote is not evidence
+              # that the independent minute collector works again.
+              stop=start+window*1000
+              changes=collisions=retries=native=0
               stalled=None
+              last=origin
+              last_external=0
+              next_attempt=0
               with worker() as proc:
                   while now()<stop-34000 and changes<limit:
                       s=current(db)
                       point=(s['at_ms'],s['pos'])
-                      if now()-point[0]<95000 and not point[1] and s['issue'] is None:break
-                      if now()-point[0]<30000:break
+                      require(point>=last,'BACKWARDS')
+                      age=now()-point[0]
+                      healthy=age<115000 and not point[1] and s['issue'] is None
+                      if point!=last:
+                          if healthy and (not last_external or now()-last_external>=20000):
+                              native+=1
+                              last_external=now()
+                              note(f"독립 수집 확인 {native}/2 · {when(point[0])}")
+                          last=point
+                      if not healthy:
+                          native=0
+                          last_external=0
+                      if native>=2:break
+                      if s['issue']=='limit' and s.get('backoff_ms'):
+                          next_attempt=max(next_attempt,s['backoff_ms'])
+                      if now()<next_attempt or (healthy and age<(65000 if changes>=2 and native==0 else 90000)) or age<30000:
+                          time.sleep(min(30,max(1,(stop-now()-34000)/1000)))
+                          continue
                       if s['busy']:
                           collisions+=1
                           require(collisions<=80,'LIVE-COLLECTOR-BUSY')
@@ -535,6 +557,8 @@ jobs:
                               time.sleep(1)
                               continue
                           changes+=1
+                          native=last_external=0
+                          last=(result['next_doc']['at'],result['next_doc']['cursor'])
                           collisions=0
                           end=result['next_doc']
                           lag=max(0,(now()-end['at'])//60000)
@@ -542,13 +566,19 @@ jobs:
                           if changes==1 or changes%10==0:note(line)
                           else:print(line,flush=True)
                           if issue in ('limit','metadata','rpc'):raise Check(issue)
-                          if issue is None and now()-end['at']<95000 and end['cursor']==0:break
-                          time.sleep(.25)
+                          # While assisting, re-read the DB every 30s. A native lease
+                          # or a newer observation always wins over this pending batch.
+                          if issue is None and now()-end['at']<95000 and end['cursor']==0:
+                              next_attempt=now()+30000
+                          else:time.sleep(.25)
                       except Check as err:
                           reason=str(err)
                           if reason not in ('metadata','rpc','limit','delayed'):raise
                           retries+=1
-                          if reason=='delayed' and now()-current(db)['at_ms']<180000:break
+                          if reason=='delayed' and now()-current(db)['at_ms']<180000:
+                              next_attempt=now()+30000
+                              retries=0
+                              continue
                           require(retries<=4,'RETRY-EXHAUSTED-'+reason)
                           pause=max(proc.cooldown,([60,90,120,180] if reason=='limit' else [4,12,30,75])[retries-1])
                           if now()+pause*1000>=stop:
@@ -569,7 +599,10 @@ jobs:
                   outcome('pending',lag)
               else:
                   note('DB 지연 3분 미만 · 공개 피드 재확인 단계로 이동합니다.')
-                  outcome('current',lag)
+                  if changes and native<2:
+                      note('보조 수집으로 최신 구간 도달 · 독립 수집은 아직 두 번 검증되지 않아 추가 관찰합니다.')
+                      outcome('watch',lag)
+                  else:outcome('current',lag)
 
           if __name__=='__main__':
               try:
@@ -578,7 +611,7 @@ jobs:
               except Exception as exc:
                   reason=classify(exc)
                   note('확인 필요 · '+p+' · '+reason+' · 마지막 검증 지점 유지')
-                  print('::error title=Base Auto v4::'+p+' / '+reason)
+                  print('::error title=Base Auto v5::'+p+' / '+reason)
                   sys.exit(1)
           __PAYLOAD__
           cd "$GITHUB_WORKSPACE"
@@ -596,7 +629,7 @@ jobs:
           cd "$RUNNER_TEMP/wav-base"
           python -I recover.py
       - name: Check clock, minute market, recent cards and five-minute feed
-        if: steps.collect.outputs.state == 'current'
+        if: steps.collect.outputs.state == 'current' || steps.collect.outputs.state == 'watch'
         env:
           MODE: verify
         shell: bash
@@ -610,13 +643,13 @@ jobs:
 
   resume:
     needs: monitor
-    if: needs.monitor.outputs.state == 'pending' && vars.WAV15_BASE_PAUSE != 'true'
+    if: always() && !cancelled() && (needs.monitor.outputs.state == 'pending' || needs.monitor.outputs.state == 'watch') && vars.WAV15_BASE_PAUSE != 'true'
     permissions:
       actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Hand off verified progress only, with bounded retries
+      - name: Hand off active support or incomplete verified data
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -629,7 +662,7 @@ jobs:
           # A newer recovery may already have been queued while this job ran.
           other=$(gh api "$api/runs?branch=main&per_page=20" --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID and .status != \"completed\")] | length")
           if (( other > 0 )); then
-            echo "다음 작업이 이미 접수됐습니다. 남은 지연 ${LAG}분" >> "$GITHUB_STEP_SUMMARY"
+            echo "다음 작업이 이미 접수됐습니다. 마지막 지연 ${LAG}분" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           if (( HOP >= 5 )); then
@@ -637,4 +670,4 @@ jobs:
             exit 0
           fi
           printf '{"ref":"main","inputs":{"mode":"repair","hop":%d}}' "$((HOP+1))" | gh api --method POST "$api/dispatches" --input - >/dev/null
-          echo "추가 수집 요청 완료 · 남은 지연 ${LAG}분 · 연속 요청 $((HOP+1))/5" >> "$GITHUB_STEP_SUMMARY"
+          echo "다음 수집 및 검증 요청 완료 · 마지막 지연 ${LAG}분 · 연속 요청 $((HOP+1))/5" >> "$GITHUB_STEP_SUMMARY"
