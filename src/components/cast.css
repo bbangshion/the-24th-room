@@ -17,3 +17,43 @@
 .track70 .wavFaces,.clip40 .wavFaces,.osPanel .wavFaces,.pairClip .wavFaces,.pulse-mvs .wavFaces{--face:22px}
 .track70 .wavFaces,.clip40 .wavFaces{margin-inline:6px}
 .show-cams .wavFace{--face:22px}
+
+/* Text rhythm follows the available card width, including split-screen views. */
+:root .media-card:is(.photo-card,.video-card) .media-info{container-type:inline-size;padding:clamp(12px,1.3vw,19px)}
+:root .media-card:is(.photo-card,.video-card) .mini-meta{gap:4px 12px;font-size:.735rem;line-height:1.55}
+:root .media-card:is(.photo-card,.video-card) .media-info h3{margin:10px 0 0;text-wrap:pretty}
+:root .media-card:is(.photo-card,.video-card) .media-info h3 button{line-height:1.6;display:flex;align-items:flex-start}
+.media-card:is(.video-card,.photo-card) .media-info h3 button>span{text-wrap:balance}
+:root .media-card:is(.video-card,.photo-card) .media-info h3 button:not(:focus-visible)>span{max-height:3.2em}
+@media(max-width:700px){
+ :root .media-card.video-card .media-info h3 button:not(:focus-visible)>span{max-height:4.8em}
+}
+:root :is(.home-feed-grid,.media-grid)>.media-card:is(.photo-card,.video-card){display:flex;flex-direction:column;align-self:stretch}
+:root :is(.home-feed-grid,.media-grid)>.media-card:is(.photo-card,.video-card) .media-info{display:flex;flex-direction:column;flex:1}
+:root :is(.home-feed-grid,.media-grid)>.video-card .media-info h3{margin-bottom:auto}
+.media-card .wavCast{margin-top:12px;border-top:1px solid var(--line);padding-top:7px}
+.media-card .wavCast.pending{line-height:1.65;overflow-wrap:anywhere}
+.wavCast>button>span:nth-child(2):has(.castName){display:flex;gap:1px 7px;flex-wrap:wrap;white-space:normal;min-width:0}
+.wavCast .castName{word-break:keep-all;overflow-wrap:anywhere}
+.wavCast .wavCredits{padding-block:15px;row-gap:8px}
+.wavCredits>div span{color:var(--accent)}
+.wavCast .wavCredits a.wavDuo{min-height:44px;padding:6px 8px;line-height:1.55;text-align:center}
+@container(max-width:210px){
+ :root .media-card:is(.photo-card,.video-card) .mini-meta{flex-direction:column;align-items:flex-start;justify-content:flex-start}
+ :root .media-card .mini-meta>span{font-size:11px;letter-spacing:0}
+ .wavCast>button>span:nth-child(2):has(.castName){flex-direction:column;line-height:1.5}
+ .wavCast>button:has(.castName) .wavFaces{gap:0}
+ .wavCast>button:has(.castName) .wavFace+.wavFace{margin-left:-6px}
+}
+@container(max-width:148px){
+ .wavCast>button:has(.castName+.castName){--face:22px;gap:7px}
+}
+:root .activity-line .activity-body :is(p,h3){margin-block-start:7px;line-height:1.65}
+:root .activity-line time small{display:block;margin-top:5px;line-height:1.5}
+:root .media-page .recordFold summary{padding-block:14px;line-height:1.55}
+:root .coverage14 .recTools{gap:8px 10px}
+:root :is(.coverage14,.media-page,.wavRoll) .recHint{line-height:1.75;margin-block:12px}
+:root .video-modal :is(.photo-caption,.rollContext){gap:12px 20px;line-height:1.65;flex-wrap:wrap}
+:root .video-modal .photo-caption p{margin-bottom:4px}
+.coverage14 .castQueue{border-inline-start:2px solid var(--accent);padding-inline-start:15px;margin-block:18px}
+:root .coverage14 .recTools button{min-height:44px;line-height:1.5}

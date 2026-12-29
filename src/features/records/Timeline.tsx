@@ -21,8 +21,10 @@ const looks=()=>new Map([
 ])
 function review(rows:Moment[]){
  const quote=(s:string)=>'"'+(/^[\s=+@-]/.test(s)?"'":'')+s.replaceAll('"','""')+'"'
- const list=rows.filter(x=>!x.members.length||!x.date).map(x=>[x.id,x.kind,x.title,x.members.join(' '),x.date||'',recordYear(x),x.kind==='photo'?x.source:watchAt(x.id)])
- download('\ufeff'+[['ID','Type','Title','Members','Date','Year','Source'],...list].map(row=>row.map(quote).join(',')).join('\r\n'),'WAV-review.csv','text/csv')
+ const list=rows.filter(x=>!x.members.length||!x.date).map(x=>[x.id,x.kind,x.title,x.members.join(' '),x.date||'',recordYear(x),x.kind==='photo'?x.source:watchAt(x.id),
+   x.kind==='photo'?'':x.memberBasis||x.descriptionState||(x.members.length?'credited':'pending'),
+   x.kind==='photo'?'':x.tagged?.join(' ')||''])
+ download('\ufeff'+[['ID','Type','Title','Members','Date','Year','Source','CreditStatus','MentionedIDs'],...list].map(row=>row.map(quote).join(',')).join('\r\n'),'WAV-review.csv','text/csv')
 }
 export default function Timeline({query}:{query:URLSearchParams}){
  const photos=useFeed('archive'),videos=useFeed('videos')
@@ -63,19 +65,20 @@ export default function Timeline({query}:{query:URLSearchParams}){
  return <section className="wavRoll">
  <header>
   <h2>{active?L('내 사진첩','My album','マイアルバム'):L('사진과 영상','Photos and videos','写真と動画')}</h2>
-  <div className="rollModes">{modes.map(([id,title])=><button type="button" key={id} aria-pressed={f.mode===id} onClick={()=>set(id==='saved'?{...empty,mode:id,order:'saved'}:{...f,mode:id,look:id==='photo'?f.look:'',order:active?'':f.order})}>{title}{id==='saved'?' '+num(ids.length):''}</button>)}</div>
+  <div className="rollModes">{modes.map(([id,title])=><button type="button" key={id} aria-pressed={f.mode===id} onClick={()=>set(id==='saved'?{...empty,mode:id,order:'saved'}:{...f,mode:id,scope:id==='photo'&&f.scope==='description'?'':f.scope,look:id==='photo'?f.look:'',order:active?'':f.order})}>{title}{id==='saved'?' '+num(ids.length):''}</button>)}</div>
  </header>
  <p>{active?L('사진을 열고 ‘사진첩에 보관’을 누르면 이 브라우저에 남아요.','Open a photo to save it in this browser.','写真を開き、このブラウザのアルバムに保存できます。'):L('한 명을 고르거나, 함께 보고 싶은 두 명을 골라 보세요. 같은 컷으로 확인된 사진은 한 번만 보여 드려요.','Pick one or two members. Matched copies appear once.','メンバーを1人、または2人選べます。同じ写真は1枚にまとめています。')}</p>
  {volatile&&active&&<p role="alert">{storageWarning()}</p>}
  <div className="rollFields">
   <label>{L('멤버','Member','メンバー')}<select value={f.member} onChange={e=>patch({member:e.target.value,with:'',scope:f.scope==='unknown'||f.scope==='pair'?'':f.scope})}><option value="">{modes[0][1]}</option>{membersList()}</select></label>
   <label>{L('함께 나온 멤버','With','一緒に写るメンバー')}<select disabled={!f.member} value={f.with} onChange={e=>patch({with:e.target.value,scope:''})}><option value="">{L('선택 안 함','Anyone','指定なし')}</option>{membersList(f.member)}</select></label>
-  <label>{L('범위','Scope','範囲')}<select value={f.scope} onChange={e=>patch({scope:e.target.value})}>
+  <label>{L('범위','Scope','範囲')}<select value={f.scope} onChange={e=>patch({scope:e.target.value,...(e.target.value==='description'?{look:''}:{})})}>
     <option value="">{f.with?L('단체 포함','Include groups','集合も含む'):modes[0][1]}</option>
     <option value="pair">{L('두 명만','Duos only','2人のみ')}</option>
     {!f.with&&<option value="solo">{L('한 명만','Solo only','1人のみ')}</option>}
     {!f.member&&<><option value="tagged">{L('멤버 태그 있음','Tagged','タグあり')}</option><option value="unknown">{L('멤버 미확인','No member tags','メンバー未確認')}</option></>}
     <option value="sourced">{L('태그 출처 있음','Sourced tags','出典付きタグ')}</option>
+    {(!f.mode||f.mode==='video')&&<option value="description">{L('영상 설명란 태그','Video description tags','動画の概要欄タグ')}</option>}
     <option value="nodate">{L('날짜 미확인','No exact date','日付未確認')}</option>
   </select></label>
   <label>{L('제목·멤버 검색','Search titles or members','タイトル・メンバー検索')}<input type="search" maxLength={125} value={f.q} onChange={e=>patch({q:e.target.value})}/></label>
@@ -86,7 +89,7 @@ export default function Timeline({query}:{query:URLSearchParams}){
    <label>{L('연도','Year','年')}<select value={f.year} onChange={e=>patch({year:e.target.value,date:''})}><option value="">{modes[0][1]}</option>{years.map(y=><option key={y}>{y}</option>)}</select></label>
    <label>{L('하루만 보기','Exact day','日付指定')}<input type="date" value={f.date} onChange={e=>patch({date:e.target.value,year:'',scope:f.scope==='nodate'?'':f.scope})}/></label>
    <label>{L('활동기','Era','活動期')}<select value={f.era} onChange={e=>patch({era:e.target.value})}><option value="">{modes[0][1]}</option>{eras.map(x=><option key={x} value={x}>{recordText(x)}</option>)}</select></label>
-   <label>{L('착장과 머리색 · 사진','Style · photos','衣装と髪色・写真')}<select value={f.look} onChange={e=>patch({look:e.target.value,mode:active?'saved':e.target.value?'photo':f.mode})}><option value="">{modes[0][1]}</option>{[...looks()].filter(([id])=>styles.has(id)).map(([id,k])=><option key={id} value={id}>{k}</option>)}</select></label>
+   <label>{L('착장과 머리색 · 사진','Style · photos','衣装と髪色・写真')}<select value={f.look} onChange={e=>patch({look:e.target.value,scope:e.target.value&&f.scope==='description'?'':f.scope,mode:active?'saved':e.target.value?'photo':f.mode})}><option value="">{modes[0][1]}</option>{[...looks()].filter(([id])=>styles.has(id)).map(([id,k])=><option key={id} value={id}>{k}</option>)}</select></label>
   </div>
   <p>{L('날짜는 각 자료의 기록일이나 게시일이에요. 착장과 머리색은 확인한 사진만 나와요.','Dates reflect records or publication. Styling covers reviewed photos only.','日付は記録日または公開日です。衣装と髪色は確認した写真に限ります。')}</p>
  </details>

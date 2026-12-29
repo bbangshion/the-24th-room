@@ -108,7 +108,7 @@ export function VideoModal({ video,onClose,children,startAt,autoPlay=false }: {a
       <a className="text-link" href={'#/home/haus/lounge?panel=tv&ch='+(video.kind==='fancam'?2:video.kind==='stage'||video.kind==='signal'?3:1)+'&video='+video.id}>Haus TV로 보기</a><TextLink href={watchAt(video.id)+(start?'&t='+start+'s':'')} external>{t('YouTube 원문')}</TextLink></div>
     <Cast key={video.id} full video={video}/>
     <div className="rollContext">
-      {video.evidence&&<TextLink href={video.evidence} external>{t('태그 출처')}</TextLink>}
+      {video.evidence&&video.memberBasis!=='description'&&<TextLink href={video.evidence} external>{t('태그 출처')}</TextLink>}
       {video.date&&<a href={href('archive','photos',{date:video.date})}>{t('같은 날의 사진과 영상')} ↗</a>}
     </div>
     <Suspense fallback={null}><Correction key={video.id} row={video}/></Suspense>

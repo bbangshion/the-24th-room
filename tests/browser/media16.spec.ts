@@ -11,7 +11,7 @@ test('media credits distinguish sourced credits, title tags, and mentions on bot
   const box=page.locator('.coverage14')
   const count=page.locator('.result-count').first()
   await box.getByRole('button',{name:/출연 출처 있음/}).click()
-  const sourced=videos.filter(v=>v.members.length&&['explorer','episode','official'].includes(v.memberBasis||''))
+  const sourced=videos.filter(v=>v.members.length&&['explorer','episode','official','description'].includes(v.memberBasis||''))
   await expect(count).toContainText(sourced.length.toLocaleString('ko-KR'))
   await box.getByRole('button',{name:/언급만 확인/}).click()
   const mentions=videos.filter(v=>!v.members.length&&v.tagged?.length)

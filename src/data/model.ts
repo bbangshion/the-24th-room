@@ -78,6 +78,7 @@ export interface Video extends Linkable {
   evidence?:string
   catalogGenre?:string
   memberBasis?:string
+  descriptionState?:'none'|'roster'|'review'
   shortForm?:boolean
   series?:'hayeon'|'chaeyeon'|'naseojiyu'
   fanFocus?:boolean

@@ -3,7 +3,7 @@ import './entrance.css'
 import {registerCopy as addCaptions} from '../../i18n/locale'
 import '../../i18n/v7-nav'
 import { activityTitle } from '../../i18n/records'
-import { t } from '../../i18n/locale'
+import { t, getLocale } from '../../i18n/locale'
 import { Aperture,Archive,Boxes,ScanLine,ArrowRight, BookOpen, CalendarDays, CircleDot, Swords } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -126,7 +126,10 @@ function Overview() {
         <aside className="home-aside"><Countdown event={planned[0]} today={today}/>
           {planned[1] && <a className="minor-date" href={planned[1].source} target="_blank" rel="noopener noreferrer"><div><span className="mini-meta">{dateText(planned[1].date)}</span><strong>{activityTitle(planned[1])}</strong></div><span>{ddi(today,planned[1].date)}</span></a>}
           {anniversary && <a className="minor-date" href={href('archive','schedule',{date:anniversary.date})}><div><span className="mini-meta">{t('다음 멤버 기념일')}</span><strong>{activityTitle(anniversary)}</strong></div><span>{ddi(today,anniversary.date)}</span></a>}
-          {upcoming.filter(x=>['tour','broadcast'].includes(x.type)&&!planned.slice(0,2).includes(x)).slice(0,4).map(x=><a key={x.id} className="minor-date next121" href={href('archive','schedule',{date:x.date})}><div><small>{dateText(x.date)} {x.time&&!x.localDate?x.time+' KST':''}</small><strong>{activityTitle(x)}</strong></div><ArrowRight size={16}/></a>)}
+          {upcoming.filter(x=>['tour','broadcast'].includes(x.type)&&!planned.slice(0,2).includes(x)).slice(0,4).map(x=><a key={x.id} className="minor-date next121" href={href('archive','schedule',{date:x.date})}><div><time dateTime={x.date}>
+            <span>{dateText(x.date)} ({new Intl.DateTimeFormat(getLocale(),{weekday:'short',timeZone:'UTC'}).format(Date.parse(x.date))})</span>
+            {x.time&&!x.localDate&&<span>{x.time} KST</span>}
+          </time><strong>{activityTitle(x)}</strong></div><ArrowRight size={16}/></a>)}
           {upcoming.find(item=>item.type!=='release') && <TextLink href={href('archive','schedule')}>{t('공연 및 방송 일정')}</TextLink>}
         </aside>
       </section>
@@ -136,10 +139,16 @@ function Overview() {
       <section className="home-additions" aria-label={t('최근 추가된 사진과 영상')}>
         <SectionTitle tag="LATEST ADDITIONS" title={t('새로 담은 사진과 영상')}><TextLink href={href('media','latest')}>{t('공식 영상 피드')}</TextLink></SectionTitle>
         <div className="figures-strip" aria-label={t('현재 카탈로그 규모')}>
-          {[[t('사진 기록'),data.totals.photos],['Objekt',data.totals.objekts],[t('전체 영상'),data.totals.videos],['SIGNAL',data.totals.signal]].map(([label,num])=><div key={label}><span>{label}</span><strong>{formatted(Number(num))}</strong></div>)}
+          {([
+            [t('사진 기록'),data.totals.photos,href('archive','photos',{mode:'photo'})],
+            ['Objekt',data.totals.objekts,href('objekt','catalog')],
+            [t('전체 영상'),data.totals.videos,href('media','all')],
+            ['SIGNAL',data.totals.signal,href('media','signal')]
+          ] as const).map(([label,num,to])=><div key={to}><a href={to}><span>{label}</span><strong>{formatted(Number(num))}</strong></a></div>)}
         </div>
         <div className="home-feed-grid">{data.photos.slice(0,2).map(photo=><PhotoCard key={photo.id} photo={photo} open={()=>setPreview(photo)}/>)}
-          {data.videos.filter(video=>video.kind==='signal' || video.title.length>14).slice(0,2).map(video=><VideoCard key={video.id} video={video} interactive={false} open={()=>setPreview(video)}/>)}</div>
+          {data.videos.slice(0,2).map(video=><VideoCard key={video.id} video={video} interactive={false} open={()=>setPreview(video)}/>)}</div>
+        <div className="homeCastLink"><TextLink href={href('media','all',{cast:'description'})}>{t('설명란에 멤버가 태그된 영상')} <ArrowRight size={15} aria-hidden/></TextLink></div>
       </section>
       <DeferredRegion className="home-social-slot"><InstagramPosts compact/></DeferredRegion>
     </div>
@@ -148,6 +157,7 @@ function Overview() {
 }
 
 addCaptions({
+  "설명란에 멤버가 태그된 영상":["Videos with members tagged in the description","概要欄にメンバータグのある動画"],
   "오늘의 WAV":["WAV Today","今日のWAV"],
   "전시":["Exhibition","展示"],
   "아카이브":["Archive","アーカイブ"],

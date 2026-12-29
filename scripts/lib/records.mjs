@@ -215,7 +215,7 @@ export function classifyVideo(title, category, subcategory, official) {
   return official ? 'official' : 'fan'
 }
 
-export function parseRss(text, expectedChannel, resolve, eras, members) {
+export function parseRss(text, expectedChannel, resolve, eras, members, descriptions) {
   const xml=new XMLParser({ignoreAttributes:false,processEntities:true,parseTagValue:false}).parse(text)
   if (![expectedChannel,expectedChannel.slice(2)].includes(xml?.feed?.['yt:channelId'])) throw new Error('RSS channel ID mismatch')
   const entries=Array.isArray(xml.feed.entry)?xml.feed.entry:xml.feed.entry?[xml.feed.entry]:[]
@@ -224,6 +224,8 @@ export function parseRss(text, expectedChannel, resolve, eras, members) {
     const title=clean(r.title) || 'tripleS official · Shorts'
     const published=kstDate(r.published)
     if (!id || r['yt:channelId']!==expectedChannel || !published) return []
+    const description=r['media:group']?.['media:description']
+    if(typeof description==='string'&&description.trim())descriptions?.set(id,{id,channelId:expectedChannel,description})
     const named=titleMembers(title,members,published,true)
     const kind=classifyVideo(title,undefined,undefined,true)
     return [{id,title,date:published,members:named,...(named.length?{memberBasis:'title'}:{}),kind,official:true,channel:'tripleS official',rss:true,...eras(title),

@@ -186,6 +186,7 @@ function normalizeInbox() {
   return {photos,videos,events}
 }
 
+import {detachDescription,refreshDescriptions,updateFallback} from './lib/descriptionCredits.mjs'
 import {creditsForSync} from './lib/publicCredits.mjs'
 import {review,measure} from './lib/review145.mjs'
 import {applyExplorer} from './lib/explorer.mjs'
@@ -246,6 +247,7 @@ if (verifyOnly) {
   })
   console.log(`Verified ${oldArchive.photos.length} photo records, ${oldArchive.objekts.length} Objekts, ${oldVideo.items.length} videos, ${oldLatest.events.length} dated records`)
 } else {
+  const descriptions=new Map()
   const [objektRaw,signalRaw,calendar,rss,profile,sony,privateArchives,freshGravity,badgeRssEntries]=await Promise.all([
     snapshot('Objekt · objekt.top',async()=>{
       const raw=JSON.parse(await webText('objekt-live.json',objektApi))
@@ -255,7 +257,7 @@ if (verifyOnly) {
     }),
     snapshot('SIGNAL · WAV ARCHIVE',()=>upstreamJson('wav-archive',cfg.files.signal)),
     snapshot('공식 일정 · WAV ARCHIVE',()=>upstreamJson('wav-archive',cfg.files.calendar)),
-    snapshot('tripleS official · YouTube RSS',async()=>parseRss(await webText('yt-feed.xml',ytRss),channel,resolveMember,eras,core.members)),
+    snapshot('tripleS official · YouTube RSS',async()=>parseRss(await webText('yt-feed.xml',ytRss),channel,resolveMember,eras,core.members,descriptions)),
     snapshot('tripleS Japan · 공식 프로필',async()=>parseProfilePhotos(await webText('official-profile.html',officialProfile),core)),
     sonyPhotos(),
     Promise.all(artists.map(personal)),
@@ -283,7 +285,7 @@ if (verifyOnly) {
   const baseVideos=mergeVideos([...corrections.videos,...badgeVideos(badgeWar), ...normalizeSignal(signalRaw,eras), ...(rss || []),
     ...core.releases.flatMap(release=>release.tracks.filter(t=>t.video).map(track=>({id:track.video,title:track.title,kind:'official',official:true,
       date:release.date,members:track.members.length?track.members:release.members,era:release.title,dimension:release.dimension,channel:'tripleS official'}))),
-    ...featuredVideos.map(v=>({...v,members:[],official:true,channel:'tripleS official'})),...privateArchives.flatMap(r=>r.videos),...oldVideo.items,...extra,...additionalClips]
+    ...featuredVideos.map(v=>({...v,members:[],official:true,channel:'tripleS official'})),...privateArchives.flatMap(r=>r.videos),...oldVideo.items.map(detachDescription),...extra,...additionalClips]
     .filter(r=>!r.date || r.date<=day))
 
   const broadcastVideos=await withBroadcasts(baseVideos,day,core.members,
@@ -344,6 +346,16 @@ if (verifyOnly) {
   console.log('Chemi Explorer',applyExplorer(archive,videos,day,blog.posts,await creditsForSync(!fixture&&!pinned&&process.env.ARCHIVE_CHEMI_REFRESH!=='off')))
   console.log('Reviewed photos & credits',review(archive,videos,core,day))
   console.log('Media v16',growMedia(archive,videos,core,day,{oldPhotos:oldArchive.photos,fresh:additionalPictures}))
+  const castReport=await refreshDescriptions(videos.items,core.members,day,{old:oldVideo.items,rss:descriptions,key:youtubeKey})
+  console.log('Description credits',castReport)
+  if(process.env.GITHUB_STEP_SUMMARY){
+    const {appendFile}=await import('node:fs/promises')
+    await appendFile(process.env.GITHUB_STEP_SUMMARY,
+      '\n### 영상 설명란 점검\n\n출연 미등록 후보 '+castReport.missing+'편 중 '+castReport.credited+'편에 멤버를 연결했습니다.\n\n'+
+      '개별 태그 없음 '+castReport.none+' · 전원 목록 '+castReport.roster+' · 검토 필요 '+castReport.review+' · 설명 미조회 '+castReport.pending+'\n\n'+
+      '이번 RSS '+castReport.rss+' · YouTube API '+castReport.api+' · 요청 실패 '+castReport.failed+'\n'+
+      (!youtubeKey&&castReport.pending?'\n기존 영상의 추가 조회에는 ARCHIVE_YOUTUBE_API_KEY 설정이 필요합니다.\n':''))
+  }
   console.log('Media audit',measure(archive.photos,videos.items))
   const {report:coverage,repaired}=await repairCoverage(core,archive,videos,resolve(disk,'public'))
   assertCoverage(coverage)
@@ -380,6 +392,7 @@ if (verifyOnly) {
     latest:{...fallback.latest,events:schedule121(uniqueShows(fallback.latest.events).map(x=>events.find(y=>y.id===x.id)??x)),syncedAt,coverage,totals:latest.totals},
     videos:{schema:1,items:mergeVideos([...videos.items.filter(row=>offlineIds.has(row.id)),...fallback.videos.items.map(withReviewedTags)])},
   }
+  updateFallback(mergedFallback,videos.items)
   if (jsonText(fallback)!==jsonText(mergedFallback)) await atomically(seedPath,jsonText(mergedFallback))
   const referenced=new Set([...archive.photos.flatMap(r=>[r.image,r.high,r.original]),
     ...arr((await json(new URL('src/data/fallback.json',root))).latest.photos).flatMap(r=>[r.image,r.high,r.original]),

@@ -15,6 +15,7 @@ export function initial(query:URLSearchParams){
  if(data.date)data.year=''
  if(data.mode==='saved')data.order='saved'
  if(data.look&&data.mode!=='saved')data.mode='photo'
+ if(data.scope==='description'&&(data.mode==='saved'||data.mode==='photo'))data.scope=''
  return data
 }
 // Only explicit source metadata is considered. Unmarked cross-posts may remain.
@@ -33,7 +34,8 @@ export function result(index:{item:Moment;words:string;looks:string[];pure?:bool
  const terms=f.q.normalize('NFKC').toLowerCase().trim().split(/\s+/).filter(Boolean)
  const found=index.filter(({item:r,words,looks,pure})=>{
   if(f.pure==='1'&&!(pure??pureMedia(r)))return false
-  if(f.scope==='sourced'&&(r.kind==='photo'?!r.members.length||!r.evidence:!r.members.length||!['episode','official','explorer'].includes(r.memberBasis||'')))return false
+  if(f.scope==='description'&&(r.kind==='photo'||r.memberBasis!=='description'||!r.members.length))return false
+  if(f.scope==='sourced'&&(r.kind==='photo'?!r.members.length||!r.evidence:!r.members.length||!['episode','official','explorer','description'].includes(r.memberBasis||'')))return false
   if(f.mode==='saved'&&(r.kind!=='photo'||!keep.has(r.id)))return false
   if(f.mode==='photo'&&r.kind!=='photo'||f.mode==='video'&&r.kind==='photo')return false
   if(f.member&&!r.members.some(s=>s===f.member)||f.with&&!r.members.some(s=>s===f.with))return false

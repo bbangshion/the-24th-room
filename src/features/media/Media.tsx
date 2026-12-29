@@ -57,7 +57,7 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
   const duo=mode==='all'&&member!==partner&&memberIndex.has(member as MemberId)&&memberIndex.has(partner as MemberId)
   const duoIds=[member,partner] as MemberId[]
   const [year,setYear]=useState(/^20[0-9]{2}$/.test(params.get('year')||'')?params.get('year')!:'all')
-  const [scope,chooseScope]=useState(()=>['sources','mentioned','title','missing'].includes(params.get('cast')||'')?params.get('cast')!:'all')
+  const [scope,chooseScope]=useState(()=>['sources','mentioned','title','missing','description'].includes(params.get('cast')||'')?params.get('cast')!:'all')
   const [expanded,expand]=useState(false)
   const index=useSegments(expanded||scope!=='all')
   const stamp=/^\d{1,5}$/.test(params.get('at')||'')?Number(params.get('at')):0
@@ -123,14 +123,14 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
        <a href={href('lab','chemistry',{left:member,right:partner,scenes:'1',...(duets?{duet:'1'}:{}),...(year!=='all'?{year}:{})})}>{L('장면 찾기','Find moments','シーン検索')} ↗</a>
        <button onClick={()=>{pick('all');setMember('all');onlyTwo(false)}}>{t('멤버 조건 해제')}</button></div>}
     <div className="filters"><TextSearch label={t('영상 검색')} value={q} onChange={setQ} placeholder={t('제목, 활동기, 채널')}/>
-      <Select label={t('멤버')} value={member} onChange={id=>{setMember(id);if(id!=='all'&&scope==='missing')chooseScope('all');if(id==='all'||partner===id)pick('all')}} choices={[all,...optionsForMembers()]}/>
+      <Select label={t('멤버')} value={member} onChange={id=>{setMember(id);if(id!=='all'&&scope.startsWith('missing'))chooseScope('all');if(id==='all'||partner===id)pick('all')}} choices={[all,...optionsForMembers()]}/>
       {mode==='all'&&member!=='all'&&<Select label={t('같이 나온 멤버')} value={partner===member?'all':partner} onChange={id=>{pick(id);if(id!=='all'&&['mentioned','title','missing'].includes(scope))chooseScope('all')}} choices={[all,...optionsForMembers().filter(([id])=>id!==member)]}/>}
       {mode==='all'&&<Select label={t('영상 유형')} value={genre} onChange={filterGenre} choices={[all,...Object.entries(genreNames)]}/>}<Select label={t('연도')} value={year} onChange={setYear} choices={[all,...years]}/>
       {mode==='fancam'&&member==='all'&&<Select label={t('직캠 정렬')} value={sort} onChange={setSort} choices={[['members','멤버별 한 편씩'],['latest','최신순']]}/>}
       {mode==='signal'&&<Select label={t('SIGNAL 유형')} value={kind} onChange={setKind} choices={[all,...sortedOptions(source.map(row=>row.signalKind))]}/>}</div>
     <details className="recordFold" onToggle={e=>expand(e.currentTarget.open)}><summary>{L('출연 정보와 자막으로 찾기','Find by credits and captions','出演情報と字幕で探す')}{scope!=='all'?' ✓':''}</summary>
-    {expanded&&<Suspense fallback={<progress/>}><Coverage segments={index} videos={source} current={scope} change={value=>{chooseScope(value);if(['mentioned','title','missing'].includes(value)){pick('all');onlyTwo(false)}if(value==='missing')setMember('all')}} partial={feed.status==='fallback'}/></Suspense>}</details>
-    {scope!=='all'&&!expanded&&<button className="recButton" onClick={()=>chooseScope('all')}>{L('출연·자막 조건 해제','Clear credit filter','条件解除')} ×</button>}
+    {expanded&&<Suspense fallback={<progress/>}><Coverage segments={index} videos={source} current={scope} change={value=>{chooseScope(value);if(['mentioned','title'].includes(value)||value.startsWith('missing')){pick('all');onlyTwo(false)}if(value.startsWith('missing'))setMember('all')}} partial={feed.status==='fallback'}/></Suspense>}</details>
+    {scope!=='all'&&!expanded&&<button className="recButton" onClick={()=>chooseScope('all')}>{scope==='description'?L('설명란 태그','Description tags','概要欄タグ'):L('출연·자막 조건 해제','Clear credit filter','条件解除')} ×</button>}
     {mode==='fancam'&&<CameraFilter items={matching} value={origin} change={setOrigin}/>}
      {locale!=='ko'&&<p className="feed-note">{t('일부 영상 제목은 자동 번역되며 직캠은 요약 제목으로 표시돼요. 영상을 열면 원제를 확인할 수 있어요')}</p>}
     <FeedNote fallback={feed.status==='fallback'}/>{pending?<p role="status" className="result-count">{t('기록을 불러오는 중')}</p>:<><p className="result-count" aria-live="polite"><Clapperboard size={15} aria-hidden/>{t('영상')+ ' '}{formatted(items.length)}{t('개')}</p>
