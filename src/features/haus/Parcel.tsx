@@ -84,7 +84,7 @@ export function Parcel({ drawer = false }: { drawer?: boolean }) {
   const timer = useRef(0),
     start = useRef({ x: 0, y: 0, at: 0, step: -1 }),
     last = useRef(0)
-  const reward = d.deliveries.find((x) => x.rewardId === id && x.status === 'pending'),
+  const reward = d.deliveries.find((x) => x.rewardId === id && (saving || x.status === 'pending')),
     owned = wav.owned[id] ? objekts.find((x) => x.id === id) : undefined
   const member = preview
     ? members.find((m) => m.id === subject)
@@ -155,30 +155,31 @@ export function Parcel({ drawer = false }: { drawer?: boolean }) {
     if (saving) return
     sound('frame')
     fly(true)
+    // Commit before the optional flight animation. Closing the sheet may cancel the timer.
+    if (reward) finish(id, frame, series)
+    else if (owned) {
+      update((s) =>
+        s.unboxed.some((u) => u.packId === 'owned:' + id)
+          ? {}
+          : {
+              unboxed: [
+                {
+                  userId,
+                  packId: 'owned:' + id,
+                  objektId: id,
+                  rarity,
+                  openedAt: new Date().toISOString(),
+                  season: series,
+                  isRandomReward: false,
+                },
+                ...s.unboxed,
+              ],
+            },
+      )
+      if (frame) hang(id, 0)
+    }
     timer.current = window.setTimeout(
       () => {
-        if (reward) finish(id, frame, series)
-        else if (owned) {
-          update((s) =>
-            s.unboxed.some((u) => u.packId === 'owned:' + id)
-              ? {}
-              : {
-                  unboxed: [
-                    {
-                      userId,
-                      packId: 'owned:' + id,
-                      objektId: id,
-                      rarity,
-                      openedAt: new Date().toISOString(),
-                      season: series,
-                      isRandomReward: false,
-                    },
-                    ...s.unboxed,
-                  ],
-                },
-          )
-          if (frame) hang(id, 0)
-        }
         pick('')
         fly(false)
         stepTo(0)

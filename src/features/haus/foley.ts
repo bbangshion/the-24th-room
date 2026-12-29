@@ -51,7 +51,7 @@ export function soundPreference(value: boolean) {
     sound('switch')
   } else stopSound()
 }
-type Cue = 'door' | 'step' | 'switch' | 'stick' | 'tear' | 'rustle' | 'channel' | 'frame' | 'box'
+type Cue = 'coffee' | 'door' | 'step' | 'switch' | 'stick' | 'tear' | 'rustle' | 'channel' | 'frame' | 'box'
 export function sound(cue: Cue, side = 0, soft = false) {
   const ac = ctx,
     src = noise,
@@ -87,7 +87,13 @@ export function sound(cue: Cue, side = 0, soft = false) {
     }
     sample.start(at, Math.random() * 0.09, length)
   }
-  if (cue === 'step') {
+  if (cue === 'coffee') {
+    layer(0, 0.072, 1830, 0.08)
+    for (let i = 0; i < 5; i++) {
+      layer(0.09 + i * 0.43, 0.535, 211, 0.082, 7, 154)
+      layer(0.19 + i * 0.43, 0.445, 1550, 0.035, 1, 920)
+    }
+  } else if (cue === 'step') {
     layer(0, 0.16, 150 + Math.random() * 38, soft ? 0.19 : 0.36, 0.65, 72)
     layer(0.029, 0.135, soft ? 620 : 1400, 0.043, 0.83, 412)
   } else if (cue === 'door') {

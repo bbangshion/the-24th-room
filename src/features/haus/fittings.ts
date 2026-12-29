@@ -1,3 +1,4 @@
+import { folds } from './sunroom'
 import { deck, H } from './skyline'
 import * as T from 'three'
 import { Batch, bounce, plane, random, type Paint } from './surfaces'
@@ -124,11 +125,13 @@ export function label(s: string, bg = '#3d382e', fg = '#f8e6c2') {
     c.fillText(s, w * 0.5, h * 0.53, w * 0.93)
   }
 }
-export function shell(b: Batch, x: number, z: number, hall: boolean, fixtures: number[][]) {
+export function shell(b: Batch, x: number, z: number, hall: boolean, fixtures: number[][], stone = false) {
   const day = b.mat.day,
     lit = bounce(x, z, day, fixtures, hall)
   const plaster = day ? '#dfdcd4' : '#d4c8b8'
-  b.at({ rx: -half }, () => b.face(0, 0, 0, 2 * x, 2 * z, 'planks', '#b89374', undefined, lit))
+  b.at({ rx: -half }, () =>
+    b.face(0, 0, 0, 2 * x, 2 * z, stone ? 'marble' : 'planks', stone ? '#dbd3c6' : '#b89374', undefined, lit),
+  )
   b.at({ y: 2.58, rx: half }, () => b.face(0, 0, 0, 2 * x, 2 * z, 'lime', '#e9dec9', undefined, lit))
   for (let i = 0; i < 4; i++) {
     const w = i % 2 ? z : x
@@ -169,22 +172,23 @@ export function windowBay(b: Batch, w: number) {
   b.box(0, 0.61, 0.096, w + 0.24, 0.068, 0.205, oak, 'timber')
   b.box(0, 2.35, 0.165, w + 0.64, 0.028, 0.028, bronze, 'brass')
   for (const side of [-1, 1]) {
-    for (let i = 0; i < (side < 0 ? 7 : 5); i++) {
-      const x = side * (w / 2 + 0.2 - i * 0.075)
-      b.box(
-        x,
-        1.237,
-        0.16 + 0.024 * Math.cos(i * 3),
-        0.128,
-        2.18,
-        0.105,
-        i % 2 ? '#d3c3a7' : '#e6d9bf',
+    const count = side < 0 ? 7 : 5,
+      cx = side * (w / 2 + 0.2 - (count - 1) * 0.0375)
+    b.curtain(side, () =>
+      b.add(
+        b.shape('drape' + count, () => folds(side, count)),
         'linen',
-        0.044,
-      )
-      b.box(x, 0.183, 0.212 + 0.024 * Math.cos(i * 3), 0.101, 0.021, 0.004, '#bcaf97', 'linen')
-      b.oval(x, 2.332, 0.165, 0.03, 0.066, 0.046, bronze, 'brass')
-    }
+        side < 0 ? '#ded4c3' : '#e5dac5',
+        cx,
+        2.33,
+        0.169,
+        1,
+        1,
+        1,
+      ),
+    )
+    for (let j = 0; j < count; j++)
+      b.oval(side * (w / 2 + 0.2 - j * 0.075), 2.332, 0.165, 0.03, 0.066, 0.046, bronze, 'brass')
   }
 }
 export function door(b: Batch, id: string, title: string, color: string, opens: boolean, number = '') {
@@ -201,7 +205,9 @@ export function door(b: Batch, id: string, title: string, color: string, opens: 
     for (const y of [0.112, 0.86, 2.015]) b.box(0, y, 0.105, 0.75, 0.016, 0.011, walnut, 'timber')
     b.box(0.326, 1.015, 0.112, 0.042, 0.145, 0.03, '#433122', 'brass')
     b.box(0.326, 1.047, 0.145, 0.028, 0.027, 0.068, bronze, 'brass')
-    b.box(0.276, 1.047, 0.183, 0.135, 0.028, 0.032, bronze, 'brass')
+    b.handle(0.326, 1.047, 0.183, () =>
+      b.box(0.276, 1.047, 0.183, 0.135, 0.028, 0.032, bronze, 'brass', 0.009),
+    )
     b.box(0, 1.534, 0.121, 0.384, 0.162, 0.043, bronze, 'brass')
     b.print(0, 1.534, 0.146, 0.369, 0.148, 151, 61, (c, w, h) => {
       c.fillStyle = '#312d28'

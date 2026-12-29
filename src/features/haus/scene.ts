@@ -1,3 +1,4 @@
+import { latch } from './sunroom'
 import * as T from 'three'
 import { type Room } from './plan'
 import { suites } from './MemberSuite'
@@ -7,6 +8,8 @@ import { bounds, damp, ease, input, limit, walkSpeed, type Point } from './motio
 import { Quality } from './quality'
 import { sound, rainDistance } from './foley'
 export type SceneData = {
+  magnets: import('../../data/model').MemberId[]
+  coffee: string
   theme?: import('./MemberSuite').MemberTheme
   snapshot: import('./Capture').Snapshot
   effects: {
@@ -17,6 +20,7 @@ export type SceneData = {
     stickColor: string
     blocked: boolean
     debug: boolean
+    resting: boolean
   }
   exhibits: ReturnType<typeof import('./Exhibits').useExhibits>
   room: Room
@@ -29,6 +33,7 @@ export type SceneData = {
   art: string
 }
 export type Engine = {
+  inspect: () => void
   wall: (side: SceneData['face']) => void
   sync: (data: SceneData) => void
   dispose: () => void
@@ -197,7 +202,7 @@ export function mount(
       open(id)
       return
     }
-    if (ray.ray.intersectPlane(ground, at)) path = collision.route(pose, { x: at.x, z: at.z })
+    if (!seated && ray.ray.intersectPlane(ground, at)) path = collision.route(pose, { x: at.x, z: at.z })
   }
   function resize() {
     const w = host.clientWidth,
@@ -221,6 +226,7 @@ export function mount(
       }
       needs = true
     }
+    if (world?.b.mirror) world.b.mirror.visible = prof.shadow
     const shadow = prof.shadow && !world?.hall
     if (sun.castShadow !== shadow) {
       sun.castShadow = renderer.shadowMap.enabled = shadow
@@ -241,6 +247,7 @@ export function mount(
     const [x, z, yaw, pitch] = dims.eye
     collision = bounds(dims.width, dims.depth, b.obstacles)
     if (!again) {
+      canvas.style.opacity = '1'
       Object.assign(pose, { x, z, y: eyeHeight, yaw, pitch, fov: width < height ? 67 : 62 })
       if (data.room === 'gallery') Object.assign(pose, galleryPose(data.face))
       prior = cameraMove = undefined
@@ -306,15 +313,42 @@ export function mount(
     cameraMove = { from: { ...pose }, to, t: 0, cut: true }
     redraw()
   }
+  function inspect() {
+    if (!world || leaving || seated || cameraMove) return
+    if (active.room !== 'mine' && active.room !== 'kitchen') return
+    const target =
+      active.room === 'mine'
+        ? { x: 0.62, z: -0.945, yaw: 2.76, pitch: -0.276 }
+        : { x: 0.15, z: -0.437, yaw: -0.422, pitch: -0.38 }
+    halt()
+    cameraMove = {
+      from: { ...pose },
+      to: { ...target, y: eyeHeight, fov: width < height ? 67 : 61 },
+      t: 0,
+      cut: true,
+    }
+    redraw()
+  }
   function beginMove() {
-    if (!world || active.room !== 'lounge' || seated === pending.effects.tv) return
-    const toTV = pending.effects.tv
+    if (!world || cameraMove) return
+    const tv = active.room === 'lounge'
+    const outside = active.room === 'balcony'
+    const toTV = tv ? pending.effects.tv : (outside || active.room === 'mine') && pending.effects.resting
+    if (seated === toTV) return
+    const perch: Pose = outside
+      ? { x: -0.96, y: 1.16, z: 0.19, yaw: -0.34, pitch: -0.06, fov: 66 }
+      : { x: -0.49, y: 1.18, z: 1.73, yaw: -0.115, pitch: -0.048, fov: 64 }
     if (toTV && !prior) prior = { ...pose }
-    const to = toTV ? seat : prior
+    const to = toTV ? (tv ? seat : perch) : prior
     if (!to) return
     halt()
     seated = toTV
-    cameraMove = { from: { ...pose }, to: { ...to }, t: 0 }
+    cameraMove = {
+      from: { ...pose },
+      to: { ...to },
+      t: 0,
+      cut: !tv && Math.hypot(pose.x - to.x, pose.z - to.z) > 1.85,
+    }
   }
   function sync(data: SceneData) {
     if (disposed) return
@@ -362,7 +396,7 @@ export function mount(
     redraw()
   }
   function updateMovement(dt: number) {
-    if (!world || blocked()) return false
+    if (!world || blocked() || seated) return false
     const { keys, stick } = control
     const pressed = (a: string, b: string) => Number(keys.has(a) || keys.has(b))
     const x = pressed('KeyD', 'ArrowRight') - pressed('KeyA', 'ArrowLeft') + stick.x
@@ -492,7 +526,9 @@ export function mount(
       uiHz,
       triangles: tri,
       bytes,
+      reflectionBytes: world.b.mirror?.visible ? 256 * 384 * 12 : 0,
       shadowBytes,
+      mirror: world.b.mirror?.visible || false,
       ratio,
       quality: q.tier,
       x: pose.x.toFixed(3),
@@ -527,8 +563,14 @@ export function mount(
     world.b.mat.tint('wand', target.set(pending.effects.stickColor))
     world.b.mat.tint('tvLight', ambient)
     clearTimeout(roadTimer)
-    if (!reduced.matches) finishes.moveTraffic(now / 1000)
+    if (!reduced.matches) {
+      finishes.moveTraffic(now / 1000)
+      if (pending.high && !q.tier && !blocked()) world.b.breeze(now / 1000)
+    }
+    renderer.info.autoReset = false
+    renderer.info.reset()
     renderer.render(scene, cam)
+    renderer.info.autoReset = true
     const glass = world.b.hits.find((h) => h.id === 'seoul')
     if (active.rain && !blocked())
       rainDistance(glass ? glass.box.getCenter(windowCenter).distanceTo(cam.position) : 10)
@@ -547,6 +589,10 @@ export function mount(
     lastCalls = renderer.info.render.calls
     tri = renderer.info.render.triangles
     if (!seated && !leaving && !cameraMove) proximity()
+    else if (seated && closest) {
+      closest = ''
+      near('')
+    }
     needs = false
     if (!host.dataset.ready) {
       readyMs = Math.round(performance.now() - startedAt)
@@ -564,9 +610,11 @@ export function mount(
       let run = false
       if (leaving) {
         travel += elapsed
-        const t = reduced.matches ? 1 : ease(limit(travel / (hinge ? 0.33 : 0.18), 0, 1))
+        const progress = reduced.matches ? 1 : limit(travel / (hinge ? 0.46 : 0.18), 0, 1)
+        const moving = latch(progress)
+        const t = hinge ? moving.angle : ease(progress)
         if (hinge) {
-          world?.b.swing(hinge, -t * angle)
+          world.b.swing(hinge, -t * angle, moving.press)
           renderer.shadowMap.needsUpdate = sun.castShadow
         }
         canvas.style.opacity = String(1 - t * t)
@@ -733,5 +781,5 @@ export function mount(
     dispose()
     throw e
   }
-  return { sync, wall, dispose }
+  return { sync, wall, inspect, dispose }
 }

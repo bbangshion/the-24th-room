@@ -1,0 +1,158 @@
+.hs .hsLift {
+  max-width: 410px;
+  margin: 0 auto;
+  padding: 12px clamp(10px, 4vw, 23px) 20px;
+  border: 1px solid #977754;
+  border-radius: 7px;
+  background:
+    repeating-linear-gradient(0deg, #fff1d705 0 1px, transparent 1px 3px),
+    linear-gradient(107deg, #67503d, #987957 33%, #73573b 70%, #473826);
+}
+.hs .hsPlate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 6px;
+  color: #fce0b2;
+  background: #171513;
+  box-shadow: inset 0 2px 5px #0008;
+  padding: 10px 13px;
+  border-radius: 3px;
+  border-bottom: 1px solid #dbb776;
+}
+.hs .hsPlate small {
+  font-family: Georgia, serif;
+  letter-spacing: 0.1em;
+  font-size: 11px;
+}
+.hs .hsPlate span {
+  font-size: 12px;
+}
+.hs .hsPlate strong {
+  display: flex;
+  align-items: center;
+  font-size: 27px;
+  font-weight: 400;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.hs .hsStops {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+  margin-top: 16px;
+}
+.hs .hsStops button {
+  display: flex;
+  align-items: center;
+  background: #282420;
+  border: 1px solid #352b21;
+  box-shadow:
+    0 1px 1px #e0b17566,
+    inset 0 2px 5px #0007;
+  border-radius: 5px;
+  gap: 10px;
+  padding: 7px;
+  color: #f3ead8;
+  font-size: 14px;
+}
+.hs .hsStops b {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(120deg, #a88962, #edd5af 48%, #b69262);
+  box-shadow: 0 1px 5px #000a;
+  color: #251c14;
+  font:
+    500 15px Georgia,
+    serif;
+}
+.hs .hsStops button[aria-current='location'],
+.hs .hsStops button[aria-pressed='true'] {
+  border-color: #f7d188;
+  opacity: 1;
+  color: #f7d188;
+}
+.hs .hsStops button[aria-pressed='true'] b {
+  box-shadow: 0 0 0 2px #f7d188;
+  background: #ffe6b0;
+}
+.hs .hsMagnets {
+  margin: auto;
+  max-width: 384px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 12px;
+}
+.hs .hsMagnets button {
+  position: relative;
+  display: grid;
+  gap: 7px;
+  text-align: center;
+  justify-items: center;
+  background: #ece6da;
+  color: #423429;
+  border: 0;
+  font-size: 13px;
+  border-radius: 2px;
+  padding: 7px;
+  transform: rotate(-2deg);
+  box-shadow: 0 3px 6px #0003;
+}
+.hs .hsMagnets button:nth-child(even) {
+  transform: rotate(2deg);
+}
+.hs .hsMagnets button:after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ae8c57;
+  box-shadow: 0 2px 2px #0004;
+}
+.hs .hsMagnets img {
+  width: 100%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  object-position: center 32%;
+}
+@media (max-width: 360px) {
+  .hs .hsPlate small {
+    display: none;
+  }
+  .hs .hsStops button {
+    gap: 6px;
+    font-size: 12px;
+  }
+}
+.hs .hsSwap {
+  margin: 15px auto 0;
+  max-width: 384px;
+}
+.hs .hsSwap summary {
+  padding: 13px 0;
+  border-top: 1px solid var(--hl);
+  color: var(--hs);
+  cursor: pointer;
+  font-size: 14px;
+}
+.hs .hsSwap label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  margin: 8px 0;
+  font-size: 14px;
+}
+.hs .hsSwap select {
+  min-width: 58%;
+  padding: 9px;
+  border: 1px solid var(--hl);
+  color: inherit;
+  background: #312e28;
+}

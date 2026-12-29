@@ -1,3 +1,4 @@
+import { aperture } from './sunroom'
 import { droplets, panorama, traffic, lanePosition } from './skyline'
 import { lightProbe, relief } from './daylight'
 import * as T from 'three'
@@ -17,6 +18,7 @@ type Kind =
   | 'linen'
   | 'timber'
   | 'planks'
+  | 'marble'
   | 'matte'
   | 'brass'
   | 'ink'
@@ -48,8 +50,8 @@ function grain(kind: string) {
   const rng = random(572),
     floor = kind === 'planks',
     wood = kind === 'timber' || floor
-  const w = floor ? 512 : wood ? 256 : 128,
-    h = floor ? 512 : 128,
+  const w = kind === 'marble' ? 256 : floor ? 512 : wood ? 256 : 128,
+    h = kind === 'marble' ? 256 : floor ? 512 : 128,
     c = plane(w, h)
   const data = c.createImageData(w, h),
     pixels = data.data
@@ -58,7 +60,21 @@ function grain(kind: string) {
     for (let x = 0; x < w; x++) {
       const offset = (y * w + x) * 4
       let v = 244 + (rng() - 0.5) * (kind === 'linen' ? 30 : 15)
-      if (wood) {
+      if (kind === 'marble') {
+        const u = (x * Math.PI) / 128,
+          t = (y * Math.PI) / 128
+        const drift =
+          Math.sin(3 * t + 2 * u) * 0.19 + Math.sin(7 * u - 6 * t) * 0.068 + Math.cos(18 * t + 17 * u) * 0.03
+        const band = Math.sin(t + u + drift + Math.sin(2 * t) * 0.86)
+        v =
+          239 +
+          band * 4 -
+          22 * Math.exp(-Math.abs(band) * 31) +
+          5 * Math.sin(t + drift * 4) +
+          (rng() - 0.5) * 8
+        if (x === 0 || y === 0) v -= 63
+        else if (x === 1 || y === 1) v += 9
+      } else if (wood) {
         const bend = y + Math.sin(x * 0.02454 + y * 0.02) * 1.7 + Math.sin(x * 0.049 - y * 0.03) * 0.65
         v =
           239 +
@@ -322,14 +338,22 @@ export class Surfaces {
           )
         : null
       if (normalMap) normalMap.colorSpace = T.NoColorSpace
-      const polished = k === 'planks' || k === 'brass' || k === 'timber'
+      const polished = k === 'marble' || k === 'planks' || k === 'brass' || k === 'timber'
       m = new T.MeshStandardMaterial({
         map,
         normalMap,
         envMap: polished ? this.probe : null,
         envMapIntensity: k === 'brass' ? 1.1 : k === 'timber' ? 0.38 : 0.54,
         vertexColors: true,
-        roughness: { planks: 0.424, lime: 0.96, linen: 0.987, timber: 0.545, matte: 0.83, brass: 0.34 }[k],
+        roughness: {
+          planks: 0.424,
+          marble: 0.33,
+          lime: 0.96,
+          linen: 0.987,
+          timber: 0.545,
+          matte: 0.83,
+          brass: 0.34,
+        }[k],
         metalness: k === 'brass' ? 0.44 : 0,
       })
     }
@@ -440,6 +464,7 @@ export class Batch {
   private source = new Map<string, T.BufferGeometry>()
   private basis = new T.Matrix4()
   private group: T.Group
+  mirror?: import('three/addons/objects/Reflector.js').Reflector
   readonly root = new T.Group()
   readonly privateLayer = new T.Group()
   readonly stand = new T.Group()
@@ -449,6 +474,36 @@ export class Batch {
   readonly pictures = new T.Group()
   readonly geometry: T.BufferGeometry[] = []
   readonly display = new T.Group()
+  private curtains: { group: T.Group; dx: number; dz: number; side: number }[] = []
+  curtain(side: number, draw: () => void) {
+    const group = new T.Group()
+    const dir = new T.Vector3(0, 0, 1).transformDirection(this.basis)
+    this.root.add(group)
+    this.curtains.push({ group, dx: dir.x, dz: dir.z, side })
+    this.inGroup(group, draw)
+  }
+  breeze(t: number) {
+    for (const { group, dx, dz, side } of this.curtains) {
+      // Shear about the rail, keeping the top fastened and the hem above the sill reveal.
+      const k = 0.004 * (1 + Math.sin(t * 1.15 + side) * 0.7 + Math.cos(t * 1.82 - side) * 0.3)
+      group.matrixAutoUpdate = false
+      group.matrix.set(1, -dx * k, 0, 2.33 * dx * k, 0, 1, 0, 0, 0, -dz * k, 1, 2.33 * dz * k, 0, 0, 0, 1)
+      group.matrixWorldNeedsUpdate = true
+    }
+  }
+  private streamsForBrass?: Stream
+  private knob?: { start: number; end: number; axis: T.Vector3; pivot: T.Vector3 }
+  handle(x: number, y: number, z: number, draw: () => void) {
+    const start = this.streams.get(this.root)?.get('brass')?.p.length || 0
+    draw()
+    this.streamsForBrass = this.streams.get(this.root)!.get('brass')!
+    this.knob = {
+      start,
+      end: this.streamsForBrass.p.length,
+      axis: new T.Vector3(0, 0, 1).transformDirection(this.basis),
+      pivot: new T.Vector3(x, y, z).applyMatrix4(this.basis),
+    }
+  }
   private leaves = new Map<T.Group, { stream: Stream; start: number; count: number }[]>()
   private attributes = new Map<Stream, { p: T.BufferAttribute; n: T.BufferAttribute }>()
   constructor(readonly mat: Surfaces) {
@@ -479,26 +534,20 @@ export class Batch {
     hinge.userData.inward = new T.Vector3(0, 0, 1).transformDirection(this.basis)
     this.root.add(hinge)
     this.doors.set(id, hinge)
-    if (/^S\d{2}$/.test(id)) {
-      const runs = this.streams.get(this.root)!
-      const starts = new Map([...runs].map(([k, g]) => [k, g.p.length]))
-      draw()
-      this.leaves.set(
-        hinge,
-        [...runs].flatMap(([k, stream]) => {
-          const start = starts.get(k) ?? 0,
-            count = stream.p.length - start
-          return count ? [{ stream, start, count }] : []
-        }),
-      )
-      return
-    }
-    const old = this.basis
-    this.basis = old.clone()
-    this.basis.elements[12] -= hinge.position.x
-    this.basis.elements[14] -= hinge.position.z
-    this.inGroup(hinge, draw)
-    this.basis = old
+    // Doors, including all 24 suite doors, share the static room batches.
+    const runs = this.streams.get(this.root)!
+    const starts = new Map([...runs].map(([k, g]) => [k, g.p.length]))
+    this.knob = undefined
+    draw()
+    hinge.userData.knob = this.knob
+    this.leaves.set(
+      hinge,
+      [...runs].flatMap(([k, stream]) => {
+        const start = starts.get(k) ?? 0,
+          count = stream.p.length - start
+        return count ? [{ stream, start, count }] : []
+      }),
+    )
   }
   hit(id: string, x: number, y: number, z: number, w: number, h: number, d: number, solid = false) {
     const box = new T.Box3()
@@ -513,7 +562,7 @@ export class Batch {
         d: box.max.z - box.min.z,
       })
   }
-  swing(hinge: T.Group, angle: number) {
+  swing(hinge: T.Group, angle: number, press = 0) {
     const slices = this.leaves.get(hinge)
     if (!slices) {
       hinge.rotation.y = angle
@@ -523,18 +572,22 @@ export class Batch {
       s = Math.sin(angle),
       ox = hinge.position.x,
       oz = hinge.position.z
+    const handle = hinge.userData.knob as typeof this.knob
+    const v = new T.Vector3(),
+      normal = new T.Vector3()
     for (const { stream, start, count } of slices) {
       const attrs = this.attributes.get(stream)!
       for (let i = start; i < start + count; i += 3) {
-        const dx = stream.p[i] - ox,
-          dz = stream.p[i + 2] - oz
-        attrs.p.setXYZ(i / 3, ox + c * dx + s * dz, stream.p[i + 1], oz - s * dx + c * dz)
-        attrs.n.setXYZ(
-          i / 3,
-          c * stream.n[i] + s * stream.n[i + 2],
-          stream.n[i + 1],
-          -s * stream.n[i] + c * stream.n[i + 2],
-        )
+        v.fromArray(stream.p, i)
+        normal.fromArray(stream.n, i)
+        if (press && handle && stream === this.streamsForBrass && i >= handle.start && i < handle.end) {
+          v.sub(handle.pivot).applyAxisAngle(handle.axis, press).add(handle.pivot)
+          normal.applyAxisAngle(handle.axis, press)
+        }
+        const dx = v.x - ox,
+          dz = v.z - oz
+        attrs.p.setXYZ(i / 3, ox + c * dx + s * dz, v.y, oz - s * dx + c * dz)
+        attrs.n.setXYZ(i / 3, c * normal.x + s * normal.z, normal.y, -s * normal.x + c * normal.z)
       }
       for (const a of [attrs.p, attrs.n]) {
         a.addUpdateRange(start, count)
@@ -572,7 +625,17 @@ export class Batch {
       { position, normal: n, uv: t } = g.attributes
     const col = new T.Color(c)
     const tiling =
-      k === 'planks' ? 0.58 : k === 'timber' ? 1.45 : k === 'linen' ? 3.8 : k === 'lime' ? 2.2 : 0
+      k === 'marble'
+        ? 1.04
+        : k === 'planks'
+          ? 0.58
+          : k === 'timber'
+            ? 1.45
+            : k === 'linen'
+              ? 3.8
+              : k === 'lime'
+                ? 2.2
+                : 0
     const vertical = k === 'timber' && h > w * 1.8
     for (let i = 0; i < position.count; i++) {
       v.fromBufferAttribute(position, i).applyMatrix4(m)
@@ -617,6 +680,18 @@ export class Batch {
       const key = [w, h, d, radius].join()
       const geo = this.shape(key, () => new RoundedBoxGeometry(w, h, d, radius > 0.05 ? 2 : 1, radius))
       this.add(geo, k, c, x, y, z, 1, 1, 1)
+    } else if (k === 'linen' && h < 0.035 && w > 1 && d > 1 && d < 6) {
+      this.add(
+        this.shape('carpet', () => new T.BoxGeometry(1, 1, 1, 34, 1, 26)),
+        k,
+        c,
+        x,
+        y,
+        z,
+        w,
+        h,
+        d,
+      )
     } else
       this.add(
         this.shape('box', () => new T.BoxGeometry()),
@@ -683,8 +758,9 @@ export class Batch {
     uv?: Rect,
     light?: Modulate,
   ) {
-    const a = light ? Math.ceil(w * 6) : 1,
-      b = light ? Math.ceil(h * 6) : 1
+    const density = k === 'runner' || (k === 'planks' && h < 9) ? 11 : light ? 6 : 0
+    const a = density ? Math.ceil(w * density) : 1,
+      b = density ? Math.ceil(h * density) : 1
     this.add(
       this.shape('p' + a + ':' + b, () => new T.PlaneGeometry(1, 1, a, b)),
       k,
@@ -717,10 +793,14 @@ export class Batch {
     this.face(x, y, z, w, h, 'paper', this.mat.day ? '#fffaf1' : '#e9cfb2', cell.rect)
   }
   finish() {
+    const opening = this.hits.find((h) => h.id === 'seoul')
+    const spill = opening && aperture(opening.box, this.mat.light, this.mat.rain)
+    const amber = this.mat.light === 'dusk' ? 1 : this.mat.light === 'dawn' ? 0.55 : 0
+
     for (const [group, materials] of this.streams)
       for (const [k, s] of materials) {
         // Bake contact occlusion into the floor vertices once, including low-quality mode.
-        if (k === 'planks')
+        if (k === 'planks' || k === 'marble')
           for (let i = 0; i < s.p.length; i += 3) {
             let distance = 1
             for (const o of this.obstacles) {
@@ -731,6 +811,15 @@ export class Batch {
             const shade = 1 - 0.59 * Math.exp(-distance * 24)
             for (let j = i; j < i + 3; j++) s.rgb[j] *= shade
           }
+        if (spill && ['planks', 'marble', 'linen', 'runner', 'lime', 'timber'].includes(k)) {
+          for (let i = 0; i < s.p.length; i += 3) {
+            const v = spill(s.p[i], s.p[i + 1], s.p[i + 2], s.n[i + 1])
+            if (!v) continue
+            s.rgb[i] *= 1 + v * (1 + 0.42 * amber)
+            s.rgb[i + 1] *= 1 + v * (0.98 - 0.23 * amber)
+            s.rgb[i + 2] *= 1 + v * (0.96 - 0.51 * amber)
+          }
+        }
         const g = new T.BufferGeometry()
         g.setAttribute('position', new T.Float32BufferAttribute(s.p, 3))
         g.setAttribute('normal', new T.Float32BufferAttribute(s.n, 3))
@@ -745,7 +834,8 @@ export class Batch {
         g.computeBoundingSphere()
         const mesh = new T.Mesh(g, this.mat.material(k))
         mesh.castShadow = ['timber', 'matte', 'linen', 'brass'].includes(k)
-        mesh.receiveShadow = mesh.castShadow || k === 'runner' || k === 'planks' || k === 'lime'
+        mesh.receiveShadow =
+          mesh.castShadow || k === 'runner' || k === 'planks' || k === 'marble' || k === 'lime'
         mesh.frustumCulled = true
         mesh.matrixAutoUpdate = false
         group.add(mesh)
@@ -756,9 +846,12 @@ export class Batch {
     this.source.clear()
   }
   dispose() {
+    this.mirror?.dispose()
     this.geometry.forEach((g) => g.dispose())
     this.source.forEach((g) => g.dispose())
     this.attributes.clear()
+    this.curtains.length = 0
+    this.streamsForBrass = undefined
     this.leaves.clear()
     this.root.clear()
   }
@@ -772,16 +865,7 @@ export function bounce(w: number, d: number, day: boolean, fixtures: number[][],
       ? Math.min(y, 2.58 - y, Math.abs(x) > w - 0.001 ? d - Math.abs(z) : w - Math.abs(x))
       : shortest
     let v = (1 - 0.57 * Math.exp(-Math.max(0, edge) * 6.4)) * (day ? 0.97 : 0.69)
-    if (day && !hall) {
-      v += 0.48 * limit(0.4 - x / w, 0, 1)
-      const pane = Math.abs(z - x * 0.55 - 0.12)
-      if (y < 0.01)
-        v +=
-          0.88 *
-          limit((1.15 - pane) * 5, 0, 1) *
-          limit((1.05 - x) * 3, 0, 1) *
-          (0.38 + 0.62 * limit(pane * 6, 0, 1))
-    }
+    if (day && !hall) v += 0.14
     for (const [fx, fy, fz, gain] of fixtures) {
       const r = (x - fx) ** 2 + ((y - fy) * 0.87) ** 2 + (z - fz) ** 2
       if (r < 3.6) v += gain * (day ? 0.54 : 1) * Math.exp(-r * 2.2)

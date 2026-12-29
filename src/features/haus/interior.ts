@@ -1,3 +1,4 @@
+import { entry, kitchen, balcony, daybed, refinements } from './residence'
 import { phoneDock } from './creator'
 import { foyer, listeningWall, sofaThrow } from './joinery'
 import { runner } from './weave'
@@ -69,7 +70,24 @@ export function decorate(data: SceneData, finishes: Surfaces) {
                   [-0.92, 1.08, -1.96, 1.54],
                   [-1.75, 1.3, -0.51, 1.13],
                 ]
-    shell(b, x, z, hall, fixtures)
+    const lightPools =
+      room === 'kitchen'
+        ? [
+            [0.81, 1.35, -1.83, 1.56],
+            [0.61, 1.44, 0.42, 1.04],
+          ]
+        : room === 'balcony'
+          ? [
+              [-2, 1.6, 0.4, 0.96],
+              [2, 1.6, 0.4, 0.96],
+            ]
+          : room === 'entry'
+            ? [
+                [-0.85, 2, -1.6, 1.4],
+                [-1.42, 1, -0.54, 0.9],
+              ]
+            : fixtures
+    shell(b, x, z, hall, lightPools, room === 'entry' || room === 'lobby')
     if (hall) {
       for (let i = 0; i < 7; i++) {
         const pos = 8.4 - i * 2.8
@@ -105,7 +123,7 @@ export function decorate(data: SceneData, finishes: Surfaces) {
       b.at({ x: -x, z: 0.18, ry: half }, () => windowBay(b, 1.79))
       b.at({ z: -z }, () => {
         for (const [i, id] of ['lounge', 'mine'].entries()) {
-          b.at({ x: spots[i ? 2 : 0].x }, () =>
+          b.at({ x: spots.find((spot) => spot.id === id)!.x }, () =>
             door(b, id, i ? 'MY ROOM' : 'LOUNGE', i ? '#935239' : '#234537', true, i ? '02' : '01'),
           )
         }
@@ -148,11 +166,6 @@ export function decorate(data: SceneData, finishes: Surfaces) {
         outlet(b, 1.84, 0.36)
       })
       b.at({ x, z: 0.38, ry: -half }, () => door(b, 'hall', 'HALL', '#795536', true, 'S01   –   S24'))
-      b.at({ x, z: -1.41, ry: -half }, () => {
-        b.box(0, 1.67, 0.077, 0.092, 0.48, 0.116, bronze, 'brass')
-        b.oval(0, 1.69, 0.15, 0.18, 0.23, 0.18, '#ffdfaf', 'bulb')
-        b.face(0, 1.69, 0.008, 1.46, 1.85, 'halo', '#ffbc7b')
-      })
       plant(b, -1.81, 0, -1.15, 1.44)
       b.hit('', -1.81, 0.48, -1.15, 0.4, 0.96, 0.4, true)
       rug(b, -0.03, 0.03, 1.82, 2.62, '#914f3e')
@@ -170,8 +183,15 @@ export function decorate(data: SceneData, finishes: Surfaces) {
         }
         b.print(0, 1.68, -0.22, 0.88, 0.101, 286, 35, label('HAUS    /    RECORDS'))
       })
-    } else if (room === 'lounge') living(b, x, z)
-    else furnishStudio(b, data, x, z)
+    } else if (room === 'entry') entry(b, x, z, data)
+    else if (room === 'kitchen') kitchen(b, x, z, data)
+    else if (room === 'balcony') balcony(b, x, z)
+    else if (room === 'lounge') living(b, x, z)
+    else {
+      furnishStudio(b, data, x, z)
+      daybed(b)
+    }
+    if (!theme) refinements(b, room, x, z)
     if (room === 'lounge' || room === 'mine' || room === 'gallery') {
       const X = room === 'gallery' ? -2.05 : room === 'mine' ? 1.45 : 1.22,
         Z = -z + 0.3,

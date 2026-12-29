@@ -1,3 +1,4 @@
+const quickActions = new Set(['entry', 'kitchen', 'balcony', 'lift', 'rest', 'brew', 'fridge'])
 import { Bookmark, ExhibitionGuide, Pocket, exhibitsIndex } from './ExhibitionGuide'
 import { lazy, Suspense } from 'react'
 import { useWeather } from './weather'
@@ -24,7 +25,8 @@ import { useState, useEffect, useRef, useLayoutEffect } from 'react'
 import type { IntranetRoute } from '../../app/routes'
 import { members } from '../../data/catalog'
 import { useEntry } from './entryState'
-import { plan, spaces, type Room } from './plan'
+import { Lift, MagnetBoard } from './HomeControls'
+import { magnets, plan, primary, spaces, type Room } from './plan'
 import './haus.css'
 import Moments from './Moments'
 import { suggest, type Moment } from './moments'
@@ -60,12 +62,23 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]?.videoId),
   })
   const playback = useRef({ playing: false, time: 0, id: '' })
+  const [resting, sit] = useState(false)
+  const [coffee, brew] = useState<'empty' | 'running' | 'ready'>('empty')
+  useEffect(() => {
+    if (coffee !== 'running') return
+    const id = window.setTimeout(() => {
+      brew('ready')
+      sound('switch')
+    }, 2450)
+    return () => clearTimeout(id)
+  }, [coffee])
   const [debug, setDebug] = useState(false)
   const [powered, setPowered] = useState(true)
   const [audio, setAudio] = useState(isAudible)
   const weather = useWeather(audio, panel, room)
   const effects = useRef({
     debug: false,
+    resting: false,
     blocked: false,
     tv: false,
     ambient: ambient[0],
@@ -73,6 +86,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     held: false,
     stickColor: '#fff',
   })
+  effects.current.resting = resting
   effects.current.debug = debug
   effects.current.blocked = !!panel
   effects.current.concert = home.stick.concert && home.stick.held
@@ -107,6 +121,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     room === 'mine',
     room === 'gallery',
   )
+  const selectedMagnets = magnets(home.magnets)
   const art =
     room === 'mine'
       ? JSON.stringify(exhibits)
@@ -114,7 +129,11 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
         ? JSON.stringify([home.display, exhibits.showcase, exhibits.portraits])
         : room === 'hall'
           ? JSON.stringify(exhibits.portraits)
-          : ''
+          : room === 'kitchen'
+            ? JSON.stringify([coffee, selectedMagnets])
+            : room === 'entry'
+              ? String(exhibits.waiting)
+              : ''
   useEffect(
     () =>
       update((d) => ({
@@ -147,8 +166,17 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     if (mode !== '3d') show(next === 'front' ? 'group' : next)
     else engine.current?.wall(next)
   }
-  const spots = plan(room, theme)
+  const spots = plan(room, theme).map((s) => {
+    if (s.id === 'rest' && resting) return { ...s, title: '일어나기' }
+    if (s.id === 'brew')
+      return {
+        ...s,
+        title: coffee === 'ready' ? '빈 잔으로 바꾸기' : coffee === 'running' ? '커피 추출 중…' : s.title,
+      }
+    return s
+  })
   function go(r: Room) {
+    sit(false)
     if (room !== r) previousRoom.current = [...previousRoom.current.slice(-15), room]
     if (room !== r || theme) sound('door')
     if (r === 'gallery' && room !== r) setFace('front')
@@ -158,7 +186,21 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     near('')
   }
   function open(id: string, moment?: Moment) {
+    if (id === 'rest') {
+      sit(!resting)
+      sound('rustle')
+      near('')
+      return
+    }
+    if (id === 'brew') {
+      if (coffee !== 'running') {
+        brew(coffee === 'ready' ? 'empty' : 'running')
+        sound(coffee === 'ready' ? 'switch' : 'coffee')
+      }
+      return
+    }
     if (id === 'arena') {
+      sit(false)
       returnTo(moment)
       priorPanel.current = panel
       lastFocus.current = document.activeElement as HTMLElement | null
@@ -166,6 +208,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
       return
     }
     if (suites.has(id)) {
+      sit(false)
       sound('door')
       setRoom('hall')
       visit(suites.get(id))
@@ -197,6 +240,8 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   const latest = useRef<SceneData>({
     room,
     theme,
+    coffee,
+    magnets: selectedMagnets,
     day: weather.day,
     light: weather.light,
     rain: weather.rain,
@@ -211,6 +256,8 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   latest.current = {
     room,
     theme,
+    coffee,
+    magnets: selectedMagnets,
     day: weather.day,
     light: weather.light,
     rain: weather.rain,
@@ -234,6 +281,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     art,
     face,
     debug,
+    resting,
     home.stick,
     panel,
     tune.ch,
@@ -289,6 +337,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
           ref.current?.querySelector<HTMLButtonElement>('.hsSheet header button, [data-arena-entry]')?.focus()
       })
     } else if (panel) show('')
+    else if (resting) sit(false)
     else if (theme) {
       visit(undefined)
       near('')
@@ -358,8 +407,18 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             <button onClick={() => show('options')}>{mode === '2d' ? '2D' : '3D'} 설정</button>
           </header>
           <nav aria-label="HAUS 공간">
-            {Object.entries(spaces).map(([id, label]) => (
-              <button key={id} aria-pressed={room === id} onClick={() => go(id as Room)}>
+            {Object.entries(primary).map(([id, label]) => (
+              <button
+                key={id}
+                aria-pressed={
+                  (room === 'entry'
+                    ? 'lobby'
+                    : room === 'kitchen' || room === 'balcony'
+                      ? 'lounge'
+                      : room) === id
+                }
+                onClick={() => go(id as Room)}
+              >
                 {label}
               </button>
             ))}
@@ -473,12 +532,30 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
               {theme && editions[theme.memberId] && (
                 <button onClick={() => show('journal')}>{theme.memberId} 활동 기록</button>
               )}
+              {spots
+                .filter((s) => quickActions.has(s.id))
+                .map((s) => (
+                  <button
+                    key={s.id}
+                    disabled={(s.id === 'brew' && coffee === 'running') || (s.id === 'rest' && mode !== '3d')}
+                    onClick={() => open(s.id)}
+                  >
+                    {s.title}
+                  </button>
+                ))}
+              {mode === '3d' && !resting && (room === 'mine' || room === 'kitchen') && (
+                <button onClick={() => engine.current?.inspect()}>
+                  {room === 'mine' ? '침대 보기' : '머신 가까이 보기'}
+                </button>
+              )}
               {room === 'lobby' && quick && (
                 <button onClick={() => open('arena', quick.m)}>{quick.label}</button>
               )}
               {room === 'lobby' && <button onClick={() => open('arena')}>장충 공연장</button>}
               {room === 'mine' && <button onClick={() => show('creator')}>휴대폰</button>}
-              {room !== 'gallery' && <button onClick={() => show('seoul')}>서울 창가</button>}
+              {room !== 'gallery' && room !== 'balcony' && room !== 'entry' && (
+                <button onClick={() => show('seoul')}>서울 창가</button>
+              )}
               {room === 'gallery' && (
                 <>
                   <button onClick={() => show('guide')}>전시 안내</button>
@@ -501,6 +578,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
               {room === 'mine' && <button onClick={() => show('capture')}>포토존</button>}
               {room === 'lounge' && <button onClick={() => show('creator')}>휴대폰</button>}
               {spots
+                .filter((s) => !quickActions.has(s.id))
                 .filter((s) =>
                   room === 'gallery'
                     ? ['albums', 'portraits'].includes(s.id)
@@ -533,7 +611,11 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                   </button>
                 </header>
                 {panel !== 'guide' && panel !== 'tickets' && <Bookmark id={panel} />}
-                {panel === 'hunt' ? (
+                {panel === 'lift' ? (
+                  <Lift from={room} arrive={go} />
+                ) : panel === 'fridge' ? (
+                  <MagnetBoard open={open} />
+                ) : panel === 'hunt' ? (
                   <Hunt hunt={hunt} go={go} />
                 ) : panel === 'book' ? (
                   <Book owner={q.get('owner')} />
@@ -562,7 +644,13 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                       >
                         3D 선명
                       </button>
-                      <button aria-pressed={mode === '2d'} onClick={() => setFlat(true)}>
+                      <button
+                        aria-pressed={mode === '2d'}
+                        onClick={() => {
+                          sit(false)
+                          setFlat(true)
+                        }}
+                      >
                         2D 안내
                       </button>
                     </div>

@@ -42,6 +42,7 @@ export type LightstickState = {
 }
 import type { Moment, Spot } from './moments'
 export type HomeData = {
+  magnets?: MemberId[]
   moments?: Moment[]
   arena?: {
     seat: string
