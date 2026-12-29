@@ -1,12 +1,13 @@
 import * as T from 'three'
 
-// A short approach to the B2 seating bay, drawn in metres in a second camera.
-// A real gap between the two leaves reveals the live bowl behind this pass.
-// No colour buffer, screenshot, panorama or full-screen postprocess.
-export const walkMs = 10000
-export function concourse(day: number) {
-  const scene = new T.Scene(),
-    eye = new T.PerspectiveCamera(67, 1, 0.035, 26)
+import { door, deck, gate1, point } from './arenaPath'
+// The original doors now occupy the actual G1 cut, in the same depth buffer.
+export function concourse(parent: T.Scene, day: number) {
+  const scene = new T.Group()
+  const at = point(gate1, door, deck)
+  scene.position.set(at.x, at.y, at.z)
+  scene.rotation.y = gate1
+  parent.add(scene)
   const rnd = new Uint8Array(256 * 256)
   let seed = 171
   for (let i = 0; i < rnd.length; i++) {
@@ -26,10 +27,10 @@ export function concourse(day: number) {
       varying float surface;
       varying vec3 place, n, tone;
       void main(){
-        vec4 p=modelMatrix*instanceMatrix*vec4(position,1.);
-        n=normalize(mat3(modelMatrix)*mat3(instanceMatrix)*normal);
+        vec4 p=instanceMatrix*vec4(position,1.);
+        n=normalize(mat3(instanceMatrix)*normal);
         surface=finish; place=p.xyz; tone=instanceColor;
-        gl_Position=projectionMatrix*viewMatrix*p;
+        gl_Position=projectionMatrix*modelViewMatrix*p;
       }`,
     fragmentShader: `
       uniform sampler2D grain;
@@ -72,7 +73,7 @@ export function concourse(day: number) {
         } else if(kind==4.){
           c=tone;
         } else if(kind==5.){
-          vec3 gaze=normalize(cameraPosition-p);
+          vec3 gaze=normalize(vec3(0.,1.61,4.)-p);
           vec3 r=reflect(-gaze,normalize(n));
           c=tone*(.28+.34*max(0.,r.y)+.19*abs(n.z))+spill*.73;
           c+=vec3(.45,.47,.49)*pow(max(0.,r.y),14.)+dust(uv*vec2(.04,3.))*.037;
@@ -125,6 +126,7 @@ export function concourse(day: number) {
   }
   const sides = [-1, 1]
   build(scene, (b) => {
+    b(0, 1.5, 10.29, 3.6, 3, 0.16, 0x747779, 2)
     b(0, -0.061, 5.1, 3.65, 0.12, 10.5, 0x878887, 1)
     b(0, 3.09, 5, 3.7, 0.16, 10.5, 0x828281, 3)
     b(0, 2.78, -0.09, 3.72, 0.81, 0.25, 0xb0aea6, 2)
@@ -283,28 +285,15 @@ export function concourse(day: number) {
   scene.add(new T.Mesh(board, vinyl))
   const smooth = (x: number, a: number, b: number) => T.MathUtils.smoothstep(x, a, b)
   return {
-    draw(r: T.WebGLRenderer, seconds: number, aspect: number) {
-      const a = smooth(seconds, 4.45, 6.86),
-        pass = smooth(seconds, 0, 9.72)
+    update(seconds: number) {
+      const a = smooth(seconds, 4.45, 6.86)
       paint.uniforms.opening.value = a
       doors.forEach((leaf, i) => {
         leaf.rotation.y = -sides[i] * 1.695 * a
       })
-      eye.aspect = aspect
-      eye.fov = aspect < 0.78 ? 72 : 61
-      eye.position.set(-0.31 * (1 - pass), 1.61, 8.45 - 10 * pass)
-      eye.rotation.set(
-        0.025 + 0.105 * smooth(seconds, 2, 4.85) - 0.13 * smooth(seconds, 4.94, 7.64),
-        -0.045 * (1 - pass) + 0.24 * (1 - smooth(seconds, 0.16, 2.9)),
-        0,
-      )
-      eye.updateProjectionMatrix()
-      r.autoClear = false
-      r.clearDepth()
-      r.render(scene, eye)
-      r.autoClear = true
     },
     dispose() {
+      parent.remove(scene)
       frees.forEach((m) => {
         m.geometry.dispose()
         m.dispose()

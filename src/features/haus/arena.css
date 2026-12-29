@@ -776,3 +776,118 @@
 .hs .ar .arPane .arPlan button[aria-pressed='false']:hover {
   background: #404658;
 }
+
+.arPad:not([hidden]) {
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+  width: 92px;
+  height: 92px;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  border: 1px solid #ede9dfae;
+  background: #191c245e;
+  border-radius: 50%;
+}
+.arPad i {
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+  background: #fff6e4cd;
+  box-shadow: 0 2px 6px #1515164a;
+}
+.arWalkInfo {
+  width: 100%;
+}
+.arWalkInfo > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.arWalkInfo b {
+  font-size: 14px;
+  font-weight: 600;
+}
+.arWalkInfo small {
+  font-size: 12px;
+  color: #c4baab;
+}
+.arWalkInfo .arKeys {
+  display: none;
+}
+@media (pointer: fine) and (min-width: 600px) {
+  .arWalkInfo .arTouch {
+    display: none;
+  }
+  .arWalkInfo .arKeys {
+    display: inline;
+  }
+}
+.arWalkList {
+  margin: 12px 0 18px;
+  border-bottom: 1px solid var(--hair);
+}
+.arWalkList strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.arWalkList > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-block: 8px;
+}
+.arWalkList > div:first-of-type {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.hs .ar .arWalkList button,
+.hs .ar .arPass button {
+  font-size: 13px;
+  padding: 7px 3px;
+}
+.hs .ar .arPass button {
+  padding-inline: 9px;
+}
+.hs .arFoot .arArrival .arPass {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.hs .arFoot .arArrival b {
+  font: 600 15px/1.45 var(--sans);
+  color: var(--ar);
+}
+@media (max-width: 390px) {
+  .hs .arFoot .arArrival {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .hs .arFoot .arArrival .arPass {
+    flex: 1 0 auto;
+  }
+  .hs .arFoot .arArrival .arPass button {
+    flex: 1 0 auto;
+  }
+  .hs .arFoot .arArrival b {
+    font-size: 14px;
+    white-space: normal;
+  }
+}
+@media (max-height: 500px) {
+  .arWalkInfo {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .arWalkInfo .arBar {
+    margin: 0;
+    flex-wrap: nowrap;
+  }
+  .arWalkInfo small {
+    display: none !important;
+  }
+}

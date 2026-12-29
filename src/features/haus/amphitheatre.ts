@@ -1,3 +1,21 @@
+import { floorDetails, foldingSeat } from './floorDetails'
+import { waitingFans, nearCrowd } from './waitingFans'
+import { floorSeat } from './arenaWalk'
+import { closeSeats } from './closeSeats'
+import { wayfinding } from './wayfinding'
+import { seatingBank } from './seatingBank'
+import {
+  endAngle,
+  gates,
+  gateHalf,
+  rowRadius,
+  rowHeight,
+  seatRows,
+  seatAngle,
+  seatRadius,
+  stairs,
+  stairHalf,
+} from './arenaPath'
 import { arenaLights } from './arenaLights'
 import * as T from 'three'
 import { seats, type LightCue, type StageOptions } from './arenaSeats'
@@ -134,9 +152,8 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
       new T.Quaternion().setFromEuler(new T.Euler(r, yaw, 0, 'YXZ')),
     )
   }
-  box(0, -0.19, 0, 65, 0.36, 65, 0x646269)
-  const arcRange = pi * 0.703
-  band(30, 5.64, 11.3, 1, 0x222836)
+  box(0, -0.19, 0, 65, 0.36, 65, 0x8a8987)
+  floorDetails(box, tube)
   // This end stays curved. Straight banks on the flanks leave a level
   // promenade under the upper stand and a flat aisle beside the floor.
   const rear = 1.11
@@ -145,11 +162,6 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
     band(18.01 + 0.055 * i, 0.25 + i * 0.246, 0.047, 0.06, 0x98a0b7, rear, 26)
   }
   band(19.14, 3.32, 0.44, 0.64, 0xb5bdcc, rear, 26)
-  band(19.02, 3.59, 0.045, 0.25, steel, rear, 26)
-  band(19.11, 4.31, 0.045, 0.075, silver, rear, 26)
-  for (let i = -24; i <= 24; i++)
-    tube(arc(19.11, 3.46, (i * rear) / 24), arc(19.11, 4.31, (i * rear) / 24), 0.024)
-
   // The two long sides are closed banks. The only change in level at the
   // floor is along the stage wings, parallel to the wall, never up to tier 2.
   function sideStand(side: number) {
@@ -270,71 +282,11 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
   }
   sideStand(-1)
   sideStand(1)
-  for (let row = 0; row < 10; row++)
-    band(19.85 + row * 0.84, 3.35 + row * 0.45, 0.49, 0.91, row % 2 ? 0x343a48 : concrete, arcRange, 60)
-  band(28.3, 8.4, 1.2, 0.72, 0x555966, arcRange, 48)
+  const bank = seatingBank(scene, box, tube)
+  const signs = wayfinding(scene)
+  band(28.3, 8.4, 1.2, 0.72, 0x555966, endAngle, 48)
   band(28.7, 10.89, 0.52, 1.56, 0xaeb2bd)
   band(28.22, 11.28, 0.29, 0.31, 0x757e92)
-  // Jangchung's published seating plan groups lettered bays around eight
-  // concourse gates. Gates 4 and 5 fall behind the end-stage masking.
-  const gates = Array.from({ length: 8 }, (_, i) => ((i + 0.5) * pi) / 4 - pi)
-  for (const [gateIndex, a] of gates.entries()) {
-    const axis = rotation(a)
-    const at = (x: number, y: number, r: number) => v(x, y, r).applyQuaternion(axis)
-    const part = (
-      x: number,
-      y: number,
-      r: number,
-      w: number,
-      h: number,
-      d: number,
-      col: number,
-      lit = false,
-    ) => {
-      const p = at(x, y, r)
-      box(p.x, y, p.z, w, h, d, col, a, lit)
-    }
-    part(0, 5.14, 20.57, 2.47, 2.49, 1.32, 0x404757)
-    part(0, 6.46, 20.55, 2.44, 0.055, 1.42, 0x212937)
-    for (const x of [-1.2, 1.2]) {
-      part(x, 6.74, 20.55, 0.038, 0.038, 1.41, steel)
-      part(x, 6.62, 20.1, 0.034, 0.263, 0.034, steel)
-    }
-    part(0, 5.07, 19.85, 2.07, 2.52, 0.17, 0x080a14)
-    part(0, 6.06, 19.74, 2.03, 0.47, 0.09, 0xc09552, true)
-    // Recessed lintel, number and side returns, read from inside the bowl.
-    const gate = [4, 3, 2, 1, 8, 7, 6, 5][gateIndex]
-    const segments = ['', 'bc', 'abdeg', 'abcdg', 'bcfg', 'acdfg', 'acdefg', 'abc', 'abcdefg']
-    for (const [key, x, y] of [
-      ['a', 0, 1],
-      ['g', 0, 0],
-      ['d', 0, -1],
-      ['b', 1, 0.5],
-      ['c', 1, -0.5],
-      ['e', -1, -0.5],
-      ['f', -1, 0.5],
-    ] as const) {
-      if (segments[gate].includes(key))
-        part(-0.063 * x, 6.06 + 0.13 * y, 19.68, x ? 0.031 : 0.151, x ? 0.136 : 0.034, 0.015, 0x141725)
-    }
-    part(0, 5.69, 19.75, 1.91, 0.087, 0.12, 0x2b313d)
-    part(0, 4.18, 19.675, 1.94, 0.038, 0.069, 0x939aae)
-    for (const side of [-1, 1]) {
-      part(side * 0.953, 4.92, 19.68, 0.095, 1.75, 0.24, 0x1f2431)
-      part(side * 0.823, 4.42, 19.54, 0.046, 0.41, 0.029, 0xf7e1a1, true)
-      part(side * 0.776, 6.059, 19.67, 0.204, 0.043, 0.02, 0x202738)
-    }
-    part(0, 5.83, 19.67, 0.37, 0.15, 0.04, 0x66ffcd, true)
-    part(0, 5.82, 19.645, 0.076, 0.11, 0.018, 0xffffff, true)
-    part(0, 3.85, 19.09, 2.45, 0.32, 1.49, 0xb8c2ca)
-    part(0, 4.52, 18.38, 2.32, 0.04, 0.04, steel)
-    for (const s of [-1, 1]) {
-      part(1.09 * s, 5.05, 19.65, 0.15, 2.68, 0.29, 0x787d8e)
-      part(s * 1.1, 4.26, 18.36, 0.052, 0.56, 0.045, steel)
-      tube(at(s * 1.18, 4.31, 18.44), at(s * 1.18, 4.61, 20.1), 0.027)
-      tube(at(s * 1.17, 4.51, 19.45), at(s * 1.18, 6.67, 23.35), 0.031)
-    }
-  }
   for (let block = -8; block < 8; block++) {
     for (let k = 0; k < 2; k++) {
       const b = ((block + 0.5) * pi) / 8 + (k * pi) / 16
@@ -343,12 +295,6 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
       for (const s of [-1, 1]) tube(arc(28.48, 10.04, b), arc(28.48, 10.84, b + s * 0.033), 0.19, 0xb4bcc8)
       const l = arc(28.42, 9.12, b + 0.095)
       box(l.x, l.y, l.z, 0.16, 0.16, 0.14, 0xfff5d8, b, true)
-    }
-    if (Math.abs((block * pi) / 8) > arcRange) continue
-    for (let j = 0; j < 20; j++) {
-      const b = (block * pi) / 8,
-        p = arc(19.62 + j * 0.42, 3.61 + j * 0.225, b)
-      box(p.x, p.y, p.z, 1, 0.24, 0.45, 0x9399a7, b)
     }
   }
   // A suspended, faceted steel hub and the handrails at its access ring.
@@ -467,8 +413,24 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
   }
   bridge(-5.45, 17.05, 18)
   bridge(-14.62, 14.7, 16)
-  truss(-13.18, -5.32, 1.63, 2.85, 16.17, 0.92, 0xb9c2d3)
-  truss(1.63, 2.85, 14.0, -4.57, 16.17, 0.92, 0xb9c2d3)
+  // The bridge has front and rear chords and one narrow cable ladder underneath.
+  for (const dz of [0, -0.68]) {
+    truss(-13.18, -5.32 + dz, 2.56, 2.85 + dz, 16.71, 0.85, 0xb9c2d3)
+    truss(2.56, 2.85 + dz, 14, -4.57 + dz, 16.71, 0.85, 0xb9c2d3)
+  }
+  for (const x of [-10, -6, -2, 2, 5, 8, 11]) {
+    const z = 2.85 + (x > 2.56 ? -0.648 : 0.519) * (x - 2.56)
+    tube(v(x, 16.71, z), v(x, 16.71, z - 0.68), 0.04, steel)
+    tube(v(x, 17.56, z - 0.34), v(x, 21.6, z - 0.34), 0.017, 0x393e4d)
+  }
+  for (const z of [-7.78, -9.79]) {
+    truss(-14.5, z, 14.5, z, 14.54, 0.7, 0x3b4453)
+    for (let x = -14; x <= 14; x += 1.79) {
+      tube(v(x, 14.55, z), v(x, 14.55, z + 0.46), 0.04, 0x242736)
+      tube(v(x, 15.23, z), v(x, 16.93, -5.52), 0.021, 0x363943)
+    }
+  }
+
   truss(-7.2, 5.4, 7.2, 5.4, 18.21, 0.46, 0x50586b)
   for (const side of [-1, 1]) {
     truss(8 * side, -14.4, 9.95 * side, 6.22, 15.42, 0.9, 0x4f596e)
@@ -493,16 +455,16 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
   for (const h of [0.12, 0.6, 1.15]) box(crossX, deck + h, 16.1, width, 0.083, 0.08, enamel)
   for (const x of [-7.15, 7.15]) box(x, 20.73, 5.4, 0.062, 4.93, 0.062, 0x384050)
   for (const side of [-1, 1]) {
-    const center = side * 4.28
-    for (const z of [-3.6, -2.28]) box(center, 19.75, z, 4.74, 0.09, 0.09, 0x919bad)
-    for (const x of [center - 2.37, center + 2.37]) box(x, 19.75, -2.94, 0.09, 0.09, 1.41, 0x919bad)
-    box(center, 19.65, -2.94, 4.74, 0.16, 0.2, 0x2d3542)
+    const center = side * 4.41
+    for (const z of [-3.6, -2.28]) box(center, 20.305, z, 4.74, 0.09, 0.09, 0x919bad)
+    for (const x of [center - 2.37, center + 2.37]) box(x, 20.305, -2.94, 0.09, 0.09, 1.41, 0x919bad)
+    box(center, 20.205, -2.94, 4.74, 0.16, 0.2, 0x2d3542)
   }
   // Curved line arrays. Each enclosure is aimed along the arc, with a
   // recessed grille, two side rails and a small gap to the next cabinet.
-  // Keep both upper hang points fixed and scale the suspended cabinets down by 30%.
+  // Two pairs sit just below the service bridges. Keep the low hangs clear of the wings.
   function hang(x: number, y: number, z: number, base: number, yaw: number, count: number, upper = false) {
-    const size = base * (upper ? 1.5 * 0.7 : 1)
+    const size = base * (upper ? 0.867 : 1)
     const trim = upper ? 0x1d2029 : 0x272a35
     const axis = rotation(yaw)
     const point = (dx: number, dy: number, dz: number) =>
@@ -538,9 +500,9 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
     }
   }
   for (const s of [-1, 1]) {
-    hang(5.48 * s, 19.52, -2.74, 1, s * 1.19, 15, true)
-    hang(3.08 * s, 19.46, -3.26, 0.77, -s * 0.18, 12, true)
-    hang(8.16 * s, 14.33, -11.66, 0.89, -s * 0.06, 17)
+    hang(5.32 * s, 20.084, -2.78, 1, s * 1.25, 15, true)
+    hang(3.53 * s, 20.085, -3.19, 0.765, -s * 0.36, 12, true)
+    hang(8.82 * s, 14.46, -11.66, 0.83, -s * 0.12, 17)
   }
   // Low splay truss and the lighting cans beneath the rig.
   for (let i = -10; i <= 10; i++) {
@@ -675,9 +637,12 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
     g.computeVertexNormals()
     return g
   }
+  const wire = foldingSeat(),
+    wireMat = new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true })
   const chairShape = chair(),
     seatSurface = new T.MeshLambertMaterial({ side: T.DoubleSide })
   wash(seatSurface, true)
+  const close = closeSeats(scene, seatSurface)
   const contact = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -694,48 +659,49 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
   shadow(0, 0.006, -10.71, 31, 5)
   for (const x of [-3.45, 3.45]) for (const z of [-5.78, 1.91]) shadow(x, 1.126, z, 1.6, 1.04)
   const crowd: { p: Pt; a: number; seed: number }[] = []
-  function wave(p: Pt, a: number) {
-    if (seats.some((s) => Math.hypot(p.x - s.eye[0], p.z - s.eye[2]) < 1.35)) return
-    crowd.push({ p, a, seed: pick() })
+  function wave(p: Pt, a: number, empty = false) {
+    const reserve = seats.some((s) => Math.hypot(p.x - s.eye[0], p.z - s.eye[2]) < (p.y > 1 ? 0.81 : 1.35))
+    if (!empty && !reserve) crowd.push({ p, a, seed: pick() })
     const up = p.y > 1
-    if (!up) shadow(p.x, 0.004, p.z, 0.92, 1.01)
+    shadow(p.x, p.y + 0.015, p.z, up ? 0.76 : 0.92, up ? 0.73 : 1.01)
+    if (!up) {
+      batch(wire, wireMat, p, v(1, 1, 1), 0xffffff, rotation(a))
+      return
+    }
     batch(
       chairShape,
       seatSurface,
       p,
-      v(up ? 0.88 : 1, up ? 1.098 : 1, 1),
-      up ? (crowd.length % 3 ? 0x858b98 : 0x737988) : 0x343540,
+      v(up ? 1.04 : 1, up ? 1.09 : 1, 1),
+      crowd.length % 3 ? 0x818794 : 0x717b82,
       rotation(a),
     )
   }
-  for (let i = -6; i < 6; i++)
-    for (let row = 0; row < 10; row++) {
-      const n = 15 + Math.floor(row * 0.82)
-      for (let k = 0; k < n; k++) {
-        const a = ((i + 0.087 + (0.826 * (k + 0.5)) / n) * pi) / 8,
-          r = 19.84 + row * 0.84
-        if (Math.abs(a) > arcRange || (row < 7 && gates.some((g) => Math.abs(a - g) * r < 1.46))) continue
-        const p = arc(r, 3.62 + row * 0.45, a)
-        wave(p, a)
-      }
+  bank.tableSeats.forEach(({ p, a }) => wave(p, a))
+  for (let row = 0; row < seatRows; row++) {
+    const r = rowRadius(row),
+      y = rowHeight(row),
+      count = Math.floor((r * endAngle) / 0.505)
+    for (let k = -count; k < count; k++) {
+      const a = ((k + 0.5) * endAngle) / count
+      if (stairs.some((s) => Math.abs(s - a) < stairHalf + 0.24 / r)) continue
+      if (row < 5 && gates.some((g) => Math.abs(g.a - a) < gateHalf + 0.26 / r)) continue
+      if (row === seatRows - 1 && Math.abs(a - seatAngle) * r < 0.47) continue
+      wave(arc(r, y, a), a)
     }
+  }
+  wave(arc(seatRadius, 8.39, seatAngle), seatAngle, true)
   for (let row = 0; row < 27; row++) {
     const z = -10.55 + row * 0.94
     for (let k = -21; k <= 21; k++) {
       const x = k * 0.608
-      if (
-        Math.abs(x) < 0.75 ||
-        Math.abs(k) === 11 ||
-        Math.hypot(x, z) > 15.72 ||
-        (z < 3.81 && Math.abs(x) < (z < -7.5 ? 3.48 : 5.61)) ||
-        Math.abs(z - 6.4) < 0.45
-      )
-        continue
-      wave(v(x, 0, z), Math.atan2(x, z + 14))
+      if (!floorSeat(k, row)) continue
+      wave(v(x, 0, z), 0.21 * Math.atan2(x, z + 14))
     }
   }
   // Distant spectators and glow rings use a pair of camera-facing instanced quads.
   // The three neighbours and first-person hand retain full 3D silhouettes.
+  const arrivals = waitingFans(scene, crowd)
   const clock = { value: 0 },
     action = { value: 0 },
     lower = { value: 0 },
@@ -760,7 +726,7 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
 
       vec3 base=instanceMatrix[3].xyz;
       float d=distance(cameraPosition.xz,base.xz);
-      if ((phase>density&&(density<.49||d>7.)) || d<.56){gl_Position=vec4(3.,3.,3.,1.);return;}
+      if ((density<.49 && d<${nearCrowd.toFixed(2)}) || (phase>density&&(density<.49||d>7.)) || d<.56){gl_Position=vec4(3.,3.,3.,1.);return;}
       float jump=action==1.?max(0.,sin(clock*5.6+phase*2.))*.18:0.;
       float sway=sin(clock*1.65+phase*5.)*.052;
       float signX=phase>.5?1.:-1.;
@@ -768,6 +734,7 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
       vec2 anchor=mat3(viewMatrix)[0].xy*wrist.x+mat3(viewMatrix)[2].xy*wrist.z;
       float ripple=rippleRadius<0.?0.:1.-smoothstep(.0,4.5,abs(length(base.xz-vec2(0.,-11.7))-rippleRadius+phase*.46));
       vec2 raised=anchor+vec2(0.,.041+phase*.24+.22*ripple);
+      if(density<.49&&ripple<.01) raised=vec2(.185,-.479);
       vec4 eye=viewMatrix*vec4(base+vec3(sway*(1.-still),0.,0.),1.);
       
       float encore=action==3.?(.5+.5*sin(clock*2.35-d*.48))*.26:0.;
@@ -776,6 +743,7 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
       ${
         lit
           ? `
+      if(density<.49&&ripple<.01){gl_Position=vec4(3.,3.,3.,1.);return;}
       // One camera-facing quad per light. Pivot at the raised hand.
       eye.xy+=raised;eye.z+=.061;
       stick=position.xy*vec2(.53,.59)+vec2(0.,.152);
@@ -861,6 +829,7 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
       if (people) shape.setAttribute('phase', randomPhase)
       const mesh = new T.InstancedMesh(shape, mat, transforms.length)
       transforms.forEach((m, i) => {
+        if (mat === seatSurface) close.add(m, colors[i])
         mesh.setMatrixAt(i, m)
         mesh.setColorAt(i, colors[i])
       })
@@ -875,8 +844,26 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
   return {
     count: crowd.length,
     dispose: lights.dispose,
-    frame(o: StageOptions, t: number, reduced: boolean, low: boolean, c: LightCue, dt: number) {
+    frame(
+      o: StageOptions,
+      t: number,
+      reduced: boolean,
+      low: boolean,
+      c: LightCue,
+      dt: number,
+      eye: T.Vector3,
+    ) {
+      close.update(eye, low)
+      arrivals(
+        reduced ? 0 : t,
+        eye,
+        !c.fans,
+        low,
+        o.arrival == null || reduced ? undefined : Math.max(0, (performance.now() - o.arrival) / 1000),
+      )
       lights.frame(o, c, dt, reduced)
+      signs(c.wait + 0.23 * c.ignite)
+      bank.shut.visible = o.arrival == null || performance.now() - o.arrival > 12800
       if (o.wave !== lastWave) {
         lastWave = o.wave
         waveAt = o.ripple ? performance.now() : -Infinity

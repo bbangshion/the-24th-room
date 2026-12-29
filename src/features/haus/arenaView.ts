@@ -1,4 +1,6 @@
-import { concourse, walkMs } from './concourse'
+import { spawn, walkFrame, area, type Walker, type WalkStart } from './arenaWalk'
+import { concourse } from './concourse'
+import { arrivalMs, entrance } from './arenaPath'
 import { wrist } from './arenaStick'
 import { projection, led } from './stageScreen'
 import * as T from 'three'
@@ -14,6 +16,8 @@ export function mountArena(
   fail: () => void,
   onZoom: (value: number, max: number) => void,
   wave: () => void,
+  placeChanged: (label: string) => void = () => {},
+  footstep: (stairs: boolean) => void = () => {},
 ) {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(60, 1, 0.035, 110)
@@ -40,6 +44,26 @@ export function mountArena(
   const stats = document.createElement('output')
   stats.className = 'arStats'
   stats.hidden = true
+  const pad = document.createElement('div')
+  pad.className = 'arPad'
+  pad.hidden = true
+  pad.setAttribute('aria-hidden', 'true')
+  const knob = document.createElement('i')
+  pad.append(knob)
+  let stickId = -1,
+    sx = 0,
+    sy = 0,
+    ox = 0,
+    oy = 0
+  let previousTrip: WalkStart | undefined,
+    walker: Walker | undefined,
+    lastArea = '',
+    stepAt = 0
+  function resetPad() {
+    stickId = -1
+    sx = sy = 0
+    pad.hidden = true
+  }
   let aspect = 1,
     w = 0,
     h = 0,
@@ -61,6 +85,7 @@ export function mountArena(
     if (fence && !gpu.isContextLost()) gpu.deleteSync(fence)
     fence = null
     const used = new Set<T.BufferGeometry | T.Material | T.Texture | T.InstancedMesh>()
+    tunnel?.dispose()
     scene.traverse((m) => {
       if (!(m instanceof T.Mesh)) return
       if (m instanceof T.InstancedMesh) used.add(m)
@@ -71,14 +96,15 @@ export function mountArena(
       }
     })
     used.forEach((g) => g.dispose())
-    tunnel?.dispose()
     disposeRig?.()
     screen.clear()
     scene.clear()
     r.dispose()
     r.forceContextLoss()
+    pad.remove()
     cv.remove()
     stats.remove()
+    delete el.dataset.walk
     delete el.dataset.ready
   }
   const lose = () => {
@@ -93,7 +119,7 @@ export function mountArena(
     scene.add(camera)
     cv.tabIndex = 0
     cv.setAttribute('aria-label', '장충 공연장 시야 · 드래그로 둘러보기 · 두 손가락이나 휠로 확대')
-    el.append(cv, stats)
+    el.append(cv, stats, pad)
     resize.observe(el)
     resize.observe(cv)
     cv.addEventListener('webglcontextlost', lose, { signal })
@@ -106,7 +132,7 @@ export function mountArena(
     let pendingZoom = 1,
       lastZoom = 0
     function scale(factor: number, reset = false) {
-      if (opts.current.focus || opts.current.arrival != null) return
+      if (opts.current.focus || opts.current.arrival != null || opts.current.trip) return
       const value = performance.now()
       const before = value - lastZoom < 80 ? pendingZoom : opts.current.zoom
       pendingZoom = reset ? 1 : limit(before * factor, 0.8, maxZoom)
@@ -120,6 +146,23 @@ export function mountArena(
         if (opts.current.arrival != null || opts.current.focus || points.size >= 2 || e.button !== 0) return
         cv.focus({ preventScroll: true })
         cv.setPointerCapture(e.pointerId)
+        const rect = cv.getBoundingClientRect()
+        if (
+          opts.current.trip &&
+          stickId === -1 &&
+          e.clientX - rect.left < w * 0.49 &&
+          (e.pointerType !== 'mouse' || e.clientY - rect.top > h * 0.53)
+        ) {
+          stickId = e.pointerId
+          ox = e.clientX
+          oy = e.clientY
+          pad.hidden = false
+          pad.style.left = ox - rect.left + 'px'
+          pad.style.top = oy - rect.top + 'px'
+          knob.style.transform = 'none'
+          changed = true
+          return
+        }
         points.set(e.pointerId, { x: e.clientX, y: e.clientY, steps: 0 })
         if (points.size === 2)
           points.forEach((p) => {
@@ -131,11 +174,24 @@ export function mountArena(
     cv.addEventListener(
       'pointermove',
       (e) => {
+        if (e.pointerId === stickId) {
+          const dx = e.clientX - ox,
+            dy = e.clientY - oy,
+            len = Math.max(44, Math.hypot(dx, dy))
+          sx = dx / len
+          sy = dy / len
+          knob.style.transform = 'translate(' + sx * 33 + 'px,' + sy * 33 + 'px)'
+          changed = true
+          return
+        }
         const p = points.get(e.pointerId)
         if (!p) return
         const x = e.clientX - p.x,
           y = e.clientY - p.y
-        if (points.size === 2) {
+        if (walker && opts.current.trip) {
+          walker.yaw += (x * 3.1) / Math.max(290, w)
+          walker.pitch = limit(walker.pitch + (y * 2.06) / Math.max(220, h), -1.05, 1.04)
+        } else if (points.size === 2) {
           for (const b of points.values())
             if (b !== p) {
               const prev = Math.hypot(b.x - p.x, b.y - p.y)
@@ -156,6 +212,10 @@ export function mountArena(
     cv.addEventListener(
       'pointerup',
       (e) => {
+        if (e.pointerId === stickId) {
+          resetPad()
+          return
+        }
         const p = points.get(e.pointerId)
         points.delete(e.pointerId)
         if (p && p.steps < 6) {
@@ -165,8 +225,16 @@ export function mountArena(
       },
       { signal },
     )
-    cv.addEventListener('pointercancel', (e) => points.delete(e.pointerId), { signal })
-    cv.addEventListener('lostpointercapture', (e) => points.delete(e.pointerId), { signal })
+    for (const ev of ['pointercancel', 'lostpointercapture'] as const) {
+      cv.addEventListener(
+        ev,
+        (e) => {
+          if (e.pointerId === stickId) resetPad()
+          points.delete(e.pointerId)
+        },
+        { signal },
+      )
+    }
     cv.addEventListener(
       'wheel',
       (e) => {
@@ -184,7 +252,7 @@ export function mountArena(
           scale(e.key === '-' ? 1 / 1.12 : 1.12, e.key === '0')
           return
         }
-        if (!/^(Arrow(Left|Right|Up|Down)|Key[WASD])$/.test(e.code)) return
+        if (!/^(Arrow(Left|Right|Up|Down)|Key[WASD]|ShiftLeft|ShiftRight)$/.test(e.code)) return
         e.preventDefault()
         keys.add(e.code)
       },
@@ -195,6 +263,7 @@ export function mountArena(
       'blur',
       () => {
         keys.clear()
+        resetPad()
         points.clear()
       },
       { signal },
@@ -203,6 +272,9 @@ export function mountArena(
       p = new T.Vector3(),
       target = new T.Vector3(),
       aim = new T.Vector3()
+    let approach: Walker | undefined,
+      paused = false
+    let wasEntering = false
     let stamp = '',
       prior = 0,
       t = 0,
@@ -213,17 +285,47 @@ export function mountArena(
       if (closed || document.hidden) return
       raf = requestAnimationFrame(loop)
       const o = opts.current
-      const walking = o.arrival != null && !o.media && !reduced.matches && ms - o.arrival < walkMs
+      const walking = o.arrival != null && !o.media && !reduced.matches && ms - o.arrival < arrivalMs
       const journey = walking ? Math.max(0, ms - o.arrival!) / 1000 : 0
-      if (!walking && tunnel) {
+      if ((!walking || journey > 12.8) && tunnel) {
         tunnel.dispose()
         tunnel = undefined
         changed = true
+      }
+      const trip = o.media || walking || o.opened != null ? undefined : o.trip
+      const moved = previousTrip !== trip
+      if (moved) {
+        approach = walker && walking && journey >= 20 ? walker : undefined
+        previousTrip = trip
+        walker = trip ? spawn(trip) : undefined
+        lastArea = ''
+        stepAt = 0
+        cv.setAttribute(
+          'aria-label',
+          walker
+            ? '공연장 걷기 · 왼쪽 이동, 오른쪽 시선 · WASD 또는 방향키 이동, Shift 빠르게'
+            : '장충 공연장 시야 · 드래그로 둘러보기 · 두 손가락이나 휠로 확대',
+        )
+        if (walker) cv.focus({ preventScroll: true })
+        changed = true
+        keys.clear()
+        resetPad()
+        points.clear()
       }
       const high = o.clarity === 'ultra',
         low = o.clarity === 'eco'
       const key = [o.seat, o.reset, o.media, o.free, o.focus, o.opened].join('/')
       const instant = !stamp || reduced.matches
+      if (paused !== !!o.frozen) {
+        paused = !!o.frozen
+        if (walker && !paused) cv.focus({ preventScroll: true })
+        if (paused) {
+          resetPad()
+          keys.clear()
+          points.clear()
+        }
+        changed = true
+      }
       if (key !== lastReset) {
         cv.tabIndex = o.focus ? -1 : 0
         lastReset = key
@@ -231,6 +333,8 @@ export function mountArena(
         ay = o.media ? (o.pan?.y ?? 0) : 0
         dx = dz = 0
         points.clear()
+        resetPad()
+        keys.clear()
         lastZoom = 0
         changed = true
       }
@@ -263,6 +367,7 @@ export function mountArena(
         !pendingDraw &&
         !changed &&
         !keys.size &&
+        !(walker && (stickId !== -1 || Math.abs(walker.speedX) + Math.abs(walker.speedZ) > 0.003)) &&
         stamp === state &&
         ((reduced.matches && !standing && (!o.local || gap < 1 / 24)) || (low && gap < 1 / 31 && !standing))
       )
@@ -277,7 +382,7 @@ export function mountArena(
         aspect = w / h
       }
       if (!w || !h) return
-      const dt = Math.min(0.06, gap)
+      const dt = Math.min(0.06, Math.max(0, gap))
       if (!low && !reduced.matches) quality.sample(gap)
       if (!reduced.matches) quality.elapsed += dt
       prior = ms
@@ -293,18 +398,26 @@ export function mountArena(
           [2, 2, 1.85, 1.65][quality.tier],
         )
       if (low) profile.ratio = Math.min(profile.ratio, 1)
-      if (
-        dpr !== profile.ratio ||
-        cv.width !== Math.floor(w * profile.ratio) ||
-        cv.height !== Math.floor(h * profile.ratio)
-      ) {
-        dpr = profile.ratio
-        r.setDrawingBufferSize(w, h, dpr)
-      }
       changed = false
       const yawKey = Number(keys.has('ArrowLeft')) - Number(keys.has('ArrowRight')),
         pitchKey = Number(keys.has('ArrowUp')) - Number(keys.has('ArrowDown'))
-      if (!o.focus && !walking) {
+      if (walker) {
+        if (!o.frozen) {
+          const right = Number(keys.has('KeyD')) - Number(keys.has('KeyA')) - yawKey + sx
+          const forward = Number(keys.has('KeyW')) - Number(keys.has('KeyS')) + pitchKey - sy
+          walkFrame(walker, dt, right, forward, keys.has('ShiftLeft') || keys.has('ShiftRight'))
+          const label = area(walker)
+          if (lastArea !== label) {
+            lastArea = label
+            placeChanged(label)
+          }
+          if (walker.length - stepAt > (label.endsWith('계단') ? 0.38 : 0.692)) {
+            stepAt = walker.length
+            if (o.audio) footstep(label.endsWith('계단'))
+          }
+        }
+        ax = ay = 0
+      } else if (!o.focus && !walking) {
         ax += yawKey * dt
         ay += pitchKey * dt
         dx = limit(dx + (Number(keys.has('KeyD')) - Number(keys.has('KeyA'))) * dt * 4, -9, 9)
@@ -322,16 +435,41 @@ export function mountArena(
       if (o.opened != null && !o.media && o.seat === 0 && !o.free) {
         // The operator's pan takes place during the blackout, before the logo returns.
         const f = T.MathUtils.smoothstep(ms - o.opened, 980, 1940)
-        target.x -= 4.8 * f
-        target.y -= 4.7 * f
+        target.x -= 1.95 * f
+        target.y -= 0.16 * f
       }
-      if (walking) {
-        const emergence = T.MathUtils.smoothstep(journey, 6.1, 9.97)
-        target.x *= emergence
-        target.y += (6 - target.y) * (1 - emergence)
-        p.y += 0.32 * (1 - emergence)
+      const route = walking ? entrance(journey) : null
+      if (!route) approach = undefined
+      if (route && approach) {
+        // Join the last row from the current heading, across the shortest arc.
+        const f = T.MathUtils.smoothstep(journey, 20.48, 21.66)
+        route.x = T.MathUtils.lerp(approach.x, route.x, f)
+        route.z = T.MathUtils.lerp(approach.z, route.z, f)
+        route.y = T.MathUtils.lerp(approach.y + 1.61, route.y, f)
+        const turn = route.yaw - approach.yaw
+        route.yaw = approach.yaw + f * Math.atan2(Math.sin(turn), Math.cos(turn))
+        route.pitch = T.MathUtils.lerp(approach.pitch, route.pitch, f)
+        if (f === 1) approach = undefined
+      }
+      if (walker) {
+        const bob = reduced.matches ? 0 : 0.012 * Math.sin(walker.length * 9)
+        p.set(walker.x, walker.y + 1.61 + bob, walker.z)
+        target.set(
+          p.x - 12 * Math.sin(walker.yaw),
+          p.y + 12 * Math.tan(walker.pitch),
+          p.z - 12 * Math.cos(walker.yaw),
+        )
+        el.dataset.walk = [walker.x, walker.y, walker.z, walker.yaw].map((k) => k.toFixed(3)).join(',')
+      } else if (route) {
+        p.set(route.x, route.y, route.z)
+        target.set(
+          p.x - 12 * Math.sin(route.yaw),
+          p.y + 12 * Math.tan(route.pitch),
+          p.z - 12 * Math.cos(route.yaw),
+        )
         ax = ay = dx = dz = 0
       }
+      if (!walker && el.dataset.walk) delete el.dataset.walk
       const yaw = Math.atan2(p.x - target.x, p.z - target.z)
       if (o.media) {
         if (o.focus) p.set(led.x, led.y, led.z + 17)
@@ -345,7 +483,8 @@ export function mountArena(
         vec.y += Math.hypot(vec.x, vec.z) * ay
         target.copy(vec.add(p))
       }
-      const alpha = instant || walking || o.media ? 1 : damp(dt, 9)
+      const alpha = instant || walking || wasEntering || walker || moved || o.media ? 1 : damp(dt, 9)
+      wasEntering = walking
       camera.position.lerp(p, alpha)
       aim.lerp(target, alpha)
       standing = camera.position.distanceToSquared(p) + aim.distanceToSquared(target) > 0.0001
@@ -373,6 +512,8 @@ export function mountArena(
           15,
           104,
         )
+        if (walker) camera.fov = aspect < 0.86 ? 76 : 63
+        if (route) camera.fov = T.MathUtils.lerp(aspect < 0.86 ? 76 : 63, camera.fov, route.sit)
         camera.updateProjectionMatrix()
       }
       if (maxZoom !== maximum || o.zoom > maximum) {
@@ -382,6 +523,15 @@ export function mountArena(
       camera.updateMatrixWorld()
       pendingDraw = busy
       if (busy) return
+      // Changing backing size clears both buffers. Do it only when a draw is guaranteed.
+      if (
+        dpr !== profile.ratio ||
+        cv.width !== Math.floor(w * profile.ratio) ||
+        cv.height !== Math.floor(h * profile.ratio)
+      ) {
+        dpr = profile.ratio
+        r.setDrawingBufferSize(w, h, dpr)
+      }
       const cue = cueAt(o, ms, reduced.matches)
       hand.frame(o, w, h, bottom, right, t, reduced.matches, cue)
       house.frame(
@@ -391,18 +541,26 @@ export function mountArena(
         low || (!high && (quality.scale < 0.7 || quality.tier >= 2)),
         cue,
         dt,
+        camera.position,
       )
       fans.frame(o, t, reduced.matches, baseEye.fromArray(seat.eye), yaw, cue)
       r.info.reset()
-      if (!walking || journey >= 4.25) r.render(scene, camera)
-      else {
-        r.setClearColor(0x648bec)
-        r.clear()
-        r.setClearColor(0x000000)
+      if (walking && journey <= 12.8) {
+        tunnel ??= concourse(scene, o.day)
+        tunnel.update(journey)
       }
-      if (walking) {
-        tunnel ??= concourse(o.day)
-        tunnel.draw(r, journey, aspect)
+      r.render(scene, camera)
+      if (route && o.audio) {
+        const steps =
+          journey < 14.5
+            ? Math.floor(journey * 1.68)
+            : 24 +
+              Math.floor(Math.min(6.1, journey - 14.5) * 3.5) +
+              Math.floor(Math.max(0, Math.min(2, journey - 20.5)) * 1.5)
+        if (steps !== stepAt && journey < 22.65 && journey > 0.39) {
+          stepAt = steps
+          footstep(journey > 14.5 && journey < 20.5)
+        }
       }
       if (o.debug) {
         stats.dataset.level = cue.level.toFixed(3)
@@ -436,6 +594,7 @@ export function mountArena(
         cancelAnimationFrame(raf)
         prior = 0
         keys.clear()
+        resetPad()
         points.clear()
         changed = true
         if (!document.hidden) raf = requestAnimationFrame(loop)

@@ -75,7 +75,41 @@ function crowdBus() {
     voice = node
     node.start()
   }
+  // Short heel and sole transients. No network lookup or second audio context.
+  let shoe: AudioBuffer | undefined
+  let left = false
+  function step(stairs: boolean) {
+    const ac = ctx
+    if (!ac || ac.state !== 'running' || document.hidden) return
+    if (!shoe) {
+      shoe = ac.createBuffer(1, Math.round(ac.sampleRate * 0.11), ac.sampleRate)
+      const d = shoe.getChannelData(0)
+      for (let i = 0; i < d.length; i++) {
+        const time = i / ac.sampleRate
+        d[i] =
+          ((Math.random() - 0.5) * 0.32 + Math.sin(time * 566) * 0.19) * Math.exp(-time * 52) +
+          (time > 0.034 ? (Math.random() - 0.5) * 0.15 * Math.exp((0.034 - time) * 66) : 0)
+      }
+    }
+    const src = ac.createBufferSource(),
+      filter = ac.createBiquadFilter(),
+      gain = ac.createGain()
+    src.buffer = shoe
+    left = !left
+    src.playbackRate.value = (stairs ? 1.23 : 1) * (left ? 1.041 : 0.959)
+    filter.type = 'lowpass'
+    filter.frequency.value = stairs ? 1630 : 960
+    gain.gain.value = stairs ? 0.28 : 0.19
+    src.connect(filter).connect(gain).connect(ac.destination)
+    src.onended = () => {
+      src.disconnect()
+      filter.disconnect()
+      gain.disconnect()
+    }
+    src.start()
+  }
   return {
+    step,
     prime,
     react,
     stop,
@@ -183,5 +217,6 @@ export function useOpening(playing: boolean, muted: boolean, unavailable: boolea
   function throughDoor() {
     if (sound && !document.hidden) void audio.current?.react(true)
   }
-  return { opened, ignition, begin, finish, cancel, sound, toggle, approach, throughDoor }
+  const step = (stairs: boolean) => audio.current?.step(stairs)
+  return { step, opened, ignition, begin, finish, cancel, sound, toggle, approach, throughDoor }
 }

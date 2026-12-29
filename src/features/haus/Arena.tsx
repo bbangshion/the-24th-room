@@ -1,3 +1,5 @@
+import type { StartPoint, WalkStart } from './arenaWalk'
+import { arrivalMs, arrivalPhase, walkLabels, gates, entrance } from './arenaPath'
 import { SeatPlan } from './SeatPlan'
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -63,6 +65,9 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
   const [unique, skipCopies] = useState(false)
   const [checks, setChecks] = useState(false)
   const [ripple, reactToWave] = useState(false)
+  const [phase, setPhase] = useState(0)
+  const [trip, visit] = useState<WalkStart>()
+  const [zone, setZone] = useState('')
   const [arrival, enter] = useState<number | null>(null)
   const arriving = arrival !== null
   const [large, setLarge] = useState(false)
@@ -183,6 +188,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
     }
   }, [])
   function stopAll() {
+    visit(undefined)
     report(undefined)
     play.stop()
     own.current?.pause()
@@ -354,13 +360,16 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
   const stage: StageOptions = {
     seat,
     arrival,
+    trip,
+    frozen: !!sheet,
+    audio: opening.sound,
     ripple,
     pan: pan.current,
     day,
     dim,
     clarity,
     zoom,
-    held: held && !arriving,
+    held: held && !arriving && !trip,
     mood,
     free,
     media,
@@ -385,7 +394,10 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
     let active = true,
       close: (() => void) | undefined
     const fail = () => {
-      if (active) setTwo(true)
+      if (active) {
+        setTwo(true)
+        visit(undefined)
+      }
     }
     void import('./arenaView')
       .then((m) => {
@@ -402,6 +414,10 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
           () => {
             if (active) wake((n) => n + 1)
           },
+          (place) => {
+            if (active) setZone(place)
+          },
+          opening.step,
         )
         start(true)
       })
@@ -419,6 +435,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
     if (q && !sheet) choose(q.list)
   }, [q, sheet])
   function sit(i: number) {
+    visit(undefined)
     pan.current = { x: 0, y: 0 }
     if (media) setLarge(false)
     place(i)
@@ -432,9 +449,30 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
     enter(null)
     opening.cancel()
   }
+  function explore(from: StartPoint, resume?: WalkStart['resume']) {
+    if (two || !ready) return
+    if (arriving) finishWalk()
+    opening.approach()
+    setZone('')
+    walk(false)
+    setZoom(1)
+    open('')
+    visit({ from, resume })
+  }
+  function takeSeat() {
+    if (zone !== 'B2 · 171번 옆') {
+      sit(seat)
+      return
+    }
+    sit(0)
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    setPhase(3)
+    enter(performance.now() - 20480)
+  }
   function walkIn() {
     sit(0)
     if (two || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    setPhase(0)
     opening.approach()
     enter(performance.now())
   }
@@ -450,9 +488,15 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
     }
     document.addEventListener('visibilitychange', hidden)
     reduced.addEventListener('change', hidden)
-    const sound = window.setTimeout(opening.throughDoor, Math.max(0, arrival + 4410 - performance.now()))
-    const end = window.setTimeout(finishWalk, Math.max(0, arrival + 10000 - performance.now()))
+    const delay = arrival + 4410 - performance.now()
+    const sound = delay > 0 ? window.setTimeout(opening.throughDoor, delay) : undefined
+    const progress = window.setInterval(
+      () => setPhase(arrivalPhase((performance.now() - arrival) / 1000)),
+      200,
+    )
+    const end = window.setTimeout(finishWalk, Math.max(0, arrival + arrivalMs - performance.now()))
     return () => {
+      clearInterval(progress)
       clearTimeout(sound)
       clearTimeout(end)
       reduced.removeEventListener('change', hidden)
@@ -462,7 +506,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
   const corridor = !media && !two && !matchMedia('(prefers-reduced-motion: reduce)').matches && (
     <button className="arFull arWalk" onClick={walkIn} disabled={!ready}>
       <span> B2 입장 통로</span>
-      <small>{ready ? 'GATE 1　/　10초　›' : '3D 준비 중'}</small>
+      <small>{ready ? 'GATE 1　/　25초　›' : '3D 준비 중'}</small>
     </button>
   )
   function closeSheet() {
@@ -474,6 +518,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
       if (arriving) finishWalk()
       else if (intro) opening.cancel()
       else if (sheet) closeSheet()
+      else if (trip) sit(seat)
       else return false
       return true
     }
@@ -512,6 +557,12 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
           e.preventDefault()
           e.stopPropagation()
           opening.cancel()
+          return
+        }
+        if (e.key === 'Escape' && trip && !sheet) {
+          e.preventDefault()
+          e.stopPropagation()
+          sit(seat)
           return
         }
         if (e.key === 'Escape' && sheet) {
@@ -554,7 +605,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
             </div>
           )
         )}
-        {!two && !sheet && !intro && !arriving && (!media || !large) && (
+        {!two && !sheet && !intro && !arriving && !trip && (!media || !large) && (
           <div className="arCorner">
             <div className="arLens" role="group" aria-label="시야 확대">
               <button
@@ -597,9 +648,41 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
           <div className="arNow arArrival">
             <div role="status">
               <small>GATE 1　 /　 DAY {day}</small>
-              <b>2층 B2구역 · 171번</b>
+              <b>{walkLabels[phase]}</b>
             </div>
-            <button onClick={finishWalk}>좌석으로 건너뛰기</button>
+            <div className="arPass">
+              {phase === 1 && (
+                <button
+                  className="arAccent"
+                  onClick={() => {
+                    const p = entrance(Math.min(14.39, (performance.now() - arrival!) / 1000))
+                    explore(1, { x: p.x, z: p.z, yaw: p.yaw, pitch: p.pitch })
+                  }}
+                >
+                  직접 걷기
+                </button>
+              )}
+              <button aria-label="좌석으로 건너뛰기" onClick={finishWalk}>
+                {phase === 1 ? '건너뛰기' : '좌석으로 건너뛰기'}
+              </button>
+            </div>
+          </div>
+        ) : trip ? (
+          <div className="arWalkInfo">
+            <div>
+              <b role="status">{zone || '통로 진입 중'}</b>
+              <small className="arTouch">왼쪽 이동 · 오른쪽 시선</small>
+              <small className="arKeys">WASD 이동 · Shift 빠르게 · 드래그 시선</small>
+            </div>
+            <div className="arBar">
+              <button onClick={() => open('seat')}>위치 이동</button>
+              <button onClick={() => explore(trip.from === 'floor' ? 'balcony' : 'floor')}>
+                {trip.from === 'floor' ? '2층 통로' : '1층 플로어'}
+              </button>
+              <button onClick={takeSeat} className="arAccent">
+                {zone === 'B2 · 171번 옆' ? '171번 앉기' : '내 자리로'}
+              </button>
+            </div>
           </div>
         ) : intro ? (
           <div className="arNow arOpening">
@@ -756,11 +839,12 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
                   <button
                     disabled={two}
                     onClick={() => {
-                      walk(!free)
+                      if (free) sit(seat)
+                      else explore(1)
                     }}
                   >
                     <Move3D size={16} />
-                    둘러보기
+                    {free ? '내 자리로' : '공연장 걷기'}
                   </button>
                 </>
               )}
@@ -799,6 +883,12 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
                   </div>
                 </div>
                 {corridor}
+                {!two && (
+                  <button className="arFull arWalk" disabled={!ready} onClick={() => explore(1)}>
+                    <span>공연장 걷기</span>
+                    <small>게이트 · 계단 · 플로어　›</small>
+                  </button>
+                )}
                 <div className="arBar">
                   <button onClick={() => open('seat')}>좌석도 보기</button>
                   <button onClick={closeSheet}>이 자리에서 관람</button>
@@ -918,7 +1008,39 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
               </>
             ) : sheet === 'seat' ? (
               <>
-                <SeatPlan active={free ? -1 : seat} sit={sit} />
+                {!media && !two && (
+                  <div className="arWalkList">
+                    <strong>걷기 시작 위치</strong>
+                    <div>
+                      {gates.map(({ id }) => (
+                        <button
+                          key={id}
+                          disabled={!ready}
+                          onClick={() => explore(id)}
+                          aria-label={'게이트 ' + id}
+                        >
+                          G{id}
+                        </button>
+                      ))}
+                    </div>
+                    <div>
+                      <button onClick={() => explore('balcony')} disabled={!ready}>
+                        유리 난간길
+                      </button>
+                      <button onClick={() => explore('b2')} disabled={!ready}>
+                        B2 계단
+                      </button>
+                      <button onClick={() => explore('floor')} disabled={!ready}>
+                        1층 플로어
+                      </button>
+                    </div>
+                    <p>
+                      B2 계단을 끝까지 오르면 171번에 앉을 수 있어요. 양쪽 접이식 관람석은 닫혀 있어 층 이동은
+                      버튼으로 해요.
+                    </p>
+                  </div>
+                )}
+                <SeatPlan active={free || trip ? -1 : seat} sit={sit} />
                 <small>
                   회색 구역과 G1~G8은 장충체육관 도면을 참고했어요. 다섯 관람 위치와 입장 경로는 사진을
                   바탕으로 구성한 가상 시야예요.
@@ -928,7 +1050,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
                   <button
                     className="arFull"
                     key={s.name}
-                    aria-pressed={!free && seat === i}
+                    aria-pressed={!free && !trip && seat === i}
                     onClick={() => sit(i)}
                   >
                     {s.text}
@@ -939,6 +1061,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
                     className="arFull"
                     aria-pressed={free}
                     onClick={() => {
+                      visit(undefined)
                       walk(true)
 
                       setLarge(false)
