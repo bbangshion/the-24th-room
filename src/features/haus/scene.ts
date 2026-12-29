@@ -1,3 +1,4 @@
+import { bedSeat, type Design } from './furnishing'
 import { latch } from './sunroom'
 import * as T from 'three'
 import { type Room } from './plan'
@@ -8,6 +9,8 @@ import { bounds, damp, ease, input, limit, walkSpeed, type Point } from './motio
 import { Quality } from './quality'
 import { sound, rainDistance } from './foley'
 export type SceneData = {
+  decor: Design
+  sample?: 'front' | 'bed' | 'poster'
   magnets: import('../../data/model').MemberId[]
   coffee: string
   theme?: import('./MemberSuite').MemberTheme
@@ -240,6 +243,7 @@ export function mount(
       world.b.dispose()
       world = undefined
     }
+    const wasSample = active?.sample
     world = decorate(data, finishes)
     active = data
     const { b, dims, hall } = world
@@ -258,6 +262,25 @@ export function mount(
       entering = !reduced.matches
       travel = 0
     } else if (!seated && !cameraMove) collision.resolve(pose)
+    if (
+      data.room === 'mine' &&
+      (data.sample || wasSample || (again && !data.effects.resting && (seated || cameraMove)))
+    ) {
+      seated = false
+      prior = cameraMove = undefined
+      halt()
+      const bed = data.decor.layout.bed
+      const bx = 0.43,
+        bz = -1.85
+      const target =
+        data.sample === 'bed'
+          ? { x: bx, z: bz, yaw: Math.atan2(bx - bed.x, bz - bed.z), pitch: -0.34 }
+          : data.sample === 'poster'
+            ? { x: -1.26, z: -0.31, yaw: -1.45, pitch: 0.04 }
+            : { x, z, yaw, pitch }
+      Object.assign(pose, { ...target, y: eyeHeight, fov: width < height ? 67 : 62 })
+      if (!data.sample) collision.resolve(pose)
+    }
     arrange = again && data.room === 'mine' && !reduced.matches ? 0.51 : 0
     const day = data.day && !hall
     scene.background = new T.Color(day ? '#d9c4a7' : '#523c2c')
@@ -286,6 +309,11 @@ export function mount(
         sun.intensity *= day ? 0.57 : 0.91
         fill.color.lerp(new T.Color('#c6d3dd'), day ? 0.63 : 0.25)
       }
+    }
+    if (data.room === 'mine') {
+      const tone = new T.Color('#ffb06d').lerp(new T.Color('#fffdfb'), (data.decor.kelvin - 2600) / 2800)
+      fill.color.lerp(tone, 0.57)
+      sun.color.lerp(tone, 0.63)
     }
     renderer.shadowMap.needsUpdate = true
     ambient.set(data.effects.tv ? data.effects.ambient : '#211b13')
@@ -318,7 +346,12 @@ export function mount(
     if (active.room !== 'mine' && active.room !== 'kitchen') return
     const target =
       active.room === 'mine'
-        ? { x: 0.62, z: -0.945, yaw: 2.76, pitch: -0.276 }
+        ? {
+            x: 0.43,
+            z: -1.85,
+            yaw: Math.atan2(0.43 - active.decor.layout.bed.x, -1.85 - active.decor.layout.bed.z),
+            pitch: -0.31,
+          }
         : { x: 0.15, z: -0.437, yaw: -0.422, pitch: -0.38 }
     halt()
     cameraMove = {
@@ -337,7 +370,7 @@ export function mount(
     if (seated === toTV) return
     const perch: Pose = outside
       ? { x: -0.96, y: 1.16, z: 0.19, yaw: -0.34, pitch: -0.06, fov: 66 }
-      : { x: -0.49, y: 1.18, z: 1.73, yaw: -0.115, pitch: -0.048, fov: 64 }
+      : bedSeat(active.decor)
     if (toTV && !prior) prior = { ...pose }
     const to = toTV ? (tv ? seat : perch) : prior
     if (!to) return

@@ -1,3 +1,6 @@
+import { memberIndex } from '../../data/catalog'
+import { placed } from './furnishing'
+import { printUrl } from './collection'
 import { phoneDock } from './creator'
 import { studioRail } from './joinery'
 import { recordCover } from './collection'
@@ -27,6 +30,20 @@ export function furnishStudio(b: Batch, data: SceneData, x: number, z: number) {
   b.at({ x: -0.48, z, ry: Math.PI }, () => windowBay(b, 1.75))
   b.at({ z: -z }, () => {
     studioRail(b)
+    const fan = data.exhibits.slogan && memberIndex.get(data.exhibits.slogan)
+    if (fan) {
+      const cx = 0.733,
+        cy = 2.154
+      b.face(cx + 0.01, cy - 0.012, 0.017, 1.46, 0.197, 'shade', '#41312a')
+      b.box(cx, cy, 0.039, 1.437, 0.182, 0.008, cream, 'linen')
+      b.print(cx, cy, 0.044, 1.42, 0.168, 852, 101, (c, w, h) => {
+        label(fan.id + '    /    ' + fan.ko + '     ·     언제나 네 곁에', '#28282a', '#fffbf2')(c, w, h)
+        c.fillStyle = fan.color
+        for (const x of [0, w - 18]) c.fillRect(x, 0, 18, h)
+      })
+      for (const dx of [-0.656, 0.656]) b.box(cx + dx, cy + 0.083, 0.05, 0.026, 0.037, 0.013, bronze, 'brass')
+      b.hit('goods-slogan', cx, cy, 0.047, 1.43, 0.187, 0.03)
+    }
     sideboard(b, 0.118, 0.26, 3.12, 0.69)
     b.box(-0.902, 1.539, 0.034, 1.494, 1.25, 0.06, walnut, 'timber')
     b.box(-0.902, 1.539, 0.07, 1.444, 1.2, 0.022, '#8a8267', 'linen')
@@ -107,7 +124,7 @@ export function furnishStudio(b: Batch, data: SceneData, x: number, z: number) {
     // Freestanding double frame. Private surfaces are omitted by both capture modes.
     if (data.exhibits.signed.length) {
       b.inGroup(b.privateLayer, () => {
-        b.at({ x: 0.414, y: 0.69, z: 0.348, ry: -0.13 }, () => {
+        b.at({ x: [0.277, 0.364, 0.447][data.exhibits.stand ?? 1], y: 0.69, z: 0.379, ry: -0.13 }, () => {
           b.contact(0, 0, 0.49, 0.166, 0.002)
           b.box(0, 0.014, 0, 0.402, 0.028, 0.108, walnut, 'timber', 0.006)
           b.box(0, 0.026, 0.054, 0.379, 0.003, 0.002, bronze, 'brass')
@@ -147,7 +164,7 @@ export function furnishStudio(b: Batch, data: SceneData, x: number, z: number) {
       b.box(0.123, 0.297, 0.014, 0.141, 0.004, 0.092, cream)
     })
   }
-  rug(b, 0.26, 0.2, 1.79, 1.95, '#758573')
+  placed(b, 'rug', data.decor, () => rug(b, 0.26, 0.2, 1.79, 1.95, '#758573'))
   b.at({ x: -x, ry: half }, () => {
     b.hit('calendar', 1.32, 1.53, 0.05, 0.43, 0.673, 0.11)
     b.box(1.32, 1.53, 0.046, 0.422, 0.661, 0.054, walnut, 'timber')
@@ -170,64 +187,104 @@ export function furnishStudio(b: Batch, data: SceneData, x: number, z: number) {
         c.fillText(String(i), 12 + 18 * ((first + i - 1) % 7), 79 + Math.floor((first + i - 1) / 7) * 17)
       }
     })
-    b.hit('desk', 0.12, 0.66, 0.311, 1.34, 1.32, 0.616, true)
-    b.box(0.12, 0.744, 0.312, 1.316, 0.052, 0.616, oak, 'timber', 0.012)
-    for (const t of [-0.415, 0.655]) b.box(t, 0.37, 0.314, 0.048, 0.73, 0.5, walnut, 'timber')
-    b.box(0.108, 0.91, 0.196, 0.056, 0.37, 0.07, ink)
-    b.box(0.108, 1.184, 0.207, 0.674, 0.402, 0.057, ink, 'matte', 0.018)
-    b.print(0.108, 1.186, 0.238, 0.629, 0.35, 250, 135, label('THE 24TH', '#354642'))
-    b.box(0.123, 0.791, 0.475, 0.449, 0.037, 0.139, '#d9d3bd', 'matte', 0.013)
-    for (let row = 0; row < 5; row++)
-      for (let col = 0; col < 15; col++)
-        b.box(
-          -0.079 + col * 0.029,
-          0.811,
-          0.422 + row * 0.026,
-          0.025,
-          0.005,
-          0.022,
-          col === 0 && row === 0 ? '#ae6550' : '#aaa696',
-        )
-    b.oval(-0.232, 0.8, 0.453, 0.062, 0.049, 0.093, cream)
-    phoneDock(b, 0.585, 0.771, 0.356)
-    outlet(b, 0.52, 0.282)
-    b.line(
-      [
-        [0.174, 1.04, 0.148],
-        [0.347, 0.822, 0.11],
-        [0.448, 0.699, 0.034],
-        [0.522, 0.48, 0.08],
-        [0.52, 0.276, 0.055],
-      ],
-      0.006,
-      ink,
-    )
-    lamp(b, 0.582, 0.77, 0.25)
-    sideboard(b, -0.951, 0.234, 0.609, 0.613, 'drawer')
-    plant(b, -0.919, 0.613, 0.244, 0.69)
-    b.at({ x: 0.12, z: 0.99, ry: 0.18 }, () => {
-      b.hit('desk', 0, 0.43, 0, 0.458, 0.83, 0.463, true)
-      b.contact(0, 0, 0.82, 0.75)
-      for (const t of [-1, 1])
-        for (const r of [-1, 1]) b.lathe(0.173 * t, 0.218, 0.18 * r, 0.018, 0.436, oak, 'timber')
-      b.box(0, 0.44, 0, 0.453, 0.093, 0.432, leafTone, 'linen', 0.041)
-      b.box(0, 0.657, 0.19, 0.45, 0.472, 0.058, walnut, 'timber', 0.025)
-    })
   })
+  placed(b, 'desk', data.decor, () =>
+    b.at({ x: -x, ry: half }, () => {
+      b.hit('desk', 0.12, 0.66, 0.311, 1.34, 1.32, 0.616, true)
+      b.box(0.12, 0.744, 0.312, 1.316, 0.052, 0.616, oak, 'timber', 0.012)
+      for (const t of [-0.415, 0.655]) b.box(t, 0.37, 0.314, 0.048, 0.73, 0.5, walnut, 'timber')
+      b.box(0.108, 0.91, 0.196, 0.056, 0.37, 0.07, ink)
+      b.box(0.108, 1.184, 0.207, 0.674, 0.402, 0.057, ink, 'matte', 0.018)
+      b.print(0.108, 1.186, 0.238, 0.629, 0.35, 250, 135, label('THE 24TH', '#354642'))
+      b.box(0.123, 0.791, 0.475, 0.449, 0.037, 0.139, '#d9d3bd', 'matte', 0.013)
+      for (let row = 0; row < 5; row++)
+        for (let col = 0; col < 15; col++)
+          b.box(
+            -0.079 + col * 0.029,
+            0.811,
+            0.422 + row * 0.026,
+            0.025,
+            0.005,
+            0.022,
+            col === 0 && row === 0 ? '#ae6550' : '#aaa696',
+          )
+      b.oval(-0.232, 0.8, 0.453, 0.062, 0.049, 0.093, cream)
+      phoneDock(b, 0.585, 0.771, 0.356)
+      // The power strip sits below the desktop and travels with it.
+      b.box(0.423, 0.672, 0.082, 0.404, 0.08, 0.066, ink, 'matte', 0.006)
+      b.at({ z: 0.089 }, () => outlet(b, 0.49, 0.672))
+      b.line(
+        [
+          [0.174, 1.04, 0.148],
+          [0.347, 0.822, 0.11],
+          [0.448, 0.624, 0.15],
+          [0.52, 0.622, 0.15],
+          [0.52, 0.672, 0.13],
+        ],
+        0.006,
+        ink,
+      )
+      lamp(b, 0.582, 0.77, 0.25)
+
+      b.at({ x: 0.12, z: 0.99, ry: 0.18 }, () => {
+        b.hit('desk', 0, 0.43, 0, 0.458, 0.83, 0.463, true)
+        b.contact(0, 0, 0.82, 0.75)
+        for (const t of [-1, 1])
+          for (const r of [-1, 1]) b.lathe(0.173 * t, 0.218, 0.18 * r, 0.018, 0.436, oak, 'timber')
+        b.box(0, 0.44, 0, 0.453, 0.093, 0.432, leafTone, 'linen', 0.041)
+        b.box(0, 0.657, 0.19, 0.45, 0.472, 0.058, walnut, 'timber', 0.025)
+      })
+    }),
+  )
+  placed(b, 'drawer', data.decor, () =>
+    b.at({ x: -x, ry: half }, () => {
+      sideboard(b, -0.951, 0.234, 0.609, 0.613, 'drawer')
+      plant(b, -0.919, 0.613, 0.244, 0.69)
+    }),
+  )
+  placed(b, 'badges', data.decor, () =>
+    b.at({ x, ry: -half }, () => {
+      sideboard(b, -1.116, 0.215, 0.872, 0.804, 'badges')
+      for (let i = 0; i < 3; i++) {
+        const a = -1.11 + (i - 1) * 0.233
+        b.lathe(a, 0.832, 0.281, 0.074, 0.055, walnut, 'timber')
+        b.lathe(a, 0.921, 0.281, 0.018, 0.131, bronze, 'brass')
+        b.oval(a, 1.014, 0.281, 0.143, 0.16, 0.041, bronze, 'brass')
+      }
+    }),
+  )
+  placed(b, 'albums', data.decor, () =>
+    b.at({ x, ry: -half }, () => {
+      b.hit('albums', 0.039, 0.62, 0.165, 0.921, 1.24, 0.33, true)
+      for (let j = 0; j < 4; j++) {
+        b.box(0.039, 0.113 + j * 0.358, 0.16, 0.85, 0.046, 0.326, walnut, 'timber')
+        if (j < 3) books(b, -0.32, 0.142 + j * 0.358, 0.164, 15 - j, true)
+      }
+      for (const s of [-1, 1]) b.box(0.039 + s * 0.428, 0.648, 0.166, 0.045, 1.121, 0.344, oak, 'timber')
+    }),
+  )
   b.at({ x, ry: -half }, () => {
-    sideboard(b, -1.116, 0.215, 0.872, 0.804, 'badges')
-    for (let i = 0; i < 3; i++) {
-      const a = -1.11 + (i - 1) * 0.233
-      b.lathe(a, 0.832, 0.281, 0.074, 0.055, walnut, 'timber')
-      b.lathe(a, 0.921, 0.281, 0.018, 0.131, bronze, 'brass')
-      b.oval(a, 1.014, 0.281, 0.143, 0.16, 0.041, bronze, 'brass')
+    const p = data.decor.poster
+    if (p.member) {
+      const w = p.size * 0.0075,
+        h = w * 1.38
+      const u = -0.69 + (p.x / 100 - 0.5) * (2.38 - w),
+        v = 1.91 + (0.5 - p.y / 100) * (1.1 - h)
+      b.face(u + 0.013, v - 0.024, 0.018, w * 1.19, h * 1.14, 'shade', '#352a22')
+      b.box(u, v, 0.036, w, h, 0.038, [walnut, cream, ink][p.frame], 'timber')
+      b.box(u, v, 0.056, w - 0.033, h - 0.033, 0.004, cream)
+      b.face(
+        u,
+        v,
+        0.06,
+        w - 0.066,
+        h - 0.081,
+        'photo',
+        '#fffdf6',
+        b.mat.portrait(data.exhibits.portraits[p.member], printUrl(p.member), 236, 324),
+      )
+      b.hit('design', u, v, 0.048, w, h, 0.05)
     }
-    b.hit('albums', 0.039, 0.62, 0.165, 0.921, 1.24, 0.33, true)
-    for (let j = 0; j < 4; j++) {
-      b.box(0.039, 0.113 + j * 0.358, 0.16, 0.85, 0.046, 0.326, walnut, 'timber')
-      if (j < 3) books(b, -0.32, 0.142 + j * 0.358, 0.164, 15 - j, true)
-    }
-    for (const s of [-1, 1]) b.box(0.039 + s * 0.428, 0.648, 0.166, 0.045, 1.121, 0.344, oak, 'timber')
     b.box(1.22, 1.384, 0.057, 1.01, 0.872, 0.071, '#a77854', 'timber')
     b.hit('tickets', 1.22, 1.384, 0.09, 1.05, 0.89, 0.148)
     for (let i = 0; i < 6; i++)

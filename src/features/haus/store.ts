@@ -1,3 +1,4 @@
+import type { Design, RoomSave } from './furnishing'
 import type { GuestbookEntry, SignalClaim } from './Social'
 import type { DeliveryReward, ObjektUnboxing } from './rewards'
 import { useSyncExternalStore } from 'react'
@@ -42,6 +43,8 @@ export type LightstickState = {
 }
 import type { Moment, Spot } from './moments'
 export type HomeData = {
+  decor?: Design
+  presets?: RoomSave[]
   magnets?: MemberId[]
   moments?: Moment[]
   arena?: {
@@ -66,6 +69,8 @@ export type HomeData = {
 
   room: HausRoom
   wall: PhotoWall
+  slogan?: MemberId
+  stand?: number
   signed?: Pick<Frame, 'memberId' | 'imageUrl'>[]
   tickets: MemoryTicket[]
   visited: string

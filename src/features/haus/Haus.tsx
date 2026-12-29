@@ -30,6 +30,10 @@ import { magnets, plan, primary, spaces, type Room } from './plan'
 import './haus.css'
 import Moments from './Moments'
 import { suggest, type Moment } from './moments'
+import { safeDesign } from './furnishing'
+import type { Preview } from './DesignRoom'
+const Goods = lazy(() => import('./Goods'))
+const DesignRoom = lazy(() => import('./DesignRoom'))
 const Arena = lazy(() => import('./Arena'))
 const Readings = lazy(() => import('./Readings'))
 export default function Haus({ route, exit }: { route: IntranetRoute; exit: () => void }) {
@@ -39,6 +43,8 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     route.detail && Object.hasOwn(spaces, route.detail) ? (route.detail as Room) : 'lobby',
   )
   const [panel, show] = useState(q.get('panel') || '')
+  const [goodsTab, changeGoods] = useState(0)
+  const editing = panel === 'design' || panel === 'goods'
   const inArena = panel === 'arena'
   const arenaCancel = useRef<null | (() => boolean)>(null)
   const previousRoom = useRef<Room[]>([])
@@ -121,10 +127,16 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     room === 'mine',
     room === 'gallery',
   )
+  const [sample, preview] = useState<Preview>()
+  const trial = panel === 'design' && room === 'mine' ? sample : undefined
+  const decor = trial?.design ?? safeDesign(home.decor)
+  useEffect(() => {
+    if (panel !== 'design') preview(undefined)
+  }, [panel])
   const selectedMagnets = magnets(home.magnets)
   const art =
     room === 'mine'
-      ? JSON.stringify(exhibits)
+      ? JSON.stringify([exhibits, decor, trial?.view])
       : room === 'gallery'
         ? JSON.stringify([home.display, exhibits.showcase, exhibits.portraits])
         : room === 'hall'
@@ -186,6 +198,12 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     near('')
   }
   function open(id: string, moment?: Moment) {
+    if (id === 'goods-slogan') {
+      changeGoods(4)
+      show('goods')
+      return
+    }
+    if (id === 'design') sit(false)
     if (id === 'rest') {
       sit(!resting)
       sound('rustle')
@@ -241,6 +259,8 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     room,
     theme,
     coffee,
+    decor,
+    sample: trial?.view,
     magnets: selectedMagnets,
     day: weather.day,
     light: weather.light,
@@ -257,6 +277,8 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     room,
     theme,
     coffee,
+    decor,
+    sample: trial?.view,
     magnets: selectedMagnets,
     day: weather.day,
     light: weather.light,
@@ -362,6 +384,8 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     exhibitsIndex[panel] ||
     (
       {
+        goods: '굿즈 꺼내기',
+        design: '방 꾸미기',
         creator: '제작자 휴대폰',
         seoul: '서울 창가',
         journal: '활동 기록',
@@ -398,7 +422,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
         </Suspense>
       ) : (
         <>
-          <header>
+          <header inert={editing}>
             <button onClick={exit}>← 돌아가기</button>
             <strong>
               <img className="hpMark" alt="" src={asset('media/haus/mark.webp')} />
@@ -406,7 +430,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             </strong>
             <button onClick={() => show('options')}>{mode === '2d' ? '2D' : '3D'} 설정</button>
           </header>
-          <nav aria-label="HAUS 공간">
+          <nav inert={editing} aria-label="HAUS 공간">
             {Object.entries(primary).map(([id, label]) => (
               <button
                 key={id}
@@ -426,7 +450,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
               공연장
             </button>
           </nav>
-          <div className="hsStage">
+          <div className="hsStage" inert={editing}>
             <div
               className="hsCanvas"
               ref={host}
@@ -507,7 +531,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
               </button>
             )}
           </div>
-          <footer>
+          <footer inert={editing}>
             {home.error && <small>저장 공간 부족 · 이 탭에서만 유지됩니다</small>}
             <div className="hsLocation">
               <small>{theme ? theme.memberId + ' ' + theme.name + '의 방' : spaces[room]}</small>
@@ -529,6 +553,12 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
               </button>
             </div>
             <div className="hsRow" ref={strip}>
+              {room === 'mine' && (
+                <>
+                  <button onClick={() => open('design')}>방 꾸미기</button>
+                  <button onClick={() => open('goods')}>굿즈 꺼내기</button>
+                </>
+              )}
               {theme && editions[theme.memberId] && (
                 <button onClick={() => show('journal')}>{theme.memberId} 활동 기록</button>
               )}
@@ -598,20 +628,36 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
           </footer>
           {panel && panel !== 'tv' && (
             <div
-              className="hsVeil"
+              className={trial ? 'hsVeil hrPreview' : 'hsVeil'}
               onClick={(ev) => {
-                if (ev.target === ev.currentTarget) back()
+                if (!trial && ev.target === ev.currentTarget) back()
               }}
             >
-              <section key={panel} className="hsSheet">
+              <section
+                key={panel}
+                className="hsSheet"
+                role={editing ? 'dialog' : undefined}
+                aria-modal={editing || undefined}
+                aria-label={editing ? title : undefined}
+              >
                 <header>
                   <b>{panel === 'options' ? '공간 설정' : title}</b>
                   <button autoFocus onClick={back}>
                     닫기 ×
                   </button>
                 </header>
-                {panel !== 'guide' && panel !== 'tickets' && <Bookmark id={panel} />}
-                {panel === 'lift' ? (
+                {panel !== 'goods' && panel !== 'design' && panel !== 'guide' && panel !== 'tickets' && (
+                  <Bookmark id={panel} />
+                )}
+                {panel === 'goods' && room === 'mine' ? (
+                  <Suspense fallback={<p>굿즈를 꺼내고 있어요.</p>}>
+                    <Goods tab={goodsTab} choose={changeGoods} open={open} play={play} />
+                  </Suspense>
+                ) : panel === 'design' && room === 'mine' ? (
+                  <Suspense fallback={<p>방을 준비하고 있어요.</p>}>
+                    <DesignRoom onTry={preview} done={() => show('')} webgl={mode === '3d'} />
+                  </Suspense>
+                ) : panel === 'lift' ? (
                   <Lift from={room} arrive={go} />
                 ) : panel === 'fridge' ? (
                   <MagnetBoard open={open} />

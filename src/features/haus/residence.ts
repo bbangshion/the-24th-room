@@ -1,3 +1,4 @@
+import { type Design, placed, fabrics } from './furnishing'
 import { Reflector } from 'three/addons/objects/Reflector.js'
 import { PlaneGeometry } from 'three'
 import { deck, H } from './skyline'
@@ -365,46 +366,49 @@ export function entry(b: Batch, x: number, z: number, data: SceneData) {
   b.hit('', -1.13, 0.42, 1.17, 0.43, 0.84, 0.43, true)
   pendant(b, -0.33, 0.16, 2.218, 0.88)
 }
-export function daybed(b: Batch) {
-  b.at({ x: -0.515, z: 1.972 }, () => {
-    b.hit('rest', 0, 0.314, 0, 2.092, 0.628, 1.085, true)
-    b.contact(0, 0, 2.83, 1.67, 0.024)
-    for (const a of [-1, 1])
-      for (const s of [-1, 1]) b.lathe(0.9 * a, 0.12, 0.429 * s, 0.033, 0.24, walnut, 'timber')
-    b.box(0, 0.223, 0, 2.069, 0.166, 1.071, walnut, 'timber', 0.029)
-    b.box(-1.016, 0.481, 0, 0.09, 0.868, 1.079, '#797e6a', 'linen', 0.043)
-    b.box(0, 0.385, 0, 1.966, 0.196, 1.036, '#e6ddc9', 'linen', 0.073)
-    b.at({ x: -0.716, y: 0.58, z: -0.011, rz: -0.227, ry: -0.054 }, () => {
-      b.box(0, 0, 0, 0.476, 0.171, 0.808, '#eee8dc', 'linen', 0.079)
-      b.box(0, 0, 0, 0.482, 0.018, 0.812, '#c8b798', 'linen', 0.008)
-    })
-    b.box(0.231, 0.482, 0, 1.501, 0.124, 1.065, '#cac4b0', 'linen', 0.06)
-    // Raised quilt squares and a falling front seam, all on the shared fabric draw.
-    const g = b.shape('quilt', () => {
-      const geo = new PlaneGeometry(1, 1, 50, 42)
-      const { position: p, uv } = geo.attributes
-      for (let i = 0; i < p.count; i++) {
-        const u = uv.getX(i),
-          v = uv.getY(i)
-        const a = 1.57 * u - 0.532
-        const z = 0.661 - 1.322 * v
-        const fall = Math.max(0, Math.abs(z) - 0.466)
-        const crease = 0.012 * Math.sin(39 * u + 7 * v) + 0.008 * Math.sin(17 * u - 22 * v)
-        const height = 0.56 + 0.026 * Math.sin(u * Math.PI * 6) ** 2 * Math.sin(v * Math.PI * 5) ** 2 + crease
-        p.setXYZ(i, a + 0.016 * Math.sin(14 * v), height - fall * 1.55, z - Math.sign(z) * fall * 0.56)
-        uv.setXY(i, u * 1.57, v * 1.322)
+export function daybed(b: Batch, decor: Design) {
+  placed(b, 'bed', decor, () => {
+    b.at({ x: -0.515, z: 1.972 }, () => {
+      b.hit('rest', 0, 0.314, 0, 2.092, 0.628, 1.085, true)
+      b.contact(0, 0, 2.83, 1.67, 0.024)
+      for (const a of [-1, 1])
+        for (const s of [-1, 1]) b.lathe(0.9 * a, 0.12, 0.429 * s, 0.033, 0.24, walnut, 'timber')
+      b.box(0, 0.223, 0, 2.069, 0.166, 1.071, walnut, 'timber', 0.029)
+      b.box(-1.016, 0.481, 0, 0.09, 0.868, 1.079, '#797e6a', 'linen', 0.043)
+      b.box(0, 0.385, 0, 1.966, 0.196, 1.036, '#e6ddc9', 'linen', 0.073)
+      b.at({ x: -0.716, y: 0.58, z: -0.011, rz: -0.227, ry: -0.054 }, () => {
+        b.box(0, 0, 0, 0.476, 0.171, 0.808, '#eee8dc', 'linen', 0.079)
+        b.box(0, 0, 0, 0.482, 0.018, 0.812, '#c8b798', 'linen', 0.008)
+      })
+      b.box(0.231, 0.482, 0, 1.501, 0.124, 1.065, '#cac4b0', 'linen', 0.06)
+      // Raised quilt squares and a falling front seam, all on the shared fabric draw.
+      const g = b.shape('quilt', () => {
+        const geo = new PlaneGeometry(1, 1, 50, 42)
+        const { position: p, uv } = geo.attributes
+        for (let i = 0; i < p.count; i++) {
+          const u = uv.getX(i),
+            v = uv.getY(i)
+          const a = 1.57 * u - 0.532
+          const z = 0.661 - 1.322 * v
+          const fall = Math.max(0, Math.abs(z) - 0.466)
+          const crease = 0.012 * Math.sin(39 * u + 7 * v) + 0.008 * Math.sin(17 * u - 22 * v)
+          const height =
+            0.56 + 0.026 * Math.sin(u * Math.PI * 6) ** 2 * Math.sin(v * Math.PI * 5) ** 2 + crease
+          p.setXYZ(i, a + 0.016 * Math.sin(14 * v), height - fall * 1.55, z - Math.sign(z) * fall * 0.56)
+          uv.setXY(i, u * 1.57, v * 1.322)
+        }
+        geo.computeVertexNormals()
+        return geo
+      })
+      b.add(g, 'linen', fabrics[decor.linen], 0, 0, 0, 1, 1, 1)
+      b.box(-0.401, 0.573, 0, 0.244, 0.074, 1.094, '#efe5d1', 'linen', 0.036)
+      for (let i = 0; i < 11; i++) {
+        const x = 0.332 + i * 0.045
+        const tint = i === 2 || i === 9 ? '#ddd1ba' : '#814c35'
+        b.box(x, 0.612, 0.012, 0.046, 0.033, 1.142, tint, 'linen')
+        b.box(x, 0.431, -0.554, 0.046, 0.353 + Math.sin(i * 1.55) * 0.032, 0.032, tint, 'linen')
       }
-      geo.computeVertexNormals()
-      return geo
     })
-    b.add(g, 'linen', '#b4ae98', 0, 0, 0, 1, 1, 1)
-    b.box(-0.401, 0.573, 0, 0.244, 0.074, 1.094, '#efe5d1', 'linen', 0.036)
-    for (let i = 0; i < 11; i++) {
-      const x = 0.332 + i * 0.045
-      const tint = i === 2 || i === 9 ? '#ddd1ba' : '#814c35'
-      b.box(x, 0.612, 0.012, 0.046, 0.033, 1.142, tint, 'linen')
-      b.box(x, 0.431, -0.554, 0.046, 0.353 + Math.sin(i * 1.55) * 0.032, 0.032, tint, 'linen')
-    }
   })
   b.at({ x: -1.872, z: 1.944 }, () => {
     sideboard(b, 0, 0, 0.345, 0.569)

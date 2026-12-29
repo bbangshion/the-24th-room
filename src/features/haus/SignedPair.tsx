@@ -7,7 +7,7 @@ import { removeUpload, saveUpload, usePictures } from './photos'
 import { readPair } from './signedPrint'
 
 export function SignedPair({ play }: { play: (t: Tune) => void }) {
-  const { signed = [] } = useHaus()
+  const { signed = [], stand = 1 } = useHaus()
   const photos = usePictures(signed)
   const [selected, select] = useState(0)
   const [zoom, enlarge] = useState(false)
@@ -92,6 +92,38 @@ export function SignedPair({ play }: { play: (t: Tune) => void }) {
           )
         )}
       </div>
+      {active && (
+        <div className="hsRow">
+          <select
+            aria-label="수납장 위 폴라 위치"
+            value={stand}
+            disabled={busy}
+            onChange={(e) => {
+              const pos = +e.target.value
+              note(commit(() => ({ stand: pos })) ? '전시 위치를 옮겼어요.' : '위치를 저장할 수 없어요.')
+            }}
+          >
+            {['왼쪽', '중앙', '오른쪽'].map((label, i) => (
+              <option value={i} key={i}>
+                받침대 · {label}
+              </option>
+            ))}
+          </select>
+          {signed.length === 2 && (
+            <button
+              disabled={busy}
+              onClick={() => {
+                if (commit((s) => ({ signed: s.signed?.slice().reverse() }))) {
+                  select(1 - idx)
+                  note('두 폴라의 자리를 바꿨어요.')
+                } else note('위치를 저장할 수 없어요.')
+              }}
+            >
+              좌우 교체
+            </button>
+          )}
+        </div>
+      )}
       {active && (
         <div className="hsRow">
           <button onClick={() => enlarge(!zoom)}>{zoom ? '나란히 보기' : '크게 보기'}</button>

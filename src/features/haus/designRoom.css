@@ -1,0 +1,253 @@
+.hs .hr {
+  color: #eee8db;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.hs .hrTabs,
+.hs .hrActions,
+.hs .hrStrip,
+.hs .hrTools {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.hs .hrTabs button,
+.hs .hrStrip button,
+.hs .hrActions button,
+.hs .hrTools button {
+  padding: 6px 9px;
+  min-height: 42px;
+}
+.hs .hrTabs button {
+  flex: 1;
+}
+.hs .hrPlan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 126px;
+  align-items: center;
+  gap: 14px;
+  margin: 16px auto;
+  max-width: 497px;
+}
+.hs .hrMap {
+  aspect-ratio: 412/552;
+  position: relative;
+  max-height: 43dvh;
+  margin: auto;
+  width: min(100%, 32dvh);
+  color: #766a5d;
+  border: 3px solid #aa967a;
+  background-color: #e7decf;
+  background-image:
+    linear-gradient(#ccb99f66 1px, transparent 1px), linear-gradient(90deg, #ccb99f66 1px, transparent 1px);
+  background-size: 12.136% 9.058%;
+}
+.hs .hrMap > div,
+.hs .hrMap button {
+  touch-action: none;
+  user-select: none;
+  position: absolute;
+  display: grid;
+  place-content: center;
+  font-size: 11px !important;
+  white-space: nowrap;
+  border: 1px solid #817160;
+  color: #433728;
+  background: #c7b299;
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  border-radius: 2px !important;
+}
+.hs .hrMap > div {
+  background: #d7cdbd;
+  border: 1px dashed #ab9b85;
+  font-size: 9px !important;
+}
+.hs .hrMap [data-part='rug'] {
+  border: 2px double #798572;
+  background: #96a4937d;
+  color: #445240;
+}
+.hs .hrMap button[aria-pressed='true'] {
+  background: #825539;
+  color: white;
+  z-index: 1;
+  outline: 2px solid #fff9;
+}
+.hs .hrMap button[data-bad='true'] {
+  background: #9d3528;
+}
+.hs .hrMap button[data-part='rug'] {
+  z-index: 0;
+}
+.hs .hrTools {
+  flex-direction: column;
+  align-items: stretch;
+  text-align: center;
+}
+.hs .hrTools small {
+  font-size: 11px;
+  color: #d8c4a5;
+}
+.hs .hrTools select {
+  padding: 4px;
+}
+.hs .hrPad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+}
+.hs .hrPad button:first-child {
+  grid-column: 2;
+}
+.hs .hrPad button:nth-child(2) {
+  grid-row: 2;
+}
+.hs .hrPad button:nth-child(3) {
+  grid-column: 3;
+  grid-row: 2;
+}
+.hs .hrPad button:last-child {
+  grid-column: 2;
+  grid-row: 3;
+}
+.hs .hrActions {
+  position: sticky;
+  bottom: 0;
+  background: #24221d;
+  padding: 10px 0 5px;
+  border-top: 1px solid var(--hl);
+  z-index: 2;
+  flex-wrap: wrap;
+}
+.hs .hrActions button.hot {
+  margin-left: auto;
+  flex: 1;
+}
+.hs .hr [role='status'] {
+  font-size: 12px;
+  color: var(--hs);
+  margin: 12px 0;
+}
+.hs .hr button:disabled {
+  opacity: 0.4;
+}
+.hs .hrThemes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 14px;
+}
+.hs .hrThemes button {
+  flex-flow: column;
+  font-size: 12px;
+  padding: 6px;
+}
+.hs .hrThemes i {
+  height: 23px;
+  width: 100%;
+}
+.hs .hrSwatches {
+  margin: 16px 0;
+}
+.hs .hrSwatches > div {
+  display: flex;
+  overflow: auto;
+  gap: 4px;
+  padding-top: 4px;
+}
+.hs .hrSwatches button {
+  padding: 3px;
+  min-width: 40px;
+}
+.hs .hrSwatches i {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+.hs .hr label {
+  display: block;
+  margin: 9px 0;
+}
+.hs .hr input[type='range'] {
+  display: block;
+  width: 100%;
+  height: 25px;
+  accent-color: var(--hs);
+}
+.hs .hrStrip {
+  margin: 10px 0;
+  justify-content: center;
+}
+.hs .hrStrip :is(input, b) {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.hs .hrPoster {
+  position: relative;
+  display: grid;
+  place-content: center;
+  aspect-ratio: 2.16;
+  max-width: 420px;
+  margin: 15px auto;
+  color: #383022;
+  border-bottom: 5px solid #7c634a;
+}
+.hs .hrPoster img {
+  position: absolute;
+  aspect-ratio: 0.724;
+  object-fit: cover;
+  padding: 4px;
+  background: #fffaea;
+  border: 4px solid;
+  box-shadow: 3px 4px 8px #34251444;
+}
+.hs .hsVeil.hrPreview {
+  background: transparent;
+  pointer-events: auto;
+}
+.hs .hrPreview .hsSheet {
+  padding: 0 8px env(safe-area-inset-bottom);
+}
+.hs .hrPreview .hsSheet header {
+  display: none;
+}
+@media (max-width: 392px) {
+  .hs .hrPlan {
+    grid-template-columns: minmax(0, 1fr) 114px;
+    gap: 8px;
+  }
+  .hs .hrActions {
+    gap: 4px;
+  }
+  .hs .hrActions button {
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+  .hs .hrMap button {
+    font-size: 9px !important;
+  }
+}
+
+@media (max-width: 355px) {
+  .hs .hr .hrTabs button,
+  .hs .hrStrip button,
+  .hs .hr .hrActions button {
+    padding: 5px;
+    font-size: 11px;
+  }
+  .hs .hr .hrThemes button {
+    font-size: 11px;
+  }
+  .hs .hr .hrStrip {
+    flex-wrap: wrap;
+  }
+  .hs .hr .hrStrip b {
+    flex-basis: 100%;
+  }
+  .hs .hrTools {
+    min-width: 0;
+  }
+}

@@ -1,3 +1,4 @@
+import { floors, walls } from './furnishing'
 import { folds } from './sunroom'
 import { deck, H } from './skyline'
 import * as T from 'three'
@@ -125,12 +126,30 @@ export function label(s: string, bg = '#3d382e', fg = '#f8e6c2') {
     c.fillText(s, w * 0.5, h * 0.53, w * 0.93)
   }
 }
-export function shell(b: Batch, x: number, z: number, hall: boolean, fixtures: number[][], stone = false) {
+export function shell(
+  b: Batch,
+  x: number,
+  z: number,
+  hall: boolean,
+  fixtures: number[][],
+  stone = false,
+  decor?: import('./furnishing').Design,
+) {
   const day = b.mat.day,
     lit = bounce(x, z, day, fixtures, hall)
-  const plaster = day ? '#dfdcd4' : '#d4c8b8'
+  const plaster = decor ? walls[decor.wall] : day ? '#dfdcd4' : '#d4c8b8'
   b.at({ rx: -half }, () =>
-    b.face(0, 0, 0, 2 * x, 2 * z, stone ? 'marble' : 'planks', stone ? '#dbd3c6' : '#b89374', undefined, lit),
+    b.face(
+      0,
+      0,
+      0,
+      2 * x,
+      2 * z,
+      stone || (decor && decor.floor >= 6) ? 'marble' : 'planks',
+      decor ? floors[decor.floor] : stone ? '#dbd3c6' : '#b89374',
+      undefined,
+      lit,
+    ),
   )
   b.at({ y: 2.58, rx: half }, () => b.face(0, 0, 0, 2 * x, 2 * z, 'lime', '#e9dec9', undefined, lit))
   for (let i = 0; i < 4; i++) {

@@ -1,3 +1,4 @@
+import { items } from './furnishing'
 import { entry, kitchen, balcony, daybed, refinements } from './residence'
 import { phoneDock } from './creator'
 import { foyer, listeningWall, sofaThrow } from './joinery'
@@ -40,7 +41,12 @@ export function decorate(data: SceneData, finishes: Surfaces) {
   const dims = sizes[theme ? 'suite' : room],
     x = dims.width / 2,
     z = dims.depth / 2
-  const spots = plan(room, theme)
+  const spots = plan(room, theme).map((s) => {
+    if (room !== 'mine') return s
+    const k = s.id === 'rest' ? 'bed' : s.id
+    const p = items.find((id) => id === k)
+    return p ? { ...s, ...data.decor.layout[p] } : s
+  })
   try {
     const fixtures =
       room === 'gallery'
@@ -87,7 +93,15 @@ export function decorate(data: SceneData, finishes: Surfaces) {
                 [-1.42, 1, -0.54, 0.9],
               ]
             : fixtures
-    shell(b, x, z, hall, lightPools, room === 'entry' || room === 'lobby')
+    shell(
+      b,
+      x,
+      z,
+      hall,
+      lightPools,
+      room === 'entry' || room === 'lobby',
+      room === 'mine' ? data.decor : undefined,
+    )
     if (hall) {
       for (let i = 0; i < 7; i++) {
         const pos = 8.4 - i * 2.8
@@ -189,7 +203,7 @@ export function decorate(data: SceneData, finishes: Surfaces) {
     else if (room === 'lounge') living(b, x, z)
     else {
       furnishStudio(b, data, x, z)
-      daybed(b)
+      daybed(b, data.decor)
     }
     if (!theme) refinements(b, room, x, z)
     if (room === 'lounge' || room === 'mine' || room === 'gallery') {
