@@ -1,3 +1,4 @@
+import { glass as tvGlass, tvFrame, alignTV } from './tvFrame'
 import { bedSeat, type Design } from './furnishing'
 import { latch } from './sunroom'
 import * as T from 'three'
@@ -18,6 +19,8 @@ export type SceneData = {
   snapshot: import('./Capture').Snapshot
   effects: {
     tv: boolean
+    tvRemote?:boolean
+    tvZoom?:boolean
     ambient: string
     concert: boolean
     held: boolean
@@ -111,7 +114,7 @@ export function mount(
     ray = new T.Raycaster(),
     at = new T.Vector3()
   const finishes = new Surfaces(initial.day, redraw)
-  const seat: Pose = { x: 0, y: 1.15, z: 1.048, yaw: 0, pitch: 0, fov: 60 }
+  const seat: Pose = { x: 0, y: tvGlass.y, z: 1.048, yaw: 0, pitch: 0, fov: 60 }
   const pose: Pose = { x: 0, y: eyeHeight, z: 0, yaw: 0, pitch: 0, fov: 65 }
   let active = initial,
     pending = initial,
@@ -609,7 +612,23 @@ export function mount(
       cam.updateProjectionMatrix()
     }
     world.b.stand.visible = !pending.effects.held
-    world.b.display.visible = !seated || !!cameraMove
+    const watching = active.room === 'lounge' && seated && !leaving
+    const settled = watching && !cameraMove && pending.effects.tv
+    // Lens shift keeps the seated eye and the TV parallel. Reserve room below
+    // or beside the bezel without touching the player or reading its pixels.
+    const blend = active.room !== 'lounge' ? 0 : cameraMove
+      ? (seated ? ease(cameraMove.t) : 1-ease(cameraMove.t))
+      : watching ? 1 : 0
+    if (blend && width && height) {
+      const shot = tvFrame(width,height,pending.effects.tvRemote!==false,!!pending.effects.tvZoom)
+      const distance=seat.z+world.dims.depth/2-tvGlass.inset
+      alignTV(cam, width, height, shot, distance, blend)
+    } else if(cam.view?.enabled) {
+      cam.zoom=1
+      cam.clearViewOffset()
+    }
+    world.b.display.visible = !settled
+    host.toggleAttribute('data-tv-seated',settled)
     displayStick?.set(pending.effects.stickColor, 0.28, active.day ? 0.94 : 0.61)
     world.b.mat.tint('tvLight', ambient)
     clearTimeout(roadTimer)
@@ -790,6 +809,7 @@ export function mount(
     disposed = true
     delete initial.snapshot.capture
     delete host.dataset.ready
+    host.removeAttribute('data-tv-seated')
     clearInterval(time)
     clearTimeout(roadTimer)
     clearTimeout(idleTimer)

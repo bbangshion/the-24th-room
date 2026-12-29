@@ -1,3 +1,4 @@
+import { glass } from './tvFrame'
 import { items } from './furnishing'
 import { entry, kitchen, balcony, daybed, refinements } from './residence'
 import { phoneDock } from './creator'
@@ -241,7 +242,7 @@ function living(b: Batch, x: number, z: number) {
     b.box(0, 1.15, 0.109, 1.82, 1.042, 0.06, '#211f1c', 'matte', 0.012)
     b.hit('tv', 0, 1.15, 0.12, 1.86, 1.09, 0.13)
     b.inGroup(b.display, () =>
-      b.print(0, 1.15, 0.141, 1.795, 1.01, 632, 356, (c, w, h) => {
+      b.print(0, glass.y, glass.inset, glass.width, glass.height, 632, 356, (c, w, h) => {
         vista(c, w, h, false)
         c.fillStyle = '#171e1bd4'
         c.fillRect(0, 0, w, h)
@@ -329,7 +330,13 @@ function living(b: Batch, x: number, z: number) {
     b.contact(0.31, 0.136, 0.115, 0.247, 0.399)
     b.contact(0.117, -0.067, 0.32, 0.32, 0.399)
     b.box(0.31, 0.414, 0.136, 0.059, 0.029, 0.18, ink, 'matte', 0.009)
-    for (let i = 0; i < 5; i++) b.box(0.31, 0.43, 0.077 + i * 0.018, 0.04, 0.004, 0.007, '#888271')
+    // Keep a comfortable touch target above the table's own collision box.
+    b.hit('tv',0.31,0.435,0.136,0.149,0.067,0.243)
+    b.lathe(0.295,0.430,0.07,0.006,0.004,'#ac453c','matte')
+    b.lathe(0.31,0.430,0.115,0.019,0.004,'#77736a','matte')
+    b.lathe(0.31,0.433,0.115,0.011,0.003,'#282827','matte')
+    for (const x of [0.296,0.324]) b.box(x,0.43,0.165,0.012,0.005,0.04,'#625e58','matte',0.002)
+    for (let i = 0; i < 3; i++) b.box(0.296+i*.014,0.43,0.202,0.009,0.004,0.007,'#aaa292')
     b.lathe(0.117, 0.464, -0.067, 0.082, 0.139, '#ae6640', 'matte', 1.6, 28)
     b.lathe(0.117, 0.529, -0.067, 0.133, 0.013, cream)
     const rng = random(511)

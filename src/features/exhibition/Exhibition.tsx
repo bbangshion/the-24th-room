@@ -1,5 +1,7 @@
 import SectionArt from '../../components/SectionArt'
 import './section.css'
+import { Caption, Picker, ExhibitImage, Reviewed } from './PortraitPicker'
+import { portraitsFor, selectedPortrait, roomArchive, type Print, type Edition } from './portraitBook'
 import {registerCopy as addCaptions} from '../../i18n/locale'
 import roomCopy from '../../i18n/room-copy.json'
 import { memberName, nameFor, recordText } from '../../i18n/records'
@@ -14,7 +16,7 @@ import { href } from '../../app/routes'
 import type { IntranetRoute } from '../../app/routes'
 import { flagRoom, issueTicket, useWav } from '../../app/wavState'
 import type { VisitorTicket } from '../../app/wavState'
-import { MemberPortrait, PhotoCard, PhotoModal, PortraitCredit } from '../../components/Cards'
+import { PhotoCard, PhotoModal } from '../../components/Cards'
 import { Empty, External, Eyebrow, Heading, Modal, SectionTitle, TextLink, styleVar } from '../../components/ui'
 import { memberIndex, members } from '../../data/catalog'
 import { asset, useFeed } from '../../data/DataSyncService'
@@ -49,7 +51,7 @@ function TicketDesk({member,onClose}:{member?:Member;onClose:()=>void}) {
   </Modal>
 }
 
-function RoomStage({member}: {member:Member}) {
+function RoomStage({member,print}: {member:Member;print:Print}) {
   const area=useRef<HTMLDivElement>(null)
   const range=useRef<HTMLInputElement>(null)
   const [failed,setFailed]=useState(false)
@@ -70,7 +72,7 @@ function RoomStage({member}: {member:Member}) {
   },[member])
   return <div className="room-stage-wrap">
     <div className="room-stage" ref={area} style={styleVar('--room-accent',member.room.accent)}>
-      <canvas aria-hidden="true" hidden={failed}/><div className="stage-picture"><MemberPortrait member={member} high/></div>
+      <canvas aria-hidden="true" hidden={failed}/><div className="stage-picture"><ExhibitImage member={member} print={print} hero/></div>
       <button type="button" className="stage-handle" aria-label={t('{0} 조절점',letter)} hidden tabIndex={-1}><span/></button>
     </div>
     <div className="stage-controls">
@@ -83,7 +85,7 @@ function RoomStage({member}: {member:Member}) {
   </div>
 }
 
-function IndividualRoom({member,openTicket}:{member:Member;openTicket:()=>void}) {
+function IndividualRoom({member,openTicket,edition,change}:{member:Member;openTicket:()=>void;edition:Edition;change:(v:Edition)=>void}) {
   const wav=useWav()
   const latest=useFeed('latest').value
   const [selection,setSelection]=useState<Photo|null>(null)
@@ -95,11 +97,13 @@ function IndividualRoom({member,openTicket}:{member:Member;openTicket:()=>void})
   const material=locale==='ko'?member.room.material:catalogueCopy?.[locale]?.material ?? member.room.material
   const essay=locale==='ko'?member.room.essay:catalogueCopy?.[locale]?.essay ?? member.room.essay
   const note:string=locale==='ko'?member.room.note:byId[member.id.toLowerCase()]?.note[locale] || member.room.note
-  const photos=latest.photos.filter(p=>p.members.includes(member.id)).slice(0,3)
-  const fallback:Photo={id:`room-portrait-${member.id}`,title:`${memberName(member)} ASSEMBLE24`,kind:'photo',date:'2024-05-08',era:'ASSEMBLE24',members:[member.id],...member.portrait}
-  const record:Photo[]=[...photos]
-  if (member.officialPost) record.push({id:`room-post-${member.id}`,title:memberName(member)+' LOVE&POP pt.2 Andless',kind:'photo',members:[member.id],date:member.officialDate,era:'ANDLESS',source:member.officialPost,credit:'tripleS official'})
-  record.push(fallback)
+  const [archive,setArchive]=useState(false)
+  const prints=portraitsFor(member,latest)
+  const print=selectedPortrait(prints,edition)
+  const personal=prints.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''))
+  const history=roomArchive(member,latest)
+  const record=archive?history:personal
+  const enlarge=(p:Photo)=>{setArchive(false);setSelection(p)}
   const stamped=!!wav.stamps[member.id]
   const roomAudio=useEditorialAudio()
   useEffect(()=>{flagRoom(member.id)},[member.id])
@@ -115,16 +119,28 @@ function IndividualRoom({member,openTicket}:{member:Member;openTicket:()=>void})
       swipe.current={x:point.clientX,y:point.clientY}
     }}
       onTouchCancel={()=>{swipe.current=null}} onTouchEnd={event=>{const start=swipe.current;swipe.current=null;if(!start)return;const p=event.changedTouches[0];const dx=p.clientX-start.x;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(p.clientY-start.y)*1.6) window.location.hash=href('exhibition',(dx<0?next:prev).id)}}>
-      <RoomStage member={member}/>
+      <div className="epDisplay">
+        <Picker edition={print.edition as Edition} change={change} official={prints.some(p=>p.edition==='official')}/>
+        <RoomStage member={member} print={print}/>
+        <Caption print={print} open={enlarge}/>
+      </div>
       <article className="room-copy"><Eyebrow>{member.id} {memberName(member)}</Eyebrow><h1 tabIndex={-1}>{member.room.title}</h1><div className="room-note">{note.split('\n').map(line=><p key={line}>{recordText(line)}</p>)}</div>
         {material && <p className="room-material">{recordText(material)}</p>}
         <div className="inline-actions"><button type="button" className="button primary" aria-pressed={stamped} onClick={()=>{flagRoom(member.id,true);if(!stamped)roomAudio.playStamp(member.id)}}><Check size={17} aria-hidden/>{stamped?t('관람 완료'):t('관람 스탬프 찍기')}</button>
           <button type="button" className="button outline" onClick={openTicket}><Ticket size={17} aria-hidden/>{t('관람권')}</button></div>
-        <div className="inline-actions"><TextLink href={href('members',member.id)}>{t('멤버 아카이브')}</TextLink><PortraitCredit member={member}/></div>
+        <div className="inline-actions"><TextLink href={href('members',member.id)}>{t('멤버 아카이브')}</TextLink><Reviewed/></div>
       </article>
     </div>
     <section className="room-collection"><SectionTitle tag="ROOM COLLECTION" title={t('전시 자료')}><TextLink href={museum(member.id.toLowerCase())}>{t('원본 전시판')}</TextLink></SectionTitle>
-      <div className="room-gallery media-grid">{record.map(photo=><PhotoCard key={photo.id} photo={photo} open={()=>setSelection(photo)}/>)}</div>
+      <div className="epShelf" role="group" aria-label={t('전시 자료 종류')}>
+        <button type="button" aria-pressed={!archive} onClick={()=>setArchive(false)}>{t('개인 사진')} <span>{personal.length}</span></button>
+        <button type="button" aria-pressed={archive} onClick={()=>setArchive(true)}>{t('공연·기록')} <span>{history.length}</span></button>
+      </div>
+      <div className="room-gallery media-grid" data-portraits={!archive}>{record.map(photo=>
+        <div key={photo.id} className="epCard" data-series={photo.era}>
+          <PhotoCard photo={'preview' in photo&&typeof photo.preview==='string'?{...photo,original:photo.preview}:photo} open={()=>setSelection(photo)}/>
+        </div>
+      )}</div>
       {essay.length>0&&<details className="outline-details"><summary>{t('큐레이터 노트')}</summary>{essay.map(line=><p key={line}>{recordText(line)}</p>)}</details>}
     </section>
     {selection && <PhotoModal photo={selection} photos={record} select={setSelection} onClose={()=>setSelection(null)}/>}
@@ -135,6 +151,8 @@ export default function Exhibition({route}: {route:IntranetRoute}) {
   const wav=useWav()
   const [desk,setDesk]=useState(false)
   const [mode,setMode]=useState<'plan'|'portraits'>('plan')
+  const latest=useFeed('latest').value
+  const [edition,change]=useState<Edition>('new')
   const current=memberIndex.get(route.part?.toUpperCase() as MemberId)
   const visited=Object.keys(wav.stamps).length
   const randomRoom=()=>{
@@ -142,7 +160,10 @@ export default function Exhibition({route}: {route:IntranetRoute}) {
     const candidates=unseen.length?unseen:members
     window.location.hash=href('exhibition',candidates[Math.floor(Math.random()*candidates.length)].id)
   }
-  if (current) return <><IndividualRoom key={current.id} member={current} openTicket={()=>setDesk(true)}/>{desk && <TicketDesk member={current} onClose={()=>setDesk(false)}/>}</>
+  if (current) return <><IndividualRoom key={current.id} member={current} edition={edition} change={change} openTicket={()=>setDesk(true)}/>{desk && <TicketDesk member={current} onClose={()=>setDesk(false)}/>}</>
+  const roster=new globalThis.Map(members.map(member=>[member.id,portraitsFor(member,latest)]))
+  const official=Array.from(roster.values()).every(rows=>rows.some(p=>p.edition==='official'))
+  const chosen=(member:Member)=>selectedPortrait(roster.get(member.id)!,edition==='official'&&!official?'new':edition)
   return <div className="wrap page exhibition-index">
     <Heading art={<SectionArt kind="exhibition"/>} tag="DIGITAL EXHIBITION" title="THE 24TH ROOM" description={t('스물네 명에게 한 방씩 내어줬어요. 누구의 방부터 열어볼까요?')}>
       <button type="button" className="button outline" onClick={()=>setDesk(true)}><Ticket size={17} aria-hidden/>{t('관람권 발급')}</button>
@@ -153,10 +174,14 @@ export default function Exhibition({route}: {route:IntranetRoute}) {
         {wav.lastRoom && <a className="button primary" href={href('exhibition',wav.lastRoom)}>{t('이어서 관람')}</a>}</div></div>
     {visited===24 && <div className="completion"><Check size={25} aria-hidden/><div><h2>{t('스물네 개의 방을 모두 둘러봤어요')}</h2><TextLink href={museum('ending')}>{t('완주 전시 보기')}</TextLink></div></div>}
     <div className="section-heading plan-heading"><div><Eyebrow>FLOOR PLAN</Eyebrow><h2>{t('전시 평면도')}</h2></div><div className="tabs" role="group" aria-label={t('전시실 보기 방식')}><button type="button" onClick={()=>setMode('plan')} aria-pressed={mode==='plan'}>{t('평면도')}</button><button type="button" onClick={()=>setMode('portraits')} aria-pressed={mode==='portraits'}>{t('초상 보기')}</button></div></div>
+    <div className="epIndexTools">
+      <Picker edition={edition==='official'&&!official?'new':edition} change={change} official={official}/>
+      <Reviewed/>
+    </div>
     {mode==='plan' ? <div className="floor-plan">{zones.map(([name,range],index)=><section className="plan-wing" aria-label={`${range} ${name}`} key={name}>
       <div className="plan-wing-label"><span>{name}</span><span>{range}</span></div><div className="plans">{members.slice(index*6,index*6+6).map(member=><a key={member.id} className="plan-room" href={href('exhibition',member.id)} style={styleVar('--room-accent',member.room.accent)}>
-        <span className="plan-code">{member.id}{wav.stamps[member.id] && <Check size={13} aria-label={t('관람 완료')}/>}</span><strong>{member.room.title}</strong><small>{memberName(member)}</small>
-      </a>)}</div></section>)}</div> : <div className="member-grid">{members.map(member=><a href={href('exhibition',member.id)} key={member.id} className="member-card"><MemberPortrait member={member}/><div className="member-card-info"><span className="eyebrow">{member.id}</span><strong>{member.room.title}</strong><span>{memberName(member)}</span></div></a>)}</div>}
+        <ExhibitImage member={member} print={chosen(member)} decorative/><span className="plan-code">{member.id}{wav.stamps[member.id] && <Check size={13} aria-label={t('관람 완료')}/>}</span><strong>{member.room.title}</strong><small>{memberName(member)}</small>
+      </a>)}</div></section>)}</div> : <div className="member-grid">{members.map(member=><a href={href('exhibition',member.id)} key={member.id} className="member-card"><ExhibitImage member={member} print={chosen(member)}/><div className="member-card-info"><span className="eyebrow">{member.id}</span><strong>{member.room.title}</strong><span>{memberName(member)}</span>{chosen(member).date&&<time dateTime={chosen(member).date}>{dateText(chosen(member).date)}</time>}</div></a>)}</div>}
     <div className="exhibit-footer"><TextLink href={museum('exhibition/andless')}>{t('ANDLESS 원본 전시판')}</TextLink><TextLink href={museum('atrium')}>{t('기존 특별전 및 소장 컬렉션')}</TextLink><TextLink href={href('my','share')}>{t('내 전시와 컬렉션 공유')}</TextLink><External href="https://www.triples-official.jp/profile/" className="credit">{t('공식 프로필')}</External></div>
     {desk && <TicketDesk onClose={()=>setDesk(false)}/>}
   </div>

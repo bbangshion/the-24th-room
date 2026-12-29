@@ -87,3 +87,68 @@
 }
 .room-copy{min-width:0;overflow-wrap:anywhere}
 .room-note p:lang(ja){word-break:normal;line-break:strict}
+/* Digital Exhibition: member portraits live apart from event collateral. */
+.epDisplay{min-width:0}
+.epPick,.epShelf,.epLine,.epIndexTools{display:flex;align-items:center;flex-wrap:wrap}
+.epIndexTools,.epLine{justify-content:space-between;gap:6px 15px}
+.epIndexTools{margin:0 0 21px}
+.epPick,.epShelf{column-gap:clamp(12px,2.3vw,24px)}
+.epDisplay .epPick{margin:0 0 13px}
+.epPick button,.epShelf button{min-height:43px;padding:7px 0 9px;font-size:clamp(.76rem,1vw,.88rem);font-weight:550;line-height:1.4;color:var(--muted);border-bottom:2px solid transparent}
+.epPick button[aria-pressed=true],.epShelf button[aria-pressed=true]{color:var(--accent);border-bottom-color:currentColor}
+.epShelf span{margin-left:4px;font:500 .8rem var(--sans);font-variant-numeric:tabular-nums}
+.epShelf{margin:0 0 20px;border-bottom:1px solid var(--line)}
+.epLine{margin-top:12px;border-top:1px solid var(--line);padding:10px 0}
+.epLine>div{display:grid;gap:4px;min-width:0}
+.epSource{color:var(--accent);font-size:.82rem;font-weight:540;overflow-wrap:anywhere}
+.epSource:hover{text-decoration:underline}
+.epReviewed,.epLine small,.exhibition-index .member-card time{font-size:.74rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.epLine .button{padding:0 12px;min-height:42px;font-size:.77rem}
+.epDisplay .stage-picture{inset:10% 30.5%;background:var(--panel)}
+.epDisplay .stage-picture .epCosmo img{object-fit:contain}
+.exhibition-index .plan-room{display:grid;grid-template-columns:30% minmax(0,1fr);gap:0 9px;grid-template-rows:auto 1fr auto;align-items:center}
+.exhibition-index .plan-room .image-frame{grid-row:1/4;aspect-ratio:2/3;border-radius:3px}
+.exhibition-index .plan-room{container-type:inline-size}
+.exhibition-index .plan-room strong{font-size:clamp(14px,12cqi,22px);line-height:1.04;overflow-wrap:anywhere}
+.exhibition-index .plan-room small{line-height:1.45}
+.epCard{min-width:0}
+.epCard .photo-card{height:100%}
+.exhibition-room .room-gallery[data-portraits=true] .epCard[data-series="ANDLESS"] .image-frame img{object-fit:cover;object-position:50% 35%}
+.exhibition-room .photo-references{display:flex;gap:5px 16px;flex-wrap:wrap}
+.exhibition-room .photo-references a{min-height:42px;display:inline-flex;align-items:center}
+.exhibition-index .member-card .epCosmo{aspect-ratio:1942/3000}
+.exhibition-index .member-card .epJP{aspect-ratio:3/4}
+.exhibition-index .member-card-info{overflow-wrap:anywhere}
+.exhibition-index .member-card time{margin-top:2px}
+.exhibition-room .room-gallery[data-portraits=true]{align-items:stretch;grid-template-columns:repeat(4,minmax(0,1fr))}
+.exhibition-room .room-gallery[data-portraits=true] .image-frame{aspect-ratio:3/4;background:var(--panel-top)}
+.exhibition-room .room-gallery[data-portraits=true] .image-frame img{object-fit:contain}
+.exhibition-room .room-gallery .mini-meta{flex-wrap:wrap;row-gap:3px}
+.exhibition-room .room-gallery .mini-meta span{white-space:nowrap}
+.exhibition-room .room-gallery h3{overflow-wrap:anywhere}
+@media(max-width:1040px){
+ .exhibition-index .plan-room{display:flex;align-items:stretch;justify-content:flex-start}
+ .exhibition-index .plan-room .image-frame{width:100%;aspect-ratio:4/5;margin-bottom:9px}
+ .exhibition-index .plan-room img{object-position:50% 24%}
+ .exhibition-index .plan-room strong{font-size:clamp(14px,18.7cqi,22px);line-height:1.12}
+ .exhibition-index .plan-room small{margin-top:auto}
+ .exhibition-room .room-gallery[data-portraits=true]{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:700px){
+ .exhibition-room .room-gallery[data-portraits=true]{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 11px}
+ .exhibition-room .room-gallery .mini-meta{display:grid;gap:3px}
+ .exhibition-room .room-gallery .media-info{padding:12px 12px 16px}
+ .exhibition-room .room-gallery h3{line-height:1.6}
+ .epLine{padding-bottom:0}
+ .epLine .button{font-size:.73rem;padding:0 10px;gap:6px}
+ .epPick{justify-content:space-between;width:100%}
+ .epIndexTools{gap:12px}
+ .epDisplay .stage-picture{inset:10% 30.5%}
+}
+@media(max-width:365px){
+ .exhibition-index .plan-room strong{font-size:clamp(12px,18cqi,15px)}
+ .epPick{column-gap:8px}
+ .epPick button{font-size:.7rem}
+ .epLine .button{min-height:38px}
+ .exhibition-index .member-card time{font-size:.67rem}
+}

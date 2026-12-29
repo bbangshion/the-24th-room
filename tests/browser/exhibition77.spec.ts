@@ -1,0 +1,47 @@
+import { test, expect } from '@playwright/test'
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('24th.opened.4', '1'))
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort())
+})
+test('Digital Exhibition · all rooms, local previews, individual and common dates', async ({ page }) => {
+  await page.goto('/?lang=ko#/exhibition')
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const grid = page.locator('.member-grid')
+  await expect(page.locator('.plan-room img')).toHaveCount(24)
+  await button('초상 보기').click()
+  await expect(grid.locator('img')).toHaveCount(24)
+  await expect(grid.locator('time[datetime="2026-12-29"]')).toHaveCount(23)
+  await expect(grid.locator('a').nth(13).locator('img')).toHaveAttribute('src', /sohyun-322a/)
+  await button('같은 날 · 12.15').click()
+  await expect(grid.locator('time[datetime="2026-12-15"]')).toHaveCount(24)
+  await grid.locator('a').nth(2).click()
+  const hero = page.locator('.stage-picture img')
+  await expect(hero).toHaveAttribute('src', /jiwoo-321z/)
+  await button('멤버별 최신').click()
+  await expect(hero).toHaveAttribute('src', /jiwoo-318z/)
+  await expect.poll(() => hero.evaluate((n) => (n as HTMLImageElement).naturalWidth)).toBeGreaterThan(120)
+  await expect(page.locator('.room-gallery .epCard[data-series="ANDLESS"] img')).toHaveCount(3)
+  await expect(page.locator('.room-gallery .epCard img')).toHaveCount(6)
+  await button('사진 크게 보기').click()
+  await expect(page.locator('.photo-modal')).toBeVisible()
+  await page.locator('.rollBar button[aria-pressed]').click()
+  await expect
+    .poll(() =>
+      page.evaluate(() => JSON.parse(localStorage.getItem('wav.os.9.photographs.1') || '{}').local?.[0]?.id),
+    )
+    .toBe('exhibit-divine02-jiwoo-318z')
+  await page.keyboard.press('Escape')
+  await page.locator('.epShelf button').last().click()
+  await expect(page.locator('.room-gallery')).toContainText('ASSEMBLE24')
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth))
+    .toBeLessThanOrEqual(1)
+})
+test('Digital Exhibition · HD failure keeps the matching member and source', async ({ page }) => {
+  await page.route('**/portraits/dec26/*-hd.webp', (r) => r.abort())
+  await page.goto('/?lang=ko#/exhibition/S14')
+  await expect(page.locator('.epLine a')).toHaveAttribute('href', /cream02-sohyun-322a/)
+  const hero = page.locator('.stage-picture img')
+  await expect.poll(() => hero.evaluate((n) => (n as HTMLImageElement).naturalWidth)).toBeGreaterThan(100)
+  await expect(hero).toHaveAttribute('src', /sohyun-322a(-m)?\.webp/)
+})

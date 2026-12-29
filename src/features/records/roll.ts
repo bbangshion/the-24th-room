@@ -36,7 +36,7 @@ export function keepPhoto(photo:Photo){
  const id=photo.sameAs||photo.id
  refresh()
  local=local.filter(r=>r.id!==id)
- if(!cache.includes(id)&&(photo.origin==='instagram-post'||/^\d+-\d+$/.test(id)))local.push(photo)
+ if(!cache.includes(id)&&(photo.origin==='instagram-post'||photo.origin==='room-exhibit'||/^\d+-\d+$/.test(id)))local.push(photo)
  cache=cache.includes(id)?cache.filter(x=>x!==id):[id,...cache]
  try{localStorage.setItem(key,JSON.stringify({ids:cache,local}));volatile=false}catch{volatile=true}
  listeners.forEach(fn=>fn())

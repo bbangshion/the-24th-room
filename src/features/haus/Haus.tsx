@@ -42,7 +42,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   const e = useEntry(),
     q = route.query
   const [room, setRoom] = useState<Room>(
-    route.detail && Object.hasOwn(spaces, route.detail) ? (route.detail as Room) : 'lobby',
+    q.get('panel') === 'tv' ? 'lounge' : route.detail && Object.hasOwn(spaces, route.detail) ? (route.detail as Room) : 'lobby',
   )
   const [wingId, setWing] = useState(() => wingOf(q.get('wing'))?.id)
   const wing = room === 'gallery' ? wingOf(wingId) : undefined
@@ -91,6 +91,8 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     resting: false,
     blocked: false,
     tv: false,
+    tvRemote:true,
+    tvZoom:false,
     ambient: ambient[0],
     concert: false,
     held: false,
@@ -517,6 +519,12 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             />
             {panel === 'tv' && (
               <TV
+                mode={mode}
+                view={(remote,zoom) => {
+                  effects.current.tvRemote = remote
+                  effects.current.tvZoom = zoom
+                  engine.current?.sync(latest.current)
+                }}
                 tune={tune}
                 setTune={setTune}
                 leave={back}
