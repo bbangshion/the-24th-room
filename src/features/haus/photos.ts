@@ -23,21 +23,32 @@ function file(id: string, put?: Blob, remove = false) {
   })
 }
 export const removeUpload = (id: string) => file(id, undefined, true)
-export async function saveUpload(upload: File) {
+export async function saveUpload(upload: File, paper = false) {
   if (!/^image\/(jpeg|png|webp|avif)$/.test(upload.type) || upload.size > 20 * 1024 * 1024) throw Error()
   const image = await createImageBitmap(upload)
   const f = Math.min(1, 1024 / Math.max(image.width, image.height))
   const c = document.createElement('canvas')
-  c.width = Math.max(1, Math.round(image.width * f))
-  c.height = Math.max(1, Math.round(image.height * f))
-  c.getContext('2d')!.drawImage(image, 0, 0, c.width, c.height)
-  image.close()
+  c.width = paper ? 504 : Math.max(1, Math.round(image.width * f))
+  c.height = paper ? 798 : Math.max(1, Math.round(image.height * f))
+  try {
+    const ctx = c.getContext('2d')!
+    if (paper) {
+      const scale = Math.min(c.width / image.width, c.height / image.height)
+      const w = scale * image.width,
+        h = scale * image.height
+      ctx.fillStyle = '#f8f6f0'
+      ctx.fillRect(0, 0, c.width, c.height)
+      ctx.drawImage(image, (c.width - w) / 2, (c.height - h) / 2, w, h)
+    } else ctx.drawImage(image, 0, 0, c.width, c.height)
+  } finally {
+    image.close()
+  }
   const blob = await new Promise<Blob>((ok, no) => c.toBlob((b) => (b ? ok(b) : no()), 'image/webp', 0.88))
   const id = 'private:' + crypto.randomUUID()
   await file(id, blob)
   return id
 }
-export function usePictures(slots: Frame[]) {
+export function usePictures(slots: Pick<Frame, 'imageUrl'>[]) {
   const [urls, set] = useState<Record<string, string>>({})
   const ids = slots
     .map((s) => s.imageUrl)
@@ -62,5 +73,7 @@ export function usePictures(slots: Frame[]) {
       Object.values(result).forEach(URL.revokeObjectURL)
     }
   }, [ids])
-  return slots.map((s) => urls[s.imageUrl] || media(s.imageUrl) || '')
+  return slots.map((s) =>
+    s.imageUrl.startsWith('private:') ? urls[s.imageUrl] || '' : media(s.imageUrl) || '',
+  )
 }

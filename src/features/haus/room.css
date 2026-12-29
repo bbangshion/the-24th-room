@@ -130,3 +130,101 @@
 .hs .hsWall button.hsFrame img {
   min-height: 0;
 }
+.hsSignedHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--hs);
+  margin: 16px 0;
+}
+.hsSignedHeading i {
+  font:
+    italic clamp(22px, 6.8vw, 32px) Georgia,
+    serif;
+}
+.hsSignedHeading span {
+  font: 12px monospace;
+  white-space: nowrap;
+}
+.hsPrints {
+  display: flex;
+  gap: 6%;
+  align-items: center;
+  justify-content: center;
+  min-height: 175px;
+  background: #161511;
+  border: 1px solid #50483b;
+  border-radius: 8px;
+  box-shadow:
+    inset 0 -6px #534030,
+    inset 0 -8px #947858;
+  padding: 23px 5% 21px;
+}
+.hsPrints p {
+  text-align: center;
+  line-height: 1.85;
+}
+.hs .hsSheet .hsPrints button[aria-pressed] {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  gap: 13px;
+  max-width: 47%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #cbc4b9;
+  font-size: clamp(11px, 3.3vw, 15px);
+}
+.hsPrints img {
+  width: 100%;
+  max-height: 37dvh;
+  aspect-ratio: 12/19;
+  object-fit: contain;
+  background: #f6f2e9;
+  box-shadow: 1px 5px 9px #0009;
+  border-radius: 3px;
+}
+.hsPrints button:first-child img {
+  transform: rotate(-2.3deg);
+}
+.hsPrints button:nth-child(2) img {
+  transform: rotate(1.9deg);
+}
+.hs .hsSheet .hsPrints.focus button[aria-pressed] {
+  max-width: 96%;
+}
+.hsPrints.focus button:first-child img {
+  transform: none;
+  max-height: 48dvh;
+  width: auto;
+  max-width: 100%;
+}
+.hsPrints button[aria-pressed='true'] span {
+  color: var(--hs);
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 3px;
+}
+.hsSigned > small {
+  display: block;
+  line-height: 1.65;
+  margin: 14px 0;
+  color: #cdc5b9;
+  word-break: keep-all;
+}
+.hsSignedFiles > button {
+  width: 100%;
+}
+.hsSignedFiles input[hidden] {
+  display: none;
+}
+.hsSignedFiles summary {
+  cursor: pointer;
+  padding: 16px 0;
+}
+.hsSignedFiles :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 10px;
+}

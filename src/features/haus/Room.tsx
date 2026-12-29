@@ -1,3 +1,4 @@
+import { SignedPair } from './SignedPair'
 import { selectedPrint } from './collection'
 import { Desk } from './Desk'
 import { fanMember } from './Parcel'
@@ -269,6 +270,7 @@ export function RoomPanel({ panel, q, play }: { panel: string; q: URLSearchParam
     .sort((a, b) => a.date.localeCompare(b.date))[0]
   const days = (s: string) => Math.round((Date.parse(s) - Date.parse(e.today)) / 86400000)
   if (panel === 'wall') return <PhotoWall play={play} />
+  if (panel === 'signed') return <SignedPair play={play} />
   if (panel === 'frames')
     return (
       <>

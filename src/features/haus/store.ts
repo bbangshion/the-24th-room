@@ -65,6 +65,7 @@ export type HomeData = {
 
   room: HausRoom
   wall: PhotoWall
+  signed?: Pick<Frame, 'memberId' | 'imageUrl'>[]
   tickets: MemoryTicket[]
   visited: string
   error?: boolean

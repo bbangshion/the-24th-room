@@ -69,6 +69,7 @@ export function plan(room: Room, theme?: MemberTheme): Spot[] {
   return [
     spot('delivery', '택배', -0.52, -1.06),
     spot('wall', '포토월', -0.94, -2.07),
+    spot('signed', '사인 폴라', 0.414, -1.81),
     spot('frames', 'Objekt 액자', 0.91, -2.05),
     spot('badges', '배지', 1.91, -1.14),
     spot('albums', '앨범', 1.9, 0.07),

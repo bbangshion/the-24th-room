@@ -104,7 +104,36 @@ export function furnishStudio(b: Batch, data: SceneData, x: number, z: number) {
     b.face(-1.11, 1.09, 0.247, 1.365, 1.88, 'halo', '#ffbf7b')
     books(b, 1.194, 0.69, 0.304, 3, true)
     books(b, -0.57, 0.69, 0.32, 7, true)
-    plant(b, 0.18, 0.69, 0.224, 0.54)
+    // Freestanding double frame. Private surfaces are omitted by both capture modes.
+    if (data.exhibits.signed.length) {
+      b.inGroup(b.privateLayer, () => {
+        b.at({ x: 0.414, y: 0.69, z: 0.348, ry: -0.13 }, () => {
+          b.contact(0, 0, 0.49, 0.166, 0.002)
+          b.box(0, 0.014, 0, 0.402, 0.028, 0.108, walnut, 'timber', 0.006)
+          b.box(0, 0.026, 0.054, 0.379, 0.003, 0.002, bronze, 'brass')
+          data.exhibits.signed.forEach((url, index) => {
+            if (!url) return
+            b.at(
+              {
+                x: data.exhibits.signed.length === 1 ? 0 : index ? 0.093 : -0.093,
+                y: 0.154,
+                z: 0,
+                rx: -0.119,
+                ry: index ? -0.085 : 0.085,
+              },
+              () => {
+                b.box(0, 0, 0, 0.173, 0.264, 0.017, walnut, 'timber', 0.004)
+                b.box(0, 0, 0.009, 0.163, 0.254, 0.002, bronze, 'brass')
+                b.box(0, 0, 0.011, 0.16, 0.251, 0.002, cream)
+                b.face(0, 0, 0.013, 0.15, 0.2375, 'photo', '#fffaf0', b.mat.photo(url, 144, 228))
+                b.hit('signed', 0, 0, 0, 0.176, 0.268, 0.03)
+              },
+            )
+          })
+        })
+      })
+    }
+    plant(b, data.exhibits.signed.length ? -0.008 : 0.18, 0.69, 0.224, 0.54)
   })
   if (waiting) {
     const y = 0.293

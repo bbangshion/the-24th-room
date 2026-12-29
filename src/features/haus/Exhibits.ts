@@ -7,8 +7,9 @@ import { useHaus } from './store'
 import { usePictures } from './photos'
 import type { Member } from '../../data/model'
 export function useExhibits(rotation: Member, enabled: boolean, gallery: boolean) {
-  const { room, wall, deliveries, display } = useHaus(),
-    pics = usePictures(enabled ? wall.slots : [])
+  const { room, wall, deliveries, display, signed } = useHaus(),
+    pics = usePictures(enabled ? wall.slots : []),
+    signedUrls = usePictures(enabled ? (signed ?? []) : [])
   const prints = usePrints()
   const { archive } = DataSyncService
   const { objekts } = useSyncExternalStore(archive.subscribe, archive.get).value
@@ -28,6 +29,7 @@ export function useExhibits(rotation: Member, enabled: boolean, gallery: boolean
     [room, objekts],
   )
   return {
+    signed: signedUrls,
     showcase:
       gallery && display?.card
         ? { ...display, url: media(objekts.find((o) => o.id === display.card)?.image) }
