@@ -1,7 +1,7 @@
 import {expect,test,type Page} from '@playwright/test'
 
 const packs=/\/assets\/(en|ja)-[\w-]+\.json$/
-const ko='트리플에스를 좋아하는 한 명의 WAV가 하나씩 모아온 기록입니다'
+const ko='한 명의 WAV가 오래 보고 싶은 트리플에스의 순간을 모았어요'
 const en='A collection of tripleS memories, kept by one WAV'
 const ja='ひとりのWAVが少しずつ集めた、tripleSの記録です'
 async function selectLanguage(page:Page,lang:'ko'|'en'|'ja'){

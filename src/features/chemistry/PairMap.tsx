@@ -99,7 +99,7 @@ function PairMap({year,choose,initialDuet,initialScenes,videos,left,right,onPick
  }
  const level=(k:string)=>mode==='all'?1:mode==='pair'?Number(current?.k===k)*3:strong.has(k)?2:0
  return <section className="pairAtlas">
- <header><h3>{L('케미 지도','Pair map','ケミマップ')}</h3><button onClick={()=>{onlyTwo(false);choose('');set('all')}}>{L('전체 연결','All pairs','すべて')} · {pairs.length}</button></header>
+ <header><h3>{L('케미 지도','Pair map','ケミマップ')}</h3><button onClick={()=>{onlyTwo(false);choose('');set('all')}}>{L('전체 연결','All pairs','すべて')} {pairs.length}</button></header>
  <div className="duets13">{[false,true].map(x=><button key={String(x)} aria-pressed={duets===x} onClick={()=>onlyTwo(x)}>{x?L('두 명만 태그','Two tags only','2人タグのみ'):L('전체 공동 출연','All appearances','共演すべて')}</button>)}</div>
  <div className="pairLayout"><div className="pairWheel">
  <svg viewBox="0 0 100 100" aria-hidden="true" onClick={event=>{
@@ -113,15 +113,15 @@ function PairMap({year,choose,initialDuet,initialScenes,videos,left,right,onPick
  {nodes.map(m=><button key={m.id} type="button" style={{left:m.x+'%',top:m.y+'%'}} aria-label={m.id+' '+nameFor(m.id)} title={nameFor(m.id)} aria-pressed={mode!=='all'&&(m.id===left||(mode==='pair'&&m.id===right))} data-lit={mode==='focus'&&strong.has(key(m.id,left))} onClick={()=>tap(m.id)}><Face id={m.id}/><span>{m.id}</span></button>)}
  </div>
  <div className="pairInfo">
- <small>{L('한 명을 눌러 TOP 5 보기 · 두 번째 멤버 또는 선을 눌러 비교','Tap a member for Top 5, then a second member or a line','1人で上位5組、2人目か線をタップして比較')}</small>
+ <small>{L('한 명을 누르면 TOP 5가 보여요 두 번째 멤버나 선을 누르면 둘을 비교할 수 있어요','Tap a member for Top 5, then a second member or a line','1人で上位5組、2人目か線をタップして比較')}</small>
  <div aria-live="polite"><h3 className="duoNames"><Face id={left}/>{nameFor(left)} <em>×</em> <Face id={right}/>{nameFor(right)}</h3>
- <dl><div><dt>{L('공동 태그 영상','Co-tagged videos','共通タグ動画')}</dt><dd>{selected.length}</dd></div><div><dt>{L('가장 이른 기록','First dated video','最初の記録')}</dt><dd>{dated.at(-1)?.date||'—'}</dd></div></dl> <small>{L('24인 전체 태그는 제외합니다. TOP 5는 전체 기간 기준이에요.','Full-group tags excluded. Top 5 spans all years.','24人全員のタグは除きます。上位5組は全期間。')}</small></div>
+ <dl><div><dt>{L('공동 태그 영상','Co-tagged videos','共通タグ動画')}</dt><dd>{selected.length}</dd></div><div><dt>{L('가장 이른 기록','First dated video','最初の記録')}</dt><dd>{dated.at(-1)?.date||'—'}</dd></div></dl> <small>{L('24명 전원 태그를 빼고 전체 기간에서 TOP 5를 골랐어요','Full-group tags excluded Top 5 spans all years','24人全員のタグは除きます。上位5組は全期間')}</small></div>
  <div className="recTools pairActions">
  <select aria-label={L('케미 연도','Pair year','ケミ年')} value={year} onChange={e=>choose(e.target.value)}><option value="">{L('모든 연도','All years','全年')}</option>{[...new Set([...years,...(year?[year]:[])])].map(y=><option key={y}>{y}</option>)}</select>
  <button aria-expanded={openScenes} onClick={()=>{toggle(!openScenes);if(!openScenes)setTimeout(()=>document.querySelector('.sceneAnchor')?.scrollIntoView({block:'start'}),60)}}>{openScenes?L('장면 접기','Hide moments','閉じる'):L('장면 찾기','Find moments','シーン検索')}</button></div>
  <h4>{L('최근 영상','Recent videos','最近の動画')}{selected.length>0&&<a className="pairBrowse" ref={browse} onClick={remember} href={href('media','all',{member:left,with:right,...(year?{year}:{}),...(duets?{duet:'1'}:{})})}>{L('전체 보기','View all','すべて見る')}</a>}</h4>
  {selected.slice(0,3).map(v=><button className="pairClip" key={v.id} onClick={()=>play(v)}><span><time>{v.date||'—'}</time>{recordText(v.title)}</span><Faces members={foreground(v.members,[left,right])} limit={2}/>▷</button>)}
- {!selected.length&&<p>{L('공동 영상 기록이 없어요','No shared videos','共演記録なし')}</p>}
+ {!selected.length&&<p>{L('두 사람이 함께 나온 영상을 아직 찾지 못했어요','No shared videos','共演記録なし')}</p>}
  <h4>{nameFor(left)}　/　TOP 5</h4>
  <div className="pairTop">{top.map(({id,p})=><button key={id} aria-pressed={right===id} onClick={()=>pick(left,id)}>{nameFor(id)} <b>{p[bucket].length}</b></button>)}</div>
  </div></div>

@@ -74,7 +74,7 @@ for(const level of ['normal','advanced'] as const)test('WAV Daily · '+level+' �
     await expect(page.locator('.daily-rank')).toContainText('100')
     expect(submits).toBe(1)
   }else{
-    await expect(page.locator('.daily-board')).toContainText('지금은 순위에 연결할 수 없어요')
+    await expect(page.locator('.daily-board')).toContainText('지금은 순위를 볼 수 없지만 퀴즈는 계속 풀 수 있어요')
   }
   const [download]=await Promise.all([page.waitForEvent('download',{timeout:15000}),page.locator('.daily-result .primary').click()])
   const path=info.outputPath('story.png')
@@ -84,7 +84,7 @@ for(const level of ['normal','advanced'] as const)test('WAV Daily · '+level+' �
   await page.reload()
   await expect(page.locator('.daily-result h3')).toContainText('100 / 100')
   await expect(page.locator('.daily-levels')).toHaveCount(0)
-  await expect(page.locator('.daily-board [role=status]')).toContainText(level==='normal'?'지금은 순위에 연결할 수 없어요':'아직 등록된 점수가 없어요')
+  await expect(page.locator('.daily-board [role=status]')).toContainText(level==='normal'?'지금은 순위를 볼 수 없지만 퀴즈는 계속 풀 수 있어요':'아직 등록된 점수가 없어요')
   expect(errors).toEqual([])
 })
 

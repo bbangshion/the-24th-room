@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 const quickActions = new Set(['cinema', 'entry', 'kitchen', 'balcony', 'lift', 'rest', 'brew', 'fridge'])
 import { Bookmark, ExhibitionGuide, Pocket, exhibitsIndex } from './ExhibitionGuide'
 import { lazy, Suspense } from 'react'
@@ -448,7 +449,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
       : panel.startsWith('face-')
         ? '멤버 사진'
         : panel === 'portraits'
-          ? '멤버 사진 · S01 – S24'
+          ? '멤버 사진 S01 – S24'
           : panel === 'albums'
             ? '발매 음반'
             : '') ||
@@ -580,7 +581,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             {mode === 'loading' && (
               <div className="hsFlat" aria-busy="true">
                 <img className="hpLoading" src={asset('media/haus/mark.webp')} alt="" />
-                <span>HAUS · 공간을 준비하고 있어요</span> <progress aria-label="공간 불러오는 중" />
+                <span>HAUS의 문을 열고 있어요</span> <progress aria-label="공간 불러오는 중" />
               </div>
             )}
             {mode === '2d' && (
@@ -600,10 +601,10 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                     : wing
                       ? noOf(wing) + ' ' + wing.name
                       : spaces[room]}{' '}
-                  · 2D 안내
+ 2D 안내
                 </b>
                 {wing && <button onClick={() => show('notes')}>전시 해설</button>}
-                <span>{flat ? '아래 소품을 선택하세요' : 'WebGL을 사용할 수 없어 2D로 열었어요.'}</span>
+                <span>{flat ? '놓고 싶은 소품을 골라주세요' : 'WebGL을 사용할 수 없어 2D로 열었어요'}</span>
               </div>
             )}
             {room === 'lobby' && mode === '2d' && (
@@ -611,7 +612,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 상상을 전부 구현해버리기
                 <br />
                 <small>
-                  {e.birthday ? e.birthday.ko + ' 생일' : e.events[0]?.title || '오늘의 시그널'} ·{' '}
+                  {e.birthday ? e.birthday.ko + ' 생일' : e.events[0]?.title || '오늘의 시그널'} {' '}
                   {e.progress}/3
                 </small>
               </button>
@@ -630,13 +631,13 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 aria-label={spots.find((s) => s.id === closeTo)?.title + ' 상호작용'}
                 onClick={() => open(closeTo)}
               >
-                {spots.find((s) => s.id === closeTo)?.title}
-                {room === 'gallery' && closeTo !== 'lobby' ? ' · 자세히 보기' : ''}
+                {wording(spots.find((s) => s.id === closeTo)?.title ?? '')}
+                {room === 'gallery' && closeTo !== 'lobby' ? ' 자세히 보기' : ''}
               </button>
             )}
           </div>
           <footer inert={editing}>
-            {home.error && <small>저장 공간 부족 · 이 탭에서만 유지됩니다</small>}
+            {home.error && <small>저장 공간이 부족해 이 탭을 닫을 때까지만 남아요</small>}
             <div className="hsLocation">
               <small>
                 {theme
@@ -647,8 +648,8 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
               </small>
               {mode === '3d' && hint && (
                 <>
-                  <small className="hsTouch">왼쪽 이동　·　오른쪽 둘러보기</small>
-                  <small className="hsKeys">WASD / 방향키 이동　·　Shift 달리기　·　드래그 회전</small>
+                  <small className="hsTouch">왼쪽은 이동, 오른쪽은 둘러보기</small>
+                  <small className="hsKeys">WASD / 방향키 이동 Shift 달리기 드래그 회전</small>
                 </>
               )}
               <button
@@ -699,7 +700,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                     disabled={(s.id === 'brew' && coffee === 'running') || (s.id === 'rest' && mode !== '3d')}
                     onClick={() => open(s.id)}
                   >
-                    {s.title}
+                    {wording(s.title)}
                   </button>
                 ))}
               {mode === '3d' && !resting && (room === 'mine' || room === 'kitchen') && (
@@ -779,7 +780,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                   <Bookmark id={panel} />
                 )}
                 {panel === 'museum' || panel === 'notes' ? (
-                  <Suspense fallback={<p>전시 정보를 펼치고 있어요.</p>}>
+                  <Suspense fallback={<p>전시 정보를 펼치고 있어요</p>}>
                     <Museum wing={wing} panel={panel} open={open} play={play} />
                   </Suspense>
                 ) : panel.startsWith('foil-') ? (
@@ -788,11 +789,11 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                     leave={() => show(wing?.id === 'objekt' ? 'notes' : 'collection')}
                   />
                 ) : panel === 'goods' && room === 'mine' ? (
-                  <Suspense fallback={<p>굿즈를 꺼내고 있어요.</p>}>
+                  <Suspense fallback={<p>굿즈를 꺼내고 있어요</p>}>
                     <Goods tab={goodsTab} choose={changeGoods} open={open} play={play} />
                   </Suspense>
                 ) : panel === 'design' && room === 'mine' ? (
-                  <Suspense fallback={<p>방을 준비하고 있어요.</p>}>
+                  <Suspense fallback={<p>방을 준비하고 있어요</p>}>
                     <DesignRoom onTry={preview} done={() => show('')} webgl={mode === '3d'} />
                   </Suspense>
                 ) : panel === 'lift' ? (
@@ -839,8 +840,8 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                       </button>
                     </div>
                     <p>
-                      3D 선명은 주 조명의 그림자를 사용해요. 두 모드 모두 프레임 속도와 사용 시간에 맞춰
-                      해상도를 조절합니다.
+                      3D 선명은 주 조명의 그림자를 사용해요 두 모드 모두 프레임 속도와 사용 시간에 맞춰
+                      해상도를 조절합니다
                     </p>
                     <div className="hsRow">
                       <button aria-pressed={debug} onClick={() => setDebug(!debug)}>
@@ -857,15 +858,15 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                       </button>
                     </div>
                     <p>
-                      왼쪽을 누른 채 움직여 걷고 오른쪽을 드래그해 둘러보세요. 바닥을 탭해도 이동해요.
-                      PC에서는 WASD와 방향키로 걷고 Shift로 달릴 수 있어요.
+                      왼쪽을 누른 채 움직여 걷고 오른쪽을 드래그해 둘러보세요 바닥을 탭해도 이동해요
+                      PC에서는 WASD와 방향키로 걷고 Shift로 달릴 수 있어요
                     </p>
                     {debug && (
                       <p>
-                        이동 중에는 3D FPS와 드로우콜을 표시해요. IDLE은 다시 그릴 필요가 없는 상태예요. MiB는
-                        장면 텍스처 추정량, T0~3은 이용 시간 단계예요. 3D 준비 시간은 모듈 요청부터 첫 프레임
-                        제출까지 측정해요. TV의 UI Hz는 브라우저의 화면 갱신 콜백 빈도예요. 영상 자체의 FPS는
-                        측정하지 않아요.
+                        이동 중에는 3D FPS와 드로우콜을 표시해요 IDLE은 다시 그릴 필요가 없는 상태예요 MiB는
+                        장면 텍스처 추정량, T0~3은 이용 시간 단계예요 3D 준비 시간은 모듈 요청부터 첫 프레임
+                        제출까지 측정해요 TV의 UI Hz는 브라우저의 화면 갱신 콜백 빈도예요 영상 자체의 FPS는
+                        측정하지 않아요
                       </p>
                     )}
                   </>
@@ -882,7 +883,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                     <RoomPanel panel="tickets" q={q} play={play} />
                   </>
                 ) : panel === 'pulse' ? (
-                  <Suspense fallback={<p>기록을 확인하고 있어요.</p>}>
+                  <Suspense fallback={<p>기록을 확인하고 있어요</p>}>
                     <Readings play={play} />
                   </Suspense>
                 ) : Object.hasOwn(exhibitsIndex, panel) ? (
@@ -897,10 +898,10 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                   <Suite theme={theme} panel={panel} play={play} open={open} />
                 ) : panel === 'news' ? (
                   <>
-                    <h2>{e.today} · 오늘의 소식</h2>
+                    <h2>{e.today} 오늘의 소식</h2>
                     {e.birthday && <p>{e.birthday.ko} 생일</p>}
                     {e.events.map((x) => (
-                      <p key={x.id}>{x.title}</p>
+                      <p key={x.id}>{wording(x.title)}</p>
                     ))}
                     <button
                       onClick={() => {
@@ -916,7 +917,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 ) : room === 'mine' && panel !== 'stick' ? (
                   <RoomPanel panel={panel} q={q} play={play} />
                 ) : (
-                  <p>{title.includes('준비 중') ? title : title + ' · 준비 중'}</p>
+                  <p>{title.includes('준비 중') ? title : title + ' 준비 중'}</p>
                 )}
               </section>
             </div>

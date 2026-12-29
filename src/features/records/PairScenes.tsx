@@ -60,7 +60,7 @@ export default function PairScenes({clips,left,right,year,choose,years}:Props){
  return <section className="recScenes">
  <h3>{nameFor(left)} × {nameFor(right)}</h3>
  <a className="recLine" href={href('archive','photos',{member:left,with:right})}>{L('두 사람이 함께 나온 사진과 영상','Photos and videos together','2人が一緒の写真と動画')}</a>
- <p className="recHint">{L('영상은 공동 태그 기준이에요. 함께 나온 순간은 재생 화면에서 시각을 적고 직접 확인해 주세요. 메모와 자막은 기기에만 저장돼요.','Shared tags apply to the whole video. Mark a time while watching to confirm a scene. Notes and subtitles stay local.','共通タグは動画単位です。再生中に時刻を記録して共演を確認できます。メモ・字幕は端末のみ。')}</p>
+ <p className="recHint">{L('영상은 공동 태그 기준이에요 함께 나온 순간은 재생 화면에서 시각을 적고 직접 확인해 주세요 메모와 자막은 기기에만 저장돼요','Shared tags apply to the whole video Mark a time while watching to confirm a scene Notes and subtitles stay local','共通タグは動画単位です。再生中に時刻を記録して共演を確認できます。メモ・字幕は端末のみ')}</p>
  <div className="recTools">
  <input type="search" maxLength={150} aria-label={L('장면 검색','Find a moment','シーン検索')} placeholder={L('영상 제목, 대사, 메모','Title, dialogue or note','タイトル、台詞、メモ')} value={q} onChange={e=>{search(e.target.value);more(8)}}/>
  <select aria-label={L('자료 구분','Record type','種類')} value={filter} onChange={e=>{set(e.target.value);pick('all');more(8)}}>{Object.entries(types).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>
@@ -69,17 +69,17 @@ export default function PairScenes({clips,left,right,year,choose,years}:Props){
  {filter==='sub'&&<select aria-label={L('자막 언어','Subtitle language','字幕言語')} value={lang} onChange={e=>pick(e.target.value)}>{languages().map(([id,label])=><option key={id} value={id}>{id==='all'?L('모든 언어','All languages','全言語'):label}</option>)}</select>}
  <label><input type="checkbox" checked={unseen} onChange={e=>limit(e.target.checked)}/>{L('미시청만','Unwatched only','未視聴のみ')}</label>
  </div>
- <p className="sceneCounts" role="status">{L('영상','Videos','動画')} {num(rows.length)}　·　{L('구간','Segments','区間')} {ready?num(total):'—'}　{notice}</p>
- {(failed||issue)&&<p role="alert">{L('일부 구간을 읽거나 저장하지 못했어요.','Some moments could not be loaded or saved.','一部の区間を読み込み・保存できませんでした。')}</p>}
- {ready&&!!rows.length&&!total&&<p className="recHint">{L('아직 등록된 구간이 없어요. 아래 영상에서 직접 장면을 남길 수 있어요.','No segments indexed yet. Play a video below to mark a moment.','登録された区間はありません。下の映像から記録できます。')}</p>}
- {!rows.length&&<p>{L('조건에 맞는 기록이 없어요.','No matching records.','該当する記録がありません。')}</p>}
+ <p className="sceneCounts" role="status">{L('영상','Videos','動画')} {num(rows.length)} {L('구간','Segments','区間')} {ready?num(total):'—'}　{notice}</p>
+ {(failed||issue)&&<p role="alert">{L('일부 구간을 읽거나 저장하지 못했어요','Some moments could not be loaded or saved','一部の区間を読み込み・保存できませんでした')}</p>}
+ {ready&&!!rows.length&&!total&&<p className="recHint">{L('기억해 두고 싶은 장면이 있다면 아래 영상에서 직접 남겨보세요','No segments indexed yet Play a video below to mark a moment','登録された区間はありません。下の映像から記録できます')}</p>}
+ {!rows.length&&<p>{L('조건에 맞는 기록이 없어요','No matching records','該当する記録がありません')}</p>}
  {rows.slice(0,take).map(({video,hits})=><article key={video.id} className="sceneRow">
- <button className="recClip" onClick={()=>play({video})}><VideoThumbnail id={video.id}/><span><Faces members={foreground(video.members,[left,right])}/><small>{video.date||'—'} · {video.channel}</small><strong>{recordText(video.title)}</strong>
- <small>{L('재생 · 장면 기록','Play & mark','再生・記録')} ▶</small></span></button>
+ <button className="recClip" onClick={()=>play({video})}><VideoThumbnail id={video.id}/><span><Faces members={foreground(video.members,[left,right])}/><small>{video.date||'—'} {video.channel}</small><strong>{recordText(video.title)}</strong>
+ <small>{L('재생 장면 기록','Play & mark','再生・記録')} ▶</small></span></button>
  {!!hits.length&&<Matches key={[q,year,filter,lang].join('/')} hits={hits} render={c=><div className="momentLine" key={c.id}>
  <button onClick={()=>play({video,sec:c.sec})}><b>{timeLabel(c.sec)}</b>　{confirmed(c)?types.both:types[c.kind]}　{c.text}</button>
  <button aria-pressed={saved.has(idFor(c))} onClick={()=>save(saved.has(idFor(c))?marks.filter(x=>idFor(x)!==idFor(c)):[c,...marks].slice(0,300))}>{types.saved} {saved.has(idFor(c))?'✓':'＋'}</button>
- {c.kind==='chapter'&&<><a className="recSource" href={'https://www.youtube.com/watch?v='+video.id+'&t='+c.sec+'s'} target="_blank" rel="noreferrer">{L('설명란','Description','概要欄')}{c.checkedAt?' · '+kstTimestamp(c.checkedAt):''}</a><CopyLink url={timeHref(video.id,c.sec)}/></>}
+ {c.kind==='chapter'&&<><a className="recSource" href={'https://www.youtube.com/watch?v='+video.id+'&t='+c.sec+'s'} target="_blank" rel="noreferrer">{L('설명란','Description','概要欄')}{c.checkedAt?' '+kstTimestamp(c.checkedAt):''}</a><CopyLink url={timeHref(video.id,c.sec)}/></>}
  {c.kind==='note'&&<button onClick={async()=>{try{await cueStore(c.id);save(marks.filter(x=>x.id!==c.id));say('')}catch{say(storageWarning())}}}>{L('삭제','Delete','削除')}</button>}
  </div>}/>}
  </article>)}
@@ -89,5 +89,5 @@ export default function PairScenes({clips,left,right,year,choose,years}:Props){
 }
 function Matches({hits,render}:{hits:Cue[];render:(c:Cue)=>React.ReactNode}){
  const [count,show]=useState(3)
- return <>{hits.slice(0,count).map(render)}{count<hits.length&&<button className="recButton" onClick={()=>show(count+12)}>{L('구간 더 보기','More segments','区間を表示')} · {count}/{hits.length}</button>}</>
+ return <>{hits.slice(0,count).map(render)}{count<hits.length&&<button className="recButton" onClick={()=>show(count+12)}>{L('구간 더 보기','More segments','区間を表示')} {count}/{hits.length}</button>}</>
 }

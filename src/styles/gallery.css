@@ -37,17 +37,17 @@
 :root .media-card{border-color:var(--line);border-radius:17px;overflow:hidden;background:var(--panel)}
 :root .media-card .image-frame{border-radius:0}
 :root .media-card .media-info{padding:clamp(12px,1.2vw,18px);border-top:0}
-:root .media-card .mini-meta{line-height:1.55;font-weight:500;font-size:clamp(11px,.89vw,13px);font-variant-numeric:tabular-nums;flex-wrap:wrap;gap:2px 8px;color:var(--accent)}
+:root .media-card .mini-meta{gap:4px 10px;line-height:1.6;font-weight:500;font-size:clamp(11px,.89vw,13px);font-variant-numeric:tabular-nums;flex-wrap:wrap;gap:2px 8px;color:var(--accent)}
 :root .media-card .mini-meta span{color:var(--muted)}
-:root .media-card h3{margin-top:7px;letter-spacing:-.017em;line-height:1.48;font-weight:550;text-wrap:pretty}
-:root .video-card h3{min-height:2.96em}
+:root .media-card h3{margin-top:10px;letter-spacing:-.009em;line-height:1.56;font-weight:550;text-wrap:pretty}
+:root .video-card h3{min-height:3.12em}
 :root .video-card .video-play{border-radius:50%;background:#121316bd;border:1px solid #fffb;box-shadow:0 1px 8px #0002}
 :root .card-actions button{border-radius:10px;font-weight:500;min-height:38px}
 :root .video-card .card-actions{padding-top:11px;border-top:1px solid var(--line);gap:6px}
 :root .video-card .card-actions button{flex:1;justify-content:center;white-space:nowrap}
 :root .video-card .card-actions button[aria-pressed=true]{background:#d2a35a16}
 :root .member-card .image-frame,:root .profile-print>.image-frame{border-radius:16px;box-shadow:0 0 0 1px var(--line)}
-:root .member-card-info{padding:14px 3px 18px}
+:root .member-card-info{padding:15px 3px 18px;row-gap:6px}
 :root .member-card-info:before{border-radius:50%;width:8px;height:8px;top:19px;right:5px}
 :root .member-card-info strong{letter-spacing:-.02em;font-weight:550}
 :root .objekt-card .image-frame{border-radius:14px;background:linear-gradient(159deg,var(--panel-top),var(--panel));padding:8px}
@@ -85,12 +85,12 @@
  .member-card:hover,.media-card:hover,.osCard:hover,.objekt-card:hover{transform:translateY(-3px);border-color:var(--line-strong)}
 }
 /* Line clamping has to live on the inner action, which owns the title text. */
-:root .video-card h3{display:block;min-height:2.96em}
-:root .video-card h3 button{display:block;width:100%;line-height:1.48}
-:root .video-card h3 button>span{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-height:2.96em}
+:root .video-card h3{display:block;min-height:3.12em}
+:root .video-card h3 button{display:block;width:100%;line-height:1.56}
+:root .video-card h3 button>span{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-height:3.12em}
 @media(max-width:700px){
- :root .video-card h3{min-height:4.44em}
- :root .video-card h3 button>span{-webkit-line-clamp:3;max-height:4.44em}
+ :root .video-card h3{min-height:4.68em}
+ :root .video-card h3 button>span{-webkit-line-clamp:3;max-height:4.68em}
 }
 :root .video-card h3:focus-within{overflow:visible}
 :root .video-card h3 button:focus-visible>span{-webkit-line-clamp:unset;max-height:none}

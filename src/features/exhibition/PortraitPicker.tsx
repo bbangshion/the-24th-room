@@ -35,7 +35,7 @@ export function Picker({
         {t('멤버별 최신')}
       </button>
       <button type="button" aria-pressed={edition === 'same'} onClick={() => change('same')}>
-        {t('같은 날')} · {dateText(commonDay).slice(5)}
+        {t('같은 날')} {dateText(commonDay).slice(5)}
       </button>
       {official && (
         <button type="button" aria-pressed={edition === 'official'} onClick={() => change('official')}>
@@ -62,7 +62,7 @@ export function ExhibitImage({
       src={hero ? print.high || print.original || print.image : print.image}
       backup={hero ? print.image : print.preview || print.high}
       className={print.edition === 'official' ? 'epJP' : 'epCosmo'}
-      alt={decorative ? '' : memberName(member) + ' · ' + t('대표 사진')}
+      alt={decorative ? '' : memberName(member) + ' ' + t('대표 사진')}
       accent={member.room.accent}
       label={member.id}
     />

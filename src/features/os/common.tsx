@@ -46,6 +46,6 @@ export function useJson<T>(path:string,initial:T){
   return value
 }
 export const empty=()=>L('일치하는 기록이 없어요','No matching records','該当する記録はありません')
-export const storageWarning=()=>L('기기에 저장할 수 없어 이번 화면에서만 유지돼요','Local storage unavailable. Changes are temporary.','端末に保存できないため、一時的な変更です')
+export const storageWarning=()=>L('기기에 저장할 수 없어 이번 화면에서만 유지돼요','Local storage unavailable Changes are temporary','端末に保存できないため、一時的な変更です')
 export const normalize=(s:string)=>s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'')
 

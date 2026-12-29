@@ -58,9 +58,9 @@ registerCopy({
   '첫 완전체 앨범과 활동 당시의 영상':['The first full-group album and videos from its release','初の完全体アルバムと当時の映像'],
   'Gravity에서 디멘션과 곡이 정해진 과정':['How Gravity shaped lineups and songs','Gravityで編成と曲が決まるまで'],
   '입덕 가이드로 이동':['Open the first-visit guide','はじめてのガイドを開く'],
-  '아직 열어본 활동기가 없어요':['You have not opened an era yet','まだ開いた活動期がありません'],
+  '아직 열어본 활동기가 없어요':['You have not opened an era yet','まだ開いた活動期がありません', "아직 둘러본 활동기가 없어요"],
   '장면 검색어':['Scene search','シーン検索'],
-  '멤버·영상 제목·활동기':['Member, video title or era','メンバー・映像タイトル・活動期'],
+  '멤버·영상 제목·활동기':['Member, video title or era','メンバー・映像タイトル・活動期', "멤버, 영상 제목, 활동기"],
   '게시물 {0}개':['{0} posts','投稿{0}件'],
   '업데이트된 게시물을 불러오는 중':['Loading the Instagram feed','投稿を読み込み中'],
 })

@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import {cardPhoto} from '../wav70/images'
 import {useMemo,useState} from 'react'
 import {useWav} from '../../app/wavState'
@@ -63,17 +64,17 @@ export default function Binder(){
  async function save(){
   wait(true);say('')
   try{const n=await poster(current.title||label,page+1,cards)
-   if(n)say(L('이미지를 불러오지 못한 카드는 번호로 담았어요.','Unavailable images were replaced with serials.','読み込めない画像は番号で表示しました。'))
-  }catch{say(L('이미지를 저장할 수 없어요.','Export failed.','保存できませんでした。'))}finally{wait(false)}
+   if(n)say(L('이미지를 불러오지 못한 카드는 번호로 담았어요','Unavailable images were replaced with serials','読み込めない画像は番号で表示しました'))
+  }catch{say(L('이미지를 저장할 수 없어요','Export failed','保存できませんでした'))}finally{wait(false)}
  }
  return <section className="binder30">
  <div className="album30">
  <header><span>WAV COLLECTION</span><span>{String(page+1).padStart(2,'0')} / {book.length}</span></header>
  <input maxLength={36} aria-label={L('페이지 제목','Page title','ページ名')} placeholder={label} value={current.title} onChange={e=>update({title:e.target.value})}/>
  <div className="pockets30">{cards.map((c,i)=><button key={i} aria-label={(i+1)+' '+(c?.title||L('카드 넣기','Add card','追加'))} onClick={()=>{search('');more(24);pick(i)}}>
- {c?<LazyImage as="span" src={c.image} backup={c.original} label={c.serial} alt={c.title}/>:<span>{current.slots[i]?L('소장 확인','Check card','所持確認'):'＋'}</span>}</button>)}</div>
+ {c?<LazyImage as="span" src={c.image} backup={c.original} label={c.serial} alt={wording(c.title)}/>:<span>{current.slots[i]?L('소장 확인','Check card','所持確認'):'＋'}</span>}</button>)}</div>
  <footer><button disabled={!page} onClick={()=>{go(page-1);say('')}}>{L('이전','Prev','前へ')}</button><span>{cards.filter(Boolean).length} / 9</span><button disabled={page+1===book.length} onClick={()=>{go(page+1);say('')}}>{L('다음','Next','次へ')}</button></footer></div>
- <aside><h2>{label}</h2><p>{L('빈칸을 눌러 소장한 카드를 꽂아보세요. 이미 꽂은 카드를 고르면 두 칸의 자리가 바뀌어요.','Choose a pocket and a card. Pick a placed card to swap positions.','ポケットを選んでカードを追加。配置済みのカードを選ぶと入れ替わります。')}</p>
+ <aside><h2>{label}</h2><p>{L('빈칸을 눌러 카드를 꽂아보세요 이미 꽂힌 카드를 고르면 두 카드의 자리가 바뀌어요','Choose a pocket and a card Pick a placed card to swap positions','ポケットを選んでカードを追加。配置済みのカードを選ぶと入れ替わります')}</p>
  <a href={href('objekt','catalog')}>{L('도감에서 소장 등록','Collect in catalogue','図鑑で登録')}</a>
  <button className="button" disabled={busy||!cards.some(Boolean)} onClick={save}>{busy?'PNG…':L('이미지 저장','Save PNG','画像保存')}</button>
  <button className="button outline" onClick={()=>{commit([...book,blank()]);go(book.length)}}>{L('페이지 추가','Add page','ページ追加')}</button>
@@ -82,8 +83,8 @@ export default function Binder(){
  {slot>=0&&<Modal label={L('소장 카드 선택','Choose a card','カード選択')} onClose={()=>pick(-1)}>
  <div className="choose30"><input type="search" aria-label={L('소장 카드 검색','Search collection','カード検索')} placeholder={L('멤버, 시즌, 번호','Member, season, number','メンバー、シーズン、番号')} value={query} onChange={e=>{search(e.target.value);more(24)}}/>
  {current.slots[slot]&&<button className="button outline" onClick={()=>place('')}>{L('칸 비우기','Clear pocket','外す')}</button>}
- {!matches.length&&<a href={href('objekt','catalog')}>{L('카드가 없어요. 도감 열기','No cards. Open catalogue','カードがありません。図鑑へ')}</a>}
- <div>{matches.slice(0,limit).map(c=><button key={c.id} onClick={()=>place(c.id)}><LazyImage as="span" src={c.image} backup={c.original} alt="" label={c.serial}/>{current.slots.includes(c.id)?'✓ ':''}{c.title}</button>)}</div>
+ {!matches.length&&<a href={href('objekt','catalog')}>{L('카드가 없어요 도감 열기','No cards Open catalogue','カードがありません。図鑑へ')}</a>}
+ <div>{matches.slice(0,limit).map(c=><button key={c.id} onClick={()=>place(c.id)}><LazyImage as="span" src={c.image} backup={c.original} alt="" label={c.serial}/>{current.slots.includes(c.id)?'✓ ':''}{wording(c.title)}</button>)}</div>
  {matches.length>limit&&<button className="button outline" onClick={()=>more(limit+24)}>{L('더 보기','More','もっと見る')}</button>}</div></Modal>}
  </section>
 }

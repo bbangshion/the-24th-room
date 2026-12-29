@@ -31,7 +31,7 @@ registerCopy({
   '두 명만 태그':['Two tags only','2人タグのみ'],'같이 나온 멤버':['Co-star','共演メンバー'],'영상 유형':['Format','映像形式'],'케미 지도':['Pair map','ケミマップ'],
   '24인 단체 영상 제외':['Excludes full-group videos','24人の動画は除外'],'멤버 조건 해제':['Clear members','メンバーを解除'],
  '멤버 전용':['Member shows','メンバー番組'],'유닛·프로젝트':['Units & projects','ユニット・企画'],'팬메이드':['Fan-made','ファン制作'],
-  '일부 영상 제목은 자동 번역되며 직캠은 요약 제목으로 표시돼요. 영상을 열면 원제를 확인할 수 있어요':['Some titles are machine translated. Fancams may have short descriptive titles. Open a video to see its original title.','一部の動画タイトルは自動翻訳です。ファン撮影の映像は要約したタイトルで表示される場合があります。動画を開くと原題を確認できます。'],
+  '일부 영상 제목은 자동 번역되며 직캠은 요약 제목으로 표시돼요. 영상을 열면 원제를 확인할 수 있어요':['Some titles are machine translated. Fancams may have short descriptive titles. Open a video to see its original title.','一部の動画タイトルは自動翻訳です。ファン撮影の映像は要約したタイトルで表示される場合があります。動画を開くと原題を確認できます。', "일부 제목은 자동 번역하고 직캠 제목은 짧게 줄였어요 영상을 열면 원래 제목이 보여요"],
   '직캠 정렬':['Fancam order','個人映像の並び順'],
   '멤버별 한 편씩':['One per member first','メンバーごとに1本ずつ'],
   '최신순':['Newest first','新しい順'],
@@ -39,7 +39,7 @@ registerCopy({
 const Coverage=lazy(()=>import('../records/Coverage'))
 const ShowRecord=lazy(()=>import('../records/ShowRecord'))
 const TV=lazy(()=>import('../wav70/TV'))
-const tabs=[['all','전체'],['tv','WAV TV'],['official','공식 콘텐츠'],['personal','멤버 전용'],['project','유닛·프로젝트'],['fanmade','팬메이드'],['signal','SIGNAL'],['stage','음악방송 무대'],['fancam','직캠'],['other-stage','그 외 무대'],['latest','공식 최신 피드'],['instagram','공식 인스타그램'],['vault','WAV+'],['badge-war','BADGE WAR'],['saved','보관함'],['watched','시청 완료']] as const
+const tabs=[['all','전체'],['tv','WAV TV'],['official','공식 콘텐츠'],['personal','멤버 전용'],['project','유닛 프로젝트'],['fanmade','팬메이드'],['signal','SIGNAL'],['stage','음악방송 무대'],['fancam','직캠'],['other-stage','그 외 무대'],['latest','공식 최신 피드'],['instagram','공식 인스타그램'],['vault','WAV+'],['badge-war','BADGE WAR'],['saved','보관함'],['watched','시청 완료']] as const
 const all = ['all','전체'] as const
 function videoKey(row:Video){
   return videoSearchKey(row,recordIndex(row))+' '+searchText(row.series==='hayeon'?'마법소녀 정하연 '+row.channel:row.channel||'')+' '+searchText(recordText(row.title))
@@ -130,7 +130,7 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
       {mode==='signal'&&<Select label={t('SIGNAL 유형')} value={kind} onChange={setKind} choices={[all,...sortedOptions(source.map(row=>row.signalKind))]}/>}</div>
     <details className="recordFold" onToggle={e=>expand(e.currentTarget.open)}><summary>{L('출연 정보와 자막으로 찾기','Find by credits and captions','出演情報と字幕で探す')}{scope!=='all'?' ✓':''}</summary>
     {expanded&&<Suspense fallback={<progress/>}><Coverage segments={index} videos={source} current={scope} change={value=>{chooseScope(value);if(['mentioned','title'].includes(value)||value.startsWith('missing')){pick('all');onlyTwo(false)}if(value.startsWith('missing'))setMember('all')}} partial={feed.status==='fallback'}/></Suspense>}</details>
-    {scope!=='all'&&!expanded&&<button className="recButton" onClick={()=>chooseScope('all')}>{scope==='description'?L('설명란 태그','Description tags','概要欄タグ'):L('출연·자막 조건 해제','Clear credit filter','条件解除')} ×</button>}
+    {scope!=='all'&&!expanded&&<button className="recButton" onClick={()=>chooseScope('all')}>{scope==='description'?L('설명란 태그','Description tags','概要欄タグ'):L('출연 자막 조건 해제','Clear credit filter','条件解除')} ×</button>}
     {mode==='fancam'&&<CameraFilter items={matching} value={origin} change={setOrigin}/>}
      {locale!=='ko'&&<p className="feed-note">{t('일부 영상 제목은 자동 번역되며 직캠은 요약 제목으로 표시돼요. 영상을 열면 원제를 확인할 수 있어요')}</p>}
     <FeedNote fallback={feed.status==='fallback'}/>{pending?<p role="status" className="result-count">{t('기록을 불러오는 중')}</p>:<><p className="result-count" aria-live="polite"><Clapperboard size={15} aria-hidden/>{t('영상')+ ' '}{formatted(items.length)}{t('개')}</p>
@@ -156,6 +156,6 @@ export default function Media({route}:{route:IntranetRoute}) {
 addCaptions({
   "오늘은 시그널 한 편 볼까요? 무대랑 직캠도 모아뒀어요": [
     "A SIGNAL for today? There are stages and fancams here too",
-    "今日はSIGNALを一本どうですか？ステージもチッケムもあります"
+    "今日はSIGNALを一本どうですか？ステージもチッケムもあります", "오늘은 시그널 한 편 어때요?\n다시 보고 싶은 무대와 직캠도 골랐어요"
   ]
 })

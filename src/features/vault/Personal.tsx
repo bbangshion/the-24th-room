@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import { useMemo, useState } from 'react'
 import { members } from '../../data/catalog'
 import { toggleFavorite, adjustQuantity, quantity } from '../../app/wavState'
@@ -19,7 +20,7 @@ function Profile({ a }: { a: Activity }) {
       if (send) {
         if (
           !confirm(
-            '이 기기의 WAV+ 활동 기록과 현재 소장 수량을 로그인한 계정에 추가할까요? 여러 명이 쓰는 기기라면 취소해 주세요.',
+            '이 기기의 WAV+ 활동 기록과 현재 소장 수량을 로그인한 계정에 추가할까요? 여러 명이 쓰는 기기라면 취소해 주세요',
           )
         )
           return
@@ -31,7 +32,7 @@ function Profile({ a }: { a: Activity }) {
         await cloud('/holdings', 'POST', amounts, uid)
       }
       a.show(send ? (await cloud('', 'GET', undefined, uid)).data : data)
-      set(send ? '계정에 반영했어요.' : '계정 기록을 불러왔어요.')
+      set(send ? '계정에 반영했어요' : '계정 기록을 불러왔어요')
     } catch (e) {
       set(String(e))
     } finally {
@@ -42,9 +43,9 @@ function Profile({ a }: { a: Activity }) {
     <details>
       <summary>계정 기록 연결</summary>
       <p>
-        MY WAV 로그인 후 사용할 수 있어요. 불러오기는 기기 원본을 유지해요. 보내면 이 기기의 시청·보관·최애
-        변경 이력, 화면에 머문 시간, 보유 수량과 최근 수량 변경을 서버에 반영해요. 같은 활동은 한 번만
-        집계해요.
+        MY WAV 로그인 후 사용할 수 있어요 불러오기는 기기 원본을 유지해요 보내면 이 기기의 시청 보관 최애
+        변경 이력, 화면에 머문 시간, 보유 수량과 최근 수량 변경을 서버에 반영해요 같은 활동은 한 번만
+        집계해요
       </p>
       <div className="vRow">
         <button disabled={busy} onClick={() => void fetchMe(false)}>
@@ -131,7 +132,7 @@ export function Replay({ a }: { a: Activity }) {
         </button>
       </div>
       <h3>
-        {prefix} · {a.remote ? '계정에 반영된 기록' : '이 기기의 기록'}
+        {prefix} {a.remote ? '계정에 반영된 기록' : '이 기기의 기록'}
       </h3>
       <Metrics
         pairs={[
@@ -145,8 +146,8 @@ export function Replay({ a }: { a: Activity }) {
         ]}
       />
       <p>
-        한국 시각을 기준으로 추가한 횟수를 세요. 머문 시간은 WAV+ 뷰어나 플레이어가 열린 탭이 화면에 보였던
-        시간이에요. 이전 버전에서 측정하지 않은 시간은 포함하지 않았어요.
+        한국 시각을 기준으로 추가한 횟수를 세요 머문 시간은 WAV+ 뷰어나 플레이어가 열린 탭이 화면에 보였던
+        시간이에요 이전 버전에서 측정하지 않은 시간은 포함하지 않았어요
       </p>
       <h3>{month.slice(0, 4)} 월별 시청 체크</h3>
       <div className="vChart">
@@ -231,7 +232,7 @@ export function Complete({ a, cards }: { a: Activity; cards: Card[] }) {
           }}
         />
         <label>
-          번호·이름
+          번호 이름
           <input
             type="search"
             value={q}
@@ -262,17 +263,17 @@ export function Complete({ a, cards }: { a: Activity; cards: Card[] }) {
       <progress aria-label="소장률" max="100" value={ratio} />
       <p>
         {a.remote
-          ? '불러온 계정 수량이에요. 기록을 편집하려면 기기 기록만 보기를 선택해 주세요.'
-          : '같은 카드가 여러 장이어도 한 종류로 계산해요. 수량은 기존 MY WAV 바인더와 함께 바뀌어요.'}{' '}
-        번호 검색은 아래 목록에만 적용해요.
+          ? '불러온 계정 수량이에요 기록을 편집하려면 기기 기록만 보기를 선택해 주세요'
+          : '같은 카드가 여러 장이어도 한 종류로 계산해요 수량은 기존 MY WAV 바인더와 함께 바뀌어요'}{' '}
+        번호 검색은 아래 목록에만 적용해요
       </p>
       <h3>
-        {all ? '전체' : '아직 없는 카드'} · {format(rows.length)}
+        {all ? '전체' : '아직 없는 카드'} {format(rows.length)}
       </h3>
       <div className="vCards">
         {rows.slice(0, max).map((c) => (
           <div key={c.id}>
-            <Cover src={clean(c.image)} alt={c.title} />
+            <Cover src={clean(c.image)} alt={wording(c.title)} />
             <small>{c.season}</small>
             <b>{c.title.includes(c.serial) ? c.title : c.title + ' ' + c.serial}</b>
             <div className="vRow">
@@ -325,8 +326,8 @@ export function Health({ report, posts, reload }: { report?: Audit; posts: Post[
     <>
       <p>
         {report
-          ? 'DB 기준이에요. 보관 수는 백업이 완료된 개별 파일 수예요. 스캔이 끝나도 파일 검사와 검토가 남을 수 있어요.'
-          : '현재 배포된 목록만 대조했어요. 원격 파일과 스토리지 상태는 워커 연결 후 표시해요.'}
+          ? 'DB 기준이에요 보관 수는 백업이 완료된 개별 파일 수예요 스캔이 끝나도 파일 검사와 검토가 남을 수 있어요'
+          : '현재 배포된 목록만 대조했어요 원격 파일과 스토리지 상태는 워커 연결 후 표시해요'}
       </p>
       <button onClick={reload}>다시 조회</button>
       {counts.map((x) => (
@@ -350,30 +351,30 @@ export function Health({ report, posts, reload }: { report?: Audit; posts: Post[
           {report.sources.length ? (
             report.sources.map((s, i) => (
               <p key={i}>
-                {s.platform} · {s.pages}페이지 · {s.scanned}건 · {s.done ? '마지막 페이지 도달' : '진행 중'} ·{' '}
+                {s.platform} {s.pages}페이지 {s.scanned}건 {s.done ? '마지막 페이지 도달' : '진행 중'} {' '}
                 {new Date(s.updated_at).toLocaleString()}
               </p>
             ))
           ) : (
-            <p>아직 API 수집을 시작하지 않았어요.</p>
+            <p>아직 API 수집을 시작하지 않았어요</p>
           )}
           <h3>작업 큐</h3>
           {report.jobs.map((x) => (
             <p key={x.task + x.state}>
-              {x.task} · {x.state} · {format(x.n)}
+              {x.task} {x.state} {format(x.n)}
             </p>
           ))}
           <h3>확인할 항목</h3>
           {report.issues.map((x) => (
             <p key={x.code}>
-              {x.code} · {format(x.n)}
+              {x.code} {format(x.n)}
             </p>
           ))}
         </>
       )}
       <p>
-        구성 확인 필요는 하위 항목 수가 확인되지 않았거나 일치하지 않는 게시물 수예요. 같은 이미지가 반복돼도
-        자동으로 삭제하지 않아요.
+        구성 확인 필요는 하위 항목 수가 확인되지 않았거나 일치하지 않는 게시물 수예요 같은 이미지가 반복돼도
+        자동으로 삭제하지 않아요
       </p>
     </>
   )

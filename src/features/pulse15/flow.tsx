@@ -118,9 +118,9 @@ export function MemberGrid({ period }: { period: Period }) {
       </div>
       <p>
         {l(
-          '색이 진할수록 변동 폭이 커요. 순증이 음수인 칸은 회색이에요.',
-          'Intensity tracks absolute units. Negative net counts are grey.',
-          '濃さは数量の絶対値を表し、純減は灰色です。',
+          '색이 진할수록 변동 폭이 커요 순증이 음수인 칸은 회색이에요',
+          'Intensity tracks absolute units Negative net counts are grey',
+          '濃さは数量の絶対値を表し、純減は灰色です',
         )}
       </p>
     </section>
@@ -140,9 +140,9 @@ export function EditionNet({ data }: { data: Edition }) {
       </div>
       <p>
         {l(
-          '이전에 발행된 카드도 스핀에 투입돼 비율이 100%를 넘을 수 있어요.',
+          '이전에 발행된 카드도 스핀에 투입돼 비율이 100%를 넘을 수 있어요',
           'Older cards may be spun, so this ratio can exceed 100%.',
-          '過去の発行分も含むため100%を超えることがあります。',
+          '過去の発行分も含むため100%を超えることがあります',
         )}
       </p>
     </div>
@@ -199,26 +199,26 @@ export function EditionRadar({
       <p>
         {mint
           ? l(
-              '앞선 167시간 동안 민팅이 없다가 최근 한 시간에 발행된 카드예요.',
-              'Minted this hour after 167 hours without mints.',
-              '直前167時間に発行がなく、この1時間に発行されたカードです。',
+              '앞선 167시간 동안 민팅이 없다가 최근 한 시간에 발행된 카드예요',
+              'Minted this hour after 167 hours without mints',
+              '直前167時間に発行がなく、この1時間に発行されたカードです',
             )
           : l(
-              '지난 1시간에 3장 이상 전송된 카드 중 직전 23시간의 시간당 평균을 두 배 이상 기록한 카드예요.',
-              'At least 3 transfers in the last hour, at least twice the prior 23-hour average.',
-              '直近1時間に3枚以上かつ直前23時間の時間平均の2倍以上転送されたカードです。',
+              '지난 1시간에 3장 이상 전송된 카드 중 직전 23시간의 시간당 평균을 두 배 이상 기록한 카드예요',
+              'At least 3 transfers in the last hour, at least twice the prior 23-hour average',
+              '直近1時間に3枚以上かつ直前23時間の時間平均の2倍以上転送されたカードです',
             )}
       </p>
       {!radar || partial ? (
         <p className="v15Empty">
-          {l('집계 구간을 확인하고 있어요.', 'Waiting for a complete interval.', '集計中です。')}
+          {l('집계 구간을 확인하고 있어요', 'Waiting for a complete interval', '集計中です')}
         </p>
       ) : !rows.length ? (
         <p className="v15Empty">
           {l(
-            '이 구간에 조건을 충족한 에디션이 없어요.',
-            'No matching editions this hour.',
-            'この時間帯に該当するカードはありません。',
+            '이 구간에 조건을 충족한 에디션이 없어요',
+            'No matching editions this hour',
+            'この時間帯に該当するカードはありません',
           )}
         </p>
       ) : (

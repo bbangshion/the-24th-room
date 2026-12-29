@@ -29,11 +29,11 @@ export function Planner({all,plans}:{all:Activity[];plans:ReturnType<typeof useP
  <small>MY CALENDAR</small>
  {next&&<p>{activityTitle(next)}　{Math.floor(mins/60)}h {mins%60}m</p>}
  <details><summary>{L('찜한 일정','Saved dates','保存した日程')}　{marked.length}</summary>
- {!marked.length&&<p>{L('일정 아래에서 찜할 수 있어요.','Save events below.','下の日程から保存できます。')}</p>}
+ {!marked.length&&<p>{L('일정 아래에서 찜할 수 있어요','Save events below','下の日程から保存できます')}</p>}
  {marked.map(v=><div key={v.id} className="line70"><a href={v.source} target="_blank" rel="noreferrer">{v.date}　{activityTitle(v)}</a><button onClick={()=>plans.toggle(v.id)}>{L('해제','Remove','解除')}</button></div>)}
  <div className="line70"><select aria-label={L('알림 시간','Reminder','通知')} value={alarm} onChange={e=>pick(+e.target.value)}>{[0,15,60,1440].map(n=><option value={n} key={n}>{n?L(n+'분 전',n+' min before',n+'分前'):L('알림 없음','Off','なし')}</option>)}</select>
  <button disabled={!marked.length} onClick={()=>downloadCalendar(marked,'my-wav',alarm)}>{L('알림 달력 저장','Save with reminders','通知付きで保存')} (.ics)</button></div>
- <p>{L('저장한 파일을 달력 앱에 추가하세요. 알림은 앱 설정에 따라 달라져요.','Import the file in your calendar. Reminders depend on app settings.','カレンダーに追加してください。通知はアプリ設定によります。')}</p></details>
+ <p>{L('저장한 파일을 달력 앱에 추가해 주세요 알림은 앱 설정을 따라요','Import the file in your calendar Reminders depend on app settings','カレンダーに追加してください。通知はアプリ設定によります')}</p></details>
  {!plans.saved&&<p role="alert">{L('기기 저장 실패','Storage unavailable','保存できません')}</p>}
  </div>
 }

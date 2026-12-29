@@ -23,7 +23,7 @@ export function SignedPair({ play }: { play: (t: Tune) => void }) {
     if (pair && signed.length && !window.confirm('현재 전시한 사인 폴라를 내리고 두 장을 새로 불러올까요?'))
       return
     setBusy(true)
-    note('사진을 준비하고 있어요.')
+    note('사진을 준비하고 있어요')
     const added: typeof signed = []
     try {
       const entries = pair ? await readPair(file) : [{ memberId: member, photo: file }]
@@ -37,10 +37,10 @@ export function SignedPair({ play }: { play: (t: Tune) => void }) {
       select(pair ? 0 : next.length - 1)
       enlarge(false)
       choose('')
-      note('내 방 수납장에 전시했어요.')
+      note('내 방 수납장에 전시했어요')
     } catch {
       await Promise.all(added.map((item) => drop(item.imageUrl)))
-      note('불러오지 못했어요. 파일 형식과 기기 저장 공간을 확인하세요.')
+      note('불러오지 못했어요 파일 형식과 기기 저장 공간을 확인하세요')
     } finally {
       setBusy(false)
     }
@@ -49,11 +49,11 @@ export function SignedPair({ play }: { play: (t: Tune) => void }) {
     if (!active || busy || !window.confirm('이 폴라를 전시에서 내리고 이 브라우저에 저장한 사본을 지울까요?'))
       return
     if (!commit(() => ({ signed: signed.filter((_, i) => i !== idx) })))
-      return note('저장 공간을 확인하세요.')
+      return note('저장 공간을 확인하세요')
     void drop(active.imageUrl)
     select(0)
     enlarge(false)
-    note('전시에서 내렸어요.')
+    note('전시에서 내렸어요')
   }
   return (
     <section className="hsSigned">
@@ -66,7 +66,7 @@ export function SignedPair({ play }: { play: (t: Tune) => void }) {
           <p>
             직접 간직한 사인 폴라 두 장을
             <br />
-            수납장 위에 나란히 세워 보세요.
+            수납장 위에 나란히 세워 보세요
           </p>
         ) : (
           signed.map((s, i) =>
@@ -84,7 +84,7 @@ export function SignedPair({ play }: { play: (t: Tune) => void }) {
                 {photos[i] ? (
                   <img src={photos[i]} alt={label(s.memberId) + ' 사인 폴라'} />
                 ) : (
-                  <small>사진을 불러올 수 없으면 다시 등록해 주세요.</small>
+                  <small>사진을 불러올 수 없으면 다시 등록해 주세요</small>
                 )}
                 <span>{label(s.memberId)}</span>
               </button>
@@ -100,12 +100,12 @@ export function SignedPair({ play }: { play: (t: Tune) => void }) {
             disabled={busy}
             onChange={(e) => {
               const pos = +e.target.value
-              note(commit(() => ({ stand: pos })) ? '전시 위치를 옮겼어요.' : '위치를 저장할 수 없어요.')
+              note(commit(() => ({ stand: pos })) ? '전시 위치를 옮겼어요' : '위치를 저장할 수 없어요')
             }}
           >
             {['왼쪽', '중앙', '오른쪽'].map((label, i) => (
               <option value={i} key={i}>
-                받침대 · {label}
+                받침대 {label}
               </option>
             ))}
           </select>
@@ -115,8 +115,8 @@ export function SignedPair({ play }: { play: (t: Tune) => void }) {
               onClick={() => {
                 if (commit((s) => ({ signed: s.signed?.slice().reverse() }))) {
                   select(1 - idx)
-                  note('두 폴라의 자리를 바꿨어요.')
-                } else note('위치를 저장할 수 없어요.')
+                  note('두 폴라의 자리를 바꿨어요')
+                } else note('위치를 저장할 수 없어요')
               }}
             >
               좌우 교체
@@ -135,7 +135,7 @@ export function SignedPair({ play }: { play: (t: Tune) => void }) {
           </button>
         </div>
       )}
-      <small>이 브라우저에만 저장해요. 포토존 공유 사진에는 나오지 않아요.</small>
+      <small>이 브라우저에만 보관하고 포토존 공유 사진에는 담지 않아요</small>
       {message && <p role="status">{message}</p>}
       <div className="hsSignedFiles">
         <button

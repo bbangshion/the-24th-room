@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import './liveCopy'
 import MarketPanel from '../market/Market'
 import './live.css'
@@ -41,20 +42,20 @@ export default function ObjektLiveTracker() {
         <a href={ledger.source} target="_blank" rel="noopener noreferrer">{t('원장 출처')}</a></p>
       <div className="tracker-columns">
         {!!ledger.latestMints.length&&<section><h3>{t('최근 확정 민팅')}</h3><ul>{ledger.latestMints.map(row=><li key={row.id+row.at}>
-          <a href={href('objekt','catalog',{q:row.title})}>{row.title}</a><span className="live-number">{number.format(row.units)}</span>
+          <a href={href('objekt','catalog',{q:row.title})}>{wording(row.title)}</a><span className="live-number">{number.format(row.units)}</span>
         </li>)}</ul></section>}
         {!!ledger.popular.length&&<section><h3>{t('거래 수량 TOP 5')}</h3><ol>{ledger.popular.map(row=><li key={row.id}>
-          <a href={href('objekt','catalog',{q:row.title})}>{row.title}</a><span className="live-number">{number.format(row.units)}</span>
+          <a href={href('objekt','catalog',{q:row.title})}>{wording(row.title)}</a><span className="live-number">{number.format(row.units)}</span>
         </li>)}</ol></section>}
         {!!ledger.rarity.length&&<section><h3>{t('확인된 유통량')}</h3><ul>{ledger.rarity.map(row=><li key={row.id}>
-          <a href={href('objekt','catalog',{q:row.title,season:row.season})}>{row.title} {row.season}</a>
+          <a href={href('objekt','catalog',{q:row.title,season:row.season})}>{wording(row.title)} {row.season}</a>
           <span className="live-number">{number.format(row.supply)}</span>
         </li>)}</ul></section>}
       </div>
     </div>:<p className="live-muted">{t('확인된 원장 관측이 들어오면 민팅과 거래량이 표시돼요')}</p>}
     {catalogue&&<div className="tracker-columns">
       <section><h3>{t('최근 발행 기록')}</h3><ul>{catalogue.recent.map(row=><li key={row.id}>
-        <a href={href('objekt','catalog',{q:row.title})}>{row.title}</a><time dateTime={row.day}>{row.day}</time>
+        <a href={href('objekt','catalog',{q:row.title})}>{wording(row.title)}</a><time dateTime={row.day}>{row.day}</time>
       </li>)}</ul></section>
       <section><h3>{t('시즌별 에디션')}</h3><ul>{catalogue.seasons.map(row=><li key={row.name}>
         <a href={href('objekt','catalog',{season:row.name})}>{row.name}</a><span className="live-number">{number.format(row.editions)}</span>

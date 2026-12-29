@@ -38,8 +38,8 @@ export default function InstDeck({track,changeTrack,stopRoomTone}:{
      stopRoomTone()
      if(el.error)el.load()
      void el.play().catch(()=>{if(el===ref.current)fail(true)})
-   }}>{t(playing?'INST 정지':'INST 재생')}</button></>:<p>{L('이 곡은 음원 파일을 연결하면 들을 수 있어요.','Choose your audio file to play this track.','音源ファイルを選んで再生できます。')}</p>}
-   {error&&<p role="status">{L('다른 음원 파일을 선택해 주세요.','Choose another audio file.','別の音源を選んでください。')}</p>}
+   }}>{t(playing?'INST 정지':'INST 재생')}</button></>:<p>{L('이 곡의 음원 파일을 연결해 주세요','Choose your audio file to play this track','音源ファイルを選んで再生できます')}</p>}
+   {error&&<p role="status">{L('다른 음원 파일을 선택해 주세요','Choose another audio file','別の音源を選んでください')}</p>}
    <label className="button outline">{L('내 음원 열기','Open audio file','音源を開く')}<input type="file" accept="audio/*" onChange={e=>{
     const f=e.target.files?.[0];if(!f)return
     reset();setFile({name:f.name,url:URL.createObjectURL(f)});e.target.value=''

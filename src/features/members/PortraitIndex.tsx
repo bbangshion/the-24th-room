@@ -41,7 +41,7 @@ function Portraits({member,photos:catalogue,fallback=false}:{member:Member;photo
         const url=availableInstagramAsset(entry.original)||availableInstagramAsset(entry.preview)
         if(!url||urls.has(url.split('?')[0]))return
         urls.add(url.split('?')[0])
-        rows.push({id:'ig-'+post.id+'-'+i,kind:'photo',date:post.day,title:'@triplescosmos · '+post.day+' · '+String(i+1).padStart(2,'0'),source:post.permalink,collection:'instagram',credit:'tripleS · Instagram',origin:'instagram-post',members:[member.id],image:url,original:url})
+        rows.push({id:'ig-'+post.id+'-'+i,kind:'photo',date:post.day,title:'@triplescosmos '+post.day+' '+String(i+1).padStart(2,'0'),source:post.permalink,collection:'instagram',credit:'tripleS Instagram',origin:'instagram-post',members:[member.id],image:url,original:url})
       })
     }
     return rows
@@ -107,7 +107,7 @@ function Portraits({member,photos:catalogue,fallback=false}:{member:Member;photo
         return <button disabled={!count} type="button" key={key} aria-pressed={group===key} onClick={()=>changeGroup(key)}>{labels[key]} <span>{formatted(count||0)}</span></button>
       })}
     </div>
-    <p className="feed-note">{member.reveal} — {today} · {t('기록일 기준 · 날짜 미상은 마지막에 표시')}</p>
+    <p className="feed-note">{member.reveal} — {today} {t('기록일 기준 · 날짜 미상은 마지막에 표시')}</p>
     <div className="filters">
       <Select label={t('날짜 범위')} value={dateMode} onChange={dates} choices={[['all',t('전체')],['known',t('날짜 확인됨')],['unknown',t('날짜 미상')]]}/>
       <Select label={t('연도')} value={year} onChange={setYear} choices={[['all',t('전체')],...filters.years.map(v=>[v,v]as const)]}/>

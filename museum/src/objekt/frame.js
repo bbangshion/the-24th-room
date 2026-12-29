@@ -8,13 +8,13 @@ import { artworkImage } from './media.js'
 import { isOriginalReference } from './media-url.js'
 
 export function sourceSide(url,ctx,name) {
-  return url ? external(url,name+' · '+ctx.o.original) : ''
+  return url ? external(url,name+' '+ctx.o.original) : ''
 }
 export const lightOptions=ctx=>Object.entries(lights).map(([id,text])=>[id,lokal(text,ctx)])
 function ambientStage(item,mode,faces,words) {
   const fallback=swatch(item)
   const views=faces.map(([side,url],index)=>`<div data-ob-panel="${side}"${index?' hidden':''}>
-    ${artworkImage(url,side,item[2]+' · '+words[side],fallback,words.imageUnavailable)}</div>`)
+    ${artworkImage(url,side,item[2]+' '+words[side],fallback,words.imageUnavailable)}</div>`)
   return `<div class="ob-stage" data-light="${mode}" style="--ob-art:${colourFor(item)}">
     <div class="ob-art-scale">${views.join('') || fallback}</div></div>`
 }

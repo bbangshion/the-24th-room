@@ -37,9 +37,9 @@ export function Graduation({ showFilms }: { showFilms: () => void }) {
       else localStorage.removeItem(key)
       keep(v)
       edit(v)
-      tell(v ? '이 기기에 간직했어요.' : '편지를 지웠어요.')
+      tell(v ? '이 기기에 간직했어요' : '편지를 지웠어요')
     } catch {
-      tell('저장 공간을 확인해 주세요.')
+      tell('저장 공간을 확인해 주세요')
     }
   }
   return (
@@ -72,8 +72,8 @@ export function Graduation({ showFilms }: { showFilms: () => void }) {
         </h2>
         <time dateTime="2026-12-29">{day12}　 한림연예예술고등학교</time>
         <p>
-          교복을 입고 등교하던 아침도, 무대 위에서 환하게 웃던 저녁도 참 소중했어. 이제 연지가 써 내려갈 다음
-          페이지도 WAV가 함께할게.
+          교복을 입고 등교하던 아침도, 무대 위에서 환하게 웃던 저녁도 참 소중했어 이제 연지가 써 내려갈 다음
+          페이지도 WAV가 함께할게
         </p>
         <em>With love, WAV</em>
         <label>
@@ -88,7 +88,7 @@ export function Graduation({ showFilms }: { showFilms: () => void }) {
             }}
           />
         </label>
-        <small>이 기기에만 저장되며 멤버에게 전송되지 않아요.</small>
+        <small>이 기기에만 저장되며 멤버에게 전송되지 않아요</small>
         <div className="hrButtons">
           <button disabled={!draft.trim() || draft.trim() === written} onClick={() => save(draft.trim())}>
             편지 간직하기

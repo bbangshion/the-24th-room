@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import {timeHref} from '../records/segments'
 import {lazy,Suspense} from 'react'
 const Chemistry=lazy(()=>import('../chemistry/ChemistryAnalyzer'))
@@ -21,13 +22,13 @@ import './universe.css'
 type Row=Video|Photo|Objekt
 const newest=(a:Row,b:Row)=>(b.date||'').localeCompare(a.date||'')
 const all=()=>L('전체','All','すべて')
-const options=()=>members.map(({id})=><option key={id} value={id}>{id} · {nameFor(id)}</option>)
+const options=()=>members.map(({id})=><option key={id} value={id}>{id} {nameFor(id)}</option>)
 function Shelf({rows}:{rows:Row[]}){
  const [max,more]=useState(6),[item,open]=useState<Row>()
  const close=()=>open(undefined)
- return <>{!rows.length&&<p>{L('조건에 맞는 기록이 없어요.','No matching records.','該当する記録がありません。')}</p>}
+ return <>{!rows.length&&<p>{L('조건에 맞는 기록이 없어요','No matching records','該当する記録がありません')}</p>}
  <div className="muGrid">{rows.slice(0,max).map(x=>x.kind==='photo'?<PhotoCard key={x.id} photo={x} open={()=>open(x)}/>:x.kind==='objekt'?<ObjektCard key={x.id} item={x} open={()=>open(x)}/>:<VideoCard key={x.id} video={x} open={()=>open(x)}/>)}</div>
- {rows.length>max&&<button className="muBtn" onClick={()=>more(max+12)}>{L('더 보기','More','もっと見る')} · {max} / {rows.length}</button>}
+ {rows.length>max&&<button className="muBtn" onClick={()=>more(max+12)}>{L('더 보기','More','もっと見る')} {max} / {rows.length}</button>}
  {item&&(item.kind==='photo'?<PhotoModal photo={item} onClose={close}/>:item.kind==='objekt'?<ObjektModal item={item} onClose={close}/>:<VideoModal video={item} onClose={close}/>)}</>
 }
 function Highlight({text,terms}:{text:string;terms:string[]}){
@@ -72,17 +73,17 @@ function Scenes({videos}:{videos:Video[]}){
  const count=kind==='missing'?gaps.length:hits.length
  const types:Record<string,string>={all:L('전체','All','すべて'),sub:L('자막','Subtitles','字幕'),chapter:L('챕터','Chapters','チャプター'),note:L('메모','Notes','メモ'),saved:L('북마크','Bookmarks','保存'),missing:L('자막 미등록','Missing subtitles','字幕なし')}
  return <><div className="muTools"><input type="search" maxLength={160} aria-label="Scene search" value={query} placeholder={L('멤버 + 대사 또는 제목','Member + dialogue or title','メンバー＋セリフ・タイトル')} onChange={e=>{search(e.target.value);more(15)}}/><label><input type="checkbox" checked={signal} onChange={()=>{limit(!signal);more(15)}}/> SIGNAL</label>
- <a href={href('home','os',{},'scenes')}>{L('자막·메모 추가','Import subtitles or notes','字幕・メモ追加')}</a></div>
- <details><summary>{L('모두 함께 태그된 영상','Videos tagged with all','全員のタグを含む動画')} · {ids.map(x=>nameFor(x)).join(' × ')||all()}</summary>
+ <a href={href('home','os',{},'scenes')}>{L('자막 메모 추가','Import subtitles or notes','字幕・メモ追加')}</a></div>
+ <details><summary>{L('모두 함께 태그된 영상','Videos tagged with all','全員のタグを含む動画')} {ids.map(x=>nameFor(x)).join(' × ')||all()}</summary>
  <div className="muTools">{members.map(({id})=><button className="muBtn" key={id} aria-pressed={ids.includes(id)} onClick={()=>{choose(ids.includes(id)?ids.filter(x=>x!==id):[...ids,id]);more(15)}}>{nameFor(id)}</button>)}<button className="muBtn" onClick={()=>choose([])}>{all()}</button></div></details>
- <p>{L('자막 등록 영상','Videos with subtitles','字幕登録動画')} · {scope.length-missing.length} / {scope.length}</p>
+ <p>{L('자막 등록 영상','Videos with subtitles','字幕登録動画')} {scope.length-missing.length} / {scope.length}</p>
  <progress max={scope.length||1} value={scope.length-missing.length}/>
  <div className="muTools">{Object.entries(types).map(([k,label])=><button className="muBtn" key={k} aria-pressed={kind===k} onClick={()=>{filter(k);more(15)}}>{label}</button>)}</div>
- <small aria-live="polite">{types[kind]} · {count}</small>
+ <small aria-live="polite">{types[kind]} {count}</small>
  {(error||saveError)&&<p role="alert">{L('기기 저장소를 확인해 주세요','Check device storage','ストレージを確認してください')}</p>}
- {!count&&<p>{L('결과가 없어요. 필터를 변경하거나 등록한 자막·메모를 확인하세요.','No matches. Check filters or imported tracks.','該当なし。条件や字幕を確認してください。')}</p>}
- {gaps.slice(0,max).map(v=><a className="muLine" key={v.id} href={href('home','os',{film:v.id},'scenes')}><span><Highlight terms={terms} text={recordText(v.title)}/><small>{v.date} · {v.id}</small></span>＋</a>)}
- {hits.slice(0,max).map(({c},i)=><div className="muCue" key={key(c)+i}><button className="muLine" onClick={()=>play(c)}><b>{Math.floor(c.sec/60)}:{String(c.sec%60).padStart(2,'0')}</b><span><Highlight terms={terms} text={c.text}/><small>{types[c.kind]} · <Highlight terms={terms} text={recordText(index.get(c.video)!.v.title)}/></small></span></button>
+ {!count&&<p>{L('조건을 바꿔보거나 저장한 자막과 메모를 확인해 주세요','No matches Check filters or imported tracks','該当なし。条件や字幕を確認してください')}</p>}
+ {gaps.slice(0,max).map(v=><a className="muLine" key={v.id} href={href('home','os',{film:v.id},'scenes')}><span><Highlight terms={terms} text={recordText(v.title)}/><small>{v.date} {v.id}</small></span>＋</a>)}
+ {hits.slice(0,max).map(({c},i)=><div className="muCue" key={key(c)+i}><button className="muLine" onClick={()=>play(c)}><b>{Math.floor(c.sec/60)}:{String(c.sec%60).padStart(2,'0')}</b><span><Highlight terms={terms} text={c.text}/><small>{types[c.kind]} <Highlight terms={terms} text={recordText(index.get(c.video)!.v.title)}/></small></span></button>
  <div className="muTools"><button className="muBtn" aria-pressed={marked.has(key(c))} onClick={()=>save(marked.has(key(c))?marks.filter(x=>key(x)!==key(c)):[c,...marks])}>{marked.has(key(c))?'★':'☆'} {types.saved}</button>{c.kind==='chapter'&&<CopyLink url={timeHref(c.video,c.sec)}/>}</div></div>)}
  {count>max&&<button className="muBtn" onClick={()=>more(max+20)}>+ {Math.min(20,count-max)}</button>}
  {film&&active&&<VideoModal video={film} startAt={active.sec} autoPlay onClose={()=>play(undefined)}/>}</>
@@ -129,20 +130,20 @@ function Recap({videos}:{videos:Video[]}){
   fail(false)
   try{canvas.current?.toBlob(blob=>{if(blob)saveFile('WAV-'+(period||'all')+'-'+names[slide]+'.png',blob);else fail(true)})}catch{fail(true)}
  }
- return <><div className="muTools"><select aria-label="Period" value={period} onChange={e=>choose(e.target.value)}><option value="">{all()}</option>{periods.map(p=><option key={p}>{p}</option>)}</select><button className="muBtn" onClick={poster}>↓ PNG · 9:16</button></div>
+ return <><div className="muTools"><select aria-label="Period" value={period} onChange={e=>choose(e.target.value)}><option value="">{all()}</option>{periods.map(p=><option key={p}>{p}</option>)}</select><button className="muBtn" onClick={poster}>↓ PNG 9:16</button></div>
  <div className="wavSplit"><canvas ref={canvas} width="1080" height="1920" style={{width:'100%',maxWidth:340,margin:'auto',borderRadius:16}} aria-label={names[slide]}/>
  <div><Tabs names={['Plum','Paper','Ocean']} active={theme} pick={paint}/>
  <Tabs names={names} active={slide} pick={move}/>
  <div className="muTools"><button className="muBtn" onClick={()=>move((slide+3)%4)}>{L('이전','Prev','前')}</button>{slide+1} / 4<button className="muBtn" onClick={()=>move((slide+1)%4)}>{L('다음','Next','次')}</button></div>
- <small>{info.map(x=>x.join(' · ')).join(' / ')}</small></div></div>
+ <small>{info.map(x=>x.join(' ')).join(' / ')}</small></div></div>
  <details><summary>{L('친구와 최애 취향 비교','Compare favorites','推しの一致度')}</summary>
- {wav.favorites.length?<><small>{L('현재 최애 번호만 포함 · 공통 인원 ÷ 양쪽 전체 고유 인원','Favorite IDs only · shared divided by distinct members','現在の推し番号のみ・共通人数÷合計人数（重複除外）')}</small>
+ {wav.favorites.length?<><small>{L('현재 최애 번호만 포함 공통 인원 ÷ 양쪽 전체 고유 인원','Favorite IDs only shared divided by distinct members','現在の推し番号のみ・共通人数÷合計人数（重複除外）')}</small>
  <div className="muTools"><input type="search" readOnly aria-label="My WAV code" value={code} onFocus={e=>e.target.select()}/><CopyLink url={code}/></div>
  <div className="muTools"><input type="search" maxLength={80} aria-label="Friend WAV code" placeholder="WAV1-12.20" value={peer} onChange={e=>enter(e.target.value)}/></div>
- {peer&&(valid?<p>{percent}% · {common.map(x=>nameFor(x)).join(' / ')||'—'}</p>:<p>{L('코드를 확인해 주세요','Check the code','コードを確認してください')}</p>)}</>:<p>{L('Feed에서 최애를 선택해 주세요','Select favorites in Feed','Feedで推しを選択')}</p>}</details>
+ {peer&&(valid?<p>{percent}% {common.map(x=>nameFor(x)).join(' / ')||'—'}</p>:<p>{L('코드를 확인해 주세요','Check the code','コードを確認してください')}</p>)}</>:<p>{L('Feed에서 최애를 선택해 주세요','Select favorites in Feed','Feedで推しを選択')}</p>}</details>
  <div className="muStats">{counts.map((n,i)=><div key={i}><small>{labels[i]}</small><strong>{n}</strong></div>)}</div>
- <p>{L('현재 남아 있는 기록의 등록일 기준 · 시청 영상 멤버 태그 상위 3명','Current records by mark date · Top 3 watched video tags','現在の記録の登録日別・視聴動画のタグ上位3人')}</p>
- {top.map(x=><span className="muTag" key={x.id}>{nameFor(x.id)} · {x.n}</span>)}{error&&<p>{L('저장 실패','Export failed','保存失敗')}</p>}</>
+ <p>{L('현재 남아 있는 기록의 등록일 기준 시청 영상 멤버 태그 상위 3명','Current records by mark date Top 3 watched video tags','現在の記録の登録日別・視聴動画のタグ上位3人')}</p>
+ {top.map(x=><span className="muTag" key={x.id}>{nameFor(x.id)} {x.n}</span>)}{error&&<p>{L('저장 실패','Export failed','保存失敗')}</p>}</>
 }
 function Discovery({videos,photos,cards,ready}:{videos:Video[],photos:Photo[],cards:Objekt[],ready:boolean}){
  const wav=useWav()
@@ -163,18 +164,18 @@ function Discovery({videos,photos,cards,ready}:{videos:Video[],photos:Photo[],ca
  const [active,open]=useState<Video>()
  const labels=[L('추천','For you','おすすめ'),'Video','Photo','Objekt']
  return <section className="muDiscovery">
- <div className="muTop"><strong>{L('나의 발견','Discover','見つける')}</strong><span>{L('새 기록','New','新着')} · {ready&&ledger&&!failed?fresh.length:'—'}</span></div>
- {!ready||failed||!ledger?<p role="status">{failed?L('기기 저장소 접근 실패 · 신규 집계를 중단했어요.','Storage unavailable. Tracking paused.','ストレージ利用不可・集計停止中'):L('전체 자료 확인 중 · 연결이 필요해요.','Waiting for complete online data.','全データの取得待ちです。')}</p>:
- <small>{new Date(ledger.started).toLocaleDateString()} · {L('첫 피드 방문 후 이 기기에 새로 들어온 미확인 자료','Unconfirmed additions since your first feed visit on this device','この端末での初回フィード表示以降の未確認追加分')}</small>}
+ <div className="muTop"><strong>{L('나의 발견','Discover','見つける')}</strong><span>{L('새 기록','New','新着')} {ready&&ledger&&!failed?fresh.length:'—'}</span></div>
+ {!ready||failed||!ledger?<p role="status">{failed?L('기기 저장소를 열지 못해 새 기록 집계를 멈췄어요','Storage unavailable Tracking paused','ストレージ利用不可・集計停止中'):L('전체 기록을 확인하려면 연결이 필요해요','Waiting for complete online data','全データの取得待ちです')}</p>:
+ <small>{new Date(ledger.started).toLocaleDateString()} {L('첫 피드 방문 후 이 기기에 새로 들어온 미확인 자료','Unconfirmed additions since your first feed visit on this device','この端末での初回フィード表示以降の未確認追加分')}</small>}
  <Tabs names={labels.map((s,i)=>i?s+' '+(ledger&&ready&&!failed?groups[i-1].length:'–'):s)} active={mode} pick={select}/>
- {mode===0?<><small>{L('미시청 영상 중 최애·시청 및 저장 기록·신규 여부를 반영해요.','Unwatched picks based on favorites, history, saves and new arrivals.','推し・視聴・保存履歴と新着から未視聴動画を提案します。')}</small>
+ {mode===0?<><small>{L('아직 안 본 영상 중에서 최애와 시청 기록, 저장한 영상, 새 영상 여부를 참고해 골라요','Unwatched picks based on favorites, history, saves and new arrivals','推し・視聴・保存履歴と新着から未視聴動画を提案します')}</small>
  <div className="muRail">{picks.map(({v,favorites,weight,saved,fresh})=><div key={v.id}>
- <small>{fresh?'NEW · ':''}{saved?'★ ':''}{favorites.length?favorites.slice(0,3).map(x=>nameFor(x)).join(' · '):weight?L('관심 멤버','Related members','関連メンバー'):L('미시청','Unwatched','未視聴')}</small>
+ <small>{fresh?'NEW ':''}{saved?'★ ':''}{favorites.length?favorites.slice(0,3).map(x=>nameFor(x)).join(' '):weight?L('관심 멤버','Related members','関連メンバー'):L('미시청','Unwatched','未視聴')}</small>
  <VideoCard video={v} open={()=>open(v)}/></div>)}</div>
- {!picks.length&&<p>{L('추천할 영상이 없어요.','No videos to recommend.','おすすめはありません。')}</p>}
+ {!picks.length&&<p>{L('추천할 영상이 없어요','No videos to recommend','おすすめはありません')}</p>}
  {active&&<VideoModal video={active} onClose={()=>open(undefined)}/>}</>:ready&&ledger&&!failed?<><div className="muTools">
  {wav.favorites.length>0&&<label><input type="checkbox" checked={fav} onChange={()=>only(!fav)}/> {L('최애만','Favorites only','推しのみ')}</label>}
- {rows.length>0&&<button className="muBtn" onClick={async()=>{try{setLedger(await updateLedger(keys,rows.map(identity)))}catch{fail(true)}}}>{L('필터 결과 모두 확인','Mark filtered results as seen','絞り込み結果を確認済みにする')} · {rows.length}</button>}</div>
+ {rows.length>0&&<button className="muBtn" onClick={async()=>{try{setLedger(await updateLedger(keys,rows.map(identity)))}catch{fail(true)}}}>{L('필터 결과 모두 확인','Mark filtered results as seen','絞り込み結果を確認済みにする')} {rows.length}</button>}</div>
  <Shelf key={mode+String(fav)} rows={rows}/></>:null}
  </section>
 }
@@ -205,14 +206,14 @@ export function PairYears({id,other,compare,year,choose}:{year:string;choose:(y:
  const max=Math.max(1,...trend.map(x=>x.n))
  return <div className="yearRecords">
  <Tabs names={[L('사진과 영상','Photos & videos','写真と動画'),'Photo','Video']} active={kind} pick={i=>{pick(i);choose('')}}/>
- <small>{L('지도는 영상만, 여기는 선택한 사진과 영상을 셉니다. 24인 단체는 제외하고 날짜가 있는 기록만 연도별로 나눴어요.','The map counts videos only. Here the chosen media exclude full-group records. Only dated entries appear by year.','地図は動画のみ。ここでは選んだ写真・動画から全員分を除き、日付のある記録だけを年別に表示します。')}</small>
+ <small>{L('지도는 영상만, 여기는 선택한 사진과 영상을 셉니다 24인 단체는 제외하고 날짜가 있는 기록만 연도별로 나눴어요','The map counts videos only Here the chosen media exclude full-group records Only dated entries appear by year','地図は動画のみ。ここでは選んだ写真・動画から全員分を除き、日付のある記録だけを年別に表示します')}</small>
  <div className="wavSplit"><div>
  <h3>{nameFor(id)} × {nameFor(other)}</h3>
- <button className="muBtn" aria-pressed={!year} onClick={()=>choose('')}>{all()} · {selected.length}</button>
+ <button className="muBtn" aria-pressed={!year} onClick={()=>choose('')}>{all()} {selected.length}</button>
  {trend.map(({y,n})=><button key={y} className="muBar" aria-pressed={year===y} onClick={()=>choose(year===y?'':y)}><span>{y}</span><i style={{width:100*n/max+'%'}}/><b>{n}</b></button>)}
- </div><div><h3>{nameFor(id)} · TOP 5 · {year||all()}</h3>
+ </div><div><h3>{nameFor(id)} TOP 5 {year||all()}</h3>
  {rank.slice(0,5).map(x=><button key={x.id} onClick={()=>compare(x.id)} className="muBar" aria-pressed={other===x.id}><span>{nameFor(x.id)}</span><i style={{width:100*x.n/(rank[0].n||1)+'%'}}/><b>{x.n}</b></button>)}</div></div>
- <p>{nameFor(id)} × {nameFor(other)} · {year||all()} · {rows.length}</p><Shelf key={id+other+kind+year} rows={rows}/></div>
+ <p>{nameFor(id)} × {nameFor(other)} {year||all()} {rows.length}</p><Shelf key={id+other+kind+year} rows={rows}/></div>
 }
 
 function Secret({videos}:{videos:Video[]}){
@@ -222,11 +223,11 @@ function Secret({videos}:{videos:Video[]}){
  const filtered=base.filter(v=>!who||(who==='fav'?v.members.some(x=>wav.favorites.includes(x)):v.members.some(x=>x===who)))
  const left=filtered.filter(v=>!inHistory(v,wav.watched))
  const rows=unseen?left:filtered
- return <><h3>SecretBase</h3><Tabs names={[all(),L('초기·시즌 미표기','Original / unmarked','初期・表記なし'),'Season 2']} active={season} pick={choose}/>
+ return <><h3>SecretBase</h3><Tabs names={[all(),L('초기 시즌 미표기','Original / unmarked','初期・表記なし'),'Season 2']} active={season} pick={choose}/>
  <div className="muTools"><select aria-label="SecretBase member" value={who} onChange={e=>set(e.target.value)}><option value="">{all()}</option>{!!wav.favorites.length&&<option value="fav">{L('최애','Favorites','推し')}</option>}{options()}</select>
- <label><input type="checkbox" checked={unseen} onChange={()=>toggle(!unseen)}/> {L('미시청','Unwatched','未視聴')} · {left.length}</label></div>
- <div className="sbPeople">{members.map(({id})=><button key={id} aria-pressed={who===id} onClick={()=>set(who===id?'':id)}><img src={portrait(id)} loading="lazy" alt=""/><span>{nameFor(id)}<small>{id} · {base.filter(v=>v.members.includes(id)).length}</small></span></button>)}</div>
- <p>{L('등록된 공식 영상','Indexed official videos','登録済み公式動画')} · {rows.length}</p>
+ <label><input type="checkbox" checked={unseen} onChange={()=>toggle(!unseen)}/> {L('미시청','Unwatched','未視聴')} {left.length}</label></div>
+ <div className="sbPeople">{members.map(({id})=><button key={id} aria-pressed={who===id} onClick={()=>set(who===id?'':id)}><img src={portrait(id)} loading="lazy" alt=""/><span>{nameFor(id)}<small>{id} {base.filter(v=>v.members.includes(id)).length}</small></span></button>)}</div>
+ <p>{L('등록된 공식 영상','Indexed official videos','登録済み公式動画')} {rows.length}</p>
  <Shelf key={who+season+String(unseen)} rows={rows}/></>
 }
 
@@ -248,17 +249,17 @@ function Timeline({videos,photos,cards}:{videos:Video[],photos:Photo[],cards:Obj
  <input type="date" aria-label="Archive date" max={today} value={date} onChange={e=>update(e.target.value)}/>
  <button className="muBtn" disabled={!next} onClick={()=>next&&update(next)}>{L('다음','Next','次')}</button>
  <button className="muBtn" onClick={()=>update(today)}>{L('오늘','Today','今日')}</button>
- <select aria-label="Release" value="" onChange={e=>update(e.target.value)}><option value="" disabled>{L('발매일로 이동','Go to release','発売日に移動')}</option>{releases.filter(r=>validDay(r.date)&&r.date<=today).map(r=><option key={r.id} value={r.date}>{r.date} · {recordText(r.title)}</option>)}</select></div>
+ <select aria-label="Release" value="" onChange={e=>update(e.target.value)}><option value="" disabled>{L('발매일로 이동','Go to release','発売日に移動')}</option>{releases.filter(r=>validDay(r.date)&&r.date<=today).map(r=><option key={r.id} value={r.date}>{r.date} {recordText(r.title)}</option>)}</select></div>
  <Tabs names={[L('당일','Day','当日'),L('월초부터','Month to date','月初から'),L('이날까지','Through date','累計')]} active={mode} pick={pick}/>
  <div className="rewindHero"><small>TIME MACHINE　/　{from||'ORIGIN'} — {date}</small><h3>{visible.length} / 24　{L('공개 멤버','Revealed','公開済み')}</h3>
  <div className="rewindCast">{members.map(m=><button key={m.id} disabled={m.reveal>date} title={m.reveal>date?m.id:nameFor(m.id)} aria-pressed={active===m.id} onClick={()=>focus(active===m.id?'':m.id)}>{m.id}</button>)}</div>
- <small>{L('멤버 번호로 영상·사진·Objekt를 필터링해요. 날짜 미상 자료는 제외해요.','Select a member to filter media and cards. Undated records excluded.','番号で動画・写真・カードを絞り込み。日付不明は除外。')}</small></div>
+ <small>{L('멤버 번호로 영상과 사진, Objekt를 찾아요 날짜를 모르는 기록은 뺐어요','Select a member to filter media and cards Undated records excluded','番号で動画・写真・カードを絞り込み。日付不明は除外')}</small></div>
  <div className="muTools"><button className="muBtn" onClick={()=>focus('')}>{active?nameFor(active as MemberId)+' ×':all()}</button>
  {!!groups[0].length&&<a className="muBtn" href={href('media','tv',{custom:'1',cast:active,from,to:date,old:'1'})}>▶ WAV TV</a>}
  <a href={href('home','os',{date,through:mode===2?'1':'0'},'time')}>{L('해당일 기록실','Date archive','日付別記録')}</a></div>
- <Tabs names={['Video','Photo','Objekt',L('음반','Releases','音盤'),L('일정','Events','日程')].map((x,i)=>x+' · '+[...groups,albums,activity][i].length)} active={kind} pick={select}/>
- {kind<3?<Shelf key={date+mode+active+kind} rows={groups[kind]}/>:kind===3?albums.map(r=><a className="muLine" href={r.source} target="_blank" rel="noreferrer" key={r.id}><span>{recordText(r.title)}<small>{r.artist} · {r.date}</small></span></a>):activity.map(r=><ActivityLine item={r} key={r.id}/>)}
- {kind>=3&&!(kind===3?albums:activity).length&&<p>{L('해당 기간에 기록이 없어요.','No records in this range.','この期間の記録はありません。')}</p>}</>
+ <Tabs names={['Video','Photo','Objekt',L('음반','Releases','音盤'),L('일정','Events','日程')].map((x,i)=>x+' '+[...groups,albums,activity][i].length)} active={kind} pick={select}/>
+ {kind<3?<Shelf key={date+mode+active+kind} rows={groups[kind]}/>:kind===3?albums.map(r=><a className="muLine" href={r.source} target="_blank" rel="noreferrer" key={r.id}><span>{recordText(r.title)}<small>{wording(r.artist)} {r.date}</small></span></a>):activity.map(r=><ActivityLine item={r} key={r.id}/>)}
+ {kind>=3&&!(kind===3?albums:activity).length&&<p>{L('해당 기간에 기록이 없어요','No records in this range','この期間の記録はありません')}</p>}</>
 }
 
 function Panel({tab}:{tab:number}){
@@ -281,25 +282,25 @@ function Panel({tab}:{tab:number}){
  const changes=(wav.changes||[]).filter(x=>lookup.has(x.id))
  const rows=group.filter(r=>kind===0?!wav.owned[r.id]:kind===1?wav.wish[r.id]&&!wav.owned[r.id]:kind===3?(wav.copies?.[r.id]||1)>1:wav.owned[r.id]).sort(newest)
  return <><div className="muTools"><select aria-label="Member" value={filter} onChange={e=>set(e.target.value)}><option value="">{all()}</option>{options()}</select>
- <select aria-label="Season" value={season} onChange={e=>change(e.target.value)}><option value="">Season · {all()}</option>{[...new Set(objekts.map(x=>x.season))].map(s=><option key={s}>{s}</option>)}</select>
- <select aria-label="Class" value={klass} onChange={e=>grade(e.target.value)}><option value="">Class · {all()}</option>{[...new Set(objekts.map(x=>x.klass))].map(s=><option key={s}>{s}</option>)}</select></div>
- <p>{L('소장','Owned','所持')} {owned} / {group.length} · {group.length?(100*owned/group.length).toFixed(1)+'%':'—'}</p><progress max={group.length||1} value={owned}/>
- <Tabs names={[L('미보유','Missing','未所持'),L('미보유 위시','Wanted','未所持の希望'),L('소장','Owned','所持'),L('중복','Duplicates','重複'),L('수량 기록','History','履歴')]} active={kind} pick={pick}/><div className="muTools"><span>{L('총 수량','Total copies','合計')} {owned+extras} · {L('여분','Extra','余分')} {extras}</span><a href={href('my','trade')}>{L('교환 매칭','Match trades','交換候補')}</a></div>
- {kind===4?<><small>{L('수량 변경 기록 · 최근 300건 기준','Based on last 300 changes','直近300件の変更履歴')} · {changes.length}</small>
+ <select aria-label="Season" value={season} onChange={e=>change(e.target.value)}><option value="">Season {all()}</option>{[...new Set(objekts.map(x=>x.season))].map(s=><option key={s}>{s}</option>)}</select>
+ <select aria-label="Class" value={klass} onChange={e=>grade(e.target.value)}><option value="">Class {all()}</option>{[...new Set(objekts.map(x=>x.klass))].map(s=><option key={s}>{s}</option>)}</select></div>
+ <p>{L('소장','Owned','所持')} {owned} / {group.length} {group.length?(100*owned/group.length).toFixed(1)+'%':'—'}</p><progress max={group.length||1} value={owned}/>
+ <Tabs names={[L('미보유','Missing','未所持'),L('미보유 위시','Wanted','未所持の希望'),L('소장','Owned','所持'),L('중복','Duplicates','重複'),L('수량 기록','History','履歴')]} active={kind} pick={pick}/><div className="muTools"><span>{L('총 수량','Total copies','合計')} {owned+extras} {L('여분','Extra','余分')} {extras}</span><a href={href('my','trade')}>{L('교환 매칭','Match trades','交換候補')}</a></div>
+ {kind===4?<><small>{L('수량 변경 기록 최근 300건 기준','Based on last 300 changes','直近300件の変更履歴')} {changes.length}</small>
  {changes.map((x,i)=><div key={i} className="muLine"><span>{recordText(lookup.get(x.id)!.title)}<small>{new Date(x.at).toLocaleString()}</small></span><b>{L('이전','Prev.','前')} {x.before}　{L('현재','Now','現在')} {x.after}</b></div>)}</>:<Shelf key={[filter,season,klass,kind].join()} rows={rows}/>}</>
  }
  if(tab===3)return <Suspense fallback={<p>…</p>}><Chemistry initialLeft={wav.favorites[0]}/></Suspense>
  if(tab===6)return <Timeline videos={videos} photos={photos} cards={objekts}/>
  if(tab===5)return <Secret videos={videos}/>
  const rows=kind===0?videos.filter(x=>match(x)&&x.kind==='signal'&&!inHistory(x,wav.watched)):kind===1?photos.filter(match).sort(newest):kind===2?objekts.filter(match).sort(newest):videos.filter(x=>match(x)&&x.kind==='fancam')
- return <><details open={editing} onToggle={e=>edit(e.currentTarget.open)}><summary>{L('MY WAV 최애 설정','MY WAV favorites','MY WAV 推し設定')} · {wav.favorites.map(x=>nameFor(x)).join(' / ')||all()}</summary>
+ return <><details open={editing} onToggle={e=>edit(e.currentTarget.open)}><summary>{L('MY WAV 최애 설정','MY WAV favorites','MY WAV 推し設定')} {wav.favorites.map(x=>nameFor(x)).join(' / ')||all()}</summary>
  <div className="muPeople">{members.map(m=><button key={m.id} aria-pressed={wav.favorites.includes(m.id)} onClick={()=>toggleFavorite(m.id)}><img src={portrait(m.id)} alt="" loading="lazy"/>{nameFor(m.id)}</button>)}</div></details>
  <Discovery videos={videos} photos={photos} cards={objekts} ready={!status}/>
  <strong>{L("최애 피드","Favorite feed","推しフィード")}</strong>
  <div className="muTools"><label>{L('공개일 기준','Released since','公開日以降')} <input type="date" max={today} value={since} onChange={e=>{after(e.target.value);write('feed.since',e.target.value)}}/></label>
  {since&&<button className="muBtn" onClick={()=>{after('');write('feed.since','')}}>{all()} ×</button>}</div>
  <Tabs names={[L('미시청 SIGNAL','Unwatched SIGNAL','未視聴 SIGNAL'),'Photo','Objekt',L('직캠','Fancam','チッケム')]} active={kind} pick={pick}/>
- <p>{status?L('일부 데이터만 표시 중','Partial data','一部データを表示中'):L('최신순','Newest first','新着順')} · {rows.length}</p><Shelf key={since+kind+wav.favorites.join()} rows={rows}/></>
+ <p>{status?L('일부 데이터만 표시 중','Partial data','一部データを表示中'):L('최신순','Newest first','新着順')} {rows.length}</p><Shelf key={since+kind+wav.favorites.join()} rows={rows}/></>
 }
 function Tabs({names,active,pick}:{names:string[],active:number,pick:(i:number)=>void}){
  return <div className="muTools">{names.map((s,i)=><button key={s} className="muBtn" aria-pressed={active===i} onClick={()=>pick(i)}>{s}</button>)}</div>

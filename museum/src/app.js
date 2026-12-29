@@ -103,7 +103,7 @@ function headerMarkup(inside) {
   const codes = ['KO','EN','JA']
   const names = ['한국어','English','日本語']
   const locales = languages.map((lang,index) =>
-    `<button type="button" data-language="${lang}" lang="${lang}" aria-label="${codes[index]} · ${names[index]}" aria-pressed="${lang===language}">${codes[index]}</button>`
+    `<button type="button" data-language="${lang}" lang="${lang}" aria-label="${codes[index]} ${names[index]}" aria-pressed="${lang===language}">${codes[index]}</button>`
   ).join('')
   return `
     ${anchor('entrance','<span class="wordmark-mark" aria-hidden="true"></span><span>THE 24TH ROOM</span>','wordmark','lang="en"')}
@@ -153,7 +153,7 @@ function entrance() {
           ${entranceMark?`<img class="lobby-emblem" src="${getFile('media/triples-mark.webp')}" width="264" height="440" alt="" aria-hidden="true" decoding="async" fetchpriority="low">`:''}
         </div>
         <h1 class="lobby-title" tabindex="-1" lang="en"><span>The 24th</span><em>Room</em></h1>
-        <p class="lobby-slogan" lang="en">24 Girls · 24 Worlds · One Universe</p>
+        <p class="lobby-slogan" lang="en">24 Girls 24 Worlds One Universe</p>
         <div class="lobby-links">
           ${anchor(last?.id || 's01',`${last?t.resume:t.enter}<span class="door-line" aria-hidden="true"></span>`,'button button-entry')}
           ${anchor('map',t.map,'text-link')}
@@ -212,7 +212,7 @@ function plan(message = '') {
       </div>
       <div class="plan-portrait">
         ${anchor(selected.id,portraitPicture(selected.id,context,'(max-width: 700px) 64px, 104px'),'plan-portrait-print')}
-        <div><p>${selected.code} · ${esc(selected.name[language])}</p>
+        <div><p>${selected.code} ${esc(selected.name[language])}</p>
           ${portraitLink(context,selected.id)}</div>
       </div>
       <details class="plan-list">
@@ -240,7 +240,7 @@ function photographCredit(photo) {
   if (!photo) return ''
   return `<details class="photo-credit">
     <summary>${t.source}</summary>
-    <p><a href="${esc(photo.source)}" target="_blank" rel="noopener noreferrer">${esc(photo.author)}</a> · <a href="${esc(photo.licenseUrl)}" target="_blank" rel="noopener noreferrer">${esc(photo.license)}</a><br>
+    <p><a href="${esc(photo.source)}" target="_blank" rel="noopener noreferrer">${esc(photo.author)}</a> <a href="${esc(photo.licenseUrl)}" target="_blank" rel="noopener noreferrer">${esc(photo.license)}</a><br>
     <span lang="en">${esc(photo.event)}</span><br>${t.converted}</p>
   </details>`
 }
@@ -337,7 +337,7 @@ function roomRail(room) {
 }
 
 function updateTitle(room, page, title = '') {
-  const prefix = room ? `${room.code} · ${room.title}` : page === 'map' ? t.map : page === 'ending' ? t.endingTitle : title
+  const prefix = room ? `${room.code} ${room.title}` : page === 'map' ? t.map : page === 'ending' ? t.endingTitle : title
   document.title = prefix ? `${prefix} / THE 24TH ROOM` : 'THE 24TH ROOM'
 }
 
@@ -658,7 +658,7 @@ dialog.addEventListener('close',() => {
 
 function openCredits(opener) {
   openOverlay(t.presskit,`<div class="credits-body"><p>${t.fan}</p>
-    <p lang="en">THE 24TH ROOM · CREATED BY @bbangshion</p>
+    <p lang="en">THE 24TH ROOM CREATED BY @bbangshion</p>
     <ul><li><a href="${officialProfile}" target="_blank" rel="noopener noreferrer">${t.official}</a></li>
     <li><a href="${officialDiscography}" target="_blank" rel="noopener noreferrer">tripleS Discography</a></li>
     <li><a href="${andlessDayTwo}" target="_blank" rel="noopener noreferrer">${t.andlessSource}</a></li></ul></div>`,opener)

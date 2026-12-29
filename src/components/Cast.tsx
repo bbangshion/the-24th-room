@@ -26,7 +26,7 @@ export function Cast({video,full=false,pinned}:{video:Credits;full?:boolean;pinn
   const basis=video.memberBasis==='description'?copy('설명란 태그','Description tags','概要欄タグ'):
     video.memberBasis==='episode'?copy('회차별 기록','Episode credits','各回の記録'):
     video.memberBasis==='official'?copy('공식 자료','Official source','公式資料'):undefined
-  if(!ids.length&&!full&&video.tagged?.length)return <div className="wavCast pending">{copy('언급만 확인','Mention only','言及のみ')} · {memberNames(video.tagged)}</div>
+  if(!ids.length&&!full&&video.tagged?.length)return <div className="wavCast pending">{copy('언급만 확인','Mention only','言及のみ')} {memberNames(video.tagged)}</div>
   if(!ids.length){
     const status=video.descriptionState==='none'?copy('개별 태그 없음','No member tags','個人タグなし'):
       video.descriptionState==='roster'?copy('전체 명단만 표기','Full roster only','全員の一覧のみ'):
@@ -35,11 +35,11 @@ export function Cast({video,full=false,pinned}:{video:Credits;full?:boolean;pinn
     return <div className="wavCast pending">{status}</div>
   }
   return <div className="wavCast">
-    {!full&&<button type="button" aria-expanded={open} onClick={()=>set(!open)} aria-label={label+' · '+memberNames(ids)}>
+    {!full&&<button type="button" aria-expanded={open} onClick={()=>set(!open)} aria-label={label+' '+memberNames(ids)}>
       <Faces members={ids}/><span>{title?label:ids.length<3?ids.map(id=><span className="castName" key={id}>{nameFor(id)}</span>):ids.length===24?'tripleS':copy('출연 '+ids.length+'명',ids.length+' members',ids.length+'人出演')}</span>
       <b aria-hidden>{open?'−':'＋'}</b></button>}
     {(open||full)&&<div className="wavCredits">
-      <div>{label} · {ids.length}{basis&&<span>{basis}</span>}{video.memberBasis==='explorer'&&<a href="https://chemiexplorer.com/" rel="noreferrer" target="_blank">Chemi Explorer</a>}</div>
+      <div>{label} {ids.length}{basis&&<span>{basis}</span>}{video.memberBasis==='explorer'&&<a href="https://chemiexplorer.com/" rel="noreferrer" target="_blank">Chemi Explorer</a>}</div>
       {ids.map(id=><a key={id} href={href('members',id)}><Face id={id}/><span><small>{id}</small>{nameFor(id)}</span></a>)}
       {ids.length===2&&<a className="wavDuo" href={href('media','all',{member:ids[0],with:ids[1],duet:'1'})}>{copy('두 명만 태그된 영상','Only these two','この2人だけの動画')}</a>}
       {ids.length===2&&<a className="wavDuo" href={href('lab','chemistry',{left:ids[0],right:ids[1]})}>{copy('케미 지도','Pair map','ケミマップ')}</a>}

@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import {Cast} from '../../components/Cast'
 import {useScreenCredits} from '../../components/useScreenCredits'
 import '../../i18n/v7-copy'
@@ -174,7 +175,7 @@ export function EraJournal() {
       const edition=eraIndex.get(id)!
       const chapter=edition.records.find(row=>row.id===record.last)
       const seen=edition.records.filter(row=>record.seen.includes(row.id)).length
-      return <li key={id}><a href={eraRoute(id,chapter?.id)}><span><strong>{edition.title}</strong>{chapter?' '+entryTitle(chapter.title):''}</span>
+      return <li key={id}><a href={eraRoute(id,chapter?.id)}><span><strong>{wording(edition.title)}</strong>{chapter?' '+entryTitle(chapter.title):''}</span>
         <span>{seen} / {edition.records.length}</span></a></li>
     })}</ul>:<Empty>{t('아직 열어본 활동기가 없어요')}</Empty>}
   </section>
@@ -187,17 +188,17 @@ export default function EraReplay({query}:{query:URLSearchParams}) {
   if (view==='guide')return <FirstVisit/>
   return <div className="era-replay">
     <div className="era-banner">
-      <div><Eyebrow>{edition.kicker}</Eyebrow><h2>{edition.title}</h2><p>{entryTitle(edition.intro)}</p>
+      <div><Eyebrow>{edition.kicker}</Eyebrow><h2>{wording(edition.title)}</h2><p>{entryTitle(edition.intro)}</p>
         <TextLink href={href('archive','era',{view:'guide'})}>{t('입덕 가이드로 이동')}</TextLink></div>
       <a className="era-cover" href={edition.artworkSource} target="_blank" rel="noopener noreferrer">
         <LazyImage src={edition.artwork} alt={t('{0} 앨범 표지',edition.title)} label={edition.title} aspect="1"/>
       </a>
     </div>
     <nav className="era-editions" aria-label={t('활동기 선택')}>{eras.map(row=>
-      <a href={eraRoute(row.id)} key={row.id} aria-current={row.id===edition.id?'page':undefined}><small>{row.kicker}</small><strong>{row.title}</strong></a>)}</nav>
+      <a href={eraRoute(row.id)} key={row.id} aria-current={row.id===edition.id?'page':undefined}><small>{row.kicker}</small><strong>{wording(row.title)}</strong></a>)}</nav>
     {edition.columns && <div className="era-columns">{edition.columns.map(id=>{
       const unit=dimensionIndex.get(id)
-      return unit && <a href={href('archive','dimensions',{dimension:id})} key={id}><strong>{unit.title}</strong><span>{memberNames(unit.members)}</span></a>
+      return unit && <a href={href('archive','dimensions',{dimension:id})} key={id}><strong>{wording(unit.title)}</strong><span>{memberNames(unit.members)}</span></a>
     })}</div>}
     <nav className="tabs" aria-label="ERA REPLAY">
       <a href={eraRoute(edition.id)} aria-current={active==='timeline'?'page':undefined}>{t('활동기 다시 보기')}</a>

@@ -12,7 +12,7 @@ const groupName = (section,axis,ctx)=>axis==='member'?ownerLabel(section.id,ctx)
 const allowedQualities={standard:1.5,high:2,performance:1,battery:1,reduced:1.25}
 
 function sheet(ctx,index,axis,selected) {
-  const entries=index.axes[axis].map(group=>[group.id,groupName(group,axis,ctx)+' · '+countLabel(group.count,ctx)])
+  const entries=index.axes[axis].map(group=>[group.id,groupName(group,axis,ctx)+' '+countLabel(group.count,ctx)])
   return select('sector',ctx.o.approach,entries,selected)
 }
 
@@ -159,7 +159,7 @@ export async function mount(host,ctx,mode,parts) {
   }
   function loadFocus() {
     focusVersion++
-    position.textContent=groupName(labelPanel(focusIndex),axis,ctx)+' · '+(focusIndex-labelPanel(focusIndex).start+1)+' / '+(labelPanel(focusIndex).end-labelPanel(focusIndex).start+1)
+    position.textContent=groupName(labelPanel(focusIndex),axis,ctx)+' '+(focusIndex-labelPanel(focusIndex).start+1)+' / '+(labelPanel(focusIndex).end-labelPanel(focusIndex).start+1)
     drawList()
     readTiles()
   }
@@ -347,7 +347,7 @@ export async function mount(host,ctx,mode,parts) {
       if (signal.aborted || run!==jumpRun || place!==focusVersion) return
       if(!match){stateOut.textContent=o.missing;return}
       focus(match.index,{move:true})
-      stateOut.innerHTML=frameLink(ctx,match.ref,o.open+' · '+match.code)
+      stateOut.innerHTML=frameLink(ctx,match.ref,o.open+' '+match.code)
     } catch {
       if (!signal.aborted && run===jumpRun) stateOut.textContent=o.failed
     }

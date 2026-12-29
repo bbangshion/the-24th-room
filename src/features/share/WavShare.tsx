@@ -1,3 +1,4 @@
+import './captions'
 import { Copy,Download,Link,Upload } from 'lucide-react'
 import { useMemo,useState } from 'react'
 import { cabinet } from '../../../museum/src/museum/store.js'

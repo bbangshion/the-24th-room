@@ -78,7 +78,7 @@ export function plan(room: Room, theme?: MemberTheme): Spot[] {
     return members.map((m, i) =>
       spot(
         m.id,
-        m.id + ' ' + m.ko + (suites.has(m.id) ? ' · 입장' : ' · 준비 중'),
+        m.id + ' ' + m.ko + (suites.has(m.id) ? ' 입장' : ' 준비 중'),
         i < 12 ? -1.05 : 1.05,
         7.68 - (i % 12) * 1.4,
       ),

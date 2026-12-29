@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import { seats } from './arenaSeats'
 import atlas from './andless.json'
 
@@ -57,6 +58,6 @@ export function suggest(d: MomentState) {
   return {
     m,
     label:
-      (pinned ? '남긴 순간 보기' : '이어보기') + ' · ' + m.seat + ' · ' + clock(m.seconds) + '  ' + m.title,
+      (pinned ? '남긴 순간 보기' : '이어보기') + ' ' + wording(m.seat) + ' ' + clock(m.seconds) + '  ' + wording(m.title),
   }
 }

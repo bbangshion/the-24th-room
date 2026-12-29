@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import type { StartPoint, WalkStart } from './arenaWalk'
 import { arrivalMs, arrivalPhase, walkLabels, gates, entrance } from './arenaPath'
 import { SeatPlan } from './SeatPlan'
@@ -87,7 +88,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
   function saveMoment() {
     const seconds = play.capture()
     if (!program || seconds == null || !Number.isFinite(seconds) || seconds < 0 || seconds >= 86400) {
-      report({ text: '재생 시각을 확인한 뒤 다시 눌러 주세요.' })
+      report({ text: '재생 시각을 확인한 뒤 다시 눌러 주세요' })
       return
     }
     const m: Moment = {
@@ -105,16 +106,16 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
     m.pinned = prev?.pinned
     const ok = commit((d) => ({ moments: [m, ...slips(d).filter((x) => !same(x))] }))
     if (!ok) {
-      report({ text: '저장할 수 없어요. 기기 저장 공간을 확인해 주세요.' })
+      report({ text: '저장하지 못했어요 기기에 여유 공간이 있는지 확인해 주세요' })
       return
     }
     report({
-      text: clock(m.seconds) + (prev ? ' · 이 순간을 갱신했어요' : ' · 내 방에 남겼어요'),
+      text: clock(m.seconds) + (prev ? ' 이 순간을 갱신했어요' : ' 내 방에 남겼어요'),
       undo: () => {
         const ok = commit((d) => ({
           moments: slips(d).flatMap((x) => (x === m ? (prev ? [prev] : []) : [x])),
         }))
-        report(ok ? undefined : { text: '취소를 저장하지 못했어요.' })
+        report(ok ? undefined : { text: '취소를 저장하지 못했어요' })
       },
     })
   }
@@ -158,7 +159,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
     const ref = findSpot(m)
     if (!ref) {
       open('stage')
-      setNotice('기록한 영상을 찾을 수 없어요. 기록은 그대로 두었어요.')
+      setNotice('영상은 찾을 수 없지만 기록은 남겨뒀어요')
       return
     }
     stopAll()
@@ -238,7 +239,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
     )
     v.addEventListener(
       'error',
-      () => setNotice('재생할 수 없는 파일이에요. 시청 종료 후 다른 영상을 선택해 주세요.'),
+      () => setNotice('이 파일은 재생할 수 없어요 시청을 마친 뒤 다른 영상을 골라주세요'),
       options,
     )
     v.addEventListener('volumechange', () => setSilent(v.muted || !v.volume), options)
@@ -254,7 +255,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
     v.src = src
     void v.play().catch(() => {
       if (events.signal.aborted || v.error) return
-      setNotice('화면의 재생 버튼을 눌러 주세요.')
+      setNotice('화면의 재생 버튼을 눌러 주세요')
     })
     return () => {
       events.abort()
@@ -311,7 +312,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
               search('')
             }}
           >
-            {programs[i].extended ? '세로 직캠 포함' : '기본'} · {programs[i].ids.length}
+            {programs[i].extended ? '세로 직캠 포함' : '기본'} {programs[i].ids.length}
           </button>
         ))}
       </div>
@@ -340,10 +341,10 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
       </button>
       {pos && resume >= 0 && (
         <button className="arFull" onClick={() => launch(resume, pos.seconds, true)}>
-          이어보기 · {clip(pos.video).title}　{stamp(pos.seconds)}
+          이어보기 {wording(clip(pos.video).title)}　{stamp(pos.seconds)}
         </button>
       )}
-      {pos && resume < 0 && <p>저장된 영상이 목록에 없어요. 다른 무대를 선택해 주세요.</p>}
+      {pos && resume < 0 && <p>저장한 영상이 목록에 없어요 다른 무대를 골라주세요</p>}
     </>
   )
   const [dim, lower] = useState(last?.dim ?? false)
@@ -595,7 +596,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
           <div className="arFlat">
             <span>tripleS　/　2026 WORLD TOUR</span>
             <i>ANDLESS</i>
-            <span>SEOUL · DAY {day}　/　2D 관람</span>
+            <span>SEOUL DAY {day}　/　2D 관람</span>
           </div>
         ) : (
           !ready && (
@@ -669,9 +670,9 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
         ) : trip ? (
           <div className="arWalkInfo">
             <div>
-              <b role="status">{zone || '통로 진입 중'}</b>
-              <small className="arTouch">왼쪽 이동 · 오른쪽 시선</small>
-              <small className="arKeys">WASD 이동 · Shift 빠르게 · 드래그 시선</small>
+              <b role="status">{wording(zone) || '통로 진입 중'}</b>
+              <small className="arTouch">왼쪽으로 이동하고 오른쪽으로 둘러보세요</small>
+              <small className="arKeys">WASD 이동 Shift 빠르게 드래그 시선</small>
             </div>
             <div className="arBar">
               <button onClick={() => open('seat')}>위치 이동</button>
@@ -754,7 +755,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
                       number +
                       ' — ' +
                       program.ids.length +
-                      '　·　' +
+                      ' ' +
                       (clip(id).member || clip(id).unit)
                     : 'SEOUL　/　DAY ' + day}
                 </small>
@@ -810,7 +811,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
             <div className="arBar">
               <button onClick={() => open('seat')}>
                 <Armchair size={16} />
-                {free ? '자유 관람' : seats[seat].name}
+                {free ? '자유 관람' : wording(seats[seat].name)}
               </button>
               {media ? (
                 <>
@@ -885,7 +886,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
                 {!two && (
                   <button className="arFull arWalk" disabled={!ready} onClick={() => explore(1)}>
                     <span>공연장 걷기</span>
-                    <small>게이트 · 계단 · 플로어</small>
+                    <small>게이트 계단 플로어</small>
                   </button>
                 )}
                 <div className="arBar">
@@ -900,7 +901,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
                   {cycle}
                 </div>
                 <div className="arRow">
-                  <span className="arChoice">{two ? '2D 관람' : '오프닝 효과 · 2.8초'}</span>
+                  <span className="arChoice">{two ? '2D 관람' : '오프닝 효과 2.8초'}</span>
                   {soundSwitch}
                 </div>
                 {options}
@@ -911,7 +912,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
                   </button>
                 </div>
                 <Moments watch={replay} />
-                <small className="arCredit">THE IDOL × Nikon　/　YouTube · 광고가 나올 수 있어요.</small>
+                <small className="arCredit">THE IDOL × Nikon 영상은 YouTube 광고가 나올 수 있어요</small>
               </>
             ) : sheet === 'stage' ? (
               <>
@@ -925,8 +926,8 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
                 </div>
                 <p>
                   {all
-                    ? '선택한 목록부터 네 목록을 한 바퀴 돌아요. 중복 제외를 켜도 같은 곡의 다른 앵글은 남겨요.'
-                    : '한 목록을 순서대로 재생해요. 아래에서 곡을 고르면 그 지점부터 시작해요.'}
+                    ? '고른 목록부터 네 목록을 차례로 돌아요 중복을 빼도 다른 각도에서 담은 무대는 남겨둬요'
+                    : '한 목록을 순서대로 틀어요 보고 싶은 곡을 고르면 그 무대부터 시작해요'}
                 </p>
                 {all && (
                   <div className="arFlow">
@@ -934,7 +935,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
                       .map((_, n) => programs[(index + n) % programs.length])
                       .map((v) => (
                         <span key={v.id}>
-                          D{v.day} · {v.ids.length}
+                          D{v.day} {v.ids.length}
                         </span>
                       ))}
                   </div>
@@ -957,8 +958,8 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
                   }}
                 />
                 <small className="arCredit">
-                  YouTube는 중앙 영상과 곡별 조명으로, 기기 영상은 세 화면과 영상 색 조명으로 보여요. 파일은
-                  전송하지 않아요.
+                  YouTube는 중앙 영상과 곡별 조명으로, 기기 영상은 세 화면과 영상 색 조명으로 보여요 파일은
+                  전송하지 않아요
                 </small>
                 <label className="arFind">
                   <input
@@ -987,9 +988,9 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
                       >
                         <span>{twoDigits(i + 1)}</span>
                         <span>
-                          <b>{info.title}</b>
+                          <b>{wording(info.title)}</b>
                           <small>
-                            {info.member ? info.member + ' · 세로 직캠 · ' : ''}
+                            {info.member ? info.member + ' 세로 직캠 ' : ''}
                             {info.unit}
                             {i === selection.opening ? '　/　오프닝' : ''}
                           </small>
@@ -999,10 +1000,10 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
                     )
                   })}
                 </div>
-                <p className="arEmpty">해당 무대가 없어요. 다른 검색어나 회차를 골라 주세요.</p>
+                <p className="arEmpty">찾는 무대가 없다면 검색어나 회차를 바꿔보세요</p>
                 <p>
-                  원본 재생목록을 기준으로 정리했어요. 일부 영상은 공개 설정에 따라 YouTube에서만 볼 수
-                  있어요.
+                  원본 재생목록을 기준으로 정리했어요 일부 영상은 공개 설정에 따라 YouTube에서만 볼 수
+                  있어요
                 </p>
               </>
             ) : sheet === 'seat' ? (
@@ -1045,15 +1046,15 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
                       </button>
                     </div>
                     <p>
-                      G1·G8 앞 계단으로 내려가면 중층 조정석이에요. B2 계단을 끝까지 오르면 171번에 앉을 수
-                      있어요.
+                      G1 G8 앞 계단으로 내려가면 중층 조정석이에요 B2 계단을 끝까지 오르면 171번에 앉을 수
+                      있어요
                     </p>
                   </div>
                 )}
                 <SeatPlan active={free || trip ? -1 : seat} sit={sit} />
                 <small>
-                  회색 구역과 G1~G8은 장충체육관 도면을 참고했어요. 다섯 관람 위치와 입장 경로는 사진을
-                  바탕으로 구성한 가상 시야예요.
+                  회색 구역과 G1~G8은 장충체육관 도면을 참고했어요 다섯 관람 위치와 입장 경로는 사진을
+                  바탕으로 구성한 가상 시야예요
                 </small>
                 {corridor}
                 {seats.map((s, i) => (
@@ -1078,12 +1079,12 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
                       closeSheet()
                     }}
                   >
-                    자유 관람 · 드래그로 무대 둘러보기
+                    자유 관람 드래그로 무대 둘러보기
                   </button>
                 )}
                 <p>
-                  자유 관람은 좌우로 돌고 위아래로 높이를 맞춰요. PC에서는 화면을 선택한 뒤 방향키와 WASD를
-                  사용하세요. VIP와 1층은 가상 위치예요.
+                  자유 관람은 좌우로 돌고 위아래로 높이를 맞춰요 PC에서는 화면을 선택한 뒤 방향키와 WASD를
+                  사용하세요 VIP와 1층은 가상 위치예요
                 </p>
                 <a
                   href="https://www.sisul.or.kr/open_content/jangchung/guidance/seat.jsp"
@@ -1098,11 +1099,11 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
                 <div className="arBar">{soundSwitch}</div>
                 {!two && (
                   <button className="arFull" aria-pressed={ripple} onClick={() => reactToWave(!ripple)}>
-                    객석 파도 응원 · 가상 연출 {ripple ? 'ON' : 'OFF'}
+                    객석 파도 응원 가상 연출 {ripple ? 'ON' : 'OFF'}
                   </button>
                 )}
                 {!two && ripple && (
-                  <p>응원봉을 흔들면 무대 앞줄부터 차례로 빛이 번져요. 모션 감소 설정에서는 정지해요.</p>
+                  <p>응원봉을 흔들면 앞줄부터 빛이 번져요 모션 감소를 켜면 움직임이 멈춰요</p>
                 )}
                 <div className="arBar">
                   {moods.map((m, i) => (
@@ -1133,7 +1134,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
                       ))}
                     </div>
                     <p>
-                      최고 화질은 배터리를 더 사용해요. 영상 화질은 YouTube 플레이어의 설정에서 조절해 주세요.
+                      최고 화질에서는 배터리가 더 빨리 닳아요 영상 화질은 YouTube 설정에서 바꿀 수 있어요
                     </p>
                     {(!media || !large) && (
                       <>
@@ -1150,8 +1151,8 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
                           />
                         </label>
                         <p>
-                          관객석이나 천장에서 두 손가락을 벌려 확대해요. 재생 중에는 영상 전체가 보이는
-                          범위에서 움직여요.
+                          관객석이나 천장에서 두 손가락을 벌려 확대해요 재생 중에는 영상 전체가 보이는
+                          범위에서 움직여요
                         </p>
                       </>
                     )}
@@ -1159,7 +1160,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
                 )}
                 {q && (
                   <button className="arFull" onClick={() => browse('ticket')}>
-                    <Ticket size={16} /> 내 티켓 · 회차 바꾸기
+                    <Ticket size={16} /> 내 티켓에서 회차 바꾸기
                   </button>
                 )}
                 <button
@@ -1172,7 +1173,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
                 >
                   {two ? '3D로 다시 열기' : '2D로 전환'}
                 </button>
-                <p>응원봉을 탭해 흔들 수 있어요. 기기의 모션 감소 설정을 사용하면 자동 움직임이 멈춰요.</p>
+                <p>응원봉을 눌러 흔들어 보세요 기기에서 모션 감소를 켜면 자동으로 흔들리지 않아요</p>
                 <button className="arFull arAccent" onClick={closeSheet}>
                   적용하고 돌아가기
                 </button>

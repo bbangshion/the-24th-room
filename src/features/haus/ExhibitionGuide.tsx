@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import { SeasonRack } from './SeasonFoil'
 import { useState } from 'react'
 import { asset, media, useFeed } from '../../data/DataSyncService'
@@ -61,8 +62,8 @@ export function Pocket({ open }: { open: Open }) {
           </button>
         ))}
       </div>
-      {!bookmarks.length && <p>다시 보고 싶은 사진이나 음반을 열어 즐겨찾기에 추가해 보세요.</p>}
-      <button onClick={() => open('tickets')}>내 공연 티켓 · {tickets.length}</button>
+      {!bookmarks.length && <p>꺼내 보고 싶은 사진이나 음반을 열고 즐겨찾기에 담아보세요</p>}
+      <button onClick={() => open('tickets')}>내 공연 티켓 {tickets.length}</button>
     </div>
   )
 }
@@ -122,13 +123,13 @@ function Display() {
     <article>
       <div className="hpMeta">MY WAV　/　OBJEKT</div>
       <h2>내 소장 카드 한 장 걸기</h2>
-      <p>정면 오른쪽 진열장에 이 기기의 소장 카드가 전시돼요.</p>
+      <p>정면 오른쪽 진열장에 이 기기로 모은 카드를 전시했어요</p>
       {selected && (
         <>
           <div className="heMount">
             <img
               src={media(selected.image)}
-              alt={selected.title}
+              alt={wording(selected.title)}
               style={{
                 left: 50 + draft.x * 95 + '%',
                 top: 50 - draft.y * 127 + '%',
@@ -158,7 +159,7 @@ function Display() {
           >
             진열장에 걸기
           </button>
-          {display === draft && <p role="status">전시했어요.</p>}
+          {display === draft && <p role="status">전시했어요</p>}
         </>
       )}
       {display && (
@@ -176,7 +177,7 @@ function Display() {
         <a href="#/objekt/catalog">도감 열기</a>
       </div>
       {!cards.length ? (
-        <p>소장으로 표시한 카드 중 이미지가 있는 카드가 여기에 표시돼요.</p>
+        <p>내 소장 카드 중 사진이 있는 카드만 여기에 전시해요</p>
       ) : (
         <>
           <input
@@ -194,7 +195,7 @@ function Display() {
                 onClick={() => set({ ...draft, card: o.id })}
               >
                 <img loading="lazy" alt="" src={media(o.image)} />
-                <span>{o.title}</span>
+                <span>{wording(o.title)}</span>
               </button>
             ))}
           </div>
@@ -215,12 +216,12 @@ function Shows({ open }: { open: Open }) {
     <article>
       <div className="hpMeta">LIVE ARCHIVE　/　TOUR</div>
       <button className="hot" onClick={() => open('arena')}>
-        ANDLESS · 장충 공연장 입장
+        ANDLESS 장충 공연장 입장
       </button>
       {poster && (
         <a className="hePoster" href={poster.source} target="_blank" rel="noreferrer">
-          <img alt={poster.title} src={media(poster.image)} />
-          {poster.title}
+          <img alt={wording(poster.title)} src={media(poster.image)} />
+          {wording(poster.title)}
         </a>
       )}
       <h2>공연 기록과 예정 일정</h2>
@@ -237,12 +238,12 @@ function Shows({ open }: { open: Open }) {
           <a className="heLine" key={e.id} href={href('home', 'os', { show: e.id }, 'concerts')}>
             <small>
               {e.date}
-              {e.date > kstDay() ? ' · 예정' : ''}
+              {e.date > kstDay() ? ' 예정' : ''}
             </small>
-            <span>{e.title}</span>
+            <span>{wording(e.title)}</span>
           </a>
         ))}
-      {!shows.length && <p>연결된 공연 기록이 없어요.</p>}
+      {!shows.length && <p>연결된 공연 기록이 없어요</p>}
       <a href="#/home/os/concerts">WAV OS 공연 기록 열기</a>
     </article>
   )
@@ -268,7 +269,7 @@ export function ExhibitionGuide({ panel, open, turn }: Visit & { panel: string }
           {[records[0], ...records.slice(-2)].filter(Boolean).map((r) => (
             <button key={r.id} onClick={() => open('album-' + r.id)}>
               <img alt="" src={recordCover(r.id)} />
-              {r.title}
+              {wording(r.title)}
             </button>
           ))}
         </div>
@@ -280,8 +281,8 @@ export function ExhibitionGuide({ panel, open, turn }: Visit & { panel: string }
         <div className="hpMeta">01　/　SCULPTURE</div>
         <h2>스물네 빛</h2>
         <p>
-          세 줄의 황동 곡선이 한 발판에서 만나고, 멤버의 상징색 스물네 개가 그 둘레를 감싸요. 색을 골라 그
-          멤버의 방을 찾아가세요.
+          세 줄의 황동 곡선이 한 발판에서 만나고, 멤버의 상징색 스물네 개가 그 둘레를 감싸요 색을 골라 그
+          멤버의 방을 찾아가세요
         </p>
         <div className="heColors">
           {members.map((m) => (
@@ -309,7 +310,7 @@ export function ExhibitionGuide({ panel, open, turn }: Visit & { panel: string }
       </button>
       <div className="hpMeta">tripleS　/　S01 — S24</div>
       <h2>LOVE&amp;POP</h2>
-      <p>플랫폼 첫 화면에 걸린 24인 단체 사진이에요. 한 명씩 만나려면 오른쪽 멤버 벽을 열어보세요.</p>
+      <p>첫 화면에 걸어둔 스물네 명의 단체 사진이에요 오른쪽 멤버 벽에서는 한 명씩 만날 수 있어요</p>
       <div className="hsRow">
         <button onClick={() => open('portraits')}>24명 보기</button>
         <button onClick={() => open('albums')}>음반 목록</button>

@@ -20,6 +20,6 @@ export default function BackupDiff({other}:{other:WavState}){
  <table><caption>{L('병합 전 항목 비교','Compare before merging','統合前の比較')}</caption>
  <thead><tr><th>{L('기록','Items','記録')}</th><th>{L('기기에만','Device only','端末のみ')}</th><th>{L('백업에만','Backup only','バックアップのみ')}</th></tr></thead>
  <tbody>{rows.map(([label,a,b])=><tr key={label}><th>{label}</th><td>{a}</td><td>{b}</td></tr>)}</tbody></table>
- <p className="recHint">{L('공통 카드 중 수량이 다른 종류','Shared cards with different quantities','枚数が異なる共通カード')} · {different}　{L('병합하면 더 많은 수량을 유지해요.','Merging retains the larger count.','統合時は多い方を保持します。')}</p>
+ <p className="recHint">{L('공통 카드 중 수량이 다른 종류','Shared cards with different quantities','枚数が異なる共通カード')} {different}　{L('병합하면 더 많은 수량을 유지해요','Merging retains the larger count','統合時は多い方を保持します')}</p>
  </div>
 }

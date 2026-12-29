@@ -6,7 +6,7 @@ registerCopy({
   ],
   "아직 확인된 구간이 없어요. 자동으로 다시 확인해요": [
     "Waiting for a verified interval. Retrying automatically",
-    "確認済みの区間はまだありません。自動で再確認します"
+    "確認済みの区間はまだありません。自動で再確認します", "아직 확인한 구간이 없어 자동으로 다시 확인할게요"
   ],
   "구간을 확인하고 있어요": [
     "Checking intervals",
@@ -46,7 +46,7 @@ registerCopy({
   ],
   "수집 중 · 최근 {0}분만 반영했어요": [
     "Collecting · last {0} minutes only",
-    "集計中 · 直近{0}分のみ"
+    "集計中 · 直近{0}分のみ", "수집 중이라 최근 {0}분만 반영했어요"
   ],
   "순증": [
     "Net change",
@@ -58,7 +58,7 @@ registerCopy({
   ],
   "순증은 민팅에서 스핀 투입을 뺀 값이에요. 각 줄은 민팅 / 스핀과 순증 순이에요": [
     "Net change equals mints minus spins. Rows show mints / spins, then net change",
-    "純増はミント数からスピン投入数を引いた値です。各行はミント / スピンと純増です"
+    "純増はミント数からスピン投入数を引いた値です。各行はミント / スピンと純増です", "민팅 수에서 스핀에 넣은 카드 수를 빼면 순증이에요 각 줄은 민팅, 스핀 투입, 순증 순서예요"
   ],
   "대량 전송과 스핀 · 최근 24시간": [
     "Large transfers and spins · last 24 hours",

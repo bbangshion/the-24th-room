@@ -37,7 +37,7 @@ export function furnishStudio(b: Batch, data: SceneData, x: number, z: number) {
       b.face(cx + 0.01, cy - 0.012, 0.017, 1.46, 0.197, 'shade', '#41312a')
       b.box(cx, cy, 0.039, 1.437, 0.182, 0.008, cream, 'linen')
       b.print(cx, cy, 0.044, 1.42, 0.168, 852, 101, (c, w, h) => {
-        label(fan.id + '    /    ' + fan.ko + '     ·     언제나 네 곁에', '#28282a', '#fffbf2')(c, w, h)
+        label(fan.id + '    /    ' + fan.ko + ' 언제나 네 곁에', '#28282a', '#fffbf2')(c, w, h)
         c.fillStyle = fan.color
         for (const x of [0, w - 18]) c.fillRect(x, 0, 18, h)
       })

@@ -118,7 +118,7 @@ export function mountArena(
       hand = wrist(camera)
     scene.add(camera)
     cv.tabIndex = 0
-    cv.setAttribute('aria-label', '장충 공연장 시야 · 드래그로 둘러보기 · 두 손가락이나 휠로 확대')
+    cv.setAttribute('aria-label', '장충 공연장 시야 드래그로 둘러보기 두 손가락이나 휠로 확대')
     el.append(cv, stats, pad)
     resize.observe(el)
     resize.observe(cv)
@@ -303,8 +303,8 @@ export function mountArena(
         cv.setAttribute(
           'aria-label',
           walker
-            ? '공연장 걷기 · 왼쪽 이동, 오른쪽 시선 · WASD 또는 방향키 이동, Shift 빠르게'
-            : '장충 공연장 시야 · 드래그로 둘러보기 · 두 손가락이나 휠로 확대',
+            ? '공연장 걷기 왼쪽 이동, 오른쪽 시선 WASD 또는 방향키 이동, Shift 빠르게'
+            : '장충 공연장 시야 드래그로 둘러보기 두 손가락이나 휠로 확대',
         )
         if (walker) cv.focus({ preventScroll: true })
         changed = true
@@ -583,7 +583,7 @@ export function mountArena(
           calls + ' calls',
           triangles + ' tris',
           dpr.toFixed(2) + '×',
-        ].join(' · ')
+        ].join(' ')
         Object.assign(stats.dataset, { calls, triangles, textures: r.info.memory.textures })
         latest = ms
       }

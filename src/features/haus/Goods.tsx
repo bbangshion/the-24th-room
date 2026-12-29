@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import { useState, useRef, useMemo, type CSSProperties } from 'react'
 import { ChevronLeft, ChevronRight, RotateCw, Ticket } from 'lucide-react'
 import { members, memberIndex } from '../../data/catalog'
@@ -48,7 +49,7 @@ function Album({ open, play }: { open: Open; play: Play }) {
       >
         {order.map((r) => (
           <option key={r.id} value={r.id}>
-            {r.title} · {artist(r)}
+            {wording(r.title)} {artist(r)}
           </option>
         ))}
       </select>
@@ -104,7 +105,7 @@ function Album({ open, play }: { open: Open; play: Play }) {
       <div className="hgCaption">
         <b>{title}</b>
         <small>
-          {artist(record)}　·　{record.date}
+          {artist(record)} {record.date}
         </small>
       </div>
       <div className="hgActions">
@@ -121,15 +122,15 @@ function Album({ open, play }: { open: Open; play: Play }) {
       </div>
       <p className="hgHelp">
         {spread
-          ? '발매 정보로 구성한 가상 앨범이에요. TV 버튼으로 연결된 영상을 볼 수 있어요.'
-          : '표지를 좌우로 밀어 돌려 보세요. 안쪽에 수록곡이 있어요.'}
+          ? '발매 기록을 보고 만든 가상 앨범이에요 TV를 누르면 연결된 영상이 나와요'
+          : '표지를 옆으로 밀면 안쪽에 수록곡이 보여요'}
       </p>
       {spread && (
         <ol className="hgTracks">
           {record.tracks.map((t, i) => (
             <li key={i}>
               <small>{num(i + 1)}</small>
-              <span>{t.title}</span>
+              <span>{wording(t.title)}</span>
               {t.video && (
                 <button aria-label={t.title + ' TV 보기'} onClick={() => play({ ch: 1, video: t.video })}>
                   TV
@@ -186,7 +187,7 @@ function Binder() {
       fan = fanMember(id),
       m = fan ?? prints.get(id)
     const title = fan
-      ? fan.ko + ' · ' + id.split('-')[2]
+      ? fan.ko + ' ' + id.split('-')[2]
       : (o?.title ?? (m ? selectedPrint(m.id).credit : id))
     const back = media(o?.back),
       face = m ? printUrl(m.id) : media(o?.image)
@@ -258,7 +259,7 @@ function Binder() {
         <div className="hgCaption">
           <b>{obj?.title ?? (fanMember(focused)?.ko || prints.get(focused)?.ko || focused)}</b>
           <small>
-            {sample ? '도감 미리보기' : fanMember(focused) ? 'HAUS 가상 카드' : '내 컬렉션'}　·　
+            {sample ? '도감 미리보기' : fanMember(focused) ? 'HAUS 가상 카드' : '내 컬렉션'} 
             {reverse ? (obj?.back && !failed.has(obj.back) ? '뒷면' : '정보 면') : '앞면'}
           </small>
         </div>
@@ -268,7 +269,7 @@ function Binder() {
             <button
               onClick={() => {
                 hang(focused, 0)
-                say('대표 액자에 걸었어요.')
+                say('대표 액자에 걸었어요')
               }}
             >
               대표 액자에 걸기
@@ -276,7 +277,7 @@ function Binder() {
           )}
         </div>
         <p role="status" className="hgHelp">
-          {d.error ? '저장 공간을 확인하세요.' : msg}
+          {d.error ? '저장 공간을 확인하세요' : msg}
         </p>
       </div>
     )
@@ -284,7 +285,7 @@ function Binder() {
     <>
       <div className="hgActions">
         <strong>
-          {sample ? '도감 미리보기' : '내 컬렉션'} · {ids.length}
+          {sample ? '도감 미리보기' : '내 컬렉션'} {ids.length}
         </strong>
         <select
           aria-label="멤버 필터"
@@ -344,11 +345,11 @@ function Binder() {
       </div>
       <p className="hgHelp">
         {!ids.length
-          ? '이 멤버의 카드가 없어요.'
+          ? '이 멤버의 카드가 없어요'
           : sample
-            ? '아직 소장한 카드가 없어 멤버별 도감 사진을 보여드려요.'
-            : '소장한 Objekt와 HAUS에서 개봉한 카드예요.'}{' '}
-        카드를 누르면 크게 볼 수 있어요.
+            ? '첫 카드를 모으기 전까지는 멤버별 도감 사진을 보여드려요'
+            : '소장한 Objekt와 HAUS에서 개봉한 카드예요'}{' '}
+        카드를 누르면 크게 볼 수 있어요
       </p>
     </>
   )
@@ -364,7 +365,7 @@ function Slogan() {
   function put(id?: MemberId) {
     const ok = commit(() => ({ slogan: id }))
     note(
-      ok ? (id ? m.ko + ' 슬로건을 전시대 위에 걸었어요.' : '슬로건을 내렸어요.') : '저장 공간을 확인하세요.',
+      ok ? (id ? m.ko + ' 슬로건을 전시대 위에 걸었어요' : '슬로건을 내렸어요') : '저장 공간을 확인하세요',
     )
     if (ok) sound('frame')
   }
@@ -380,7 +381,7 @@ function Slogan() {
       >
         {members.map((m) => (
           <option value={m.id} key={m.id}>
-            {m.id} · {m.ko}
+            {m.id} {m.ko}
           </option>
         ))}
       </select>
@@ -411,7 +412,7 @@ function Slogan() {
         {msg ||
           (slogan
             ? memberIndex.get(slogan)?.ko + ' 슬로건 전시 중'
-            : '슬로건을 펼쳐 전시대 위에 걸어 보세요.')}
+            : '슬로건을 펼쳐 전시대 위에 걸어 보세요')}
       </p>
     </>
   )
@@ -438,7 +439,7 @@ function TicketDesk({ open }: { open: Open }) {
         <small>tripleS　/　WORLD TOUR</small>
         <strong>ANDLESS</strong>
         <b>
-          SEOUL　·　DAY {programs[show].day}
+          SEOUL DAY {programs[show].day}
           {programs[show].extended ? '　/　확장판' : ''}
         </b>
         <div>
@@ -454,7 +455,7 @@ function TicketDesk({ open }: { open: Open }) {
         <select aria-label="공연 선택" value={show} onChange={(e) => select(+e.target.value)}>
           {programs.map((l, i) => (
             <option value={i} key={i}>
-              DAY {l.day} · {l.extended ? '확장' : '기본'} {l.ids.length}편
+              DAY {l.day} {l.extended ? '확장' : '기본'} {l.ids.length}편
             </option>
           ))}
         </select>
@@ -471,7 +472,7 @@ function TicketDesk({ open }: { open: Open }) {
           <Ticket size={18} />이 좌석에서 오프닝 보기
         </button>
       </div>
-      <p className="hgHelp">HAUS 가상 입장권 · 좌석은 공연장 내 시점을 바꿔요.</p>
+      <p className="hgHelp">HAUS 가상 입장권으로 좌석마다 다른 시야를 볼 수 있어요</p>
       {latest && findSpot(latest.m) && (
         <button onClick={() => open('arena', latest.m)}>{latest.label}</button>
       )}
@@ -479,7 +480,7 @@ function TicketDesk({ open }: { open: Open }) {
         .filter((s) => findSpot(s) && (!latest || momentId(s) !== momentId(latest.m)))
         .map((s, i) => (
           <button key={i} onClick={() => open('arena', s)}>
-            {s.seat}　·　{clock(s.seconds)}　{s.title}
+            {wording(s.seat)} {clock(s.seconds)}　{wording(s.title)}
           </button>
         ))}
       <div className="hgActions">

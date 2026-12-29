@@ -138,7 +138,7 @@ registerCopy({
   ],
   "등록하면 닉네임과 점수가 공개돼요. 7일간 보관해요": [
     "Your name and score are public on submission and retained for 7 days",
-    "登録すると名前とスコアを公開し、7日間保管します"
+    "登録すると名前とスコアを公開し、7日間保管します", "등록한 닉네임과 점수는 공개되며 7일 동안 보관돼요"
   ],
   "내 순위 확인": [
     "Check my rank",
@@ -150,7 +150,7 @@ registerCopy({
   ],
   "순위를 확인할 수 없어요. 기기에 결과를 보관했어요": [
     "Rank unavailable. Your result is on this device",
-    "順位を確認できません。結果は端末に保存しました"
+    "順位を確認できません。結果は端末に保存しました", "순위를 불러오지 못해 결과를 기기에 남겨뒀어요"
   ],
   "문자, 숫자, 공백, 밑줄과 붙임표만 쓸 수 있어요": [
     "Use letters, numbers, spaces, underscores and hyphens",
@@ -158,7 +158,7 @@ registerCopy({
   ],
   "지금은 순위에 연결할 수 없어요. 퀴즈는 계속할 수 있어요": [
     "Rankings are offline. You can keep playing",
-    "現在ランキングは利用できません。クイズは続けられます"
+    "現在ランキングは利用できません。クイズは続けられます", "지금은 순위를 볼 수 없지만 퀴즈는 계속 풀 수 있어요"
   ],
   "순위를 확인하고 있어요": [
     "Checking rankings",
@@ -182,15 +182,15 @@ registerCopy({
   ],
   "동점자는 같은 순위예요. 백분위는 내 점수 이하인 참가자의 비율이에요": [
     "Tied scores share a rank. Percentile counts everyone at or below your score",
-    "同点は同順位。パーセンタイルは自分の得点以下の人の割合です"
+    "同点は同順位。パーセンタイルは自分の得点以下の人の割合です", "같은 점수는 공동 순위예요 백분위는 내 점수 이하인 참가자의 비율이에요"
   ],
   "지난 링크예요. 오늘의 문제를 열었어요": [
     "This invitation expired. Here is today’s set",
-    "招待期限が過ぎたため、今日の問題を開きました"
+    "招待期限が過ぎたため、今日の問題を開きました", "지난 문제 링크라 오늘의 문제를 열었어요"
   ],
   "하루 한 번, 다섯 문제예요. 시작한 난이도로 자정 전까지 이어 풀 수 있어요": [
     "Five rounds, once a day. Resume your chosen level until midnight KST",
-    "1日1回、全5問。韓国時間の午前0時まで選んだ難易度で再開できます"
+    "1日1回、全5問。韓国時間の午前0時まで選んだ難易度で再開できます", "하루에 다섯 문제씩, 자정 전까지 처음 고른 난이도로 이어서 풀 수 있어요"
   ],
   "눈매 한 조각 · 두 유닛의 공통 멤버 · 가까운 날짜 네 개": [
     "A closer crop, overlapping units and four nearby dates",
@@ -206,7 +206,7 @@ registerCopy({
   ],
   "문제를 열지 못했어요. 다시 불러와 주세요": [
     "Could not open the challenge. Reload to retry",
-    "問題を開けませんでした。再読み込みしてください"
+    "問題を開けませんでした。再読み込みしてください", "문제를 열지 못했어요 다시 불러와 주세요"
   ],
   "WAV 퀴즈로 연습하기": [
     "Practice with WAV Quiz",

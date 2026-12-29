@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { youtube } from '../vault/Player'
@@ -107,7 +108,7 @@ export function Projection({
       <iframe
         key={retry}
         ref={frame}
-        title={film.title}
+        title={wording(film.title)}
         src={
           'https://www.youtube-nocookie.com/embed/' +
           film.id +
@@ -124,7 +125,7 @@ export function Projection({
         noticeArea.current &&
         createPortal(
           <div className="hcFail" role="status">
-            재생을 확인할 수 없어요.
+            재생을 확인할 수 없어요
             <button
               onClick={() => {
                 error(false)

@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import SectionArt from '../../components/SectionArt'
 import './section.css'
 import { Caption, Picker, ExhibitImage, Reviewed } from './PortraitPicker'
@@ -124,7 +125,7 @@ function IndividualRoom({member,openTicket,edition,change}:{member:Member;openTi
         <RoomStage member={member} print={print}/>
         <Caption print={print} open={enlarge}/>
       </div>
-      <article className="room-copy"><Eyebrow>{member.id} {memberName(member)}</Eyebrow><h1 tabIndex={-1}>{member.room.title}</h1><div className="room-note">{note.split('\n').map(line=><p key={line}>{recordText(line)}</p>)}</div>
+      <article className="room-copy"><Eyebrow>{member.id} {memberName(member)}</Eyebrow><h1 tabIndex={-1}>{wording(member.room.title)}</h1><div className="room-note">{note.split('\n').map(line=><p key={line}>{recordText(line)}</p>)}</div>
         {material && <p className="room-material">{recordText(material)}</p>}
         <div className="inline-actions"><button type="button" className="button primary" aria-pressed={stamped} onClick={()=>{flagRoom(member.id,true);if(!stamped)roomAudio.playStamp(member.id)}}><Check size={17} aria-hidden/>{stamped?t('관람 완료'):t('관람 스탬프 찍기')}</button>
           <button type="button" className="button outline" onClick={openTicket}><Ticket size={17} aria-hidden/>{t('관람권')}</button></div>
@@ -180,8 +181,8 @@ export default function Exhibition({route}: {route:IntranetRoute}) {
     </div>
     {mode==='plan' ? <div className="floor-plan">{zones.map(([name,range],index)=><section className="plan-wing" aria-label={`${range} ${name}`} key={name}>
       <div className="plan-wing-label"><span>{name}</span><span>{range}</span></div><div className="plans">{members.slice(index*6,index*6+6).map(member=><a key={member.id} className="plan-room" href={href('exhibition',member.id)} style={styleVar('--room-accent',member.room.accent)}>
-        <ExhibitImage member={member} print={chosen(member)} decorative/><span className="plan-code">{member.id}{wav.stamps[member.id] && <Check size={13} aria-label={t('관람 완료')}/>}</span><strong>{member.room.title}</strong><small>{memberName(member)}</small>
-      </a>)}</div></section>)}</div> : <div className="member-grid">{members.map(member=><a href={href('exhibition',member.id)} key={member.id} className="member-card"><ExhibitImage member={member} print={chosen(member)}/><div className="member-card-info"><span className="eyebrow">{member.id}</span><strong>{member.room.title}</strong><span>{memberName(member)}</span>{chosen(member).date&&<time dateTime={chosen(member).date}>{dateText(chosen(member).date)}</time>}</div></a>)}</div>}
+        <ExhibitImage member={member} print={chosen(member)} decorative/><span className="plan-code">{member.id}{wav.stamps[member.id] && <Check size={13} aria-label={t('관람 완료')}/>}</span><strong>{wording(member.room.title)}</strong><small>{memberName(member)}</small>
+      </a>)}</div></section>)}</div> : <div className="member-grid">{members.map(member=><a href={href('exhibition',member.id)} key={member.id} className="member-card"><ExhibitImage member={member} print={chosen(member)}/><div className="member-card-info"><span className="eyebrow">{member.id}</span><strong>{wording(member.room.title)}</strong><span>{memberName(member)}</span>{chosen(member).date&&<time dateTime={chosen(member).date}>{dateText(chosen(member).date)}</time>}</div></a>)}</div>}
     <div className="exhibit-footer"><TextLink href={museum('exhibition/andless')}>{t('ANDLESS 원본 전시판')}</TextLink><TextLink href={museum('atrium')}>{t('기존 특별전 및 소장 컬렉션')}</TextLink><TextLink href={href('my','share')}>{t('내 전시와 컬렉션 공유')}</TextLink><External href="https://www.triples-official.jp/profile/" className="credit">{t('공식 프로필')}</External></div>
     {desk && <TicketDesk onClose={()=>setDesk(false)}/>}
   </div>
@@ -190,6 +191,6 @@ export default function Exhibition({route}: {route:IntranetRoute}) {
 addCaptions({
   "스물네 명에게 한 방씩 내어줬어요. 누구의 방부터 열어볼까요?": [
     "A room for each member. Whose will you open first?",
-    "ひとりにひと部屋。誰の部屋から開けてみますか？"
+    "ひとりにひと部屋。誰の部屋から開けてみますか？", "스물네 명의 방 중 어디부터 들러볼까요?"
   ]
 })

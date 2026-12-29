@@ -69,7 +69,7 @@ function Charts({base,recorded}:{base?:string;recorded?:import('../../data/archi
  {ticker&&<div className="osTicker"><button onClick={()=>{search('');choose(ticker.id)}}><b>MV {index%latest.length+1}</b><span>{recordText(ticker.title)}</span><strong>{num(ticker.views)}</strong>
  {prev&&<small title={kstTimestamp(prev.at)+' – '+kstTimestamp(ticker.at)}>{ticker.views>=prev.views?'+':''}{num(ticker.views-prev.views)}</small>}</button>
  <button className="osBtn" aria-pressed={auto} aria-label={L('자동 순환','Auto cycle','自動切替')} onClick={()=>rotate(!auto)}>{auto?'Ⅱ':'▶'}</button></div>}
- <p className="osHint">{L('조회수가 확인된 공식 MV만 누적 조회수순으로 표시해요. 관측 시각은 곡마다 다를 수 있어요','Official MVs ranked by last observed view count. Reading times may differ.','確認済みの公式MVを累計再生数順に表示。観測時刻は曲ごとに異なります')}</p>
+ <p className="osHint">{L('조회수가 확인된 공식 MV만 누적 조회수순으로 표시해요 관측 시각은 곡마다 다를 수 있어요','Official MVs ranked by last observed view count Reading times may differ','確認済みの公式MVを累計再生数順に表示。観測時刻は曲ごとに異なります')}</p>
  {!!latest.length&&<div className="osBetween chartSearch"><input type="search" aria-label={L('뮤비 검색','Search MVs','MV検索')} placeholder={L('곡명으로 검색','Find a song','曲名で検索')} value={query} onChange={e=>search(e.target.value)}/><small role="status">{visible.length} / {latest.length}</small></div>}
  {picked?<div className="osDuo chartGrid"><div className="osList">
   {visible.map(e=><button className="osLine" key={e.id} aria-pressed={picked===e} onClick={()=>choose(e.id)}><b>{latest.indexOf(e)+1}</b><span>{recordText(e.title)}<small>{kstTimestamp(e.at)}</small></span><strong>{num(e.views)}</strong></button>)}

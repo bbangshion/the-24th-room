@@ -66,8 +66,7 @@ export function SeasonRack({ open }: { open: (id: string) => void }) {
         </select>
       </label>
       <p>
-        팩을 눌러 절취선을 뜯어 보세요. 도감에 등록된 시즌과 멤버로만 카드를 골라요. 소장 수량은 바뀌지
-        않아요.
+        팩의 절취선을 눌러 뜯어보세요 도감에 있는 시즌과 멤버로 만든 체험이라 소장 수량은 그대로예요
       </p>
       <div>
         {seasons.map((s) => (

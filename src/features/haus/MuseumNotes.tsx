@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import { useState, useMemo } from 'react'
 import { members, dimensions, thumbOf, memberIndex, namesOf } from '../../data/catalog'
 import { useGravityFeed } from '../../data/CompetitionFeeds'
@@ -40,7 +41,7 @@ function TextFilter({ value, set }: { value: string; set: (v: string) => void })
       type="search"
       value={value}
       onChange={(e) => set(e.target.value)}
-      placeholder="제목 · 연도 검색"
+      placeholder="제목이나 연도 검색"
     />
   )
 }
@@ -55,7 +56,7 @@ function Gravity() {
     return feed.status === 'unavailable' ? (
       <button onClick={feed.retry}>투표 기록 다시 읽기</button>
     ) : (
-      <p>투표 기록을 불러오고 있어요.</p>
+      <p>투표 기록을 불러오고 있어요</p>
     )
   return (
     <>
@@ -69,13 +70,13 @@ function Gravity() {
             <small>
               {r.start.slice(0, 10)}　 /　{r.category.toUpperCase()}
             </small>
-            {r.title}
+            {wording(r.title)}
           </summary>
           <p>{r.topic}</p>
           {r.result && <h3>{r.result}</h3>}
           {r.polls.map((p) => (
             <div key={p.id}>
-              {r.polls.length > 1 && <p>{p.title}</p>}
+              {r.polls.length > 1 && <p>{wording(p.title)}</p>}
               <small>
                 {p.totalComo == null ? '총 투표량 미공개' : p.totalComo.toLocaleString() + ' COMO'}
               </small>
@@ -83,11 +84,11 @@ function Gravity() {
                 <div className="hmVote" key={i}>
                   <span>
                     {c.selected ? '✓ ' : ''}
-                    {c.title}
+                    {wording(c.title)}
                   </span>
                   <b>{c.como == null ? '—' : c.como.toLocaleString()}</b>
                   {!!p.totalComo && c.como != null && (
-                    <progress max={p.totalComo} value={c.como} aria-label={c.title} />
+                    <progress max={p.totalComo} value={c.como} aria-label={wording(c.title)} />
                   )}
                 </div>
               ))}
@@ -124,14 +125,14 @@ function Cinema({ wing, play }: Props) {
         <MemberSelect value={who} set={choose} />
         <TextFilter value={q} set={query} />
       </div>
-      <small>{wing.id === 'signal' ? 'HAUS Cinema' : 'STAGE'}　 ·　{list.length.toLocaleString()}편</small>
-      {!list.length && <p>조건에 맞는 영상이 없어요. 멤버나 검색어를 바꿔 보세요.</p>}
+      <small>{wing.id === 'signal' ? 'HAUS Cinema' : 'STAGE'} {list.length.toLocaleString()}편</small>
+      {!list.length && <p>찾는 영상이 없다면 멤버나 검색어를 바꿔보세요</p>}
       {list.slice(0, limit).map((v) => (
         <button className="hmRow hmFilm" key={v.id} onClick={() => play({ ch: 3, video: v.id })}>
           <img alt="" loading="lazy" src={thumbOf(v.id)} onError={(e) => (e.currentTarget.hidden = true)} />
           <span>
             <small>{v.date}　 /　 {wing.id === 'signal' ? '시네마에서 보기' : '무대 자료 보기'}</small>
-            {v.title}
+            {wording(v.title)}
           </span>
         </button>
       ))}
@@ -158,14 +159,14 @@ function History({ wing }: Props) {
         <TextFilter value={q} set={query} />
         <span>{list.length}건</span>
       </div>
-      {!list.length && <p>일치하는 기록이 없어요.</p>}
+      {!list.length && <p>일치하는 기록이 없어요</p>}
       {list.map((e) => (
         <details key={e.id}>
           <summary>
             <small>
               {e.date}　 /　{e.date > today ? '예정' : tour ? '공연' : e.type === 'award' ? '시상식' : '기록'}
             </small>
-            {e.title}
+            {wording(e.title)}
           </summary>
           {e.detail && <p>{e.detail}</p>}
           <p>{namesOf(e.members)}</p>
@@ -200,7 +201,7 @@ function Releases({ wing, open }: Props) {
                 <small>
                   {d.date}　 /　 {d.members.length}명
                 </small>
-                {d.title}
+                {wording(d.title)}
               </summary>
               {d.highlight && <p>{d.highlight}</p>}
               <div className="hmLinks">
@@ -215,7 +216,7 @@ function Releases({ wing, open }: Props) {
                 .map((r) => (
                   <button className="hmRow" key={r.id} onClick={() => open('album-' + r.id)}>
                     <img src={recordCover(r.id)} alt="" />
-                    {r.title}
+                    {wording(r.title)}
                   </button>
                 ))}
               <Source url={d.source} />
@@ -228,7 +229,7 @@ function Releases({ wing, open }: Props) {
                 <small>
                   {r.date}　 /　{r.tracks.length}곡
                 </small>
-                {r.title}
+                {wording(r.title)}
                 <em>{artist(r)}</em>
               </span>
             </button>
@@ -274,8 +275,7 @@ function People({ wing, open, play }: Props) {
   return (
     <>
       <p>
-        왼쪽 벽에 걸 사진을 순서대로 골라요. 첫 번째 사진은 중앙에도 전시돼요. MY WAV의 최애 설정은 그대로
-        남아요.
+        왼쪽 벽에 걸 사진을 순서대로 골라주세요 첫 사진은 가운데에도 걸려요 MY WAV의 최애 설정은 그대로예요
       </p>
       <div className="hmLinks">
         <button
@@ -284,8 +284,8 @@ function People({ wing, open, play }: Props) {
           onClick={() =>
             notify(
               commit(() => ({ museumPrints: draft }))
-                ? '전시했어요. 창을 닫고 살펴보세요.'
-                : '기기에 저장하지 못했어요.',
+                ? '사진을 걸었어요 창을 닫고 둘러보세요'
+                : '기기에 저장하지 못했어요',
             )
           }
         >
@@ -303,8 +303,8 @@ function People({ wing, open, play }: Props) {
           onClick={() => {
             if (commit(() => ({ museumPrints: undefined }))) {
               change(favorites.slice(0, 4))
-              notify('MY WAV 기준으로 돌아왔어요.')
-            } else notify('저장하지 못했어요.')
+              notify('MY WAV 기준으로 돌아왔어요')
+            } else notify('저장하지 못했어요')
           }}
         >
           최애로 복원

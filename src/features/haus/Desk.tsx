@@ -22,13 +22,13 @@ const destinations: Partial<Record<Section, Record<string, string>>> = {
     binder: '바인더',
     wish: '위시리스트',
     worldcup: 'Objekt 월드컵',
-    live: '발행·민팅',
+    live: '발행 민팅',
   },
   media: {
     tv: 'WAV TV',
     official: '공식 콘텐츠',
     personal: '멤버 전용',
-    project: '유닛·프로젝트',
+    project: '유닛 프로젝트',
     fanmade: '팬메이드',
     signal: 'SIGNAL',
     stage: '음악방송 무대',
@@ -109,7 +109,7 @@ export function Desk() {
           </div>
         </section>
       ))}
-      {!filtered.length && <p>일치하는 화면이 없어요.</p>}
+      {!filtered.length && <p>일치하는 화면이 없어요</p>}
     </>
   )
 }

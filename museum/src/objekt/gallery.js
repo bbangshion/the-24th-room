@@ -13,7 +13,7 @@ const labelParts = ref => {
 const workLabel=(ctx,ref,records)=>{
   if (records?.get(ref)) return records.get(ref)?.[2]
   const {id,slug}=labelParts(ref)
-  return ownerLabel(id,ctx)+' · '+slug
+  return ownerLabel(id,ctx)+' '+slug
 }
 const modeCases={gallery:'spread',composition:'triptych',director:'mosaic'}
 const titleOf=(ctx,gallery)=>gallery.title||ctx.o.untitled
@@ -64,7 +64,7 @@ function show(ctx,gallery,items) {
     <header><h2>${escape(titleOf(ctx,gallery))}</h2><p>${escape(gallery.description)}</p></header>
     ${grouping(gallery).map(batch=>`<div class="ob-compose-grid">${batch.map(ref=>items.has(ref)?work(ctx,items.get(ref)):
       `<p class="ob-placeholder">${escape(workLabel(ctx,ref))}</p>`).join('')}</div>`).join('')}
-    <footer>THE 24TH ROOM · CREATED BY @bbangshion</footer></div>`
+    <footer>THE 24TH ROOM CREATED BY @bbangshion</footer></div>`
 }
 async function recordsFor(ctx,selection) {
   const refs=[...new Set(selection.filter(parseRef))]
@@ -130,7 +130,7 @@ function drawExport(ctx,data,items) {
   })
   g.font='20px system-ui'
   g.fillStyle=dark?'#f4e8d6':'#211b16'
-  g.fillText('CREATED BY @bbangshion · '+ctx.o.graphic,margin,h-margin-24,w-margin*2)
+  g.fillText('CREATED BY @bbangshion '+ctx.o.graphic,margin,h-margin-24,w-margin*2)
   canvas.toBlob(blob=>{
     if(blob)download(blob,'the-24th-room-objekt.png')
     else ctx.status(ctx.o.imageFailed)
@@ -140,7 +140,7 @@ function drawExport(ctx,data,items) {
 
 function kept(ctx) {
   const {o,objekt}=ctx
-  return `<details class="ob-kept"><summary>${o.savedOnly} · ${objekt.data.pins.length}</summary>
+  return `<details class="ob-kept"><summary>${o.savedOnly} ${objekt.data.pins.length}</summary>
     <div class="ob-kept-list">${objekt.data.pins.length ? objekt.data.pins.map(ref=>`<section data-ref="${escape(ref)}">
       ${frameLink(ctx,ref,workLabel(ctx,ref))}
       <label><span class="sr-only">${ctx.words.notes}</span><input name="note" maxlength="180" placeholder="${ctx.words.notes}"
@@ -245,7 +245,7 @@ async function builder(host,ctx,mode,item) {
     } else if(cmd==='unpin') {
       const section=button.closest('[data-ref]')
       objekt.remove(section.dataset.ref);section.remove();selector.innerHTML=freshPicker(ctx,draft)
-      el(host,'.ob-kept summary').textContent=o.savedOnly+' · '+objekt.data.pins.length
+      el(host,'.ob-kept summary').textContent=o.savedOnly+' '+objekt.data.pins.length
     } else if(cmd==='save'){
       if(!draft.works.length)return ctx.status(o.chooseMore)
       const key=objekt.save(draft,item?.id)
@@ -296,7 +296,7 @@ async function savedView(host,ctx,data,id) {
   if(signal.aborted)return
   const share=toShare(data)
   shell(host,ctx,'gallery',`${show(ctx,data,value)}
-    ${sound?`<p>${o.musicNote} · ${sound}</p>`:''}
+    ${sound?`<p>${o.musicNote} ${sound}</p>`:''}
     <div class="ob-editor-actions">
       ${command('edit',id?o.edit:o.duplicate)}
       ${id?command('clone',o.duplicate):''}${id?command('erase',o.erase):''}

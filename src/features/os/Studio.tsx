@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import {useToday} from '../../app/dates'
 import {useState} from 'react'
 import {href} from '../../app/routes'
@@ -21,7 +22,7 @@ export default function Studio({passport}:{passport:boolean;query:URLSearchParam
  <CheckIn stamps={Object.keys(wav.stamps)}/>
  <div className="osPanel osPassport"><div className="osTiny">THE 24TH PLATFORM WAV PASSPORT</div>
  <strong className="osBig">{Object.keys(wav.stamps).length} / 24</strong>
- <p>{L('각 방에서 관람 도장을 찍어 수집하세요','Collect a visit stamp in each room.','各展示室で観覧スタンプを集めよう')}</p>
+ <p>{L('각 방에서 관람 도장을 찍어 수집하세요','Collect a visit stamp in each room','各展示室で観覧スタンプを集めよう')}</p>
  <div className="osStats">{[[L('시청','Watched','視聴'),wav.watched],['Objekt',wav.owned],[L('티켓','Tickets','チケット'),wav.tickets],[L('보관','Saved','保存'),wav.saved]].map(([k,v])=><div key={String(k)}>{String(k)}<strong>{num(Object.keys(v).length)}</strong></div>)}</div>
  <div className="osStamp">{members.map(m=><a href={href('exhibition',m.id)} key={m.id} data-done={!!wav.stamps[m.id]}>
   <img alt="" src={portrait(m.id)}/><b>{m.id} {memberName(m)}</b><small>{wav.stamps[m.id]??'—'}</small></a>)}</div></div>
@@ -29,7 +30,7 @@ export default function Studio({passport}:{passport:boolean;query:URLSearchParam
  const valid=book.rooms.length>0&&!!book.title.trim()
  const share=valid?new URL(href('my','shared',{share:encodeShare({version:1,owned:[],wish:[],exhibition:{title:book.title,intro:book.intro,paper:book.paper,stops:book.rooms.map(s=>s.toLowerCase()),music:null}})}),location.href).href:''
  return <><div className="osActions"><button className="osBtn" onClick={()=>{change(blank);say('')}}>＋ {L('새 전시','New','新規')}</button>
- {books.map(x=><button className="osBtn" key={x.id} aria-pressed={x.id===book.id} onClick={()=>{change(x);say('')}}>{x.title}</button>)}</div>
+ {books.map(x=><button className="osBtn" key={x.id} aria-pressed={x.id===book.id} onClick={()=>{change(x);say('')}}>{wording(x.title)}</button>)}</div>
  <div className="osDuo"><div className="osPanel"><input placeholder={L('전시 제목','Exhibit title','展示タイトル')} maxLength={60} value={book.title} onChange={e=>patch({title:e.target.value})}/>
  <textarea placeholder={L('전시 소개','Introduction','紹介文')} maxLength={220} value={book.intro} onChange={e=>patch({intro:e.target.value})}/>
  <select value={book.paper} aria-label={L('테마','Theme','テーマ')} onChange={e=>patch({paper:e.target.value as Paper})}>{['linen','umber','graphite'].map(v=><option key={v}>{v}</option>)}</select>
@@ -41,7 +42,7 @@ export default function Studio({passport}:{passport:boolean;query:URLSearchParam
  <div className="osActions"><button className="osBtn" disabled={!valid||(!book.id&&books.length>=24)} onClick={()=>{const b={...book,id:book.id||String(Date.now())};change(b);save([b,...books.filter(x=>x.id!==b.id)]);say('saved')}}>{L('기기에 저장','Save locally','端末に保存')}</button>
  {valid&&<><a className="osBtn" href={share}>{L('미리보기','Preview','プレビュー')}</a><CopyLink url={share}/><a className="osBtn" href={link('gallery',{rooms:book.rooms.join(',')})}>3D</a></>}
  {book.id&&<button className="osBtn" onClick={()=>{if(confirm(L('이 전시를 지울까요?','Delete this exhibit?','削除しますか？'))){save(books.filter(x=>x.id!==book.id));change(blank);say('')}}}>{L('삭제','Delete','削除')}</button>}</div>
- <p role="status">{failed?storageWarning():msg?L('저장했어요','Saved','保存しました'):L('링크에 제목과 소개, 관람 순서가 포함돼요','Links include your title, introduction and route.','リンクにはタイトル・紹介・観覧順が含まれます')}</p></div></div></>
+ <p role="status">{failed?storageWarning():msg?L('저장했어요','Saved','保存しました'):L('링크에 제목과 소개, 관람 순서가 포함돼요','Links include your title, introduction and route','リンクにはタイトル・紹介・観覧順が含まれます')}</p></div></div></>
 }
 
 function CheckIn({stamps}:{stamps:string[]}){

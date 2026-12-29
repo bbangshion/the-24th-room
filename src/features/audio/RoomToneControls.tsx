@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import { memberIndex } from '../../data/catalog'
 import { ChevronDown, Pause, Play, Volume2, VolumeX } from 'lucide-react'
 import { useEffect, useRef, useState, type RefObject } from 'react'
@@ -62,7 +63,7 @@ export default function RoomToneControls() {
   return <section aria-label={t('앰비언트 플레이어')}>
     <div className="editorial-audio-line" data-playing={audio.playing || undefined}>
       <span className="editorial-vinyl" aria-hidden/>
-      <div className="editorial-track"><span className="mini-meta">{audio.room} ROOM TONE</span><strong>{room?.room.title}</strong></div>
+      <div className="editorial-track"><span className="mini-meta">{audio.room} ROOM TONE</span><strong>{wording(room?.room.title ?? '')}</strong></div>
       <canvas ref={canvas} className="editorial-spectrum" aria-hidden/>
       <button type="button" className="icon-button" aria-label={audio.playing?t('앰비언트 정지'):t('앰비언트 재생')} aria-pressed={audio.playing} disabled={audio.pending} onClick={() => void audio.toggle()}>
         {audio.playing ? <Pause size={18} aria-hidden/> : <Play size={18} aria-hidden/>}

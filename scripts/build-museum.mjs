@@ -14,7 +14,8 @@ if (result.status !== 0) throw result.error || new Error('Exhibition build faile
 await cp(new URL('dist/', museum), new URL('dist/museum/', root), { recursive: true })
 const entrance = new URL('dist/museum/index.html', root)
 await cp(new URL('scripts/museum-copy.js', root),new URL('dist/museum/platform-copy.js', root))
-const back = '<script src="./platform-copy.js" defer></script><a href="../#/exhibition" class="platform-return">통합 플랫폼으로 돌아가기</a>'
+await cp(new URL('src/i18n/wording.js', root),new URL('dist/museum/platform-words.js', root))
+const back = '<script type="module" src="./platform-copy.js"></script><a href="../#/exhibition" class="platform-return">통합 플랫폼으로 돌아가기</a>'
 const style = '<style>.platform-return{position:fixed;z-index:1000;right:1rem;bottom:1rem;padding:.65rem .85rem;background:#151417;color:#f5f2eb;border:1px solid #777;text-decoration:none;font:13px system-ui}.platform-return:focus-visible{outline:3px solid #d9b796}</style>'
 await writeFile(entrance, (await readFile(entrance, 'utf8')).replace('</head>', `${style}</head>`).replace('</body>', `${back}</body>`))
 await writeFile(new URL('dist/.nojekyll', root), '')

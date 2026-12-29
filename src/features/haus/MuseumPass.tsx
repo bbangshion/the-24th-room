@@ -19,7 +19,7 @@ function ticket(dates: Record<string, string>) {
   c.font = 'italic 118px Georgia,serif'
   c.fillText('Museum Pass', 85, 290, 890)
   c.font = '32px sans-serif'
-  c.fillText('tripleS     ·     열 개의 전시관을 모두 둘러본 WAV에게', 94, 383, 885)
+  c.fillText('tripleS 열 개의 전시관을 모두 둘러본 WAV에게', 94, 383, 885)
   wings.forEach((w, i) => {
     const y = 485 + i * 86
     c.fillStyle = '#ac9975'
@@ -71,7 +71,7 @@ export function MuseumPass({ wing, open }: { wing?: Wing; open: (id: string) => 
           기념권 저장
         </button>
       )}
-      {error && <span role="alert">기기 저장 공간을 확인하세요.</span>}
+      {error && <span role="alert">기기 저장 공간을 확인하세요</span>}
     </div>
   )
 }

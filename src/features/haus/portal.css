@@ -29,7 +29,7 @@
   font: clamp(27px, 4.1vw, 58px) / 1.19 var(--serif);
   letter-spacing: -0.025em;
   display: block;
-  margin: 6px 0;
+  margin: 7px 0 8px;
 }
 .hausGate em {
   font-style: italic;
@@ -158,3 +158,16 @@
 }
 
 .wrap.hsAgain{display:block;line-height:1.55;padding:12px 4px;font-size:14px;overflow-wrap:anywhere;border-bottom:1px solid var(--line)}
+
+.hausGate .gateDetails {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px clamp(12px, 2vw, 22px);
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+.hausGate .gateDetails > span {
+  white-space: nowrap;
+  letter-spacing: 0;
+  word-spacing: .06em;
+}

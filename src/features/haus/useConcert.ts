@@ -123,7 +123,7 @@ export function useConcert(seat: number, menuOpen: boolean, view: () => Sight) {
       if (document.fullscreenElement === el) await document.exitFullscreen()
       else await el.requestFullscreen()
     } catch {
-      banner('플레이어 안의 전체화면 버튼을 눌러 주세요.')
+      banner('플레이어 안의 전체화면 버튼을 눌러 주세요')
     }
   }
 
@@ -157,7 +157,7 @@ export function useConcert(seat: number, menuOpen: boolean, view: () => Sight) {
       origin: location.origin,
       start: String(Math.max(0, Math.floor(q.start || 0))),
     }).toString()
-    iframe.title = 'Day ' + program.day + ' · ' + clip(id).title
+    iframe.title = 'Day ' + program.day + ' ' + clip(id).title
     iframe.referrerPolicy = 'strict-origin-when-cross-origin'
     iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'
     iframe.src = src.href
@@ -197,8 +197,8 @@ export function useConcert(seat: number, menuOpen: boolean, view: () => Sight) {
       ended = true
       const next = forward(q!)
       const last = !next || next.list !== q!.list
-      const title = 'ANDLESS · SEOUL DAY ' + program!.day + ' · WAV Arena'
-      const place = '장충체육관 · ' + seats[prefs.current.seat].text + ' · 팬메이드'
+      const title = 'ANDLESS SEOUL DAY ' + program!.day + ' WAV Arena'
+      const place = '장충체육관 ' + seats[prefs.current.seat].text + ' 팬메이드'
       update((s) => {
         const concerts = { ...s.concerts }
         if (last) delete concerts[program!.id]
@@ -212,7 +212,7 @@ export function useConcert(seat: number, menuOpen: boolean, view: () => Sight) {
         if (!last || s.tickets.some((t) => t.title === title)) return { concerts }
         return { concerts, tickets: [{ userId, title, place, date: kstDay() }, ...s.tickets] }
       })
-      if (last) banner('Day ' + program!.day + ' 목록 끝 · 내 방에서 티켓을 확인하세요.')
+      if (last) banner('Day ' + program!.day + ' 마지막 무대까지 다 봤어요 티켓은 내 방에 남아 있어요')
       select(next)
     }
     const hidden = () => {
@@ -221,7 +221,7 @@ export function useConcert(seat: number, menuOpen: boolean, view: () => Sight) {
     const save = () => remember(true)
     const interval = window.setInterval(() => remember(), 5000)
     const timeout = window.setTimeout(() => {
-      if (alive() && !api.current) fail('YouTube 연결이 지연돼요. 네트워크나 브라우저 설정을 확인해 주세요.')
+      if (alive() && !api.current) fail('YouTube 연결이 지연돼요 네트워크나 브라우저 설정을 확인해 주세요')
     }, 18000)
     window.addEventListener('pagehide', save)
     document.addEventListener('visibilitychange', hidden)
@@ -245,14 +245,14 @@ export function useConcert(seat: number, menuOpen: boolean, view: () => Sight) {
             onAutoplayBlocked() {
               if (!alive() || !player) return
               if (fallback) {
-                banner('자동 재생이 멈췄어요.')
+                banner('자동 재생이 멈췄어요')
                 return
               }
               fallback = true
               player.mute()
               setMute(true)
               player.playVideo()
-              banner('자동 재생 제한으로 음소거했어요. 소리를 켤 수 있어요.')
+              banner('자동 재생 제한으로 소리를 껐어요 원할 때 다시 켜주세요')
             },
             onStateChange(e) {
               if (!alive() || reported) return
@@ -277,20 +277,20 @@ export function useConcert(seat: number, menuOpen: boolean, view: () => Sight) {
               const following = forward(q)
               if ([2, 100, 101, 150].includes(data)) {
                 const why = data === 100 ? '비공개 또는 삭제' : data === 2 ? '잘못된 주소' : '외부 재생 제한'
-                const text = clip(id).title + ' · ' + why
-                if (q.exact) fail(text + ' · 기록을 보관했어요. 다른 무대를 선택할 수 있어요.')
+                const text = clip(id).title + ' ' + why
+                if (q.exact) fail(text + ' 기록은 남겨뒀으니 다른 무대를 골라도 돼요')
                 else if (following) {
-                  fail(text + ' · 다음 무대로 넘어가요.')
+                  fail(text + ' 다음 무대로 넘어가요')
                   timer = window.setTimeout(() => {
                     if (current) {
-                      banner(text + ' · 건너뜀')
+                      banner(text + ' 건너뜀')
                       fail('')
                       select(following)
                     }
                   }, 2900)
-                } else fail(text + ' · 더 이상 재생할 영상이 없어요.')
+                } else fail(text + ' 더 이상 재생할 영상이 없어요')
               } else if (data !== 153 && !q.retries) {
-                fail('재생 오류 · 잠시 후 한 번 더 연결할게요.')
+                fail('재생이 끊겨 잠시 후 다시 연결할게요')
                 timer = window.setTimeout(() => {
                   if (current) {
                     fail('')
@@ -300,15 +300,15 @@ export function useConcert(seat: number, menuOpen: boolean, view: () => Sight) {
               } else
                 fail(
                   data === 153
-                    ? '브라우저가 출처 정보를 보내지 않았어요. 외부 브라우저에서 열어 주세요.'
-                    : '재생 실패 · 연결을 확인해 주세요.',
+                    ? '브라우저가 출처 정보를 보내지 않았어요 외부 브라우저에서 열어 주세요'
+                    : '재생할 수 없어요 연결 상태를 확인해 주세요',
                 )
             },
           },
         })
       })
       .catch(() => {
-        if (alive()) fail('YouTube 제어 연결 실패 · 원본에서 보거나 다시 시도해 주세요.')
+        if (alive()) fail('YouTube에 연결하지 못했어요 원본에서 보거나 다시 시도해 주세요')
       })
     return () => {
       remember(true)
@@ -336,7 +336,7 @@ export function useConcert(seat: number, menuOpen: boolean, view: () => Sight) {
     program,
     id,
     playing,
-    blocked: message === '자동 재생이 멈췄어요.',
+    blocked: message === '자동 재생이 멈췄어요',
     muted,
     volume,
     message,

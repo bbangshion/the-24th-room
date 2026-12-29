@@ -47,7 +47,7 @@ registerCopy({
   '가상 디멘션 · 팬 스튜디오':['Virtual Dimension · Fan Studio','仮想ディメンション · ファン制作'],
   '가상 유닛 이름':['Virtual unit name','仮想ユニット名'],
   '멤버 {0}명 선택 · 2–8명':['{0} members selected · choose 2–8','{0} 人選択中 · 2〜8人'],
-  '멤버를 두 명 이상 선택해 주세요':['Choose at least two members','メンバーを2人以上選択してください'],
+  '멤버를 두 명 이상 선택해 주세요':['Choose at least two members','メンバーを2人以上選択してください', "함께 무대에 설 멤버를 두 명 이상 골라주세요"],
   '디멘션 점수를 계산할 수 없어요':['Could not calculate the Dimension score','ディメンションのスコアを計算できません'],
   '디멘션 점수를 계산하는 중':['Calculating the Dimension score','ディメンションのスコアを計算中'],
   '다시 계산':['Calculate again','再計算'],

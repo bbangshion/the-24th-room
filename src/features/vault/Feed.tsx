@@ -128,7 +128,7 @@ export function List({ rows, a }: { rows: Pick[]; a: Activity }) {
                         </span>
                       </span>
                       <small>
-                        {p.day || '날짜 미확인'} {a.watch[p.id] ? ' · ✓' : ''}
+                        {p.day || '날짜 미확인'} {a.watch[p.id] ? ' ✓' : ''}
                       </small>
                       <b>{p.title || p.key}</b>
                       <span className="vCast">
@@ -148,7 +148,7 @@ export function List({ rows, a }: { rows: Pick[]; a: Activity }) {
             ))}
           </div>
         ) : (
-          <p>{L('조건에 맞는 기록이 없어요.', 'No matching records.', '該当する記録がありません。')}</p>
+          <p>{L('조건에 맞는 기록이 없어요', 'No matching records', '該当する記録がありません')}</p>
         )}
       </div>
       {pick && <Viewer list={pick.list} pick={pick.idx} close={() => choose(undefined)} a={a} />}
@@ -182,7 +182,7 @@ export function Feed({ posts, a, style = false }: { posts: Post[]; a: Activity; 
       )
         continue
       if (
-        (type === '릴스·영상' &&
+        (type === '릴스 영상' &&
           !p.assets.some((x) => x.kind === 'VIDEO' || x.kind === 'EMBED') &&
           p.kind !== 'video') ||
         (type === '캐러셀' && p.kind !== 'carousel' && p.assets.length < 2) ||
@@ -212,7 +212,7 @@ export function Feed({ posts, a, style = false }: { posts: Post[]; a: Activity; 
           />
         </label>
         <Member id={member} set={setMember} />
-        <Options label="형식" items={['사진', '릴스·영상', '캐러셀']} value={type} set={kind} />
+        <Options label="형식" items={['사진', '릴스 영상', '캐러셀']} value={type} set={kind} />
         {style && (
           <>
             <Options label="머리색" value={hair} set={h} items={facets[0]} />
@@ -239,14 +239,14 @@ export function Feed({ posts, a, style = false }: { posts: Post[]; a: Activity; 
       </div>
       <p>
         {style
-          ? '한 장이나 한 클립에 선택한 조건이 모두 있는 자료만 찾아요. 단체 사진의 착장 태그는 사진 전체 기준이에요.'
-          : '원본 수가 확인되지 않은 앨범에는 확보된 자료만 표시해요. 영상은 열었을 때 불러와요.'}
+          ? '한 장이나 한 클립에 선택한 조건이 모두 있는 자료만 찾아요 단체 사진의 착장 태그는 사진 전체 기준이에요'
+          : '원본 수가 확인되지 않은 앨범에는 확보된 자료만 표시해요 영상은 열었을 때 불러와요'}
       </p>
       <details>
         <summary>멤버 표시 기준</summary>
         <p>
-          공식 글에서 같은 멤버의 한글·영문 해시태그가 함께 확인되면 검색에 반영해요. 출연 확인과 구분하며
-          케미 집계에는 넣지 않아요.
+          공식 글에서 같은 멤버의 한글 영문 해시태그가 함께 확인되면 검색에 반영해요 출연 확인과 구분하며
+          케미 집계에는 넣지 않아요
         </p>
       </details>
       <List rows={rows} a={a} />

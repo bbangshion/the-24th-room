@@ -1,3 +1,4 @@
+import './captions'
 import {L} from '../os/common'
 import {PairAlbums} from '../members/PhotoAlbums'
 import PairMap from './PairMap'
@@ -88,7 +89,7 @@ export default function ChemistryAnalyzer({ initialLeft,initialRight,params }: {
     <div hidden={detail!=='photos'}><PairAlbums left={left} right={right}/></div>
     {detail==='years'&&<Suspense fallback={<p>…</p>}><PairYears year={year} choose={choose} id={left} other={right} compare={id=>choosePair(left,id)}/></Suspense>}
     {detail==='history'&&<div className="pairHistory">
-    <p className="feed-note">{L('지도는 24인 단체를 제외한 영상 수예요. 아래는 공식 SIGNAL, 배지전쟁 미션, 공동 일정을 따로 셉니다.','The map excludes full-group videos. These counts track official SIGNAL, Badge War missions and shared events separately.','マップは24人の動画を除外。ここでは公式SIGNAL、バッジ戦のミッション、共同日程を別々に集計します。')}</p>
+    <p className="feed-note">{L('지도는 24인 단체 영상을 제외한 수치예요 아래에서는 공식 SIGNAL과 배지전쟁 미션, 함께한 일정을 따로 세요','The map excludes full-group videos These counts track official SIGNAL, Badge War missions and shared events separately','マップは24人の動画を除外。ここでは公式SIGNAL、バッジ戦のミッション、共同日程を別々に集計します')}</p>
     <FeedNote fallback={partial}/>
     {!badge.value && badge.status==='unavailable' && <button type="button" className="button outline" onClick={badge.retry}>{t('배지전쟁 기록 다시 불러오기')}</button>}
     {!valid && <Empty>{t('서로 다른 두 멤버를 선택해 주세요')}</Empty>}

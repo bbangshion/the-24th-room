@@ -20,7 +20,7 @@ function collectionPage(edition, context) {
   const {anchor, text, words, nightControl} = context
   const [first] = edition.rooms
   return sheet('edition',`<header class="edition-title">
-    <p class="eyebrow">${edition.id===currentCollection?words.selected:words.former} <span lang="en"> · ${escape(edition.number)}</span></p>
+    <p class="eyebrow">${edition.id===currentCollection?words.selected:words.former} <span lang="en"> ${escape(edition.number)}</span></p>
     <h1 tabindex="-1" lang="en">${escape(edition.title)}</h1>
     <p class="edition-subtitle">${text(edition.subtitle)}</p></header>`,
   `<div class="edition-body">
@@ -78,7 +78,7 @@ function plate(room,edition,context,opening) {
       <h2 lang="en">${escape(room.title)}</h2>
       <p class="plate-name">${escape(room.name[language])}</p>
       <p class="copy-lines">${escape(note)}</p>
-      <p class="plate-credit">${external(photo.source,photo.author)} <span aria-hidden="true">·</span> ${external(photo.licenseUrl,photo.license)}</p>
+      <p class="plate-credit">${external(photo.source,photo.author)} <span aria-hidden="true"> </span> ${external(photo.licenseUrl,photo.license)}</p>
       ${anchor(room.id,words.openRoom,'text-link','','',edition.id)}
       ${portraitLink(context,room.id)}
     </figcaption>
@@ -92,7 +92,7 @@ function chapterPage(edition,i,context) {
   const book = 'book/'+edition.id
   const next = i+1 < edition.chapters.length ? book+'/'+(i+2) : book+'/colophon'
   return sheet('book-chapter',`<header class="chapter-title">
-    <p class="eyebrow">${words.book} <span aria-hidden="true">·</span> ${i+1} / ${edition.chapters.length}</p>
+    <p class="eyebrow">${words.book} <span aria-hidden="true"> </span> ${i+1} / ${edition.chapters.length}</p>
     <h1 tabindex="-1">${text(chapter.title)}</h1><p class="copy-lines">${text(chapter.intro)}</p></header>`,
     `<div class="book-plates" data-arrangement="${chapter.arrangement}">${chapter.rooms.map((id,index)=>plate(byId[id],edition,context,index===0)).join('')}</div>
     <nav aria-label="${words.book}" class="book-pagination">
@@ -105,7 +105,7 @@ function colophon(edition,context) {
   const {anchor, words, text, visit} = context
   return sheet('book-colophon',`<header class="chapter-title"><p class="eyebrow">${words.book}</p>
     <h1 tabindex="-1">${words.colophon}</h1></header>`,`<div class="book-end">
-    <p lang="en">24 Girls · 24 Worlds · One Universe</p><p class="copy-lines">${text(edition.colophon)}</p>
+    <p lang="en">24 Girls 24 Worlds One Universe</p><p class="copy-lines">${text(edition.colophon)}</p>
     <p class="copy-lines">${text(edition.photoPolicy)}</p><p lang="en">${escape(edition.credit)}</p>
     <div class="publication-nav">${anchor('book/'+edition.id,words.outsideBook,'text-link')}
     ${anchor('exhibition/'+edition.id,edition.id===currentCollection?words.selected:words.former,'text-link')}
@@ -143,7 +143,7 @@ function finalRoom(current,context) {
   return sheet('final-room',title,`<figure class="room-zero-plate">
     <svg viewBox="0 0 1000 640" role="img" aria-label="${escape(words.zeroArtwork)}"><path fill="#201f1d" d="M0 0h1000v640H0z"/>${artwork}</svg>
   </figure><div class="final-note">
-    <p lang="en">24 Girls · 24 Worlds · One Universe</p>
+    <p lang="en">24 Girls 24 Worlds One Universe</p>
     <p class="copy-lines">${words.zeroNote}</p>
     <div class="publication-nav"><button type="button" class="button button-entry" data-action="completion-ticket">${copy.completionTicket}</button>
     ${anchor('ending',copy.openEnding,'text-link')}${anchor('finale',copy.finale,'text-link')}${anchor('book/'+current.id,words.book,'text-link')}</div>

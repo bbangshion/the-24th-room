@@ -44,15 +44,15 @@ function Account({user}:{user:string}){
     if(error){requireRead(true);throw error}
     load(data);requireRead(false)
     if(action==='send')set(L('올리기 완료','Uploaded','送信しました'))
-   }catch{set(L('서버 설정이나 저장 버전을 확인하고 다시 읽어 주세요','Check setup and refresh the latest revision.','設定と保存バージョンを確認し再読込してください'))}
+   }catch{set(L('서버 설정이나 저장 버전을 확인하고 다시 읽어 주세요','Check setup and refresh the latest revision','設定と保存バージョンを確認し再読込してください'))}
    finally{wait(false)}
  }
  useEffect(()=>{void run()},[user])
- return <article className="osPanel"><h2>MY WAV</h2><p>{L('최애, 소장, 위시, 시청 기록, 보관함, 도장, 티켓, 활동기와 테마를 직접 동기화할 수 있어요. 메모와 자막, 저장한 방송, 재생 위치, 전시 초안은 이 기기에만 남아요.','Manual sync includes MY WAV preferences, collections, viewing history, stamps, tickets and eras. Notes, subtitles, saved shows, playback positions and drafts stay local.','推し・所持・希望・視聴・保存・スタンプ・チケット・活動記録・テーマを手動で同期。メモ、字幕、保存した放送、再生位置、展示下書きは端末のみ')}</p>
+ return <article className="osPanel"><h2>MY WAV</h2><p>{L('최애, 소장, 위시, 시청 기록, 보관함, 도장, 티켓, 활동기와 테마를 직접 동기화할 수 있어요 메모와 자막, 저장한 방송, 재생 위치, 전시 초안은 이 기기에만 남아요','Manual sync includes MY WAV preferences, collections, viewing history, stamps, tickets and eras Notes, subtitles, saved shows, playback positions and drafts stay local','推し・所持・希望・視聴・保存・スタンプ・チケット・活動記録・テーマを手動で同期。メモ、字幕、保存した放送、再生位置、展示下書きは端末のみ')}</p>
  <p>{copy?'v'+copy.revision+' '+kstTimestamp(copy.touched):copy===null?L('첫 저장 전','No snapshot','未保存'):'…'}</p>
  {verified&&<BackupDiff other={verified}/>}
- {copy&&!verified&&<p role="alert">{L('백업 형식을 확인하지 못했어요.','Unrecognized backup.','バックアップ形式を確認できません。')}</p>}
- {stale&&<p role="alert">{L('저장본을 다시 읽고 변경 내역을 확인해 주세요.','Refresh the backup and review changes.','バックアップを再読込してください。')}</p>}
+ {copy&&!verified&&<p role="alert">{L('백업 형식을 확인하지 못했어요','Unrecognized backup','バックアップ形式を確認できません')}</p>}
+ {stale&&<p role="alert">{L('저장본을 다시 읽고 변경 내역을 확인해 주세요','Refresh the backup and review changes','バックアップを再読込してください')}</p>}
  <div className="osActions">{[['read',L('다시 읽기','Refresh','再読込')],['merge',L('기기에 병합','Merge to device','端末に統合')],['send',L('계정에 올리기','Upload','アップロード')],['delete',L('저장본 삭제','Delete backup','保存分を削除')]].map(([k,v])=><button className="osBtn" key={k} onClick={()=>run(k)} disabled={busy||(k!=='read'&&(stale||!!copy&&!verified))||(k==='send'?copy===undefined:k!=='read'&&!copy)}>{v}</button>)}</div><p role="status">{info}</p></article>
 }
 function Poll({member,user}:{member:MemberId;user:string}){
@@ -117,12 +117,12 @@ function Offers({user}:{user:string}){
     const r=await api.rpc('wav9_matches')
     if(r.error)throw Error()
     show([...(r.data??[])].sort((a:Match,b:Match)=>Math.min(b.send.length,b.receive.length)-Math.min(a.send.length,a.receive.length)));say(L('교환 후보','Matches','交換候補')+' '+r.data.length)
-   }catch{say(L('등록 상태와 서버 설정을 확인해 주세요','Check your offer and server setup.','登録内容とサーバー設定を確認してください'))}
+   }catch{say(L('등록 상태와 서버 설정을 확인해 주세요','Check your offer and server setup','登録内容とサーバー設定を確認してください'))}
    finally{hold(false);inFlight.current=false}
  }
  useEffect(()=>{void run('read')},[user])
- return <article className="osPanel"><p>{L('등록하면 7일간 서로 일치한 카드와 닉네임이 상대에게 표시돼요. 외부 계정의 실제 소유 여부는 검증하지 않아요','For seven days, matches see your handle and matching cards. External ownership is unverified.','登録後7日間、一致する相手にニックネームと該当カードを公開します。外部の所持状況は未確認です')}</p>
- {!!expiry&&<p>{expiry>Date.now()?L('교환 후보 공개 종료','Listing expires','掲載期限'):L('만료됨 · 갱신 가능','Expired · renew to list','期限切れ・更新可能')}　{kstTimestamp(new Date(expiry).toISOString())}</p>}
+ return <article className="osPanel"><p>{L('등록하면 7일간 서로 일치한 카드와 닉네임이 상대에게 표시돼요 외부 계정의 실제 소유 여부는 검증하지 않아요','For seven days, matches see your handle and matching cards External ownership is unverified','登録後7日間、一致する相手にニックネームと該当カードを公開します。外部の所持状況は未確認です')}</p>
+ {!!expiry&&<p>{expiry>Date.now()?L('교환 후보 공개 종료','Listing expires','掲載期限'):L('만료됨 갱신 가능','Expired renew to list','期限切れ・更新可能')}　{kstTimestamp(new Date(expiry).toISOString())}</p>}
  <fieldset style={{minWidth:0}} disabled={loading}><div className="osActions"><input placeholder="COSMO ID / handle" value={nick} onChange={e=>set(e.target.value)} maxLength={32}/><input placeholder={L('전체 도감 검색','Search catalog','図鑑検索')} type="search" value={text} onChange={e=>search(e.target.value)}/></div>
  <div className="osDuo">{(['owned','wish'] as const).map((key,i)=>{
   const selected=i?want:offer,change=i?wish:give
@@ -161,8 +161,8 @@ export default function Connect({mode,member}:{mode:string;member:MemberId}){
    const res=action==='out'?await api.auth.signOut({scope:'local'}):action==='verify'?await api.auth.verifyOtp({email:mail.trim(),token:code.trim(),type:'email'}):await api.auth.signInWithOtp({email:mail.trim()})
    if(res.error)throw Error()
    if(action==='send')wait(60)
-   token('');say(action==='send'?L('메일로 받은 코드를 입력하세요','Enter the code from your email.','メールのコードを入力してください'):'')
-  }catch{say(action==='send'?L('메일을 보내지 못했어요. 주소를 확인하고 잠시 후 다시 시도하세요','Could not send email. Check the address and try again later.','メールを送信できません。アドレスを確認し、後で再試行してください'):L('인증번호와 유효 시간을 확인해 주세요','Check the code and its expiry.','認証コードと有効時間をご確認ください'))}
+   token('');say(action==='send'?L('메일로 받은 코드를 입력하세요','Enter the code from your email','メールのコードを入力してください'):'')
+  }catch{say(action==='send'?L('메일을 보내지 못했어요 주소를 확인하고 잠시 후 다시 시도하세요','Could not send email Check the address and try again later','メールを送信できません。アドレスを確認し、後で再試行してください'):L('인증번호와 유효 시간을 확인해 주세요','Check the code and its expiry','認証コードと有効時間をご確認ください'))}
   finally{lock(false)}
  }
  return <>
@@ -170,11 +170,11 @@ export default function Connect({mode,member}:{mode:string;member:MemberId}){
  {mode==='trade'&&<div className="osActions"><a className="osBtn" href={href('my','trade')}>{L('링크로 교환 비교','Match by link','リンクで比較')}</a><a href={href('objekt','owned')}>{L('소장함','Collection','コレクション')}</a></div>}
  {mode==='daily'&&<Poll key={user} user={user} member={member}/>}
  {!api?<article className="osPanel"><h2>{L('계정 서비스 연결 전','Account service not configured','アカウントサービス未設定')}</h2>
- <p>{L('관리자가 Supabase 설정을 완료하면 로그인, 동기화, 투표와 온라인 매칭이 열려요','Sign-in, sync, voting and online matching require Supabase setup.','Supabaseの設定後にログイン・同期・投票・オンライン交換が利用できます')}</p>
+ <p>{L('관리자가 Supabase 설정을 완료하면 로그인, 동기화, 투표와 온라인 매칭이 열려요','Sign-in, sync, voting and online matching require Supabase setup','Supabaseの設定後にログイン・同期・投票・オンライン交換が利用できます')}</p>
  <a className="osBtn" href={href('my')}>MY WAV</a></article>:user?<>
  {mode==='daily'&&<Board key={user} member={member}/>}
  {mode==='account'&&<Account key={user} user={user}/>}{mode==='trade'&&<Offers key={user} user={user}/>}
- <p>{L("로그아웃해도 이 기기의 MY WAV 기록은 남아요.","Local MY WAV data remains after sign-out.","ログアウト後も端末の記録は残ります。")}</p><button className="osBtn" onClick={()=>auth('out')}>{L('로그아웃','Sign out','ログアウト')}</button></>:<article className="osPanel">
+ <p>{L("로그아웃해도 이 기기의 MY WAV 기록은 남아요","Local MY WAV data remains after sign-out","ログアウト後も端末の記録は残ります")}</p><button className="osBtn" onClick={()=>auth('out')}>{L('로그아웃','Sign out','ログアウト')}</button></>:<article className="osPanel">
  <h2>{L('이메일로 로그인 가입','Sign in or join by email','メールで登録・ログイン')}</h2>
  <div className="osActions"><input type="email" disabled={busy} aria-label={L('이메일','Email','メール')} autoComplete="email" placeholder="Email" value={mail} onChange={e=>{email(e.target.value);token('')}}/>
  <button className="osBtn" disabled={busy||remaining>0||!/^\S+@[^\s@]+\.[^\s@]+$/.test(mail.trim())} onClick={()=>auth('send')}>{remaining?remaining+' s':L('인증번호 받기','Send code','コードを送信')}</button></div>

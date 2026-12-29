@@ -18,11 +18,11 @@ export const external=(url,label)=>`<a class="text-link" href="${escape(url)}" r
 
 export function attribution(ids,words,archive=false) {
   const links=[...new Set(ids)].map(id=>creditsFor(portraitFor(id,archive),id)).filter(Boolean)
-  return links.length ? `<details class="museum-credits"><summary>${escape(words.source || 'Credits')}</summary><p>${links.join(' · ')}</p></details>` : ''
+  return links.length ? `<details class="museum-credits"><summary>${escape(words.source || 'Credits')}</summary><p>${links.join(' ')}</p></details>` : ''
 }
 
 export function workSelect(ids,language,selected) {
-  return ids.map(id=>`<option value="${escape(id)}" ${id===selected?'selected':''}>${escape(byId[id] ? byId[id].code+' · '+byId[id].name[language] : artistTitle(id))}</option>`).join('')
+  return ids.map(id=>`<option value="${escape(id)}" ${id===selected?'selected':''}>${escape(byId[id] ? byId[id].code+' '+byId[id].name[language] : artistTitle(id))}</option>`).join('')
 }
 
 export const options=(values,selected,labels)=>values.map(key=>`<option value="${escape(key)}" ${selected===key?'selected':''}>${escape(labels[key]||key)}</option>`).join('')

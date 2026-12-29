@@ -99,7 +99,7 @@ export function BaseState({
             : through
               ? msg('15초마다 자동 확인', 'Checks every 15 seconds', '15秒ごとに確認')
               : msg('Base 확인 중', 'Checking Base', 'Base 確認中')}
-          {slow && !!through && ' · ' + lag + msg('분 전', ' min ago', '分前')}
+          {slow && !!through && ' ' + lag + msg('분 전', ' min ago', '分前')}
         </span>
         <button type="button" disabled={busy} onClick={refresh}>
           {busy ? msg('확인 중', 'Checking', '確認中') : msg('다시 확인', 'Refresh', '再確認')}
@@ -114,11 +114,11 @@ export function BaseState({
               : h.reason === 'limit'
                 ? msg('요청 한도 도달', 'Request limit reached', 'リクエスト制限')
                 : msg('마지막 수집', 'Last observation', '最終取得')}{' '}
-          · {kstTimestamp(new Date(h.at).toISOString())}
+ {kstTimestamp(new Date(h.at).toISOString())}
           {h.next > now && h.next < now + 3600000 && (
             <>
               <br />
-              {msg('다음 재시도 가능 시각', 'Retry eligible', '再試行可能')} ·{' '}
+              {msg('다음 재시도 가능 시각', 'Retry eligible', '再試行可能')} {' '}
               {kstTimestamp(new Date(h.next).toISOString())}
             </>
           )}

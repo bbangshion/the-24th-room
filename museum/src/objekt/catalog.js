@@ -31,7 +31,7 @@ export const getTile=(ctx,key)=>load(ctx,'tiles/'+key+'.json')
 
 export const ownerIds=[...rooms.map(room=>room.id),'group']
 export const ownerName=(id,ctx)=>byId[id]?.name[ctx.language] || ctx.o.group
-export const ownerLabel=(id,ctx)=>byId[id]?byId[id].code+' · '+ownerName(id,ctx):ctx.o.group
+export const ownerLabel=(id,ctx)=>byId[id]?byId[id].code+' '+ownerName(id,ctx):ctx.o.group
 
 export async function shard(ctx, owner) {
   const meta=ctx.manifest.members[owner]

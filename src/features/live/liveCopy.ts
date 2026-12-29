@@ -14,7 +14,7 @@ registerCopy({
   '24시간':['24 hours','24時間'],
   '7일':['7 days','7日間'],
   '30일':['30 days','30日間'],
-  '현재 체인의 활동 자료를 확인 중이에요':['Waiting for activity from the current chain','現在のチェーンの活動データを確認中'],
+  '현재 체인의 활동 자료를 확인 중이에요':['Waiting for activity from the current chain','現在のチェーンの活動データを確認中', "온체인 활동을 확인하고 있어요"],
   '이 기간의 집계가 아직 확인되지 않았어요':['Verified coverage is pending for this period','この期間の集計を確認中'],
   '활동 종류':['Activity metric','活動指標'],
   '민팅':['Minted','ミント'],
@@ -50,7 +50,7 @@ registerCopy({
   '거래 수량 TOP 5': ['Top 5 by trade units','取引数TOP 5'],
   '확인된 유통량': ['Verified circulating supply','確認済み流通数'],
   '원장 출처': ['Ledger source','台帳の出典'],
-  '확인된 원장 관측이 들어오면 민팅과 거래량이 표시돼요': ['Mint and trade totals appear when a verified ledger observation is available','確認済みの台帳データが届くとミントと取引数を表示します'],
+  '확인된 원장 관측이 들어오면 민팅과 거래량이 표시돼요': ['Mint and trade totals appear when a verified ledger observation is available','確認済みの台帳データが届くとミントと取引数を表示します', "체인에서 확인한 기록이 들어오면 민팅과 거래량을 보여드려요"],
   '릴스 모아보기': ['Browse Reels','リール一覧'],
   '이전 릴스': ['Previous Reel','前のリール'],
   '다음 릴스': ['Next Reel','次のリール'],
@@ -77,14 +77,14 @@ registerCopy({
   '{0} 기록':['{0} history','{0}の記録'],
   '이 종류의 최신 기록이 아직 없어요':['No recent cards of this type yet','この種類の記録はまだありません'],
   '최신 활동 연결을 확인해 주세요':['Recent activity is unavailable','最新の記録を取得できません'],
-  '전송에는 교환과 선물이 포함될 수 있어요. 스핀은 투입한 카드 수로 집계해요.':['Transfers can include trades and gifts. Spins count cards submitted.','転送には交換やプレゼントが含まれます。スピンは投入枚数を集計します。'],
+  '전송에는 교환과 선물이 포함될 수 있어요. 스핀은 투입한 카드 수로 집계해요.':['Transfers can include trades and gifts. Spins count cards submitted.','転送には交換やプレゼントが含まれます。スピンは投入枚数を集計します。', "전송에는 교환과 선물이 포함될 수 있고 스핀은 넣은 카드 수로 세요"],
   '확인된 시점까지 표시하고 있어요':['Showing the last verified records','最終確認時点の記録を表示しています'],
 })
 
 registerCopy({
   '이 1분 동안 {0}장 중 {1}장':['This minute · {1} of {0} cards','この1分間 · {0}枚中{1}枚'],
   '이 1분의 카드 더 보기':['More from this minute','この1分間のカードをもっと見る'],
-  '숫자를 누르면 그 1분의 카드를 볼 수 있어요':['Select a count to see cards from that minute','数字を押すとその1分間のカードを表示します'],
+  '숫자를 누르면 그 1분의 카드를 볼 수 있어요':['Select a count to see cards from that minute','数字を押すとその1分間のカードを表示します', "숫자를 누르면 그 1분 동안 움직인 카드를 볼 수 있어요"],
   '이 구간의 카드 정보가 부족해요':['No card details for this minute','この1分間のカード情報がありません'],
   '이 1분 동안 해당 활동이 없었어요':['No such activity in this minute','この1分間に該当の記録はありません'],
 })

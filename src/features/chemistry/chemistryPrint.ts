@@ -1,3 +1,4 @@
+import './captions'
 import { saveFile } from '../../app/export'
 import { memberIndex } from '../../data/catalog'
 import { getLocale,t,uiCopy } from '../../i18n/locale'

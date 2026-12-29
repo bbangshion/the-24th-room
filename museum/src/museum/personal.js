@@ -135,7 +135,7 @@ async function getMusic(show,ctx,container) {
     if (!response.ok) return
     const {view}=await response.json()
     const track=view?.songs[0]
-    if (track && !ctx.signal.aborted) container.innerHTML=external(track.service,ctx.words.musicLink+' · '+track.names[ctx.locale])
+    if (track && !ctx.signal.aborted) container.innerHTML=external(track.service,ctx.words.musicLink+' '+track.names[ctx.locale])
   } catch { /* The selected room remains available. */ }
 }
 
@@ -189,7 +189,7 @@ function viewing(host,route,ctx) {
     ${anchor(frame>0?base+'/'+frame:base,w.previous,'text-link')}
     ${anchor(frame+1<show.stops.length?base+'/'+(frame+2):base,frame+1<show.stops.length?w.next:w.preview,'text-link')}</div>
     <div class="museum-actions">${work.split('-').map(id=>
-      portraitLink(ctx,id,false,'text-link',byId[id].code+' · '+portraitWords(ctx.language).official)).join('')}</div>
+      portraitLink(ctx,id,false,'text-link',byId[id].code+' '+portraitWords(ctx.language).official)).join('')}</div>
     ${attribution(work.split('-'),ctx.copy)}</section>`:cover(show,base,ctx)
   const studioToken=encodeShare({v:1,type:'personal',personal:show,template:'gallery',format:'print',paper:show.paper,frame:true})
   wall(host,ctx,'personal',sheet+`<div class="museum-actions personal-links">

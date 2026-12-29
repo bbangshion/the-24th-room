@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import { currentPortrait } from '../../data/currentPortrait'
 import {useEffect,useMemo,useRef,useState} from 'react'
 import * as T from 'three'
@@ -121,7 +122,7 @@ function Camera({src,title}:{src:string;title:string}){
  }}>
  <video ref={video} playsInline muted/><img draggable={false} src={src} alt={title} style={{width:size+'%',left:pos[0]+'%',top:pos[1]+'%'}}/></div>
  <input type="range" aria-label="Zoom" min={12} max={85} value={size} onChange={e=>zoom(+e.target.value)}/>
- <p>{L('카드를 드래그하세요. 카메라 위 합성으로 표면을 추적하지 않아요','Drag to place. Camera overlay without plane tracking.','ドラッグして配置。平面追跡なしのカメラ合成です')}</p></>}</>
+ <p>{L('카드를 드래그하세요 카메라 위 합성으로 표면을 추적하지 않아요','Drag to place Camera overlay without plane tracking','ドラッグして配置。平面追跡なしのカメラ合成です')}</p></>}</>
 }
 function Viewer({member,query}:Props){
  const {objekts}=useFeed('archive').value
@@ -160,10 +161,10 @@ function Viewer({member,query}:Props){
    const mesh=new T.Mesh(geometry,material);mesh.position.set(0,0,-.45);scene.add(mesh)
    active.addEventListener('select',()=>{const cam=renderer!.xr.getCamera();mesh.position.set(0,0,-.45).applyMatrix4(cam.matrixWorld);mesh.quaternion.copy(cam.quaternion)})
    renderer.setAnimationLoop(()=>renderer?.render(scene,camera))
-  }catch{if(active)await active.end().catch(dispose);else dispose();say(L('AR을 열 수 없어요. 카메라 합성을 이용해 보세요','AR unavailable. Try camera overlay.','ARを開始できません。カメラ合成をお試しください'))}
+  }catch{if(active)await active.end().catch(dispose);else dispose();say(L('AR을 열 수 없어요 카메라 합성을 이용해 보세요','AR unavailable Try camera overlay','ARを開始できません。カメラ合成をお試しください'))}
  }
  return <div className="osDuo">
- <div>{cam?<Camera src={src} title={card.title}/>:<div className="osCard"><img src={src} alt={card.title}/></div>}
+ <div>{cam?<Camera src={src} title={wording(card.title)}/>:<div className="osCard"><img src={src} alt={wording(card.title)}/></div>}
  <div className="osActions"><button className="osBtn" aria-pressed={cam} onClick={()=>open(!cam)}>{cam?L('카메라 끄기','Stop camera','カメラ停止'):L('카메라 합성','Camera overlay','カメラ合成')}</button>
  {xr&&!cam&&<button className="osBtn" onClick={enter}>WebXR AR</button>}
  {card.back&&<button className="osBtn" onClick={()=>reverse(!flip)}>↻ {L('뒤집기','Flip','裏返す')}</button>}</div>
@@ -171,7 +172,7 @@ function Viewer({member,query}:Props){
  <article className="osPanel"><div className="osTiny">{card.klass} {card.season}</div><h2>{recordText(card.title)}</h2>
  <div className="osActions"><CopyLink url={new URL(link('ar',{card:card.id}),location.href).href}/><a href={card.source} target="_blank" rel="noreferrer">Objekt.top</a></div>
  {controls}
- <div className="osList">{cards.slice(0,max).map(x=><button key={x.id} className="osLine" aria-pressed={x===card} onClick={()=>{reverse(false);pick(x.id)}}>{x.title}</button>)}
+ <div className="osList">{cards.slice(0,max).map(x=><button key={x.id} className="osLine" aria-pressed={x===card} onClick={()=>{reverse(false);pick(x.id)}}>{wording(x.title)}</button>)}
  {cards.length>max&&<button className="osBtn" onClick={()=>more(max+60)}>{L('더 보기','More','もっと見る')}</button>}</div></article></div>
 }
 export default function Gallery(props:Props){

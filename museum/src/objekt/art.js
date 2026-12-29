@@ -69,7 +69,7 @@ function hall(host,ctx) {
       ${works.map(item=>work(ctx,item)).join('')}</div>
     <div class="ob-hall-doors">${link(ctx,'signature',o.signature,'ob-link ob-primary')}${link(ctx,'installation',o.installation)}
     ${link(ctx,'connection/s01',o.music)}${link(ctx,'curation/24-colors',o.curation)}
-    ${ctx.anchor('exhibition/andless',escape(ctx.copy.exhibitionGuide)+' · ANDLESS','ob-link')}
+    ${ctx.anchor('exhibition/andless',escape(ctx.copy.exhibitionGuide)+' ANDLESS','ob-link')}
     ${portraitLink(ctx,ctx.visit.last,false,'ob-link')}${portraitLink(ctx,ctx.visit.last,true,'ob-link')}</div>`,
     {lead:o.artIntro})
   ctx.objekt.exhibition('hall')

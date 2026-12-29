@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import { members, memberIndex, thumbOf } from '../../data/catalog'
 import { useFeed } from '../../data/DataSyncService'
 import type { MemberId } from '../../data/model'
@@ -97,7 +98,7 @@ export function Suite({
   return (
     <article className="hpSuite">
       <div className="hpMeta">
-        {m.id}　/　{m.ko}　/　{t.title}
+        {m.id}　/　{m.ko}　/　{wording(t.title)}
       </div>
       <h2>{t.prop}</h2>
       {panel === 'schedule' ? (
@@ -108,10 +109,10 @@ export function Suite({
           <div className="hpRule hpMeta">다가오는 일정</div>
           {events.slice(0, 10).map((x) => (
             <p key={x.id}>
-              {x.date} · {x.title}
+              {x.date} {wording(x.title)}
             </p>
           ))}
-          {!events.length && <p>확정된 다음 일정이 아직 없어요.</p>}
+          {!events.length && <p>확정된 다음 일정이 아직 없어요</p>}
           <a href="#/archive/schedule">캘린더 열기</a>
         </>
       ) : (
@@ -154,7 +155,7 @@ function Films({ theme: t, play }: { theme: MemberTheme; play: (v: Tune) => void
               }}
             />
             <span>
-              {x.title}
+              {wording(x.title)}
               <small>{x.date}</small>
             </span>
           </button>

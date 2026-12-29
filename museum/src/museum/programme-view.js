@@ -41,7 +41,7 @@ function cinema(host,ctx) {
     else {
       const film=screenings[chosen]
       const iframe=document.createElement('iframe')
-      iframe.title=film.title+' · '+w.program
+      iframe.title=film.title+' '+w.program
       iframe.referrerPolicy='strict-origin-when-cross-origin'
       iframe.allow='encrypted-media; fullscreen; picture-in-picture'
       iframe.allowFullscreen=true

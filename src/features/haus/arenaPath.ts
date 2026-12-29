@@ -72,11 +72,11 @@ export const tableBay = (angle: number) =>
   !stairs.some((a) => Math.abs(a - angle) < 0.047)
 export const arrivalMs = 25000
 export const walkLabels = [
-  'GATE 1 · 입장 통로',
-  '2층 · 유리 난간길',
-  'B2 · 객석 계단',
-  'B2 · 171번 찾기',
-  '171번 · 착석',
+  'GATE 1 입장 통로',
+  '2층 유리 난간길',
+  'B2 객석 계단',
+  'B2 171번 찾기',
+  '171번 착석',
 ]
 export function arrivalPhase(seconds: number) {
   return seconds < 8.5 ? 0 : seconds < 14.5 ? 1 : seconds < 20.35 ? 2 : seconds < 23.45 ? 3 : 4

@@ -74,18 +74,18 @@ export function Capture({ source, gallery = false }: { source: Snapshot; gallery
       const file = new File([blob], 'HAUS-' + kstDay() + '.png', { type: 'image/png' })
       set({ file, url: URL.createObjectURL(file) })
     } catch {
-      tell('이미지 접근이 제한되었어요. 2D 화면에서 다시 시도하세요.')
+      tell('이미지 접근이 제한되었어요 2D 화면에서 다시 시도하세요')
     }
   }
   function share(download = false) {
     if (
       !shot ||
-      (personal && !window.confirm('공유 허용한 개인 사진이 포함될 수 있어요. 미리보기를 확인했나요?'))
+      (personal && !window.confirm('공유를 허용한 내 사진이 담길 수 있어요 미리보기를 확인했나요?'))
     )
       return
     const files = [shot.file]
     if (!download && navigator.canShare?.({ files }))
-      void navigator.share({ files, title: 'THE 24TH HAUS' }).catch(() => tell('공유가 취소되었어요.'))
+      void navigator.share({ files, title: 'THE 24TH HAUS' }).catch(() => tell('공유가 취소되었어요'))
     else {
       const a = document.createElement('a')
       a.download = shot.file.name
@@ -98,10 +98,10 @@ export function Capture({ source, gallery = false }: { source: Snapshot; gallery
       <p>
         {gallery
           ? source.capture
-            ? '지금 보이는 전시실과 방문일을 담아요.'
-            : '대표 전시 사진과 방문일을 담아요.'
-          : '포토월에서 공유를 허용한 사진만 담아요. ' +
-            (source.capture ? '현재 시점으로 촬영합니다.' : '2D 포토월을 촬영합니다.')}
+            ? '지금 둘러보는 전시실과 다녀간 날을 담아요'
+            : '대표 전시 사진과 방문일을 담아요'
+          : '포토월에서 공유를 허용한 사진만 담아요 ' +
+            (source.capture ? '지금 보이는 모습 그대로 찍어요' : '2D 포토월을 촬영합니다')}
       </p>
       <button onClick={take}>사진 찍기</button>
       {shot && (

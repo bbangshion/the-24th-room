@@ -1,3 +1,5 @@
+import './captions'
+import { wording } from '../../i18n/wording.js'
 import { useMemo,useState } from 'react'
 import { dateText } from '../../app/dates'
 import { useWav } from '../../app/wavState'
@@ -19,7 +21,7 @@ function ExhibitPreview({ exhibit }: {exhibit:SharedExhibit}) {
     <ol className="share-stops">{exhibit.stops.map(stop=><li key={stop}>
       {stop.split('-').map(id=>{
         const member=memberIndex.get(id.toUpperCase() as MemberId)
-        return member?<article key={id}><MemberPortrait member={member}/><span className="mini-meta">{member.id} {nameFor(member.id)}</span><strong>{member.room.title}</strong></article>:null
+        return member?<article key={id}><MemberPortrait member={member}/><span className="mini-meta">{member.id} {nameFor(member.id)}</span><strong>{wording(member.room.title)}</strong></article>:null
       })}
     </li>)}</ol>
     {exhibit.music && <p className="mini-meta">{t('선택된 공간음')} {nameFor(exhibit.music.toUpperCase() as MemberId)}</p>}

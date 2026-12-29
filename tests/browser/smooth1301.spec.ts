@@ -61,7 +61,7 @@ test('one map carries both members into annual records and activity details',asy
  await expect(page.locator('.yearRecords .muBar').first()).toBeVisible()
  await page.locator('.yearRecords .muTools button').last().click()
  const count=await page.locator('.pairInfo dd').first().innerText()
- await expect(page.locator('.yearRecords .wavSplit .muBtn')).toHaveText('전체 · '+count)
+ await expect(page.locator('.yearRecords .wavSplit .muBtn')).toHaveText('전체 '+count)
  await page.locator('.pairSections button').last().click()
  await expect(page.locator('[data-chemistry-pair="S20-S21"]')).toBeVisible()
  await expect(page.locator('.pairWheel,.wavOrbit')).toHaveCount(1)

@@ -6,7 +6,7 @@ import { ownerIds, ownerLabel, countLabel, compact, shard, filterWorks, getWalls
 import { select, link, shell, work, command, el, escape, workStrip, dateMarkup, external, frameLink } from './shared.js'
 
 const pageSize=12
-const duo = (label,count,ctx)=> label+' · '+countLabel(count,ctx)
+const duo = (label,count,ctx)=> label+' '+countLabel(count,ctx)
 const colorList=ctx=>Object.entries(colourNames).map(([key,labels])=>[key,lokal(labels,ctx)])
 const roomList=ctx=>ownerIds.map(id=>[id,duo(ownerLabel(id,ctx),ctx.manifest.counts.members[id],ctx)])
 
@@ -15,7 +15,7 @@ function showOwner(ctx,mode,owner,note) {
   if (!room) return ''
   const item=seedWork(ctx,owner,true)
   return `<section class="ob-member" style="--ob-room:${room.accent}" data-composition="${['split','strip','mount','corner'][room.index%4]}">
-    <div><p class="ob-mark">${room.code} · ${escape(room.name[ctx.language])}</p><h2>${room.title}</h2>
+    <div><p class="ob-mark">${room.code} ${escape(room.name[ctx.language])}</p><h2>${room.title}</h2>
       <p class="copy-lines">${escape(note)}</p>${ctx.anchor(owner,escape(ctx.o.room),'ob-link')}</div>
     ${item?work(ctx,item):''}</section>${mode==='evolution'?archivePreview(ctx,[owner]):''}`
 }
@@ -28,7 +28,7 @@ function atlasCodes(ctx,index,connections) {
       }).join('')}</ul></details>`).join('')}
       <details><summary>${ctx.o.dimension}</summary><ul>${connections.map(record=>`<li>${frameLink(ctx,record.work.slice(0,2).join('/'),record.work[2])}
         <p>${external(record.ref,record.name)}</p></li>`).join('')}</ul></details>
-      <details><summary>${ctx.o.fashion}</summary><p>${link(ctx,'fashion',ctx.o.fashion)} · ${link(ctx,'curation',ctx.o.curation)}</p></details>
+      <details><summary>${ctx.o.fashion}</summary><p>${link(ctx,'fashion',ctx.o.fashion)} ${link(ctx,'curation',ctx.o.curation)}</p></details>
     </div>`
 }
 export async function mount(host,ctx,mode,parts) {

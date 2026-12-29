@@ -98,9 +98,9 @@ html{scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 :root .journal40 a.recLine,:root .recScenes a.recLine{display:flex;align-items:center;min-height:44px;line-height:1.6;color:var(--accent)}
 :root .media-card .mini-meta{align-items:baseline;flex-wrap:wrap;min-width:0}
 :root .media-card .mini-meta>span{font-size:clamp(11px,.85vw,13px);text-wrap:balance}
-:root .media-card .media-info h3 button{width:100%;min-width:0;min-height:44px;line-height:1.48;text-align:start;overflow-wrap:anywhere}
+:root .media-card .media-info h3 button{width:100%;min-width:0;min-height:44px;line-height:1.56;text-align:start;overflow-wrap:anywhere}
 :root .media-card .media-info h3{display:block;overflow:visible}
-:root .media-card.photo-card h3 button>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-height:2.96em;overflow:hidden}
+:root .media-card.photo-card h3 button>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-height:3.12em;overflow:hidden}
 :root .media-card.photo-card h3 button:focus-visible>span{max-height:none;-webkit-line-clamp:unset}
 :root .modal .modal-content>header h2{white-space:normal;overflow-wrap:anywhere;line-height:1.45;min-width:0;max-height:none;display:block}
 :root .modal .modal-content>header .icon-button{flex:none;width:44px;height:44px}
@@ -109,13 +109,40 @@ html{scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 :root :lang(ja) :is(.page,.modal,.home) :is(h2,h3,h4,.button,.media-info,.recLine,.mini-meta,.recClip,p,.text-link){word-break:normal}
 
 /* Shared editorial copy. Keep fixed-height lists and 3D controls untouched. */
-:root :is(.home-content,.wrap.page) .section-heading{gap:12px 18px;flex-wrap:wrap;margin-block-end:19px}
-:root .wrap.page .page-heading p,:root .wavRoll>p,:root .wrap.page .panel-note{line-height:1.75;text-wrap:pretty}
-:root .wrap.page .page-heading p{margin-top:16px}
-:root :is(.wrap.page,.home-content) .activity-line{padding-block:17px;column-gap:14px}
+:root :is(.home-content,.wrap.page) .section-heading{gap:12px 20px;flex-wrap:wrap;margin-block-end:clamp(20px,2vw,28px)}
+:root .wrap.page .page-heading p,:root .wavRoll>p,:root .wrap.page .panel-note{line-height:1.82;text-wrap:pretty}
+:root .wrap.page .page-heading p{margin-top:clamp(14px,1.6vw,20px);max-inline-size:58ch;text-wrap:balance;white-space:pre-line}
+:root .archive-tips{display:grid;gap:6px;margin-block:14px 20px}
+:root :is(.wrap.page,.home-content) .activity-line{padding-block:19px;column-gap:16px}
 :root .wrap.page .filters{row-gap:14px}
 :root .wrap.page .result-count{line-height:1.6;margin-block:15px}
 @media(max-width:480px){
- :root :is(.wrap.page,.home-content) .section-heading{row-gap:7px}
+ :root :is(.wrap.page,.home-content) .section-heading{row-gap:10px}
  :root .wrap.page .media-grid{row-gap:18px}
+}
+
+/* Paragraphs and captions share a rhythm. No changes to the measured heights of virtual rows. */
+:root:lang(ko) :is(main,dialog) :where(p,li,dd,dt,label,small,h2,h3,h4,figcaption,summary,.mini-meta){
+  word-spacing:.055em
+}
+:root :is(.page,.home-content,.os,.modal,.hsSheet) :where(p,figcaption){
+  line-height:1.75;
+  text-wrap:pretty;
+}
+:root :is(.page-heading,.section-heading) .eyebrow + :is(h1,h2){margin-block-start:12px}
+:root .section-heading h2{line-height:1.28}
+:root .activity-body h3{margin-top:6px;line-height:1.58}
+:root .activity-body p{margin-top:6px;line-height:1.72}
+:root .activity-line time small{margin-top:5px}
+:root .media-card .media-info{padding-block:clamp(14px,1.35vw,19px)}
+:root .media-card .media-info h3 button{letter-spacing:inherit;word-spacing:inherit}
+:root .media-card .wavCast{line-height:1.58}
+:root :is(.room-copy,.modal-content,.osPanel,.osCard,.panel,.hsSheet,.journal40) p+p{margin-top:.8em}
+:root .wrap.page :is(.recHint,.panel-note,.feed-note,.empty){line-height:1.78}
+:root .wrap.page :is(.field,.filters) label{line-height:1.55}
+:root .home-aside .minor-date.next121 time{gap:4px 14px;line-height:1.62}
+@media(max-width:480px){
+  :root .home-aside .minor-date.next121>div{gap:8px}
+  :root .media-card .mini-meta{column-gap:8px}
+  :root .activity-body h3{margin-top:4px}
 }

@@ -74,7 +74,10 @@ function Search({params}:{params:URLSearchParams}) {
         }}/>
     </span></label>
     {!query&&!filters.record&&<div className="command-examples">{examples.slice(0,3).map(s=><button className="small-link" type="button" key={s} onClick={()=>change(t(s))}>{t(s)}</button>)}</div>}
-    <p className="feed-note">{t('착장은 확인한 사진만 검색돼요. 날짜에 전후를 붙이면 앞뒤 3일을 찾아요')} {t('단체 사진의 착장 태그는 사진 전체를 기준으로 해요')}</p>
+    <div className="feed-note archive-tips">
+      <span>{t('착장은 확인한 사진만 검색돼요. 날짜에 전후를 붙이면 앞뒤 3일을 찾아요')}</span>
+      <span>{t('단체 사진의 착장 태그는 사진 전체를 기준으로 해요')}</span>
+    </div>
     <div className="filters archive-filters"><Select label={t('자료 유형')} value={filters.kind} onChange={kind=>update({kind})} choices={kinds}/>
       <Select label={t('멤버')} value={filters.member} onChange={member=>update({member})} choices={[all,...optionsForMembers()]}/>
       <Select label={t('디멘션')} value={filters.dimension} onChange={dimension=>update({dimension})} choices={[all,...dimensionOptions]}/>
@@ -182,6 +185,6 @@ addCaptions({
   '사진과 영상':['Photos and videos','写真と動画'],
   "처음 본 무대도, 몇 번씩 돌려본 시그널도 여기 모았어요": [
     "From your first stage to the SIGNAL you keep replaying",
-    "初めて見たステージも、何度も見返したSIGNALもここに"
+    "初めて見たステージも、何度も見返したSIGNALもここに", "처음 마음이 간 무대부터 몇 번이고 돌려본 시그널까지 모았어요"
   ]
 })

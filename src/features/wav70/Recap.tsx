@@ -53,12 +53,12 @@ export default function Recap70({year}:{year:string}){
  <div className="tiles70">{labels.map(([label,value])=><div key={label}><small>{label}</small><b>{value}</b></div>)}</div>
  <h3>{L('많이 본 멤버','Top members','よく見たメンバー')}</h3>
  {top.map((x,i)=><div key={x.name} className="rank70" style={{borderColor:x.color}}><span>0{i+1}　{x.name}</span><b>{x.n}</b></div>)}
- <small>{L('시청 체크와 WAV TV에서 본 영상의 멤버 태그 기준이에요. 같은 영상은 한 번만 세요.','Counts distinct checked or TV videos tagged with each member.','視聴済みとTV動画のタグ別集計。重複なし。')}</small>
+ <small>{L('시청 체크와 WAV TV에서 본 영상의 멤버 태그 기준이에요 같은 영상은 한 번만 세요','Counts distinct checked or TV videos tagged with each member','視聴済みとTV動画のタグ別集計。重複なし')}</small>
  {dim&&<p>DIMENSION　{recordText(dim.name)} ({dim.n})</p>}
  {sig&&<p>SIGNAL　{recordText(sig.title)} ({plays.get(sig.id)})</p>}
  <h3>{L('월별 소장과 시청 체크','Monthly collection and check-ins','月別の所持と視聴済み')}</h3>
  <div className="bars70">{months.map((n,i)=><span key={i}>{n}<i style={{height:Math.max(2,n/Math.max(1,...months)*88)}}/>{i+1}</span>)}</div>
- <small>{L('TV 시간과 SIGNAL 재생 횟수는 이 기기에서 새로 기록된 WAV TV 재생만 반영해요.','TV time and SIGNAL plays include only new WAV TV sessions on this device.','TV時間とSIGNAL再生数はこの端末の新しいWAV TV記録のみです。')}</small>
+ <small>{L('TV 시간과 SIGNAL 재생 횟수는 이 기기에서 새로 기록된 WAV TV 재생만 반영해요','TV time and SIGNAL plays include only new WAV TV sessions on this device','TV時間とSIGNAL再生数はこの端末の新しいWAV TV記録のみです')}</small>
  <button className="button outline" onClick={()=>exportCard().catch(()=>note(L('저장 실패','Save failed','保存失敗')))}>{L('스토리 카드 저장','Save story','ストーリー保存')}</button>{msg}
  </section>
 }

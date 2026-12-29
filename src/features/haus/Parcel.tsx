@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import { useSeasonIndex } from './useSeasonIndex'
 import { printUrl } from './collection'
 import { sound } from './foley'
@@ -173,7 +174,7 @@ export function Parcel({
   if (drawer)
     return (
       <>
-        <h2>HAUS 바인더 · {d.unboxed.length}</h2>
+        <h2>HAUS 바인더 {d.unboxed.length}</h2>
         {d.unboxed.map((x) => (
           <div className="hsRow" key={x.packId}>
             <small>
@@ -187,10 +188,10 @@ export function Parcel({
           .filter((x) => x.status === 'opened' && x.rewardType !== 'pack')
           .map((x) => (
             <p key={x.rewardId}>
-              {labels[x.rewardType]} · {x.createdAt.slice(0, 10)}
+              {labels[x.rewardType]} {x.createdAt.slice(0, 10)}
             </p>
           ))}
-        {!d.unboxed.length && <p>개봉한 카드가 없어요.</p>}
+        {!d.unboxed.length && <p>개봉한 카드가 없어요</p>}
       </>
     )
   if (!preview && !reward && !owned)
@@ -211,13 +212,13 @@ export function Parcel({
                   sound('box')
                 }}
               >
-                {x.rewardId.startsWith('practice-') ? '연습 · ' : ''}
+                {x.rewardId.startsWith('practice-') ? '연습 ' : ''}
                 {labels[x.rewardType]} 열기
               </button>
             ))}
         </div>
         {!d.deliveries.some((x) => x.status === 'pending') && (
-          <p>모든 택배를 열었어요. 비밀 서랍을 확인하세요.</p>
+          <p>택배를 다 열었어요 이제 비밀 서랍을 열어보세요</p>
         )}
         <section className="hsSample">
           <button
@@ -234,7 +235,7 @@ export function Parcel({
           </button>
           <div>
             <h2>시즌 팩 체험</h2>
-            <small>전시 연출 전용 · 지급과 저장 없음</small>
+            <small>전시 연출 전용 지급과 저장 없음</small>
             <div className="hsRow">
               <SeasonSelect value={season} onChange={edition} />
               <select
@@ -261,9 +262,9 @@ export function Parcel({
             </button>
           </div>
         </section>
-        <small>Atom01·Binary01은 실물 사진, 나머지는 도감의 시즌 색상을 쓴 HAUS 디자인이에요.</small>
-        <h2>내 소장 Objekt · 다시 연출</h2>
-        <small>추가 지급이나 소장 수량 변경이 없어요.</small>
+        <small>Atom01과 Binary01은 실물 사진이고 나머지는 도감의 시즌 색으로 꾸민 HAUS 디자인이에요</small>
+        <h2>내 소장 Objekt 다시 연출</h2>
+        <small>추가 지급이나 소장 수량 변경이 없어요</small>
         <div className="hsRow">
           {objekts
             .filter((x) => wav.owned[x.id])
@@ -276,7 +277,7 @@ export function Parcel({
                   stepTo(0)
                 }}
               >
-                {x.title}
+                {wording(x.title)}
               </button>
             ))}
           {objekts.filter((x) => wav.owned[x.id]).length > count && (
@@ -306,7 +307,7 @@ export function Parcel({
       data-saving={saving}
     >
       <small>
-        {preview ? '시즌 팩 체험 · 실제 Objekt 지급 및 저장 없음' : owned ? '내 소장 카드 · 연출 전용' : odds}
+        {preview ? '시즌 팩 체험 실제 Objekt 지급 및 저장 없음' : owned ? '내 소장 카드 연출 전용' : odds}
       </small>
       <div className="hsEd">
         {!step && !owned ? <SeasonSelect value={series} onChange={edition} /> : series}　/　
@@ -326,7 +327,7 @@ export function Parcel({
             ))}
           </select>
           {absent && (
-            <span role="status">이 시즌 도감에 {member?.ko} 카드가 없어요. 다른 멤버를 골라 주세요.</span>
+            <span role="status">이 시즌 도감에 {member?.ko} 이 멤버의 카드가 없어요 다른 멤버를 골라주세요</span>
           )}
         </div>
       )}
@@ -336,12 +337,12 @@ export function Parcel({
             '팩을 흔들어 보세요',
             '절취선을 옆으로 뜯기',
             '카드를 위로 끌어올리기',
-            rarity + ' · 탭해서 뒤집기',
+            rarity + ' 탭해서 뒤집기',
             preview
-              ? '미리보기 · ' + member?.ko
+              ? '미리보기 ' + member?.ko
               : owned
                 ? '내 소장 카드'
-                : '획득 · ' + new Date().toLocaleDateString('ko-KR'),
+                : '획득 ' + new Date().toLocaleDateString('ko-KR'),
           ][step]
         }
       </h2>
@@ -428,13 +429,13 @@ export function Parcel({
       </button>
       {step === 4 && (
         <p className="hsSerial" data-season={series} data-objekt={chosen?.id}>
-          {virtualFallback ? 'HAUS 가상 사진 · ' : ''}
+          {virtualFallback ? 'HAUS 가상 사진 ' : ''}
           {preview
             ? visible
               ? chosen?.title
-              : series + ' · ' + member?.ko + ' · ' + (chosen?.serial || '카드 미확인')
+              : series + ' ' + member?.ko + ' ' + (chosen?.serial || '카드 미확인')
             : owned?.title || member?.ko}
-          　·　{preview && !visible ? '체험' : rarity}
+ {preview && !visible ? '체험' : rarity}
         </p>
       )}
       <div className="hsRow">

@@ -5,8 +5,8 @@ export const seats = [
   { name: 'B2 · 171', text: '2층 B2구역 171번', eye: [-13.54, 9.56, 23.93], look: [6.8, 6.54, -11.9] },
   { name: '1층', text: '1층 오른쪽 스탠드', eye: [14.1, 4.71, 11.39], look: [0, 3.85, -12.4] },
   { name: '플로어', text: '플로어 중앙', eye: [-0.35, 1.63, 13.3], look: [0, 4.3, -14] },
-  { name: 'VIP', text: 'VIP · 돌출 무대 옆', eye: [-7.8, 1.72, 2.8], look: [0, 4.8, -13.8] },
-  { name: 'SSS', text: 'SSS · 앞줄', eye: [4.9, 1.65, -5.4], look: [0, 4.85, -15] },
+  { name: 'VIP', text: 'VIP 돌출 무대 옆', eye: [-7.8, 1.72, 2.8], look: [0, 4.8, -13.8] },
+  { name: 'SSS', text: 'SSS 앞줄', eye: [4.9, 1.65, -5.4], look: [0, 4.85, -15] },
 ] as const
 export const moods = ['잔잔하게', '점프', '손하트', '앙코르'] as const
 export type StageOptions = {

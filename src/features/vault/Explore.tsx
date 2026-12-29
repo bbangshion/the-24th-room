@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import { useEffect, useMemo, useState } from 'react'
 import { members, memberIndex, releases, dimensions } from '../../data/catalog'
 import { calendarMonth, dayDistance, shiftMonth, useToday } from '../../app/dates'
@@ -95,8 +96,8 @@ export function Chemi({ posts, a }: { posts: Post[]; a: Activity }) {
         {ids.length < 2 ? '두 명 이상 골라 주세요' : ids.map((m) => memberIndex.get(m)?.ko).join(' × ')}
       </h3>
       <p>
-        같은 기록에 모두 태그된 게시물 수예요. 여러 활동기에 연결된 기록은 해당 칸마다 세고 목록에는 한 번만
-        표시해요.
+        같은 기록에 모두 태그된 게시물 수예요 여러 활동기에 연결된 기록은 해당 칸마다 세고 목록에는 한 번만
+        표시해요
       </p>
       <div className="vHeat">
         {Array.from(years.map).map(([era, y]) => (
@@ -186,7 +187,7 @@ export function Journey({ a, events, posts }: { a: Activity; events: Entry[]; po
       />
       <div className="vFilters">
         <h3>
-          {person.ko} · 공개 후 {dayDistance(person.reveal, today).toLocaleString()}일
+          {person.ko} 공개 후 {dayDistance(person.reveal, today).toLocaleString()}일
         </h3>
         <Options
           label="연도"
@@ -198,21 +199,21 @@ export function Journey({ a, events, posts }: { a: Activity; events: Entry[]; po
           }}
         />
       </div>
-      <p>공개일부터 오늘까지. 활동과 발매 사이에 월별 공식 영상 한 편씩을 골랐어요.</p>
+      <p>공개일부터 오늘까지, 활동과 발매 사이를 채워준 공식 영상을 한 달에 한 편씩 골랐어요</p>
       <div className="vJourney">
         {rows.slice(0, max).map((r, i) => (
           <div key={r.day + i}>
             <small>
-              {r.day} · {r.type}
+              {r.day} {r.type}
             </small>
             {r.p ? (
               <button onClick={() => open(r.p)}>
                 <Cover src={image(r.p.assets[0])} />
-                {r.title}
+                {wording(r.title)}
               </button>
             ) : r.link && /^(https:\/\/|#\/)/.test(r.link) ? (
               <a href={r.link} rel="noreferrer" target={r.link.startsWith('https:') ? '_blank' : undefined}>
-                {r.title}
+                {wording(r.title)}
               </a>
             ) : (
               r.title
@@ -222,7 +223,7 @@ export function Journey({ a, events, posts }: { a: Activity; events: Entry[]; po
       </div>
       {max < rows.length && (
         <button onClick={() => more(max + 36)}>
-          다음 기록 · {max} / {rows.length}
+          다음 기록 {max} / {rows.length}
         </button>
       )}
       {current && <Viewer list={[{ p: current }]} pick={0} close={() => open(undefined)} a={a} />}
@@ -272,10 +273,10 @@ export function Calendar({ events }: { events: Entry[] }) {
         <div>
           <small>
             {e.date} {e.time?.slice(0, 5)}
-            {e.localDate ? ' 현지' : ''} · {kinds[e.type]}
+            {e.localDate ? ' 현지' : ''} {kinds[e.type]}
           </small>
           <br />
-          {e.title}
+          {wording(e.title)}
         </div>
         {valid && (
           <button
@@ -324,8 +325,8 @@ export function Calendar({ events }: { events: Entry[] }) {
         <button onClick={() => go(today)}>오늘</button>
       </div>
       <p>
-        현지 표기가 없으면 한국 시각이에요. .ics를 기기 캘린더에 추가하면 선택한 알림이 포함돼요. 발표일은
-        원문에서 확인된 일정만 보여요.
+        현지 표기가 없으면 한국 시각이에요 .ics를 기기 캘린더에 추가하면 선택한 알림이 포함돼요 발표일은
+        원문에서 확인된 일정만 보여요
       </p>
       <div className="vSplit">
         <section>
@@ -353,11 +354,11 @@ export function Calendar({ events }: { events: Entry[] }) {
             })}
           </div>
           <h3>{day}</h3>
-          {active.length ? active.map(row) : <p>이날 등록된 일정이 없어요.</p>}
+          {active.length ? active.map(row) : <p>이날 등록된 일정이 없어요</p>}
         </section>
         <section>
           <h3>다가오는 일정</h3>
-          {next.length ? next.map(row) : <p>추가된 일정이 없어요.</p>}
+          {next.length ? next.map(row) : <p>추가된 일정이 없어요</p>}
         </section>
       </div>
     </>
@@ -383,7 +384,7 @@ export function parseTrack(s: string) {
       .slice(0, 500)
     if (text && ms(m[1]) < ms(m[2]) && ms(m[1]) < 86400000) result.push({ ms: ms(m[1]), text })
   }
-  if (!result.length || result.length > 10000) throw Error('파일의 시각이나 구간 수를 확인해 주세요.')
+  if (!result.length || result.length > 10000) throw Error('파일의 시각이나 구간 수를 확인해 주세요')
   return result
 }
 export function Chapters({ a, posts, cues }: { a: Activity; posts: Post[]; cues: Cue[] }) {
@@ -419,7 +420,7 @@ export function Chapters({ a, posts, cues }: { a: Activity; posts: Post[]; cues:
   async function load(f: File) {
     try {
       if (f.size > 3000000 || !byId.has('youtube:' + id))
-        throw Error('목록에 있는 YouTube ID와 3MB 이하의 파일을 선택해 주세요.')
+        throw Error('목록에 있는 YouTube ID와 3MB 이하의 파일을 선택해 주세요')
       const rows = parseTrack(await f.text()).map((x, i) => ({
         ...x,
         video: id,
@@ -428,7 +429,7 @@ export function Chapters({ a, posts, cues }: { a: Activity; posts: Post[]; cues:
         kind: 'sub' as const,
       }))
       await cueStore('15.sub.' + id, rows)
-      say(rows.length + '개 구간을 이 기기에 저장했어요.')
+      say(rows.length + '개 구간을 이 기기에 저장했어요')
     } catch (e) {
       say(String(e))
     }
@@ -437,7 +438,7 @@ export function Chapters({ a, posts, cues }: { a: Activity; posts: Post[]; cues:
     <>
       <div className="vFilters">
         <label>
-          대사·영상 제목
+          대사나 영상 제목
           <input
             type="search"
             value={q}
@@ -451,7 +452,7 @@ export function Chapters({ a, posts, cues }: { a: Activity; posts: Post[]; cues:
       </div>
       <details>
         <summary>SRT / VTT 불러오기</summary>
-        <p>이 기기에만 저장해요. 동일 ID로 여기서 불러온 이전 자막은 교체돼요.</p>
+        <p>이 기기에만 저장하고 같은 ID로 불러온 자막은 새 파일로 바꿔요</p>
         <div className="vFilters">
           <label>
             YouTube ID
@@ -473,7 +474,7 @@ export function Chapters({ a, posts, cues }: { a: Activity; posts: Post[]; cues:
       </details>
       <h3>검색된 구간 {hits.length.toLocaleString()}개</h3>
       <p>
-        직접 보관한 영상은 밀리초 위치로 이동해요. YouTube는 초 단위로 가까운 키프레임부터 재생할 수 있어요.
+        직접 보관한 영상은 밀리초 위치로 이동해요 YouTube는 초 단위로 가까운 키프레임부터 재생할 수 있어요
       </p>
       {hits.slice(0, max).map((x, i) => (
         <button
@@ -495,7 +496,7 @@ export function Chapters({ a, posts, cues }: { a: Activity; posts: Post[]; cues:
           </b>
           <span>
             {x.text}
-            <small>{byId.get(x.post)?.title}</small>
+            <small>{wording(byId.get(x.post)?.title ?? '')}</small>
           </span>
         </button>
       ))}

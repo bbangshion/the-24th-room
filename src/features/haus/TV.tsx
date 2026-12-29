@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import { tvFrame } from './tvFrame'
 import {
   Power,
@@ -153,7 +154,7 @@ export function TV({
       for (const r of [...releases].reverse())
         for (const t of r.tracks)
           if (t.video && valid(t.video) && !map.has(t.video) && !removed.has(t.video))
-            map.set(t.video, { id: t.video, title: r.artist + ' · ' + t.title })
+            map.set(t.video, { id: t.video, title: r.artist + ' ' + t.title })
     }
     if (ch === 4) for (const id of playlist) if (valid(id) && !map.has(id)) map.set(id, { id, title: id })
     if (ch && video && valid(video) && !map.has(video)) {
@@ -224,7 +225,7 @@ export function TV({
     }
     const timer = window.setInterval(sample, 500)
     function report() {
-      if (!done) err('플레이어에 연결할 수 없어요. YouTube에서 열어보세요.')
+      if (!done) err('플레이어에 연결할 수 없어요 YouTube에서 열어보세요')
     }
     void youtube()
       .then((Y) => {
@@ -306,8 +307,8 @@ export function TV({
   function fullscreen() {
     if (document.fullscreenElement) void document.exitFullscreen()
     else if (screen.current?.requestFullscreen)
-      void screen.current.requestFullscreen().catch(() => err('영상 안의 전체화면을 이용하세요.'))
-    else err('영상 안의 전체화면을 이용하세요.')
+      void screen.current.requestFullscreen().catch(() => err('영상 안의 전체화면을 이용하세요'))
+    else err('영상 안의 전체화면을 이용하세요')
   }
   const style = { '--glow': power ? ambient[ch] : '#100f10' } as CSSProperties
   return (
@@ -323,7 +324,7 @@ export function TV({
         {id ? (
           <iframe
             ref={frame}
-            title={current.title}
+            title={wording(current.title)}
             src={
               'https://www.youtube-nocookie.com/embed/' +
               id +
@@ -343,9 +344,9 @@ export function TV({
               {!power
                 ? '전원을 켜세요'
                 : ch === 4
-                  ? '다른 채널에서 목록에 추가해 보세요.'
+                  ? '다른 채널에서 목록에 추가해 보세요'
                   : ch === 2
-                    ? '다른 멤버를 선택하거나 CH.02를 다시 눌러보세요.'
+                    ? '다른 멤버를 선택하거나 CH.02를 다시 눌러보세요'
                     : entry.events[0]?.title || 'THE 24TH   /   ON AIR'}
             </p>
           </div>
@@ -371,14 +372,14 @@ export function TV({
           <div className="htReadout">
             <b>{power ? <>{'CH.0' + ch + ' ' + (ch === 3 ? '무대 자료' : channels[ch]) + (member ? ' ' + member : '')}</> : 'TV OFF'}</b>
             <span>{power && id ? (muted ? 'MUTE' : 'VOL ' + volume) : '24'}</span>
-            <p title={current?.title}>
+            <p title={wording(current?.title)}>
               {!power
                 ? '전원 버튼으로 다시 켜세요'
                 : id
-                  ? current.title + (start > 0 ? ' · ' + start + '초부터' : '')
+                  ? wording(current.title) + (start > 0 ? ' ' + start + '초부터' : '')
                   : ch
                     ? '연결된 영상이 없어요'
-                    : '시청할 채널을 선택하세요'}
+                    : '보고 싶은 채널을 골라주세요'}
             </p>
           </div>
           {error && (
@@ -500,7 +501,7 @@ export function TV({
                     value={filter}
                     onChange={(ev) => search(ev.target.value)}
                   />
-                  {!results.length && <small>조건에 맞는 영상이 없어요.</small>}
+                  {!results.length && <small>조건에 맞는 영상이 없어요</small>}
                   {results.slice(0, limit).map((x) => (
                     <button
                       key={x.id}
@@ -514,7 +515,7 @@ export function TV({
                       }}
                     >
                       <img alt="" src={thumbOf(x.id)} loading="lazy" />
-                      <span>{x.title}</span>
+                      <span>{wording(x.title)}</span>
                     </button>
                   ))}
                   {results.length > limit && <button onClick={() => setLimit((n) => n + 40)}>더 보기</button>}

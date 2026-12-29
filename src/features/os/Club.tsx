@@ -34,10 +34,10 @@ export function Board({member}:{member:MemberId}){
  <button className="osBtn" aria-pressed={!popular} onClick={()=>sort(false)}>{L('최신','Latest','新着')}</button>
  <button className="osBtn" aria-pressed={popular} onClick={()=>sort(true)}>{L('7일 추천순','7-day leaderboard','週間ランキング')}</button>
  <button className="osBtn" disabled={busy} onClick={()=>refresh()}>↻ {L('새로고침','Refresh','更新')}</button></div>
- <p>{L('로그인한 팬에게 공개돼요. 개인정보는 적지 마세요.','Visible to signed-in fans. Keep personal details private.','ログイン中のファンに公開。個人情報は書かないでください。')}</p>
+ <p>{L('로그인한 팬에게 공개되니 개인정보는 적지 마세요','Visible to signed-in fans Keep personal details private','ログイン中のファンに公開。個人情報は書かないでください')}</p>
  <div className="osActions"><input style={{flex:1}} maxLength={280} disabled={busy} value={text} onChange={e=>edit(e.target.value)} placeholder={nameFor(room)+' 280'}/>
  <button className="osBtn" disabled={!text.trim()||busy} onClick={()=>refresh('write')}>{L('등록','Post','投稿')}</button></div>
- {fail?<p role="alert">{L('연결이나 게시판 설정을 확인해 주세요. 글은 20초 간격으로 올릴 수 있어요.','Check setup and allow 20s between posts.','設定と投稿間隔（20秒）をご確認ください。')}</p>:!busy&&!rows.length&&<p>{L('아직 글이 없어요','No posts yet','投稿はまだありません')}</p>}
+ {fail?<p role="alert">{L('연결이나 게시판 설정을 확인해 주세요 글은 20초 간격으로 올릴 수 있어요','Check setup and allow 20s between posts','設定と投稿間隔（20秒）をご確認ください')}</p>:!busy&&!rows.length&&<p>{L('아직 글이 없어요','No posts yet','投稿はまだありません')}</p>}
  {rows.map((p,i)=><div className="osLine" key={p.id}><div><small>{popular?'#'+(i+1)+' ':''}{kstTimestamp(p.posted)}</small><p>{p.body}</p></div>
  {p.mine?<button className="osBtn" disabled={busy} onClick={()=>{if(confirm(L('글을 삭제할까요?','Delete post?','削除しますか？')))void refresh('remove',p.id)}}>♥ {p.hearts} {L('삭제','Delete','削除')}</button>:<button className="osBtn" disabled={busy} aria-pressed={p.liked} onClick={()=>refresh(p.liked?'unlike':'like',p.id)}>{p.liked?'♥':'♡'} {p.hearts}</button>}</div>)}
  </article>
@@ -54,7 +54,7 @@ export function TradeCode({give,want}:{give:string[];want:string[]}){
   }catch{error(true)}
  }
  return <div><div className="osActions"><button className="osBtn" disabled={!give.length||!want.length} onClick={make}>HAVE / WANT QR</button></div>
- {src&&<><p>{L('선택한 카드 목록만 링크에 포함돼요.','Only the selected lists are in this link.','選択したカード一覧のみ共有します。')}</p><a href={url}><img style={{width:'min(100%,360px)'}} src={src} alt="HAVE / WANT"/></a><a className="osBtn" download="WAV-trade.gif" href={src}>{L('QR 저장','Save QR','QRを保存')}</a><CopyLink url={url}/></>}
+ {src&&<><p>{L('선택한 카드 목록만 링크에 포함돼요','Only the selected lists are in this link','選択したカード一覧のみ共有します')}</p><a href={url}><img style={{width:'min(100%,360px)'}} src={src} alt="HAVE / WANT"/></a><a className="osBtn" download="WAV-trade.gif" href={src}>{L('QR 저장','Save QR','QRを保存')}</a><CopyLink url={url}/></>}
  {err&&<p>{L('카드를 줄여주세요','Choose fewer cards','枚数を減らしてください')}</p>}</div>
 }
 export function Compare(){

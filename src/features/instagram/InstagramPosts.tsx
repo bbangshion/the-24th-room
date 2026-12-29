@@ -147,7 +147,7 @@ export default function InstagramPosts({compact=false}:{compact?:boolean}) {
   const emptyMessage=archive.unavailable?t('이 달의 게시물을 불러오지 못했어요'):t(loading?'업데이트된 게시물을 불러오는 중':'일치하는 게시물이 없어요')
   return <section className="instagram-feed" aria-label={t('공식 인스타그램')}>
     <SectionTitle tag="@triplescosmos" title={t('공식 인스타그램')}>
-      {!compact&&<a className="button outline" href={href("media","vault")}>WAV+ · {t("전체 게시물 보기")}</a>}
+      {!compact&&<a className="button outline" href={href("media","vault")}>WAV+ {t("전체 게시물 보기")}</a>}
       {!!availableReels.length&&<button className="button outline" type="button" onClick={()=>setReels(availableReels)}>
         <Play size={16} aria-hidden/>{t('릴스 모아보기')}</button>}
       <TextLink href={compact?href('media','instagram'):instagramProfile} external={!compact}>{t(compact?'전체 게시물 보기':'공식 계정 보기')}</TextLink>

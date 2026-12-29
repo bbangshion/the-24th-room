@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import { SignedPair } from './SignedPair'
 import { selectedPrint } from './collection'
 import { Desk } from './Desk'
@@ -67,7 +68,7 @@ export function PhotoWall({ play }: { play: Play }) {
   return (
     <>
       <details open={!favorites.length}>
-        <summary>MY WAV 최애 선택 · {favorites.length}명</summary>
+        <summary>MY WAV 최애 선택 {favorites.length}명</summary>
         <div className="hsRow">
           {members.map((m) => (
             <button
@@ -86,7 +87,7 @@ export function PhotoWall({ play }: { play: Play }) {
       {!!favorites.length && (
         <>
           <div className="hsWall">
-            {!slots.length && <span>아래 사진을 골라 대표 액자를 걸어보세요.</span>}
+            {!slots.length && <span>아래 사진을 골라 대표 액자를 걸어보세요</span>}
             {slots.map((s, i) => (
               <button
                 key={i}
@@ -148,7 +149,7 @@ export function PhotoWall({ play }: { play: Play }) {
               </button>
             ))}
           </div>
-          <small>드래그로 위치 변경 · 사진을 누르면 TV 직캠</small>
+          <small>끌어서 옮기고 사진을 누르면 TV로 직캠을 봐요</small>
           <div className="hsRow">
             {slots.map((s, i) => (
               <button
@@ -159,7 +160,7 @@ export function PhotoWall({ play }: { play: Play }) {
                   choose(undefined)
                 }}
               >
-                {i ? '액자 ' + i : '대표'} · {s.memberId}
+                {i ? '액자 ' + i : '대표'} {s.memberId}
               </button>
             ))}
             {slots.length < 4 && (
@@ -222,7 +223,7 @@ export function PhotoWall({ play }: { play: Play }) {
             ))}
           </div>
           <label>
-            내 사진 · 기기에만 비공개 저장 · 20MB 이하
+            20MB 이하의 내 사진은 이 기기에만 비공개로 저장해요
             <input
               type="file"
               accept="image/png,image/jpeg,image/webp,image/avif"
@@ -234,7 +235,7 @@ export function PhotoWall({ play }: { play: Play }) {
                   replace(await saveUpload(file))
                   setError('')
                 } catch {
-                  setError('사진 형식 또는 기기 저장 공간을 확인해 주세요.')
+                  setError('사진 형식 또는 기기 저장 공간을 확인해 주세요')
                 }
               }}
             />
@@ -280,7 +281,7 @@ export function RoomPanel({ panel, q, play }: { panel: string; q: URLSearchParam
           value={query}
           onChange={(ev) => search(ev.target.value)}
         />
-        <p>{objekts.find((x) => x.id === pick)?.title || '카드를 고른 뒤 원하는 자리를 누르세요.'}</p>
+        <p>{objekts.find((x) => x.id === pick)?.title || '카드를 고른 뒤 원하는 자리를 누르세요'}</p>
         <div className="hsStrip">
           {objekts
             .filter((o) =>
@@ -296,7 +297,7 @@ export function RoomPanel({ panel, q, play }: { panel: string; q: URLSearchParam
             ))}
           <a href="#/objekt/catalog">도감 열기</a>
         </div>
-        <small>소장 여부와 별개인 전시 전용 액자입니다.</small>
+        <small>소장 여부와 별개인 전시 전용 액자입니다</small>
         <div className="hsFrames">
           {ids.map((id, i) => {
             const obj =
@@ -314,7 +315,7 @@ export function RoomPanel({ panel, q, play }: { panel: string; q: URLSearchParam
                   {i ? '슬롯 ' + i : '대표'}
                   {obj && (
                     <>
-                      <img alt={obj.title} loading="lazy" src={media(obj.image)} />
+                      <img alt={wording(obj.title)} loading="lazy" src={media(obj.image)} />
                       {obj.klass}
                     </>
                   )}
@@ -331,7 +332,7 @@ export function RoomPanel({ panel, q, play }: { panel: string; q: URLSearchParam
       <div className="hsPortrait">
         <img src={media(selectedPrint(m.id).image)} alt={m.ko} />
         <p>
-          {q.get('date') || e.today} · {m.id} {m.ko}
+          {q.get('date') || e.today} {m.id} {m.ko}
         </p>
         <button onClick={() => play({ ch: 2, member: m.id })}>직캠 보기</button>
       </div>
@@ -361,7 +362,7 @@ export function RoomPanel({ panel, q, play }: { panel: string; q: URLSearchParam
         </form>
         {d.tickets.map((x, i) => (
           <p className="hsStub" key={i}>
-            {x.title}　{x.date} · {x.place}{' '}
+            {wording(x.title)}　{x.date} {x.place}{' '}
             <button onClick={() => update((s) => ({ tickets: s.tickets.filter((_, n) => i !== n) }))}>
               삭제
             </button>
@@ -369,7 +370,7 @@ export function RoomPanel({ panel, q, play }: { panel: string; q: URLSearchParam
         ))}
         {wav.tickets.map((x) => (
           <p key={x.id}>
-            전시 입장권 · {x.nickname} · {x.date}
+            전시 입장권 {x.nickname} {x.date}
           </p>
         ))}
       </>
@@ -378,11 +379,11 @@ export function RoomPanel({ panel, q, play }: { panel: string; q: URLSearchParam
     return (
       <>
         <h2>HAUS 배지 {d.stick.badgeCharms?.length || 0}개</h2>
-        <p>{d.stick.badgeCharms?.[0] ? '★ 대표 · ' + d.stick.badgeCharms[0] : '탐험 배지를 모아보세요.'}</p>
+        <p>{d.stick.badgeCharms?.[0] ? '★ 대표 ' + d.stick.badgeCharms[0] : '탐험 배지를 모아보세요'}</p>
         <h2>전시 도장 {Object.keys(wav.stamps).length}개</h2>
         {Object.keys(wav.stamps).map((x, i) => (
           <p key={x}>
-            {i ? '' : '★ 대표 · '}
+            {i ? '' : '★ 대표 '}
             {x}　{wav.stamps[x]}
           </p>
         ))}
@@ -393,7 +394,7 @@ export function RoomPanel({ panel, q, play }: { panel: string; q: URLSearchParam
     return (
       <>
         <h2>{e.today} KST</h2>
-        {e.events.length ? e.events.map((x) => <p key={x.id}>{x.title}</p>) : '등록된 오늘 일정 없음'}
+        {e.events.length ? e.events.map((x) => <p key={x.id}>{wording(x.title)}</p>) : '등록된 오늘 일정 없음'}
         <p>
           {birthday.name} 생일 D-{days(birthday.date)}
         </p>
@@ -402,5 +403,5 @@ export function RoomPanel({ panel, q, play }: { panel: string; q: URLSearchParam
       </>
     )
   if (panel === 'desk') return <Desk />
-  return <p>보관한 한정 보상이 없어요.</p>
+  return <p>보관한 한정 보상이 없어요</p>
 }

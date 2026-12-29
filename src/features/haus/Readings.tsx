@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import { useMusic } from '../pulse15/feed'
 import { RunningTotal } from '../pulse15/renders'
 import { useEffect, useState } from 'react'
@@ -53,7 +54,7 @@ export default function Readings({ play }: { play: (t: Tune) => void }) {
   return (
     <article>
       <div className="hpMeta">WAV　/　PULSE</div>
-      <h2>Base · Objekt 민팅</h2>
+      <h2>Base Objekt 민팅</h2>
       {minute ? (
         <p>
           {kstTimestamp(minute.start)} 기준 1분간　<b>{minute.counts.minted.toLocaleString()}건</b>
@@ -63,26 +64,26 @@ export default function Readings({ play }: { play: (t: Tune) => void }) {
           {kstTimestamp(archive.through)} 기준 24시간　<b>{daily.toLocaleString()}건</b>
         </p>
       ) : (
-        <p>검증된 민팅 집계가 아직 없어요.</p>
+        <p>검증된 민팅 집계가 아직 없어요</p>
       )}
       {base && (
         <p>
           마지막 확인 {kstTimestamp(base.through)}
-          {base.retrying ? ' · 수집기 재시도 중' : ''}
-          {delayed ? ' · 지연' : ''}
+          {base.retrying ? ' 수집기 재시도 중' : ''}
+          {delayed ? ' 지연' : ''}
         </p>
       )}
-      {sample?.failed && <p>최신 조회 실패 · 이전 확인값만 표시해요.</p>}
-      <a href="#/objekt/live">발행·민팅 열기</a>
+      {sample?.failed && <p>새 기록을 불러오지 못해 마지막으로 확인한 수치를 보여드려요</p>}
+      <a href="#/objekt/live">발행 민팅 열기</a>
       <h2>공식 MV 조회수</h2>
-      {!rows.size && <p>확인된 조회수가 아직 없어요.</p>}
+      {!rows.size && <p>확인된 조회수가 아직 없어요</p>}
       {[...rows.values()].map((row) => (
         <button className="heLine" key={row.id} onClick={() => play({ ch: 1, video: row.id })}>
-          <span>{row.title}</span>
+          <span>{wording(row.title)}</span>
           {speeds.has(row.id)?<RunningTotal stats={speeds.get(row.id)!} compact/>:<b>{row.views.toLocaleString()} 회</b>}
           <small>
             {kstTimestamp(row.at)}
-            {row.late ? ' · 이전 기록' : ''}
+            {row.late ? ' 이전 기록' : ''}
           </small>
         </button>
       ))}

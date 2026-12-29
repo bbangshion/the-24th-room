@@ -214,7 +214,7 @@ export function drawPoster(canvas,settings,data,ctx) {
   c.fillText(settings.number || settings.date || 'INDEPENDENT EXHIBITION',w-m,h*.048,(w-2*m)*.5)
   c.textAlign='left'
   c.font=`${14*size}px ui-monospace,monospace`
-  c.fillText('CREATED BY @bbangshion · INDEPENDENT FAN EXHIBITION',m,h*.921,w-m*2)
+  c.fillText('CREATED BY @bbangshion INDEPENDENT FAN EXHIBITION',m,h*.921,w-m*2)
   if (settings.credit) c.fillText(settings.credit,m,h*.941,w-m*2)
   if (settings.date && settings.number) {c.textAlign='right';c.fillText(settings.date,w-m,h*.048+25*size,w*.32);c.textAlign='left'}
   if (data.pictures.length) {
@@ -222,8 +222,8 @@ export function drawPoster(canvas,settings,data,ctx) {
     c.font=`${11.25*size}px system-ui,sans-serif`
     data.pictures.forEach(({entry,id},i)=>{
       const name=decodeURIComponent(entry.source.split('/').at(-1)).replaceAll('_',' ')
-      c.fillText(id.toUpperCase()+' · '+entry.author+' · CC BY 3.0 · Wikimedia Commons '+name,m,foot+14*i*size,w-m*2)
+      c.fillText(id.toUpperCase()+' '+entry.author+' CC BY 3.0 Wikimedia Commons '+name,m,foot+14*i*size,w-m*2)
     })
-    c.fillText('creativecommons.org/licenses/by/3.0/ · image resized',m,foot+14*data.pictures.length*size,w-m*2)
+    c.fillText('creativecommons.org/licenses/by/3.0/ image resized',m,foot+14*data.pictures.length*size,w-m*2)
   }
 }

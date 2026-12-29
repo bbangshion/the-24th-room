@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import { useState } from 'react'
 import { getLocale, useLocale } from '../../i18n/locale'
 import { recordText } from '../../i18n/records'
@@ -113,7 +114,7 @@ export function PacePanel({ stats }: { stats: Pace }) {
           </span>
           <span>
             {estimate && near && eta && eta > now
-              ? lang('예상 ', 'Est. ', '予想 ') + stamp(eta)
+              ? lang('예상 ', 'Est ', '予想 ') + stamp(eta)
               : lang('실측 기준', 'Verified only', '実測基準')}
           </span>
         </div>
@@ -127,18 +128,18 @@ export function PacePanel({ stats }: { stats: Pace }) {
       <p>
         {rate === null
           ? lang(
-              '비교할 실측값이 부족하거나 조회수가 정정됐어요.',
-              'Not enough readings or a count was corrected.',
-              'データ不足または再生数の訂正がありました。',
+              '비교할 실측값이 부족하거나 조회수가 정정됐어요',
+              'Not enough readings or a count was corrected',
+              'データ不足または再生数の訂正がありました',
             )
           : lang(
               '최근 ' +
                 format(span / minute, 1) +
-                '분 평균 기준. 새 실측값이 오면 보정하고, 지연 시 추정을 멈춰요.',
+                '분 평균 기준 새 실측값이 오면 보정하고, 지연 시 추정을 멈춰요',
               'Based on ' +
                 format(span / minute, 1) +
-                ' min. Estimates reset on new readings and pause on delays.',
-              '直近' + format(span / minute, 1) + '分の平均。新しい実測値で補正し、遅延時は推定を停止します。',
+                ' min Estimates reset on new readings and pause on delays',
+              '直近' + format(span / minute, 1) + '分の平均。新しい実測値で補正し、遅延時は推定を停止します',
             )}
       </p>
     </section>
@@ -190,7 +191,7 @@ export function Broadcasts({ music, brief = false }: { music: Bulletin['music'];
                 ? '　' + format(s.viewers) + lang('명 시청 중', ' watching', '人視聴中')
                 : ''}
             </b>
-            <strong>{s.title}</strong>
+            <strong>{wording(s.title)}</strong>
             <time>{stamp(s.time)}</time>
           </div>
         </a>
@@ -199,14 +200,14 @@ export function Broadcasts({ music, brief = false }: { music: Bulletin['music'];
         <small>
           {fresh
             ? lang(
-                '현재 확인된 공식 방송이 없어요.',
-                'No verified broadcast right now.',
-                '確認された放送はありません。',
+                '현재 확인된 공식 방송이 없어요',
+                'No verified broadcast right now',
+                '確認された放送はありません',
               )
             : lang(
-                '새 방송 정보를 기다리고 있어요.',
-                'Waiting for broadcast updates.',
-                '放送情報を待っています。',
+                '새 방송 정보를 기다리고 있어요',
+                'Waiting for broadcast updates',
+                '放送情報を待っています',
               )}
         </small>
       )}

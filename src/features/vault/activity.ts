@@ -15,14 +15,14 @@ export const cloud = async (path: string, method = 'GET', body?: unknown, uid?: 
   const { service } = await import('../os/cloud')
   const session = (await service?.auth.getSession())?.data.session
   if (!session || !base || (uid && uid !== session.user.id))
-    throw Error('로그인과 서버 설정을 확인해 주세요.')
+    throw Error('로그인과 서버 설정을 확인해 주세요')
   const r = await fetch(base + '/v1/me' + path, {
     method,
     cache: 'no-store',
     headers: { Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined,
   })
-  if (!r.ok) throw Error('계정 기록 요청 실패 · ' + r.status)
+  if (!r.ok) throw Error('계정 기록 요청 실패 ' + r.status)
   return { uid: session.user.id, data: await r.json() }
 }
 export function useActivity() {

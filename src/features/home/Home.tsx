@@ -92,7 +92,7 @@ function Overview() {
         <button onClick={()=>{const node=document.getElementById('today24');node?.focus({preventScroll:true});node?.scrollIntoView({block:'start'})}}><i aria-hidden="true" className="doorPhoto doorPhoto-today"/><CalendarDays aria-hidden/><span>{t('오늘의 WAV')}</span><small>{today.replaceAll('-','.')}</small></button>
         <a href={href('exhibition')}><i aria-hidden="true" className="doorPhoto doorPhoto-rooms"/><Aperture aria-hidden/><span>{t('전시')}</span><small>{t('24개의 방')}</small></a>
         <a href={href('archive','search')}><i aria-hidden="true" className="doorPhoto doorPhoto-archive"/><Archive aria-hidden/><span>{t('아카이브')}</span><small>WAV ARCHIVE</small></a>
-        <a href={href('objekt','catalog')}><i aria-hidden="true" className="doorPhoto doorPhoto-objekt"/><Boxes aria-hidden/><span>Objekt</span><small>{t('도감 · 월드컵').split('·')[0]}</small></a>
+        <a href={href('objekt','catalog')}><i aria-hidden="true" className="doorPhoto doorPhoto-objekt"/><Boxes aria-hidden/><span>Objekt</span><small>{t('도감')}</small></a>
         <a href={href('home','os')}><i aria-hidden="true" className="doorPhoto doorPhoto-os"/><ScanLine aria-hidden/><span>WAV OS</span><small>WORKSPACE</small></a>
       </nav>
     </section>
@@ -162,10 +162,6 @@ addCaptions({
   "전시":["Exhibition","展示"],
   "아카이브":["Archive","アーカイブ"],
   "전체 메뉴":["All services","全メニュー"],
-  "트리플에스를 좋아하는 한 명의 WAV가 하나씩 모아온 기록입니다": [
-    "A collection of tripleS memories, kept by one WAV",
-    "ひとりのWAVが少しずつ集めた、tripleSの記録です"
-  ],
   "24개의 방": [
     "24 rooms",
     "24の部屋"

@@ -17,7 +17,7 @@ export function frameLink(ctx,ref,text,cls='ob-link') {
 export function credits(ctx) {
   const sources=ctx.manifest.sources
   return `<details class="ob-credits"><summary>${ctx.o.source}</summary><p>${ctx.o.photoCredits}</p><p>
-    ${external(sources.communityUrl,'Objekt Top')} · ${external(sources.officialUrl,ctx.o.official)} ·
+    ${external(sources.communityUrl,'Objekt Top')} ${external(sources.officialUrl,ctx.o.official)} 
     ${external(sources.termsUrl,'COSMO Terms of Use')}</p></details>`
 }
 export function shell(host,ctx,key,html,{title='',lead='',mark='',variant=''}={}) {
@@ -36,7 +36,7 @@ export function swatch(item,{code=true}={}) {
 }
 export function work(ctx,item,{style='',note='',date=false}={}) {
   const [owner,slug,code,,day,front]=item
-  const label=`<span class="ob-caption"><strong>${escape(code)}</strong><span>${escape(ownerLabel(owner,ctx))}${date&&day?' · '+dateMarkup(day,ctx.language):''}</span></span>`
+  const label=`<span class="ob-caption"><strong>${escape(code)}</strong><span>${escape(ownerLabel(owner,ctx))}${date&&day?' '+dateMarkup(day,ctx.language):''}</span></span>`
   return `<figure class="ob-work ${style}">${ctx.anchor(framePath(owner+'/'+slug),artworkImage(front,'front','',swatch(item))+label,'ob-work-link')}
     ${note?`<figcaption class="copy-lines">${escape(note)}</figcaption>`:''}</figure>`
 }

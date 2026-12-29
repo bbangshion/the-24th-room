@@ -1,3 +1,4 @@
+import { wording } from '../i18n/wording.js'
 import {useMoment} from '../features/records/resume'
 import {lazy,Suspense,useEffect} from 'react'
 import { activityTitle, memberName, memberNames, recordText } from '../i18n/records'
@@ -114,7 +115,7 @@ export function VideoModal({ video,onClose,children,startAt,autoPlay=false }: {a
     <Suspense fallback={null}><Correction key={video.id} row={video}/></Suspense>
     {getLocale()!=='ko'&&recordText(video.title)!==video.title&&/[가-힣]/u.test(video.title)&&<details className="source-text">
       <summary>{!video.fanFocus&&!video.broadcast&&sourceCopy(video.title)&&t('자동 번역')+' '}{t('원제')}</summary>
-      <p lang="ko">{video.title}</p>
+      <p lang="ko">{wording(video.title)}</p>
     </details>}
     {!!video.alternateIds?.length&&<details className="alternate-uploads"><summary>{t('같은 채널과 제목의 다른 업로드')} {video.alternateIds.length}</summary>
       <div className="inline-actions">{video.alternateIds.map((id,i)=><TextLink key={id} href={watchAt(id)} external>YouTube {i+2}</TextLink>)}</div></details>}

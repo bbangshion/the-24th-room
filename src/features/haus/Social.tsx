@@ -24,9 +24,9 @@ export function daily(day: string): SignalHuntDaily {
     date: day,
     signalIds,
     hintIds: [
-      '로비 · 오늘의 공지',
-      n % 2 ? '거실 · TV 옆' : '거실 · 응원봉',
-      '내 방 · ' + ['앨범', '컴퓨터', '티켓'][n % 3],
+      '로비 오늘의 공지',
+      n % 2 ? '거실 TV 옆' : '거실 응원봉',
+      '내 방 ' + ['앨범', '컴퓨터', '티켓'][n % 3],
     ],
   }
 }
@@ -63,7 +63,7 @@ export function useHunt(day: string) {
     }
     void init()
       .catch(() => {
-        if (rev === ref.current) notice('서버 검증을 연결할 수 없어요. 기기 연습 모드입니다.')
+        if (rev === ref.current) notice('서버에 연결하지 못해 이 기기에서 연습 모드로 열었어요')
       })
       .finally(() => {
         if (rev === ref.current) wait(false)
@@ -106,9 +106,9 @@ export function useHunt(day: string) {
           }
         })
       }
-      notice(progress === 2 ? '✦ 세 개 모두 발견! 내 방에 택배가 도착했어요.' : '✦ 시그널 발견!')
+      notice(progress === 2 ? '✦ 세 개 모두 발견! 내 방에 택배가 도착했어요' : '✦ 시그널 발견!')
     } catch {
-      notice('저장하지 못했어요. 진행도 새로고침 후 다시 시도하세요.')
+      notice('저장하지 못했어요 진행도 새로고침 후 다시 시도하세요')
     } finally {
       wait(false)
     }
@@ -118,9 +118,9 @@ export function useHunt(day: string) {
 export function Hunt({ hunt, go }: { hunt: ReturnType<typeof useHunt>; go: (room: Room) => void }) {
   return (
     <>
-      <h2>Signal Hunt · {hunt.progress}/3</h2>
+      <h2>Signal Hunt {hunt.progress}/3</h2>
       <small>
-        {hunt.verified ? '로그인 · 서버 검증' : '기기 연습 · 로컬 장식만 지급'}　/　{hunt.task.date} KST
+        {hunt.verified ? '로그인 서버 검증' : '기기 연습 로컬 장식만 지급'}　/　{hunt.task.date} KST
       </small>
       {hunt.task.hintIds.map((h, i) => (
         <p key={h}>
@@ -214,8 +214,8 @@ export function Book({ owner }: { owner: string | null }) {
     } catch (e) {
       tell(
         String((e as Error).message).includes('rate limit')
-          ? '30초 간격, 시간당 20개까지 작성할 수 있어요.'
-          : '로그인과 HAUS 방명록 서버 설정을 확인하세요.',
+          ? '30초 간격, 시간당 20개까지 작성할 수 있어요'
+          : '로그인과 HAUS 방명록 서버 설정을 확인하세요',
       )
     } finally {
       wait(false)
@@ -238,13 +238,13 @@ export function Book({ owner }: { owner: string | null }) {
   const url = location.origin + location.pathname + '#/home/haus/lobby?panel=book&owner=' + uid
   return (
     <>
-      <h2>{validOwner && target !== uid ? '방문한 방' : '내 방'} · 방명록</h2>
+      <h2>{validOwner && target !== uid ? '방문한 방' : '내 방'} 방명록</h2>
       <small>
         {uid
-          ? '로그인 사용자에게 공개됩니다. 개인 정보는 남기지 마세요.'
+          ? '로그인한 사람에게 공개되니 개인정보는 적지 마세요'
           : validOwner
-            ? '다른 방에는 로그인 후 작성할 수 있어요.'
-            : '이 기기에만 저장됩니다. 로그인과 서버 연결 후 다른 방을 방문할 수 있어요.'}
+            ? '다른 방에는 로그인 후 작성할 수 있어요'
+            : '이 기기에만 저장됩니다 로그인과 서버 연결 후 다른 방을 방문할 수 있어요'}
       </small>
       {uid && (
         <div className="hsRow">
@@ -252,7 +252,7 @@ export function Book({ owner }: { owner: string | null }) {
             onClick={() =>
               navigator.clipboard
                 ?.writeText(url)
-                .then(() => tell('방명록 주소를 복사했어요.'))
+                .then(() => tell('방명록 주소를 복사했어요'))
                 .catch(() => tell(url))
             }
           >
@@ -285,7 +285,7 @@ export function Book({ owner }: { owner: string | null }) {
         .map((n) => (
           <article className="hsNote" key={n.id}>
             <small>
-              {n.mine ? '나' : '방문자'} · {n.createdAt.slice(0, 10)}
+              {n.mine ? '나' : '방문자'} {n.createdAt.slice(0, 10)}
             </small>
             <p>{n.message}</p>
             {!n.mine && <button onClick={() => request('report', n.id)}>신고</button>}{' '}

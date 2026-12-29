@@ -25,16 +25,16 @@ export default function Coverage({videos,current,change,segments,partial}:{video
   return count
  },[videos,byVideo])
  return <div className="coverage14">
- <p className="recHint">{L('이 분류에 속한 전체 영상 기준이에요. 설명란에서 찾은 개별 태그는 따로 볼 수 있어요. 언급만 있는 영상은 함께 출연한 횟수에 넣지 않아요.','Counts cover this category. Filter by description tags or mentions. Mentions do not count as appearances.','この分類全体の集計です。概要欄のタグで絞り込めます。言及のみの動画は共演に含めません。')}</p>
+ <p className="recHint">{L('이 분류에 속한 전체 영상 기준이에요 설명란에서 찾은 개별 태그는 따로 볼 수 있어요 언급만 있는 영상은 함께 출연한 횟수에 넣지 않아요','Counts cover this category Filter by description tags or mentions Mentions do not count as appearances','この分類全体の集計です。概要欄のタグで絞り込めます。言及のみの動画は共演に含めません')}</p>
  <div className="recTools">{groups.map(([key,text])=><button key={key} aria-pressed={current===key||(key==='subs'&&current.startsWith('sub-'))} onClick={()=>change(key)}>
  {text} <b>{(['chapters','subs','notes'].includes(key)&&!ready)||(key==='chapters'&&!stats?.checked&&!counts.chapters)?'—':num(counts[key])}</b></button>)}</div>
  {current.startsWith('missing')&&<div className="castQueue">
-  <p className="recHint">{L('출연 멤버가 비어 있는 이유를 확인하세요.','Explore gaps in cast information.','出演情報が未確認の理由を確認できます。')}</p>
+  <p className="recHint">{L('출연 멤버가 비어 있는 이유를 확인하세요','Explore gaps in cast information','出演情報が未確認の理由を確認できます')}</p>
   <div className="recTools">{queue.map(([key,text])=><button key={key} aria-pressed={current===key} onClick={()=>change(key)}>{text} <b>{num(counts[key])}</b></button>)}</div>
  </div>}
  {(current==='subs'||current.startsWith('sub-'))&&<div className="recTools"><label>{L('가져온 자막 언어','Imported language','端末字幕の言語')}
  <select value={current} onChange={e=>change(e.target.value)}>{languages().map(([key,text])=><option key={key} value={key==='all'?'subs':'sub-'+key}>{key==='all'?L('모든 언어','Any language','全言語'):text}</option>)}</select></label></div>}
- <p className="recHint">{partial&&L('기본 자료 · ','Sample data · ','基本資料 · ')}{L('공식 SIGNAL 설명란 확인','Official SIGNAL descriptions checked','公式SIGNAL概要欄の確認')}　{stats?.checked?num(stats.checked)+' / '+num(stats.total)+' · '+kstTimestamp(stats.at||undefined):L('확인 전','Pending','未確認')}　{failed&&L('일부 구간 확인 실패','Incomplete segment index','一部未確認')}</p>
- <a className="recordLink" href={link('scenes')}>{L('장면 검색 · 자막 추가','Search moments · add subtitles','場面検索・字幕追加')}</a>
+ <p className="recHint">{partial&&L('기본 자료 ','Sample data ','基本資料 ')}{L('공식 SIGNAL 설명란 확인','Official SIGNAL descriptions checked','公式SIGNAL概要欄の確認')}　{stats?.checked?num(stats.checked)+' / '+num(stats.total)+' '+kstTimestamp(stats.at||undefined):L('확인 전','Pending','未確認')}　{failed&&L('일부 구간 확인 실패','Incomplete segment index','一部未確認')}</p>
+ <a className="recordLink" href={link('scenes')}>{L('장면 찾기와 자막 추가','Search moments add subtitles','場面検索・字幕追加')}</a>
  </div>
 }

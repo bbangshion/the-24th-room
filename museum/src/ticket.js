@@ -37,7 +37,7 @@ function ticketImage(room, date, dateLabel, t, language, rooms) {
     c.fillText('THE 24TH ROOM',47,66)
     c.textAlign = 'right'
     c.font = `24px ${mono}`
-    c.fillText(end ? 'ROOM 00 · ANDLESS' : room.code + ' / 24',1303,66)
+    c.fillText(end ? 'ROOM 00 ANDLESS' : room.code + ' / 24',1303,66)
 
     const panel = {x:48,y:135,width:808,height:603}
     c.save()
@@ -74,7 +74,7 @@ function ticketImage(room, date, dateLabel, t, language, rooms) {
     c.font = `22px ${mono}`
     c.fillText('CREATED BY @bbangshion',47,855)
     c.textAlign = 'right'
-    c.fillText('24 Girls · 24 Worlds · One Universe',1303,855,654)
+    c.fillText('24 Girls 24 Worlds One Universe',1303,855,654)
     return new Promise((resolve,reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG unavailable')),'image/png'))
   })
 }
@@ -94,7 +94,7 @@ export function mountTicket({dialog, language, t, rooms, visited, selected, comp
   panel.removeAttribute('role')
   const final = {id:'room00',code:'00',name:{ko:'전시 관람 완료',en:'Exhibition completed',ja:'全室鑑賞'},title:'We Are One',accent:'#a26d50'}
   const choice = `<label class="ticket-form">${t.ticketChoose}
-    <select id="ticket-room">${rooms.map(room => `<option value="${room.id}" ${room.id===selected?'selected':''}>${room.code} · ${room.name[language]} / ${room.title}</option>`).join('')}</select>
+    <select id="ticket-room">${rooms.map(room => `<option value="${room.id}" ${room.id===selected?'selected':''}>${room.code} ${room.name[language]} / ${room.title}</option>`).join('')}</select>
   </label>`
   panel.innerHTML = `${complete ? '' : choice}
     <img class="ticket-image" alt="${complete ? t.completionTicket : t.ticketPreview}" width="1350" height="900">
@@ -171,7 +171,7 @@ export function mountTicket({dialog, language, t, rooms, visited, selected, comp
     if (!file) return
     const sequence = job
     const url = chooseLink(room,language)
-    const link = {title:`${room.code} · ${room.title} / THE 24TH ROOM`,url}
+    const link = {title:`${room.code} ${room.title} / THE 24TH ROOM`,url}
     try {
       if (navigator.share && navigator.canShare?.({files:[file]})) {
         await navigator.share({title:link.title, files:[file]})

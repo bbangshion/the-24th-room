@@ -3,7 +3,7 @@ export const wings = [
   {
     id: 'origin',
     name: '시작의 방',
-    line: '첫 공개일을 따라 S01부터 S24까지 만나요.',
+    line: '첫 공개일을 따라 S01부터 S24까지 만나요',
     tone: '#344538',
     cover: 'media/era/assemble24.webp',
     link: 'portraits',
@@ -12,7 +12,7 @@ export const wings = [
   {
     id: 'dimension',
     name: '유닛의 조합',
-    line: '같은 멤버가 다른 조합에서 만든 음반을 찾아보세요.',
+    line: '같은 멤버가 다른 조합으로 들려준 음반도 찾아보세요',
     tone: '#633733',
     cover: 'media/era/beyond-beauty.webp',
     link: 'albums',
@@ -21,7 +21,7 @@ export const wings = [
   {
     id: 'discography',
     name: '음반 보관실',
-    line: '첫 장부터 가장 최근 음반까지, 커버와 수록곡을 펼쳐 봐요.',
+    line: '첫 장부터 가장 최근 음반까지, 커버와 수록곡을 펼쳐 봐요',
     tone: '#31444b',
     cover: 'media/albums/access.webp',
     link: 'albums',
@@ -30,7 +30,7 @@ export const wings = [
   {
     id: 'objekt',
     name: '한 장의 소장품',
-    line: '실버 팩에서 꺼낸 작은 사진을 크게 들여다보세요.',
+    line: '실버 팩에서 꺼낸 작은 사진을 크게 들여다보세요',
     tone: '#523b41',
     cover: 'media/haus/binary01.webp',
     link: 'collection',
@@ -39,7 +39,7 @@ export const wings = [
   {
     id: 'gravity',
     name: 'WAV의 선택',
-    line: '투표함 너머에는 팬들이 직접 고른 기록이 있어요.',
+    line: '투표함 너머에는 팬들이 직접 고른 기록이 있어요',
     tone: '#414331',
     cover: 'media/albums/assemble25.webp',
     link: 'pulse',
@@ -48,7 +48,7 @@ export const wings = [
   {
     id: 'signal',
     name: '매일의 필름',
-    line: '무대 밖에서 이어진 하루하루를 다시 만나요.',
+    line: '무대 밖에서 이어진 하루하루를 다시 만나요',
     tone: '#3e4943',
     cover: 'media/hero-1024.webp',
     link: 'tv',
@@ -57,7 +57,7 @@ export const wings = [
   {
     id: 'stage',
     name: '무대 뒤편',
-    line: '작은 무대 모형에서 장충의 객석까지 이어져요.',
+    line: '작은 무대 모형에서 장충의 객석까지 이어져요',
     tone: '#283449',
     cover: 'media/albums/performante.webp',
     link: 'arena',
@@ -66,7 +66,7 @@ export const wings = [
   {
     id: 'world-tour',
     name: '공연의 여정',
-    line: '공연 포스터와 티켓에 남은 도시들을 따라가요.',
+    line: '공연 포스터와 티켓에 남은 도시들을 따라가요',
     tone: '#583d30',
     cover: 'media/albums/andless.webp',
     link: 'tours',
@@ -75,7 +75,7 @@ export const wings = [
   {
     id: 'achievement',
     name: '발자취',
-    line: '첫 음반과 완전체, 함께 쌓아 온 기록을 읽어요.',
+    line: '첫 음반과 완전체, 함께 쌓아 온 기록을 읽어요',
     tone: '#42382a',
     cover: 'media/albums/assemble.webp',
     link: 'pulse',
@@ -84,7 +84,7 @@ export const wings = [
   {
     id: 'wav',
     name: '나의 전시대',
-    line: '내가 아끼는 장면으로 마지막 전시를 완성해요.',
+    line: '내가 아끼는 장면으로 마지막 전시를 완성해요',
     tone: '#364637',
     cover: 'media/haus/mark.webp',
     link: 'display',

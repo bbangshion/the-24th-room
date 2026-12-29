@@ -12,7 +12,7 @@ test('Digital Exhibition · all rooms, local previews, individual and common dat
   await expect(grid.locator('img')).toHaveCount(24)
   await expect(grid.locator('time[datetime="2026-12-29"]')).toHaveCount(23)
   await expect(grid.locator('a').nth(13).locator('img')).toHaveAttribute('src', /sohyun-322a/)
-  await button('같은 날 · 12.15').click()
+  await button('같은 날 12.15').click()
   await expect(grid.locator('time[datetime="2026-12-15"]')).toHaveCount(24)
   await grid.locator('a').nth(2).click()
   const hero = page.locator('.stage-picture img')

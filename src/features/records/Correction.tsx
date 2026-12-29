@@ -33,9 +33,9 @@ export default function Correction({row}:{row:Video|Photo}){
   </select>
   <label>{L('어느 부분을 고치면 좋을까요?','What should change?','修正内容')}<textarea required maxLength={800} value={note} onChange={e=>set(e.target.value)}/></label>
   <label>{L('확인할 수 있는 링크 (선택)','Reference link (optional)','参照リンク（任意）')}<input type="url" pattern="https?://.+" maxLength={800} value={source} onChange={e=>cite(e.target.value)}/></label>
-  <small>{L('기록 번호와 제안 내용을 파일로 저장해요. 운영자에게 자동 전송되지 않아요.','Saved as a file with the record ID. Nothing is sent automatically.','記録IDと修正案をファイルに保存します。自動送信はされません。')}</small>
+  <small>{L('기록 번호와 제안을 파일로 저장해요 운영자에게 자동으로 보내지 않아요','Saved as a file with the record ID Nothing is sent automatically','記録IDと修正案をファイルに保存します。自動送信はされません')}</small>
   <button className="button" type="submit" disabled={!note.trim()}>{L('제안서 저장','Save suggestion','修正案を保存')} (.json)</button>
-  {done&&<span role="status">{L('다운로드를 요청했어요.','Download requested.','ダウンロードを開始しました。')}</span>}
+  {done&&<span role="status">{L('다운로드를 요청했어요','Download requested','ダウンロードを開始しました')}</span>}
  </form>
  </details>
 }

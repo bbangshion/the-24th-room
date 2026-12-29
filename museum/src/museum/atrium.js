@@ -26,12 +26,12 @@ async function atrium(host,ctx) {
   if (signal.aborted) return
   const seasonTitle=season?.title||'ANDLESS'
   const supported=season?.subtitle?.[ctx.locale] || ''
-  const resume=visit.last ? anchor(visit.last,w.last+' · '+byId[visit.last].code,'text-link') : ''
+  const resume=visit.last ? anchor(visit.last,w.last+' '+byId[visit.last].code,'text-link') : ''
   const archiveLinks=(visit.complete?doorway(ctx,'finale'):'')+doorway(ctx,'collector')+
     `<li><button type="button" data-action="ticket" class="museum-door">${w.ticket}</button></li>`
   wall(host,ctx,'atrium',`<section class="atrium-feature" aria-label="${w.current}">
     <div class="atrium-feature-title">
-      <p class="eyebrow">${w.current} <span lang="en">· ${escape(season?.number||'EXHIBITION 001')}</span></p>
+      <p class="eyebrow">${w.current} <span lang="en"> ${escape(season?.number||'EXHIBITION 001')}</span></p>
       <h2 lang="en">${escape(seasonTitle)}</h2>
       ${supported?`<p>${escape(supported)}</p>`:''}
       <div class="museum-actions">${anchor('exhibition/'+currentCollection,copy.exhibitionGuide,'button button-entry')}
@@ -39,8 +39,8 @@ async function atrium(host,ctx) {
     </div>
     <figure class="atrium-print" style="--room-accent:${room.accent}">
       ${picture(room.id,ctx,'(max-width:700px) 54vw, 295px',true)}
-      <figcaption><p class="eyebrow">${w.pick} · <time datetime="${day}">${day}</time></p>
-        <h3 lang="en">${room.title}</h3><p>${room.code} · ${escape(room.name[language])}</p><p class="fine">${w.preservedPrint}</p>
+      <figcaption><p class="eyebrow">${w.pick} <time datetime="${day}">${day}</time></p>
+        <h3 lang="en">${room.title}</h3><p>${room.code} ${escape(room.name[language])}</p><p class="fine">${w.preservedPrint}</p>
         ${anchor(room.id,w.enterRoom,'text-link')}
         ${button('curator',w.save)}
         ${portraitLink(ctx,room.id)}${attribution([room.id],copy)}
@@ -64,9 +64,9 @@ async function atrium(host,ctx) {
 function programmeLink(event,w,language) {
   const time=event.startsAt?.slice(11,16)
   const koreanTime=event.startsAtKst?.slice(11,16)
-  return `<li>${external(event.url,event.title)} · ${w[event.kind]}
+  return `<li>${external(event.url,event.title)} ${w[event.kind]}
     <p class="fine">${w.localDate} ${dateMarkup(event.localDate,language)}${event.localUntil ? ' – '+dateMarkup(event.localUntil,language) : ''}${time ? ' '+time : ''}
-    ${event.dateKst && event.timeZone!=='Asia/Seoul' ? ` · ${w.kst} ${dateMarkup(event.dateKst,language)}${koreanTime ? ' '+koreanTime : ''}` : ''}</p></li>`
+    ${event.dateKst && event.timeZone!=='Asia/Seoul' ? ` ${w.kst} ${dateMarkup(event.dateKst,language)}${koreanTime ? ' '+koreanTime : ''}` : ''}</p></li>`
 }
 
 function live(host,ctx) {
@@ -84,13 +84,13 @@ function live(host,ctx) {
   }
   const starts={light:'s01',texture:'s04',motion:'s02',andless:'s01'}
   wall(host,ctx,'live-museum',`<div class="living-room">
-    <section class="living-standings"><p class="eyebrow">${w.kst} · <time datetime="${day}">${day}</time></p>
+    <section class="living-standings"><p class="eyebrow">${w.kst} <time datetime="${day}">${day}</time></p>
        <h2>${w.event}</h2>
        ${eventLinks.length || today.performances.length ? `<ul>${eventLinks.map(e=>`<li>${external(e.url,e.title)}</li>`).join('')}
          ${today.performances.map(e=>programmeLink(e,w,language)).join('')}</ul>`:''}
-       <p>${w.pick} · <span lang="en">${room.title}</span></p>
+       <p>${w.pick} <span lang="en">${room.title}</span></p>
        ${anchor(room.id,w.enterRoom,'text-link')}
-       <p>${w.tour} · ${tourNames[today.tour][ctx.locale]}</p>
+       <p>${w.tour} ${tourNames[today.tour][ctx.locale]}</p>
        ${anchor(starts[today.tour],w.view,'text-link','',today.tour)}
        ${today.upcoming.length ? `<details><summary>${w.upcoming}</summary><ul>${today.upcoming.map(e=>programmeLink(e,w,language)).join('')}</ul></details>` : ''}
     </section>

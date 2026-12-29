@@ -133,6 +133,6 @@ export default function Lab({route}:{route:IntranetRoute}) {
 addCaptions({
   "누가 어떤 디멘션에서 만났는지, 활동 기록을 펼쳐봤어요": [
     "See which members shared a Dimension",
-    "どのディメンションで誰と一緒だったか、記録をたどってみよう"
+    "どのディメンションで誰と一緒だったか、記録をたどってみよう", "어느 디멘션에서 누가 만났는지 모아봤어요"
   ]
 })

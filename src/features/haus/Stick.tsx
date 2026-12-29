@@ -206,7 +206,7 @@ function Showcase({ color, member, name }: { color: string; member: string; name
           {power ? '조명 끄기' : '조명 켜기'}
         </button>
       </div>
-      {real && <small>좌우로 돌려 보세요. 조명은 여기에서만 미리 볼 수 있어요.</small>}
+      {real && <small>좌우로 돌려가며 조명을 살펴보세요 이곳에서만 보는 미리보기예요</small>}
     </section>
   )
 }
@@ -263,8 +263,7 @@ export function Controls() {
         ))}
       </div>
       <small>
-        HAUS STICK · 팬메이드　/　박자 정보가 없으면 채널 패턴을 사용해요. 시각이 정해진 발매 이벤트는 서버
-        시각에 맞춰 점등합니다.
+        HAUS STICK은 팬이 만든 응원봉이에요 박자 정보가 없으면 채널 패턴을 쓰고 발매 시각이 정해진 이벤트는 서버 시각에 맞춰 불을 켜요
       </small>
     </>
   )

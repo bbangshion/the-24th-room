@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import {lazy,Suspense,useEffect,useState} from 'react'
 import {kstDay,dateText} from '../../app/dates'
 import {asset} from '../../data/DataSyncService'
@@ -54,7 +55,7 @@ export default function DailyCards(){
   <a href={href('objekt','catalog',{member})}><i style={{background:person.color}} aria-hidden/>{member} {memberName(person,lang)}</a></header>
   <div className="todayRow" aria-busy={!cards}>
    {!cards?[0,1,2].map(i=><i aria-hidden key={i}/>):cards.length===3?cards.map(card=>
-    <button key={card.id} type="button" aria-label={card.title} aria-haspopup="dialog" onClick={()=>show(card)}>
+    <button key={card.id} type="button" aria-label={wording(card.title)} aria-haspopup="dialog" onClick={()=>show(card)}>
       <LazyImage as="span" src={card.image} backup={card.original} alt="" label={card.serial}/>
       {(owned[card.id]||wish[card.id])&&<small>{owned[card.id]?(lang==='ko'?'소장':lang==='ja'?'所持':'Owned'):(lang==='ko'?'위시':lang==='ja'?'希望':'Wish')}</small>}
       <span>{card.season}</span><strong>{card.serial}</strong>

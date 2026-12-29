@@ -1,3 +1,4 @@
+import { wording } from './wording.js'
 import { useSyncExternalStore } from 'react'
 import messages from './messages.json'
 import recordCopy from './record-copy.json'
@@ -88,15 +89,18 @@ export function setLocale(locale:Locale){return activate(locale,true)}
 export const initLanguage=()=>activate(current)
 
 export function uiCopy(value: string) {
-  return value.replace(/[◆◇★☆✦✧\p{Extended_Pictographic}\p{Emoji_Presentation}\uFE0F]/gu,'')
-    .replace(/[.。…]+(?=\s*$)/u,'')
-    .replace(/ *[·•○◯●◦◎↗↖←‹›] */gu,' ').replace(/ *→ */gu,' – ').trim()
+  return wording(value).replace(/[◆◇★☆✦✧\p{Extended_Pictographic}\p{Emoji_Presentation}\uFE0F]/gu,'')
+    .replace(/(?:\.{2,}|…)+(?=\s*$)/u,'')
+    .replace(/ *[•○◯●◦◎↗↖←‹›] */gu,' ').replace(/ *→ */gu,' – ').trim()
 }
 export function translate(locale: Locale, value: string, ...values: (string|number)[]) {
   const normalized=uiCopy(value)
   const row=Object.prototype.hasOwnProperty.call(dictionary,value)?dictionary[value]:Object.prototype.hasOwnProperty.call(dictionary,normalized)?dictionary[normalized]:undefined
   const template=row?.[locale==='ko'?2:locale==='en'?0:1] || sourceCopy(value,locale) || sourceCopy(normalized,locale) || normalized
-  return uiCopy(template.replace(/\{(\d+)\}/g,(match,index:string) => values[Number(index)] === undefined ? match : String(values[Number(index)])))
+  const line=uiCopy(template.replace(/\{(\d+)\}/g,(match,index:string) => values[Number(index)] === undefined ? match : String(values[Number(index)])))
+  // A number or another React child may precede/follow a translated fragment.
+  if (!line) return value.includes('·') ? ' ' : ''
+  return (/^\s*·/u.test(value)?' ':'') + line + (/·\s*$/u.test(value)?' ':'')
 }
 export function t(value: string, ...values: (string|number)[]) {
   return translate(current,value,...values)

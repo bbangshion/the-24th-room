@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import { useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import {
@@ -18,7 +19,7 @@ import { image, type Part, type Post } from './library'
 import { useDwell, type Activity } from './activity'
 export const timecode = (s: number) => new Date(Math.max(0, s || 0) * 1000).toISOString().slice(11, 19)
 export const names = (p: Post) =>
-  p.members.length === 24 ? 'tripleS · 24' : p.members.map((m) => memberIndex.get(m)?.ko).join(' · ')
+  p.members.length === 24 ? 'tripleS 24' : p.members.map((m) => memberIndex.get(m)?.ko).join(' ')
 export function Cover({ src, alt = '' }: { src?: string; alt?: string }) {
   const [bad, set] = useState('')
   return !src || bad === src ? (
@@ -143,13 +144,13 @@ export function Tube({
               }
             },
             onError() {
-              if (live) set('제공처에서 이 영상을 재생할 수 없어요. 다른 영상을 골라 주세요.')
+              if (live) set('제공처에서 이 영상을 재생할 수 없어요 다른 영상을 골라 주세요')
             },
           },
         })
       })
       .catch(() => {
-        if (live) set('플레이어 연결이 제한되어 자동 전환을 사용할 수 없어요.')
+        if (live) set('플레이어 연결이 제한되어 자동 전환을 사용할 수 없어요')
       })
     return () => {
       live = false
@@ -225,7 +226,7 @@ export function Movie({ post, part, at = 0, onEnd, audio, clock, el, onFail }: P
         loop={repeat}
         poster={image(part)}
         className={audio ? 'vSound' : ''}
-        aria-label={post.title}
+        aria-label={wording(post.title)}
         onTimeUpdate={(e) => {
           seek(e.currentTarget.currentTime)
           if (clock) clock.current = e.currentTarget.currentTime
@@ -246,7 +247,7 @@ export function Movie({ post, part, at = 0, onEnd, audio, clock, el, onFail }: P
         </div>
       )}
       {error ? (
-        <p role="alert">영상 파일을 열 수 없어요. 다음 기록이나 원문을 확인해 주세요.</p>
+        <p role="alert">영상 파일을 열 수 없어요 다음 기록이나 원문을 확인해 주세요</p>
       ) : (
         <>
           <div className="vControls">
@@ -282,7 +283,7 @@ export function Movie({ post, part, at = 0, onEnd, audio, clock, el, onFail }: P
               <Repeat />
             </button>
           </div>
-          {blocked && <p role="status">자동 재생이 제한됐어요. 재생 버튼을 눌러 주세요.</p>}
+          {blocked && <p role="status">자동으로 시작하지 않으면 재생을 눌러주세요</p>}
         </>
       )}
     </div>
@@ -340,10 +341,10 @@ export function Frame(props: PlayProps) {
           }
           allowFullScreen
         />
-        <p>공개 게시물로 열고 있어요. 제공처의 로그인 또는 임베드 제한이 있을 수 있어요.</p>
+        <p>공개 게시물로 열고 있어요 제공처의 로그인 또는 임베드 제한이 있을 수 있어요</p>
       </>
     )
-  return <p>이 항목에는 재생 가능한 파일이 없어요.</p>
+  return <p>이 항목에는 재생 가능한 파일이 없어요</p>
 }
 export function Marks({ p, a }: { p: Post; a: Activity }) {
   return (
@@ -499,10 +500,10 @@ export function Viewer({
         </div>
         <Marks p={p} a={a} />
         {!!p.mentions?.length && (
-          <small>공식 글 태그 · {p.mentions.map((x) => memberIndex.get(x)?.ko).join(' · ')}</small>
+          <small>공식 글 태그 {p.mentions.map((x) => memberIndex.get(x)?.ko).join(' ')}</small>
         )}
-        <p className="vCaption">{p.title}</p>
-        {p.expected === null && <small>원문 전체 장수 미확인 · 확보된 순서만 표시해요.</small>}
+        <p className="vCaption">{wording(p.title)}</p>
+        {p.expected === null && <small>원문 전체 장수를 확인하지 못해 확보한 사진만 순서대로 보여드려요</small>}
       </div>
     </Modal>
   )

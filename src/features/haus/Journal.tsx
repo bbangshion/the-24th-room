@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import { usePrints } from './prints'
 import { useWav, flagRoom } from '../../app/wavState'
 import { useFeed } from '../../data/DataSyncService'
@@ -45,7 +46,7 @@ export function Journal({ theme, open }: { theme: MemberTheme; open: (id: string
       </div>
       <div className="hsRow">
         <button disabled={!!stamps[m.id]} onClick={() => flagRoom(m.id, true)}>
-          {stamps[m.id] ? '관람 도장 · ' + stamps[m.id] : '관람 도장 찍기'}
+          {stamps[m.id] ? '관람 도장 ' + stamps[m.id] : '관람 도장 찍기'}
         </button>
         <a href="#/home/os/passport">WAV 패스포트</a>
       </div>
@@ -54,7 +55,7 @@ export function Journal({ theme, open }: { theme: MemberTheme; open: (id: string
           <h2>다음 일정</h2>
           <a className="heLine" target="_blank" rel="noreferrer" href={next.source}>
             <small>{next.date}</small>
-            <span>{next.title}</span>
+            <span>{wording(next.title)}</span>
           </a>
         </>
       )}
@@ -63,20 +64,20 @@ export function Journal({ theme, open }: { theme: MemberTheme; open: (id: string
         recent.map((e) => (
           <a key={e.id} className="heLine" href={e.source} rel="noreferrer" target="_blank">
             <small>{e.date}</small>
-            <span>{e.title}</span>
+            <span>{wording(e.title)}</span>
           </a>
         ))
       ) : (
-        <p>멤버가 확인된 최근 일정이 없어요.</p>
+        <p>멤버가 확인된 최근 일정이 없어요</p>
       )}
-      <h2>참여 음반 · {rows.length}</h2>
+      <h2>참여 음반 {rows.length}</h2>
       {rows.map((r) => (
         <button className="hsJRecord" key={r.id} onClick={() => open('album-' + r.id)}>
           <img loading="lazy" src={recordCover(r.id)} alt="" />
           <span>
-            <b>{r.title}</b>
+            <b>{wording(r.title)}</b>
             <small>
-              {artist(r)}　·　{r.date}
+              {artist(r)} {r.date}
             </small>
           </span>
         </button>

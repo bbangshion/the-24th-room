@@ -9,7 +9,7 @@ function starMap(ctx,visited,current,selected,complete) {
   const links=starLinks(visited).map(({a,b,lit})=>`<path class="${lit?'lit':''}" d="M${a.join(',')} L${b.join(',')}"/>`).join('')
   const stars=rooms.map((room,i)=>{
     const [x,y]=coordinates(i)
-    const label=room.code+' · '+room.name[language]+' · '+(room.id===current?copy.current:visited[room.id]?copy.visited:copy.unvisited)
+    const label=room.code+' '+room.name[language]+' '+(room.id===current?copy.current:visited[room.id]?copy.visited:copy.unvisited)
     return `<a href="#/${room.id}" data-star="${room.id}" aria-label="${escape(label)}" ${room.id===selected?'aria-current="true"':''}
        data-visited="${Boolean(visited[room.id])}" data-current="${room.id===current}" style="--star:${room.accent}">
        <circle class="star-hit" cx="${x}" cy="${y}" r="22"/><circle class="star-ring" cx="${x}" cy="${y}" r="12"/>
@@ -31,7 +31,7 @@ export function mount(host,route,ctx) {
   const state=ctx.cache.get('sky:'+route) || {selected:visit.last||'s01',zoom:1}
   ctx.cache.set('sky:'+route,state)
   const studioToken=encodeShare({...defaultPoster,type:'constellation',work:null,stars:visitedMask(visited),template:'grid',paper:'graphite',format:'landscape'})
-  const list=rooms.map(room=>`<li>${button('select',room.code+' · '+room.name[language],'text-link',`data-star="${room.id}"`)}
+  const list=rooms.map(room=>`<li>${button('select',room.code+' '+room.name[language],'text-link',`data-star="${room.id}"`)}
     <small>${room.id===visit.last&&!valid?copy.current:visited[room.id]?copy.visited:copy.unvisited}</small></li>`).join('')
   wall(host,ctx,'constellation',`<div class="sky-frame">
     <div class="sky-controls">${button('out',w.zoomOut)}${button('in',w.zoomIn)}${button('share',w.share)}</div>

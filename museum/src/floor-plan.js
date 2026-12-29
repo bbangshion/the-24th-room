@@ -32,7 +32,7 @@ export function floorPlanMarkup({rooms,chapters,language,visited,current,copy}) 
     const here = current === room.id
     const seen = Boolean(visited[room.id])
     const status = here ? copy.current : seen ? copy.visited : copy.unvisited
-    return `<a href="${roomHash(room.id)}" data-route="${room.id}" class="plan-room${seen?' was-here':''}" aria-label="${room.code} · ${room.name[language]} · ${room.title} · ${status}" ${here?'aria-current="location"':''}>
+    return `<a href="${roomHash(room.id)}" data-route="${room.id}" class="plan-room${seen?' was-here':''}" aria-label="${room.code} ${room.name[language]} ${room.title} ${status}" ${here?'aria-current="location"':''}>
       <rect class="plan-floor" x="${x+1}" y="${y+1}" width="${w-2}" height="${h-2}" />
       <path class="plan-wall" d="${walls(x,y,w,h,door)}"/>
       <path class="plan-room-tonal" style="stroke:${room.accent}" d="M ${x+9} ${y+h-13} h 22"/>

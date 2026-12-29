@@ -53,7 +53,7 @@ test('Instagram fetches only the selected month and handles an archived reel wit
   const dialog=page.getByRole('dialog',{name:'과거 공식 릴스'})
   await expect(dialog.locator('iframe')).toHaveCount(0)
   await dialog.getByRole('button',{name:'동영상 재생'}).click()
-  await expect(dialog.getByText('아직 연결된 영상이 없어요.')).toBeVisible()
+  await expect(dialog.getByText('아직 연결된 영상이 없어요')).toBeVisible()
   await expect(dialog.locator('iframe,video')).toHaveCount(0)
   await expect(dialog.getByRole('link',{name:'원본 릴스 열기'})).toHaveAttribute('href',archived.permalink)
   await expect(dialog.locator('input[type=file]')).toHaveAttribute('accept','video/*')
@@ -81,7 +81,7 @@ test('Instagram video playback offers the original link without an iframe when i
   const mediaRequest=page.waitForRequest(video)
   await dialog.getByRole('button',{name:'동영상 재생'}).click()
   await mediaRequest
-  await expect(dialog.getByText('영상을 재생할 수 없어요.')).toBeVisible()
+  await expect(dialog.getByText('영상을 재생할 수 없어요')).toBeVisible()
   await expect(dialog.locator('iframe')).toHaveCount(0)
   await expect(dialog.getByRole('link',{name:'원문 게시물 열기'})).toHaveAttribute('href',reel.permalink)
   await expect(dialog.locator('video')).toHaveCount(0)

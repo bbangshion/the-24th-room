@@ -52,7 +52,7 @@ function storefront(host,ctx) {
     <p>${o.independent}</p><p lang="en">Every Objekt, A Work of Art</p>${link(ctx,'infinite',o.infinite,'ob-link ob-primary')}</section>
     </div>
     <div class="ob-home-content">
-      <section class="ob-today"><h2>${o.daily}</h2><p class="ob-mark">${o.automatic} · ${today} KST</p>
+      <section class="ob-today"><h2>${o.daily}</h2><p class="ob-mark">${o.automatic} ${today} KST</p>
         ${chosen?work(ctx,chosen):''}${link(ctx,'daily',o.open)}</section>
       <div class="ob-doorway">${groups.map(([head,items])=>`<details${head==='collection'?' open':''}><summary>${o[head]}</summary>
         <ul>${items.map(item=>`<li>${link(ctx,item,o[item])}</li>`).join('')}</ul></details>`).join('')}</div>

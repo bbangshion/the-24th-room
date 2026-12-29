@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import { useMemo, useState, useEffect, useRef, type MutableRefObject } from 'react'
 import {
   Bookmark,
@@ -35,7 +36,7 @@ export type Admission = { video?: string; member?: string; series?: string }
 type Category = Shelf | 'members' | 'saved'
 type Queue = { items: Film[]; position: number }
 const line = (f: Film) =>
-  f.series === 'badge' ? f.label + '　EP. ' + String(f.episode).padStart(2, '0') : f.label
+  f.series === 'badge' ? wording(f.label) + '　EP. ' + String(f.episode).padStart(2, '0') : wording(f.label)
 const format = (date: string) => date.replaceAll('-', '.')
 const labels = { ...shelves, members: '멤버별', saved: '보관함' }
 export default function Cinema({
@@ -238,7 +239,7 @@ export default function Cinema({
               <button
                 className="hcCurtain"
                 disabled={!preview}
-                aria-label={preview ? '상영 시작 ' + preview.title : '상영 준비 중'}
+                aria-label={preview ? '상영 시작 ' + wording(preview.title) : '상영 준비 중'}
                 onClick={() => start(results, 0)}
               >
                 {preview && <VideoThumbnail key={preview.id} id={preview.id} large label="THE 24TH" />}
@@ -261,7 +262,7 @@ export default function Cinema({
               <small>
                 {playing ? 'NOW PLAYING' : 'PREVIEW'}　{preview && format(preview.date)}
               </small>
-              <h3>{preview?.title ?? '관람할 작품을 선택하세요'}</h3>
+              <h3>{preview ? wording(preview.title) : '오늘 볼 작품을 골라주세요'}</h3>
             </div>
             {preview && (
               <button
@@ -319,7 +320,7 @@ export default function Cinema({
             <Clapperboard size={17} /> 상영표
           </h3>
           {resume && !playing && (
-            <button className="hcResume" title={resume.title} onClick={() => returnTo(resume)}>
+            <button className="hcResume" title={wording(resume.title)} onClick={() => returnTo(resume)}>
               {shelves[resume.series]}　{clockLabel(log.resume[resume.id])} 이어보기
             </button>
           )}
@@ -337,7 +338,7 @@ export default function Cinema({
               <option value="">시즌 전체</option>
               {badges.value?.seasons.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.number ? '시즌 ' + s.number : s.title}
+                  {s.number ? '시즌 ' + s.number : wording(s.title)}
                 </option>
               ))}
             </select>
@@ -366,10 +367,10 @@ export default function Cinema({
           )}
         </div>
         <div ref={list} className="hcFilms" tabIndex={0}>
-          {!storable && <p role="status">이 브라우저에서는 나가면 시청 기록이 사라져요.</p>}
+          {!storable && <p role="status">이 브라우저에서는 나가면 시청 기록이 사라져요</p>}
           {unmatched && (
             <p>
-              이 영상은 현재 상영표에 없어요.{' '}
+              이 영상은 현재 상영표에 없어요{' '}
               {admission.video && /^[\w-]{11}$/.test(admission.video) && (
                 <a href={watchAt(admission.video)} target="_blank" rel="noreferrer">
                   원본 열기
@@ -379,7 +380,7 @@ export default function Cinema({
           )}
           {category === 'members' && !invalid && (
             <p className="hcNote">
-              등록된 출연 정보와 시즌 참여 기록을 기준으로 모았어요.
+              출연 정보와 함께한 시즌을 보고 골랐어요
               <button aria-label="설명 접기" onClick={() => hide(true)}>
                 <X size={13} />
               </button>
@@ -400,7 +401,7 @@ export default function Cinema({
                 <small>
                   {line(f)}　{f.clip ? 'SHORT' : format(f.date)}
                 </small>
-                <strong>{f.title}</strong>
+                <strong>{wording(f.title)}</strong>
                 {log.resume[f.id] > 0 && <em>{clockLabel(log.resume[f.id])} 이어보기</em>}
               </span>
               <Play size={15} fill={playing?.id === f.id ? 'currentColor' : 'none'} />
@@ -409,10 +410,10 @@ export default function Cinema({
           {!pending && !shown.length && (
             <p>
               {category === 'saved' && !query
-                ? '상영 화면의 북마크를 누르면 여기에 모여요.'
+                ? '상영 화면에서 북마크를 누르면 여기에 모여요'
                 : category === 'badge' && !badges.value
-                  ? '상영표를 불러올 수 없어요.'
-                  : '조건에 맞는 작품이 없어요.'}
+                  ? '상영표를 불러올 수 없어요'
+                  : '조건을 바꿔 다른 작품을 찾아보세요'}
               {category === 'badge' && !badges.value && (
                 <button onClick={() => badges.retry()}>다시 불러오기</button>
               )}

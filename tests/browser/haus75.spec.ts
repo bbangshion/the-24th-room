@@ -109,5 +109,5 @@ test('HAUS physical and interpreted wrappers match across the rack, torn flap, c
   await tap('닫기 ×')
   await tap('내 방')
   await tap('비밀 서랍')
-  await expect(room.locator('.hsSheet')).toContainText('바인더 · 0')
+  await expect(room.locator('.hsSheet')).toContainText('바인더 0')
 })

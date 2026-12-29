@@ -46,7 +46,7 @@ async function programme(host,ctx,mode,id) {
     shell(host,ctx,mode,`<div class="ob-editions"><section><h2>${escape(lokal(feature.title,ctx))}</h2>
       <p class="copy-lines">${escape(lokal(feature.intro,ctx))}</p>${link(ctx,mode+'/'+feature.id,o.open,'ob-link ob-primary')}</section>
       ${work(ctx,feature.works[0])}</div>${directory}
-      ${mode==='library'?ctx.anchor('book/'+currentCollection,escape(ctx.words.book)+' · ANDLESS','ob-link')+
+      ${mode==='library'?ctx.anchor('book/'+currentCollection,escape(ctx.words.book)+' ANDLESS','ob-link')+
         portraitLink(ctx,ctx.visit.last,true,'ob-link'):''}`,
       {lead:mode==='library'?o.bookIntro:''})
     return
@@ -54,7 +54,7 @@ async function programme(host,ctx,mode,id) {
   const selected=fashionPortraits[exact.id]
   const clothes=selected?.length ? `<section class="ob-fashion-film">${selected.map(id=>`<figure>
     ${ctx.anchor('portraits/assemble24/'+id,picture(id,ctx,'(max-width: 650px) 54vw, 360px',false,true))}
-    <figcaption>${escape(ownerLabel(id,ctx))} · ASSEMBLE24 ${attribution([id],ctx.copy,true)}</figcaption></figure>`).join('')}</section>` : ''
+    <figcaption>${escape(ownerLabel(id,ctx))} ASSEMBLE24 ${attribution([id],ctx.copy,true)}</figcaption></figure>`).join('')}</section>` : ''
   const catalogue=workStrip(ctx,exact.works,mode==='library'?'ob-book':mode==='fashion'?'ob-contact':'ob-grid ob-curation',
     item=>lokal(exact.notes?.[item[1]],ctx),['seasons','time-fragments','the-beginning'].includes(exact.id))
   ctx.objekt.exhibition(mode+'/'+exact.id)
@@ -77,7 +77,7 @@ async function rotation(host,ctx,mode) {
       <div><h2>${today?escape(today[2]):o.empty}</h2>
       ${target?link(ctx,'frame/'+target,o.open,'ob-link ob-primary'):''}
       <p>${link(ctx,'rotation',o.rotation)}</p></div></div>`,
-      {mark:o.automatic+' · '+dates})
+      {mark:o.automatic+' '+dates})
     ctx.objekt.exhibition('daily')
     return
   }
@@ -92,13 +92,13 @@ async function rotation(host,ctx,mode) {
   const brief=`<div class="ob-rotating">
     ${[[o.daily,today],[o.weekly,weekly],[o.monthly,monthly]].map(([label,item])=>`<section>
       <h2>${label}</h2><p class="ob-mark">${o.automatic}</p>${item?work(ctx,item):''}</section>`).join('')}</div>
-    <div class="ob-calendar">${ids.length?`<section><h2>${o.birthday}</h2>${ids.map(id=>link(ctx,'evolution/'+id,ownerLabel(id,ctx))).join(' · ')}
+    <div class="ob-calendar">${ids.length?`<section><h2>${o.birthday}</h2>${ids.map(id=>link(ctx,'evolution/'+id,ownerLabel(id,ctx))).join(' ')}
     <p>${external(officialProfile,o.source)}</p></section>`:''}
     ${a.length||active.length?`<section><h2>${o.anniversary}</h2><ul>${[...a,...active].map(record=>
       `<li>${external(record.music||record.url,record.title)}</li>`).join('')}</ul></section>`:''}
     <section><h2>${o.seasonal}</h2>${link(ctx,'infinite/colour/'+seasonal,o.spectrum)}</section>
     <section><h2>${o.recent}</h2>${link(ctx,'infinite/time/'+ctx.manifest.dates.latestCatalogDate.slice(0,4),o.open)}<p>
-      ${o.date} · ${dateMarkup(ctx.manifest.dates.latestCatalogDate,ctx.language)}</p></section>
+      ${o.date} ${dateMarkup(ctx.manifest.dates.latestCatalogDate,ctx.language)}</p></section>
     <section><h2>${o.curator}</h2>${link(ctx,'curation/24-colors',o.curation)}</section></div>`
   shell(host,ctx,mode,brief,{mark:time+' KST'})
   ctx.objekt.exhibition(mode)

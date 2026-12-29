@@ -19,7 +19,7 @@ export type ObjektUnboxing = {
   isRandomReward: boolean
 }
 export const odds =
-  '팬메이드 가상 카드 · 실제 Objekt 지급 없음 · Dawn 75% / Glow 18.75% / Nova 6.25% · 등급 내 멤버별 1/24'
+  '팬메이드 가상 카드 실제 Objekt 지급 없음 Dawn 75% / Glow 18.75% / Nova 6.25% 등급 내 멤버별 1/24'
 export function delivery(rewardType: DeliveryReward['rewardType'], rewardId: string): DeliveryReward {
   const record: DeliveryReward = {
     userId,

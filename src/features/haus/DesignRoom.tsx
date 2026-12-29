@@ -82,11 +82,11 @@ export default function DesignRoom({
   }
   function save() {
     if (!equal(initial, safeDesign(home.decor))) {
-      say('다른 창에서 방이 바뀌었어요. 보관함에 저장한 뒤 다시 열어주세요.')
+      say('다른 창에서 방이 바뀌었어요 보관함에 저장한 뒤 다시 열어주세요')
       return
     }
     if (!commit(() => ({ decor: d }))) {
-      say('기기 공간이 부족해요. 배치를 저장하지 못했어요.')
+      say('기기 공간이 부족해요 배치를 저장하지 못했어요')
       return
     }
     done()
@@ -125,15 +125,15 @@ export default function DesignRoom({
     if (commit(() => ({ presets: next }))) {
       rename('')
       ask(undefined)
-      say(index < 0 ? '보관함에 저장했어요. 방에 반영하려면 적용을 눌러주세요.' : '프리셋을 삭제했어요.')
-    } else say('저장할 공간이 부족해요.')
+      say(index < 0 ? '보관함에 넣었어요 방에 놓으려면 적용을 눌러주세요' : '프리셋을 삭제했어요')
+    } else say('저장할 공간이 부족해요')
   }
   const bad = ghost && problem(ghost)
   const p = show.poster
   const paint = (key: 'wall' | 'floor' | 'linen', label: string, palette: string[]) => (
     <div className="hrSwatches">
       <b>
-        {label} · {d[key] + 1}
+        {label} {d[key] + 1}
       </b>
       <div>
         {palette.map((color, i) => (
@@ -290,7 +290,7 @@ export default function DesignRoom({
           {paint('floor', '바닥재', floors)}
           {paint('linen', '침구', fabrics)}
           <label>
-            조명 색온도 · {d.kelvin} K
+            조명 색온도 {d.kelvin} K
             <input
               aria-label="색온도"
               type="range"
@@ -327,7 +327,7 @@ export default function DesignRoom({
             value={p.member}
             onChange={(e) => poster({ member: e.target.value as Design['poster']['member'] })}
           >
-            <option value="">사진 선택 · 비우기</option>
+            <option value="">사진 선택 비우기</option>
             {members.map((m) => (
               <option key={m.id} value={m.id}>
                 {m.id} {m.ko}
@@ -345,7 +345,7 @@ export default function DesignRoom({
               </div>
               {(['x', 'y', 'size'] as const).map((k, i) => (
                 <label key={k}>
-                  {['좌우', '높이', '크기'][i]} · {p[k]}%
+                  {['좌우', '높이', '크기'][i]} {p[k]}%
                   <input
                     aria-label={['좌우', '높이', '크기'][i]}
                     type="range"
@@ -362,7 +362,7 @@ export default function DesignRoom({
       )}
       {tab === 3 && (
         <>
-          <p>이 기기에 배치와 마감, 포스터를 보관해요. 포토월과 개인 사진은 그대로 유지돼요.</p>
+          <p>배치와 마감, 포스터만 이 기기에 저장하고 포토월과 개인 사진은 그대로 둬요</p>
           <div className="hrStrip">
             <input
               maxLength={22}
@@ -393,7 +393,7 @@ export default function DesignRoom({
           ))}
         </>
       )}
-      <div role="status">{bad || msg || '적용 전에는 현재 방이 바뀌지 않아요.'}</div>
+      <div role="status">{bad || msg || '적용 전에는 현재 방이 바뀌지 않아요'}</div>
       <div className="hrActions">
         <button
           aria-label="되돌리기"

@@ -77,10 +77,10 @@ export function SeoulView({ day: sun, mode, choose, light, rain, setRain }: Retu
         <button onClick={() => move(!moving)}>{moving ? '차량 멈추기' : '차량 움직이기'}</button>
       </div>
       <p aria-live="polite">
-        {mode === 'auto' ? '서울 시각' : '직접 선택'} · {times[light]}
-        {rain ? ' · 비' : ''}　방 안의 조명도 함께 바뀌어요.
+        {mode === 'auto' ? '서울 시각' : '직접 선택'} {times[light]}
+        {rain ? ' 비' : ''}　방 안의 조명도 함께 바뀌어요
       </p>
-      <small>날씨와 차량은 가상 연출이에요. 빗소리는 공간 효과음을 켜면 들려요.</small>
+      <small>날씨와 차의 움직임은 가상 연출이에요 공간 효과음을 켜면 빗소리도 들려요</small>
     </section>
   )
 }
@@ -115,7 +115,7 @@ export function CreatorPhone() {
         </a>
         <div className="hsGesture" aria-hidden="true" />
       </div>
-      <p>제작자가 제공한 화면이에요. 수치는 캡처 당시 기준이에요.</p>
+      <p>제작자가 직접 담은 화면으로 숫자는 캡처한 날 기준이에요</p>
     </section>
   )
 }

@@ -121,11 +121,11 @@ export default function TradeCard({fromCatalog=false}:{fromCatalog?:boolean}={})
   }
   return <section className="trade-studio" aria-label={t('Objekt 교환표')}>
     <SectionTitle tag="TRADE CARD" title={t('Objekt 교환표')}/>
-    {fromCatalog&&<p className="feed-note">{L('도감에서 가져온 임시 교환표입니다. 소장과 위시 기록은 바뀌지 않아요.','Temporary picks from the catalog. Collection and wishes are unchanged.','図鑑からの一時選択です。所持・希望は変更されません。')}</p>}
+    {fromCatalog&&<p className="feed-note">{L('도감에서 만든 임시 교환표라 소장과 위시에는 영향이 없어요','Temporary picks from the catalog Collection and wishes are unchanged','図鑑からの一時選択です。所持・希望は変更されません')}</p>}
     <button className="button outline" disabled={!!job} onClick={()=>{
       setPicked({owned:inventory.owned.filter(id=>(copies?.[id]||1)>1).slice(0,maxTradeGroup),wish:inventory.wish.filter(id=>!owned[id]).slice(0,maxTradeGroup)})
       clear();setResult(undefined);setNotice('')
-    }}>{locale==='ko'?'중복 카드 + 미보유 위시 자동 선택':locale==='ja'?'重複＋未所持の希望を自動選択':'Select duplicates + missing wishes'} · ≤24 / ≤24</button>
+    }}>{locale==='ko'?'중복 카드 + 미보유 위시 자동 선택':locale==='ja'?'重複＋未所持の希望を自動選択':'Select duplicates + missing wishes'} ≤24 / ≤24</button>
     <div className="trade-layout">
       <fieldset disabled={Boolean(job)} className="trade-panel">
         <legend>{t('교환 카드 선택')}</legend>

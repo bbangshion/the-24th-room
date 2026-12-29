@@ -23,7 +23,7 @@ function gravityJapanese(text:string) {
     const city=Object.keys(cities).find(place=>text.includes(` in ${place} `))
     const day=text.match(/Day\s*(\d+)/i)?.[1]
     const show=text.match(/Show\s*(\d+)/i)?.[1]
-    if(city)return `ANDLESS ${cities[city]}${day?` ${day}日目`:show?` 第${show}公演`:''} · アンコール投票`
+    if(city)return `ANDLESS ${cities[city]}${day?` ${day}日目`:show?` 第${show}公演`:''} アンコール投票`
   }
   if (/Gravity|Awards/.test(text)) {
     const phrases:[RegExp,string][]=[

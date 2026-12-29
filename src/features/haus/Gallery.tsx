@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import { usePrints } from './prints'
 import { useState, useRef, useEffect, type CSSProperties } from 'react'
 import {
@@ -76,7 +77,7 @@ export function PortraitPrint({ m, open, inside = false }: { m: Member; open: Op
           label: '이번 전시',
           src: asset(win.image),
           high: win.original,
-          credit: win.credit + ' · ' + win.date,
+          credit: win.credit + ' ' + win.date,
           source: win.source,
         },
     {
@@ -90,7 +91,7 @@ export function PortraitPrint({ m, open, inside = false }: { m: Member; open: Op
       label: '다른 컷',
       src: asset(edition.image),
       high: asset(edition.high),
-      credit: edition.credit + ' · ' + edition.released,
+      credit: edition.credit + ' ' + edition.released,
       source: edition.source,
     },
   ]
@@ -116,7 +117,7 @@ export function PortraitPrint({ m, open, inside = false }: { m: Member; open: Op
       </button>
       <div className="hpCopy">
         <div className="hpMeta">
-          {m.id}　/　{m.room.title}
+          {m.id}　/　{wording(m.room.title)}
         </div>
         <h2>
           {m.ko} <i>{m.en}</i>
@@ -130,7 +131,7 @@ export function PortraitPrint({ m, open, inside = false }: { m: Member; open: Op
         </div>
         <small>{pick.credit}</small>
         <p className="hpDate">
-          공개일　{m.reveal.replaceAll('-', '.')}　 ·　 생일　{m.birth.slice(-5).replace('-', '.')}
+          공개일　{m.reveal.replaceAll('-', '.')} 생일　{m.birth.slice(-5).replace('-', '.')}
         </p>
         <div className="hsRow">
           {inside ? (
@@ -178,7 +179,7 @@ function RecordDetail({ r, play, open }: { r: Release; play: Play; open: Open })
           <ImagePrint
             src={recordCover(r.id)}
             high={wide ? highJacket(r.id) : undefined}
-            alt={r.title}
+            alt={wording(r.title)}
             zoom={wide}
           />
         </button>
@@ -186,7 +187,7 @@ function RecordDetail({ r, play, open }: { r: Release; play: Play; open: Open })
           <div className="hpMeta">
             {r.date.replaceAll('-', '.')}　/　{r.kind.toUpperCase()}
           </div>
-          <h2>{r.title}</h2>
+          <h2>{wording(r.title)}</h2>
           <p>{artist(r)}</p>
           <div className="hsRow">
             {video?.video && (
@@ -230,7 +231,7 @@ function RecordDetail({ r, play, open }: { r: Release; play: Play; open: Open })
             <li key={i}>
               <span>{String(i + 1).padStart(2, '0')}</span>
               <div>
-                {t.title} {t.lead && <em>타이틀</em>}
+                {wording(t.title)} {t.lead && <em>타이틀</em>}
                 {unit ? (
                   <small>{unit}</small>
                 ) : (
@@ -238,7 +239,7 @@ function RecordDetail({ r, play, open }: { r: Release; play: Play; open: Open })
                 )}
                 {t.credits?.map((credit, n) => (
                   <small key={n}>
-                    {memberIndex.get(credit.member)?.ko}　{credit.roles.join(' · ')}
+                    {memberIndex.get(credit.member)?.ko}　{credit.roles.join(' ')}
                   </small>
                 ))}
               </div>
@@ -328,12 +329,12 @@ export function AlbumTiles({ open, member }: { open: Open; member?: MemberId }) 
         {found.map((r) => (
           <button key={r.id} data-release={r.id} onClick={() => open('album-' + r.id)}>
             <img alt="" loading="lazy" decoding="async" src={recordCover(r.id)} />
-            <span>{r.title}</span>
+            <span>{wording(r.title)}</span>
             <small>{r.date.replaceAll('-', '.')}</small>
           </button>
         ))}
       </div>
-      {!found.length && <p>일치하는 음반이 없어요.</p>}
+      {!found.length && <p>일치하는 음반이 없어요</p>}
     </>
   )
 }

@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import {href} from '../../app/routes'
 import './agenda121.css'
 import {Planner,EventTools,usePlans} from '../wav70/Calendar'
@@ -74,7 +75,7 @@ export default function Schedule({initial,activeEvent}:{initial:string|null;acti
     {extra&&<label className="field"><span>{l('전체 기간 바로가기','All dates','全期間')} KST</span>
       <select style={{maxWidth:'100%'}} value="" onChange={e=>{const d=e.target.value;if(d){setView(fields(d));setDay(d)}}}>
       <option value="">{l('날짜 선택','Choose date','日付を選択')}</option>
-      {[...extra].sort((a,b)=>b.date.localeCompare(a.date)).map(x=><option key={x.id} value={x.date}>{x.date} {x.title}</option>)}</select></label>}
+      {[...extra].sort((a,b)=>b.date.localeCompare(a.date)).map(x=><option key={x.id} value={x.date}>{x.date} {wording(x.title)}</option>)}</select></label>}
     {fanOnly&&<p className="meta-label">{l('행사일 기준 일부 일정 수록 제목을 눌러 출처 확인','Selected event dates Open titles for sources','開催日基準 一部掲載 タイトルから出典へ')}</p>}
     <div className="calendar">
       {weekdays.map(name=><span className="weekday" key={name}>{t(name)}</span>)}
@@ -91,7 +92,7 @@ export default function Schedule({initial,activeEvent}:{initial:string|null;acti
         <button type="button" className="button outline" disabled={!active.length} onClick={()=>downloadCalendar(active,day||monthKey)}><Download size={16} aria-hidden/>{t('선택 일정 .ics')}</button>
       </div></SectionTitle>
       {active.length?<div className="activity-list">{active.map(item=><div className="calendar-result" key={item.id} data-current={item.id===activeEvent||undefined}>
-        <a className="text-link" href={'#/home/haus/mine?panel=rotation&member='+(item.members[0]??'')+'&date='+item.date}>HAUS · 기념 액자</a>
+        <a className="text-link" href={'#/home/haus/mine?panel=rotation&member='+(item.members[0]??'')+'&date='+item.date}>HAUS 기념 액자</a>
         {links.has(item.id)?<div style={{minWidth:0}}><ActivityLine item={item}/><a className="text-link" href={links.get(item.id)}>{l('무대 직캠 모아보기','Stage & cams','ステージ・チッケム')} – </a><a className="text-link" href={href('media','record',{event:item.id})}>{l('회차 기록','Show record','放送記録')}</a></div>:<ActivityLine item={item}/>}<button className="text-link calendar-export" type="button" aria-label={t('{0} .ics 내려받기',activityTitle(item))}
           onClick={()=>downloadCalendar([item],item.date)}><Download size={14} aria-hidden/>.ics</button><EventTools plans={plans} item={item}/>
       </div>)}</div>:<Empty>{t('이 기간에 수록된 일정이 없어요')}</Empty>}

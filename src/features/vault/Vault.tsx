@@ -9,7 +9,7 @@ import './vault.css'
 const tabs = [
   ['feed', '인스타그램'],
   ['style', '스타일'],
-  ['stage', '무대·직캠'],
+  ['stage', '무대 직캠'],
   ['chemi', '케미 연대기'],
   ['chapters', '장면 찾기'],
   ['journey', '멤버의 여정'],
@@ -75,13 +75,13 @@ export default function Vault({ query }: { query: URLSearchParams }) {
       </div>
       {a.error && (
         <p role="alert">
-          이 기기에서 활동 기록을 저장할 수 없어요. 저장 공간과 브라우저 설정을 확인해 주세요.
+          이 기기에서 활동 기록을 저장할 수 없어요 저장 공간과 브라우저 설정을 확인해 주세요
         </p>
       )}
       <div key={tab}>
         {groups.some((g) => g.error) ? (
           <p role="alert">
-            자료를 가져오지 못했어요.{' '}
+            자료를 가져오지 못했어요{' '}
             <button onClick={() => groups.filter((g) => g.error).forEach((g) => g.reload())}>
               다시 시도
             </button>
@@ -89,7 +89,7 @@ export default function Vault({ query }: { query: URLSearchParams }) {
         ) : groups.some((g) => g.pending) ? (
           <p role="status">
             <progress aria-label="자료 불러오는 중" />
-            기록을 펼치고 있어요.
+            기록을 펼치고 있어요
           </p>
         ) : tab === 'replay' ? (
           <Replay a={a} />

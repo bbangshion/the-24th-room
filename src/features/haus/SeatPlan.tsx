@@ -83,7 +83,7 @@ export function SeatPlan({ active, sit }: { active: number; sit: (n: number) => 
           return (
             <button
               key={n}
-              aria-label={'좌석도 · ' + seats[n].text}
+              aria-label={'좌석도 ' + seats[n].text}
               onClick={() => sit(n)}
               aria-pressed={active === n}
               style={{ left: (x + dx) / 3.6 + '%', top: (y + dy) / 3.42 + '%' }}
@@ -96,12 +96,12 @@ export function SeatPlan({ active, sit }: { active: number; sit: (n: number) => 
       <p>
         <strong>{active < 0 ? '자유 관람' : seats[active].text}</strong>　
         {[
-          '무대와 돌출 무대, 오른쪽 2층 입구를 함께 볼 수 있어요.',
-          '오른쪽 평대와 무대 계단을 옆에서 봐요.',
-          '객석 한가운데에서 정면으로 봐요.',
-          '돌출 무대를 왼쪽에서 가까이 봐요.',
-          '앞줄에서 메인 스크린을 올려다봐요.',
-        ][active] || '구역을 누르면 해당 시점으로 돌아가요.'}
+          '무대와 돌출 무대, 오른쪽 2층 입구를 함께 볼 수 있어요',
+          '오른쪽 평대와 무대 계단을 옆에서 봐요',
+          '객석 한가운데에서 정면으로 봐요',
+          '돌출 무대를 왼쪽에서 가까이 봐요',
+          '앞줄에서 메인 스크린을 올려다봐요',
+        ][active] || '구역을 누르면 해당 시점으로 돌아가요'}
       </p>
     </div>
   )

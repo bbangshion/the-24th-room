@@ -5,7 +5,7 @@ import { wall, escape, external, button } from './shared.js'
 
 function selector(ctx,words,id) {
   return `<label class="portrait-select">${escape(words.member)}<select data-portrait-picker>
-    ${rooms.map(room=>`<option value="${room.id}"${id===room.id?' selected':''}>${escape(room.code+' · '+room.name[ctx.language])}</option>`).join('')}
+    ${rooms.map(room=>`<option value="${room.id}"${id===room.id?' selected':''}>${escape(room.code+' '+room.name[ctx.language])}</option>`).join('')}
     </select></label>`
 }
 
@@ -20,13 +20,13 @@ function card(ctx,id,archive,priority) {
   if(!record || !room)return ''
   return `<figure class="portrait-edition-print">
     ${portraitPicture(id,ctx,'(max-width:700px) 63vw, 282px',priority,archive)}
-    <figcaption><strong>${escape(room.code+' · '+room.name[ctx.language])}</strong>
+    <figcaption><strong>${escape(room.code+' '+room.name[ctx.language])}</strong>
       <span>${escape(record.event)}</span><span>${creditsFor(record)}</span></figcaption>
   </figure>`
 }
 
 function archiveView(host,ctx,words,id) {
-  const names=rooms.map(room=>`<li>${ctx.anchor('portraits/assemble24/'+room.id,escape(room.code+' · '+room.name[ctx.language]),'text-link',id===room.id?'aria-current="page"':'')}</li>`).join('')
+  const names=rooms.map(room=>`<li>${ctx.anchor('portraits/assemble24/'+room.id,escape(room.code+' '+room.name[ctx.language]),'text-link',id===room.id?'aria-current="page"':'')}</li>`).join('')
   wall(host,ctx,'portraits',`<div class="portrait-edition">
     ${editionNav(ctx,id,true)}${selector(ctx,words,id)}
     <div class="portrait-archive-wall"><div>${card(ctx,id,true,true)}</div>
@@ -43,7 +43,7 @@ function officialPost(host,ctx,words,official,id) {
     ${editionNav(ctx,id,false)}${selector(ctx,words,id)}
     <div class="portrait-compare">
       <section class="portrait-official-plate" aria-label="${escape(words.official)}">
-        <p>${escape(post.publishedKst?words.posted:words.postedRange)} · ${date}</p>
+        <p>${escape(post.publishedKst?words.posted:words.postedRange)} ${date}</p>
         <div class="museum-actions">${candidate?`<a class="button button-entry" href="${escape(post.url)}" target="_blank" rel="noopener noreferrer">${escape(words.sourcePost)}</a>
           ${button('official-post',words.openPost,'text-link','aria-expanded="false" aria-controls="portrait-post"')}`:external(official.series,words.allPosts)}</div>
         <div id="portrait-post" hidden></div>
@@ -90,7 +90,7 @@ function officialPost(host,ctx,words,official,id) {
     status.setAttribute('role','status')
     status.textContent=words.loading
     frame=document.createElement('iframe')
-    frame.title=byId[id].name[ctx.language]+' · '+words.official
+    frame.title=byId[id].name[ctx.language]+' '+words.official
     frame.setAttribute('aria-hidden','true')
     frame.tabIndex=-1
     frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox')

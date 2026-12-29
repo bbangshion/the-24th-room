@@ -67,7 +67,7 @@ export default function Timeline({query}:{query:URLSearchParams}){
   <h2>{active?L('내 사진첩','My album','マイアルバム'):L('사진과 영상','Photos and videos','写真と動画')}</h2>
   <div className="rollModes">{modes.map(([id,title])=><button type="button" key={id} aria-pressed={f.mode===id} onClick={()=>set(id==='saved'?{...empty,mode:id,order:'saved'}:{...f,mode:id,scope:id==='photo'&&f.scope==='description'?'':f.scope,look:id==='photo'?f.look:'',order:active?'':f.order})}>{title}{id==='saved'?' '+num(ids.length):''}</button>)}</div>
  </header>
- <p>{active?L('사진을 열고 ‘사진첩에 보관’을 누르면 이 브라우저에 남아요.','Open a photo to save it in this browser.','写真を開き、このブラウザのアルバムに保存できます。'):L('한 명을 고르거나, 함께 보고 싶은 두 명을 골라 보세요. 같은 컷으로 확인된 사진은 한 번만 보여 드려요.','Pick one or two members. Matched copies appear once.','メンバーを1人、または2人選べます。同じ写真は1枚にまとめています。')}</p>
+ <p>{active?L('사진을 열고 ‘사진첩에 보관’을 누르면 이 브라우저에 남아요','Open a photo to save it in this browser','写真を開き、このブラウザのアルバムに保存できます'):L('한 명을 골라도 좋고, 두 멤버가 함께한 사진을 찾아봐도 좋아요 같은 사진은 한 번만 보여드려요','Pick one or two members Matched copies appear once','メンバーを1人、または2人選べます。同じ写真は1枚にまとめています')}</p>
  {volatile&&active&&<p role="alert">{storageWarning()}</p>}
  <div className="rollFields">
   <label>{L('멤버','Member','メンバー')}<select value={f.member} onChange={e=>patch({member:e.target.value,with:'',scope:f.scope==='unknown'||f.scope==='pair'?'':f.scope})}><option value="">{modes[0][1]}</option>{membersList()}</select></label>
@@ -81,23 +81,23 @@ export default function Timeline({query}:{query:URLSearchParams}){
     {(!f.mode||f.mode==='video')&&<option value="description">{L('영상 설명란 태그','Video description tags','動画の概要欄タグ')}</option>}
     <option value="nodate">{L('날짜 미확인','No exact date','日付未確認')}</option>
   </select></label>
-  <label>{L('제목·멤버 검색','Search titles or members','タイトル・メンバー検索')}<input type="search" maxLength={125} value={f.q} onChange={e=>patch({q:e.target.value})}/></label>
+  <label>{L('제목이나 멤버 검색','Search titles or members','タイトル・メンバー検索')}<input type="search" maxLength={125} value={f.q} onChange={e=>patch({q:e.target.value})}/></label>
  </div>
  <details className="moreRoll" open={expanded} onToggle={e=>expand(e.currentTarget.open)}>
-  <summary>{L('날짜 · 활동기 · 착장과 머리색','Date, era and styling','日付・活動期・衣装と髪色')}{[f.year,f.date,f.era,looks().get(f.look)].filter(Boolean).map(x=><b key={x}>{x}</b>)}</summary>
+  <summary>{L('날짜 활동기 착장과 머리색','Date, era and styling','日付・活動期・衣装と髪色')}{[f.year,f.date,f.era,looks().get(f.look)].filter(Boolean).map(x=><b key={x}>{x}</b>)}</summary>
   <div className="rollFields">
    <label>{L('연도','Year','年')}<select value={f.year} onChange={e=>patch({year:e.target.value,date:''})}><option value="">{modes[0][1]}</option>{years.map(y=><option key={y}>{y}</option>)}</select></label>
    <label>{L('하루만 보기','Exact day','日付指定')}<input type="date" value={f.date} onChange={e=>patch({date:e.target.value,year:'',scope:f.scope==='nodate'?'':f.scope})}/></label>
    <label>{L('활동기','Era','活動期')}<select value={f.era} onChange={e=>patch({era:e.target.value})}><option value="">{modes[0][1]}</option>{eras.map(x=><option key={x} value={x}>{recordText(x)}</option>)}</select></label>
-   <label>{L('착장과 머리색 · 사진','Style · photos','衣装と髪色・写真')}<select value={f.look} onChange={e=>patch({look:e.target.value,scope:e.target.value&&f.scope==='description'?'':f.scope,mode:active?'saved':e.target.value?'photo':f.mode})}><option value="">{modes[0][1]}</option>{[...looks()].filter(([id])=>styles.has(id)).map(([id,k])=><option key={id} value={id}>{k}</option>)}</select></label>
+   <label>{L('착장과 머리색 사진','Style photos','衣装と髪色・写真')}<select value={f.look} onChange={e=>patch({look:e.target.value,scope:e.target.value&&f.scope==='description'?'':f.scope,mode:active?'saved':e.target.value?'photo':f.mode})}><option value="">{modes[0][1]}</option>{[...looks()].filter(([id])=>styles.has(id)).map(([id,k])=><option key={id} value={id}>{k}</option>)}</select></label>
   </div>
-  <p>{L('날짜는 각 자료의 기록일이나 게시일이에요. 착장과 머리색은 확인한 사진만 나와요.','Dates reflect records or publication. Styling covers reviewed photos only.','日付は記録日または公開日です。衣装と髪色は確認した写真に限ります。')}</p>
+  <p>{L('날짜는 기록일이나 게시일을 따르고 착장과 머리색은 확인한 사진만 보여드려요','Dates reflect records or publication Styling covers reviewed photos only','日付は記録日または公開日です。衣装と髪色は確認した写真に限ります')}</p>
  </details>
  {!active&&<div className="rollModes"><button type="button" aria-pressed={f.pure==='1'} onClick={()=>patch({pure:f.pure?'':'1'})}>
    {f.pure?'✓ ':''}{L('인스타 제외','Exclude Instagram','Instagram を除く')}
- </button>{f.pure&&<small>{L('출처에 인스타그램이 표시된 자료와 열 수 없는 항목을 제외해요.','Hides marked Instagram sources and unavailable items.','Instagram と明記された資料と閲覧不可の項目を除きます。')}</small>}</div>}
+ </button>{f.pure&&<small>{L('출처에 인스타그램이 표시된 자료와 열 수 없는 항목을 제외해요','Hides marked Instagram sources and unavailable items','Instagram と明記された資料と閲覧不可の項目を除きます')}</small>}</div>}
  <div className="rollBar">
-  <span aria-live="polite">{pending?L('기본 자료로 표시 중','Showing sample data','基本データを表示中'):L('사진 '+num(shots.length)+'장 · 영상 '+num(rows.length-shots.length)+'편',num(shots.length)+' photos · '+num(rows.length-shots.length)+' videos','写真 '+num(shots.length)+'枚 · 動画 '+num(rows.length-shots.length)+'本')}</span>
+  <span aria-live="polite">{pending?L('기본 자료로 표시 중','Showing sample data','基本データを表示中'):L('사진 '+num(shots.length)+'장 영상 '+num(rows.length-shots.length)+'편',num(shots.length)+' photos '+num(rows.length-shots.length)+' videos','写真 '+num(shots.length)+'枚 動画 '+num(rows.length-shots.length)+'本')}</span>
   <select aria-label={L('정렬','Sort','並び順')} value={f.order} onChange={e=>patch({order:e.target.value})}>
    {active&&<option value="saved">{L('최근 보관순','Recently saved','保存順')}</option>}
    <option value="">{L('최신순','Newest','新しい順')}</option><option value="old">{L('오래된 순','Oldest','古い順')}</option>
@@ -108,11 +108,11 @@ export default function Timeline({query}:{query:URLSearchParams}){
  <div ref={page.section} className="rollGrid" aria-busy={deferred!==f}>
   {page.rows.map(x=>x.kind==='photo'?<PhotoCard key={x.id} photo={x} open={()=>open(x)}/>:<VideoCard key={x.id} video={x} open={()=>open(x)}/>)}
  </div>
- {!rows.length&&!pending&&<p className="rollEmpty">{active&&!ids.length?L('아직 보관한 사진이 없어요.','No photos saved yet.','まだ保存した写真はありません。'):L('이 조건에 맞는 기록이 없어요.','No matching records.','該当する記録がありません。')}</p>}
+ {!rows.length&&!pending&&<p className="rollEmpty">{active&&!ids.length?L('아직 담아둔 사진이 없어요','No photos saved yet','まだ保存した写真はありません'):L('이 조건에 맞는 기록이 없어요','No matching records','該当する記録がありません')}</p>}
  <Pagination page={page.page} size={page.size} total={rows.length} change={page.move}/>
  {!pending&&!!rows.length&&<details className="rollReview"><summary>{L('이 목록에서 더 확인할 기록','Records for review','この一覧の未確認記録')}</summary>
-  <p>{L('멤버 태그 없음','No member tags','メンバータグなし')} {num(missing)} · {L('정확한 날짜 없음','No exact day','日付なし')} {num(undated)}</p>
-  <p>{L('게시물에 이름이 있어도 사진 한 장의 멤버가 확인되지 않으면 비워 둬요.','Album credits alone do not identify people in a single photo.','アルバムの参加者を各写真のメンバーにはしていません。')}</p>
+  <p>{L('멤버 태그 없음','No member tags','メンバータグなし')} {num(missing)} {L('정확한 날짜 없음','No exact day','日付なし')} {num(undated)}</p>
+  <p>{L('게시물에 이름이 있어도 사진 한 장의 멤버가 확인되지 않으면 비워 둬요','Album credits alone do not identify people in a single photo','アルバムの参加者を各写真のメンバーにはしていません')}</p>
   {!!(missing||undated)&&<button className="button" onClick={()=>review(rows)}>{L('확인할 목록 저장','Save review list','確認リストを保存')} (.csv)</button>}
  </details>}
  {opened&&(opened.kind==='photo'?<PhotoModal photo={opened} photos={shots} select={open} onClose={()=>open(undefined)}/>:<VideoModal video={opened} onClose={()=>open(undefined)}/>)}

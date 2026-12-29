@@ -29,9 +29,10 @@ export function Portal() {
           <strong>
             THE 24TH <em>HAUS</em>
           </strong>
-          <span>
-            택배 {e.deliveries}　·　시그널 {e.progress}/3　·　{e.rotation.ko}
-            {e.birthday ? ' 생일' : ''}
+          <span className="gateDetails">
+            <span>택배 {e.deliveries}</span>{' '}
+            <span>시그널 {e.progress}/3</span>{' '}
+            <span>{e.rotation.ko}{e.birthday ? ' 생일' : ''}</span>
           </span>
         </div>
         <div className="gateDiscs" aria-hidden>

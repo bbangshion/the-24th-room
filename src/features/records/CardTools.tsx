@@ -18,8 +18,8 @@ export default function CardTools({cards,filter,set,mode}:{cards:Objekt[];filter
  const active=Object.values(filter).some(x=>x!=='all')
  return <>
  <details className="recordFold cardTools">
- <summary>{L('색상 · 뒷면 · 소장 조건','Color, back & collection','色・裏面・所持')}{active?' ✓':''}</summary>
- <p>{L('도감에 기록된 색상값을 비슷한 색끼리 묶었어요. 실물 발행이나 의상 색을 뜻하지 않아요.','Colors group catalog metadata, not clothing or physical editions.','図鑑の色データを分類しました。衣装や実物版の表示ではありません。')}</p>
+ <summary>{L('색상 뒷면 소장 조건','Color, back & collection','色・裏面・所持')}{active?' ✓':''}</summary>
+ <p>{L('도감에 적힌 색이 비슷한 카드끼리 모았어요 실제 발행이나 의상 색을 뜻하진 않아요','Colors group catalog metadata, not clothing or physical editions','図鑑の色データを分類しました。衣装や実物版の表示ではありません')}</p>
  <div className="recTools">{tones.map(([id,text,color])=><button key={id} aria-pressed={id===filter.tone} onClick={()=>set({...filter,tone:id,hex:'all'})}>{color&&<i className="recChip" style={{backgroundColor:color}}/>}{text}</button>)}</div>
  <div className="recTools">
  {filter.tone!=='unknown'&&<label>{L('색상값','Color value','色値')}{filter.hex!=='all'&&<i className="recChip" style={{backgroundColor:filter.hex}}/>}
@@ -28,6 +28,6 @@ export default function CardTools({cards,filter,set,mode}:{cards:Objekt[];filter
  <label>{L('소장 조건','My collection','所持条件')}<select value={filter.stock} onChange={e=>set({...filter,stock:e.target.value})}><option value="all">{L('전체','Any','全て')}</option>{mode!=='owned'&&<><option value="missing">{L('미보유','Missing','未所持')}</option><option value="want">{L('미보유 위시','Missing wishes','未所持の希望')}</option></>}<option value="extra">{L('2장 이상','Duplicates','2枚以上')}</option></select></label>
  <button onClick={()=>set(neutral)}>{L('상세 조건 지우기','Clear details','詳細解除')}</button></div>
  </details>
- <details className="recordFold" onToggle={e=>toggle(e.currentTarget.open)}><summary>{L('두 컬렉션 비교','Compare collections','コレクション比較')} · {num(cards.length)}</summary>
+ <details className="recordFold" onToggle={e=>toggle(e.currentTarget.open)}><summary>{L('두 컬렉션 비교','Compare collections','コレクション比較')} {num(cards.length)}</summary>
  {visible&&<Suspense fallback={<progress/>}><Compare cards={cards}/></Suspense>}</details></>
 }

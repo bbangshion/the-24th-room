@@ -43,7 +43,7 @@ test('Home tab loads albums on demand and keeps search while moving through the 
   await expect(modal.getByText('사진 원본')).toHaveAttribute('href',post.photos[2])
   await modal.getByLabel('사진 번호').selectOption('1')
   await expect(modal.getByRole('button',{name:'앞 사진'})).toBeDisabled()
-  await expect(modal).toContainText('공식 글에서 사진을 확인해 주세요')
+  await expect(modal).toContainText('사진은 공식 글에서 볼 수 있어요')
   await page.keyboard.press('Escape')
   await expect(modal).toHaveCount(0)
   await expect(q).toHaveValue(briefTitle(post.title).slice(0,100))

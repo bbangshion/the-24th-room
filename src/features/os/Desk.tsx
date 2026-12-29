@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import { currentPortrait } from '../../data/currentPortrait'
 import {useMemo,useState} from 'react'
 import {useFeed,media as imagePath} from '../../data/DataSyncService'
@@ -46,7 +47,7 @@ function MemberDesk({person}:{person:Member}){
       <img key={id} onError={e=>{if(e.currentTarget.src!==portrait(id))e.currentTarget.src=portrait(id)}} alt={memberName(person)} src={imagePath(photo.high)}/>
       <div><span className="osNumber">{id}</span>
       <h2><a href={href('members',id)}>{memberName(person)}</a></h2>
-      <p>{person.room.title}</p>
+      <p>{wording(person.room.title)}</p>
       <div className="osActions"><button className="osBtn" aria-pressed={wav.favorites.includes(id)} onClick={()=>toggleFavorite(id)}>{wav.favorites.includes(id)?L('최애 해제','Unfavorite','推しを解除'):L('최애 등록','Favorite','推しに追加')}</button>
       <a className="osBtn" href={tab('history')}>{L('연대기','History','活動歴')}</a><CopyLink url={new URL('s/'+id.toLowerCase()+'/',document.baseURI).href}/></div>
       </div>
@@ -70,11 +71,11 @@ function MemberDesk({person}:{person:Member}){
     </article>
     <article className="osPanel" style={{gridColumn:'1/-1'}}><div className="osBetween"><div className="osTiny">{id}　/　CHEMI INDEX　 　23</div>
  <a className="osBtn" href={link('daily',{member:id})}>{L('게시판 투표','Board & poll','掲示板・投票')}</a></div>
- <p className="feed-note">{L('두 멤버가 함께 태그된 자료 기준이에요. 제목에 이름이 나온 영상도 포함해요','Based on shared tags, including title mentions.','タイトルに名前がある動画を含む共通タグの集計です')}</p>
+ <p className="feed-note">{L('두 멤버가 함께 태그된 자료로 제목에 이름이 나온 영상도 포함해요','Based on shared tags, including title mentions','タイトルに名前がある動画を含む共通タグの集計です')}</p>
  <div className="osActions"><select aria-label="Year" value={year} onChange={e=>period(e.target.value)}><option value="">{L('전체 연도','All years','全年')}</option>
  {[...new Set([...films,...photos].map(x=>x.date?.slice(0,4)).filter(Boolean))].sort().reverse().map(y=><option key={y}>{y}</option>)}</select>
  {['unseen','videos','photos'].map((x,i)=><button className="osBtn" key={x} aria-pressed={sort===x} onClick={()=>order(x)}>{[L('미시청','Unwatched','未視聴'),L('영상','Videos','動画'),L('사진','Photos','写真')][i]}</button>)}</div>
- <p>{L('두 멤버가 함께 태그된 자료를 셌어요. 다른 멤버가 함께 나온 기록도 포함해요.','Shared tags include group records','共通タグにはグループの記録も含まれます')}</p>
+ <p>{L('두 멤버가 함께 태그된 자료를 세고 다른 멤버와 함께한 기록도 포함했어요','Shared tags include group records','共通タグにはグループの記録も含まれます')}</p>
  <div className="osList chemi93">{matrix.map(r=><a className="osLine" key={r.id} href={sort==='photos'?href('lab','chemistry',{left:id,right:r.id}):link('channel',{member:id,pair:r.id,unseen:sort==='unseen'?'1':'0',year})}>
  <span><small>{r.id}</small>　{nameFor(r.id)}</span><b>{num(sort==='photos'?r.photos:sort==='videos'?r.videos:r.unseen)}</b></a>)}</div></article>
  <label className="osPanel"><span className="osTiny">03 / {L('이 기기의 멤버별 메모','Private note on this device','この端末のメモ')}</span>

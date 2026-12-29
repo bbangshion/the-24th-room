@@ -88,11 +88,11 @@ export function problem(d: Design) {
   for (const id of items) {
     const r = box(id, d.layout[id]),
       name = furniture[id][0]
-    if (Math.abs(r.x) + r.w / 2 > 2.055 || Math.abs(r.z) + r.d / 2 > 2.68) return name + '이 벽에 닿아요.'
+    if (Math.abs(r.x) + r.w / 2 > 2.055 || Math.abs(r.z) + r.d / 2 > 2.68) return name + '이 벽에 닿아요'
     if (id === 'rug') continue
     for (const f of occupied)
       if (Math.abs(r.x - f.x) < (r.w + f.w) / 2 + 0.008 && Math.abs(r.z - f.z) < (r.d + f.d) / 2 + 0.008)
-        return name + ' · ' + f.name + ' 사이에 공간이 필요해요.'
+        return name + ' ' + f.name + ' 사이에 공간이 필요해요'
     occupied.push({ ...r, name })
   }
   return ''

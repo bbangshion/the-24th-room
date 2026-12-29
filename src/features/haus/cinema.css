@@ -458,8 +458,8 @@ dialog.hs:has(> .hc) {
   overflow: hidden;
   font-size: 14px;
   font-weight: 500;
-  line-height: 1.48;
-  margin-top: 2px;
+  line-height: 1.56;
+  margin-top: 6px;
 }
 .hs .hc button.hcMore {
   margin: 18px auto;

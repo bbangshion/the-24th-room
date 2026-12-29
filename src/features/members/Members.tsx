@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import './profile71.css'
 import Journal from './Journal'
 import SectionArt from '../../components/SectionArt'
@@ -47,7 +48,7 @@ function Profile({member}:{member:Member}) {
   const memberDims=dimensions.filter(dim=>dim.members.includes(member.id))
   const rep=dimensionIndex.get(member.representative)
   return <div className="member-tab-body">
-    {next.length>0&&<div className="nextMember121"><small>UP NEXT · {member.id}</small>{next.map(x=><a key={x.id} className="minor-date" href={href('archive','schedule',{date:x.date})}><span>{x.date} {x.time&&!x.localDate?x.time+' KST':''}</span><strong>{activityTitle(x)}</strong></a>)}</div>}
+    {next.length>0&&<div className="nextMember121"><small>UP NEXT {member.id}</small>{next.map(x=><a key={x.id} className="minor-date" href={href('archive','schedule',{date:x.date})}><span>{x.date} {x.time&&!x.localDate?x.time+' KST':''}</span><strong>{activityTitle(x)}</strong></a>)}</div>}
     <dl className="profile-details">
       <div><dt>{t('S넘버 · 합류 순서')}</dt><dd>{member.id} {member.index}{t('번째')}</dd></div>
       <div><dt>{t('본명')}</dt><dd>{memberFullName(member)}{memberFullName(member)!==member.fullNameEn && <small>{member.fullNameEn}</small>}</dd></div>
@@ -122,7 +123,7 @@ function MemberPage({member,tab,fan}:{member:Member;tab:string;fan:boolean}) {
       <div className="profile-print"><MemberPortrait member={member} high/><PortraitCredit member={member}/></div>
       <div className="member-identity"><Eyebrow>{member.id} {member.feature?.label || 'MEMBER ARCHIVE'}</Eyebrow><h1 tabIndex={-1}>{getLocale()==='ja'?member.ja:member.en}</h1><p>{memberFullName(member)}{getLocale()==='ko'&&<span>{member.ja}</span>}</p><div className="inline-actions">
         <button type="button" className="button outline" aria-pressed={starred} onClick={()=>toggleFavorite(member.id)}><Heart size={17} aria-hidden fill={starred?'currentColor':'none'}/>{starred?t('최애 등록됨'):t('최애 등록')}</button>
-        <a href={href('exhibition',member.id)} className="button primary">{member.room.title}</a></div>
+        <a href={href('exhibition',member.id)} className="button primary">{wording(member.room.title)}</a></div>
         <div className="inline-actions"><TextLink href={href('home','os',{member:member.id},'desk')}>WAV OS</TextLink><TextLink href={href('members',member.id,{source:'fan'},'gallery')}>{t('팬 직캠')}</TextLink>
         {member.feature && <TextLink href={member.feature.url} external>{t('기존 아카이브 원문')}</TextLink>}</div>
       </div>
@@ -140,6 +141,6 @@ export default function Members({route}:{route:IntranetRoute}) {
 addCaptions({
   "서연이부터 지연이까지, 보고 싶은 멤버를 골라보세요": [
     "From SeoYeon to JiYeon, pick a member to catch up with",
-    "ソヨンからジヨンまで、会いたいメンバーを選んでください"
+    "ソヨンからジヨンまで、会いたいメンバーを選んでください", "서연이부터 지연이까지, 오늘은 누가 보고 싶어요?"
   ]
 })

@@ -51,9 +51,9 @@ export function Clip({urls,poster,permalink,postId,slot=0}:{postId?:string;slot?
    return ()=>{live=false;stop?.()}
  },[postId,slot,fallback])
  const src=fallback||(backup&&!bad.includes(backup)?backup:'')
- const message=bad.length?L('영상을 재생할 수 없어요.','Playback failed.','再生できません。'):L('아직 연결된 영상이 없어요.','No video file is linked.','動画は未登録です。')
+ const message=bad.length?L('영상을 재생할 수 없어요','Playback failed','再生できません'):L('아직 연결된 영상이 없어요','No video file is linked','動画は未登録です')
  const detail=state==='checking'&&postId?L('보관 영상 확인 중…','Checking archive…','保存動画を確認中…'):
- state==='error'?L('보관 영상 조회 설정을 확인해 주세요.','Check archive settings.','保存動画の設定をご確認ください。'):''
+ state==='error'?L('보관 영상 조회 설정을 확인해 주세요','Check archive settings','保存動画の設定をご確認ください'):''
  useEffect(()=>()=>{if(local)URL.revokeObjectURL(local)},[local])
  useEffect(()=>{
    const el=ref.current

@@ -164,7 +164,12 @@ dialog.hs {
 }
 .hsSheet p,
 .hsSheet .hsRow {
-  margin-block: 10px;
+  margin-block: 12px;
+}
+.hsSheet p {
+  line-height: 1.76;
+  word-spacing: .05em;
+  text-wrap: pretty;
 }
 @media (max-width: 410px) {
   .hs header {

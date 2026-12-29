@@ -1,6 +1,10 @@
 import { registerCopy } from './locale'
 
 registerCopy({
+  "트리플에스를 좋아하는 한 명의 WAV가 하나씩 모아온 기록입니다": [
+    "A collection of tripleS memories, kept by one WAV",
+    "ひとりのWAVが少しずつ集めた、tripleSの記録です", "한 명의 WAV가 오래 보고 싶은 트리플에스의 순간을 모았어요"
+  ],
   '공식 블로그':['Official blog','公式ブログ'],
   '메인 메뉴':['Home sections','ホームメニュー'],
   '활동기 다시 보기':['Era Replay','活動期を振り返る'],

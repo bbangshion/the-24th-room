@@ -64,7 +64,7 @@ test('HAUS 6.0 · independent moment, undo, pin, restore and quota denial', asyn
     .poll(async () => Object.values((await room(p)).concerts).map((v: any) => v.seconds))
     .toContain(120)
   await btn(p, '시청 종료').click()
-  await btn(p, 'B2 · 171').click()
+  await btn(p, 'B2 171').click()
   await btn(p, '플로어 중앙').click()
   await btn(p, '공연장 나가기').click()
   await btn(p, '내 방').click()
@@ -73,7 +73,7 @@ test('HAUS 6.0 · independent moment, undo, pin, restore and quota denial', asyn
   await btn(p, '고정').click()
   await btn(p, '여기부터 보기').click()
   await expect(frame).toHaveAttribute('src', /qdRzNrGKsGg.*start=84/)
-  await expect(btn(p, 'B2 · 171')).toBeVisible()
+  await expect(btn(p, 'B2 171')).toBeVisible()
   await p.goto('/#/home')
   await p.reload()
   const quick = p.locator('.hsAgain')
@@ -92,7 +92,7 @@ test('HAUS 6.0 · independent moment, undo, pin, restore and quota denial', asyn
     }
   })
   await save.click()
-  await expect(p.getByText(/저장할 수 없어요/)).toBeVisible()
+  await expect(p.getByText(/저장하지 못했어요/)).toBeVisible()
 })
 test('HAUS 6.1 · map, seat change during play, pre-show, blocked replay and held frame', async ({
   page: p,
@@ -101,7 +101,7 @@ test('HAUS 6.1 · map, seat change during play, pre-show, blocked replay and hel
   await expect(btn(p, /B2 입장 통로/)).toHaveCount(0)
   await btn(p, '좌석도 보기').click()
   await expect(p.locator('.arPlan button')).toHaveCount(5)
-  await btn(p, '좌석도 · 플로어 중앙').click()
+  await btn(p, '좌석도 플로어 중앙').click()
   await btn(p, '내 티켓').click()
   await btn(p, '4개 목록 연속').click()
   await p.getByLabel('사운드체크 포함').check()
@@ -114,7 +114,7 @@ test('HAUS 6.1 · map, seat change during play, pre-show, blocked replay and hel
     ;(window as any).initial = (window as any).fixture
   })
   await btn(p, '플로어').click()
-  await btn(p, /좌석도 · 2층 B2/).click()
+  await btn(p, /좌석도 2층 B2/).click()
   if (await btn(p, '대형 화면').count()) {
     await btn(p, '대형 화면').click()
     await btn(p, '좌석 시야').click()
@@ -137,7 +137,7 @@ test('HAUS 6.1 · map, seat change during play, pre-show, blocked replay and hel
   await btn(p, '여기부터 보기').click()
   await expect(btn(p, '일시정지')).toBeVisible()
   await p.evaluate(() => (window as any).fixture.ev.onError({ data: 100 }))
-  await expect(p.getByRole('alert')).toContainText('기록을 보관했어요')
+  await expect(p.getByRole('alert')).toContainText('기록은 남겨뒀으니 다른 무대를 골라도 돼요')
   await btn(p, '다음 무대').click()
   await expect(frame).toHaveAttribute('src', /0v9aOqmXs2k/)
   expect((await room(p)).moments[0].video).toBe('qdRzNrGKsGg')

@@ -30,7 +30,7 @@ const home=String(fs.readFileSync('dist/index.html')).replace('</head>',shared(b
 fs.writeFileSync('dist/index.html',home)
 function page(path,hash,headline,desc,pic=image){
  if(!/^[\w-]+\/(?:[\w-]+\/)?$/.test(path))throw Error('Invalid public slug')
- const url=absolute(path),target='../'.repeat(path.split('/').length-1)+hash,title=escape(headline+' · THE 24TH PLATFORM')
+ const url=absolute(path),target='../'.repeat(path.split('/').length-1)+hash,title=escape(headline+' THE 24TH PLATFORM')
  urls.push(url)
  fs.mkdirSync('dist/'+path,{recursive:true})
  fs.writeFileSync('dist/'+path+'index.html',`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -71,17 +71,17 @@ for(const m of people){
   const info=await sharp('dist/'+current+suffix).metadata()
   if(info.format!=='webp'||!info.width||info.width>info.height)throw Error('Unusable profile '+m.id)
  }
- page('s/'+code+'/','#/home/os/desk?member='+m.id,m.id+' '+m.ko+' · '+m.en,'tripleS '+m.ko+' 사진, 직캠, SIGNAL, Objekt와 활동 기록',current+'.webp')
+ page('s/'+code+'/','#/home/os/desk?member='+m.id,m.id+' '+m.ko+' '+m.en,'tripleS '+m.ko+' 사진, 직캠, SIGNAL, Objekt와 활동 기록',current+'.webp')
  await include({kind:'person',id:m.id},current+'.webp')
 }
 for(const post of read('dist/data/blog.json',{posts:[]}).posts){
  const url='#/home/blog/'+post.id
  const preview=/^media\/blog\/[\da-f]+\.webp$/.test(post.preview||'')?post.preview:undefined
- page('post/'+post.id+'/',url,post.title,post.published+' · tripleS 공식 블로그 사진 '+post.count+'장',preview||post.cover||image)
+ page('post/'+post.id+'/',url,post.title,post.published+' tripleS 공식 블로그 사진 '+post.count+'장',preview||post.cover||image)
  if(preview)await include({id:post.id,kind:'blog',url,image:preview,title:post.title},preview)
 }
 for(const item of read('dist/data/latest.json').events.filter(e=>e.type==='tour')){
- page('live/'+item.id+'/','#/home/os/concerts?show='+encodeURIComponent(item.id),item.title,item.date+' · '+(item.detail||'tripleS 공연'))
+ page('live/'+item.id+'/','#/home/os/concerts?show='+encodeURIComponent(item.id),item.title,item.date+' '+(item.detail||'tripleS 공연'))
 }
 fs.writeFileSync(output+'lens.json',JSON.stringify(lens))
 fs.writeFileSync('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(u=>'<url><loc>'+escape(u)+'</loc></url>').join('')+'</urlset>')

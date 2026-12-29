@@ -7,7 +7,7 @@ import { dateMarkup, external } from '../exhibition/shared.js'
 
 export function pairMount(profile,ctx) {
   const faces=profile.rooms.map((room,i)=>`<figure data-side="${i+1}" style="--side-color:${room.accent}">
-    ${picture(room.id,ctx,'(max-width:700px) 34vw, 310px',true)}<figcaption>${room.code} · ${escape(room.name[ctx.language])}</figcaption>
+    ${picture(room.id,ctx,'(max-width:700px) 34vw, 310px',true)}<figcaption>${room.code} ${escape(room.name[ctx.language])}</figcaption>
   </figure>`).join('')
   return `<div class="dual-installation" data-composition="${profile.style}" style="--side1:${profile.palette[0]};--side2:${profile.palette[1]}">
     <canvas width="768" height="452" aria-hidden="true"></canvas><div class="dual-portraits">${faces}</div>
@@ -30,7 +30,7 @@ async function pairReferences(host,profile,ctx) {
     const index=await response.json()
     const entries=index[profile.id]
     if (!entries?.length || ctx.signal.aborted) return
-    const links=entries.map(item=>`<li>${external(item.url,item.name+' · '+item.title)} · ${dateMarkup(item.date,ctx.language)}</li>`)
+    const links=entries.map(item=>`<li>${external(item.url,item.name+' '+item.title)} ${dateMarkup(item.date,ctx.language)}</li>`)
     panel.querySelector('ul').innerHTML=links.join('')
     panel.hidden=false
   } catch { /* The artwork can be viewed when the release notes are unavailable. */ }
@@ -50,9 +50,9 @@ export function mount(host,route,ctx) {
      <div class="museum-actions">${button('save',w.save,'button button-entry')}${button('share',w.share)}
        ${anchor('studio/'+current.id,w.studio,'text-link')}</div>
      ${shareField(w)}
-     <div class="museum-actions">${current.rooms.map(room=>anchor(room.id,room.code+' · '+w.enterRoom,'text-link')).join('')}</div>
+     <div class="museum-actions">${current.rooms.map(room=>anchor(room.id,room.code+' '+w.enterRoom,'text-link')).join('')}</div>
      <div class="museum-actions">${current.rooms.map(room=>
-       portraitLink(ctx,room.id,false,'text-link',room.code+' · '+portraitWords(ctx.language).official)).join('')}</div>
+       portraitLink(ctx,room.id,false,'text-link',room.code+' '+portraitWords(ctx.language).official)).join('')}</div>
      ${attribution(current.rooms.map(room=>room.id),copy)}
      <details class="museum-credits dual-references" hidden><summary>${w.sharedWork}</summary><ul></ul></details>
    </section><dialog class="dual-focus" aria-labelledby="dual-dialog-title"><div><h2 id="dual-dialog-title">${escape(current.title)}</h2><form method="dialog"><button class="text-link">${copy.close}</button></form></div></dialog>` : ''

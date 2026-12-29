@@ -50,7 +50,7 @@ export function usePrints() {
             label: '이번 전시',
             src: asset(win.image),
             high: win.original,
-            credit: win.credit + ' · ' + win.date,
+            credit: win.credit + ' ' + win.date,
             source: win.source,
           }
           return [
@@ -60,7 +60,7 @@ export function usePrints() {
                   ...base,
                   src: media(fresh.image)!,
                   high: media(fresh.high) || media(fresh.original),
-                  credit: fresh.credit + ' · ' + fresh.date,
+                  credit: fresh.credit + ' ' + fresh.date,
                   source: fresh.source,
                 }
               : base,

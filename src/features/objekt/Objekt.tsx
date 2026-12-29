@@ -20,7 +20,7 @@ import type { MemberId, Objekt as Item } from '../../data/model'
 import { searchText,recordIndex,sortedOptions } from '../../data/search'
 
 const ObjektLiveTracker=lazy(()=>import('../live/ObjektLiveTracker'))
-const views=[['catalog','도감'],['owned','내 소장'],['binder','바인더'],['wish','위시리스트'],['worldcup','Objekt 월드컵'],['live','발행·민팅']] as const
+const views=[['catalog','도감'],['owned','내 소장'],['binder','바인더'],['wish','위시리스트'],['worldcup','Objekt 월드컵'],['live','발행 민팅']] as const
 function MultiPick({label,values,onChange,options}: {label:string;values:string[];onChange:(values:string[])=>void;options:readonly (readonly [string,string])[]}) {
   return <details className="multi-filter"><summary>{label}{values.length?` (${values.length})`:''}</summary>
     <div className="multi-panel"><button type="button" onClick={()=>onChange([])} className="text-link">{t('전체 선택 보기')}</button>
@@ -78,11 +78,11 @@ function Catalogue({mode,param}:{mode:string;param:URLSearchParams}) {
       <MultiPick label={t('멤버')} values={member} onChange={setMember} options={optionsForMembers()}/><Select label={t('정렬')} value={sort} onChange={setSort} choices={[["newest",t('최신순')],["oldest",t('오래된 순')],["serial",t('카드 번호순')]]}/>
       <button type="button" className="button outline" onClick={()=>{setQ('');setSeason([]);setClasses([]);setMember([]);setSort('newest');refine(neutral)}}>{t('필터 초기화')}</button><button type="button" className="button outline" onClick={()=>retry(n=>n+1)}>{t('사진 다시 불러오기')}</button><OrientationControl/></div>
     <CardTools mode={mode} cards={objekts} filter={filters} set={refine}/>
-    <div className="recTools catalogPick"><button aria-pressed={selecting} onClick={()=>enable(!selecting)}>{L('교환표에 담기','Select for trade','交換表に選択')}{!!picked.length&&' · '+picked.length}</button>
+    <div className="recTools catalogPick"><button aria-pressed={selecting} onClick={()=>enable(!selecting)}>{L('교환표에 담기','Select for trade','交換表に選択')}{!!picked.length&&' '+picked.length}</button>
     {selecting&&<><span>{L('보유','Have','所持')} {give.length}/24　{L('구함','Want','希望')} {want.length}/24</span>
     <button onClick={()=>pick([])}>{L('선택 해제','Clear picks','選択解除')}</button>
     <button onClick={transfer} disabled={!picked.length||give.length>24||want.length>24}>{L('교환표로 이동','Open trade sheet','交換表へ')}</button>
-    <p>{L('선택한 미보유 카드는 교환표의 구함에만 담기며, 위시를 바꾸지 않아요.','Missing picks enter the trade draft only. Your wishlist stays unchanged.','未所持カードは交換表のみ。希望一覧は変わりません。')}</p>{warning&&<p role="alert">{warning}</p>}</>}</div>
+    <p>{L('없는 카드는 교환표의 구함에만 담고 위시는 그대로 둬요','Missing picks enter the trade draft only Your wishlist stays unchanged','未所持カードは交換表のみ。希望一覧は変わりません')}</p>{warning&&<p role="alert">{warning}</p>}</>}</div>
     <FeedNote fallback={feed.status==='fallback'}/>{pending?<p role="status" className="result-count">{t('기록을 불러오는 중')}</p>:<><p className="result-count" aria-live="polite">{formatted(rows.length)}{t('점')}</p>
     {rows.length?<div className="objekt-grid" key={attempt} ref={page.section}>{page.rows.map(item=><ObjektCard key={item.id} item={item} open={()=>setFocus(item)} choice={selecting?<button className="recButton pickCard" aria-pressed={picked.includes(item.id)} disabled={!picked.includes(item.id)&&(wav.owned[item.id]?give:want).length>=24} onClick={()=>pick(list=>list.includes(item.id)?list.filter(k=>k!==item.id):[...list,item.id])}>{picked.includes(item.id)?'✓ ':'＋ '}{wav.owned[item.id]?L('보유','Have','所持'):L('구함','Want','希望')}</button>:null}/>)}</div>:
       <Empty action={mode!=='catalog'?<a className="text-link" href={href('objekt','catalog')}>{t('도감 열기')}</a>:undefined}>{mode==='catalog'?t('검색 조건에 맞는 카드가 없어요'):mode==='owned'?t('조건에 맞는 소장 카드가 없어요'):t('조건에 맞는 위시 카드가 없어요')}</Empty>}
@@ -107,6 +107,6 @@ addCaptions({
   '바인더':['Binder','バインダー'],
   "한 장씩 모은 오브젝트, 내 바인더에 꽂아두세요": [
     "Keep the Objekts you collect in your own binder",
-    "集めたObjektを自分のバインダーに入れておこう"
+    "集めたObjektを自分のバインダーに入れておこう", "한 장씩 모은 오브젝트를 내 바인더에 꽂아보세요"
   ]
 })

@@ -565,14 +565,14 @@ export function mount(
       tri +
       ' tris\nDPR ' +
       ratio.toFixed(2) +
-      '   ·   ' +
+      ' ' +
       (bytes / 1048576).toFixed(2) +
-      ' MiB   ·   T' +
+      ' MiB T' +
       q.tier +
       '\n3D ' +
       readyMs +
       ' ms' +
-      (uiHz ? '   ·   UI ' + uiHz + ' Hz' : '')
+      (uiHz ? ' UI ' + uiHz + ' Hz' : '')
     Object.assign(stats.dataset, {
       calls: lastCalls,
       readyMs,

@@ -1,3 +1,4 @@
+import { wording } from '../../i18n/wording.js'
 import {Cast,Faces} from '../../components/Cast'
 import {Studio} from './Studio'
 import {Reels} from './Reels'
@@ -69,7 +70,7 @@ export default function TV({query=new URLSearchParams()}:{query?:URLSearchParams
  <button disabled={!name.trim()||!custom.length||presets.length>=12||presets.some(p=>p.name===name.trim())} onClick={()=>{store([...presets,{name:name.trim(),value:signature}]);rename('')}}>{L('채널 저장','Save','保存')} {presets.length}/12</button></div>
  {presets.map((p,i)=><div key={p.name} className="line70"><button aria-pressed={p.value===signature} onClick={()=>{const q=new URLSearchParams(p.value);search(q.get('find')||'');edit(parseStation(q,kstDay()))}}>{p.name}</button><button aria-label={p.name+' ×'} onClick={()=>store(presets.filter((_,j)=>i!==j))}>×</button></div>)}
  {failed&&<p role="alert">{L('저장 공간 확인','Check device storage','保存容量を確認')}</p>}
- {lastVideo&&resume&&<div className="line70"><small>{recordText(lastVideo.title)} · {Math.floor(resume.sec/60)}:{String(resume.sec%60).padStart(2,'0')}</small>
+ {lastVideo&&resume&&<div className="line70"><small>{recordText(lastVideo.title)} {Math.floor(resume.sec/60)}:{String(resume.sec%60).padStart(2,'0')}</small>
  {signature!==resume.station?<button onClick={()=>{const q=new URLSearchParams(resume.station);search(q.get('find')||'');edit(parseStation(q,kstDay()))}}>{L('최근 채널 열기','Last station','前のチャンネル')}</button>:located>=0&&<button onClick={()=>{jump(located);seek(resume.sec);start(true)}}>{L('이어보기','Resume','続きから')}</button>}</div>}
  <div className="line70"><strong>{custom.length}　VIDEOS</strong><label><input type="checkbox" checked={repeat} onChange={e=>loop(e.target.checked)}/>{L('반복 재생','Repeat','リピート')}</label></div>
  </div>
@@ -148,39 +149,39 @@ export default function TV({query=new URLSearchParams()}:{query?:URLSearchParams
  <small>WAV TV　/　{channels.length} CHANNELS</small>
  <nav className="tabs120">{["WAV TV",L("멀티뷰","Multiview","マルチビュー"),L("관제센터","Archive health","管理センター")].map((label,i)=><button key={i} aria-pressed={view===i} onClick={()=>{start(false);changeView(i)}}>{label}</button>)}</nav>
  {view?<Studio mode={view}/>:<>
- <div className="line70"><button onClick={()=>{tune(ch===32?0:32);jump(0);seek(0);start(false)}}>{ch===32?'CH 01 · SIGNAL':'+ MY WAV TV'}</button>
- <button className="open119" aria-pressed={personal} onClick={()=>{show(false);tune(32);search('');edit({...parseStation(new URLSearchParams(),kstDay()),format:'Playlist'})}}>{L('내 재생목록','My playlist','再生リスト')} · {playlist.length}</button>
+ <div className="line70"><button onClick={()=>{tune(ch===32?0:32);jump(0);seek(0);start(false)}}>{ch===32?'CH 01 SIGNAL':'+ MY WAV TV'}</button>
+ <button className="open119" aria-pressed={personal} onClick={()=>{show(false);tune(32);search('');edit({...parseStation(new URLSearchParams(),kstDay()),format:'Playlist'})}}>{L('내 재생목록','My playlist','再生リスト')} {playlist.length}</button>
  {video&&<button className="add119" disabled={playlist.includes(video.id)} onClick={()=>saveList([...playlist,video.id])}>{playlist.includes(video.id)?L('✓ 추가됨','✓ Added','✓ 追加済み'):L('＋ 현재 영상 추가','＋ Add current','＋ 現在の動画を追加')}</button>}</div>
  {listError&&<p role="alert">{L('이 기기에 저장하지 못했어요','Could not save on this device','保存できません')}</p>}
- {personal&&<details className="edit119"><summary>{L('순서 변경 · 삭제','Reorder · Remove','並べ替え・削除')}</summary>
+ {personal&&<details className="edit119"><summary>{L('순서 변경 삭제','Reorder Remove','並べ替え・削除')}</summary>
  {playlist.map((id,i)=><div key={id}><span>{i+1}. {library.get(id)?.title||id}</span>
  <button disabled={!i} aria-label={L('위로','Up','上へ')+' '+(i+1)} onClick={()=>move(i,-1)}>↑</button>
  <button disabled={i===playlist.length-1} aria-label={L('아래로','Down','下へ')+' '+(i+1)} onClick={()=>move(i,1)}>↓</button>
  <button aria-label={L('삭제','Remove','削除')+' '+(i+1)} onClick={()=>revise(playlist.filter(x=>x!==id))}>×</button></div>)}</details>}
  <nav className="genres118" aria-label="Video categories">
- {formats.slice(8,15).map((format,i)=><button key={format} aria-pressed={ch===32&&(station.format===format||format==="Units"&&Object.hasOwn(units,station.format))&&!reels} onClick={()=>{show(false);tune(32);edit({format})}}>{[L('음방·개인 직캠','Music & focus','音楽番組・個人'),L('공식 쇼츠','Shorts','ショート'),L('자체 예능·배지전쟁','Variety','バラエティ'),L('콘서트·행사','Live events','公演・イベント'),L('인터뷰·라디오·예능','Interviews','インタビュー'),L('유닛','Units','ユニット'),L('해외 활동','Overseas','海外')][i]}</button>)}
+ {formats.slice(8,15).map((format,i)=><button key={format} aria-pressed={ch===32&&(station.format===format||format==="Units"&&Object.hasOwn(units,station.format))&&!reels} onClick={()=>{show(false);tune(32);edit({format})}}>{[L('음방 개인 직캠','Music & focus','音楽番組・個人'),L('공식 쇼츠','Shorts','ショート'),L('자체 예능 배지전쟁','Variety','バラエティ'),L('콘서트 행사','Live events','公演・イベント'),L('인터뷰 라디오 예능','Interviews','インタビュー'),L('유닛','Units','ユニット'),L('해외 활동','Overseas','海外')][i]}</button>)}
  <button aria-expanded={reels} onClick={()=>show(!reels)}>{L('공식 릴스','Reels','リール')}</button></nav>
  {reels&&<Reels/>}
  {ch===32&&<div className="filters118">
  {(station.format==='Units'||Object.hasOwn(units,station.format))&&<div className="genres118 units118">{['Units',...Object.keys(units)].map(u=><button key={u} aria-pressed={station.format===u} onClick={()=>edit({format:u})}>{u==='Units'?L('유닛 전체','All units','全ユニット'):u}</button>)}</div>}
- <input type="search" aria-label="Video search" value={term} placeholder={L('영상 제목 · 채널 검색','Title or channel','タイトル・チャンネル')} onChange={e=>{search(e.target.value);edit({})}}/>
- <button type="button" onClick={()=>document.getElementById('tune118')?.focus()}>{L('멤버·상세 설정 ↓','Members & filters ↓','メンバー・設定 ↓')}</button></div>}
+ <input type="search" aria-label="Video search" value={term} placeholder={L('영상 제목이나 채널 검색','Title or channel','タイトル・チャンネル')} onChange={e=>{search(e.target.value);edit({})}}/>
+ <button type="button" onClick={()=>document.getElementById('tune118')?.focus()}>{L('멤버 상세 설정 ↓','Members & filters ↓','メンバー・設定 ↓')}</button></div>}
  <div className="line70"><select aria-label="WAV TV" value={ch} onChange={e=>{start(false);seek(0);tune(+e.target.value);jump(0);warn(false)}}>{names.map((s,i)=><option key={i} value={i}>CH {String(i+1).padStart(2,'0')}　{s} ({channels[i].length})</option>)}</select>
  <button disabled={!video} onClick={()=>start(!on)}>{on?L('방송 닫기','Stop','停止'):L('채널 재생','Play','再生')}</button></div>
- {video?<div className="deck118"><div className="player118">{on?<iframe ref={frame} key={ch+'-'+index+video.id+':'+startAt} title={video.title} allowFullScreen allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" onLoad={()=>{
+ {video?<div className="deck118"><div className="player118">{on?<iframe ref={frame} key={ch+'-'+index+video.id+':'+startAt} title={wording(video.title)} allowFullScreen allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" onLoad={()=>{
  const w=frame.current?.contentWindow
  for(const msg of [{event:'listening',id:'wavtv'},...['onStateChange','onError'].map(x=>({event:'command',func:'addEventListener',args:[x]}))])w?.postMessage(JSON.stringify(msg),host)
  }} src={host+'/embed/'+video.id+'?enablejsapi=1&autoplay=1&playsinline=1&start='+startAt+'&origin='+encodeURIComponent(location.origin)}/>:<div className="screen70"><small>CH {String(ch+1).padStart(2,'0')}</small><h2>{names[ch]}</h2></div>}
  <h3>{recordText(video.title)}</h3><Cast key={video.id} video={video}/>
  <div className="line70"><button onClick={()=>{seek(0);jump((pos+list.length-1)%list.length);warn(false)}}>{L('이전 영상','Previous','前へ')}</button><button onClick={()=>{seek(0);jump(index+1);warn(false)}}>{L('다음 영상','Next','次へ')}</button><a href={'https://www.youtube.com/watch?v='+video.id} target="_blank" rel="noreferrer">YouTube</a></div>
- {warning&&<p role="status">{L('재생 또는 기록 저장을 확인해 주세요.','Check playback or storage.','再生や保存を確認してください。')}</p>}
+ {warning&&<p role="status">{L('재생 또는 기록 저장을 확인해 주세요','Check playback or storage','再生や保存を確認してください')}</p>}
  </div><div className="queue118" key={ch+signature}>{ch===32?<><small>{pos+1} / {list.length}</small>
- {list.slice(0,limit).map((x,i)=><div className="row119" key={x.id}><button className="track70" aria-current={i===pos?'true':undefined} key={x.id} onClick={()=>{seek(0);jump(i);start(true);warn(false)}}><small>{i===pos?'▶':i+1} · {x.date}</small><Faces members={x.members}/>{recordText(x.title)}</button>{!personal&&<button className="pick119" disabled={playlist.includes(x.id)} aria-label={L('재생목록에 추가','Add to playlist','リストに追加')+' '+x.title} onClick={()=>saveList([...playlist,x.id])}>{playlist.includes(x.id)?'✓':'＋'}</button>}</div>)}
+ {list.slice(0,limit).map((x,i)=><div className="row119" key={x.id}><button className="track70" aria-current={i===pos?'true':undefined} key={x.id} onClick={()=>{seek(0);jump(i);start(true);warn(false)}}><small>{i===pos?'▶':i+1} {x.date}</small><Faces members={x.members}/>{recordText(x.title)}</button>{!personal&&<button className="pick119" disabled={playlist.includes(x.id)} aria-label={L('재생목록에 추가','Add to playlist','リストに追加')+' '+x.title} onClick={()=>saveList([...playlist,x.id])}>{playlist.includes(x.id)?'✓':'＋'}</button>}</div>)}
  {limit<list.length&&<button onClick={()=>more(limit+24)}>{L('더 보기','More','もっと見る')}</button>}</>:<>
  <small>{L('다음 편성','Up next','次の番組')}</small>
  {list.slice(0,Math.min(8,list.length-1)).map((_,i)=>{const n=(pos+i+1)%list.length;return <button className="track70" key={n} onClick={()=>{seek(0);jump(n);start(true);warn(false)}}><small>{String(i+1).padStart(2,'0')}</small><Faces members={list[n].members}/>{recordText(list[n].title)}</button>})}
  </>}
- </div></div>:<p>{L('이 채널에 등록된 영상이 없어요.','No clips available.','動画がありません。')}</p>}
+ </div></div>:<p>{L('이 채널에 등록된 영상이 없어요','No clips available','動画がありません')}</p>}
  {ch===32&&editor}
  </>}
  </section>
