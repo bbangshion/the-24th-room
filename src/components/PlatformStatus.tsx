@@ -11,7 +11,7 @@ import { kstTimestamp } from '../app/dates'
 const HausIndicator = lazy(() => import('../features/haus/Entry'))
 export function HausDoor({ desktop=false }:{ desktop?:boolean }) {
   return <a className={desktop?'hausTop':'hausDock'} href="#/home/haus/lobby">
-    <i><Suspense fallback={<span aria-hidden>24</span>}><HausIndicator/></Suspense></i>
+    <i><Suspense fallback={null}><HausIndicator showSeal={!desktop}/></Suspense></i>
     <span>HAUS</span>
   </a>
 }

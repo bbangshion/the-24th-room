@@ -9,8 +9,6 @@
 :root main[data-scene] .wav-backdrop{background:radial-gradient(ellipse 72% 56% at var(--halo),color-mix(in srgb,var(--wash) 5%,transparent),transparent)}
 :root main[data-scene] .wav-backdrop:after{opacity:.035}
 :root main[data-scene] .page-heading .eyebrow{color:var(--accent)}
-:root .site-header .wordmark>span{position:relative;box-shadow:none;font-size:32px;letter-spacing:-.085em;padding-right:.08em}
-.site-header .wordmark>span:after{content:'';position:absolute;inset:0 -1px;border:1px solid var(--line-strong);border-radius:50% 50% 6% 6%;mask-image:linear-gradient(10deg,#000,transparent 95%)}
 .site-header .wordmark strong{font-weight:660;letter-spacing:.12em}
 :root .site-header .icon-button{border-radius:50%}
 :root .language-switch{border-radius:99px;gap:0;border:1px solid var(--line);padding:2px}

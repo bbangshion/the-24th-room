@@ -2,11 +2,11 @@ import { asset } from '../../data/DataSyncService'
 import { useEntry } from './entryState'
 import './portal.css'
 
-export default function HausIndicator() {
+export default function HausIndicator({showSeal=true}:{showSeal?:boolean}) {
   const { dot } = useEntry()
   return (
     <>
-      <img src={asset('media/haus/mark.webp')} className="hsSeal" alt="" width={19} height={25} />
+      {showSeal && <img src={asset('media/haus/mark.webp')} className="hsSeal" alt="" width={19} height={25} />}
       {dot && <b role="img" aria-label="새 소식 있음" />}
     </>
   )

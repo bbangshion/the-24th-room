@@ -49,14 +49,27 @@
     font-size: clamp(8px, 2.35vw, 11px);
   }
 }
-@media (min-width: 701px) and (max-width: 1250px) {
-  .hausTop span {
-    display: none;
-  }
-  .header-inner.wrap {
-    gap: 10px;
-  }
+/* The header has one mark, on the home link. Keep HAUS and its notification together. */
+.hausTop {
+  min-height: 42px;
+  position: relative;
+  padding-inline: 3px 14px;
+  margin-inline-end: 6px;
+  letter-spacing: .095em;
+  gap: 5px;
 }
+.hausTop:hover { color: var(--ink); }
+.hausTop::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(50% - 8px);
+  height: 16px;
+  width: 1px;
+  background: var(--line);
+}
+.hausTop i { order: 1; width: 6px; height: 6px; }
+.hausTop i b { position: static; width: 6px; height: 6px; border: none; }
 .mobile-dock:has(.hausDock) {
   grid-template-columns: repeat(7, minmax(0, 1fr));
 }
