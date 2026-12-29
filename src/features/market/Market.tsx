@@ -24,7 +24,7 @@ function editionTitle(key:string){
 const signed=(x:number)=>x>0?'+'+x:String(x)
 const stamp=(ms:number)=>kstTimestamp(new Date(ms).toISOString())
 function Note({error,through}:{error:boolean;through?:number}) {
-  return <p className="market-stamp" role="status">{through?<>{error||Date.now()-through>5*60000?t('마지막 확인 기록')+' ':''}{stamp(through)}</>:t(error?'아직 확인된 구간이 없어요. 1분마다 다시 확인해요':'구간을 확인하고 있어요')}</p>
+  return <p className="market-stamp" role="status">{through?<>{error||Date.now()-through>=3*60000?t('마지막 확인 기록')+' ':''}{stamp(through)}</>:t(error?'아직 확인된 구간이 없어요. 자동으로 다시 확인해요':'구간을 확인하고 있어요')}</p>
 }
 function Rank({rows,kind}:{rows:Market['periods'][number]['members'];kind:'member'|'season'}) {
   return <div className="flow-ranks">

@@ -4,9 +4,9 @@ registerCopy({
     "Last verified",
     "前回の確認記録"
   ],
-  "아직 확인된 구간이 없어요. 1분마다 다시 확인해요": [
-    "Waiting for a verified interval. Checking every minute",
-    "確認済みの区間はまだありません。毎分再確認します"
+  "아직 확인된 구간이 없어요. 자동으로 다시 확인해요": [
+    "Waiting for a verified interval. Retrying automatically",
+    "確認済みの区間はまだありません。自動で再確認します"
   ],
   "구간을 확인하고 있어요": [
     "Checking intervals",

@@ -13,9 +13,10 @@ export function useObjektMinute(base:string|undefined,attempt=0) {
     if(!supabaseOrigin(base))return
     const origin=base
     const url=new URL('/functions/v1/objekt-sync?view=recent',origin)
-    let pending:AbortController|undefined,stopped=false
+    let pending:AbortController|undefined,stopped=false,timer=0,failures=0
     async function fetchView(){
-      if(stopped||pending||document.hidden)return
+      if(stopped||pending||document.hidden||navigator.onLine===false)return
+      window.clearTimeout(timer)
       const request=new AbortController()
       pending=request
       const guard=window.setTimeout(()=>request.abort(),9000)
@@ -23,29 +24,43 @@ export function useObjektMinute(base:string|undefined,attempt=0) {
         const r=await fetch(url,{signal:request.signal,cache:'no-store',credentials:'omit',redirect:'error'})
         const data=await pulseJson(r,128000)
         if(!validMinuteView(data))throw Error('No complete Objekt reading')
-        if(!stopped&&!request.signal.aborted)setCurrent(old=>{
+        if(stopped||pending!==request||request.signal.aborted)return
+        failures=0
+        setCurrent(old=>{
           const value=newerView(old?.origin===origin?old.value:undefined,data)
+          if(value===data&&old?.origin===origin&&old.value&&!old.failed&&
+             old.value.through===data.through&&old.value.cursor===data.cursor&&old.value.retrying===data.retrying&&
+             JSON.stringify(old.value)===JSON.stringify(data))return old
           return {origin,value,failed:value!==data}
         })
       }catch{
+        if(!stopped&&pending===request)failures++
         if(!stopped&&pending===request)setCurrent(old=>({origin,failed:true,value:old?.origin===origin?old.value:undefined}))
       }finally{
         window.clearTimeout(guard)
-        if(pending===request)pending=undefined
+        if(!stopped&&pending===request){
+          pending=undefined
+          timer=window.setTimeout(fetchView,failures>1?60000:failures?30000:15000)
+        }
       }
     }
-    function wake(){
-      if(document.hidden){pending?.abort();pending=undefined}
+    function wake(event?:Event){
+      if(document.hidden||event?.type==='pagehide'||event?.type==='offline'||navigator.onLine===false){
+        window.clearTimeout(timer);pending?.abort();pending=undefined
+      }
       else void fetchView()
     }
     wake()
-    const timer=window.setInterval(wake,60000)
+    window.addEventListener('offline',wake)
+    window.addEventListener('pagehide',wake)
     document.addEventListener('visibilitychange',wake)
     window.addEventListener('online',wake)
     window.addEventListener('pageshow',wake)
     return ()=>{
       stopped=true
-      window.clearInterval(timer)
+      window.clearTimeout(timer)
+      window.removeEventListener('offline',wake)
+      window.removeEventListener('pagehide',wake)
       pending?.abort()
       document.removeEventListener('visibilitychange',wake)
       window.removeEventListener('online',wake)

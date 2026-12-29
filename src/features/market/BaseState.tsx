@@ -35,7 +35,7 @@ export function BaseState({
   const [now, tick] = useState(Date.now)
   const [state, set] = useState<Monitor>({})
   const lag = through ? Math.max(0, Math.floor((now - through) / 60000)) : 0
-  const slow = failed || lag >= 5
+  const slow = failed || lag >= 3
   useEffect(() => {
     const update = () => {
       if (!document.hidden) tick(Date.now())
@@ -55,7 +55,7 @@ export function BaseState({
     }
     let current: AbortController | undefined
     const poll = async () => {
-      if (document.hidden) {
+      if (document.hidden || navigator.onLine === false) {
         current?.abort()
         current = undefined
         return
@@ -70,29 +70,29 @@ export function BaseState({
         set({ health: h })
       }
     }
-    const timer = window.setInterval(poll, 60000)
+    const timer = window.setInterval(poll, 30000)
     void poll()
-    for (const k of ['online', 'pageshow']) window.addEventListener(k, poll)
+    for (const k of ['online', 'offline', 'pageshow']) window.addEventListener(k, poll)
     document.addEventListener('visibilitychange', poll)
     return () => {
       current?.abort()
       current = undefined
       clearInterval(timer)
-      for (const k of ['online', 'pageshow']) window.removeEventListener(k, poll)
+      for (const k of ['online', 'offline', 'pageshow']) window.removeEventListener(k, poll)
       document.removeEventListener('visibilitychange', poll)
     }
   }, [slow, revision, through])
   const h = state.health
   return (
-    <div className="baseState">
+    <div className="baseState" data-sync={failed ? "error" : slow ? "delayed" : through ? "checking" : "loading"}>
       <div>
         <span>
           {slow
-            ? failed && lag < 5
+            ? failed && lag < 3
               ? msg('현재 연결 실패', 'Refresh unavailable', '接続エラー')
               : msg('Base 집계 지연', 'Base delayed', 'Base 集計遅延')
             : through
-              ? msg('1분마다 자동 확인', 'Checks every minute', '1分ごとに確認')
+              ? msg('15초마다 자동 확인', 'Checks every 15 seconds', '15秒ごとに確認')
               : msg('Base 확인 중', 'Checking Base', 'Base 確認中')}
           {slow && !!through && ' · ' + lag + msg('분 전', ' min ago', '分前')}
         </span>
@@ -103,9 +103,9 @@ export function BaseState({
       {slow && h && (
         <p>
           {h.at >= (through ?? 0) + 120000
-            ? msg('수집 완료 · 집계 반영 대기', 'Newer observations available', '集計反映待ち')
+            ? msg('새 수집분 집계 대기', 'Newer observations available', '集計反映待ち')
             : h.reason === 'metadata'
-              ? msg('카드 정보 확인 지연', 'Card metadata delayed', 'カード情報の取得遅延')
+              ? msg('카드 정보 재확인 중', 'Card metadata delayed', 'カード情報の取得遅延')
               : h.reason === 'limit'
                 ? msg('요청 한도 도달', 'Request limit reached', 'リクエスト制限')
                 : msg('마지막 수집', 'Last observation', '最終取得')}{' '}

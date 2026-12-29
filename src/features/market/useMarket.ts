@@ -37,13 +37,14 @@ export function useMarket(edition?: string) {
     let stopped = false,
       active: AbortController | undefined,
       timeout = 0,
-      last = 0
+      last = 0,
+      failures = 0
     async function poll() {
-      if (stopped || active || document.hidden) return
+      if (stopped || active || document.hidden || navigator.onLine === false) return
       const controller = (active = new AbortController())
       loading(true)
       const guard = window.setTimeout(() => controller.abort(), 12500)
-      let interval = 60000
+      let interval = 15000
       try {
         const value = await load(edition, controller.signal)
         if (stopped || active !== controller) return
@@ -54,11 +55,11 @@ export function useMarket(edition?: string) {
         if (recent.size >= 16) recent.delete(recent.keys().next().value!)
         recent.set(key, value)
         set({ key, value, error: false })
-        if (Date.now() - value.through >= 300000) interval = 30000
+        failures = 0
       } catch {
         if (!stopped && active === controller) {
           set({ key, value: recent.get(key), error: true })
-          interval = 30000
+          interval = ++failures > 1 ? 60000 : 30000
         }
       } finally {
         clearTimeout(guard)
@@ -76,7 +77,7 @@ export function useMarket(edition?: string) {
       clearTimeout(timeout)
     }
     const wake = (ev: Event) => {
-      if (ev.type === 'pagehide' || document.hidden) {
+      if (ev.type === 'pagehide' || ev.type === 'offline' || document.hidden) {
         cancel()
         last = 0
         loading(false)
@@ -87,7 +88,7 @@ export function useMarket(edition?: string) {
     }
     void poll()
     document.addEventListener('visibilitychange', wake)
-    const events = ['pageshow', 'pagehide', 'online', 'focus']
+    const events = ['pageshow', 'pagehide', 'offline', 'online', 'focus']
     for (const name of events) window.addEventListener(name, wake)
     return () => {
       stopped = true
