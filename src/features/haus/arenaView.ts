@@ -1,3 +1,4 @@
+import { concourse, walkMs } from './concourse'
 import { wrist } from './arenaStick'
 import { projection, led } from './stageScreen'
 import * as T from 'three'
@@ -48,6 +49,8 @@ export function mountArena(
   const resize = new ResizeObserver(() => {
     changed = true
   })
+  let tunnel: ReturnType<typeof concourse> | undefined
+  r.info.autoReset = false
   let disposeRig: (() => void) | undefined
   function dispose() {
     if (closed) return
@@ -68,6 +71,7 @@ export function mountArena(
       }
     })
     used.forEach((g) => g.dispose())
+    tunnel?.dispose()
     disposeRig?.()
     screen.clear()
     scene.clear()
@@ -102,7 +106,7 @@ export function mountArena(
     let pendingZoom = 1,
       lastZoom = 0
     function scale(factor: number, reset = false) {
-      if (opts.current.focus) return
+      if (opts.current.focus || opts.current.arrival != null) return
       const value = performance.now()
       const before = value - lastZoom < 80 ? pendingZoom : opts.current.zoom
       pendingZoom = reset ? 1 : limit(before * factor, 0.8, maxZoom)
@@ -113,7 +117,7 @@ export function mountArena(
     cv.addEventListener(
       'pointerdown',
       (e) => {
-        if (opts.current.focus || points.size >= 2 || e.button !== 0) return
+        if (opts.current.arrival != null || opts.current.focus || points.size >= 2 || e.button !== 0) return
         cv.focus({ preventScroll: true })
         cv.setPointerCapture(e.pointerId)
         points.set(e.pointerId, { x: e.clientX, y: e.clientY, steps: 0 })
@@ -209,6 +213,13 @@ export function mountArena(
       if (closed || document.hidden) return
       raf = requestAnimationFrame(loop)
       const o = opts.current
+      const walking = o.arrival != null && !o.media && !reduced.matches && ms - o.arrival < walkMs
+      const journey = walking ? Math.max(0, ms - o.arrival!) / 1000 : 0
+      if (!walking && tunnel) {
+        tunnel.dispose()
+        tunnel = undefined
+        changed = true
+      }
       const high = o.clarity === 'ultra',
         low = o.clarity === 'eco'
       const key = [o.seat, o.reset, o.media, o.free, o.focus, o.opened].join('/')
@@ -216,7 +227,9 @@ export function mountArena(
       if (key !== lastReset) {
         cv.tabIndex = o.focus ? -1 : 0
         lastReset = key
-        ax = ay = dx = dz = 0
+        ax = o.media ? (o.pan?.x ?? 0) : 0
+        ay = o.media ? (o.pan?.y ?? 0) : 0
+        dx = dz = 0
         points.clear()
         lastZoom = 0
         changed = true
@@ -241,6 +254,8 @@ export function mountArena(
         o.reset,
         o.opened,
         o.ignition,
+        o.arrival,
+        o.ripple,
         o.local,
       ].join(':')
       const gap = prior ? (ms - prior) / 1000 : 0.016
@@ -289,7 +304,7 @@ export function mountArena(
       changed = false
       const yawKey = Number(keys.has('ArrowLeft')) - Number(keys.has('ArrowRight')),
         pitchKey = Number(keys.has('ArrowUp')) - Number(keys.has('ArrowDown'))
-      if (!o.focus) {
+      if (!o.focus && !walking) {
         ax += yawKey * dt
         ay += pitchKey * dt
         dx = limit(dx + (Number(keys.has('KeyD')) - Number(keys.has('KeyA'))) * dt * 4, -9, 9)
@@ -297,6 +312,10 @@ export function mountArena(
       }
       ay = limit(ay, -0.64, 0.71)
       ax = limit(ax, -1.7, 1.7)
+      if (o.media && !o.focus && o.pan) {
+        o.pan.x = ax
+        o.pan.y = ay
+      }
       const seat = seats[o.seat]
       p.fromArray(seat.eye)
       target.fromArray(seat.look)
@@ -305,6 +324,13 @@ export function mountArena(
         const f = T.MathUtils.smoothstep(ms - o.opened, 980, 1940)
         target.x -= 4.8 * f
         target.y -= 4.7 * f
+      }
+      if (walking) {
+        const emergence = T.MathUtils.smoothstep(journey, 6.1, 9.97)
+        target.x *= emergence
+        target.y += (6 - target.y) * (1 - emergence)
+        p.y += 0.32 * (1 - emergence)
+        ax = ay = dx = dz = 0
       }
       const yaw = Math.atan2(p.x - target.x, p.z - target.z)
       if (o.media) {
@@ -319,7 +345,7 @@ export function mountArena(
         vec.y += Math.hypot(vec.x, vec.z) * ay
         target.copy(vec.add(p))
       }
-      const alpha = instant || o.media ? 1 : damp(dt, 9)
+      const alpha = instant || walking || o.media ? 1 : damp(dt, 9)
       camera.position.lerp(p, alpha)
       aim.lerp(target, alpha)
       standing = camera.position.distanceToSquared(p) + aim.distanceToSquared(target) > 0.0001
@@ -367,7 +393,17 @@ export function mountArena(
         dt,
       )
       fans.frame(o, t, reduced.matches, baseEye.fromArray(seat.eye), yaw, cue)
-      r.render(scene, camera)
+      r.info.reset()
+      if (!walking || journey >= 4.25) r.render(scene, camera)
+      else {
+        r.setClearColor(0x648bec)
+        r.clear()
+        r.setClearColor(0x000000)
+      }
+      if (walking) {
+        tunnel ??= concourse(o.day)
+        tunnel.draw(r, journey, aspect)
+      }
       if (o.debug) {
         stats.dataset.level = cue.level.toFixed(3)
         stats.dataset.sticks = cue.tip.toFixed(3)

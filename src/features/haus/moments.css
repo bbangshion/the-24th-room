@@ -1,0 +1,132 @@
+.hs .hsMoments {
+  margin: 14px 0 22px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.hs .hsMoments h3 {
+  font-size: 16px;
+  color: inherit;
+  margin: 0 0 4px;
+}
+.hs .hsMoments > small {
+  font-size: 12px;
+  opacity: 0.82;
+}
+.hs .hsMoments article {
+  border: 1px solid #bfa888;
+  border-radius: 9px;
+  background: #eee5d5;
+  color: #241f18;
+  padding: 14px 15px 0;
+  margin-top: 14px;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+.hs .hsMoments article header {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  font: 600 11px/1.6 system-ui;
+  color: #6b5135;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.hs .hsMoments article strong {
+  display: block;
+  font-size: 20px;
+  letter-spacing: -0.03em;
+  margin: 10px 0 14px;
+}
+.hs .hsMoments article p {
+  color: #553f2e;
+  font-size: 13px;
+}
+.hs .hsFields {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr;
+  gap: 6px;
+  font-size: 11px;
+  color: #6d573e;
+}
+.hs .hsFields b {
+  display: block;
+  color: #282119;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.hs .hsStubActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  border-top: 1px dashed #a18b6d;
+  margin: 14px -15px 0;
+  padding: 8px 9px;
+}
+.hs .hsStubActions button {
+  background: none;
+  color: #241f18;
+  margin: 0;
+  min-height: 42px;
+  font-size: 13px;
+  padding: 6px 9px;
+  border: none;
+  border-radius: 6px;
+}
+.hs .hsStubActions button:first-child {
+  background: #25211d;
+  color: #fff7e9;
+  margin-right: auto;
+}
+.hs .hsStubActions button[aria-pressed='true'] {
+  background: #dec098;
+  color: #221b15;
+}
+.hs .ar .arSave {
+  min-height: 41px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #ebcfad;
+}
+.hs .ar .arSave button {
+  min-height: 40px;
+  background: transparent;
+  border: 0;
+  padding: 6px;
+  color: inherit;
+}
+.hs .ar .arSave button:disabled {
+  color: #aaa;
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .hs .ar .arSave {
+    grid-column: 1/-1;
+    min-height: 32px;
+  }
+  .hs .ar .arSave button {
+    min-height: 32px;
+    padding: 3px 8px;
+  }
+}
+.hs .arFoot.streaming .arSave {
+  grid-column: 1/-1;
+  margin: 0;
+  border-bottom: 1px solid var(--hair);
+}
+/* This slip lives in two different sheets. Keep dark text on the paper. */
+.hs .hsMoments .hsStubActions button:not(:first-child) {
+  background: #e4dac8;
+  color: #30291f;
+  border: 1px solid #baab91;
+}
+.hs .hsMoments .hsStubActions button:not(:first-child)[aria-pressed='true'],
+.hs .hsMoments .hsStubActions button:not(:first-child):hover {
+  color: #211914;
+  background: #dfbf90;
+}

@@ -40,7 +40,9 @@ export type LightstickState = {
   limitedColors?: string[]
   badgeCharms?: string[]
 }
+import type { Moment, Spot } from './moments'
 export type HomeData = {
+  moments?: Moment[]
   arena?: {
     seat: string
     day: number
@@ -49,7 +51,7 @@ export type HomeData = {
     stick?: boolean
     clarity?: 'ultra' | 'auto' | 'eco'
   }
-  concerts?: Record<string, { video: string; seconds: number; seat: string }>
+  concerts?: Record<string, Spot>
   bookmarks?: string[]
   display?: { card: string; x: number; y: number; scale: number }
   claims: SignalClaim[]
@@ -131,15 +133,24 @@ function subscribe(f: () => void) {
 }
 export const useHaus = () => useSyncExternalStore(subscribe, () => current)
 export function update(fn: (d: HomeData) => Partial<HomeData>) {
+  commit(fn, false)
+}
+// User-created keepsakes must not appear saved if the write is denied.
+export function commit(fn: (d: HomeData) => Partial<HomeData>, strict = true) {
+  const before = current
   const patch = fn(current)
   current = { ...current, ...patch, error: false }
   if (patch.room || patch.wall) current.room = { ...current.room, updatedAt: new Date().toISOString() }
   try {
     localStorage.setItem(key, JSON.stringify(current))
   } catch {
-    current.error = true
+    if (strict) current = before
+    else current.error = true
+    notify()
+    return false
   }
   notify()
+  return true
 }
 export function hang(id: string, n: number) {
   update((d) => {

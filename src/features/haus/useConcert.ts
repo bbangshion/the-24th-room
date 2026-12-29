@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { kstDay } from '../../app/dates'
 import { youtube } from '../vault/Player'
 import { update, userId } from './store'
+import type { Sight } from './moments'
 import { seats } from './arenaSeats'
 import catalog from './andless.json'
 
@@ -10,7 +11,8 @@ import catalog from './andless.json'
 export const programs = catalog.lists
 export const clip = (id: string) => catalog.videos[id as keyof typeof catalog.videos]
 export const listUrl = (n: number) => 'https://www.youtube.com/playlist?list=' + programs[n].id
-type Queue = { list: number; at: number; start: number; left: number; retries: number }
+import { forward, type Queue } from './concertQueue'
+export { forward }
 type Player = {
   getCurrentTime: () => number
   playVideo: () => void
@@ -36,31 +38,41 @@ type API = {
   ) => Player
 }
 
-export function forward(q: Queue): Queue | null {
-  const { list, at, left } = q
-  if (at + 1 < programs[list].ids.length) return { ...q, at: at + 1, start: 0, retries: 0 }
-  if (left <= 1) return null
-  const n = (list + 1) % programs.length
-  return { list: n, at: programs[n].opening, start: 0, retries: 0, left: left - 1 }
-}
-
-export function useConcert(seat: number, menuOpen: boolean) {
+export function useConcert(seat: number, menuOpen: boolean, view: () => Sight) {
   const [q, select] = useState<Queue | null>(null)
   const [playing, setPlaying] = useState(false),
     [muted, setMute] = useState(false)
   const [volume, changeVolume] = useState(75)
   const [message, banner] = useState(''),
     [unavailable, fail] = useState('')
+  const [seenQueue, firstFrame] = useState<Queue | null>(null)
   const [ready, mark] = useState(false)
   const frame = useRef<HTMLDivElement>(null)
   const api = useRef<Player | null>(null)
-  const prefs = useRef({ volume, muted, seat })
-  prefs.current = { volume, muted, seat }
+  const prefs = useRef({ volume, muted, seat, view, queue: q })
+  prefs.current = { volume, muted, seat, view, queue: q }
   const id = q ? programs[q.list].ids[q.at] : ''
   const program = q ? programs[q.list] : null
-  function start(list: number, at: number, start = 0, all = false) {
+  function start(
+    list: number,
+    at: number,
+    start = 0,
+    all = false,
+    exact = false,
+    checks = false,
+    unique = false,
+  ) {
     if (!programs[list]?.ids[at]) return
-    select({ list, at, start, left: all ? programs.length : 1, retries: 0 })
+    select({
+      list,
+      at,
+      start,
+      exact,
+      checks,
+      seen: unique ? [] : undefined,
+      left: all ? programs.length : 1,
+      retries: 0,
+    })
     banner('')
     fail('')
   }
@@ -68,7 +80,7 @@ export function useConcert(seat: number, menuOpen: boolean) {
     if (q) select(forward(q))
   }
   function prev() {
-    if (q && q.at > 0) select({ ...q, at: q.at - 1, start: 0, retries: 0 })
+    if (q && q.at > 0) select({ ...q, exact: false, at: q.at - 1, start: 0, retries: 0 })
   }
   function stop() {
     select(null)
@@ -136,7 +148,6 @@ export function useConcert(seat: number, menuOpen: boolean) {
     const host = frame.current
     if (!q || !program || !host) return
     const iframe = document.createElement('iframe')
-    const { at } = q
     const src = new URL('https://www.youtube-nocookie.com/embed/' + id)
     src.search = new URLSearchParams({
       enablejsapi: '1',
@@ -159,6 +170,8 @@ export function useConcert(seat: number, menuOpen: boolean) {
       timer = 0,
       reported = false
     let checkpoint = -1
+    const viewpoint = () => (prefs.current.queue === q ? prefs.current : lastView)
+    let lastView = prefs.current
     const alive = () => current && !ended
     function remember(force = false) {
       if (!alive() || !seen || !player || reported) return
@@ -166,7 +179,14 @@ export function useConcert(seat: number, menuOpen: boolean) {
       if (!Number.isFinite(seconds) || seconds < 0 || (!seconds && q!.start > 0)) return
       if (!force && checkpoint === seconds) return
       checkpoint = seconds
-      const snapshot = { video: id, seconds, seat: seats[prefs.current.seat].name }
+      lastView = viewpoint()
+      const snapshot = {
+        video: id,
+        seconds,
+        seat: seats[lastView.seat].name,
+        when: Date.now(),
+        sight: lastView.view(),
+      }
       update((s) => ({ concerts: { ...s.concerts, [program!.id]: snapshot } }))
       const n = player.getVolume?.()
       if (Number.isFinite(n)) changeVolume(n)
@@ -175,23 +195,25 @@ export function useConcert(seat: number, menuOpen: boolean) {
     function finish() {
       if (!alive() || !seen || reported) return
       ended = true
-      const last = at === program!.ids.length - 1
+      const next = forward(q!)
+      const last = !next || next.list !== q!.list
       const title = 'ANDLESS · SEOUL DAY ' + program!.day + ' · WAV Arena'
       const place = '장충체육관 · ' + seats[prefs.current.seat].text + ' · 팬메이드'
       update((s) => {
         const concerts = { ...s.concerts }
         if (last) delete concerts[program!.id]
-        else
-          concerts[program!.id] = {
-            video: program!.ids[at + 1],
+        if (next)
+          concerts[programs[next.list].id] = {
+            video: programs[next.list].ids[next.at],
+            when: Date.now(),
             seconds: 0,
             seat: seats[prefs.current.seat].name,
           }
         if (!last || s.tickets.some((t) => t.title === title)) return { concerts }
         return { concerts, tickets: [{ userId, title, place, date: kstDay() }, ...s.tickets] }
       })
-      if (last) banner('Day ' + program!.day + ' 관람 완료 · 내 방에서 티켓을 확인하세요.')
-      select(forward(q!))
+      if (last) banner('Day ' + program!.day + ' 목록 끝 · 내 방에서 티켓을 확인하세요.')
+      select(next)
     }
     const hidden = () => {
       if (document.hidden) remember(true)
@@ -223,7 +245,7 @@ export function useConcert(seat: number, menuOpen: boolean) {
             onAutoplayBlocked() {
               if (!alive() || !player) return
               if (fallback) {
-                banner('화면 안의 재생 버튼을 눌러 주세요.')
+                banner('자동 재생이 멈췄어요.')
                 return
               }
               fallback = true
@@ -236,10 +258,11 @@ export function useConcert(seat: number, menuOpen: boolean) {
               if (!alive() || reported) return
               setPlaying(e.data === 1)
               if (e.data === 1) {
+                firstFrame(q)
                 seen = true
                 remember(true)
                 setMute(!!player?.isMuted?.() || !prefs.current.volume)
-                banner((v) => (v.includes('재생 버튼') ? '' : v))
+                banner((v) => (v.includes('자동 재생이 멈췄어요') ? '' : v))
               }
               if (e.data === 2) remember(true)
               if (e.data === 0) finish()
@@ -255,7 +278,8 @@ export function useConcert(seat: number, menuOpen: boolean) {
               if ([2, 100, 101, 150].includes(data)) {
                 const why = data === 100 ? '비공개 또는 삭제' : data === 2 ? '잘못된 주소' : '외부 재생 제한'
                 const text = clip(id).title + ' · ' + why
-                if (following) {
+                if (q.exact) fail(text + ' · 기록을 보관했어요. 다른 무대를 선택할 수 있어요.')
+                else if (following) {
                   fail(text + ' · 다음 무대로 넘어가요.')
                   timer = window.setTimeout(() => {
                     if (current) {
@@ -306,9 +330,13 @@ export function useConcert(seat: number, menuOpen: boolean) {
     q,
     frame,
     ready,
+    capture: () =>
+      q && q === seenQueue && ready && !unavailable ? api.current?.getCurrentTime?.() : undefined,
+    canCapture: !!q && q === seenQueue && ready && !unavailable,
     program,
     id,
     playing,
+    blocked: message === '자동 재생이 멈췄어요.',
     muted,
     volume,
     message,

@@ -15,6 +15,36 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
     rod = new T.CylinderGeometry(1, 1, 1, 5, 1, true)
   const solid = new T.MeshLambertMaterial(),
     luminous = new T.MeshBasicMaterial({ toneMapped: false })
+  // Bake low-frequency spill and occlusion at the vertices of existing instances.
+  // The colour still runs through the same light rig and blackout envelope.
+  function wash(material: T.MeshLambertMaterial, chair = false) {
+    material.customProgramCacheKey = () => (chair ? 'arena-chair' : 'arena-house')
+    material.onBeforeCompile = (shader) => {
+      const tint = chair
+        ? `
+        float shade=.65+.35*clamp(position.y*1.55,0.,1.);
+        vColor.rgb*=shade*(.97+.13*sin(house.x*.41+house.z*.64));
+        vColor.rgb+=vec3(.016,.019,.025)*smoothstep(.73,.82,position.y);
+      `
+        : `
+        float shade=.91+.09*sin(house.x*.47+house.y*.24)*cos(house.z*.73);
+        vColor.rgb*=shade;
+        float top=smoothstep(10.5,22.,house.y);
+        vColor.rgb*=mix(vec3(1.),vec3(.92,.97,1.18),top);
+      `
+      shader.vertexShader = shader.vertexShader.replace(
+        '#include <color_vertex>',
+        `
+        #include <color_vertex>
+        vec3 house=(instanceMatrix*vec4(position,1.)).xyz;
+        float wash=clamp(.7-.037*house.z,0.,1.)*smoothstep(6.,17.,abs(house.x));
+        vColor.rgb*=mix(vec3(1.),vec3(.68,.88,1.44),wash);
+        ${tint}
+      `,
+      )
+    }
+  }
+  wash(solid)
   const batches = new Map<T.Material, Map<T.BufferGeometry, Batch>>()
   const batch = (
     geo: T.BufferGeometry,
@@ -162,6 +192,14 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
       tube(pt(rail, 3.54, z), pt(rail, 4.36, z), 0.024, frame)
     }
 
+    // A thin cap, clamps and gasket pick up the light along the clear guard.
+    part(rail - 0.037, 4.306, middle, 0.014, 0.018, length, 0x9fc5db)
+    part(rail - 0.037, 3.623, middle, 0.022, 0.042, length, 0x2b3f54)
+    for (let j = 0; j < 21; j++) {
+      const z = start + ((j + 0.5) * length) / 21
+      part(rail - 0.036, 3.69, z, 0.032, 0.094, 0.062, 0xb6b6be)
+      if (j % 3 === 0) part(rail - 0.026, 3.97, z, 0.016, 0.672, 0.014, 0x8baaba)
+    }
     // Main stage -> short flight -> flat black side deck -> floor.
     // Keep the outer chair row and the clear aisle on its audience side.
     const stageY = 1.71,
@@ -240,7 +278,7 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
   // Jangchung's published seating plan groups lettered bays around eight
   // concourse gates. Gates 4 and 5 fall behind the end-stage masking.
   const gates = Array.from({ length: 8 }, (_, i) => ((i + 0.5) * pi) / 4 - pi)
-  for (const a of gates) {
+  for (const [gateIndex, a] of gates.entries()) {
     const axis = rotation(a)
     const at = (x: number, y: number, r: number) => v(x, y, r).applyQuaternion(axis)
     const part = (
@@ -264,6 +302,28 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
     }
     part(0, 5.07, 19.85, 2.07, 2.52, 0.17, 0x080a14)
     part(0, 6.06, 19.74, 2.03, 0.47, 0.09, 0xc09552, true)
+    // Recessed lintel, number and side returns, read from inside the bowl.
+    const gate = [4, 3, 2, 1, 8, 7, 6, 5][gateIndex]
+    const segments = ['', 'bc', 'abdeg', 'abcdg', 'bcfg', 'acdfg', 'acdefg', 'abc', 'abcdefg']
+    for (const [key, x, y] of [
+      ['a', 0, 1],
+      ['g', 0, 0],
+      ['d', 0, -1],
+      ['b', 1, 0.5],
+      ['c', 1, -0.5],
+      ['e', -1, -0.5],
+      ['f', -1, 0.5],
+    ] as const) {
+      if (segments[gate].includes(key))
+        part(-0.063 * x, 6.06 + 0.13 * y, 19.68, x ? 0.031 : 0.151, x ? 0.136 : 0.034, 0.015, 0x141725)
+    }
+    part(0, 5.69, 19.75, 1.91, 0.087, 0.12, 0x2b313d)
+    part(0, 4.18, 19.675, 1.94, 0.038, 0.069, 0x939aae)
+    for (const side of [-1, 1]) {
+      part(side * 0.953, 4.92, 19.68, 0.095, 1.75, 0.24, 0x1f2431)
+      part(side * 0.823, 4.42, 19.54, 0.046, 0.41, 0.029, 0xf7e1a1, true)
+      part(side * 0.776, 6.059, 19.67, 0.204, 0.043, 0.02, 0x202738)
+    }
     part(0, 5.83, 19.67, 0.37, 0.15, 0.04, 0x66ffcd, true)
     part(0, 5.82, 19.645, 0.076, 0.11, 0.018, 0xffffff, true)
     part(0, 3.85, 19.09, 2.45, 0.32, 1.49, 0xb8c2ca)
@@ -470,6 +530,9 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
       panel(0, 0.417, 1.19, 0.305, 0.033, 0x040509)
       panel(0.625, 0, 0.049, 0.29, 0.73, trim)
       panel(-0.625, 0, 0.049, 0.29, 0.73, trim)
+      // Fasteners on the front line arrays, keeping the original scale.
+      if (upper && j % 2 === 0)
+        for (const side of [-1, 1]) panel(0.593 * side, 0.432, 0.029, 0.147, 0.018, 0x434956)
       cy -= 0.35 * Math.cos(bend)
       cz -= 0.35 * Math.sin(bend)
     }
@@ -614,6 +677,7 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
   }
   const chairShape = chair(),
     seatSurface = new T.MeshLambertMaterial({ side: T.DoubleSide })
+  wash(seatSurface, true)
   const contact = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -680,14 +744,17 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
   const brightness = { value: 1 },
     energy = { value: 0 },
     galaxy = { value: 0 }
+  const rippleRadius = { value: -99 }
+  let lastWave = 0,
+    waveAt = -Infinity
   const shader = (lit: boolean) =>
     new T.ShaderMaterial({
-      uniforms: { clock, action, lower, density, still, brightness, energy, galaxy },
+      uniforms: { rippleRadius, clock, action, lower, density, still, brightness, energy, galaxy },
       transparent: lit,
       depthWrite: !lit,
       vertexShader: `
     ${lit ? 'varying vec2 stick;' : 'varying vec2 silhouette;varying float seed;varying vec2 reach;'}
-    attribute float phase;uniform float clock,action,lower,density,still,brightness,energy,galaxy;
+    attribute float phase;uniform float rippleRadius,clock,action,lower,density,still,brightness,energy,galaxy;
     varying vec3 colorOut;
     void main(){
 
@@ -699,7 +766,8 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
       float signX=phase>.5?1.:-1.;
       vec3 wrist=instanceMatrix[0].xyz*signX*.27;
       vec2 anchor=mat3(viewMatrix)[0].xy*wrist.x+mat3(viewMatrix)[2].xy*wrist.z;
-      vec2 raised=anchor+vec2(0.,.041+phase*.24);
+      float ripple=rippleRadius<0.?0.:1.-smoothstep(.0,4.5,abs(length(base.xz-vec2(0.,-11.7))-rippleRadius+phase*.46));
+      vec2 raised=anchor+vec2(0.,.041+phase*.24+.22*ripple);
       vec4 eye=viewMatrix*vec4(base+vec3(sway*(1.-still),0.,0.),1.);
       
       float encore=action==3.?(.5+.5*sin(clock*2.35-d*.48))*.26:0.;
@@ -715,7 +783,7 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
       if(action==2.)a+=(phase>.5?1.03:-1.03);
       eye.xy+=mat2(cos(a),sin(a),-sin(a),cos(a))*stick;
       float glint=.5+.5*sin(phase*63.+clock*(2.4+3.*phase));
-      colorOut=instanceColor*energy*(.10+phase*.33+glint*glint*.87+encore);
+      colorOut=instanceColor*(energy*(.10+phase*.33+glint*glint*.87+encore)+ripple*1.55);
       gl_Position=projectionMatrix*eye;`
           : `
       reach=raised;seed=phase;
@@ -809,6 +877,13 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
     dispose: lights.dispose,
     frame(o: StageOptions, t: number, reduced: boolean, low: boolean, c: LightCue, dt: number) {
       lights.frame(o, c, dt, reduced)
+      if (o.wave !== lastWave) {
+        lastWave = o.wave
+        waveAt = o.ripple ? performance.now() : -Infinity
+      }
+      const elapsed = performance.now() - waveAt
+      if (reduced || !o.ripple || o.opened != null || o.arrival != null) waveAt = -Infinity
+      rippleRadius.value = Number.isFinite(waveAt) && elapsed < 2850 ? elapsed * 0.016 : -99
       clock.value = reduced ? 0 : t
       action.value = o.mood
       lower.value = Number(o.dim)

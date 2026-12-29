@@ -32,7 +32,7 @@ function crowdBus() {
       /* Keep the visual opening even on a blocked audio device. */
     }
   }
-  async function react() {
+  async function react(approach = false) {
     const id = revision,
       ac = ctx,
       at = performance.now(),
@@ -49,9 +49,25 @@ function crowdBus() {
     const node = ac.createBufferSource(),
       gain = ac.createGain()
     node.buffer = data
-    gain.gain.value = 0.41
-    node.connect(gain).connect(ac.destination)
+    let filter: BiquadFilterNode | undefined
+    if (approach) {
+      // The crowd is muffled behind concrete and opens out with the two leaves.
+      const now = ac.currentTime
+      filter = ac.createBiquadFilter()
+      filter.type = 'lowpass'
+      filter.frequency.setValueAtTime(440, now)
+      filter.frequency.exponentialRampToValueAtTime(11000, now + 2.28)
+      gain.gain.setValueAtTime(0.016, now)
+      gain.gain.linearRampToValueAtTime(0.19, now + 2.25)
+      gain.gain.linearRampToValueAtTime(0.0, now + 4.86)
+      node.connect(filter).connect(gain)
+    } else {
+      gain.gain.value = 0.41
+      node.connect(gain)
+    }
+    gain.connect(ac.destination)
     node.onended = () => {
+      filter?.disconnect()
       gain.disconnect()
       node.disconnect()
       if (node === voice) voice = undefined
@@ -100,7 +116,7 @@ export function useOpening(playing: boolean, muted: boolean, unavailable: boolea
     waiting.current = null
     if (!start) return
     setOpened(null)
-    setIgnition(performance.now())
+    setIgnition(Number.POSITIVE_INFINITY)
     start()
   }
   function cancel() {
@@ -113,6 +129,7 @@ export function useOpening(playing: boolean, muted: boolean, unavailable: boolea
   function begin(start: () => void, resume = false) {
     cancel()
     if (resume) {
+      setIgnition(Number.POSITIVE_INFINITY)
       start()
       return
     }
@@ -152,11 +169,19 @@ export function useOpening(playing: boolean, muted: boolean, unavailable: boolea
     }
   }, [])
   useEffect(() => {
+    if (playing)
+      setIgnition((old) => (old == null || old === Number.POSITIVE_INFINITY ? performance.now() : old))
     if (unavailable) pending.current = false
     if (!sound || !playing || muted || unavailable) audio.current?.stop()
     if (!playing || !pending.current || waiting.current) return
     pending.current = false
     if (sound && !muted && !unavailable) void audio.current?.react()
   }, [playing, muted, sound, unavailable, opened])
-  return { opened, ignition, begin, finish, cancel, sound, toggle }
+  function approach() {
+    if (sound) (audio.current ??= crowdBus()).prime()
+  }
+  function throughDoor() {
+    if (sound && !document.hidden) void audio.current?.react(true)
+  }
+  return { opened, ignition, begin, finish, cancel, sound, toggle, approach, throughDoor }
 }

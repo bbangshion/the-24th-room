@@ -9,6 +9,9 @@ export const seats = [
 ] as const
 export const moods = ['잔잔하게', '점프', '손하트', '앙코르'] as const
 export type StageOptions = {
+  arrival?: number | null
+  ripple?: boolean
+  pan?: { x: number; y: number }
   seat: number
   day: number
   mood: number

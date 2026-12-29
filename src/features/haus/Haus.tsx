@@ -26,6 +26,8 @@ import { members } from '../../data/catalog'
 import { useEntry } from './entryState'
 import { plan, spaces, type Room } from './plan'
 import './haus.css'
+import Moments from './Moments'
+import { suggest, type Moment } from './moments'
 const Arena = lazy(() => import('./Arena'))
 const Readings = lazy(() => import('./Readings'))
 export default function Haus({ route, exit }: { route: IntranetRoute; exit: () => void }) {
@@ -36,9 +38,15 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   )
   const [panel, show] = useState(q.get('panel') || '')
   const inArena = panel === 'arena'
+  const arenaCancel = useRef<null | (() => boolean)>(null)
+  const previousRoom = useRef<Room[]>([])
   const priorPanel = useRef('')
   const lastFocus = useRef<HTMLElement | null>(null)
   const home = useHaus()
+  const quick = suggest(home)
+  const [target, returnTo] = useState<Moment | undefined>(() =>
+    inArena && q.get('return') === '1' ? quick?.m : undefined,
+  )
   const snapshot = useRef<Snapshot>({})
   const hunt = useHunt(e.today)
   const [tune, setTune] = useState<Tune>({
@@ -85,6 +93,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
         currentTvChannelId: home.channel,
         rotationMemberId: e.rotation.id,
         lastVisitedAt: home.visited,
+        again: quick?.label,
       }),
     [home, e.today, e.rotation, hunt.progress],
   )
@@ -114,6 +123,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
       })),
     [],
   )
+  const [hint, showHint] = useState(true)
   const [closeTo, near] = useState('')
   const [mode, status] = useState<'loading' | '2d' | '3d'>('loading')
   const [high, quality] = useState(true)
@@ -139,6 +149,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   }
   const spots = plan(room, theme)
   function go(r: Room) {
+    if (room !== r) previousRoom.current = [...previousRoom.current.slice(-15), room]
     if (room !== r || theme) sound('door')
     if (r === 'gallery' && room !== r) setFace('front')
     visit(undefined)
@@ -146,8 +157,9 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     show('')
     near('')
   }
-  function open(id: string) {
+  function open(id: string, moment?: Moment) {
     if (id === 'arena') {
+      returnTo(moment)
       priorPanel.current = panel
       lastFocus.current = document.activeElement as HTMLElement | null
       show(id)
@@ -273,11 +285,17 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
       requestAnimationFrame(() => {
         const target = lastFocus.current
         if (target?.isConnected) target.focus()
-        else ref.current?.querySelector<HTMLButtonElement>('.hsSheet header button, [data-arena-entry]')?.focus()
+        else
+          ref.current?.querySelector<HTMLButtonElement>('.hsSheet header button, [data-arena-entry]')?.focus()
       })
-    }
-    else if (panel) show('')
-    else exit()
+    } else if (panel) show('')
+    else if (theme) {
+      visit(undefined)
+      near('')
+    } else if (previousRoom.current.length) {
+      setRoom(previousRoom.current.pop()!)
+      near('')
+    } else exit()
   }
   const isGallery =
     panel === 'albums' || panel === 'portraits' || panel.startsWith('album-') || panel.startsWith('face-')
@@ -316,285 +334,321 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
       data-suite={theme?.memberId}
       onCancel={(ev) => {
         ev.preventDefault()
-        back()
+        if (!inArena || !arenaCancel.current?.()) back()
       }}
     >
-      {inArena ? <Suspense fallback={<div className="hsFlat" role="status">장충체육관으로 입장 중…<button onClick={back}>돌아가기</button></div>}>
-        <Arena exit={back} high={high} flat={flat} debug={debug} />
-      </Suspense> : <>
-      <header>
-        <button onClick={exit}>← 돌아가기</button>
-        <strong>
-          <img className="hpMark" alt="" src={asset('media/haus/mark.webp')} />
-          THE 24TH <i>HAUS</i>
-        </strong>
-        <button onClick={() => show('options')}>{mode === '2d' ? '2D' : '3D'} 설정</button>
-      </header>
-      <nav aria-label="HAUS 공간">
-        {Object.entries(spaces).map(([id, label]) => (
-          <button key={id} aria-pressed={room === id} onClick={() => go(id as Room)}>
-            {label}
-          </button>
-        ))}
-        <button data-arena-entry onClick={() => open('arena')}>공연장</button>
-      </nav>
-      <div className="hsStage">
-        <div className="hsCanvas" ref={host} />
-        {!panel && mode !== 'loading' && <Token room={room} hunt={hunt} done={() => show('hunt')} />}
-        <Stick
-          ch={tune.ch}
-          playback={playback}
-          onTv={panel === 'tv'}
-          member={
-            home.stick.autoColorEnabled && closeTo === 'wall' ? home.wall.slots[0]?.memberId : undefined
+      {inArena ? (
+        <Suspense
+          fallback={
+            <div className="hsFlat" role="status">
+              장충체육관으로 입장 중…<button onClick={back}>돌아가기</button>
+            </div>
           }
-        />
-        {panel === 'tv' && (
-          <TV
-            tune={tune}
-            setTune={setTune}
-            leave={back}
-            notifyPower={setPowered}
-            signal={(playing, time, id) => {
-              playback.current = { playing, time, id }
-            }}
-          />
-        )}
-        {mode === 'loading' && (
-          <div className="hsFlat" aria-busy="true">
-            <img className="hpLoading" src={asset('media/haus/mark.webp')} alt="" />
-            <span>HAUS · 공간을 준비하고 있어요</span> <progress aria-label="공간 불러오는 중" />
-          </div>
-        )}
-        {mode === '2d' && (
-          <div className="hsFlat">
-            <img className="hpLoading" src={asset('media/haus/mark.webp')} alt="" />
-            <b>{theme ? theme.memberId + ' ' + theme.name + '의 방' : spaces[room]} · 2D 안내</b>
-            <span>{flat ? '아래 소품을 선택하세요' : 'WebGL을 사용할 수 없어 2D로 열었어요.'}</span>
-          </div>
-        )}
-        {room === 'lobby' && mode === '2d' && (
-          <button className="hsSign" onClick={() => show('news')}>
-            상상을 전부 구현해버리기
-            <br />
-            <small>
-              {e.birthday ? e.birthday.ko + ' 생일' : e.events[0]?.title || '오늘의 시그널'} · {e.progress}/3
-            </small>
-          </button>
-        )}
-        {theme && !panel && mode === '3d' && (
-          <div className="hpPlaque" key={theme.memberId}>
-            <span>
-              {theme.memberId}　{theme.name}
-            </span>
-            <i>{theme.title}</i>
-          </div>
-        )}
-        {closeTo && !panel && mode === '3d' && (
-          <button
-            className="hsPrompt"
-            aria-label={spots.find((s) => s.id === closeTo)?.title + ' 상호작용'}
-            onClick={() => open(closeTo)}
-          >
-            {spots.find((s) => s.id === closeTo)?.title}
-            {room === 'gallery' && closeTo !== 'lobby' ? ' · 자세히 보기' : ''} ›
-          </button>
-        )}
-      </div>
-      <footer>
-        {home.error && <small>저장 공간 부족 · 이 탭에서만 유지됩니다</small>}
-        <div className="hsLocation">
-          <small>{theme ? theme.memberId + ' ' + theme.name + '의 방' : spaces[room]}</small>
-          {mode === '3d' && (
-            <>
-              <small className="hsTouch">왼쪽 이동　·　오른쪽 둘러보기</small>
-              <small className="hsKeys">WASD / 방향키 이동　·　Shift 달리기　·　드래그 회전</small>
-            </>
-          )}
-          <button
-            aria-pressed={audio}
-            aria-label="공간 효과음"
-            onClick={() => {
-              soundPreference(!audio)
-              setAudio(!audio)
-            }}
-          >
-            효과음 {audio ? 'ON' : 'OFF'}
-          </button>
-        </div>
-        <div className="hsRow" ref={strip}>
-          {theme && editions[theme.memberId] && (
-            <button onClick={() => show('journal')}>{theme.memberId} 활동 기록</button>
-          )}
-          {room === 'lobby' && <button onClick={() => open('arena')}>장충 공연장</button>}
-          {room === 'mine' && <button onClick={() => show('creator')}>휴대폰</button>}
-          {room !== 'gallery' && <button onClick={() => show('seoul')}>서울 창가</button>}
-          {room === 'gallery' && (
-            <>
-              <button onClick={() => show('guide')}>전시 안내</button>
-              <button onClick={() => turn('albums')}>음반 벽</button>
-              <button onClick={() => turn('portraits')}>멤버 벽</button>
-              <button onClick={() => turn('tours')}>공연 벽</button>
-              <button onClick={() => turn('front')}>입구 시점</button>
-              <button onClick={() => show('capture')}>포토존</button>
-              <button onClick={() => show('seoul')}>서울 창가</button>
-            </>
-          )}
-          {room === 'lobby' && <button onClick={() => go('gallery')}>음반과 멤버 전시실</button>}
-          {room === 'hall' && !theme && <button onClick={() => show('portraits')}>24명 보기</button>}
-          {room !== 'gallery' && !theme && (
-            <button aria-label={'시그널 ' + hunt.progress + '/3'} onClick={() => show('hunt')}>
-              시그널 {hunt.progress}/3
-            </button>
-          )}
-          {room === 'lobby' && <button onClick={() => show('book')}>방명록</button>}
-          {room === 'mine' && <button onClick={() => show('capture')}>포토존</button>}
-          {room === 'lounge' && <button onClick={() => show('creator')}>휴대폰</button>}
-          {spots
-            .filter((s) =>
-              room === 'gallery'
-                ? ['albums', 'portraits'].includes(s.id)
-                : !(room === 'lobby' && s.id === 'gallery'),
-            )
-            .map((s) => (
-              <button
-                key={s.id}
-                onClick={() => open(s.id)}
-                style={{ borderColor: members.find((m) => m.id === s.id)?.color }}
-              >
-                {s.id === 'delivery' ? s.title + ' ' + e.deliveries : s.title}
+        >
+          <Arena cancelRef={arenaCancel} moment={target} exit={back} high={high} flat={flat} debug={debug} />
+        </Suspense>
+      ) : (
+        <>
+          <header>
+            <button onClick={exit}>← 돌아가기</button>
+            <strong>
+              <img className="hpMark" alt="" src={asset('media/haus/mark.webp')} />
+              THE 24TH <i>HAUS</i>
+            </strong>
+            <button onClick={() => show('options')}>{mode === '2d' ? '2D' : '3D'} 설정</button>
+          </header>
+          <nav aria-label="HAUS 공간">
+            {Object.entries(spaces).map(([id, label]) => (
+              <button key={id} aria-pressed={room === id} onClick={() => go(id as Room)}>
+                {label}
               </button>
             ))}
-          {theme && <button onClick={() => show('portraits')}>다른 멤버의 방</button>}
-        </div>
-      </footer>
-      {panel && panel !== 'tv' && (
-        <div
-          className="hsVeil"
-          onClick={(ev) => {
-            if (ev.target === ev.currentTarget) back()
-          }}
-        >
-          <section key={panel} className="hsSheet">
-            <header>
-              <b>{panel === 'options' ? '공간 설정' : title}</b>
-              <button autoFocus onClick={back}>
-                닫기 ×
-              </button>
-            </header>
-            {panel !== 'guide' && panel !== 'tickets' && <Bookmark id={panel} />}
-            {panel === 'hunt' ? (
-              <Hunt hunt={hunt} go={go} />
-            ) : panel === 'book' ? (
-              <Book owner={q.get('owner')} />
-            ) : panel === 'capture' ? (
-              <Capture source={snapshot.current} gallery={room === 'gallery'} />
-            ) : panel === 'stick' ? (
-              <Controls />
-            ) : panel === 'options' ? (
-              <>
-                <div className="hsRow">
-                  <button
-                    aria-pressed={!high && !flat && mode === '3d'}
-                    onClick={() => {
-                      quality(false)
-                      setFlat(false)
-                    }}
-                  >
-                    3D 절약
-                  </button>
-                  <button
-                    aria-pressed={high && !flat && mode === '3d'}
-                    onClick={() => {
-                      quality(true)
-                      setFlat(false)
-                    }}
-                  >
-                    3D 선명
-                  </button>
-                  <button aria-pressed={mode === '2d'} onClick={() => setFlat(true)}>
-                    2D 안내
-                  </button>
-                </div>
-                <p>
-                  3D 선명은 주 조명의 그림자를 사용해요. 두 모드 모두 프레임 속도와 사용 시간에 맞춰 해상도를
-                  조절합니다.
-                </p>
-                <div className="hsRow">
-                  <button aria-pressed={debug} onClick={() => setDebug(!debug)}>
-                    성능 표시 {debug ? 'ON' : 'OFF'}
-                  </button>
-                  <button
-                    aria-pressed={audio}
-                    onClick={() => {
-                      soundPreference(!audio)
-                      setAudio(!audio)
-                    }}
-                  >
-                    공간 효과음 {audio ? 'ON' : 'OFF'}
-                  </button>
-                </div>
-                <p>
-                  왼쪽을 누른 채 움직여 걷고 오른쪽을 드래그해 둘러보세요. 바닥을 탭해도 이동해요. PC에서는
-                  WASD와 방향키로 걷고 Shift로 달릴 수 있어요.
-                </p>
-                {debug && (
-                  <p>
-                    이동 중에는 3D FPS와 드로우콜을 표시해요. IDLE은 다시 그릴 필요가 없는 상태예요. MiB는
-                    장면 텍스처 추정량, T0~3은 이용 시간 단계예요. 3D 준비 시간은 모듈 요청부터 첫 프레임
-                    제출까지 측정해요. TV의 UI Hz는 브라우저의 화면 갱신 콜백 빈도예요. 영상 자체의 FPS는
-                    측정하지 않아요.
-                  </p>
-                )}
-              </>
-            ) : panel === 'seoul' ? (
-              <SeoulView {...weather} />
-            ) : panel === 'creator' ? (
-              <>
-                <CreatorPhone />
-                <Pocket open={open} />
-              </>
-            ) : panel === 'tickets' ? (
-              <RoomPanel panel="tickets" q={q} play={play} />
-            ) : panel === 'pulse' ? (
-              <Suspense fallback={<p>기록을 확인하고 있어요.</p>}>
-                <Readings play={play} />
-              </Suspense>
-            ) : Object.hasOwn(exhibitsIndex, panel) ? (
-              <ExhibitionGuide panel={panel} open={open} turn={turn} />
-            ) : isGallery ? (
-              <Gallery panel={panel} open={open} play={play} />
-            ) : panel === 'journal' && theme ? (
-              <Journal theme={theme} open={open} />
-            ) : theme ? (
-              <Suite theme={theme} panel={panel} play={play} open={open} />
-            ) : panel === 'news' ? (
-              <>
-                <h2>{e.today} · 오늘의 소식</h2>
-                {e.birthday && <p>{e.birthday.ko} 생일</p>}
-                {e.events.map((x) => (
-                  <p key={x.id}>{x.title}</p>
-                ))}
-                <button
-                  onClick={() => {
-                    go('mine')
-                    show('rotation')
-                  }}
-                >
-                  내 방 기념 액자
-                </button>
-              </>
-            ) : panel === 'delivery' || panel === 'drawer' ? (
-              <Parcel drawer={panel === 'drawer'} />
-            ) : room === 'mine' && panel !== 'stick' ? (
-              <RoomPanel panel={panel} q={q} play={play} />
-            ) : (
-              <p>{title.includes('준비 중') ? title : title + ' · 준비 중'}</p>
+            <button data-arena-entry onClick={() => open('arena')}>
+              공연장
+            </button>
+          </nav>
+          <div className="hsStage">
+            <div
+              className="hsCanvas"
+              ref={host}
+              onPointerMove={
+                hint
+                  ? (e) => {
+                      if (e.buttons) showHint(false)
+                    }
+                  : undefined
+              }
+              onKeyDown={
+                hint
+                  ? (e) => {
+                      if (/^(Arrow|Key[WASD])/.test(e.code)) showHint(false)
+                    }
+                  : undefined
+              }
+            />
+            {!panel && mode !== 'loading' && <Token room={room} hunt={hunt} done={() => show('hunt')} />}
+            <Stick
+              ch={tune.ch}
+              playback={playback}
+              onTv={panel === 'tv'}
+              member={
+                home.stick.autoColorEnabled && closeTo === 'wall' ? home.wall.slots[0]?.memberId : undefined
+              }
+            />
+            {panel === 'tv' && (
+              <TV
+                tune={tune}
+                setTune={setTune}
+                leave={back}
+                notifyPower={setPowered}
+                signal={(playing, time, id) => {
+                  playback.current = { playing, time, id }
+                }}
+              />
             )}
-          </section>
-        </div>
+            {mode === 'loading' && (
+              <div className="hsFlat" aria-busy="true">
+                <img className="hpLoading" src={asset('media/haus/mark.webp')} alt="" />
+                <span>HAUS · 공간을 준비하고 있어요</span> <progress aria-label="공간 불러오는 중" />
+              </div>
+            )}
+            {mode === '2d' && (
+              <div className="hsFlat">
+                <img className="hpLoading" src={asset('media/haus/mark.webp')} alt="" />
+                <b>{theme ? theme.memberId + ' ' + theme.name + '의 방' : spaces[room]} · 2D 안내</b>
+                <span>{flat ? '아래 소품을 선택하세요' : 'WebGL을 사용할 수 없어 2D로 열었어요.'}</span>
+              </div>
+            )}
+            {room === 'lobby' && mode === '2d' && (
+              <button className="hsSign" onClick={() => show('news')}>
+                상상을 전부 구현해버리기
+                <br />
+                <small>
+                  {e.birthday ? e.birthday.ko + ' 생일' : e.events[0]?.title || '오늘의 시그널'} ·{' '}
+                  {e.progress}/3
+                </small>
+              </button>
+            )}
+            {theme && !panel && mode === '3d' && (
+              <div className="hpPlaque" key={theme.memberId}>
+                <span>
+                  {theme.memberId}　{theme.name}
+                </span>
+                <i>{theme.title}</i>
+              </div>
+            )}
+            {closeTo && !panel && mode === '3d' && (
+              <button
+                className="hsPrompt"
+                aria-label={spots.find((s) => s.id === closeTo)?.title + ' 상호작용'}
+                onClick={() => open(closeTo)}
+              >
+                {spots.find((s) => s.id === closeTo)?.title}
+                {room === 'gallery' && closeTo !== 'lobby' ? ' · 자세히 보기' : ''} ›
+              </button>
+            )}
+          </div>
+          <footer>
+            {home.error && <small>저장 공간 부족 · 이 탭에서만 유지됩니다</small>}
+            <div className="hsLocation">
+              <small>{theme ? theme.memberId + ' ' + theme.name + '의 방' : spaces[room]}</small>
+              {mode === '3d' && hint && (
+                <>
+                  <small className="hsTouch">왼쪽 이동　·　오른쪽 둘러보기</small>
+                  <small className="hsKeys">WASD / 방향키 이동　·　Shift 달리기　·　드래그 회전</small>
+                </>
+              )}
+              <button
+                aria-pressed={audio}
+                aria-label="공간 효과음"
+                onClick={() => {
+                  soundPreference(!audio)
+                  setAudio(!audio)
+                }}
+              >
+                효과음 {audio ? 'ON' : 'OFF'}
+              </button>
+            </div>
+            <div className="hsRow" ref={strip}>
+              {theme && editions[theme.memberId] && (
+                <button onClick={() => show('journal')}>{theme.memberId} 활동 기록</button>
+              )}
+              {room === 'lobby' && quick && (
+                <button onClick={() => open('arena', quick.m)}>{quick.label}</button>
+              )}
+              {room === 'lobby' && <button onClick={() => open('arena')}>장충 공연장</button>}
+              {room === 'mine' && <button onClick={() => show('creator')}>휴대폰</button>}
+              {room !== 'gallery' && <button onClick={() => show('seoul')}>서울 창가</button>}
+              {room === 'gallery' && (
+                <>
+                  <button onClick={() => show('guide')}>전시 안내</button>
+                  <button onClick={() => turn('albums')}>음반 벽</button>
+                  <button onClick={() => turn('portraits')}>멤버 벽</button>
+                  <button onClick={() => turn('tours')}>공연 벽</button>
+                  <button onClick={() => turn('front')}>입구 시점</button>
+                  <button onClick={() => show('capture')}>포토존</button>
+                  <button onClick={() => show('seoul')}>서울 창가</button>
+                </>
+              )}
+              {room === 'lobby' && <button onClick={() => go('gallery')}>음반과 멤버 전시실</button>}
+              {room === 'hall' && !theme && <button onClick={() => show('portraits')}>24명 보기</button>}
+              {room !== 'gallery' && !theme && (
+                <button aria-label={'시그널 ' + hunt.progress + '/3'} onClick={() => show('hunt')}>
+                  시그널 {hunt.progress}/3
+                </button>
+              )}
+              {room === 'lobby' && <button onClick={() => show('book')}>방명록</button>}
+              {room === 'mine' && <button onClick={() => show('capture')}>포토존</button>}
+              {room === 'lounge' && <button onClick={() => show('creator')}>휴대폰</button>}
+              {spots
+                .filter((s) =>
+                  room === 'gallery'
+                    ? ['albums', 'portraits'].includes(s.id)
+                    : !(room === 'lobby' && s.id === 'gallery'),
+                )
+                .map((s) => (
+                  <button
+                    key={s.id}
+                    onClick={() => open(s.id)}
+                    style={{ borderColor: members.find((m) => m.id === s.id)?.color }}
+                  >
+                    {s.id === 'delivery' ? s.title + ' ' + e.deliveries : s.title}
+                  </button>
+                ))}
+              {theme && <button onClick={() => show('portraits')}>다른 멤버의 방</button>}
+            </div>
+          </footer>
+          {panel && panel !== 'tv' && (
+            <div
+              className="hsVeil"
+              onClick={(ev) => {
+                if (ev.target === ev.currentTarget) back()
+              }}
+            >
+              <section key={panel} className="hsSheet">
+                <header>
+                  <b>{panel === 'options' ? '공간 설정' : title}</b>
+                  <button autoFocus onClick={back}>
+                    닫기 ×
+                  </button>
+                </header>
+                {panel !== 'guide' && panel !== 'tickets' && <Bookmark id={panel} />}
+                {panel === 'hunt' ? (
+                  <Hunt hunt={hunt} go={go} />
+                ) : panel === 'book' ? (
+                  <Book owner={q.get('owner')} />
+                ) : panel === 'capture' ? (
+                  <Capture source={snapshot.current} gallery={room === 'gallery'} />
+                ) : panel === 'stick' ? (
+                  <Controls />
+                ) : panel === 'options' ? (
+                  <>
+                    <div className="hsRow">
+                      <button
+                        aria-pressed={!high && !flat && mode === '3d'}
+                        onClick={() => {
+                          quality(false)
+                          setFlat(false)
+                        }}
+                      >
+                        3D 절약
+                      </button>
+                      <button
+                        aria-pressed={high && !flat && mode === '3d'}
+                        onClick={() => {
+                          quality(true)
+                          setFlat(false)
+                        }}
+                      >
+                        3D 선명
+                      </button>
+                      <button aria-pressed={mode === '2d'} onClick={() => setFlat(true)}>
+                        2D 안내
+                      </button>
+                    </div>
+                    <p>
+                      3D 선명은 주 조명의 그림자를 사용해요. 두 모드 모두 프레임 속도와 사용 시간에 맞춰
+                      해상도를 조절합니다.
+                    </p>
+                    <div className="hsRow">
+                      <button aria-pressed={debug} onClick={() => setDebug(!debug)}>
+                        성능 표시 {debug ? 'ON' : 'OFF'}
+                      </button>
+                      <button
+                        aria-pressed={audio}
+                        onClick={() => {
+                          soundPreference(!audio)
+                          setAudio(!audio)
+                        }}
+                      >
+                        공간 효과음 {audio ? 'ON' : 'OFF'}
+                      </button>
+                    </div>
+                    <p>
+                      왼쪽을 누른 채 움직여 걷고 오른쪽을 드래그해 둘러보세요. 바닥을 탭해도 이동해요.
+                      PC에서는 WASD와 방향키로 걷고 Shift로 달릴 수 있어요.
+                    </p>
+                    {debug && (
+                      <p>
+                        이동 중에는 3D FPS와 드로우콜을 표시해요. IDLE은 다시 그릴 필요가 없는 상태예요. MiB는
+                        장면 텍스처 추정량, T0~3은 이용 시간 단계예요. 3D 준비 시간은 모듈 요청부터 첫 프레임
+                        제출까지 측정해요. TV의 UI Hz는 브라우저의 화면 갱신 콜백 빈도예요. 영상 자체의 FPS는
+                        측정하지 않아요.
+                      </p>
+                    )}
+                  </>
+                ) : panel === 'seoul' ? (
+                  <SeoulView {...weather} />
+                ) : panel === 'creator' ? (
+                  <>
+                    <CreatorPhone />
+                    <Pocket open={open} />
+                  </>
+                ) : panel === 'tickets' ? (
+                  <>
+                    <Moments watch={(m) => open('arena', m)} />
+                    <RoomPanel panel="tickets" q={q} play={play} />
+                  </>
+                ) : panel === 'pulse' ? (
+                  <Suspense fallback={<p>기록을 확인하고 있어요.</p>}>
+                    <Readings play={play} />
+                  </Suspense>
+                ) : Object.hasOwn(exhibitsIndex, panel) ? (
+                  <ExhibitionGuide panel={panel} open={open} turn={turn} />
+                ) : isGallery ? (
+                  <Gallery panel={panel} open={open} play={play} />
+                ) : panel === 'journal' && theme ? (
+                  <Journal theme={theme} open={open} />
+                ) : theme ? (
+                  <Suite theme={theme} panel={panel} play={play} open={open} />
+                ) : panel === 'news' ? (
+                  <>
+                    <h2>{e.today} · 오늘의 소식</h2>
+                    {e.birthday && <p>{e.birthday.ko} 생일</p>}
+                    {e.events.map((x) => (
+                      <p key={x.id}>{x.title}</p>
+                    ))}
+                    <button
+                      onClick={() => {
+                        go('mine')
+                        show('rotation')
+                      }}
+                    >
+                      내 방 기념 액자
+                    </button>
+                  </>
+                ) : panel === 'delivery' || panel === 'drawer' ? (
+                  <Parcel drawer={panel === 'drawer'} />
+                ) : room === 'mine' && panel !== 'stick' ? (
+                  <RoomPanel panel={panel} q={q} play={play} />
+                ) : (
+                  <p>{title.includes('준비 중') ? title : title + ' · 준비 중'}</p>
+                )}
+              </section>
+            </div>
+          )}
+        </>
       )}
-    </>}
     </dialog>
   )
 }

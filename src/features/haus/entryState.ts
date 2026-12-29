@@ -8,6 +8,7 @@ export type HausEntryState = {
   signalHuntProgress: number
   currentTvChannelId: number
   rotationMemberId: string
+  again?: string
   lastVisitedAt: string
   day: string
 }
@@ -64,6 +65,7 @@ export function useEntry() {
   const deliveries = Number(e.pendingDeliveryCount ?? 1) || 0,
     progress = e.day === today ? Number(e.signalHuntProgress) || 0 : 0
   return {
+    again: typeof e.again === 'string' ? e.again : '',
     today,
     events,
     birthday,

@@ -1,3 +1,4 @@
+import { SeatPlan } from './SeatPlan'
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowLeft,
@@ -11,7 +12,10 @@ import {
   Minus,
 } from 'lucide-react'
 import { seats, moods, showDate, type StageOptions } from './arenaSeats'
-import { update, useHaus } from './store'
+import Moments from './Moments'
+import { kstDay } from '../../app/dates'
+import { type Moment, momentId, slips, findSpot, sight, clock } from './moments'
+import { commit, update, useHaus } from './store'
 import { members } from '../../data/catalog'
 import {
   Play,
@@ -32,9 +36,16 @@ const twoDigits = (n: number) => String(n).padStart(2, '0')
 const stamp = (n: number) => Math.floor(n / 60) + ':' + twoDigits(n % 60)
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9가-힣]/g, '')
 
-type Props = { exit: () => void; high: boolean; flat: boolean; debug: boolean }
+type Props = {
+  cancelRef: { current: null | (() => boolean) }
+  moment?: Moment
+  exit: () => void
+  high: boolean
+  flat: boolean
+  debug: boolean
+}
 type Sheet = 'ticket' | 'stage' | 'seat' | 'options' | ''
-export default function Arena({ exit, high, flat, debug }: Props) {
+export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Props) {
   const home = useHaus(),
     last = home.arena
   const [seat, place] = useState(
@@ -49,13 +60,60 @@ export default function Arena({ exit, high, flat, debug }: Props) {
   })
   const [query, search] = useState(''),
     [all, chain] = useState(false)
+  const [unique, skipCopies] = useState(false)
+  const [checks, setChecks] = useState(false)
+  const [ripple, reactToWave] = useState(false)
+  const [arrival, enter] = useState<number | null>(null)
+  const arriving = arrival !== null
   const [large, setLarge] = useState(false)
   const [zoom, setZoom] = useState(1)
   const [max, setMax] = useState(3)
   const [held, hold] = useState(last?.stick ?? true)
   const [clarity, selectClarity] = useState(last?.clarity ?? (high ? 'ultra' : 'auto'))
   const [sheet, open] = useState<Sheet>('ticket')
-  const play = useConcert(seat, !!sheet)
+  const pan = useRef({ x: 0, y: 0 })
+  const view = pan.current
+  const play = useConcert(seat, !!sheet, () => ({ ...view, zoom, cinema: large }))
+  const [receipt, report] = useState<{ text: string; undo?: () => void }>()
+  useEffect(() => {
+    if (!receipt) return
+    const t = setTimeout(() => report(undefined), 4800)
+    return () => clearTimeout(t)
+  }, [receipt])
+  function saveMoment() {
+    const seconds = play.capture()
+    if (!program || seconds == null || !Number.isFinite(seconds) || seconds < 0 || seconds >= 86400) {
+      report({ text: '재생 시각을 확인한 뒤 다시 눌러 주세요.' })
+      return
+    }
+    const m: Moment = {
+      video: id,
+      list: program.id,
+      seconds: Math.floor(seconds),
+      title: clip(id).title,
+      seat: seats[seat].name,
+      date: kstDay(),
+      when: Date.now(),
+      sight: { ...pan.current, zoom, cinema: large },
+    }
+    const same = (x: Moment) => momentId(m) === momentId(x)
+    const prev = slips(home).find(same)
+    m.pinned = prev?.pinned
+    const ok = commit((d) => ({ moments: [m, ...slips(d).filter((x) => !same(x))] }))
+    if (!ok) {
+      report({ text: '저장할 수 없어요. 기기 저장 공간을 확인해 주세요.' })
+      return
+    }
+    report({
+      text: clock(m.seconds) + (prev ? ' · 이 순간을 갱신했어요' : ' · 내 방에 남겼어요'),
+      undo: () => {
+        const ok = commit((d) => ({
+          moments: slips(d).flatMap((x) => (x === m ? (prev ? [prev] : []) : [x])),
+        }))
+        report(ok ? undefined : { text: '취소를 저장하지 못했어요.' })
+      },
+    })
+  }
   const { q, program, id, playing } = play
   const [two, setTwo] = useState(flat || !('WebGL2RenderingContext' in window))
   const [personal, setPersonal] = useState<File | null>(null)
@@ -68,7 +126,7 @@ export default function Arena({ exit, high, flat, debug }: Props) {
   const opening = useOpening(
     personal ? inMotion : playing,
     personal ? silent : play.muted,
-    !!play.unavailable,
+    !!play.unavailable || play.blocked,
     two,
   )
   const intro = opening.opened !== null
@@ -79,22 +137,53 @@ export default function Arena({ exit, high, flat, debug }: Props) {
   const number = q ? twoDigits(q.at + 1) : ''
   const label = personal?.name || (id ? clip(id).title : '')
   const ahead = q ? forward(q) : null
-  function launch(at = selection.opening, from = 0, restore = false) {
-    if (restore && pos)
-      place(
-        Math.max(
-          0,
-          seats.findIndex((v) => v.name === pos.seat),
-        ),
-      )
+  function launch(at = checks ? 0 : selection.opening, from = 0, restore = false) {
+    if (restore && pos && resume >= 0) {
+      replay({ ...pos, list: selection.id, title: clip(pos.video).title, date: '' })
+      return
+    }
+    pan.current = { x: 0, y: 0 }
     stopAll()
-    opening.begin(() => play.start(index, at, from, all), restore)
+    opening.begin(() => play.start(index, at, from, all, false, checks, unique), restore)
     open('')
     walk(false)
 
     search('')
   }
+  function replay(m: Moment) {
+    const ref = findSpot(m)
+    if (!ref) {
+      open('stage')
+      setNotice('기록한 영상을 찾을 수 없어요. 기록은 그대로 두었어요.')
+      return
+    }
+    stopAll()
+    const v = sight(m.sight)
+    pan.current = { x: v.x, y: v.y }
+    setZoom(v.zoom)
+    setLarge(v.cinema && !two)
+    place(
+      Math.max(
+        0,
+        seats.findIndex((s) => s.name === m.seat),
+      ),
+    )
+    choose(ref.list)
+    walk(false)
+    recenter((n) => n + 1)
+    search('')
+    open('')
+    play.start(ref.list, ref.at, m.seconds, all, true, checks, unique)
+  }
+  const jump = useRef(moment)
+  useEffect(() => {
+    if (jump.current) {
+      replay(jump.current)
+      jump.current = undefined
+    }
+  }, [])
   function stopAll() {
+    report(undefined)
     play.stop()
     own.current?.pause()
     setPersonal(null)
@@ -106,6 +195,7 @@ export default function Arena({ exit, high, flat, debug }: Props) {
   }
   function local(file: File) {
     stopAll()
+    pan.current = { x: 0, y: 0 }
     open('')
     walk(false)
     search('')
@@ -229,9 +319,19 @@ export default function Arena({ exit, high, flat, debug }: Props) {
   )
   const options = (
     <>
+      <div className="arChoiceLine">
+        <label>
+          <input type="checkbox" checked={checks} onChange={(e) => setChecks(e.target.checked)} />
+          사운드체크 포함
+        </label>
+        <label>
+          <input type="checkbox" checked={unique} onChange={(e) => skipCopies(e.target.checked)} />
+          같은 영상 건너뛰기
+        </label>
+      </div>
       <button className="arFull arAccent" onClick={() => launch()}>
         <Play size={15} fill="currentColor" />
-        오프닝부터 재생
+        {checks ? '사운드체크부터 재생' : '오프닝부터 재생'}
       </button>
       {pos && resume >= 0 && (
         <button className="arFull" onClick={() => launch(resume, pos.seconds, true)}>
@@ -253,11 +353,14 @@ export default function Arena({ exit, high, flat, debug }: Props) {
   const stick = members.find((m) => m.id === home.stick.colorMemberId)?.color || '#fff'
   const stage: StageOptions = {
     seat,
+    arrival,
+    ripple,
+    pan: pan.current,
     day,
     dim,
     clarity,
     zoom,
-    held,
+    held: held && !arriving,
     mood,
     free,
     media,
@@ -316,6 +419,7 @@ export default function Arena({ exit, high, flat, debug }: Props) {
     if (q && !sheet) choose(q.list)
   }, [q, sheet])
   function sit(i: number) {
+    pan.current = { x: 0, y: 0 }
     if (media) setLarge(false)
     place(i)
     setZoom(1)
@@ -324,10 +428,59 @@ export default function Arena({ exit, high, flat, debug }: Props) {
     recenter((n) => n + 1)
     open('')
   }
+  function finishWalk() {
+    enter(null)
+    opening.cancel()
+  }
+  function walkIn() {
+    sit(0)
+    if (two || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    opening.approach()
+    enter(performance.now())
+  }
+  useEffect(() => {
+    if (arrival === null) return
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    if (two || reduced.matches) {
+      finishWalk()
+      return
+    }
+    const hidden = () => {
+      if (document.hidden || reduced.matches) finishWalk()
+    }
+    document.addEventListener('visibilitychange', hidden)
+    reduced.addEventListener('change', hidden)
+    const sound = window.setTimeout(opening.throughDoor, Math.max(0, arrival + 4410 - performance.now()))
+    const end = window.setTimeout(finishWalk, Math.max(0, arrival + 10000 - performance.now()))
+    return () => {
+      clearTimeout(sound)
+      clearTimeout(end)
+      reduced.removeEventListener('change', hidden)
+      document.removeEventListener('visibilitychange', hidden)
+    }
+  }, [arrival, two])
+  const corridor = !media && !two && !matchMedia('(prefers-reduced-motion: reduce)').matches && (
+    <button className="arFull arWalk" onClick={walkIn} disabled={!ready}>
+      <span> B2 입장 통로</span>
+      <small>{ready ? 'GATE 1　/　10초　›' : '3D 준비 중'}</small>
+    </button>
+  )
   function closeSheet() {
     if (q) choose(q.list)
     open('')
   }
+  useEffect(() => {
+    cancelRef.current = () => {
+      if (arriving) finishWalk()
+      else if (intro) opening.cancel()
+      else if (sheet) closeSheet()
+      else return false
+      return true
+    }
+    return () => {
+      cancelRef.current = null
+    }
+  })
   const seatName = free ? '자유 관람' : seats[seat].text
   const head =
     sheet === 'ticket'
@@ -349,6 +502,12 @@ export default function Arena({ exit, high, flat, debug }: Props) {
       className="ar"
       aria-label="WAV ARENA"
       onKeyDown={(e) => {
+        if (e.key === 'Escape' && arriving) {
+          e.preventDefault()
+          e.stopPropagation()
+          finishWalk()
+          return
+        }
         if (e.key === 'Escape' && intro) {
           e.preventDefault()
           e.stopPropagation()
@@ -369,7 +528,7 @@ export default function Arena({ exit, high, flat, debug }: Props) {
         <strong>
           WAV <i>Arena</i>
         </strong>
-        <button disabled={intro} onClick={() => open('options')}>
+        <button disabled={intro || arriving} onClick={() => open('options')}>
           <SlidersHorizontal size={16} /> 설정
         </button>
       </div>
@@ -395,7 +554,7 @@ export default function Arena({ exit, high, flat, debug }: Props) {
             </div>
           )
         )}
-        {!two && !sheet && !intro && (!media || !large) && (
+        {!two && !sheet && !intro && !arriving && (!media || !large) && (
           <div className="arCorner">
             <div className="arLens" role="group" aria-label="시야 확대">
               <button
@@ -434,7 +593,15 @@ export default function Arena({ exit, high, flat, debug }: Props) {
         inert={!!sheet}
         aria-hidden={sheet ? true : undefined}
       >
-        {intro ? (
+        {arriving ? (
+          <div className="arNow arArrival">
+            <div role="status">
+              <small>GATE 1　 /　 DAY {day}</small>
+              <b>2층 B2구역 · 171번</b>
+            </div>
+            <button onClick={finishWalk}>좌석으로 건너뛰기</button>
+          </div>
+        ) : intro ? (
           <div className="arNow arOpening">
             <div role="status">
               <small>ANDLESS　/　SEOUL</small>
@@ -453,6 +620,11 @@ export default function Arena({ exit, high, flat, debug }: Props) {
             {play.message && !play.unavailable && (
               <div role="status" className="arNotice">
                 {play.message}
+                {play.blocked && (
+                  <button className="arRetry" onClick={play.toggle}>
+                    재생하기
+                  </button>
+                )}
                 <button aria-label="안내 닫기" onClick={play.dismiss}>
                   <X size={14} />
                 </button>
@@ -462,9 +634,32 @@ export default function Arena({ exit, high, flat, debug }: Props) {
               <div role="alert" className="arNotice">
                 {play.unavailable}
                 <button onClick={play.retry}>재시도</button>
+                <button
+                  onClick={() => {
+                    browse('stage')
+                    search(clip(id).title)
+                  }}
+                >
+                  다른 앵글 찾기
+                </button>
+                {ahead && <button onClick={play.next}>다음 무대</button>}
                 <a target="_blank" rel="noopener noreferrer" href={'https://www.youtube.com/watch?v=' + id}>
                   원본 ↗
                 </a>
+              </div>
+            )}
+            {q && (
+              <div className="arSave" role="status">
+                {receipt ? (
+                  <>
+                    {receipt.text}
+                    {receipt.undo && <button onClick={receipt.undo}>취소</button>}
+                  </>
+                ) : (
+                  <button disabled={!play.canCapture} onClick={saveMoment}>
+                    <Ticket size={16} />이 순간 남기기
+                  </button>
+                )}
               </div>
             )}
             <div className="arNow">
@@ -603,9 +798,16 @@ export default function Arena({ exit, high, flat, debug }: Props) {
                     <small>FAN MADE</small>
                   </div>
                 </div>
+                {corridor}
+                <div className="arBar">
+                  <button onClick={() => open('seat')}>좌석도 보기</button>
+                  <button onClick={closeSheet}>이 자리에서 관람</button>
+                </div>
                 {scope}
                 <div className="arRow">
-                  <span className="arChoice">{all ? '목록별 중복 영상 포함' : '선택한 목록만 재생'}</span>
+                  <span className="arChoice">
+                    {all ? (unique ? '같은 ID 한 번씩' : '원본 순서로 연속 재생') : '선택한 목록만 재생'}
+                  </span>
                   {cycle}
                 </div>
                 <div className="arRow">
@@ -618,12 +820,13 @@ export default function Arena({ exit, high, flat, debug }: Props) {
                     <ListMusic size={16} />
                     무대 선택
                   </button>
-                  <button onClick={closeSheet}>이 자리에서 관람</button>
                 </div>
+                <Moments watch={replay} />
                 <small className="arCredit">THE IDOL × Nikon　/　YouTube · 광고가 나올 수 있어요.</small>
               </>
             ) : sheet === 'stage' ? (
               <>
+                {notice && <p role="status">{notice}</p>}
                 {scope}
                 <div className="arRow">
                   <a href={listUrl(index)} target="_blank" rel="noopener noreferrer">
@@ -633,8 +836,8 @@ export default function Arena({ exit, high, flat, debug }: Props) {
                 </div>
                 <p>
                   {all
-                    ? '선택한 목록부터 네 목록을 한 바퀴 재생해요. 각 목록의 오프닝부터 시작하고 겹치는 영상도 다시 나와요.'
-                    : '이 목록만 순서대로 재생해요. 사운드체크는 아래에서 따로 고를 수 있어요.'}
+                    ? '선택한 목록부터 네 목록을 한 바퀴 돌아요. 중복 제외를 켜도 같은 곡의 다른 앵글은 남겨요.'
+                    : '한 목록을 순서대로 재생해요. 아래에서 곡을 고르면 그 지점부터 시작해요.'}
                 </p>
                 {all && (
                   <div className="arFlow">
@@ -715,7 +918,12 @@ export default function Arena({ exit, high, flat, debug }: Props) {
               </>
             ) : sheet === 'seat' ? (
               <>
-                <p>좌석 도면을 참고해 만든 가상 시야예요. 실제 171번의 높이와 각도는 다를 수 있어요.</p>
+                <SeatPlan active={free ? -1 : seat} sit={sit} />
+                <small>
+                  회색 구역과 G1~G8은 장충체육관 도면을 참고했어요. 다섯 관람 위치와 입장 경로는 사진을
+                  바탕으로 구성한 가상 시야예요.
+                </small>
+                {corridor}
                 {seats.map((s, i) => (
                   <button
                     className="arFull"
@@ -755,6 +963,14 @@ export default function Arena({ exit, high, flat, debug }: Props) {
             ) : (
               <>
                 <div className="arBar">{soundSwitch}</div>
+                {!two && (
+                  <button className="arFull" aria-pressed={ripple} onClick={() => reactToWave(!ripple)}>
+                    객석 파도 응원 · 가상 연출 {ripple ? 'ON' : 'OFF'}
+                  </button>
+                )}
+                {!two && ripple && (
+                  <p>응원봉을 흔들면 무대 앞줄부터 차례로 빛이 번져요. 모션 감소 설정에서는 정지해요.</p>
+                )}
                 <div className="arBar">
                   {moods.map((m, i) => (
                     <button key={m} aria-pressed={mood === i} onClick={() => setMood(i)}>
