@@ -128,7 +128,7 @@
         "S04"
       ],
       "date": "2026-12-24",
-      "title": "[ENG] 나랑 데이트 할래요?",
+      "title": "[ENG] 무리하는 김채연",
       "kind": "official",
       "official": false
     },
@@ -1896,6 +1896,14 @@
       "host": "Sony Music Japan",
       "kind": "meet",
       "source": "https://www.sonymusic.co.jp/artist/tripleS/info/589253",
+      "cancelled": false
+    },
+    {
+      "key": "jump-1034418",
+      "date": "2027-01-05",
+      "host": "JUMP UP",
+      "kind": "call",
+      "source": "https://jumpupent.com/board/free/read.html?board_no=5&no=1034418",
       "cancelled": false
     },
     {
