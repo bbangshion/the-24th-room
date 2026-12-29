@@ -1,9 +1,3 @@
-.hs .hsLens {
-  display: block;
-  width: 100%;
-  height: auto;
-  color: var(--light);
-}
 .hsPrism {
   filter: brightness(var(--shine, 1));
   transition: filter 0.1s linear;
@@ -25,19 +19,6 @@
   right: 4%;
   bottom: 5%;
   width: clamp(44px, 7dvh, 78px);
-}
-.hs .hsStickCase {
-  display: grid;
-  grid-template-columns: clamp(72px, 20vw, 112px) 1fr;
-  gap: 20px;
-  align-items: center;
-  padding: 12px 4px;
-  margin-bottom: 12px;
-  border-bottom: 1px solid #99826650;
-}
-.hs .hsStickCase h2 {
-  font: 22px var(--serif);
-  color: #ffecd1;
 }
 .hs .hsSwatches {
   display: grid;
@@ -75,5 +56,150 @@
   }
   70% {
     transform: rotate(-1deg) translateY(-4px);
+  }
+}
+.hs .hsLensFallback {
+  display: block;
+  height: 100%;
+  width: 100%;
+  color: var(--light);
+}
+.hs .hsObject {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  pointer-events: none;
+}
+.hs .hsObject canvas,
+.hs .hsObject svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: none;
+  border-radius: 0;
+  margin: 0;
+}
+.hs .hsObject[data-model='2d'] canvas {
+  visibility: hidden;
+}
+.hs .hsWand .hsObject {
+  height: auto;
+  aspect-ratio: 0.48;
+}
+.hs .hsStickCase {
+  display: block;
+  padding: 0 0 8px;
+  margin-bottom: 10px;
+}
+.hs .hsProduct {
+  margin-bottom: 14px;
+}
+.hs .hsTurn {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  border-radius: 10px;
+  height: clamp(255px, 39dvh, 435px);
+  background: radial-gradient(ellipse at 52% 43%, #fffefa 0%, #ebe9e4 61%, #d2d1cf);
+  color: #24242a;
+}
+.hs .hsTurn:active {
+  cursor: grabbing;
+}
+.hs .hsTurn:focus-visible {
+  outline: 2px solid #d6ab78;
+  outline-offset: 2px;
+}
+.hs .hsTurn::before {
+  content: '';
+  position: absolute;
+  inset: 92% 38% 1%;
+  background: radial-gradient(ellipse, #241d1650, transparent 65%);
+}
+.hs .hsProduct[data-on='true'] .hsTurn {
+  background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--light) 24%, #28282b), #14151a 68%);
+  color: #eee9e2;
+}
+.hs .hsStudioCaption,
+.hs .hsChip,
+.hs .hsStudioIndex {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  font: 600 10px/1.5 var(--sans);
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+.hs .hsStudioCaption {
+  top: 15px;
+  left: 16px;
+}
+.hs .hsStudioCaption b {
+  font: bold 18px/1.4 Arial;
+  letter-spacing: -0.04em;
+}
+.hs .hsStudioCaption span {
+  font-size: 8px;
+}
+.hs .hsChip {
+  bottom: 14px;
+  left: 15px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.hs .hsChip i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 6px;
+  box-shadow: 0 0 0 1px #0002;
+}
+.hs .hsStudioIndex {
+  bottom: 14px;
+  right: 15px;
+}
+.hs .hsTurn .hsObject {
+  filter: drop-shadow(4px 6px 5px #26211b23);
+}
+.hs .hsTurn .hsObject svg {
+  max-width: 46%;
+  margin: auto;
+}
+.hs .hsModelActions {
+  display: grid;
+  grid-template-columns: 0.74fr 1fr 1fr;
+  gap: 6px;
+  margin: 10px 0 7px;
+}
+.hs .hsModelActions button {
+  min-height: 44px;
+  padding: 5px 6px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.hs .hsStickCase h2 {
+  margin: 5px 0;
+  font: 600 19px var(--sans);
+}
+.hs .hsProduct small {
+  display: block;
+  font-size: 11px;
+  color: #c4baad;
+  line-height: 1.65;
+}
+@media (max-width: 475px) {
+  .hs .hsProduct[data-close='true'] .hsStudioCaption {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs .hsWand {
+    animation: none;
   }
 }

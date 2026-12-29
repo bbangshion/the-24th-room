@@ -15,7 +15,7 @@ function Lens() {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '')
   const paint = (name: string) => 'url(#' + id + name + ')'
   return (
-    <svg aria-hidden viewBox="0 0 136 284" className="hsLens">
+    <svg aria-hidden viewBox="0 0 136 284" className="hsLensFallback">
       <defs>
         <linearGradient id={id + 'body'}>
           {['#0b0a0b', '#242426', '#494748', '#282729', '#141316', '#111114', '#252528', '#080809'].map(
@@ -78,15 +78,148 @@ function Lens() {
     </svg>
   )
 }
+type DrawProps = { color: string; power: number; angle: number; close: boolean; held?: boolean }
+function Turntable(p: DrawProps & { onMode?: (ready: boolean) => void }) {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const [real, setReal] = useState(false)
+  const ref = useRef(p)
+  const draw = useRef<() => void>(() => {})
+  useEffect(() => {
+    ref.current = p
+    draw.current()
+  }, [p.color, p.power, p.angle, p.close, p.held])
+  useEffect(() => {
+    const el = canvas.current!
+    if (!('WebGL2RenderingContext' in window) || el.closest('.hs')?.querySelector('.hsFlat:not([aria-busy])'))
+      return
+    let off = false,
+      raf = 0,
+      studio: ReturnType<typeof import('./stickStudio').connect> | undefined
+    const cancel = () => {
+      cancelAnimationFrame(raf)
+      studio?.release()
+      studio = undefined
+    }
+    const fail = () => {
+      cancel()
+      if (!off) {
+        setReal(false)
+        ref.current.onMode?.(false)
+      }
+    }
+    const queue = () => {
+      if (!studio || raf || off || document.hidden) return
+      raf = requestAnimationFrame(() => {
+        raf = 0
+        const v = ref.current
+        if (!studio || off || !el.clientWidth || !el.clientHeight) return
+        try {
+          studio.draw(el, v.color, v.power, v.angle, v.close, !!v.held)
+          setReal(true)
+          v.onMode?.(true)
+        } catch {
+          fail()
+        }
+      })
+    }
+    draw.current = queue
+    const resize = new ResizeObserver(queue)
+    resize.observe(el)
+    document.addEventListener('visibilitychange', queue)
+    void import('./stickStudio')
+      .then((module) => {
+        if (!off) {
+          studio = module.connect()
+          queue()
+        }
+      })
+      .catch(fail)
+    return () => {
+      off = true
+      draw.current = () => {}
+      resize.disconnect()
+      document.removeEventListener('visibilitychange', queue)
+      cancel()
+    }
+  }, [])
+  return (
+    <div className="hsObject" data-model={real ? '3d' : '2d'}>
+      <canvas className={real ? 'hsPrism' : undefined} aria-hidden="true" ref={canvas} />
+      {!real && <Lens />}
+    </div>
+  )
+}
+function Showcase({ color, member, name }: { color: string; member: string; name: string }) {
+  const [power, light] = useState(false)
+  const [close, zoom] = useState(false)
+  const [angle, turn] = useState(0)
+  const [real, mode] = useState(false)
+  const start = useRef<{ x: number; angle: number; id: number } | null>(null)
+  return (
+    <section className="hsProduct" data-on={power} data-close={close} aria-label="응원봉 상세 보기">
+      <div
+        className="hsTurn"
+        role={real ? 'slider' : 'img'}
+        aria-label={real ? '응원봉 회전' : '응원봉 정면'}
+        tabIndex={real ? 0 : -1}
+        aria-valuenow={real ? Math.round(((((angle * 180) / Math.PI) % 360) + 360) % 360) : undefined}
+        aria-valuemin={real ? 0 : undefined}
+        aria-valuemax={real ? 360 : undefined}
+        onKeyDown={(e) => {
+          if (real && ['ArrowLeft', 'ArrowRight', 'Home'].includes(e.key)) {
+            e.preventDefault()
+            turn(e.key === 'Home' ? 0 : angle + ((e.key === 'ArrowLeft' ? -1 : 1) * Math.PI) / 12)
+          }
+        }}
+        onPointerDown={(e) => {
+          if (!real || start.current) return
+          e.currentTarget.setPointerCapture(e.pointerId)
+          start.current = { x: e.clientX, angle, id: e.pointerId }
+        }}
+        onPointerMove={(e) => {
+          const a = start.current
+          if (a?.id === e.pointerId)
+            turn(a.angle + ((e.clientX - a.x) * Math.PI * 2) / e.currentTarget.clientWidth)
+        }}
+        onLostPointerCapture={() => (start.current = null)}
+        onPointerCancel={() => (start.current = null)}
+        onDoubleClick={() => turn(0)}
+      >
+        <div className="hsStudioCaption">
+          <b>tripleS</b> <span>LIGHT STICK</span>
+        </div>
+        <Turntable color={color} power={power ? 1 : 0} angle={angle} close={close} onMode={mode} />
+        <span className="hsStudioIndex">{real ? '360°' : '2D'}</span>
+        <span className="hsChip">
+          <i style={{ background: color }} />
+          {member}　{name}
+        </span>
+      </div>
+      <div className="hsModelActions">
+        <button disabled={!real} onClick={() => turn(0)}>
+          정면
+        </button>
+        <button disabled={!real} aria-pressed={close} onClick={() => zoom(!close)}>
+          {close ? '전체 보기' : '헤드 확대'}
+        </button>
+        <button disabled={!real} aria-pressed={power} onClick={() => light(!power)}>
+          {power ? '조명 끄기' : '조명 켜기'}
+        </button>
+      </div>
+      {real && <small>좌우로 돌려 보세요. 조명은 여기에서만 미리 볼 수 있어요.</small>}
+    </section>
+  )
+}
+
 export function Controls() {
   const { stick: s } = useHaus()
   const current = members.find((m) => m.id === s.colorMemberId) ?? members[0]
   return (
     <>
       <div className="hsStickCase" data-skin={s.skinId} style={{ '--light': current.color } as CSSProperties}>
-        <Lens />
+        <Showcase color={current.color} member={current.id} name={current.ko} />
         <div>
-          <small>tripleS　 /　 HAUS STICK</small>
+          <small>HAUS　 /　 응원봉 색상</small>
           <h2>
             {current.id}　{current.ko}
           </h2>
@@ -151,6 +284,7 @@ export function Stick({
     ref = useRef<HTMLDivElement>(null)
   const feed = useFeed('latest').value
   const [drift, set] = useState<number | null>(null)
+  const [flash, setFlash] = useState(false)
   const color = members.find((m) => m.id === (member || stick.colorMemberId))?.color || '#fff0bb'
   useEffect(() => {
     if (!stick.held) return
@@ -185,6 +319,7 @@ export function Stick({
       const power =
         event || chant ? 1.75 : playing && !reduce ? 1 + 0.3 * Math.sin((phase * 2 * Math.PI) / beat) : 1
       const light = event?.hex ?? (chant ? '#ffffff' : color)
+      setFlash(!!event || !!chant)
       const shine = power.toFixed(2)
       if (previousShine !== shine) el!.style.setProperty('--shine', (previousShine = shine))
       if (previousLight !== light) el!.style.setProperty('--light', (previousLight = light))
@@ -202,7 +337,7 @@ export function Stick({
       ref={ref}
       style={{ '--light': color } as CSSProperties}
     >
-      <Lens />
+      <Turntable held color={flash ? '#ffffff' : color} angle={-0.17} power={0.91} close={false} />
     </div>
   )
 }

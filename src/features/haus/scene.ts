@@ -3,6 +3,7 @@ import { latch } from './sunroom'
 import * as T from 'three'
 import { type Room } from './plan'
 import { suites } from './MemberSuite'
+import { lightstick, baseY } from './lightstickModel'
 import { decorate } from './interior'
 import { Surfaces } from './surfaces'
 import { bounds, damp, ease, input, limit, walkSpeed, type Point } from './motion'
@@ -238,8 +239,10 @@ export function mount(
       needs = true
     }
   }
+  let displayStick: ReturnType<typeof lightstick> | undefined
   function replace(data: SceneData, again = false) {
     if (world) {
+      displayStick?.root.removeFromParent()
       scene.remove(world.b.root)
       world.b.dispose()
       world = undefined
@@ -249,6 +252,11 @@ export function mount(
     active = data
     const { b, dims, hall } = world
     scene.add(b.root)
+    if (b.hits.some((h) => h.id === 'stick')) {
+      displayStick ??= lightstick()
+      displayStick.root.position.y = -baseY
+      b.stand.add(displayStick.root)
+    }
     const [x, z, yaw, pitch] = dims.eye
     collision = bounds(dims.width, dims.depth, b.obstacles)
     if (!again) {
@@ -602,7 +610,7 @@ export function mount(
     }
     world.b.stand.visible = !pending.effects.held
     world.b.display.visible = !seated || !!cameraMove
-    world.b.mat.tint('wand', target.set(pending.effects.stickColor))
+    displayStick?.set(pending.effects.stickColor, 0.28, active.day ? 0.94 : 0.61)
     world.b.mat.tint('tvLight', ambient)
     clearTimeout(roadTimer)
     if (!reduced.matches) {
@@ -791,6 +799,7 @@ export function mount(
     control.dispose()
     document.removeEventListener('visibilitychange', visibility)
     canvas.removeEventListener('webglcontextlost', error)
+    displayStick?.dispose()
     world?.b.dispose()
     finishes.dispose()
     world = undefined

@@ -216,20 +216,7 @@ export function decorate(data: SceneData, finishes: Surfaces) {
       b.hit('stick', X, Y + 0.189, Z, 0.21, 0.46, 0.22)
       b.lathe(X, Y + 0.024, Z, 0.083, 0.048, walnut, 'timber', 0.84)
       b.lathe(X, Y + 0.057, Z, 0.042, 0.024, bronze, 'brass')
-      b.inGroup(b.stand, () => {
-        b.lathe(X, Y + 0.171, Z, 0.016, 0.218, '#19181a', 'matte', 1.4)
-        b.lathe(X, Y + 0.282, Z, 0.024, 0.014, '#d5d1cb', 'brass')
-        b.box(X, Y + 0.246, Z + 0.022, 0.008, 0.01, 0.003, '#d4d0ce', 'brass')
-        for (const d of [-1, 1])
-          b.at({ x: X + d * 0.015, y: Y + 0.335, z: Z + d * 0.006, rz: Math.PI / 4 }, () => {
-            for (const s of [-1, 1])
-              for (const rz of [0, half])
-                b.at({ rz }, () => {
-                  b.box(s * 0.036, 0, 0, 0.01, 0.082, 0.012, '#d7d6cf', 'brass')
-                  b.box(s * 0.036, 0, 0.007, 0.006, 0.078, 0.003, '#fff', 'wand')
-                })
-          })
-      })
+      b.stand.position.set(X,Y+.062,Z)
     }
     if (!theme && (room === 'mine' || room === 'lounge')) {
       const entry = spots.find((s) => s.id === 'lobby')!
