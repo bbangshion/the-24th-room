@@ -1,321 +1,48 @@
-name: WAV15 Base Auto v5.1
+name: WAV15 Base Auto v6.0
 on:
   push:
     branches: [main]
     paths: ['.github/workflows/wav15-base-recovery.yml']
   schedule:
-    - cron: '3-58/5 * * * *'
+    - cron: '4,14,24,34,44,54 * * * *'
   workflow_dispatch:
     inputs:
       mode:
-        description: 'auto 자동 수집 · repair 복구 · audit 읽기 전용 · screen 화면 패치 재시도'
+        description: 'auto 자동 수집 · audit 조회 · repair 설치 복구 · pause 추가 작업 중지 · resume 재개 · screen 화면만 재적용'
         type: choice
-        options: [auto, repair, audit, screen]
+        options: [auto, audit, repair, pause, resume, screen]
         default: auto
-  workflow_run:
-    workflows: ['THE 24TH PLATFORM · v15 Sync and Publish']
-    types: [completed]
-    branches: [main]
-
 permissions:
   contents: read
 jobs:
   monitor:
     if: >-
       github.repository == 'bbangshion/the-24th-room' && github.ref == 'refs/heads/main' &&
-      inputs.mode != 'screen' && (vars.WAV15_BASE_PAUSE != 'true' || inputs.mode == 'audit') &&
-      (github.event_name != 'workflow_run' || (github.event.workflow_run.head_repository.full_name == github.repository &&
-      github.event.workflow_run.conclusion == 'success'))
+      inputs.mode != 'screen' && (vars.WAV15_BASE_PAUSE != 'true' || inputs.mode == 'audit' || inputs.mode == 'pause')
     runs-on: ubuntu-latest
     concurrency:
       group: wav15-base-rescue
       cancel-in-progress: false
-    timeout-minutes: 140
-    outputs:
-      state: ${{ steps.collect.outputs.state }}
-      lag: ${{ steps.collect.outputs.lag }}
-    env:
-      MODE: ${{ inputs.mode || 'auto' }}
+    timeout-minutes: 23
     steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: supabase/functions/objekt-sync
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
-      - name: Check last confirmed readings
-        id: health
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Prepare Base queue and verify the existing decoder
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/wav-base"
           cd "$RUNNER_TEMP/wav-base"
-          cat > guard.mjs <<'__PAYLOAD__'
-          import {appendFileSync} from 'node:fs'
-          const base='https://nlhikxosqzgtypfqlsbd.supabase.co/functions/v1/'
-          const line=v=>{console.log(v);if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,v+'\n\n')}
-          async function read(path){
-           const r=await fetch(base+path,{headers:{accept:'application/json','cache-control':'no-cache'},redirect:'error',signal:AbortSignal.timeout(12000)})
-           if(!r.ok)throw Error('HTTP '+r.status)
-           return r.json()
-          }
-          let health
-          try{health=await read('objekt-sync')}catch{line('Base 상태 API 응답 없음 · DB 변경 없이 중단');process.exit(1)}
-          if(health.chain!=='base'||!['delayed','live','retrying','warming_up'].includes(health.status)||!Number.isSafeInteger(Date.parse(health.observedThrough))||
-            ![null,'metadata','delayed','rpc','limit'].includes(health.issue)){
-           line('Base 설정, 기록 또는 스키마 확인 필요 · DB 변경 없이 중단')
-           process.exit(1)
-          }
-          const lag=Math.floor((Date.now()-Date.parse(health.observedThrough))/60000)
-          const kst=ms=>Number.isFinite(ms)?new Date(ms+32400000).toISOString().slice(0,19).replace('T',' ')+' KST':'확인 불가'
-          line('### WAV15 · Base')
-          line('수집 기준 '+kst(Date.parse(health.observedThrough))+' · 지연 '+lag+'분 · '+(health.issue??health.status))
-          if(lag<0)process.exit(1)
-          // Stay for a verification window even if a single reading is fresh.
-          const recover=['repair','auto'].includes(process.env.MODE)
-          if(process.env.GITHUB_OUTPUT)appendFileSync(process.env.GITHUB_OUTPUT,'needed='+recover+'\n')
-          if(recover){
-           line('최근 지점 검증 후 자동 관찰 · 원래 수집기가 정상 진행하면 대기 해제')
-           process.exit(0)
-          }
-          const feeds=await Promise.allSettled(['super-task?view=market','archive-pulse','objekt-sync?view=recent'].map(read))
-          const [m,p,r]=feeds.map(x=>x.value)
-          line('유통 '+kst(m?.through)+' · 최근 카드 '+kst(Date.parse(r?.through)))
-          line('5분 집계 '+kst(Date.parse(p?.objekt?.through)))
-          if(process.env.MODE==='audit')process.exit(0)
-          const now=Date.now(), delay=v=>Number.isFinite(v)&&v<=now+60000?Math.floor((now-v)/60000):Infinity
-          if(lag>=4||delay(m?.through)>=5||delay(Date.parse(r?.through))>=5||
-             delay(Date.parse(p?.objekt?.through))>=11||health.partialBlock||health.status!=='live'){
-           line('공개 집계가 아직 정상 범위에 들지 않았습니다. 세 피드의 지연을 확인하세요.')
-           process.exit(1)
-          }
-          line('수집기와 세 공개 피드의 갱신을 확인했습니다.')
-          __PAYLOAD__
-          node guard.mjs || { sleep 12; node guard.mjs; }
-      - uses: actions/checkout@v6
-        if: steps.health.outputs.needed == 'true' || inputs.mode == 'audit'
-        with:
-          persist-credentials: false
-          sparse-checkout: supabase/functions/objekt-sync
-      - uses: actions/setup-python@v6
-        if: steps.health.outputs.needed == 'true' || inputs.mode == 'audit'
-        with:
-          python-version: '3.12'
-      - name: Verify WAV15 code and prepare the same DB driver as B2
-        if: steps.health.outputs.needed == 'true' || inputs.mode == 'audit'
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP/wav-base"
           python -m pip install --disable-pip-version-check --only-binary=:all: 'psycopg[binary]==3.3.11'
-          cat > stage.mjs <<'__PAYLOAD__'
-          import {readFileSync, writeFileSync} from 'node:fs'
-          import {createHash} from 'node:crypto'
-          // Reuse the exact deployed-format decoder, counters, history and continuity checks.
-          let raw=readFileSync('supabase/functions/objekt-sync/index.ts','utf8')
-          const sha=()=>createHash('sha256').update(raw).digest('hex')
-          if(sha()==='0e5f6c67f555441cc6a85d5e614ce703544cbdd0fd55057d9aa0fd2e3f614dbd'){
-           raw=raw.replace('      if(when>=until-3800)return','      // Leave enough budget for one slow canonical metadata response.\n      // A timeout must not advance the verified cursor past an unknown token.\n      if(when>=until-13000)return').replace('error||Date.now()>=until-3200','error||Date.now()>=until-12500').replace('Math.min(5000,until-Date.now())','Math.min(12000,until-Date.now())')
-          }
-          if(sha()!=='b9326b99e4e80950b024d79199f91c59456639d622659b94d4926876cd23423d')throw Error('Unexpected collector. Review recovery version.')
-          // Only metadata hydration changes. Keep the repository's safe chain checks,
-          // prefix/anchor logic, market counters, boundaries and publisher.
-          const key='const {known,additions,error}=await getEntries(page,db,reader,until,135)'
-          if(raw.split(key).length!==2)throw Error('Expected a single metadata step')
-          raw=raw.replace(key,"const {known,additions,error}=await db('hydrate',{ids:[...new Set(page.filter(r=>r.metric).map(r=>r.token))],until})")
-          // A valid boundary before a failed lookup is still publishable. Never count
-          // an unresolved token. apply() stops at the very first missing entry.
-          if(raw.split('if(!error&&point&&').length!==2)throw Error('Unexpected boundary')
-          raw=raw.replace('if(!error&&point&&','if(point&&')
-          writeFileSync(new URL('./observer.mts',import.meta.url),raw+'\nexport {batch,metadataBase,validCheckpoint,json as readJSON,validCard}\n')
-          __PAYLOAD__
-          cat > hydrate.mjs <<'__PAYLOAD__'
-          // One cooperative queue for the lifetime of this runner. No speculative
-          // writes, no inference from adjacent token numbers, no alternate origins.
-          import {metadataBase,parseCard,readJSON,validCard} from './observer.mts'
-          const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
-          function fault(code){return Object.assign(new Error(code),{code})}
-          const idOK=id=>typeof id==='string'&&/^[1-9]\d{0,17}$/.test(id)
-          export class Queue {
-            constructor(reader=fetch){
-              this.reader=reader
-              this.items=new Map()
-              this.inflight=new Set()
-              this.pending=[]
-              this.lastStart=0
-              this.width=8
-              this.interval=100
-              this.ok=0
-              this.blocked=0
-              this.since=0
-              this.stats={verified:0,miss:0,limited:0,hits:0}
-            }
-            pump(){
-              if(this.timer||!this.pending.length||this.inflight.size>=this.width||Date.now()<this.blocked)return
-              const wait=this.lastStart+this.interval-Date.now()
-              if(wait>0){
-                this.timer=setTimeout(()=>{this.timer=null;this.pump()},wait)
-                return
-              }
-              const id=this.pending.shift()
-              if(this.inflight.has(id)||this.items.has(id))return this.pump()
-              this.lastStart=Date.now()
-              this.inflight.add(id)
-              this.read(id).finally(()=>{this.inflight.delete(id);this.pump()})
-              this.pump()
-            }
-            async read(id){
-              try{
-                const get=async(url,opts)=>{
-                  let response
-                  for(let attempt=0;attempt<2;attempt++){
-                    try{
-                      response=await this.reader(url,opts)
-                      if(attempt||![408,500,502,503,504].includes(response.status)||response.headers.has('retry-after'))break
-                      await response.body?.cancel().catch(()=>{})
-                    }catch(err){
-                      if(attempt||opts.signal.aborted||this.denied||Date.now()<this.blocked)throw err
-                    }
-                    await sleep(650+Math.floor(Math.random()*350))
-                    if(opts.signal.aborted||this.denied||Date.now()<this.blocked)throw fault('metadata')
-                  }
-                  if(response.status===429||response.status>=500&&response.headers.has('retry-after')){
-                    const raw=response.headers.get('retry-after')
-                    const secs=/^\d{1,7}$/.test(raw)?Number(raw):(Date.parse(raw)-Date.now())/1000
-                    this.pause(Math.max(60,Number.isFinite(secs)?secs:60))
-                  }else if(response.status===401||response.status===403){
-                    this.denied=true;this.pending=[]
-                  }
-                  return response
-                }
-                const raw=await readJSON(get,metadataBase+id,{headers:{accept:'application/json'}},48000,14500,'metadata')
-                if(typeof raw?.name!=='string'||!raw.name.endsWith(' #'+id))throw fault('metadata')
-                const card=parseCard(raw,id)
-                if(!validCard(card))throw fault('metadata')
-                this.items.set(id,card)
-                if(this.items.size>3000)this.items.delete(this.items.keys().next().value)
-                this.stats.verified++
-                if(++this.ok>=40&&!this.denied&&Date.now()>=this.blocked){
-                  this.width=Math.min(14,this.width+1)
-                  this.interval=Math.max(85,this.interval-5)
-                  this.ok=0
-                }
-              }catch(e){
-                this.stats.miss++
-                this.ok=0
-                if(e.code==='limit'&&Date.now()>=this.blocked)this.pause(60)
-                // One failed token must not fan out into hundreds of requests.
-                if(!this.denied&&Date.now()>=this.blocked){
-                  this.width=Math.max(3,this.width-1)
-                  this.interval=Math.min(300,this.interval+15)
-                  this.failed??=id
-                  this.pending=[]
-                }
-              }
-            }
-            pause(seconds){
-              if(Date.now()>=this.blocked){
-                this.stats.limited++
-                this.width=Math.max(3,Math.floor(this.width/2))
-                this.interval=Math.min(550,this.interval*2)
-              }
-              this.blocked=Math.max(this.blocked,Date.now()+seconds*1000)
-              this.pending=[]
-            }
-            async hydrate(ids,cache,until){
-              if(!Array.isArray(ids)||ids.length>900||!ids.every(idOK)||!Number.isSafeInteger(until))throw fault('database')
-              this.pending=[]
-              if(this.denied)throw fault('access')
-              const source=ids.length?await cache(ids):{}
-              if(!source||Array.isArray(source)||typeof source!=='object')throw fault('database')
-              const known=new Map()
-              for(const [id,meta] of Object.entries(source)){
-                if(!ids.includes(id)||!validCard(meta))throw fault('database')
-                known.set(id,meta)
-              }
-              this.stats.hits+=known.size
-              const cold=ids.filter(id=>!known.has(id))
-              const now=Date.now()
-              if(now-this.since>30*60000){this.items.clear();this.since=now}
-              this.failed=null
-              if(!this.denied&&now>=this.blocked){
-                this.pending=cold.filter(id=>!this.items.has(id)&&!this.inflight.has(id)).slice(0,320)
-                this.pump()
-              }
-              // Flush a contiguous prefix every ~12s under load. Continue outstanding
-              // reads through PostgreSQL commit + safe RPC refresh. Never wait on a
-              // full 320-token page just to publish the first confirmed events.
-              const flush=Math.min(now+12000,until-1000)
-              while(this.inflight.size||this.pending.length){
-                if(Date.now()>=until-500||this.denied||Date.now()<this.blocked)break
-                if(Date.now()>=flush&&(!cold.length||this.items.has(cold[0])))break
-                if(this.failed&&!this.inflight.size)break
-                await sleep(90)
-              }
-              const additions={}
-              let bytes=0
-              for(const id of cold){
-                if(!this.items.has(id))break
-                const value=this.items.get(id)
-                bytes+=Buffer.byteLength(JSON.stringify(value))+80
-                if(bytes>190000||Object.keys(additions).length>=320)break
-                known.set(id,value)
-                additions[id]=value
-              }
-              if(this.denied)throw fault('access')
-              const error=Date.now()<this.blocked?'limit':this.failed?'metadata':null
-              return {known,additions,error}
-            }
-            stop(){
-              this.pending=[]
-              clearTimeout(this.timer)
-              this.timer=null
-            }
-          }
-          __PAYLOAD__
-          cat > read.mjs <<'__PAYLOAD__'
-          import {batch,validCheckpoint} from './observer.mts'
-          import {Queue} from './hydrate.mjs'
-          import {createInterface} from 'node:readline'
-          import {once} from 'node:events'
-          const input=createInterface({input:process.stdin,crlfDelay:Infinity})[Symbol.asyncIterator]()
-          async function receive(){
-           const line=await input.next()
-           if(line.done)return null
-           return JSON.parse(line.value)
-          }
-          async function send(msg){
-           if(!process.stdout.write(JSON.stringify(msg)+'\n'))await once(process.stdout,'drain')
-          }
-          async function request(msg){
-           await send(msg)
-           return receive()
-          }
-          const q=new Queue()
-          async function db(name,args){
-           if(name==='hydrate')return q.hydrate(args.ids,ids=>request({op:'cache',ids}),args.until)
-           if(name==='history'&&Number.isSafeInteger(args.stop_ms))return request({op:'history',ms:args.stop_ms})
-           throw Error('unexpected-db-op')
-          }
-          const info=()=>({stats:q.stats,cooldown:Math.max(0,Math.ceil((q.blocked-Date.now())/1000))})
-          for(;;){
-           const msg=await receive()
-           if(!msg)break
-           try{
-             if(!validCheckpoint(msg.document))await send({op:'error',kind:'checkpoint'})
-             else if(msg.audit)await send({op:'ok'})
-             else{
-               const data=await batch(msg.document,db,fetch,msg.deadline)
-               if(data.next_doc&&!validCheckpoint(data.next_doc))throw Error('checkpoint')
-               await send({op:'result',data,...info()})
-             }
-           }catch(err){
-             q.stop()
-             const kind=['access','rpc','limit','metadata','history','schema','database','delayed','configuration'].includes(err?.code)?err.code:'decoder'
-             await send({op:'error',kind,...info()})
-           }
-          }
-          q.stop()
-          process.exit(0)
-          __PAYLOAD__
-          cat > recover.py <<'__PAYLOAD__'
+          cat >db.py <<'__WAV_SOURCE__'
           """WAV15 Base. Only this process receives the DB URI. No SQL or logs from the network."""
           import json, os, re, signal, subprocess, sys, time
           from datetime import datetime, timezone, timedelta
@@ -437,44 +164,6 @@ jobs:
                   except subprocess.TimeoutExpired:proc.kill();proc.wait()
                   proc.stdout.close()
 
-          def compute(db,s,audit,deadline,proc=None):
-              if proc is None:
-                  with worker() as temp:return compute(db,s,audit,deadline,temp)
-              stage('DECODER')
-              try:
-                  signal.signal(signal.SIGALRM,alarm)
-                  signal.alarm(90)
-                  send(proc,dict(document=s['document'],audit=audit,deadline=deadline))
-                  for _ in range(3):
-                      stage('BASE-READ')
-                      line=proc.stdout.readline(2200000)
-                      require(line.endswith('\n'),'DECODER-OUTPUT')
-                      msg=json.loads(line)
-                      op=msg.get('op')
-                      if op=='ok' and audit:return None
-                      if op in ('result','error'):
-                          proc.stats=msg.get('stats',{})
-                          proc.cooldown=min(9999999,max(0,int(msg.get('cooldown',0))))
-                      if op=='error':
-                          code=msg.get('kind')
-                          raise Check(code if code in ('access','rpc','limit','metadata','history','schema','database','delayed','configuration','decoder','checkpoint') else 'READ-FAILED')
-                      require(not audit,'AUDIT-READ-ONLY')
-                      if op=='cache':
-                          stage('DB-CACHE')
-                          ids=msg['ids']
-                          require(len(ids)<=900 and all(re.fullmatch(r'[1-9][0-9]{0,17}',i) for i in ids),'TOKEN-ID')
-                          send(proc,db.execute('select public.os10_cache(%s::bigint[]) as value',([int(i) for i in ids],)).fetchone()['value'])
-                      elif op=='history':
-                          stage('DB-HISTORY')
-                          stop=msg['ms']
-                          require(s['at_ms']<stop<=s['at_ms']+398000 and stop%300000==0,'HISTORY-EDGE')
-                          send(proc,db.execute('select public.os10_history(%s::bigint) as value',(stop,)).fetchone()['value'])
-                      elif op=='result':return msg['data']
-                      else:raise Check('INVALID-OP')
-                  raise Check('BAD-PROTOCOL')
-              finally:
-                  signal.alarm(0)
-
           def finish(db,s,result):
               stage('BATCH-CHECK')
               before=s['document']
@@ -499,199 +188,801 @@ jobs:
                   verified=current(db)
                   require(verified['document']==d and not verified['busy'],'READBACK')
               return True
-
-          def outcome(state,lag):
-              return state,lag
-
-          def publish(state,lag):
-              if os.getenv('GITHUB_OUTPUT'):
-                  with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf8') as f:
-                      print('state='+state,file=f)
-                      print('lag='+str(lag),file=f)
-
-          def run(db,audit,limit=240,window=1200):
-              s=preflight(db)
-              start=now()
-              origin=(s['at_ms'],s['pos'])
-              note('기준 시각 '+when(origin[0])+' · DB 시계 일치')
-              if audit:
-                  compute(db,s,True,now()+10000)
-                  note('읽기 전용 점검 완료 · DB 변경 없음')
-                  return outcome('audit',max(0,(now()-origin[0])//60000))
-              # Native Edge retains priority. A checkpoint we wrote is not evidence
-              # that the independent minute collector works again.
-              stop=start+window*1000
-              changes=collisions=retries=native=0
-              stalled=None
-              last=origin
-              last_external=0
-              next_attempt=0
-              with worker() as proc:
-                  while now()<stop-34000 and changes<limit:
-                      s=current(db)
-                      point=(s['at_ms'],s['pos'])
-                      require(point>=last,'BACKWARDS')
-                      age=now()-point[0]
-                      healthy=age<115000 and not point[1] and s['issue'] is None
-                      if point!=last:
-                          collisions=0
-                          if healthy and (not last_external or now()-last_external>=20000):
-                              native+=1
-                              last_external=now()
-                              note(f"독립 수집 확인 {native}/2 · {when(point[0])}")
-                          last=point
-                      if not healthy:
-                          native=0
-                          last_external=0
-                      if native>=2:break
-                      if s['issue']=='limit' and s.get('backoff_ms'):
-                          next_attempt=max(next_attempt,s['backoff_ms'])
-                      if now()<next_attempt or (healthy and age<(45000 if changes>=2 and native==0 else 90000)) or age<30000:
-                          time.sleep(min(15,max(1,(stop-now()-34000)/1000)))
-                          continue
-                      if s['busy']:
-                          collisions+=1
-                          require(collisions<=80,'LIVE-COLLECTOR-BUSY')
-                          time.sleep(2)
-                          continue
-                      if stalled!=point:
-                          retries=0
-                          stalled=point
-                      try:
-                          proc.cooldown=0
-                          result=compute(db,s,False,min(stop,now()+48000),proc)
-                          issue=result.get('problem')
-                          if not finish(db,s,result):
-                              collisions+=1
-                              require(collisions<=80,'COLLECTOR-RACE')
-                              time.sleep(1)
-                              continue
-                          changes+=1
-                          native=last_external=0
-                          last=(result['next_doc']['at'],result['next_doc']['cursor'])
-                          collisions=0
-                          end=result['next_doc']
-                          lag=max(0,(now()-end['at'])//60000)
-                          line=f"저장 {changes} · {when(end['at'])} · 이번에 확인한 토큰 {len(result['additions'])} · 지연 {lag}분"
-                          if changes==1 or changes%10==0:note(line)
-                          else:print(line,flush=True)
-                          if issue in ('limit','metadata','rpc'):raise Check(issue)
-                          # While assisting, re-read the DB every 15s. A native lease
-                          # or a newer observation always wins over this pending batch.
-                          if issue is None and now()-end['at']<95000 and end['cursor']==0:
-                              next_attempt=now()+15000
-                          else:time.sleep(.25)
-                      except Check as err:
-                          reason=str(err)
-                          if reason not in ('metadata','rpc','limit','delayed'):raise
-                          retries+=1
-                          if reason=='delayed' and now()-current(db)['at_ms']<180000:
-                              next_attempt=now()+15000
-                              retries=0
-                              continue
-                          require(retries<=4,'RETRY-EXHAUSTED-'+reason)
-                          pause=max(proc.cooldown,([60,90,120,180] if reason=='limit' else [4,12,30,75])[retries-1])
-                          if now()+pause*1000>=stop:
-                              if reason=='limit':raise Check('LIMIT-COOLDOWN')
-                              break
-                          note(f'{reason} · {pause}초 후 검증 지점부터 자동 재시도')
-                          time.sleep(pause)
-                  stats=getattr(proc,'stats',{})
-                  note('공식 정보 확인 {}개 · DB 캐시 {}회 · 조회 실패 {}회 · 요청 제한 {}회'.format(
-                       *[int(stats.get(k,0)) for k in ('verified','hits','miss','limited')]))
-              s=current(db)
-              lag=max(0,(now()-s['at_ms'])//60000)
-              note(f"마지막 검증 {when(s['at_ms'])} · 지연 {lag}분 · 저장 {changes}회")
-              if now()-s['at_ms']>=180000 or s['pos'] or s['issue'] is not None:
-                  require((s['at_ms'],s['pos'])>origin,'NO-VERIFIED-PROGRESS')
-                  require((s['at_ms']-origin[0])>(now()-start) or lag<3,'LAG-NOT-SHRINKING')
-                  note('진행 중 · 미검증 구간은 보류하고 다음 작업으로 인계합니다.')
-                  return outcome('pending',lag)
-              else:
-                  note('DB 지연 3분 미만 · 공개 피드 재확인 단계로 이동합니다.')
-                  if native<2:
-                      note('최근 구간 확인 · 독립 수집은 아직 두 번 검증되지 않아 추가 관찰합니다.')
-                      return outcome('watch',lag)
-                  else:return outcome('current',lag)
-
-          # Each round gets a new connection and rereads both clocks. Only a committed,
-          # verified checkpoint survives a connection loss. Never call the Actions API.
-          def supervise(uri,audit=False,rounds=6):
-              deadline=now()+rounds*1200000
-              reconnects=0
-              status=None
-              for n in range(1,rounds+1):
-                  while True:
-                      left=(deadline-now())//1000
-                      if left<60:
-                          require(status is not None,'SUPPORT-TIMEOUT')
-                          return status
-                      try:
-                          note(f'수집 점검 {n}/{rounds}')
-                          with dbconnect(uri) as conn:
-                              status=run(conn,audit,window=min(left,1200))
-                          break
-                      except Exception as exc:
-                          reason=classify(exc)
-                          if audit or reconnects>=3 or reason not in (
-                              'DB-NETWORK','DB-POOL-BUSY','DB-DISCONNECTED','DB-DNS','DB-TIMEOUT',
-                              'SQLSTATE-08006','SQLSTATE-08003','SQLSTATE-40001','SQLSTATE-40P01',
-                              'SQLSTATE-57P01','SQLSTATE-55P03','LIBPQ-OperationalError'):raise
-                          status=None
-                          wait=(5,15,45)[reconnects]
-                          reconnects+=1
-                          note(f'{reason} · {wait}초 뒤 DB 검증 지점 재조회')
-                          time.sleep(wait)
-                  if status[0] in ('audit','current'):return status
-                  require(status[0] in ('watch','pending'),'INVALID-STATE')
-                  if n<rounds:
-                      note('같은 실행에서 자동 계속 · 저장한 위치와 잠금 재확인')
-              return status
-
-          if __name__=='__main__':
-              try:
-                  state,lag=supervise(os.environ.pop('DB',''),os.getenv('MODE')=='audit')
-                  publish(state,lag)
-                  if state in ('pending','watch'):
-                      note('지원 시간 종료 · 다음 자동 점검이 이어받습니다. 마지막 수집 시각과 공개 피드를 확인하세요.')
-              except Exception as exc:
-                  reason=classify(exc)
-                  note('확인 필요 · '+p+' · '+reason+' · 마지막 검증 지점 유지')
-                  print('::error title=Base Auto v5.1::'+p+' / '+reason)
-                  sys.exit(1)
-          __PAYLOAD__
-          cd "$GITHUB_WORKSPACE"
-          node "$RUNNER_TEMP/wav-base/stage.mjs"
-          node --check "$RUNNER_TEMP/wav-base/read.mjs"
-          python -I -m py_compile "$RUNNER_TEMP/wav-base/recover.py"
-      - name: Verify DB checkpoint and recover confirmed Base events
-        if: steps.health.outputs.needed == 'true' || inputs.mode == 'audit'
-        id: collect
-        env:
-          DB: ${{ secrets.WAV_DATABASE_URL }}
+          __WAV_SOURCE__
+      - name: Stage collector module 2
         shell: bash
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/wav-base"
-          python -I recover.py
-      - name: Check clock, minute market, recent cards and five-minute feed
-        if: steps.collect.outputs.state == 'current' || steps.collect.outputs.state == 'watch'
-        env:
-          MODE: verify
+          cat >driver.py <<'__WAV_SOURCE__'
+          """WAV15 Base 6.0 · install the independent queue, then help drain the verified prefix."""
+          import sys, os, time, json, signal, re, threading, concurrent.futures, urllib.error, urllib.request, email.utils
+          from pathlib import Path
+          from datetime import datetime, timezone
+          sys.path.insert(0, str(Path(__file__).resolve().parent))
+          import db as core
+          from db import Check,require,stage,note,now,when,Jsonb,worker,send,finish,current,preflight,dbconnect
+          root=Path(__file__).resolve().parent
+          job="wav15-base6-buffer"
+          command="select wav_base6.tick()"
+          epoch=1783190375600
+          def one(db,q,args=None):
+              return next(iter(db.execute(q,args).fetchone().values()))
+          def source(name):return (root/name).read_text()
+          def exists(db):return one(db,"select to_regclass('wav_base6.control') is not null")
+          def state(db):return db.execute("select *,coalesce(worker_retry>now(),false) as blocked from wav_base6.control where id").fetchone()
+          def sync_market(db,restore=False):
+              stage('MARKET-SCHEMA')
+              row=db.execute("""select prosrc,prosecdef,provolatile,proargnames from pg_proc
+                where oid='public.os8_market(text)'::regprocedure""").fetchone()
+              def clean(s):return re.sub(r'\s+',' ',s.strip())
+              old,new=source('market.sql'),source('market6.sql')
+              expected=[clean(x.split('$$')[1]) for x in (old,new)]
+              require(row and row['prosecdef'] and row['provolatile']=='s' and row['proargnames']==['card']
+                      and clean(row['prosrc']) in expected,'MARKET-CHANGED')
+              if clean(row['prosrc'])!=expected[0 if restore else 1]:db.execute(old if restore else new)
+          def install(db,mode):
+              stage('INSTALL')
+              with db.transaction():
+                  db.execute("set local lock_timeout='8s'")
+                  db.execute("set local statement_timeout='25s'")
+                  db.execute('select pg_advisory_xact_lock(24006,8453)')
+                  require(one(db,"select to_regclass('cron.job') is not null and to_regclass('net._http_response') is not null"),'SUPABASE-CRON-OR-NET-MISSING')
+                  oldjob=db.execute('select command,active from cron.job where jobname=%s',(job,)).fetchall()
+                  require(len(oldjob)<=1 and all(r['command']==command for r in oldjob),'CRON-NAME-CONFLICT')
+                  if mode=='pause':
+                      require(exists(db),'NOT-INSTALLED')
+                      db.execute('update wav_base6.control set enabled=false, worker_until=null where id')
+                      if oldjob:db.execute('select cron.unschedule(%s::text)',(job,))
+                      sync_market(db,True)
+                      note('추가 수집 중지 · 기존 확정 집계 유지 · 보류 거래 보존')
+                      return False
+                  if exists(db):
+                      s=state(db)
+                      require(s and s['version']==60,'UNEXPECTED-VERSION')
+                      if not s['enabled'] and mode!='resume':
+                          note('추가 수집 중지 상태 · resume으로 재개 가능')
+                          return False
+                  db.execute(source('schema.sql'))
+                  sync_market(db)
+                  db.execute('update wav_base6.control set enabled=true where id')
+                  stage('CRON')
+                  try:
+                      with db.transaction():
+                          one(db,"select cron.schedule(%s,'5 seconds',%s)",(job,command))
+                          sched='5 seconds'
+                  except core.psycopg.Error as e:
+                      if e.sqlstate not in ('22023','XX000','P0001','42601'):raise
+                      one(db,"select cron.schedule(%s,'* * * * *',%s)",(job,command))
+                      sched='* * * * *'
+                  require(one(db,'select count(*) from cron.job where jobname=%s and active and command=%s',(job,command))==1,'CRON-NOT-ACTIVE')
+                  db.execute('update wav_base6.control set schedule=%s where id',(sched,))
+                  stage('FIRST-TICK')
+                  db.execute('select wav_base6.tick()')
+                  check=one(db,"select public.os8_market(null)")
+                  require(check is not None and check.get('schema')==8 and 'baseQueue' in check,'MARKET-REGRESSION')
+              note('자동 저장 설치 완료 · Supabase 예약 작업 1개 · '+sched)
+              return True
+          def payload(db,s):
+              stage('STAGED-EVENTS')
+              start=s['at_ms']
+              with db.transaction():
+                  db.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
+                  info=state(db)
+                  if not info['enabled'] or current(db)['document']!=s['document']:return
+                  stop=min(info['raw_ms'],start+398000)
+                  if start>=stop:return
+                  recs=db.execute("""select e.ms,e.idx,e.ord,e.token::text,e.metric,encode(e.bh,'hex') as bh,encode(e.tx,'hex') as tx,c.entry
+                   from wav_base6.events e left join wav_base6.cards c using(token)
+                   where ms>=%s and ms<%s order by ms,idx limit %s""",(start,stop,901+s['pos'])).fetchall()
+                  if len(recs)<=s['pos']:return
+                  rows=[[r[k] for k in ('ms','idx','ord','token','metric','bh','tx')] for r in recs]
+                  items={r['token']:r['entry'] for r in recs if r['entry'] is not None}
+                  return dict(doc=s['document'],stop=stop,rows=rows,items=items)
+          def compute(db,s,proc):
+              packet=payload(db,s)
+              if not packet:return
+              stage('DECODE-BUFFER')
+              signal.signal(signal.SIGALRM,core.alarm)
+              signal.alarm(45)
+              try:
+                  send(proc,packet)
+                  for _ in range(2):
+                      line=proc.stdout.readline(2000000)
+                      require(line.endswith('\n'),'DECODER-OUTPUT')
+                      msg=json.loads(line)
+                      if msg.get('op')=='pending':return
+                      if msg.get('op')=='result':return msg['data']
+                      require(msg.get('op')=='history','BUFFER-SCHEMA')
+                      at=msg['ms']
+                      require(s['at_ms']<at<=packet['stop'] and at%300000==0,'HISTORY-EDGE')
+                      send(proc,one(db,'select public.os10_history(%s::bigint)',(at,)))
+                  raise Check('DECODE-FAILED')
+              finally:signal.alarm(0)
+          def drain(db,proc):
+              s=current(db)
+              if s['busy'] or s['issue']=='limit' or now()-s['at_ms']<45000:return False
+              item=compute(db,s,proc)
+              if not item:return False
+              with db.transaction():
+                  db.execute("set local lock_timeout='3s'")
+                  db.execute("select pg_advisory_xact_lock(24006,8453)")
+                  if not state(db)['enabled']:return False
+                  one(db,'select wav_base6.warm()')
+                  if not finish(db,s,item):return False
+                  db.execute('update wav_base6.control set refreshed=null where id')
+              return True
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs):return None
+          def http(url,body=None,limit=48000):
+              data=json.dumps(body).encode() if body else None
+              req=urllib.request.Request(url,data=data,headers={'Accept':'application/json',**({'Content-Type':'application/json'} if data else {})})
+              try:
+                  with urllib.request.build_opener(NoRedirect).open(req,timeout=12) as r:
+                      v=r.read(limit+1)
+                      if r.status!=200 or len(v)>limit:return r.status,None,0
+                      doc=json.loads(v.decode('utf8'))
+                      # PostgreSQL jsonb must never see malformed scalars.
+                      if not isinstance(doc,dict) or b'\x00' in v or b'\\u0000' in v:return 200,None,0
+                      json.dumps(doc,allow_nan=False,ensure_ascii=False).encode()
+                      return 200,doc,0
+              except urllib.error.HTTPError as e:
+                  val=e.headers.get('retry-after')
+                  e.close()
+                  pause=0
+                  if val:
+                      try:pause=int(val) if val.isdigit() else int(email.utils.parsedate_to_datetime(val).timestamp()-time.time())+1
+                      except Exception:pause=300
+                  return e.code,None,max(0,min(pause,999999999))
+              except Exception:return 0,None,0
+          def fill(db,amount=70):
+              stage('METADATA')
+              with db.transaction():
+                  st=db.execute("select enabled, worker_retry>now() as wait from wav_base6.control where id for update").fetchone()
+                  if not st['enabled'] or st['wait'] or current(db)['issue']=='limit':return 0
+                  ids=[x['token'] for x in db.execute("""select c.token from wav_base6.cards c where c.entry is null and c.due<=now()
+                   and not exists(select from wav_base6.pending p where p.token=c.token) order by c.due,c.born_ms,c.token limit %s""",(amount,))]
+                  if not ids:return 0
+                  db.execute("update wav_base6.control set worker_until=now()+interval '60 seconds' where id")
+                  db.execute("update wav_base6.cards set due=now()+interval '65 seconds' where token=any(%s)",(ids,))
+              halted=threading.Event()
+              def get(t):
+                  if halted.is_set():return
+                  a,b,c=http('https://api.cosmo.fans/bff/v3/objekts/nft-metadata/'+str(t))
+                  if a in (401,403,429) or c:halted.set()
+                  return (t,a,b,c)
+              good=0
+              with concurrent.futures.ThreadPoolExecutor(max_workers=7) as pool:
+                  futures=[]
+                  for t in ids:
+                      if halted.is_set():break
+                      futures.append(pool.submit(get,t))
+                      if halted.wait(.135):break
+                  outcomes=[f.result() for f in futures]
+              with db.transaction():
+                  db.execute("select id from wav_base6.control where id for update")
+                  db.execute("update wav_base6.control set worker_until=null, worker_problem=null,refreshed=null where id")
+                  for item in outcomes:
+                      if not item:continue
+                      t,status,body,pause=item
+                      if one(db,"select wav_base6.resolve(%s,%s,%s,%s,'actions')",(t,status,Jsonb(body) if body else None,pause)):good+=1
+              return good
+
+          def rpc(m,args):
+              status,data,after=http('https://base-rpc.publicnode.com',dict(jsonrpc='2.0',id=1,method=m,params=args),4100000)
+              if status in (401,403,429) or after:raise Check('RPC-PAUSE')
+              require(data and data.get('jsonrpc')=='2.0' and data.get('id')==1 and 'error' not in data and 'result' in data,'RPC-INVALID')
+              return data['result']
+          def accelerate(db,head=None):
+              # Opportunistic acceleration for a backlog. A stale answer may never replace a newer tick.
+              s=state(db); lo=s['raw_ms']
+              if not s['enabled'] or s['rpc_problem'] in ('access','limit') or now()-lo<180000:return None
+              if head is None or head<=lo:
+                  require(int(rpc('eth_chainId',[]),16)==8453,'WRONG-CHAIN')
+                  h=rpc('eth_getBlockByNumber',['safe',False])
+                  tm=epoch+200*int(h['number'],16)
+                  require(now()-21600000<=tm<=now()+2000 and tm//1000==int(h['timestamp'],16) and
+                    (h.get('timestampMs') is None or int(h['timestampMs'],16)==tm),'SAFE-HEADER')
+                  head=tm+200
+              stop=min(head,lo+min(1490,max(64,s['batch']))*200)
+              if stop<=lo:return None
+              logs=rpc('eth_getLogs',[dict(address='0xfff1b07ea8439d571c35dd36e942c66e3f63f56c',
+                 topics=['0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'],
+                 fromBlock=hex((lo-epoch)//200),toBlock=hex((stop-epoch)//200-1))])
+              require(isinstance(logs,list) and 0<len(logs)<5000,'RPC-EMPTY')
+              with db.transaction():
+                  db.execute('select pg_advisory_xact_lock(24006,8453)')
+                  fresh=state(db)
+                  if fresh['enabled'] and fresh['raw_ms']==lo:
+                      db.execute('update wav_base6.control set head_ms=greatest(head_ms,%s) where id',(head,))
+                      one(db,'select wav_base6.accept_logs(%s,%s,%s)',(lo,stop,Jsonb(logs)))
+              return head
+          def report(db):
+              base=current(db)
+              if not exists(db):
+                  note('기존 확정 기록 '+when(base['at_ms'])+' · 추가 수집 설치 전')
+                  return
+              s=state(db)
+              tail=s.get('summary') or {}
+              name=one(db,'select count(*) from cron.job where jobname=%s and active and command=%s',(job,command))
+              note('자동 예약 '+str(name)+'개 · 확정 '+when(base['at_ms'])+' · 거래 수집 '+when(max(s['raw_ms'],base['at_ms'])))
+              note('확정 지점 이후 공용 거래 {}건 · tripleS 확인 {}건 · 미분류 {}건'.format(
+                  *[int(tail.get(k,0)) for k in ('events','known','pending')]))
+              if s['rpc_problem']:note('Base 응답 확인 필요 · '+s['rpc_problem'])
+              if s['meta_problem'] or s['worker_problem']: note('카드 서비스 · '+str(s['meta_problem'] or s['worker_problem'])+' · 확인 전까지 합계에서 제외')
+              if now()-base['at_ms']>=180000:note('확정 집계 지연 중 · 설치 성공만으로 실시간 복구가 완료된 것은 아닙니다.')
+          def assist(db,seconds):
+              start=now();stop=start+seconds*1000
+              old=state(db)['raw_ms'];head=None; count=0; good=0; rpc_ok=True
+              with worker() as proc:
+                  while now()<stop-15000:
+                      if not state(db)['enabled']:return
+                      if rpc_ok:
+                          try:head=accelerate(db,head)
+                          except (Check,ValueError,KeyError,TypeError) as error:
+                              note('보조 RPC 조회 일시 보류 · '+core.classify(error))
+                              rpc_ok=False
+                      stage('WORKER')
+                      for _ in range(6):
+                          if not drain(db,proc):break
+                          count+=1
+                      if now()-current(db)['at_ms']<90000 and now()-start>25000:break
+                      fresh=fill(db)
+                      good+=fresh
+                      if not fresh:
+                          info=state(db)
+                          if now()-start>65000 and (info['blocked'] or now()-info['raw_ms']<120000):break
+                          time.sleep(4)
+              note('보조 처리 · 검증한 카드 '+str(good)+'개 · 확정 저장 '+str(count)+'회')
+              with db.transaction():
+                  db.execute('select pg_advisory_xact_lock(24006,8453)')
+                  db.execute('select wav_base6.refresh()')
+              report(db)
+              s=state(db)
+              require(s['last_tick'] and (time.time()-s['last_tick'].timestamp()< (140 if s['schedule']=='* * * * *' else 50)),'CRON-NOT-RUNNING')
+              if now()-current(db)['at_ms']>180000:
+                  require(s['raw_ms']>old or now()-s['raw_ms']<180000,'RAW-STALLED')
+                  print('::warning::카드 확인이 아직 지연 중입니다. 원시 거래 저장과 확정 집계를 구분해서 확인하세요.',flush=True)
+          def main():
+              mode=os.getenv('MODE','auto')
+              require(mode in ('auto','repair','audit','pause','resume'),'MODE')
+              with dbconnect() as db:
+                  db.execute("set statement_timeout='25s'")
+                  db.execute("set lock_timeout='9s'")
+                  preflight(db)
+                  if mode=='audit':
+                      with db.transaction():
+                          db.execute('set transaction read only')
+                          report(db)
+                      return
+                  if mode=='pause':
+                      install(db,mode)
+                      return
+                  setup=not exists(db) or mode in ('repair','resume') or os.getenv('EVENT')=='push'
+                  if not setup and state(db)['enabled']:
+                      setup=not one(db,'select count(*) from cron.job where jobname=%s and active and command=%s',(job,command))
+                  if setup and not install(db,mode):return
+                  if not state(db)['enabled']:
+                      note('추가 수집 중지 상태')
+                      return
+                  if not setup and now()-current(db)['at_ms']<105000:
+                      report(db)
+                      return
+                  assist(db,780 if mode=='repair' or setup else 230)
+          if __name__=='__main__':
+              try:main()
+              except Exception as exc:
+                  reason=core.classify(exc)
+                  note('처리 중단 · '+core.p+' / '+reason+' · 마지막 저장 지점 보존')
+                  print('::error::'+core.p+' / '+reason)
+                  sys.exit(1)
+          __WAV_SOURCE__
+          cat >market.sql <<'__WAV_SOURCE__'
+          create or replace function public.os8_market(card text default null)
+          returns jsonb language plpgsql stable security definer set search_path='' as $$
+          declare
+            edge bigint;
+            oldest bigint;
+          begin
+            if card is not null and card !~ '^[a-z0-9-]{1,144}$' then raise exception 'Invalid edition'; end if;
+            select at_ms/60000*60000, since_ms into edge,oldest from archive24_private.os8_clock where id;
+            if edge is null or edge<=oldest then return null; end if;
+            oldest:=greatest(oldest,edge-604800000);
+            if card is not null then
+              return jsonb_build_object('schema',8,'edition',card,'since',oldest,'through',edge,'bins',
+                (select coalesce(jsonb_agg(jsonb_build_array(b,s,p,m) order by b),'[]'::jsonb) from (
+                  select ((ms-(edge-604800000))/3600000)::int b,sum(sent) s,sum(spun) p,sum(minted) m
+                  from archive24_private.os8_flow where edition=card and ms>=oldest and ms<edge group by 1) as counts));
+            end if;
+            return jsonb_build_object('schema',8,'since',oldest,'through',edge,
+              'points',(select jsonb_object_agg(ms::text,counters) from archive24_private.os8_prefix
+                where ms>=oldest and ms in (edge,edge-3600000,edge-86400000,edge-604800000,oldest)),
+              'alerts',(select coalesce(jsonb_agg(to_jsonb(a) order by ms desc,tx),'[]'::jsonb) from
+                (select ms,metric,units,tx,edition from archive24_private.os8_alert
+                 where ms>=greatest(edge-86400000,oldest) and ms<edge
+                 and units>=case metric when 'sent' then 10 else 5 end order by ms desc,tx limit 16) a));
+          end $$;
+          __WAV_SOURCE__
+      - name: Stage collector module 3
         shell: bash
         run: |
           set -euo pipefail
-          sleep 22
-          node "$RUNNER_TEMP/wav-base/guard.mjs" || { sleep 32; node "$RUNNER_TEMP/wav-base/guard.mjs"; }
-      - name: Mark incomplete checkpoint
-        if: steps.collect.outputs.state == 'pending'
+          cd "$RUNNER_TEMP/wav-base"
+          cat >market6.sql <<'__WAV_SOURCE__'
+          create or replace function public.os8_market(card text default null)
+          returns jsonb language plpgsql stable security definer set search_path='' as $$
+          declare
+            edge bigint;
+            oldest bigint;
+          begin
+            if card is not null and card !~ '^[a-z0-9-]{1,144}$' then raise exception 'Invalid edition'; end if;
+            select at_ms/60000*60000, since_ms into edge,oldest from archive24_private.os8_clock where id;
+            if edge is null or edge<=oldest then return null; end if;
+            oldest:=greatest(oldest,edge-604800000);
+            if card is not null then
+              return jsonb_build_object('schema',8,'edition',card,'since',oldest,'through',edge,'bins',
+                (select coalesce(jsonb_agg(jsonb_build_array(b,s,p,m) order by b),'[]'::jsonb) from (
+                  select ((ms-(edge-604800000))/3600000)::int b,sum(sent) s,sum(spun) p,sum(minted) m
+                  from archive24_private.os8_flow where edition=card and ms>=oldest and ms<edge group by 1) as counts));
+            end if;
+            return jsonb_build_object('schema',8,'baseQueue',wav_base6.visible(),'since',oldest,'through',edge,
+              'points',(select jsonb_object_agg(ms::text,counters) from archive24_private.os8_prefix
+                where ms>=oldest and ms in (edge,edge-3600000,edge-86400000,edge-604800000,oldest)),
+              'alerts',(select coalesce(jsonb_agg(to_jsonb(a) order by ms desc,tx),'[]'::jsonb) from
+                (select ms,metric,units,tx,edition from archive24_private.os8_alert
+                 where ms>=greatest(edge-86400000,oldest) and ms<edge
+                 and units>=case metric when 'sent' then 10 else 5 end order by ms desc,tx limit 16) a));
+          end $$;
+          __WAV_SOURCE__
+          cat >read.mjs <<'__WAV_SOURCE__'
+          // Reapply only a fully verified prefix with the installed decoder. No secrets/network needed.
+          import {validCard,validCheckpoint,apply,makeFeed} from './observer.mts'
+          import {createInterface} from 'node:readline'
+          const rl=createInterface({input:process.stdin,crlfDelay:Infinity})[Symbol.asyncIterator]()
+          const recv=async()=>{const r=await rl.next();return r.done?null:JSON.parse(r.value)}
+          const emit=x=>process.stdout.write(JSON.stringify(x)+'\n')
+          const check=(v)=>{if(!v)throw Error('schema')}
+          for(;;){
+           const message=await recv()
+           if(!message)break
+           try{
+            const {doc,stop,rows,items}=message
+            check(validCheckpoint(doc)&&Number.isSafeInteger(stop)&&stop>doc.at&&stop-doc.at<=398000)
+            const known=new Map(Object.entries(items))
+            for(const [id,value] of known)check(/^[1-9]\d{0,17}$/.test(id)&&validCard(value))
+            const events=rows.map(([ms,index,ord,token,metric,bh,tx],i)=>{
+             const block=(ms-1783190375600)/200
+             const prior=rows[i-1]
+             check(ms>=doc.at&&ms<stop&&Number.isSafeInteger(block)&&block>=67373256&&Number.isSafeInteger(index)&&index>=0&&
+               /^[1-9]\d{0,17}$/.test(token)&&[null,'sent','spun','minted'].includes(metric)&&
+               /^[a-f0-9]{64}$/.test(bh)&&/^[a-f0-9]{64}$/.test(tx)&&
+               (!prior||ms>prior[0]||ms===prior[0]&&index>prior[1]&&bh===prior[5])&&ord===(prior?.[0]===ms?prior[2]+1:1))
+             return {ms,index,token,metric,tx:'0x'+tx,anchor:'0x'+bh+':'+index,id:block+'-'+index}
+            })
+            check(events.length>0&&events.length>doc.cursor)
+            const before=doc.at
+            const out=apply(doc,events,stop,known,false)
+            if(!out.done&&doc.at===before){emit({op:'pending'});continue}
+            check(validCheckpoint(doc))
+            let reading=null
+            const point=out.boundaries.at(-1)
+            if(point&&point.ms-doc.first>=86400000&&Date.now()-point.ms<21600000){
+             emit({op:'history',ms:point.ms})
+             reading=makeFeed(point.ms,doc.first,point.value,out.lastAtBoundary,await recv())
+            }
+            const problem=Date.now()-doc.at>120000?'delayed':null
+            emit({op:'result',data:{next_doc:doc,delta:out.delta,boundaries:out.boundaries,reading,problem,additions:{}}})
+           }catch{emit({op:'error'})}
+          }
+          __WAV_SOURCE__
+          cat >stage.mjs <<'__WAV_SOURCE__'
+          import {readFileSync, writeFileSync} from 'node:fs'
+          import {createHash} from 'node:crypto'
+          // Reuse the exact deployed-format decoder, counters, history and continuity checks.
+          let raw=readFileSync('supabase/functions/objekt-sync/index.ts','utf8')
+          const sha=()=>createHash('sha256').update(raw).digest('hex')
+          if(sha()==='0e5f6c67f555441cc6a85d5e614ce703544cbdd0fd55057d9aa0fd2e3f614dbd'){
+           raw=raw.replace('      if(when>=until-3800)return','      // Leave enough budget for one slow canonical metadata response.\n      // A timeout must not advance the verified cursor past an unknown token.\n      if(when>=until-13000)return').replace('error||Date.now()>=until-3200','error||Date.now()>=until-12500').replace('Math.min(5000,until-Date.now())','Math.min(12000,until-Date.now())')
+          }
+          if(sha()!=='b9326b99e4e80950b024d79199f91c59456639d622659b94d4926876cd23423d')throw Error('Unexpected collector. Review recovery version.')
+          writeFileSync(new URL('./observer.mts',import.meta.url),raw+'\nexport {validCheckpoint,validCard}\n')
+          __WAV_SOURCE__
+      - name: Stage collector module 4
+        shell: bash
         run: |
-          echo "::error::시간 내 최신 구간에 도달하지 못했습니다. 검증 기록은 유지하며 다음 예약 점검이 이어받습니다."
-          exit 1
+          set -euo pipefail
+          cd "$RUNNER_TEMP/wav-base"
+          cat >schema.sql <<'__WAV_SOURCE__'
+          -- Additional read-ahead pipeline. No write to any confirmed count or checkpoint.
+          create schema if not exists wav_base6;
+          revoke all on schema wav_base6 from public, anon, authenticated;
+          create table if not exists wav_base6.control(
+           id boolean primary key check(id), version int not null default 60 check(version=60),
+           enabled boolean not null default true, raw_ms bigint not null, head_ms bigint,
+           chain_at timestamptz, head_at timestamptz, last_tick timestamptz, next_rpc timestamptz,
+           batch int not null default 1490, rpc_problem text, meta_problem text, last_ok timestamptz,
+           meta_after timestamptz, schedule text, summary jsonb, refreshed timestamptz,
+           worker_until timestamptz, worker_problem text, worker_retry timestamptz, prev_cleanup timestamptz
+          );
+          insert into wav_base6.control(id,raw_ms)
+           select true,at_ms from archive24_private.os8_clock where id on conflict do nothing;
+          create table if not exists wav_base6.events(
+           ms bigint not null, idx int not null, ord int not null, token bigint not null,
+           metric text check(metric in ('minted','sent','spun')), bh bytea not null, tx bytea not null,
+           primary key(ms,idx),unique(ms,ord)
+          );
+          create index if not exists b6_token on wav_base6.events(token);
+          create table if not exists wav_base6.cards(
+           token bigint primary key, born_ms bigint not null, entry jsonb, attempts int not null default 0,
+           due timestamptz not null default now(), reason text,
+           check(entry is null or entry='false'::jsonb or jsonb_typeof(entry)='object')
+          );
+          create index if not exists b6_wait on wav_base6.cards(due,born_ms) where entry is null;
+          create table if not exists wav_base6.pending(
+           req bigint primary key, kind text not null check(kind in ('chain','head','logs','card')),
+           token bigint not null default 0, lo bigint, hi bigint, submitted timestamptz default clock_timestamp(),
+           unique(kind,token)
+          );
+          do $priv$ declare rel text;
+          begin
+           foreach rel in array array['control','events','cards','pending'] loop
+            execute format('alter table wav_base6.%I enable row level security',rel);
+            execute format('revoke all on table wav_base6.%I from public,anon,authenticated',rel);
+           end loop;
+          end $priv$;
+          create or replace function wav_base6.hex(v text) returns bigint language plpgsql immutable
+          set search_path='' as $$
+          declare h text;
+          begin
+           if v is null or v !~ '^0x[0-9a-fA-F]{1,64}$' then raise exception 'invalid hex'; end if;
+           h:=ltrim(substr(v,3),'0');
+           if length(h)>15 then raise exception 'out of range'; end if;
+           return ('x'||lpad(h,16,'0'))::bit(64)::bigint;
+          end $$;
 
+          -- Validate every log before moving the exclusive end of the buffer.
+          -- Store just the event key, receipt identity, token and flow class. No wallet addresses.
+          create or replace function wav_base6.accept_logs(lo bigint,hi bigint,logs jsonb) returns integer
+          language plpgsql set search_path='' as $$
+          declare
+           s wav_base6.control%rowtype; a bigint; pos int; stamp text;
+           n int; saved int; epoch constant bigint:=1783190375600;
+          begin
+           select * into strict s from wav_base6.control where id for update;
+           select c.at_ms,c.pos,d.document->>'anchor' into strict a,pos,stamp
+           from archive24_private.os8_clock c join archive24_private.os10 d using(id)
+           where c.id and (d.document->>'at')::bigint=c.at_ms and (d.document->>'cursor')::int=c.pos;
+           if lo<s.raw_ms then return 0; end if;
+           if lo<>s.raw_ms or hi<=lo or hi-lo>398000 or (lo-epoch)%200<>0 or (hi-epoch)%200<>0
+              or s.head_ms is null or hi>s.head_ms or hi>floor(extract(epoch from clock_timestamp())*1000)+2000
+              or lo<epoch+67373256::bigint*200 or jsonb_typeof(logs) is distinct from 'array'
+              or jsonb_array_length(logs) not between 1 and 4999 then raise exception 'invalid interval'; end if;
+           n:=jsonb_array_length(logs);
+           with checked as materialized (
+            select epoch+200*wav_base6.hex(j->>'blockNumber') as t,wav_base6.hex(j->>'logIndex')::int as i,
+             wav_base6.hex(j->'topics'->>3) as token,
+             lower(right(j->'topics'->>1,40)) as sender,lower(right(j->'topics'->>2,40)) as receiver,
+             decode(substr(j->>'blockHash',3),'hex') as bh,decode(substr(j->>'transactionHash',3),'hex') as tx,
+             case when j->>'blockTimestampMs' is not null then wav_base6.hex(j->>'blockTimestampMs') end as tm,
+             case when j->>'blockTimestamp' is not null then wav_base6.hex(j->>'blockTimestamp') end as ts
+            from jsonb_array_elements(logs) j where
+             lower(j->>'address')='0xfff1b07ea8439d571c35dd36e942c66e3f63f56c' and j->'removed'='false'::jsonb
+             and jsonb_array_length(j->'topics')=4
+             and j->'topics'->>0='0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
+             and j->'topics'->>1 ~ '^0x0{24}[0-9a-fA-F]{40}$' and j->'topics'->>2 ~ '^0x0{24}[0-9a-fA-F]{40}$'
+             and j->'topics'->>3 ~ '^0x[0-9a-fA-F]{64}$' and j->>'blockHash' ~ '^0x[0-9a-fA-F]{64}$'
+             and j->>'transactionHash' ~ '^0x[0-9a-fA-F]{64}$'
+           )
+           insert into wav_base6.events(ms,idx,ord,token,metric,bh,tx)
+           select t,i,row_number() over(partition by t order by i),token,
+             case when receiver=repeat('0',40) or sender=receiver or sender='d3d5f29881ad87bb10c1100e2c709c9596de345f' then null
+              when sender=repeat('0',40) then 'minted' when receiver='d3d5f29881ad87bb10c1100e2c709c9596de345f' then 'spun'
+              else 'sent' end,bh,tx
+           from checked where t>=lo and t<hi and token between 1 and 999999999999999999
+            and (tm is null or tm=t) and (ts is null or ts=t/1000);
+           get diagnostics saved=row_count;
+           if saved<>n or exists(select from wav_base6.events where ms>=lo and ms<hi group by ms having count(distinct bh)>1)
+            then raise exception 'log validation failed';end if;
+           if pos>0 and a>=lo and a<hi and not exists(select from wav_base6.events
+             where ms=a and ord=pos and '0x'||encode(bh,'hex')||':'||idx=stamp) then raise exception 'anchor mismatch';end if;
+           insert into wav_base6.cards(token,born_ms,entry)
+           select p.token,p.first_ms,c.entry from
+             (select token,min(ms) first_ms from wav_base6.events where ms>=lo and ms<hi
+                and (ms,ord)>(a,pos) and metric is not null group by token) p
+           left join archive24_private.os10_tokens c on c.token=p.token and c.created>now()-interval '6 hours'
+           on conflict(token) do nothing;
+           update wav_base6.control set raw_ms=hi,last_ok=clock_timestamp(),batch=least(1490,greatest(32,batch*2)),
+             rpc_problem=null,next_rpc=null,refreshed=null where id;
+           return n;
+          end $$;
+
+          -- Exactly one named token. Return false only for a positively identified other artist.
+          create or replace function wav_base6.parse_card(token bigint, v jsonb) returns jsonb
+          language plpgsql immutable set search_path='' as $$
+          declare
+           name text:=v->>'name'; suffix text:=' #'||token; label text; artist text[]; series text;
+           key text; part text; serial text; klass text; img text; i int; mem text[]:=array[]::text[];
+           names constant text[]:=string_to_array('seoyeon hyerin jiwoo chaeyeon yooyeon soomin nakyoung yubin kaede dahyun kotone yeonji nien sohyun xinyu mayu lynn joobin hayeon shion chaewon sullin seoah jiyeon',' ');
+          begin
+           if jsonb_typeof(v->'name') is distinct from 'string' or right(name,length(suffix))<>suffix
+              or length(name)>220 or name~'[[:cntrl:]]' or jsonb_typeof(v->'attributes') is distinct from 'array'
+              or jsonb_array_length(v->'attributes')>100 then return null; end if;
+           select array_agg(lower(btrim(a->>'value'))) filter(where a->>'trait_type'='Artist'),
+            (array_agg(a->>'value' order by u) filter(where a->>'trait_type'='Season'))[1],
+            (array_agg(a->>'value' order by u) filter(where a->>'trait_type'='Class'))[1],
+            (array_agg(a->>'value' order by u) filter(where a->>'trait_type'='Collection'))[1]
+           into artist,series,klass,serial from jsonb_array_elements(v->'attributes') with ordinality j(a,u)
+           where jsonb_typeof(a->'value')='string' and length(a->>'value') between 1 and 160 and btrim(a->>'value')<>'' and a->>'value'!~'[[:cntrl:]]';
+           if artist is null then return null; end if;
+           if not ('triples'=any(artist)) then return 'false'::jsonb; end if;
+           label:=btrim(left(name,-length(suffix)));
+           key:=trim(both '-' from regexp_replace(lower(normalize(label,NFKC)),'[^a-z0-9]+','-','g'));
+           if length(label) not between 1 and 160 or length(key) not between 1 and 144
+              or series is null or series!~'^[A-Za-z0-9]{1,24}$' or series in ('constructor','toString','toLocaleString','valueOf','isPrototypeOf','hasOwnProperty','propertyIsEnumerable') then return null;end if;
+           for part in
+            with members as (select regexp_replace(lower(normalize(a->>'value',NFKC)),'[. _-]','','g') x
+             from jsonb_array_elements(v->'attributes') a where a->>'trait_type'='Member'
+             and jsonb_typeof(a->'value')='string' and length(a->>'value') between 1 and 160)
+            select unnest(case when x~'^s[0-9]+(xs[0-9]+)+$' then string_to_array(x,'x') else array[x] end) from members
+           loop
+            i:=case when part ~'^s[0-9]{1,2}$' then substring(part from 2)::int else array_position(names,part) end;
+            if i between 1 and 24 then mem:=array_append(mem,'S'||lpad(i::text,2,'0'));end if;
+           end loop;
+           mem:=array(select distinct m from unnest(mem) m order by m);
+           img:=v->>'image';
+           return jsonb_strip_nulls(jsonb_build_object('label',label,'season',series,'editionId',key,'members',mem,
+             'klass',case when klass~'^[a-zA-Z0-9 -]{1,40}$' then klass end,
+             'serial',case when serial~'^[a-zA-Z0-9-]{1,20}$' then serial end,
+             'image',case when length(img)<=240 and
+               (img~'^https://(resources|a6056a84169c4302bbb29edd133b91f1)\.cosmo\.fans/images/collection-front-image/([0-9]+/)?[A-Za-z0-9_-]+\.(webp|jpg|jpeg|png|avif)$'
+               or img~'^https://imagedelivery\.net/qQuMkbHJ-0s6rwu8vup_5w/[a-zA-Z0-9_-]+/(original|[1-4]x)$') then img end));
+          end $$;
+
+          create or replace function wav_base6.resolve(t bigint, code int, body jsonb, wait_s int default 0, origin text default 'cron')
+          returns boolean language plpgsql set search_path='' as $$
+          declare val jsonb; problem text; after_at timestamptz;
+          begin
+           if code=200 then
+            begin val:=wav_base6.parse_card(t,body); exception when others then val:=null; end;
+           end if;
+           if val is not null then
+             update wav_base6.cards set entry=val,reason=null where token=t and entry is null;
+             return true;
+           end if;
+           problem:=case when code in (401,403) then 'access' when code=429 then 'limit'
+                         when code=200 then 'invalid' when code=0 then 'timeout' else 'http' end;
+           after_at:=clock_timestamp()+make_interval(secs=>greatest(case when problem='access' then 900 when code=429 then 90 else 0 end,coalesce(wait_s,0)));
+           if code in (401,403,429) or wait_s>0 then
+             if origin='cron' then
+              update wav_base6.control set meta_problem=problem,meta_after=greatest(meta_after,after_at) where id;
+             else
+              update wav_base6.control set worker_problem=problem,worker_retry=greatest(worker_retry,after_at) where id;
+             end if;
+             if code=429 or wait_s>0 then
+               update wav_base6.control set meta_after=greatest(meta_after,after_at),worker_retry=greatest(worker_retry,after_at) where id;
+             end if;
+           end if;
+           update wav_base6.cards set reason=problem, attempts=least(attempts+1,16),
+            due=greatest(case when code in (401,403) then now()+interval '60 seconds' else after_at end,
+              now()+make_interval(secs=>least(1800,20*(1<<least(attempts,7))))) where token=t and entry is null;
+           return false;
+          end $$;
+          -- Use the installed collector's short-lived card cache. Counters stay under its existing lease.
+          create or replace function wav_base6.warm() returns void language plpgsql set search_path='' as $$
+          declare a bigint; p int;
+          begin
+           select at_ms,pos into strict a,p from archive24_private.os8_clock where id;
+           with first_page as (
+            select token from wav_base6.events where ms>=a and (ms,ord)>(a,p) and metric is not null order by ms,idx limit 900
+           )
+           insert into archive24_private.os10_tokens as dest(token,entry)
+           select c.token,c.entry from wav_base6.cards c join (select distinct token from first_page) p0 using(token)
+           left join archive24_private.os10_tokens z using(token)
+           where c.entry is not null and (z.token is null or z.created<now()-interval '5 hours') order by c.token
+           on conflict(token) do update set entry=excluded.entry,created=now() where dest.created<now()-interval '5 hours';
+          end $$;
+          __WAV_SOURCE__
+      - name: Stage collector module 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/wav-base"
+          cat >>schema.sql <<'__WAV_SOURCE__'
+          -- Build totals relative to an exact, committed prefix. No additional event can be
+          -- counted twice, even while the native collector advances inside a single block.
+          create or replace function wav_base6.refresh() returns void language plpgsql set search_path='' as $$
+          declare
+           raw bigint; edge bigint; a bigint; p int; start_ms bigint; point jsonb; total jsonb; q jsonb;
+           h int; ranges jsonb:='[]'; sample jsonb; pending int; all_rows int; known int;
+          begin
+           select raw_ms into strict raw from wav_base6.control where id;
+           select c.at_ms,c.pos,d.document->'totals'->'n' into strict a,p,total
+           from archive24_private.os8_clock c join archive24_private.os10 d using(id)
+           where c.id and c.at_ms=(d.document->>'at')::bigint and c.pos=(d.document->>'cursor')::integer;
+           edge:=raw/60000*60000;
+           select count(*),count(*) filter(where c.entry is null),count(*) filter(where jsonb_typeof(c.entry)='object')
+           into all_rows,pending,known from wav_base6.events e left join wav_base6.cards c using(token)
+           where e.ms>=a and (e.ms,e.ord)>(a,p) and e.ms<raw and e.metric is not null;
+           if edge>a then
+            foreach h in array array[1,24,168] loop
+             start_ms:=edge-h::bigint*3600000;
+             point:=case when start_ms>=a and (start_ms<>a or p=0) then total else
+                (select counters->'n' from archive24_private.os8_prefix where ms=start_ms) end;
+             if point is null then ranges:=ranges||'[null]'::jsonb;continue;end if;
+             select jsonb_build_object('hours',h,
+              'pending',count(*) filter(where c.entry is null),
+              'minted',(total->>'minted')::bigint-(point->>'minted')::bigint+count(*) filter(where e.metric='minted' and jsonb_typeof(c.entry)='object'),
+              'sent',(total->>'sent')::bigint-(point->>'sent')::bigint+count(*) filter(where e.metric='sent' and jsonb_typeof(c.entry)='object'),
+              'spun',(total->>'spun')::bigint-(point->>'spun')::bigint+count(*) filter(where e.metric='spun' and jsonb_typeof(c.entry)='object'))
+              into sample from wav_base6.events e left join wav_base6.cards c using(token)
+              where e.ms>=greatest(start_ms,a) and (e.ms,e.ord)>(a,p) and e.ms<edge and e.metric is not null;
+             ranges:=ranges||jsonb_build_array(sample);
+            end loop;
+           end if;
+           q:=jsonb_build_object('version',6,'at',a,'pos',p,'through',greatest(a,raw),'events',all_rows,
+             'pending',pending,'known',known,'ranges',ranges,'asOf',floor(extract(epoch from clock_timestamp())*1000)::bigint);
+           update wav_base6.control set summary=q,refreshed=clock_timestamp() where id;
+          end $$;
+
+          -- Public endpoint carries only summary numbers. Fail closed to the existing market.
+          create or replace function wav_base6.visible() returns jsonb language plpgsql stable set search_path='' as $$
+          declare v jsonb;
+          begin
+           select s.summary||jsonb_build_object('rpc',s.rpc_problem,
+             'cards',case when s.meta_after>now() then s.meta_problem when s.worker_retry>now() then s.worker_problem else null end)
+           into v from wav_base6.control s join archive24_private.os8_clock c using(id)
+           where s.id and s.enabled and s.refreshed>now()-interval '10 minutes' and (s.summary->>'at')::bigint=c.at_ms
+            and (s.summary->>'pos')::int=c.pos and s.raw_ms>=c.at_ms;
+           return v;
+          exception when others then return null;
+          end $$;
+
+          create or replace function wav_base6.send_rpc(k text, fn text, args jsonb, a bigint default null,b bigint default null)
+          returns void language plpgsql set search_path='' as $$
+          declare rid bigint;
+          begin
+           if exists(select from wav_base6.pending where kind=k) then return; end if;
+           rid:=net.http_post(url:='https://base-rpc.publicnode.com',body:=jsonb_build_object(
+            'jsonrpc','2.0','id',1,'method',fn,'params',args),headers:='{"Content-Type":"application/json","Accept":"application/json"}'::jsonb,timeout_milliseconds:=12000);
+           insert into wav_base6.pending(req,kind,lo,hi) values(rid,k,a,b);
+          end $$;
+
+          create or replace function wav_base6.inbox() returns void language plpgsql set search_path='' as $$
+          declare
+           r record; v jsonb; val jsonb; tm bigint; pause int; raw text; stat int; why text;
+          begin
+           for r in select p.*,n.status_code,n.headers,n.content,n.timed_out,n.error_msg
+             from wav_base6.pending p left join net._http_response n on n.id=p.req
+             where n.id is not null or p.submitted<now()-interval '50 seconds' order by p.req
+           loop
+            stat:=case when r.timed_out or r.error_msg is not null then 0 else coalesce(r.status_code,0) end;
+            raw:=coalesce(r.headers->>'retry-after',r.headers->>'Retry-After');
+            pause:=0;
+            if raw is not null then
+              begin
+               pause:=case when raw~'^[0-9]{1,9}$' then raw::int else greatest(1,ceil(extract(epoch from (raw::timestamptz-clock_timestamp())))::int) end;
+              exception when others then pause:=300;end;
+            end if;
+            v:=null;
+            if stat=200 and octet_length(r.content)<=(case when r.kind='card' then 48000 else 4100000 end) then
+             begin v:=r.content::jsonb; exception when others then v:=null;end;
+            end if;
+            if r.kind='card' then
+             if wav_base6.resolve(r.token,stat,v,pause) then
+               update wav_base6.control set meta_problem=null where id and coalesce(meta_after,'-infinity')<=now();
+             end if;
+            else
+             why:=case when stat=429 or v->'error'->>'code' in ('429','-32011') then 'limit'
+                       when stat in (401,403) then 'access' when stat=0 then 'timeout'
+                       when stat<>200 then 'http' else 'invalid' end;
+             begin
+              if v->>'jsonrpc' is distinct from '2.0' or v->'id' is distinct from '1'::jsonb or
+                 v?'error' or v->>'result' is null then raise exception 'bad rpc';end if;
+              val:=v->'result';
+              if r.kind='chain' then
+               if wav_base6.hex(v->>'result')<>8453 then raise exception 'bad chain';end if;
+               update wav_base6.control set chain_at=clock_timestamp() where id;
+              elsif r.kind='head' then
+               tm:=1783190375600+200*wav_base6.hex(val->>'number');
+               if wav_base6.hex(val->>'timestamp')<>tm/1000 or (val->>'timestampMs' is not null and wav_base6.hex(val->>'timestampMs')<>tm)
+                 or tm not between floor(extract(epoch from now())*1000)-21600000 and floor(extract(epoch from now())*1000)+2000
+                 or tm+200<(select head_ms from wav_base6.control where id) then raise exception 'bad head';end if;
+               update wav_base6.control set head_ms=tm+200,head_at=clock_timestamp() where id;
+              else
+               if val='[]'::jsonb then why:='empty'; end if;
+               perform wav_base6.accept_logs(r.lo,r.hi,val);
+              end if;
+             exception when others then
+              update wav_base6.control set rpc_problem=why,
+                next_rpc=greatest(next_rpc,clock_timestamp()+make_interval(secs=>greatest(pause,case why when 'access' then 900 when 'limit' then 90 else 15 end))),
+                batch=case when r.kind='logs' and why in ('invalid','timeout','http') then greatest(1,batch/2)
+                           when why='empty' then 1990 else batch end,
+                chain_at=case when r.kind='chain' then null else chain_at end where id;
+             end;
+            end if;
+            delete from wav_base6.pending where req=r.req;
+            if has_table_privilege(current_user,'net._http_response','DELETE') then
+             begin delete from net._http_response where id=r.req; exception when insufficient_privilege then null; end;
+            end if;
+           end loop;
+          end $$;
+
+          create or replace function wav_base6.tick() returns void language plpgsql set search_path='' as $$
+          declare
+           s wav_base6.control%rowtype; a bigint; p int; b bigint; r record; rid bigint;
+           issue text; tm bigint:=floor(extract(epoch from now())*1000)::bigint;
+          begin
+           if not pg_try_advisory_xact_lock(24006,8453) then return;end if;
+           select * into strict s from wav_base6.control where id for update;
+           if not s.enabled then return; end if;
+           select c.at_ms,c.pos,d.issue into strict a,p,issue from archive24_private.os8_clock c
+           join archive24_private.os10 d using(id) where c.id and c.at_ms=(d.document->>'at')::bigint and c.pos=(d.document->>'cursor')::int;
+           -- Only committed, validated native data may advance the start without a new RPC read.
+           if s.raw_ms<a then
+            update wav_base6.control set raw_ms=a,refreshed=null where id;
+           end if;
+           perform wav_base6.inbox();
+           select * into strict s from wav_base6.control where id;
+           if coalesce(s.next_rpc,'-infinity')<=now() then
+            if s.chain_at is null or s.chain_at<now()-interval '1 hour' then
+             perform wav_base6.send_rpc('chain','eth_chainId','[]');
+            end if;
+            if s.head_at is null or s.head_at<now()-interval '15 seconds' then
+             perform wav_base6.send_rpc('head','eth_getBlockByNumber','["safe",false]');
+            end if;
+            if s.chain_at>now()-interval '1 hour' and s.head_ms-s.raw_ms>=10000 then
+             b:=least(s.head_ms,s.raw_ms+s.batch*200);
+             perform wav_base6.send_rpc('logs','eth_getLogs',jsonb_build_array(jsonb_build_object(
+              'address','0xfff1b07ea8439d571c35dd36e942c66e3f63f56c',
+              'topics',jsonb_build_array('0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'::text),
+              'fromBlock','0x'||to_hex((s.raw_ms-1783190375600)/200),'toBlock','0x'||to_hex((b-1783190375600)/200-1))),s.raw_ms,b);
+            end if;
+           end if;
+           -- The queue can be filled by the native cache, cron or the optional Actions worker.
+           if s.refreshed is null or s.refreshed<now()-interval '12 seconds' or (s.summary->>'at')::bigint is distinct from a then
+            delete from wav_base6.events where (ms,idx) in (select ms,idx from wav_base6.events where ms<a order by ms,idx limit 4000);
+            delete from wav_base6.cards where token in (select c.token from wav_base6.cards c
+             where c.born_ms<a and not exists(select from wav_base6.events e where e.token=c.token) limit 4000);
+            with early as (select token from wav_base6.cards where entry is null order by due,born_ms limit 1500)
+            update wav_base6.cards c set entry=q.entry,reason=null from archive24_private.os10_tokens q join early using(token)
+             where c.token=q.token and c.entry is null and q.created>now()-interval '6 hours';
+            begin
+             perform wav_base6.warm();
+            exception when lock_not_available or deadlock_detected then null;end;
+            perform wav_base6.refresh();
+           end if;
+           if (tm-a>=90000 or issue='metadata') and issue is distinct from 'limit' and
+              coalesce(s.meta_after,'-infinity')<=now() and coalesce(s.worker_until,'-infinity')<=now()
+              and not exists(select from wav_base6.pending where kind='card') then
+            for r in select c.token from wav_base6.cards c where c.entry is null and c.due<=now()
+              order by c.due,c.born_ms,c.token limit case when s.meta_problem is not null then 1 else 6 end
+            loop
+             rid:=net.http_get(url:='https://api.cosmo.fans/bff/v3/objekts/nft-metadata/'||r.token,
+               headers:='{"Accept":"application/json"}'::jsonb,timeout_milliseconds:=11500);
+             insert into wav_base6.pending(req,kind,token) values(rid,'card',r.token);
+            end loop;
+           end if;
+           update wav_base6.control set last_tick=clock_timestamp() where id;
+          end $$;
+          revoke all on all functions in schema wav_base6 from public,anon,authenticated;
+          __WAV_SOURCE__
+          cd "$GITHUB_WORKSPACE"
+          node "$RUNNER_TEMP/wav-base/stage.mjs"
+          node --check "$RUNNER_TEMP/wav-base/read.mjs"
+          python -I -m py_compile "$RUNNER_TEMP/wav-base/db.py" "$RUNNER_TEMP/wav-base/driver.py"
+      - name: Verify Base capture, card queue and confirmed publication
+        env:
+          DB: ${{ secrets.WAV_DATABASE_URL }}
+          MODE: ${{ inputs.mode || 'auto' }}
+          EVENT: ${{ github.event_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/wav-base"
+          python -I driver.py
 
   platform:
-    name: Verify and publish the automatic refresh UI
+    name: Verify and publish the verified and pending activity
     if: >-
       github.repository == 'bbangshion/the-24th-room' && github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'screen'))
@@ -727,7 +1018,7 @@ jobs:
               die('워크플로 경로를 확인해 주세요.')
           parts = [line[7:] for line in Path(location).read_text().splitlines() if line.startswith('# BASE ')]
           data = base64.b64decode(''.join(parts),validate=True)
-          if len(data) != 16393 or digest(data) != 'e74d25ad7b5de43b37c2f27c513365d237a08dd86974cc48b336e2fc77df8dbd':
+          if len(data) != 13747 or digest(data) != 'be8e57b8be3368b2d60423cad68bf609bfd66b772172ff8a1febdbff46743d00':
               die('설치 데이터가 손상되었습니다. 원본 YML을 다시 업로드해 주세요.')
           archive = io.BytesIO(data)
           pkg = json.loads(Path('package.json').read_text())
@@ -735,9 +1026,9 @@ jobs:
               die('이 설치 파일은 WAV15 15.0.0-rc.1 전용입니다.')
           if not Path('.github/workflows/auto-sync-v15.yml').is_file():
               die('기존 auto-sync-v15.yml 파일이 없습니다.')
-          baseline = {'src/features/market/BaseState.tsx': ['7a6b0e73e0e7cd1cd1e305f3ad6db966acf110e044a5f911a71e0b7a217dda08'], 'src/features/market/Market.tsx': ['4359634b689671f0ce918dab6af0a4666daf41405d34e3610c61e1bffd0dbf7d'], 'src/features/market/useMarket.ts': ['0505e957555546d98c6ce55df5e16f34df6bedc012ab62d2733b4d021a30b99e'], 'src/features/live/ObjektMinute.tsx': ['3b9fbf1df34af1489f4a819c7e248d2413a8bddff04818a25db7e7dd71ea91be'], 'src/features/live/useObjektMinute.ts': ['328009b72d5e934767b12d1889b888823beece49059c6d2a27f8629fa466835b'], 'src/i18n/market-copy.ts': ['dfe9c4145f776b21bdde1ff921ef07db19591ef3349aeef969e666b0e5665ca7']}
-          required = ['src/features/market/BaseState.tsx', 'src/features/market/Market.tsx', 'src/features/market/useMarket.ts', 'src/features/live/ObjektMinute.tsx', 'src/features/live/useObjektMinute.ts', 'src/i18n/market-copy.ts']
-          allowed = ['src/features/market/BaseState.tsx', 'src/features/market/Market.tsx', 'src/features/market/useMarket.ts', 'src/features/live/ObjektMinute.tsx', 'src/features/live/useObjektMinute.ts', 'src/i18n/market-copy.ts', 'tests/browser/base51.spec.ts']
+          baseline = {'src/features/market/BaseState.tsx': ['c01d1b541ce8a03f1106c31c3a992c05b8b18823e928af453996046d4c1b615f'], 'src/features/market/Market.tsx': ['da17f46c0302f50bddbcd14bc9d32543c77ad4f40d31d32c4346953ddd7a6d43'], 'src/features/market/market.css': ['4efa1f11078b77e54e07eb596e142a2a496e702145b34a4785f9f739072f23a4'], 'src/features/market/rolling.ts': ['8064fbe16340b164aa3ec5f3224efc667d4dd63677533eaea3a907563c140c29']}
+          required = ['src/features/market/BaseState.tsx', 'src/features/market/Market.tsx', 'src/features/market/market.css', 'src/features/market/rolling.ts']
+          allowed = ['src/features/market/BaseState.tsx', 'src/features/market/Market.tsx', 'src/features/market/Buffer.tsx', 'src/features/market/market.css', 'src/features/market/rolling.ts', 'tests/browser/base60.spec.ts']
           edits = {}
           conflicts = []
           with zipfile.ZipFile(archive) as z:
@@ -778,7 +1069,7 @@ jobs:
               print('tree='+tree,file=f)
               print('count='+str(len(edits)),file=f)
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
-              print('### WAV15 · BASE 5.1',file=f)
+              print('### WAV15 · BASE 6.0',file=f)
               print('설치 대상 '+str(len(edits))+'개' if edits else '동일한 버전이 이미 설치되어 있습니다.',file=f)
           PY
 
@@ -789,10 +1080,10 @@ jobs:
       - name: Prepare Pages snapshot and verify build, size and tests
         run: |
           set -euo pipefail
-          work="$(mktemp -d "$RUNNER_TEMP/base51.XXXXXXXX")"
+          work="$(mktemp -d "$RUNNER_TEMP/base60.XXXXXXXX")"
           git checkout-index --all --prefix="$work/"
           cd "$work"
-          npm ci
+          npm ci --no-audit --no-fund
           node --input-type=module <<'JS'
           import { readJson, atomic, serialize } from './scripts/archive-os/io.ts'
           import { pagesCache, priorPages } from './scripts/archive-os/pagesLive.ts'
@@ -810,6 +1101,8 @@ jobs:
           npm test
           npm run build
           node scripts/verify-v6-build.mjs
+          npx playwright install --with-deps --only-shell chromium
+          npm run test:browser -- tests/browser/base60.spec.ts --project desktop --project mobile --workers=1
 
       - name: Save verified files on main
         if: steps.patch.outputs.count != '0'
@@ -826,7 +1119,7 @@ jobs:
           fi
           test "$(git write-tree)" = "$EXPECTED_TREE"
           git diff --exit-code --quiet
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "WAV15 live Base feed: refresh visible panels and retain verified data"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "WAV15 Base 6.0 separate unclassified activity from verified totals"
           test "$(git rev-parse 'HEAD^{tree}')" = "$EXPECTED_TREE"
           git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/main
           echo "설치 완료 · $(git rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
@@ -838,195 +1131,165 @@ jobs:
           set -euo pipefail
           gh workflow run auto-sync-v15.yml --repo "$GITHUB_REPOSITORY" --ref main
           echo "배포 요청 완료 · [배포 결과 확인]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/auto-sync-v15.yml)" >> "$GITHUB_STEP_SUMMARY"
-          echo "배포 성공 후 Objekt 발행 민팅에서 자동 확인 간격과 집계 시각을 확인하세요." >> "$GITHUB_STEP_SUMMARY"
+          echo "배포 후 Objekt 발행 민팅에서 거래 수집과 확정 집계 시각을 확인하세요." >> "$GITHUB_STEP_SUMMARY"
 
-# Embedded source package
-# BASE UEsDBBQAAAAIAOCZnV1/FzikPQ4AAGUkAAAiAAAAc3JjL2ZlYXR1cmVzL2xpdmUvT2JqZWt0TWludXRlLnRzeKVabXPU1hX+7l8hbzsrqSxaG2OSKKvV
-# BASE tDSZYQIhA/STx9ORpbtexVppK2kNjqwZnHEYNyTFpDhAahhIIaQNnVJwEtIy/dCfUpck9cr/oefce/Wy2l2HTDOJV7ov55x7Xp9zFbvT9fxQiIReQF5r
-# BASE tYgZ1vDxFOl49OFsaIREiIWW73UE0SeGGYoTdrrp577vnf9V94y92IZ9p4wLdsd+hxzJ1js907bI4fK2tk9a2RpFqcO/Rrdb971eSILCuqUgPGd3SBAa
-# BASE ne6I9ZYxuPyk8c7KiY6xSEAUzzKc0hbTg4UuccOg3rML24Je11gwAnLatxdtt7QJeBh1wzfb9jI5Cf9l+8KVLkENmKG9bIcrp0jo22ZNOL3wNlkK09ED
-# BASE iL3Vc4Ihaidci1wg1nHDt2rCGWKCsPg8ioxHGZ2yXdBZ4TDMfCc903BIaZs9/bJbd+hMYYNrdMjrnl/zien51jlyIRy1jc0WlQ1cUDSq74AyPV2QKKdR
-# BASE L81kJGCqeAbFDID8hOm5QSg4xgJxAi0KQAGqmNxZTy7dFWtBt+fC2/v39rcuCvsbD5Pb74m1ju2GxFLF/l+f7X/wnhgLRiBQIpxUy3ZC4gfanIjExJqI
-# BASE VOCH7RPny+tJpxuuqOCxluc6KwUjzM1rc/N8ETimJi2rAdjcXZS1pkvOC78Eb5Twj9I1/IBIy/KhmSNHp/AfWQm9E2dPn6XLJZkTCb0l4r5lhG1NbIdh
-# BASE N1DrdXTDwDRcxfMX624rrE9daLVa0wtTLxHj5aMzr1izL02bM7OWNXOMvHL0iHnsGJlpHZtpzR4z6yIna4Ksb5AVTYLQVHPxQUoYUGzrkLgqHsJHYtmh
-# BASE 7bknrImJVs818VmwgL1vL5DS5hoS1dWCe8rRhMD0JnRIaGhI0IIH28nGbSvQ6D6lQzoLYAPFIe5i2NZxMB1TcXe2QtdBxTldHNOAjNIxupJtaU2UXhAP
-# BASE cZ+FIVlW3vZsV4JROdsYEN82HI1RZi+6ziRhb9nKJccIAr6QPqfr6EuBoBF4bkYQX3KC+DbAmoCzseEaJVOtSnUTH35atxXIWKFEh2Wd/qj0LxzrOP6K
-# BASE 8rzCPFb6hec5xHBHHdDGoOO6pc+6zmTjL2zGo/mscNp0QDtgsa7TYdjjk7Dnu0LEzFBjmquxA9boolq6qUZdmZuSPp+wdB1dgr/EE/HEBM1xZ4lDqKtp
-# BASE 0aCLvTrkYnHulm/5ZNkm5yXcQ32xZjpeQGI1I1eN6IgqgZ8ve7YVFxz0xY8Qa8UAoJzkXBUNVlVoctI40WqVOxh7pe7JRtQ8oyIxhW6TY4G6wpvgwVql
-# BASE QzPf4S47XUXw3ON4CI2dJW4Ca0FoZGVtxFbH8BdJRQh8U4vSo8TCgmEu9bpaRI8IGdEJQdujpeGHYSLHdc6y24yYllZXR+9r1LvZ0gakQc9dbEahxPL2
-# BASE HC7s0II4j0v5vNAIoZgLWLWxqlMHUIwwbkaQTiX2IiuBY5tEmqpNvyIrPuk6BryJ5yBhQwDEwhtnzzXqSKaZS2DZy6M0Y7tLQYUtEYQITVmtNgyKPbQI
-# BASE /0oiqz9A24SK6niLYi36jUqzU2iHDomBIZrENpcyk8Ahxf6V9b1Hm8n1zWR9W+g/2dl7+ghla9SNZpzyS41R4JnbJ0SrhVrl1wuO4S5VwL8creJ6Xpe4
-# BASE xBdcD5YT3yd+hbJL3n2YPFgX9tce7j3+YBw/6r4FZllxOcQc+0fwPIcbhJ9EfGPOplEHVaNGG3UaCU2ManKBVnOLtIyeA+U2DdlizZf42WvMMWOVv+u8
-# BASE gr7KxtVB8LTq9hynGMcMu2gZvpHyjDjHkibEdvg6fZrXUvDaGIRoq6LhOGJToj8FAuDgvoH7X8OHwnYmYnOAmWf2AsoLHwprs3REZW9K+LewzwhDhBeA
-# BASE tUJ/Jd8mTRXWuJB3QvC4wjQFFTCOqzKYLmGmi6hdMp33uhhckhzZLWnSAtk6kFyVtm1ZxJWRaEZKkmVmUw5FIKJ87bztWhCFcK4TgI38ZcORGMXa9Cyi
-# BASE GLohI2tY1mvL8HDSDkL0IUlctgN7wXZA1WbbcBeJWGPb2UaeRKnYnJMJBc7PeFEh5FczBj70IMvkRXngceLa3HyuSsRwWgl9StwRuSUKmAFaDPAt3KMr
-# BASE IE2PZFMt8BR0UI15qa4AZ9vVNE1EuCZWq2wc5MVaxkEOFP1JRnN1lc+HbWhwFttNNpy+yjp3fvSVjCef1FLeerpc19n2bCA/gdfzTXLGOx8UdjGZ8k3p
-# BASE O0W5+QmBtca7PupXc4qi5PTm4dkHhzNqCzC3AGlaYaF4HDoqwyeSgZkbzgnocmjGtmoiAcAduWBViD819HuQWeXaXIFBbgeWvfMToFbUVHo2ma2lIYtQ
-# BASE l40DGIMkF1J8y9JBttLsQWpzw4EzstiBSGFr0Z6YElZXJxk5mTtsDxBJy3aJVYiXJQghV0PUfwqQKaqPQlSoYaA7DsDxTa7Bn3l5IAAYdYWgXwcp2KM7
-# BASE 87IJwrAJOaebI2xEVioVQYGULhX5yRR2ySwWeE5kDGsoZTE60FGK+uA60vlvVogzLWsafdRnjqgvy+qg1nSkrlJFpCcCiYdOAzLBkhoXjHPKOLCHgox4
-# BASE Mipk3mniKQNcgSlusHPnsS1Xq5Op+6Q2HIgtx1jU0mg6BRUSVHwBzkkfW44HfYUEuj1caOXSUJXrx2g7J6tTediFWJMmJ6WUJ0ImTCItsBSxVlfz0IOk
-# BASE D5VkdZWTq1bzbDyKW1Ob+RnjlzGDGMKWCB0P0qajvEnfoRXqGAC+aOQVUlobnZTpepLbqVpl3lCtpuZGgHFrR5juf7Uu9K/cTLY2hGgqTm7fF5J7V4Vo
-# BASE Gh/FGmOstBgn7sKm1wMX5m42L5cWoaF4MgSFIZtP3+vfv9F/si4kX24nl+8IR5F0Lq9lrGiIBLNmGkveYOdcgIdTRWAesKo7DAMrggHA9jDFpWCNhZUM
-# BASE H1KEx/Fhow0WAxQ0jCKLq3DdDHS15UnEaKzGCOym4l9fszsKEcFveybbHXSNESIeBg8Ke0EFgbFx2ECwAth4cjLzkknqYgA96a8ulR0KVhQ9ruD+OvcJ
-# BASE jNIlT9TFZONG8uCqkNx+mFzeBhiLNhbVfNHbBix6funD51c+fv7P6/95+hdRFc9wNiIz4pfbe18/E/ZvbiW3ngp7jz4S0bg8msrspmeTnY3+g43+5Xt8
-# BASE xxCz6dnvHny0u3Ztd+3z3bUvvvv079//+UNgerxNzKVAgCTprwjTswFnzsTnzFF22l6AWrkd68yQoxuDYMU1j8xUBswBxuOyN5pRWVkPru6BswLaTu5d
-# BASE HBL8v3+49P3nG9/efPf5xj9AYHBYI63aYjzU6vAZ1utkd5pZqMe8qYkgN0HYA45Pe6ZoMKhgXo7LgmLogucNG3Lj0vPfojax5gjGoifmzRg8NdWi2wz7
-# BASE yvVHe48fJbfWub73t3aE5I/PkvWnySfXhnh9+7v73331ye67HzET7q5d3137bHftyu7and21rd219dSowgqUfYx4l8UsWJbi/KIdoZ+hvg7N9ZgM31jo
-# BASE hSEEPN4paBX2UsmbNaxnNDwkW2vah6bleMi64JMQA+PcEmIg88UzpOWToI3KY4zK7dDYHhQvRPIWlKOUsmvwZEqxS9k/inPQ8WGmwUS99wgMTr1TzFxH
-# BASE 5Wwyx86SQDFqIehv8lh6/AVL+oxQ//4z9HTQSv+zh3tP7kCO2Eg+3kFTZzGWNpujlU8TbRc0FRBLiwbhQTxomqxL410Ya6sxeT7eyRvcTN1lbUdpDRuX
-# BASE Udu2G/LeeeOL5PYmHq6/AWfc6f9pR9j7+ik9eXLrhpB8s9P//Tadf/JMgPwy/txjbMyKIPTTHrhPZRHiuVssOhpKwfROKx/ll58xcw5+TU3hHkdNzVTP
-# BASE SwC+IjYYv5jS+eLMJUryQIGnxr57S6xllzbphY1M77C46+kHFf50hyr++yKqK2M3xti8tjX5byqmTp1AZS+5SvIMXZawlCtwIb+B+tFC5wkx9e3U6eQf
-# BASE E+RCdukUhIexBpWrDMVi5RyXVfjx1QJdeKAMYRZAkJRWDg6IZn/wvmzoOFEBoOkNzxl5hxaEef6i67N2JMq0n2N1eiUdDDclpaXgrp6zTNLlbSM4cPn/
-# BASE fX07ICYk+iWtcOGYzadY0rFZwBVFKjjlgekPjtL1ur2uVrFsvFCsDIcC3hjl99jxIOnxILHb9kKvMrgWbcJVCT6UXxMbAYAdIMPvhfktcHopnF9Dvvi9
-# BASE MJDsQrnWKrP1lyr1ZjxeDMoMpMm/BQfwV4umj8ZcRfQ2qkyjHNEHqcJ2W8OaGLeYttkVSKXjr6cXyrSE8TfV1H2KTQhkMehbdFFUi1OzOIV5NB7YMT2N
-# BASE YZpW7PIJRqigmNpGfW4Y842hnNR+SEkspCplJmBG0mmmPtCow0vMvwsMpWDuCOk19BhGdLp8w1xCF+O0MQgH2Ihjp29xlq89p6k2uiOYnzfsMK3TvOcC
-# BASE g7I2OO+LB/tlfXSvm3bNe18+BCyWAwmA4VtY2x9dFPpfXUzu/g1AM4US6og2G+b6l7/hoAwnk+uXkusZ+sjbKr6X9c+UGeufWQmnU1vryYM1SoDvHsT2
-# BASE DALiHsZNOBjcH9BsdbmdcsWl90WskjQLVWUcTB9RQz2fDOdKehMvpbdDKUrkWiwovf/htRGokfvDKE9wvZD37axhT65v9t+/Btbc3L95Yw+B4Pqd/sNn
-# BASE yGr/ysP9rc/7m3cGwaEisBY/uZX+nwj7W9uZE2zc6N/d5sCaeYAiFr6ZRVkLD7oLPH91lXY7sv4DwjJT9DeB9OXt5M7m3jcfJA+A/1Ww7Pb+1o1h2N5t
-# BASE suaKsaWfLcAo/GuqECmKQsdiVr3ZAoV+iNWHSzmbpRUav2LSD5UDVY1+7YhZaof4Zf0dfiT6H1BLAwQUAAAACADgmZ1dltlypRwHAACUFAAAJAAAAHNy
-# BASE Yy9mZWF0dXJlcy9saXZlL3VzZU9iamVrdE1pbnV0ZS50c5VYW3fbNhJ+16+AXiTyhKHtbttt5dA6aTYP6eayJ97ti08eYHIkYk0RWhCUopr6750BQBKi
-# BASE ZNmrY1skMJgZfHPBB4vVWirNHlldwfvFAlId0eOt5hrYni2UXLGpAp7q6Ui0slW95ve8gi9KLEXZicXxBf5kXPMLrtJcbOAj/nrreFWBPiX+D/xzuyvT
-# BASE W1AbkfpL1nVRwe+VPGnFTN7KWqVQeWvk/X/hQf9Wpw+nrfnz3jLIhBay/CfsIlZI+VCv33GVRayELag/BGwjtuGFyD6JstZAA08rtzKdcr1bA1roV0bs
-# BASE Q5nBd8isia+QQqnp+XmVI6PsK/BMlMvkUZoYzCqt8PWaPKxhPustXbMFFwVks3spC+DlfgTfjU+LukxpvxTuL56FgCLr9DU1erkQJWQR1xpWa51chuxx
-# BASE xFgqy0qzu7RWCj2PMK7v7OO3pE2fN87HmyDEBV1+BUGY3JAKxsQiGB/mkjEehgp0rUojYw3ZXSY0643WqkgwOuw/Xz8G04t2Q9XF5sph9rrCpJpvEIZE
-# BASE GYinkdUUGi0F5scaSnJy9vYeQXknS61kUYDydl5puV5Dliw4ZlukxQpUchkRqrWCKrk0qjhZ6jFdgE5zgj8I7VbNZp2mpnFGmyaTab1Cv+JcZBmUTVPy
-# BASE jVhyLVUsy49oPkmsXR8SxraizOQ2TjGg6t/okKx1YBwLnYDFR8H/aqi0wWiwv6CVdK4kTvZg/bLGjEycMQxxa4oi6ORjTnqDMPr18vKy1anVjrXb7nxJ
-# BASE +JYLbZEJMHLRYyWWJS9mrSb7GqU8zWE2LeVrhEvBNEoVIDRaIAyzqVwJDCKOCAyonk1BKamm+3BgjerGGew6SKCiqx9+8dy0CTio6YCWhqHOldyy96Q9
-# BASE mH6WqHa1xnQBZksFoTW5PT3QNYzvOGlhbZrDXVrYIDsMK2ODrKJPX1qBLLK2dPzNmppPujZFYvPYVUyS2Ic5DsZGcNZnttmqpw63YHUlCU1NJqc0mVGr
-# BASE ajIZ07NtMJOJpwk/nVRMWNbL3GltXz09MbaRSqpWwL7584iS2lGWOon2fWjz99svn2PbusRiF3QKQlw4mLNhtvCTr54iN+haa2Q0RK6LmpexdWPfreny
-# BASE b59yTO/HgwRzWTGZtKXWZUXYhvvVq5euGGZD0Hrp/NMKfbVxfmka7MPOe3znRbHr/T/VaExXCF/qsJ+u7Wxn2puzffW413SdtOu4N1fzn7GKL2ftwPxv
-# BASE 5vXqp4PabqNjv+3frj9v+QMEsEEY57P39OW36aOmbAVjOnhxZ9M1XwJOwfRoRi4WBe5reqaPn8fWNvFrB9S87a7XTyHXbhJQNdtIkfknj7dxs1874Mzy
-# BASE LDMb/ygqDSUeCJ3zEQk/I9tB4Al3sB2Lb0Ql7kUh9C7Nebl8mQ1Z/l/uVLnc+sKuinu2ga3UneRUJC89SZ2AgpXcwPOInV9wCrauLLpou+EOz5OqzkH6
-# BASE jNdHuD7v9BBcyqp9dEd8rGWG32jGge5oodd+SHLuhvvWM9qPRhcX7DeJI0znwFboAJIHwwGYlsyytmJH9DFjVY6dp4rZZyw7hfhsy0Jyu3BRFwUehHWh
-# BASE WQ4K4pE9Go0iw38+8fUb2/2jRzq83+pZWa/uQV1TK0eXHkrUtyeyOuByZCNYc507Uhw53mIY1a15DntKbCxmifmKl6DNSoIGG4udm0zwugMxmgvC13Yo
-# BASE th69IRKFPaxF0c6RfyNDqh497ot9b40PcECrzAXLWmzp1Uvok8e5zFPLp85xKWc+uvrlsmu7dBSQdNNQQ5QLs3RMfRFJE94gm+atUnwXi8p82zO4acZf
-# BASE zHT8ALvKjsUFlEudN82ALR2wsveYdDubE46GWdAzIKLW4d4jj9zrT7hJfvgxPBC0L8Z4GJfwHSvQHpFjX2sLbJc9fRANj9ofdB0XM0cHDuI5jy13wNQ/
-# BASE cROjO+CHFVVcgFutZmQMC3bnXRHvvnnpdrciC3RLAf3JPno3MC/pvftmf7e5uTFc3tVHEJ67qJE7Li7H97O0u1icuWxY0a1UD8ldHMckeIuoGsUrNI8P
-# BASE yY1/OQ/6KzlNxu71Qxbi51t3heOI3gb6rm7tUCSHlX8ahAP3nuIhBEa/y+7a8/cu+Yddg5fQX/62ObKzgLbuIETq7GkbpPnw7kR5l5jFVS4WaHb89HWn
-# BASE 61bRkf6eGy2wflwbwXrCQqUYhBjlF6KPDd2U1/FdJBc66f95Yqo5wsWDWwZKhRQfU1WkW2Svps301YGZiKTO0jlDeP6lsKlVECNxDWx7oX+gBI8W5xkW
-# BASE RR6vRBn8GHnwh/uIAhSGeBuBMvBJwrOMAP23GRf2NResFWyErCv/fnYa5WPMsPUkT4FwJHwPqBaS1p45YlDBAOCxQTfnlZnrsca3yGo4RrZrXiTdou2O
-# BASE +2NK5YrOkNrrM1T2uGYcdyAwfM7gGhn2xb8AUEsDBBQAAAAIAOCZnV0fLhgNDQkAACsVAAAhAAAAc3JjL2ZlYXR1cmVzL21hcmtldC9CYXNlU3RhdGUu
-# BASE dHN4nVhtjxPXFf6+v+KylTIzWmN72ewGLHtRS1MpFRCJRf2CUHU9c8cePJ7rzFx7WRlL+wZaCnRJGspLSQQRKZCQhgRCSNPkQ39KXcPu2vyHnnPvzHjG
-# BASE 6yUq0q59X597Xp5zzr126g3uC9ImzYC9a9vMFBlsLggqGOkQ2+d1ovmMmkKbcKK1NAiYiGez2Rz8WVTQ3G/hY2HJMxeY33JMltjiOi12gnNA5+Uz8pSg
-# BASE 2aBlGrD3fafieBnSoq5jHaOeY7NgLDj1zSqgHIX/BHCj6Qbs9wH3xm2Rkwu86ZssSOypBeKkU4djaL0xso02Grg1tRzscZSb1GUja53pg17OlTPaxITJ
-# BASE PZAbPoUP1iIlouXP2rY9Xc6/w+jBt2cOWbPvTJszs5Y1M8cOvX3AnJtjM/bcjD07Z2oTNACzEbvpmcIBXaqMuqKqB07Fo26B/LoMkizIjkHaE4Sow3hD
-# BASE BHBQm6h1GWL6zGKecKgbFIjG647QMgTGHB9MDiPM97kPQyY1qwz6Ht8fCO4zDTSjgUKN0esATRepI4Y21lXfZsKs6pIFeuRYMkU0s+n7cHz2DCzVjIyU
-# BASE D74OzeXzeQNwHZvo+1J+1usGOXeO7EuTQa9n5ZG/gRHDAAVE0/diuaxfkCuxGYXKRUYNcq3pHLKvJvajtbVYwINJ+RQ/dUsKZmXNKnU8sq8E/kQBNRwV
-# BASE Sw3GbZjk5QCYzqyTVZ83K1W1LBC+41W0XXJTJAVECMs2qB8wfdf2WITjzXqZ+Vkn+J3jOYLpVEhhAGBeAXh8UTdAOTRsPnGQamCECvQ7BdMUQEwnCJos
-# BASE Qzx2FkgQC4/dE0z4S6SUEJscTssYrzJIgeRJZ6IzgQjkGAfRuC/pp9h6GHiKbmBW8YSU4ySsK4bHqSXz8wDAzsq4irmOjpL5RkdmC2WLDDRt6rjMyki9
-# BASE bJ8FcrDcDJbUUMsJYHtmolMgiY0ghSfNFwMUSJlzl1FvCFQgYL7SPGlxxwox06sUdgzVSUadinhQPM4LujEMmqACM3qNF4gyaIYwb9g+Q6O2PF+PsNAB
-# BASE NY7Gr3Gwc3L4DMXhMxSGmTc86BRwIEOEY9ZOK1GUCSN6JBYGOAH5lonkymLowHm93RkudimKH5oSjj1GRTVbp2f1fEa1bZdzX9fhBLI/WmeQXMhEyZEY
-# BASE LHBhVSn0AhIY0edLZAZWxOVGV55A80b7mg3MwGjGxFQYGhY3m3XMMVXHglRnSAvow6Aw5OKO/FQ4upGAFpD2kbOLjmfxxSzY5D1PQAxSV1erM2R6NswG
-# BASE hMSHUct6twWNo04gmMd8XUOClB3XEUuQILwKg2SiANTOMBDTCphALz8+T4pihFPxST6r8xb7/w5DbTsZcioKnZi/p409LS2NKR2E6Td2ZCQqZnbFi6E2
-# BASE Ccu6UP7DZB8WpyNY97jrgnXPkaZnMdvxmJWwfAMmMXHLOrfbsSN+Rak82nIqFCia5d5RQJPhYENpY0M5SSTG4SxFMXRjdAIpnxJnRKFIJSVGuMlIr1Aa
-# BASE +OwD5OQQ12OLo8pHBNybb3jx4M3IGYAZCQ7MOzAbMS/aX41rXXgjwA2q2htZk2K5U0CxjkaSbNFhKa4l9JQmBcgxBh1rN0mLUJQCCBczpJMgxy9GGlIh
-# BASE Q2bycZxhGpYECd1nQ13RFUyNQPE4pXHPBUGA9xq37ajZoBXI5XxRO21Ex+wK1FpGAr9JPA/3jY/m8cTb23yvCf83V3hcvkjp/Aa5Zbg5yiyYKIZpJRMl
-# BASE /tPDwoFElYUmq9gxvIzoEqloOS2wANwZj9M6K02Wo6I/SfCmLi9kpXZYKg6TSXlTnYRyInMUDFjMpUvMwqFheZqEa6xZg2qKw5Mupxa2O/Oh5njofEze
-# BASE YtCg3rBLSBuxE30CiKEEb70li1VR1qr0Cqjwuvbqxvrg00dkcP3xzrePyeDSvVeXH6CHTqj7BfietgCJll3puBd//vzls1vd1QfdtYfdtX9pxghqQaHK
-# BASE K+vg/oc7T9bhaxnQcbMcDdWP+9t/u7D1YGN75Xzvx2cjcLGBxos+PTt4utG/v9G/dI8MPr3a37xJXt28NvjkOWIfQXsGhLUYXAunZyHgwb1WgFPTsy/v
-# BASE f9Rd+bi78qC78uXLz/659cWV1yqiUMng3ocxMnhHXvdiNRTMf59/pRmdUc+gE/ZFpQk7Gvn39/AxJV0zpU7qPwNT3VlHQFKHizqtcGz3Ni70Ll5JghZz
-# BASE afcXy00h4PaJ91Ogo+wAF50AfWaV2ngn7BDuHXHhglFqhxfHToo/uCZmxFhtsZ3QMbIP2H5w6XbC7iFvpOgXrkTGTUqvJIyZnUtQO7aWtJI+3NRISVvN
-# BASE 4gMCKlgcP4dJHl8R0wcwFY8EgpRzsLZBBhs3gJLSzoqZ/cvLO88lM4+zRcjx6hVD5ROLpGivSNrbvPLixp3ez+e7K3d3UbWaVc8UddetM0ExHWjjqTv4
-# BASE 4Wn/L7fB39f6T54CeR+NGJ36FokgkhHTXf0Soq67dvHF2vnenW+6K//obf619/P1seGzWyrXwYf0yKKhULc+Hnz7FXl17XZ/E4yzud6/9Ei59IMm/pIh
-# BASE d+NjDHKVkmbti+7q15gMVn/orm30Np5t37y6S4g4liBUIRf0718MPYEQRym+/od2lznm9vLL71aVYkCdtka0ZEhB6LSTv3voeHvBe7OOvDCygr+38P6C
-# BASE fJrAJaaTJg4+AuHt6YU0U/2i7E+RGXn3z6e5J/k3P6JTseyT3OhgO46ITy6jTyEw0JA7j5f7f/ocUuvtnccryp74VGWuU3FCekGkbD38+9bdy73Nr7fW
-# BASE fgKlQctRveUReymOerxOdQy0pLypiIyjKx6NA3GvGCzSFHgVskqprVWFaASFXA5rYmBSL8v9Sk7wGvNymO3in5SmiPYrOSzOesGIkoL6FSZKk38su9Sr
-# BASE TabmfOaWJj3OG1jxwWlwKpRX5idXpb0ifTJiRJWwd558N7j1EL7WB9d+Gly/OljHeFwfXLhLICZlXhjd9wcHDA4aeAEcGxDMuVVGgir1odBK0EjD3Xvl
-# BASE dO/8N9vLUD2fdNfgbwNrKMQPNFbub/342fbySnf1ozBlpgF2RwEh/7lwPemQHJ1/jUvjNGtMdCb+B1BLAwQUAAAACADgmZ1dypW5Bp4NAAA3HgAAHgAA
-# BASE AHNyYy9mZWF0dXJlcy9tYXJrZXQvTWFya2V0LnRzeL1ZbXMbRRL+7l8xUV1lV9G780IQXrkggSJVJKEOU/dBJaiVdmwtWu3qdke2dIqqbEeknMQF4YgT
-# BASE J9ghucvLUZc6nBcgQODD3T85Qw6s9X+47pnZF9lJ4Iqqo1LW7mxP90zP091PD2az5biM9Fw6Y3qMukecVpfoHtEN44jeYqZje30y7TpNomSzOfhnFg7b
-# BASE Ocup6RZVxkwxO/6pqbsNyjI10BP7LoezNc8LR3uk7dG3mM4oCUy4VK+xSKBJm1Xq7liAoTM9V4M/ljMT09Xw2JTZpB7Tmy0yOkNvtXAWjZuuu3T6KWKu
-# BASE 0x6Vm6HsDb7ZNGFpXLB4I7/slB6x9SZ9zXGfJuvSmuMacUOv6Dudkc2FY6M+O859GZMLx0I51m1RED7OHXjMIE9xYdMxqLVzwquGiWeeJrtsuI5lmTZ4
-# BASE fGy6bddQiNR013jbNpmaBPiwtmtH3lKTmqYpDUeZVPxrt5Tijg/v6fDhybWrSlFR+pFCKqxPmQwEG7Rb9JgLNpO9MUJqgERGWrrLPC33jlrWM3+qpMr5
-# BASE zIuVVDLDX+E5E3+B59/lzCzt0BoqS4ISc1rdw1Uk5YJhPNRdTntU92DzntWegWfX1K2KxsVDGYFITQIzO23ahtrUSs2saWSZ84YzBxEEh8Z3iWpOnWpm
-# BASE qT36KevSlqXXqJorv4O7yM2kFSWYEHx82bJUJaPgF1y4XG5ZGJ6UyFLFKxhPFuWicQPlfAUsvt1qBRZTYjzrWSaYLSTl5kaFKtn3HNNWFaIkx/pjY2K/
-# BASE njljU0NTO0W7jaaSWqlTyk8qKSXVKb7FT0ftJANhjD1NbXqRcDwqVZvOkaOAZpBIgu1jb52UGmCLIQZOOCDQo67ruGlWh3icqfeL4r1YdRyL6vZLcnxS
-# BASE 2uknSS/y0USL1Czd806Aj7SETEd8AQkCIIYxeGFtL1HqBXomSsLAqVO4vKztzKnJjPxY0vbvO5SH/yaZqgzvLPl35od3zpLtKyv++iOy9WhjeGNdSabA
-# BASE bYjlntipnJvsT+RKRaZy5RAJKwP/zoKcOrywRra+uLu1MfDXHxL/8hn/0kP/6sUs8a9dGH54xV97PLyxRobnb/rn1+SU7RWUADvBvEH4YXXrwXWYuSSU
-# BASE KGi4VRqLhdbvdbuh9lxnzks3ALTgUnwuijAvK4AC04F8VCkLl1bKisS4UnkJJxTlu3JKEWBSdnjdMGfjfp+2nLmMC0bBzyBFyET9ADhcRV2YAaS2SWX4
-# BASE 2c3h/cHwwYD4S2v+7XXYHuzYv70cG8LtwHShx7FKfO0Szfn0wWS2qbdUFQbTJmBuwjIxrjWUgtDolyZ0nu613k7jOKqGG00L+WRRDDvV92iDQQQGtSbd
-# BASE EzsvSr3JvlgRrMlr6Xapp+SVlGqmCrhcPhJ+Zq5jz5SCBe1aB4AnFYS0kMESHCTvJAILNAoloc6mbllEhzjOWHqVWloP8fn54+3l97cePCb+uZvbK/Pg
-# BASE OWG1adqMGn2SI/zVa7VtVIk6ShPVUk/EOTduU4YbqEp35/TSRM4ySzgGrueDvT38ACxqz7D63r0TLTxZBXEskXn5AvHvfLT1YMBRzmNkBOUSoP0xNADI
-# BASE QajSDi9EBp3W2xYjIXIFRN/UbWqpsUogqq0WVmQ1GSVycC/tpGt1x/FoRQtYhpqPRHqzutWmaZFmqm2vm3bprOlh6YPDd6lX72thVY2pFulE47Mns1g0
-# BASE 8RydWerOmnROmeQfim2wD6WBGlHd4vGliemTWRluYqGVUGq6yTRMksdsZmVP8EAESDR1pordpntNvWM2283XXJ0756g5YzKvWOjHasSER2V53pUFcY2J
-# BASE GGYsalS74dc61Q3IxkG8IoLjOmiXVuHYE6WTPDDiEN8Z/FIh8AWaKE3U9xPT2G0FISNUEX/t+vaZL8j2+oXh7YGI9v0h0J+uew5cBxgENWWlAAkDUAeh
-# BASE On4gfHzBX3+sVERm4JsVuaHaZgx8w08uIV4SIltwob7wTgsQ4EHd6/EDgiM2+8Sxj0DCaWg9KO4lgS3VxPhiQj8PGq6QxwpHtYig6BGLG+Gg00TF6RNZ
-# BASE KrRegI2g6OXknIgYPlOUTOumhcuVOhHQWg//9kmAa0iH8gnHOMRxSGBd2pKK9+4V+ITIDk6ht0cMZWtOs2VRRjHqd+V75ErAK8TZ+kurkAOIf/Mj8s+v
-# BASE iP/F2tZXj0kv3x9+ORjeWSbDjVV/dWH7UlCy0gD+7LRAu7TlVIGnzFLjuJfjFTgZZQ2BDKgE5TI3JcpEWqYxOZ85kLg9ntAq6XKYHkFuty0pK/KkFBc5
-# BASE lGwv3fWvPXcWptNgzvWBf+bGc4WpHaxHgHV4/msC2RGK/lOnwc/rTttNViSYy430bAWhjIHBkduAEmewEvwC1hg8G6XeLD4bJQE+jkcrjCiZrrnT/PV5
-# BASE ItwCSdsfrJGRTSPFGH4zT7Y2/gwrRAlkKFsbC3Csg2gqlBUxjVcerpf/BFMCPvL0iObQmXFNA3IF0hTCy2NCFEfkbHOe1pPOCDrC3IioqMs7RMUgF40i
-# BASE cLd1b47SVoZhywH2fyHpkaOm7nZHq3tIbRSkhotrJEhCBGncyhLZXgEed3+JF8XLd4ef3gWidouXw0/mgQ/GaaTgOaPrFacVU1LIw3xEjH96gQwfPBye
-# BASE Xtq6tzFcXCUHYx/EgaD8cPBXPKqt+9/5Vzf81SVxhvc3/OtrfEFfzg/PXST+yjKc2equGh0kANnAQxWCfkiW/smJtrXLl5iTR4URtuDEHcyMdVKcmVDo
-# BASE AWr9mDd1wnQXGkYt8W7VgkOGcwV6k7Adp0Vt6hLbgbQFmQ7BIXidUmes5RVzuSrkSq+m21nHncmxTk5JCUsx9WCAQUdSkkydL8HDrfLRkKoxNVoclniM
-# BASE WmxmRXgXd+aGvuBVbeiGvX4vaowj3iY54kiLi1PkQMgZhRxP+rARsgtrcT7WtkrFAB+yEViLUbDh8vzw07MytzyLf6FKScQkcRjpG6Zc7FR7eGMAPQP+
-# BASE FOUdQT9Gxsq1tusBk/Ioi/jWhGglTtltIJkq/o3xr6ppe0F/B2nbrtG+htojfqd7TEMpibVMIU1M7bjO6pikVWFwchLF0vgn0t3R1EbUgeK3yUOp/YcP
-# BASE 72vk8KU4ns+HslAbhBHEaFUrVWUFyFRFUg8FPc42hXm9o2azWFb4LD6mV71kuhCJd0fWcPBw5mB+H0woNyo5rikUDOqpJn2R4b4AxB3KHziMRS9aqwDj
-# BASE yYYW1WD0WLyupEYGYAMjA2JrpXyMKwb8zeLlRJSRsIohL0PkDO5xvASlJVjHJNdtmX9sm4CIblH59/xFaFREUwEloZDPhy1GVItiaTgyd/761leQ3zbW
-# BASE ti9Ba71+1z+zPPxw8Byr4ES39uuNRuWvFzlvT6DyN3YwyI7itIirQvrpf726tTFP/OWPMQQ/g9l35iHFDm89JtsfrUGRkA09Zg+Rjfjhj8TmjmrFMBwz
-# BASE 0ya1jETUCs7OEKT2rzgdLZEneXIgnyeFwiFJ9eumYVAb57ZpIpZJWgBcAtXz+CFy8PDr+188kCCYqxpgBqLLBTgdcSwHkqzT0tHXWiI7fjiRi2twrC6S
-# BASE fNJyAFpQeoOYUN9NN/CqSG0kU8DFU114SEb3S/1nGBKjfzANVtcShSxsYNq0eOqHRiJumBvtFLReByk46YwHT92CloB9dMdhfmH8WRsSo0d1r667rg4b
-# BASE Gyf7R/TXTLdmUVLrBHprULS6/MnlBsS6RrSG8wF/s1GfbtqtNpP9hqvbMzSxs2mXLDB+3SFEeDPJaIdpEh5h+uE4CdJnRsW0lsGLh337OVEGpowXUilJ
-# BASE hzHxmJVkP9wfJAIASgK62Q72PR7rE24L+h3e59RxndBNaCVI6CrNyn1O8bKc5aIve6I/TYZ9SqzNcdoMNl3631cNgRCj8xgWozsgvRjF7osqAh947sP7
-# BASE CWF3LMabth7O+49uAAf7DGJZkRqCPgDedudHfkmym/3vkOU3KIFktKCdCTmiUBMGZdCleVDg203gR92AMnLStf4dcrDh/RWeVwKJWC5BPimz8tTWvYec
-# BASE aMusKSj4cRiVl4awU39xQySXbJTEkQRCevzX5amcOpUq5JPpKNWidfiWz6nH8UuM7PsP10VeBiohrK75g0d8taKDW4E2D5Lcyjm83gwTI8BB7pdTi9gF
-# BASE T0gtJI+QDMPEO0nTkFf+cXIRv6uJ38qYRlRv0e87b2Uks1L27uUfAqaF3bwhL2qQlPzqmxPCk+/u8L18YXjxov/+anR/Edx4Ut0AvvrMi5FnNhuvHj02
-# BASE dezkCYDXC0cDWvi8qwPcffziALoIblqWPPwMhYk7WvBvDlPpj75wnqB4T6GCY7H/FajiqSR+a5+TKJIyX1niDcwo6FfbA0bvEd02iNeCoCamDdujnAWC
-# BASE IVKHDthLpMWsnxc++PGDb8cPPLmy+POljzcX/rG58P3mwt82Fxc2F27D60/f/uXn+QU+8vXm6Yubpx8kYGIFZyf+/31UtNuXgdVS3FAhTzA5EMclBwlm
-# BASE Etwu1DjhCXG1lyVv6t0mSHkE+gDbYaRKEezTptukRuCKHx7N//gN7PnvhfyTa1d/+PbWD4/OxTxw/mB8NHTH5sLyj59//9O9G5sLdzYXrmzOLz65+PmT
-# BASE syubCwMQe7J29j8D+PT55uKHoGJz8Rz37yebix9zP471k2P/BVBLAwQUAAAACADgmZ1dzAXJitcFAAA5DwAAIAAAAHNyYy9mZWF0dXJlcy9tYXJrZXQv
-# BASE dXNlTWFya2V0LnRzlVZNb9tGEL3rV4wv4RJRKDlFg1SxLARpDkVdtI0T9GDksCaH0sLULksupai2/ntnP0lKDtAaiU1yd+fjzZu3I7a1ajQ8Qtfix7LE
-# BASE XE/N463mGuEIZaO2kDTIc51MRNjL2xZ1XM2yGf0ruOazn+nX7UHmt9jsRI6DI3vVPGDzmbcPJ+d4Xc/6xXhCH2qkY79xWtF/dtgcpnAred1u1MDzrFFV
-# BASE JeQ6mUzsgc8if4AlnXvAwwJa3dDaO9jxqsPVIp5/B9g0qlnAvVIVcgnHSa5kq6HBHKUmAxL35Lq+chZ6z9csnfCWEoSyk7kWSkKleMGwEOYluIQn6GSB
-# BASE pZBYTKEVa8mrBby/p8Ru7UsKjxMA5/Set0guLaaMUkpSWprN4FZtEYR8RQDBfaP2LTYt5FxKAqDVnDDisFVFV6EHN4NfEWvQG4SW01lKW1BVVOPscVn0
-# BASE a1TR4pWS1QFQFrUSlDXlYpZLXlX3nGCsud5kdFSUwAy4qoS/rB+4WC4hiQnaeAF0c7BJmZ+AZttVBk2+50IPGHD1aJPuC/S3qe9iWGw4TqmKtnB93QhW
-# BASE 2VUVHK+ZdwS2Ui4sZh6/fLphhliV2OGMN/mG/t7Q/8xDpNtkCo5i2RY1z7qmSo0rk+ECEgdoAsd0Gl24aKchSiKXkIXZa8Mle776RMtjf8pVvX//6fV8
-# BASE Ht5S/7dB3TXSA5XZbO3Kkeqs8w0wTCOmpgzOZsYNkbBIqV7EC/BnIqHuHsGF1veLBfPtJ6QUaMPxayzKH9RHosWMis7urB0HDhv0lociLvTtvnv7vhZu
-# BASE /Wsa/Zei0sSSZcRlBckL/7xM4CVRLlcFfvn0ywdFNiW1XGigFAjXZBKRGefBXMwxEebqkqx2AvdLXw6y7wIIjZfGAqWT4wS/WXmJ7Uta52gXQlgFWg57
-# BASE lORkmM/KBenhbo1WkjfUBtcgnldGi64ZS2F5Dcwq0jQQ2ulMtiav9NkE6PSIeo+04Jj2WN41uBMtOZ0aSJrD0AObD/bddy3ZN2JEoY92WaNmZ1R4H5Rj
-# BASE VoVGTlRdY0Gn7OZAUxJ9ah0vXB+U1IYRVNmhuvmtWmxRdabZI8kr3o7eSy6qjqhuvtlPJ0Jak3F2wncf19OTj8U8FSrvtga+jSgKlOaT5DuxNkqXKXlD
-# BASE YcFy6VNJPZNGwpT3qSyBectO9E9SZWloVY8s002H6cjauuONgW5PqqD2GdHgswPDw9x7c43LqN6Xr3+cz6NpqgAJMF2ZvCI7l7Q0D7AORDX4sxyKDTy8
-# BASE fqZDX5788fDzeBop7w+doBU81o1QBqoT2o5Mn3kOKmWcXbiY6Yk5Wy9euDQyo2DdegNXzkl4T3vj4FXuo2kRlvxeFfbyssIUN/nICiQs8Tw4v9yKfxCu
-# BASE CeE36ckJ/0YHW5ZmEr9RlZweX5w5aV36vpn7ZfN92OZnXR13nnVCr/iPo7gvQsEIr0DTk4I9DoA6jeD7QmNYPIwIhgR8+TIGeA2XpN5viJBzUuYf5j0z
-# BASE 3YXjQicloPtjxFQaq5rQBrZBxgV5NhmTZch4nFhs0ag7g8XQmVHn4oITIJpJMZNqz0acinp13rZGiKYRkPQ84Un/2wsKlzka6IbCGsJehbYffX0mmRFo
-# BASE PsD0zNeeP5jDDHcL+Lij6o5cGnBxl9lh2KCb1HyNJJQ00lD3jVZUWdL17hZONHWIvsttAF7Q9f7DcwU4AhrWWxb7jKm8MTY7QpbktbX++xrBK+fg2ulg
-# BASE mn6PVSOAzM9OicJfIs8U6nQ1ZsyLwsJ4I1qNkiQ/MRfuvaiEPuQbLtdIE54BPR0UAc0J0793FmAaTva0qwd72sNrHmV4chl/tZZK0kHmzEkzktN87cym
-# BASE gZNnoZl9w2D8lDRmXX+Zmy4P3BpXMWbf4Fbt8P8A8F8Cf87qaeymLDSX3lm5ihdYGHfsOOnTc4llWcbspJXZYYz4Y/6uwH6DBXjhG2pulMHYaXGut+OS
-# BASE x9APWP6tJN3bLDymduZiTNoXSaPlpT1/pEHyX1BLAwQUAAAACADgmZ1dYSgWuJUGAADQDQAAFwAAAHNyYy9pMThuL21hcmtldC1jb3B5LnRzhVZLTxtX
-# BASE FN7nVxyxSaIisKNEkSp1UUXZhSZqkLqouhjMEKYxHmc8JrWiSB4zgMGmmIexCebhFDBJKDGvYIibSO1PGWYwnuv/0HPveB62QdnwmHvPuefxfd85wkhY
-# BASE lGR4BRL/TIjIvPRADMfgNQxJ4gjc7OkNigEuyN+84T2+9eoGQJdZSpJS3CxNQWM5S1YrUK+UzeJq1/fwKx7jhUdcRIZRXhKGBH6wq9v6qE/N6CtrmrJ3
-# BASE 8fas9n6mtpO/TB904dlv9EIXyaqkpDQ9mpkC1I9362WVrB4ByU2QpSPyZrEHyFrGnF0mhapZLICZ2iSpQtOkkaU33Bh+4QRZCD2DIVECzgkGhBCmMsoF
-# BASE e+BnXpZi9AYXlcURThYw3WDMjtYK0qgkNeUrxqynzy6XFjTlo6Z80ZQNTUloiWn294qWWNDiidrkez2V1ZSSPjFj2WpKjl1YdnO0U1KdmPP1ww1MKmnl
-# BASE 50b/YJgPPKfB2fFGnDJakSTmrVfOK3+7/s13m+aBah6qQJIFsu3pyE+8DIFhLvSMh4EYjPAjA7xke9TGitrYoTaW0caqenKLduhoUX+b8/Qmhd7S3/Yb
-# BASE 4bmIGHL8Jk7Qo5Y4Q+9X+zU/Vhvp8fphFcj0ZiMbd/32Yd4R4EKDEAkLoYgb6joLFbuyoyVOtbFF/NcTJ4KlWeNcBkhprn6oMigxfLZAyZOCCFxAFkYF
-# BASE OYbVBnlYiDhVd95VFjwg2LOwy9DQggM3kscDv/PPZSCFjcbEMTRWM+a26j7ZPA0IUiAaROS5NWue4BvGsXIZf+N69GMTMDHXiR+GxajTRL+xnMDg3Pt3
-# BASE 7rYb3LnLLJxi3rnbbnOfrFbd+/dhkIs5t+8buS1PpZN5LC+QzTn49wTIcaF+UoVXvtfmJ9UspcEs50leaSx14loMBvkAIybaBalOoBWMCKGozEdADLkM
-# BASE vFyZqO0kEd/05sXKUe3rHF7VkxNYHCSlN5brMOmQuRPPWBkzdQqICdQT1/bhKE+B13tVbWmzlXXsd/vTZDUOFpQRdkQtNNEMjeQuWRundDfP4lAvz+Nr
-# BASE 9AYVsnpZweqprim+aZkxOjC/7JdtciXn+BdRlAZaPpn9jEYsvqC6iS/x72HxZfOw1zroRnzzIQhdUyIKaZtiRrasKSktMeUQzZjO6uNb9HtiXq+i2KlY
-# BASE Dz2+iaqHMociqGfUWjHtdYLvOubIWfuVUossmum4uT4FZEMlE0VXDTzI6gTzI07C/GWJC0WGeMkjFQ6u2uGub5YuJ2drn99exhWvfLjw6iREvbxMO1Tf
-# BASE L5trebu5LEzw+8jaFpj5jDm9aAd8j36iHRtTkElgZtPQmCtg6NZwwq4flMkGusjtmp/izBCvIJeu0qUfZQjyNBG/z5MnTrN7zUTDvGQdUPkSQz3whIuN
-# BASE IHwBBSwaeh4SXzqyomfS55W4PrvE2layiuD3GWtvmHat05bZ9biHX88/b51XprGjxv4Zm4F7RmHqQi3ivfPKjJH/s72F9jwrePTXbiuj2PXiG2SdHODk
-# BASE wDBVgIEIKq+7NdS2D43KrlFYZwT8YDXxovSZDdvr9bfZJNRf+ra6777Y3ywlBIUXUWEQVd95ilUFdRd9G/GSVy426ie4bpQLjSXceVZ3yUTanFVbpxVE
-# BASE ApwU8Lgzlsq17dmL5TNGiT29ktbLc/rZdqvcktN8vRwHkl6gdXqHRSrFERDmVrUFOu5bTwOihHXiwmGew81mCAcVWEoN4hAERNx0OJfWVLUtybRnVtqY
-# BASE HdMU/LJjpCctLteKOxebZ1fsK02d/Obc94qlRaGr5339KE4qRWhk3+Fgdp09weVMHARZlD17jtV4PZPEIeCJiFUHMfUPZY95kPXwZUCMylTesBO0RE5A
-# BASE VppYge2UsXTaWn5MzyZ0f33/iIlPs9uWKvfh1+a6iTGTRNmmsgMtKhB+n++/XH/vrf7v/L7b3S5EaJB45uu91UdPPPpPjlYtPCFFrFcLRK2wpKzZmcUB
-# BASE i7jITtPF2AuAx6NOx7uhn5K9VQX76Ccm+j3wyMY4/NAaYw88bcLVOrEjxO/RcDgYY57CkhDggZNwzvwRCEYHXVZSWDVXIYs0DEf9Giqrd3wk5vuo0lJg
-# BASE bWseaiFzW6LBM4ce1pkdjzNaLk6aVGJ+1fMvRWOjinf1zAe2oXcqQC5jLi6S8XzH9vUQC4J66Wx97r66o41Naom/2OJaoltrKqtn5tr31bYttWM3bVeh
-# BASE Tu2JtEqOx8C7OHg437IDt45jZnzj9e0b/wNQSwMEFAAAAAgA4JmdXVZYpam/AwAA9AgAABwAAAB0ZXN0cy9icm93c2VyL2Jhc2U1MS5zcGVjLnRzrVbP
-# BASE j9tEFL7vXzESh7E3jp0fzQos3IVCq9IDPexKSCAOE3scz+54xsyMk42i3Dis1ENVJCSQCqdKvXDgACoHTvw53fA/8GbsZLPZbvmxRJEzY7/3vu99771x
-# BASE WFlJZdACKUqyB4xTtES5kiXCQmY0znVUwY5pqvEeW9vSs4qmJkCGarOx/6DiZD5TbFKYyD7Ae3v2x8P3iKboj1doyjQbA0B/pFElOQ+QrnVFRRYAeCqF
-# BASE gJiIiAx2hjCBOIHoU6pYzmjm+DExwQHRc5F6i4pM6NJP7i72EAJnMAWiJxAiwYUxlY6jiIzTjOaTgp2c8lLI6iulTajrioyBUZhKvHEtiWA5kE0eHT3+
-# BASE NKyI0tQjM8LMRhYPV/WYszTKiCERUWnBprQrdZTWSlFhwhMtBQ5wbfJ3se9vIufszNSKvi2wVUk3ceX4hJ6a7jrpm4IW4EuVThaYpCnVugu3jZK8SziX
-# BASE s66EIjCBY7yPl+DDaYOmkx7sGnSrXqhkbQB/f/9vklLJXRXmNc8Z597C3osXYRiuRQuqmmtqqxy3JVguHdlrUO3jDo7yWqSGQTLRtL8BdnF24bQhptbx
-# BASE qDcM2rT/XfBWUts0h1NGZwn0GqTmYGzvoEabTsetG311wXKTNJolSf+wF6/Xdw67Bz34xO667ULKil8ps1tqo6BpWT732kbwQ0VhUFLqRYPe4KDbH8D3
-# BASE +Ite9704/LLzeTQJPA1dLegMfUwgK3tpA2q/44j5oZGfHD0+cqE936lhs4DwAm0p18oVbArWcAzAUs3BdZNUH+oFMZaXDUZMsgXcUg9NAUpPih31Uy7T
-# BASE 05CBG7GohpU03tAnpnMwAqX85Y7XRBrp4eidtj4RhwbAW2NDaZY4Q4hOjFQe1tQVNSyZgHLjy3jNaeRZl0vr1qzbtA8MD4j2EUwJHCzH9AxOpdX5d6uX
-# BASE z9Dqx59WT55fPP0arV48w29MLYdz6IFUM6Iyrz+CbG4L3R+tfjm/eHl+8eQF+vP7b1c//LaVOXiVVbIT0XbvYIistlumbT2SK2rbvtzpkF26DsLaPCRT
-# BASE +qEBq7E7COAUoA4ieHOl6ZTw2uJ40KEzJjI5CzOmK2LS4v4UhsqzTJoVth4Fy4Dv7rheV/Vg2GtUbQm6xrQE71FvcFsSupCzKyQakNC+glyQbbThbdBk
-# BASE nnMm/lHGw8HNGd+Og7hG4W353vk/muM/DuCvz1+/+r0dAPT652/wlh43pZ/JtC7tm2m9uM+p2+sU3n/8M5aZ4v2EwX8J5dadvt9keqxqU8xhFuAg+gtQ
-# BASE SwECFAMUAAAACADgmZ1dfxc4pD0OAABlJAAAIgAAAAAAAAAAAAAAgAEAAAAAc3JjL2ZlYXR1cmVzL2xpdmUvT2JqZWt0TWludXRlLnRzeFBLAQIUAxQA
-# BASE AAAIAOCZnV2W2XKlHAcAAJQUAAAkAAAAAAAAAAAAAACAAX0OAABzcmMvZmVhdHVyZXMvbGl2ZS91c2VPYmpla3RNaW51dGUudHNQSwECFAMUAAAACADg
-# BASE mZ1dHy4YDQ0JAAArFQAAIQAAAAAAAAAAAAAAgAHbFQAAc3JjL2ZlYXR1cmVzL21hcmtldC9CYXNlU3RhdGUudHN4UEsBAhQDFAAAAAgA4JmdXcqVuQae
-# BASE DQAANx4AAB4AAAAAAAAAAAAAAIABJx8AAHNyYy9mZWF0dXJlcy9tYXJrZXQvTWFya2V0LnRzeFBLAQIUAxQAAAAIAOCZnV3MBcmK1wUAADkPAAAgAAAA
-# BASE AAAAAAAAAACAAQEtAABzcmMvZmVhdHVyZXMvbWFya2V0L3VzZU1hcmtldC50c1BLAQIUAxQAAAAIAOCZnV1hKBa4lQYAANANAAAXAAAAAAAAAAAAAACA
-# BASE ARYzAABzcmMvaTE4bi9tYXJrZXQtY29weS50c1BLAQIUAxQAAAAIAOCZnV1WWKWpvwMAAPQIAAAcAAAAAAAAAAAAAACAAeA5AAB0ZXN0cy9icm93c2Vy
-# BASE L2Jhc2U1MS5zcGVjLnRzUEsFBgAAAAAHAAcAGgIAANk9AAAAAA==
+# Embedded UI, SHA-256 checked and restricted to the six paths above.
+# BASE UEsDBBQAAAAIAOCxnV0K1SGwgwkAAE0WAAAhAAAAc3JjL2ZlYXR1cmVzL21hcmtldC9CYXNlU3RhdGUudHN4nVjtjxPHGf/uv2LuKrG7wtg+LncByzZq
+# BASE aCqlAtJyqF8Qqsa7Y3vxesfZHfvuZCzdG+go0CNpKC8lEUSkQEIaEgghTZMP/Vdcw3E2/0OfZ2Z3veszREW6252deeaZ5+X3vIztRpN7gnTIO61KhXm/
+# BASE py5zSJdUPN4gWiarZrWUrcjEcpMB7R9arMUWXNr0a1zEqD3uOLZbjcg7pOWzd4GDKdI4XBBUsIjeY9QUMVrq+yzGLZOFP4sKmv0NPBaWXXOBeW3bZLEt
+# BASE jt1mxzkH7rx8Wp7it5q0TH32vmdXbTdN2tSxraPUtSvMn8icemYNuByB/xjjZsvx2e987k7aIhcXeMszmR/bU/fFCbsBx9BGc2wbbTZxa4Ic7HGEm9Rh
+# BASE Y7T2zAE368gVLZUyuQtyw1N4YC1SJFpuqVKpzJRzbzN64K3Zg9bc2zPm7Jxlzc6zg2/tN+fn2WxlfrYyN29qKeqD2Uil5ZrCBl1qjDqipvt21aVOnvy6
+# BASE DJIsyA+DdFKEqMN4U/hwUIcoujQxPWYxV9jU8fNE4w1baGkCc7YHJocZ5nncgymTmjUG3y7f5wvuMQ00o77iGnFvAGu6SG0xsrGuvitMmDVdokAPHUv2
+# BASE Es1seR4cnzkNpJqRlvLB6+B8LpczgK9dIfpUws96wyBnzpCpJBj0RkYe+Q7MGAYoIFqeG8ll/YJcsc0oVDY0qp9tz2QRfXWxD62tRQIeiMun8KlbUjAr
+# BASE Y9ao7ZKpIvgTBdRwFoOLV2CRl31AOrNO1DzeqtYUmS88DK1dclMEBUQIyzSp5zN91/ZIhGOtRpl5Gdv/re3agulUSGGAQUkxcPmiboByaNhc7CA1wAgV
+# BASE 6HcKpsmDmLbvt1iauGwJQBAJj5/HmfCWSTEmNjmUlDGiMkie5Eg31U3J3HKUg2jck/BTaD0EOEU3MKtwXMpxAugKwXGKpFQCBmxJxlWEdXSUzDc6Ilso
+# BASE W6RhWKG2w6y01KviMV9Ollv+sppq2z5sT5MPMMelie1abKmYS6e6eRJjBFK50pwRwzwpc+4w6o4Y5wmYs1gibW5bwRlJKnVWjJU8FHgnEiz6D6UYndmN
+# BASE h6tKFWCxKKHoxija/Cqs6HWeJ8oTacLc0fg0DcdSUD3khZ6rc/RanYOD4tOnKU6fpjDN3NFBJwE8aSJss35KiaJsH+IqRujjAiRqJuKUhcDzJb3THRE7
+# BASE FMUPbA7HHqWilmnQJT2XVuOKw7mn63AC2RfSGSQbQFiCK2LmO0BVDNyFyEfupSKZBYqoTunKZWjecF+riakbzRhbCmLK4margcmpZluQIw1pAX0UTYYk
+# BASE 7sqn4qMbMdYC6gWCfREczBczYJP3XAHBSx1dUafJzFyQRgiJDqOW9W4bBkdsXzCXebqGSCrbji2WIbO4VQZZSDFQO4MITipgAg696DwpihEsRSd5rMHb
+# BASE 7P87DLXtpsnJMOYioJ8yXmlpaUzpIMzbocNhrCIiw1AC34hkxxqhgDJSL2ZqBxqJoGwEZe4wVlBoT8DcZ0gLwqliu8yKuaIJi1gCZMXc7ekxR6NoLm3b
+# BASE VQqYzXD3CHCT8VGBIslGcpJQjEMZimLoxvgCxkBCnDGFQpWUGMEmI0mhNPDYBwjSEV+XLY4rHyLy1QDEFoa3Qu8Az1BwgOL+uRCK4f5aVDWD3gI3qL7B
+# BASE yJgUC6diFOloxNEXHpYAX0xPaVJgOcGgE+0mYRGIkgfhIoR0Y+D4xdBDKKTJbC4KPEzgEiCB+ypQoXTFpk6gDJ3UuAuNLwaCxiuVcNikVagCfFE7ZYTH
+# BASE 7IrceloyfpMAH+2bHN6Tgfdq870mH7y5wpMSSELnN0g2o81hqsHMkY4V7yj1TE0lEsgp1QzpcnLPHvkKlkpRx0MK8buQpCl25KsbtAMd+eoSSPHFDjy6
+# BASE YcUvdoJBV1b7Ygef3aDkFDvq3c2WUvH4kQUxo0A76rZ0qWDBstvgGGiKj9EGK06Xw65mmuBVRHacIV+oj9OyFZ+GsidzKUxYzKHLzMKpURmdhj7drEPV
+# BASE x+lph1MLx91S4BA8tBTFVMFvUnf0SUgHece+CXAMJNizRxbVgqypSQroRHTt5bWN4acPyPDqw51vH5LhhTsvL95D4BxXVgNI0jZwomVH4unZXz5//uRG
+# BASE b+1eb/1+b/3fmjHGNa+4yp58ePfDnUcb8FoB7rhZzgbqR98v/n5u+97mi9Wz/R+fjLGLDDRZ9Jm54ePNwd3NwYU7ZPjp5cHWdfLy+pXhJ0+R92G0p08A
+# BASE SdD3zsxBHgL3Wj4uzcw9v/tRb/Xj3uq93uqXzz/71/YXl16riOJKhnc+jDiDd2Q/G6mh2Pz36Vea0R33DDphKiqh8KGR/3wPj73SNXvVSYMnYKpbG8iQ
+# BASE NOAmQqscx/3Nc/3zl+JMC9mk+wvllhDQXmMDDnCUH4BF20efWSHguXvYgUZoFA4J/CBNhIiJ2uI4pmNoH7D98MLNmN0D3EjRz10KjRuXXkkYITsbg3Zk
+# BASE LWklfbSpmZC2lsEbEhTWKH4OkRxek2b2Y4UYCwQp53B9kww3rwEkpZ0VMgcXV3aeSmQeY4tQetQ1jco7JEnAXoG0v3Xp2bVb/Z/P9lZv74JqLaPuYaon
+# BASE bzBBMR1ok6E7/OHx4K83wd9XBo8eA3gfjBmdehYJWcQjprf2JURdb/38s/Wz/Vvf9Fb/2d/6W//nqxPDZ7dUjo2/FIwRjYS68fHw26/Iyys3B1tgnK2N
+# BASE wYUHyqWQarH1x91424RcpaRZ/6K39jUmg7Ufeuub/c0nL65f3iVEFEsQqpALBnfPB55AFkco/rwxsrvMMTdXnn+3phQD6HQ0osVDCkKnE/9hR8emCvt7
+# BASE HXFhZAR/b+H9BXmFgt6qmwQO3nLhcu0GMFPfBfm9l8zKO0ouiT2Jv9KYToWyR7Ljk50oIj65iD6FwEBD7jxcGfz5c0itN3cerip74l2cOXbVDuAFkbJ9
+# BASE /x/bty/2t77eXv8JlAYtx/WWR7xKcdTjdapjoMXlTURkFF3RbBSIr4rBAk0wr0FWKXa0mhBNP5/NYk30TepmuFfNCl5nbhazXfSb2V6i/UpOiyXXH1NS
+# BASE UK/KRHH6T2WHuvXpxJrHnOK0y3kTGxFwGpwK5ZV5caqkV6RPxoyoEvbOo++GN+7Da2N45afh1cvDDYzHjeG52wRiUuaF8X1/tMHgoIHrw7E+wZxbY8Sv
+# BASE UQ8KrWQaarh7r1zun/3mxQpUz0e9dfjbxBoK8QOD1bvbP372YmW1t/ZRkDKTDBK+LGRp6TXeizKqkeqm/gdQSwMEFAAAAAgA4LGdXffv1w1oBwAATw4A
+# BASE AB4AAABzcmMvZmVhdHVyZXMvbWFya2V0L0J1ZmZlci50c3idV99v20YSfvdfscmDRd0pUvpSFI6pAM2hQIH+uvpw9xD4YSWtLFYUSZMr2zlFgGjLgRzb
+# BASE iJ1Gju3Irpxz6qZNUiV27tTUl/4xrBRbpP6Hm90lKSnNHYoLAohczs7MN/PNt2ulYOgmRSVUtMgnehqrBJVR1tQLKBKPJ+C/8t4HWkLlXyJjSmCdt+hf
+# BASE lAKxKC4Yb23AhpHIYEqs0JzeMAjs+XORFMmUhg0rp9PBpoSpq6qizUTGxsgCt88WtTRVdA19WMxmifkF1ogqldAs2z8xG0OKliELMaTp8zFkkqxJrFwM
+# BASE pYrWjRjKYkUlGVSeQKUx5O8YiXtF7J7QioUUMa8wJ+Gz72tCisrJOV3JXOFOJ1K6rhKsXfGdB+9j5SgPktY1iyJRITmsohQdfMIpospSXp+wqAlAY0QL
+# BASE nr7C/hNE9D3IciSvR66C9WDhKxy5CqZEC31mdbOAqayRefSxRtX4ZxzCR3xVEhsHCWiyFACGOGJrXPxICwMzkpkh8qeY5uJZVddNaTZOc6ZenMkl3r8M
+# BASE /6J/4D+huSnPxk2szRDrOi/pdPgFWAF5i2rdvAkVvhS6SsrvfcC8BMvY+jwbrIX703pRo+CdzBGNWmBlEC0DRRoOUDBkqWANUA0TUmJl+RNQECyicap/
+# BASE PPX5FK+yFB2gxTmCMzLDnIQ06MB3Tp+XL1wwx8e5xfi4dMEMErh504xbkNMf4ccoavBTUDRKMsnLzK9JaNHU0GRGmUNpFVvWZ7hA5Iup9y8imAd8CUaC
+# BASE KhlYwBYJ1lTIUi7xgpWT4AOhSRaVmEnmRqzAGpBE12aSwvAqJ5QU8V42ev86RR+CO+TVtr2jzUgs8gkGDHwpjQ3Ih8DamwcnZ79sOvYztt65s9V5fT8S
+# BASE nfC9cNve85a7vz3wwhcpdNeC+bOCBbb1tA5+Ah/lyYSfWZAohR4wZIQ1Qy6FjQgJ8FY/yhwTtGxgAE6ZF78aibAMk6kipSAKTE2giPwFqqhYOAU8k0ts
+# BASE VstI166pSjovl/xhLgep8e9B6fo7dW+vjbxDBvZajqTzTICgUg9fnX2//mv76aA+7uqht9pAYgeYfCn8wlPn1rqwh0L4yYqskpMJv4l8uSQmYXx80kiW
+# BASE gt7db/VetLy9E+QdVeDFvXOK3KMavLhHK6jXbrkHe95eFfU3GxC9Xz/xdu/FIeYUsBNSRTRHQFcYjefAOasA0A8zjjKrzsp658F+2Kg3Lze6+w1n8e7Z
+# BASE wXdvDl859n3H/taxq4792rF3nMoi76SRFChKweAlL0PKYWd/w+pLpj5/MfjMOGpgLcTXO37p7T5GveOqV/+3d3/DqzaQ+8+q+2i7X2/4dONwsAlyHTJN
+# BASE RFCyCskwGMvPzyu7nUebb06qDEzt1vnBfrddc+xfBBUFA1ncQRqpZEmTuIJEyyiB4CXAw4xTIZ7E8HwZpj4DXbXQHFaLwFu+v4wKeEEOy1FG2FTYxDI1
+# BASE D3AKTNDEan9rxX3UZHTyIaQxP8MC1wwPBwBIzisvuutsfhL/Z3lhegyVTA1Y+Vdi8qoh/wssBTaCo6JsENKv0Gw8DwqsiZr8pogjwfxhcdcqwEtw/IUQ
+# BASE Q3jqNr4XmIb9+lr5Ls8jRYfCprGZsdgBh9NpVqLx8XA7J9/QvPx04n7dQF6z7h7DzOze8148ZdMDTPKaNTY93n6Tzam38qR33IS3mrcVDM01CINECDSP
+# BASE LZQhGpQqjr4kcEGwqAWNJcjAcHZnmLmz+IOzdOosrXSXljvN5+EYOfZad/VuZwNGp+4srjkV+9d2pbuz2LEb3acPQTQc++gd8zSKVFUKCv0dQA9a/d01
+# BASE BMPi3qnC/CD4cVefgBAAtCcAlL0/OuVKsXroNg99qH/DCmX6AKc71wgWF5SB40Q8NqI6LFiEjkANED4DUTt7/O3ZwRrIRef1smP/439pBWCDg5IdmQDC
+# BASE IvzWNkSj/0Lq8DgbPcgEz2Cihvls6XDtMkNpBrrx+fkGGjN8/viMFWcJO9RDZRjh3Dtzgk30YrJ0/Xow0z+e9teWIeSn/HBnsXdeQUUi0Vhw4E/HAmPv
+# BASE 9mG/XkH92hNvn+2ZMhSNF/YnZ+mes3TMN7HLwtCWZtW7dcBsQVbg5+znh+cVWxjCyvR0vIANSbqej81Nw80mTN1PPk9uyKV8OYCcD4Hy+RMXQWkuGswf
+# BASE Q8+eR6swRLhqs7+0x1W53eq1qt4ek7NNptzbNcYq5P7Y9mVO6LZ7+x4MYsPbafe3hqZsiqhAAGiZAb3TMzFEFtJqkVEcwX0+1PWB2LNN53a7e3u/2/jm
+# BASE fOtr1tgHt86+q4VzFOoLa/vi3fOdQ8def5uJobYE/AupeUEQ83dpSq9VCQi4se0+hjF7sMGuRMHNaLXRa9l8EFvb3rY9OJFDpvIRR/DXD8EmwpSPn24q
+# BASE M4qGVQEai79q2O0mPmD0a6YkneUlX2dO60xSaj879g+dO+vd7SY/rt81fJOJ4CGr6xRuG8OC3az7XYRAH7EUlL+z2os7lgjeebYr6s3Vm9+5/AEa+SMA
+# BASE 05H7f3g/m0z4YcdCYS+P/QdQSwMEFAAAAAgA4LGdXbjOVLcIDgAASx8AAB4AAABzcmMvZmVhdHVyZXMvbWFya2V0L01hcmtldC50c3i9WW1zG0US/u5f
+# BASE MVFdeVfRuxOHILxyQQJHqkhCgan7oBLUSju2Fq12xe7Klm6jKtsRKSdxQTjixAl2LrlL4qMudXFegACBD3f/5Aw5sNb/4bpnZl9kJ4Erqo6irJ2Znu7p
+# BASE nn55eqI3W5btEu84bVap/Xtb19KvarqrW+ZbqqbaweAEdXtk2raaRMpmc6224dDCeG7asOakEV2wsOmM7rjUPmK1ukR1iKppR9QW7nZie+F/vXDYzBlW
+# BASE TTVouDu+1FTtBnUzNeATWxfT2ZrjRDJJ26Fvu6pLSSDCpmrNjQiaTK9dB9BUV83V4I9hzcR4NRx3Sm9Sx1WbLTK8Q221cBeNi67bdPopZLbVHqaboe4b
+# BASE TNk0cdN4YD4iv2wUj5hqk75m2U+jtWnNsrW4oFfU3cbI5sK5YZsdZ7aM0YVzIZ3bbVEg5o5xTCNPMWHT0qixe4PwmDTZI8O2DEM3weIj022zhkSkptra
+# BASE O6buyklwH7dtm5G15KSiKFLDkiYl/9otqbhr4X0VFp5cuyoVJakXMaRc+pTuAmGDdouOa4PMpDdCSA080SUt1XYdJfeuXFYzf6ykyvnMi5VUMsOG8J2J
+# BASE D+D7dzk9Szu0hsySwESflvcxFklxYJgPeZfTDlUdUN4x2jPwbeuqUVEYeUjDPVIRjpmd1k1NbiqlZlbXsq71hjUHEQSXxrRENqdONbPUHF7K2rRlqDUq
+# BASE 58rvoha5mbQkBRuCxZcNQ5YyEq7gwcVxy1zwpPAsmQ9BeLIoDo0KlPMVkPhOqxVITPH5rGPoILaQFMoNE1Wy71u6KUtESo70Rka4vo4+Y1JNkTtFs42i
+# BASE kkqpU8pPSikp1Sm+zW5H7iQDYow9RW46EXE8KmWTzpGj4M1AkQTZx94+KTiAiqEPnLCAwKO2bdlptw7xOFPvFfm4WLUsg6rmS2J+UsjpJYkX2WiiRWqG
+# BASE 6jgnwEZKQqQjdoAEASeGORi4bSdR8gI+EyUu4NQpPF7WtObkZEYslpQD+w/l4b9JV5YGG0v+xvxg4yzZubLirz8i2482BzfWpWQKzIa+7HFNxd5kbyJX
+# BASE KroyYw6RsNL3NxbE1sGFNbL9xZ3tzb6//pD4l8/4lx76Vy9miX/twuDjK/7a48GNNTI4f9M/vya27KwgBcgJ9vXDhdXtB9dh5xJnIqHgVmkkFlpvqWZD
+# BASE 9mxrzkk3wGnBpPhd5GFelsALdAvyUaXMTVopS8LHpcpLuKEoxtIpiTuTtMvqmj4btztWl4wNQsHOQEXIRP0gGFxGXpgBBLdJafD5zcH9/uBBn/hLa/7t
+# BASE dVAPNPZvL8emUB3YzvlYRomdXXhzPj2ezDbVlizDZFoHn5swdIxrBakgNHqlCZWle8XbLRxn5VDRNKdPFvm0VX2fNlyIwKDWpD2ueVHwTfb4ieBMTks1
+# BASE S56Ul1KynirgcdlMuOzaljlTCg605xzgPKkgpDkNluAgeSfRsYAjZxLybKqGQVSI44yhVqmheOifdx/vLH+4/eAx8c/d3FmZB8txqU3ddKnWIznChk6r
+# BASE bSJL5FGaqJY8HudMuEldVKAqzJ1TSxM5Qy/hHJieTXr72AUY1Jxx66OjEy28WQn9WHjm5QvE3/hk+0GfeTmLkSEvFw7aG0EB4DnoqrTDCpFGp9W24ZLQ
+# BASE c7mLvqma1JBjlYBXWyWsyHIySuRgXtpJ1+qW5dCKEqAMOR+ReLOq0aZpnmaqbaebtums7mDpg8u3qVPvKWFVjbHm6URhuyezWDTxHq1Zas/qdE6aZAvF
+# BASE NsiH0kC1qG6x+FL49smsCDd+0EpINd10FUySx0zXyJ5ggQgu0VRdmWub9ppqR2+2m6/ZKjPOUX1Gd51ioRerERMOFeV5TxbEMyZiPmNQrdoNV+tU1SAb
+# BASE B/GKHhznQbu0CteeKJ1kgRF38d3BLxgCXqCJ0kT9ANG1vVLQZTgr4q9d3znzBdlZvzC43efRfiB09KfzngPTgQ8Cm7JUgIQBXgehOnYw/HzBX38sVXhm
+# BASE YMry3FBtuy7Yht1cgg8SPFswoh63Tgs8wIG657ELgivWe8Qyj0DCaSgeFPcS9y1Zx/hyOX8WNIwhixXm1TyCwk9vnxx4wAdt2qajowIWs1GWzlLTdUr5
+# BASE JIQUlkHC3FPhtalHRFFRvIBHUB5zLJBAUoQhGcOIkg17hGvDlXoOPzKt6gZqLwRjfCge/u2RIEwgu4ovnGMRg1M8dHJCXc54dJS7O2gVXKq3j09la1az
+# BASE ZVCXYhLZUz4QegFM4a7iL61CSiH+zU/IP78i/hdr2189Jl6+N/iyP9hYJoPNVX91YedSUAHTEEvZaR48QpZVBdgzS7XjTo4V9GSUhLijQWEpl5koXnXS
+# BASE IiuK/a4FdcBh+bGSLofZFuj2yhK0PO0Kcp6Syc7SHf/ac3dhdg72XO/7Z248lxh8JiBmvj84/zWBZAsY4qnb4Od1q20nKyI2yo30bAUjA+OMBUIDKqbm
+# BASE luAXXNeFb63kzeK3VuK+zNzbCANUZH9mNH99nnCzQA3w+2tkSGlELINv5sn25p/ghEiBgGd7cwGutR9thSrFt7FCxviyn2BLAG+E/Kj7DdKsx38DPwSa
+# BASE eFtMXOwvwLtj3UaPTEFKhUlByEax/U9DNzMgEdIbIivCKnqC13OEmXNOcIhs0MTmhkg5lNhFyicZaZQ09kp35ihtZZgWIP8X8jQ5qqt2dxiQhGhMQjS7
+# BASE uEaCvEkQea4skZ0VgJ73l1gdv3xn8Oc7gC1vsQr+2TxA2Djy5dBs+LzcI2JMCnnYj17pn14ggwcPB6eXtu9tDhZXyXhsgV860g/6f0V32L7/nX91019d
+# BASE 4n5yf9O/vsYO9OX84NxF4q8sg1+s7oEVQZIRyRUKJ7RwAq1MTrSNPbbEMjJMjKEBRtwFJt1OioEpCm1LrRezpkpc1YYeV0m8VzXgkuFeAZElTMtqUZPa
+# BASE xLQgNUI2RefgUFSqu27LKeZyVcjZTk01s5Y9k3M7OSnFJcXYgwAXmqiSaC7YERxUlc2G6NKVo8MhKsHMgP03TyHF3fmnx6FgGxp4p+dFvXwENQWsHerK
+# BASE cYuYCGEup2PFBxQhe3wtDiHbRqkY+IfoXdZiqHGwPD/481mRv54FGZGlwI4C6wy1Oix2ZQ8fOaDNwZ+iiOpeDD+Wa23bAfDnUDeCiBO8+zlltgEXy/g3
+# BASE BhmruukELSmUBhMShILcI0iqOq6CVMLXMoU00ZXjqlvHQiBzgZOTSJbGPxHvjiI3oqYZ1yYPpQ4cPry/kcNBcSyfD2mh/nAh6KNVpVQVVSZT5YUjJHQY
+# BASE QObi1Y6czWLpYrvYnFp1kulCRN4dOsP44cx4fj9sKDcqOcYpJAxqtiJskWG2AI87lD94GAtrdFbujCcbSlTn0WLx2pUamgAFhia4aqV8DN4GkNNgJYuX
+# BASE qrBSIpREz+nfY/4SlK/gHJOMt6F/0NbBI7pF6d/zF6G34n0QlJ1CPh92RVG9i6XhSNz569tfQX7bXNu5dBaQ6x3/zPLg4/5zpIIR7dqvFxqVWC8y3r6A
+# BASE 5W9suhCBxaEXY4WI2f96dXtznvjLn2IIfg67N+YhxQ5uPSY7n6xBkRBvEJg9eDZilz8Um9GrM0HFFR6Juae3Ci4Ga2Zap4aWiHrb2RmCvcorVkdJ5Eme
+# BASE HMznSaFwSPQudV3TqIl72zQRyzMtcGsCtfX4ITJ++PUDLx5MEMxkDRADsWeDsx2xDAtSsNVS8SaURHbscCIX52AZXexaSMsCx4PCHESM/F66gW9fciOZ
+# BASE guYi1YWPZPRg1nuGID77B11z60qikAUFpnWDFQbojOKCmdBOQfE62FOQzljw1S0oCdCjOwb7C2PPUojPHlWdumrbKig2Rg4M8a/pds2gpNYJ+NagpHXZ
+# BASE l80E8HMNcY3QTw4uJBzoZqvtigbKVs0Zmtj9CiFwaPz9hpOw7tilHVcRzhMmJ+ZFQXLNyJj0MviSsv8Ag+qA1fGFLSUAOaYlvZLshfpBmgBHSUB73sFG
+# BASE znF7hMmCXoc1bnU8JyA+pQTpXqZZoecUK9pZRvqywxvuZOipsRbOarugdOl/PzWESayhwKAZ1oB4MZDf4zUGFlhmxAcXLnckhqq2H877j24AQvscIl0S
+# BASE HIJOBEZ7syd79dnbf+yiZU9CAWV0oN3pOgJYExp1oU90oPy3m4CeugGgZJBs/TtEaIP7KyzrBBSxTINoU+Tsqe17DxnUFzmVNwHHYVa8goKm/uImTz3Z
+# BASE KMUjRITk+a/LUzl5KlXIJ9NRIkbpsJbPycdxJdZu+A/XedYGoMGlrvn9R+y0vIdcgUYTUuDKOXyvDdMmuIPQlwGP2ItVCDzivYPs6fjIqmvi3zDi0CP+
+# BASE +BR/ZtK1qBqzzLnrmUngLml0lC0EOAyfJzTx8oSQ5Vc/BRGWfPeG7+ULg4sX/Q9XoweZ4AmXqhqg2We+9DyzFXn16LGpYydPgHu9cDQAjc974UDt4+8b
+# BASE 0GMw0aIg4jKULWZojs6Zmwp79IbLzh6gOBL7t00ZbyXxW7ugRJGU2ckSb2BGQbuaDuB9h6imRpwWBDXRTVCPMowIgkgdenAnkea7fl746MePvh07+OTK
+# BASE 4s+XPt1a+MfWwvdbC3/bWlzYWrgNw5++/cvP8wts5uut0xe3Tj9IwMYK7k78/7usSNuXAfNSVKiQJ5gciGWTcYKZBNWFGsctwd8qs+RNtdvEFy4CXYJp
+# BASE uaRK0dmndbtJtcAUPzya//Eb0PnvhfyTa1d/+PbWD4/OxSxwfjw+G5pja2H5x7vf/3TvxtbCxtbCla35xScX7z45u7K10AeyJ2tn/9OHpbtbix8Di63F
+# BASE c8y+n20tfsrsONJLjvwXUEsDBBQAAAAIAOCxnV3SaadN2QUAAOMSAAAeAAAAc3JjL2ZlYXR1cmVzL21hcmtldC9tYXJrZXQuY3NzlVjLsqM2EN3PV7C5
+# BASE VddVyME29nWgMpV/yDKVhQzCVgyIkoQfofzvaT3AEobxzOL68mh1t7pPn26xrDA/E4kulFy7A+M54ehQsuycrJpbIFhJ8+CC+SdCJa0JEpKz+rhIG5zn
+# BASE tD4mWYmr5nO1b27h5nINN7vmtgiiFJQeaZ2sY9ARpRkrGU+MFlqfF2nBarCIOcXwv24rwmmWSHxoS8zVvXh8W1q/lNWwv7nSOmdX0eVUNCW+J0VJbqn6
+# BASE QVeOm0T9pLikxxpRSSqRZKSWhKdHeLeKmlv6byskLe4oA/vwKhENzgg6EHklpH7aVLEITptOuynof6Tf5nK95aQK18st7HUNl3YrV0KPJ5lst1FaEgkm
+# BASE kdKs4oOW0WZLqrHu2NG9Aj2eml0cDfFVbgfRc3kfAbWlKO3zxaRk1WTCFi9Lg0ML0nVX0RqdjMEY0pQ+HVruN8ol6wJkTClKVkrIzWTVSpLP6v9bZRc1
+# BASE nAhB8j8kb8k/nbsaZyo5C9jCDYkThpUJrQWRQRSgNWzEkxqFLy9/iACdbgBiAKgckDiKo9UT5PTSqeXJCgyvIpAay8jQu2/8W9FWcHv3H7JWNq3sXoPl
+# BASE BXmtAJTqqrJ5WC132/QKOUUHTvA5ORPSIFyWqSQ3aTYIAZXynrIL4UXJruYhru/XE+Fk5Hqz1CIN5pLi0ncxz0PzluP6DDkLlwJqoBEB/g7QrZMSC4my
+# BASE Ey3zt1ubyZFvQFSwjxmTklZE10OyjaKgL7WNrbSh1H5bLeOgpahiNdOFGw5XYNu1pTmqm4mRkTxymg8gUjep+kHAGvBEEmCIsq1qkawKHsCfxpTG0O5j
+# BASE gJSCaRRs1hozjn38DObPmFgDTJWNALeSBVCWFb597sBWqB4snuw1wWxuEe9GRfyl4GUZQrJmlh5cz3XypxI3TpU18qWNTLKCm+pOA1j7n3DlberTH4gb
+# BASE A52JrfE31oEdQjmToL3qMas4coI4UJdpZL+7etQGZ6HRy1yOQ+IM+43AjZOTUvG+DJaSAzztrvSOAofb15aTtJBitV7OkFX/PHebxXKn4jW8Mvn5yZSY
+# BASE RZayuqzlAmQaRjWU/Jjtdcz0AlRQUuZdwwSVlEECCSSAXkg6Rec2f4OS9ICz85Gzts6tJMSflAtfuRdxvTa90lyeIBLRR2oBrjI7WkZrRUaDZ/gA+IbN
+# BASE prqTQH98VaKvmWrO8g4CNgYZZwKaEOW+/qRgWSugsckTBdC0UjfC9aiOhsT/WZGc4k8oX2QM71U/WXQO48ySzOMtzi22H169zhbFBKXEPqUAXTxeCt0D
+# BASE kgba9PAwng0UB861VnTAgiqa+3i8lsaEYBx/PB7f3MI33gaaBH2YqjY/wYsObTiUVeCKlncLQ4FrsRhPa5FLoF97l5lAk26MBeXQGVmB5L2xevvpD8a2
+# BASE 2b7sK3l2125s0PT6nGSMYw1qqBzCVZTNm+EWfCgUyg1LQujIXxIw0L3McaMJo29fkRp41Ew36/Og87vKkDdxzQzZ+3cz9mhUc43MzaXq3pTT13gCfc6Q
+# BASE qslNN7i+A3Kc01ZoD8fgjfwIBk1/DipJIV/K3TsG2VjuPF5fW6x6SvHk9Puryd4oraB213lEq+t9P+r/8XCu+NFJ6wUe83DYBSeCwaEQLhFnV/U/KBiD
+# BASE 7PvoUFCI+4J9fzx7dyobDA+btucdTWHw1g583hkqiqag8ngqM8TgNR1jy+JwsrvNYnO/Vr1uHocDYnw4epTmkuk3G+PADGTgVhOOfZ/s8UqSs6M6d73t
+# BASE qPHT52jk2GaqdZuC6gGSnGieQ0nbGtjrGjCRQtODkeNbkkCmDmcqUf8E2J930yYfb1ZecNmS17We4T6eB5+zo5evEyGtAfB0cNgj1MkTmz+16VWCZKqe
+# BASE u2HU05Pf8GFkmG9/Zj4HxwVQyOgoYXrizJGCk4Zg+bkJbeuPQhgGFgvP+oAypRzC4oPFnThXX6/b3qSj1mf2bdngza7GX5Ge4XAdHPjs+XXFNeI0disQ
+# BASE j5LZ18T/UEsDBBQAAAAIAOCxnV0yj7GNdAkAAOoXAAAeAAAAc3JjL2ZlYXR1cmVzL21hcmtldC9yb2xsaW5nLnRzjVhtk+K4Ef4+v8JTdQF7MYbZm9u6
+# BASE GMTW1t1W3dXdZpPdXPKBkCqPEYMyRuYsM0CA/55+kWSbmaSyNYulVqvV3Xq61ZLabMuqDk5B+fAvmdfBJVhV5SboJ8kI/pZZnY2yKl+rZ/kr/O/f3MgD
+# BASE TchLbergp8+/fRHfvhvjvzj4+8ePv4i7d9+/QXKXca/0stwbMb+L397HwLMIMsNjjrE+bmXwU7mrjMBmuXKT5nq3eZDVosP4Q7nTtREnI3WdMsPEbHfa
+# BASE tTdK13Jpe5cbmvPnEojipFOePNmkX2ReVsupqSulH2MmzybmdbqV8iXTjxIWVjqXbrV6XZW7x3V3uQ+FrGC5jfFch5QlTjYSvnnaR+375z4q3p/stKo9
+# BASE r1yqWpXaTrh0bP+UVU+yFqRI0AtOSEz75bOsnpXc9yfB7zu5k+/Tv+Dnq862Zl3Wk2ArK1Uu0bh6V+m/wqSpdfSzLMpc1cfZfDEJMlTbpKT9fNFd+SNr
+# BASE db20VbZ/pfXkQWljnQ2SC/X7TgHD0e9XDtBq9euyzgo34TWTwaDqKE5PgIu0vyGSX/P9q65y1gsWcLYG3DAqdQaeyAoR6nSnn3S511GqA2UCVkjMrH+0
+# BASE EKLPtH6v9ydqJMp8zVbyZ4DZo6xCHfV6eibGVrLcbOujCCNrjJiFjNRxTCAdxxaf40tkZzxnhVqKMG80yVETN5/DM8xxGdY6zBMW0iHhKl0CrBfdrHY6
+# BASE R8MDAyCQJsTAdivF26yuZaUBGI8fD9soxUFc+9UoON0EQUUIsimDZMGSn6mXPMkji4+SQurHej0V7+79KGjn148SCZA9huFcLeN8EYmZVSSppalDhYaR
+# BASE V8Dq6OZi/bSlIA63jZ+2qCvHtnPT1k/dJrgz1uptsolH//wajud3wz8uznf/WJ7fzsfD+0X0zajNZYBrng3/PQauE2asyzcj5TbK4u0XCfsLxjZ6QAc1
+# BASE YXd57AAV0cNUQI+XPETRd/comw0GztZGVRKipZI/gqPC8qlZJTMG4zMonyBpq1V4Wz5FmH72wceqKquw/5sGr6qVksuAQyRAlFTgjn4UXJoFlmq1CjML
+# BASE 0PjBNqIAN5gtzSF5MUwfLNSGmW0wjB8IXUDET0wAfyAEIgk+F8JKY0ezmx5DpyRJ8ljLOnVwHjJm4+ey2G2kJw+YPMitZB/n3iCXxcAoQgPYxN81Hiop
+# BASE HS1x+QDue5bLTy7TssFtLQlhIUKaWw/QaqbNxu3eVJBwOvEi7zhOZII9nOj4AUAIg17TQsF2mzqratZw3t/0F7GErNZ0Wa+uZu0Qo+kuhJ7EzI6tM/N5
+# BASE r0OQFT9F5Gjv6qsQBJYo2WRbjj8AF0Ygr+kBwMmH7OjKp9VjCNH31AIJi5RyXhihqMiKaSvPwmj3poI9RJ1ez43A9jYj0PEjjAA/ZtOeX4OBBEYgluzh
+# BASE gSOXKFmpArAfQniIGfwkDKrZOEoMYCcMD/ERrD4mAMDhAX/P56Nlgj43zudDopYJgAuOxh/KzTarZHgEErn30sLy+gpicQ7chaxl2tAgGTSQidmimNSF
+# BASE 8xkxmloreXFiG7VEBhuJsDUpgQjiEdC1iWJI7JmBTXNkiOjERBgmHnXK0JkeHppkcsCERdSXaf0AsLc57JDUh6skNj5AGltRgnzXpDBkbJ0+h2RjOl0q
+# BASE cYBC9uIw1UEkGkugXs+yzMR36PXWMBZKreG7MUhpMjGIsp3olcTAadCVAmGV7f3Rd1U8IHYFoFUm0AijKHWTXiQJ6ySQBYrAb2LytdxkoOv3jcFIt6Vh
+# BASE 1KVS9Rg1GYPLydgyXwTwXC1IDJh8qDG1nLBF3BgyWWAN7olTAWYMqDz3tD9QF/R0ohoCqgMnivXJrRA7vZQrpSHWXuailvOd69kRtgcCbavX+1BVGQSM
+# BASE oS/Zj5Wh5cemLxXgZsBxzW7BMcGz8VoSnpgv/ZTV6ySXqgjDjv3RiBLxJaZc1JZkpNRCy33wVdZTzvwzyFU2U9vURfwrOER5Dh6qgH6v7+mVrHZlWklw
+# BASE gETDioIT7rnPedpCIIo6aXZuirKm45OOVVsbLgTMe2VFZJ6Cn2D7oDVDlw1bPuz1btFWTNTE6tciarZcMtUScSItP2iJGOL9jK9WbYUudk4rdw8E/k5a
+# BASE ORso8DvpZOqB4C8n5RdI4qqAZ1htR6PgR2nySm1ruHUGGcTxM5zsQamLYxJ8CNZZsRoaciYXSxCyuFV34wAcDQcAJtPAZc1gL+VT0gYDZnLIIW+u0YPR
+# BASE 0z4yr+43Ll3EnWiN0XWdTB4EzV2HoAp8ehnejcdvWs4bhW1Pkk5RFPtL0dVEGvdTrGPtpIs9h2wuobLFxHyRey2XuCqZ+KLr+OR5QOZGKzY9idFsD5RW
+# BASE GutEGafUGYVVE1QZ7pNd4mVWgfMMsjuZvskOYcfPw7f3XGeBGsDWpMAG8BmcP4PMnhsWSx733cGOy4rM1ILdMbdiF69WhcjYstdeqYV9qaByik53V0lZ
+# BASE t2CN1Fjl7GnVAYy/1pSVqhqVaP7ihbNYJeLsVnq+EqaxGJXmIti7kqtH9IHbnQIvCuJuoqbWKLvvEzUYRFQBWvpcDe8WiYW7pzlKu7S/epfw8cK7aqda
+# BASE mMb0ZpFCbWUkvVvwMZHZnp+LxSVWNfzE8jd70+E3Gb7B4LMEV/z2WQF2SS8Bif51pv1A0HkjEbhp3becSZDVTdN8Xv0XqRObeHyX6gvbQ5+ghiYNOxqf
+# BASE 9a4oInx0gaBfmvdpP8tzaUz/3C/URtV9MBRS4c+PuqxksNNmt0XN5XKkNGVNfukJ6MK+VzWYDVguwb+PYAZkxEo9Kp0Vgb8RGmtp0pSFLZcfWnXRo3vc
+# BASE Qpe7u1L3Sens64MTVw63vnTE6g0WNVxHvDufb5siMKujTt9VSF0mcDVQOJ1S5KyKEmCK00dUsURv6HOLdcYjFemu6kGeVn/G0gbfATeSsTPzhZFbAwhD
+# BASE O8bvmR11eHO7KloAdIlcWDuhbuLUcw8sC0zqZt1DwhBBcfNx/O0igSgpdku4qbkhG5FRxAHWJHwXHFkdowGxXSvmxWNa8CIOfsL/BKOYLzoJe65iVcvN
+# BASE IqCLgNXEXSIjm8Nh85EJ6h2ScrJs251Zh0SZgLBa6Z28OH4HFpwHRuMnobiFHXUvv2rRci5xNE5vd2eO7D3jTN1nqhZtVr88lx20entaW3ObRxptnGdT
+# BASE FMsPHiTbl0q22xRNTLAF1PV98f/Zt5gViilDpIeEvnglcqni3KJx1nhvKamPT8yY/wFQSwMEFAAAAAgA4LGdXV2aST4rBAAAVwkAABwAAAB0ZXN0cy9i
+# BASE cm93c2VyL2Jhc2U2MC5zcGVjLnRzrVVNb+M2EL3nVxDogbJNSbY36zhClW2zH9gWaNN2F+ghyIGWRhZjidSSlJ1A8O/qvb+sQ0mWs02CYtHk4IgczuPM
+# BASE mzdDUVZKW9IQDTz9IAoge5JpVRIqVQpRZsIKV8KAoSficBbuKkgsIxaMHc7/UBX8fqfFOrehM9AT9+vRS26ALMjff7VXEJ7jLyNmJ2ySkwq0UKkhXKZo
+# BASE TtQWNEFLrmpLSnEn5JpYZXlhKCPc3MvEa0jF1xglI0JmahRfNCckURIDwUBvMayY5tZWJgpDvkpSyNa5uN0UpVTVF21sYOqKrzCkIFH04FlyKTIMNv75
+# BASE 09WvQcW1AY/vuLADKx6t6lUhkjDllodcJ7nYgq9MmNRag7TBrVGSMlrbbElHowOwyxW0iRvKkwSM8XHbalX4vCjUzlfIlpA0omO6H1xUreNXi6n7YwTS
+# BASE NcS/cJsHWaGU9t5xC4FUO28UtkdG4/af3zsMVCghrYmvVo6QwNXnPd4rwHjXs8WSzU/ZjE1vgpJXXt4y2PvJuCnRE9IIj/k5M1UtoykzmGG3g2EiJ7bW
+# BASE kly72Px87AJmjWRl1HyazyK5ZyZq3omtkDCd43J/c0L2R0oco1hW5MQkOZQ8WjIjZAJRC4eXdIA216pe5+0u69JhvABtTXR9M5C1qrMMdNygbIxQMlow
+# BASE bluXyezsFPmrlMHwH2JNHLo/b9nl5iqLjowy2GKeJjpdnrMKpIsymrMN2iTunTGXOpdrwAhmLYWLZU8hQpr4wmvajwe+HW/n03FnaNk8P+1XB6LPejNy
+# BASE hHkVYImxGFNMexxUaadFp/sAM7GoxvH4P5So4wsdZHWRiaLwGrcXNUEQHJTOqrow4Foz6ttm39bo0U29dULDrJaJRZJNuJ0N97Yw4/G/7+t1z1wmtYle
+# BASE T199E7pC3W6s7/r9xbGx/0H7lpvN89ADXQexMjcxfq+hhqgrTnwsz5tOhBHKY7AJueWFSOkbB9LZB1ksp9N9JOuieMR4UqhkEwgUNo4H72vbWlnl0fC7
+# BASE npuwQPbp0FQrdRd3x8Be3n/GAv+UetQFvaCjIBM4+I543fT20GcUWPUWJxIX8jPc4axGmZOQYAPQJ04HGB63OIRosFr4LleyOqI7rI98Cx0QqvoRRBvg
+# BASE EaPkegPW3wrYkTR9Dmgyo18T8QhgJ2SqdgZngbWo/FFQcAeDbIpk81TW35LHfMleL14slcXySV7bov2h2ldGq7XGh2LFNR3cf7Q4u1dt36OsasB3Bgvl
+# BASE oHqQB/SAO4Eq9Dx8GlOV1KWbCYeP9wW0a5PgI1T8KVKbfx8LKUG335NZe+cleFbXMITqYkQPAGlyZb2mwvcocq9vgI1W1fY3XHv0i2uPoMKOGO3RtR9i
+# BASE h054QugZ1umD0juuU2/m3q9nFOooeKtqab1HJ/5XHfoIsYPwWAkvFyOm/w9QSwECFAMUAAAACADgsZ1dCtUhsIMJAABNFgAAIQAAAAAAAAAAAAAAgAEA
+# BASE AAAAc3JjL2ZlYXR1cmVzL21hcmtldC9CYXNlU3RhdGUudHN4UEsBAhQDFAAAAAgA4LGdXffv1w1oBwAATw4AAB4AAAAAAAAAAAAAAIABwgkAAHNyYy9m
+# BASE ZWF0dXJlcy9tYXJrZXQvQnVmZmVyLnRzeFBLAQIUAxQAAAAIAOCxnV24zlS3CA4AAEsfAAAeAAAAAAAAAAAAAACAAWYRAABzcmMvZmVhdHVyZXMvbWFy
+# BASE a2V0L01hcmtldC50c3hQSwECFAMUAAAACADgsZ1d0mmnTdkFAADjEgAAHgAAAAAAAAAAAAAAgAGqHwAAc3JjL2ZlYXR1cmVzL21hcmtldC9tYXJrZXQu
+# BASE Y3NzUEsBAhQDFAAAAAgA4LGdXTKPsY10CQAA6hcAAB4AAAAAAAAAAAAAAIABvyUAAHNyYy9mZWF0dXJlcy9tYXJrZXQvcm9sbGluZy50c1BLAQIUAxQA
+# BASE AAAIAOCxnV1dmkk+KwQAAFcJAAAcAAAAAAAAAAAAAACAAW8vAAB0ZXN0cy9icm93c2VyL2Jhc2U2MC5zcGVjLnRzUEsFBgAAAAAGAAYAyQEAANQzAAAA
+# BASE AA==
