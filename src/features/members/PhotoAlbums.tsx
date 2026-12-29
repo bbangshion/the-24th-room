@@ -58,7 +58,7 @@ function Album({post}:{post:BlogCard}){
    return rows.map(p=>known.get(p.original?.split('?')[0]||'')??p)
  },[rows,feed.value])
  const pages=usePagination(indexed,post.id,6)
- return <><div className="folioHeading"><a href={source(post)} target="_blank" rel="noreferrer">{briefTitle(post.title)} ↗</a><span>{post.published} · {post.count}</span></div>
+ return <><div className="folioHeading"><a href={source(post)} target="_blank" rel="noreferrer">{briefTitle(post.title)}</a><span>{post.published} · {post.count}</span></div>
  {!rows.length&&<p role="status">{failed?L('원문 링크에서 확인해 주세요','Open the original above','上の原文をご確認ください'):L('사진을 불러오는 중','Loading images','読み込み中')}</p>}
  <div ref={pages.section} className="media-grid portrait-grid">{pages.rows.map(x=><PhotoCard key={x.id} photo={x} open={()=>open(x)}/>)}</div>
  <Pagination page={pages.page} size={pages.size} total={rows.length} change={pages.move}/>
@@ -77,11 +77,11 @@ export default function PhotoAlbums({member}:{member:Member}){
  const rows=useMemo(()=>posts.filter(p=>(!related||mentions(p,member))&&(p.title+' '+p.published).toLowerCase().includes(q.toLowerCase().trim())),[posts,member,related,q])
  const album=rows.find(p=>p.id===chosen)
  const pages=usePagination(rows,q+String(related),10)
- return <section className="member-portraits"><p className="feed-note">{note()} {L('태그가 없으면 제목으로 분류합니다.','Untagged albums use title matches.','タグがない場合はタイトルで分類します。')} · <a href="https://chemiexplorer.com/" target="_blank" rel="noreferrer">Chemi Explorer ↗</a></p>
+ return <section className="member-portraits"><p className="feed-note">{note()} {L('태그가 없으면 제목으로 분류합니다.','Untagged albums use title matches.','タグがない場合はタイトルで分類します。')} · <a href="https://chemiexplorer.com/" target="_blank" rel="noreferrer">Chemi Explorer</a></p>
  <div className="portrait-sources">{[true,false].map(r=><button key={String(r)} aria-pressed={related===r} onClick={()=>{limit(r);select('')}}>{r?L('멤버·유닛 관련','Member / unit','メンバー・ユニット'):L('공개 이후 전체','All since reveal','公開以降の全件')}</button>)}</div>
- {failed?<a href={href('home','blog')}>Official Blog ↗</a>:album?<><button className="text-link" onClick={()=>select('')}>← {L('앨범 목록','Albums','一覧')}</button><Album key={album.id} post={album}/></>:<>
+ {failed?<a href={href('home','blog')}>Official Blog</a>:album?<><button className="text-link" onClick={()=>select('')}>{L('앨범 목록','Albums','一覧')}</button><Album key={album.id} post={album}/></>:<>
  <div className="folioHeading"><input type="search" aria-label="Album" value={q} placeholder={L('앨범명 · 날짜','Album · date','アルバム・日付')} onChange={e=>search(e.target.value)}/><small>{rows.length} {L('앨범','albums','冊')} · {rows.reduce((n,p)=>n+p.count,0).toLocaleString()} {L('장','photos','枚')}</small></div>
- <div ref={pages.section}>{pages.rows.map(p=><button className="folioLink" key={p.id} onClick={()=>select(p.id)}><small>{p.published}</small><span>{briefTitle(p.title)}</span>{references.has(p.id)&&<Faces members={foreground(references.get(p.id)!.members as MemberId[],[member.id])} limit={2}/>}<b>{p.count} ↗</b></button>)}</div>
+ <div ref={pages.section}>{pages.rows.map(p=><button className="folioLink" key={p.id} onClick={()=>select(p.id)}><small>{p.published}</small><span>{briefTitle(p.title)}</span>{references.has(p.id)&&<Faces members={foreground(references.get(p.id)!.members as MemberId[],[member.id])} limit={2}/>}<b>{p.count}</b></button>)}</div>
  <Pagination page={pages.page} size={pages.size} total={rows.length} change={pages.move}/></>}</section>
 }
 
@@ -108,8 +108,8 @@ function PairShelf({left,right,posts}:{left:MemberId;right:MemberId;posts:BlogCa
  if(!list.length)return null
  return <section className="album13">
  <div><h4>{L('함께한 앨범','Shared albums','共通アルバム')} <b>{list.length}</b></h4>
- {chosen?<button onClick={()=>pick(undefined)}>← {L('목록','Back','戻る')}</button>:limit<list.length&&<button onClick={()=>more(n=>n+6)}>{L('더 보기','More','もっと見る')} ＋</button>}</div>
- <p>{note()} · <a href="https://chemiexplorer.com/" target="_blank" rel="noreferrer">Chemi Explorer ↗</a></p>
+ {chosen?<button onClick={()=>pick(undefined)}>{L('목록','Back','戻る')}</button>:limit<list.length&&<button onClick={()=>more(n=>n+6)}>{L('더 보기','More','もっと見る')} ＋</button>}</div>
+ <p>{note()} · <a href="https://chemiexplorer.com/" target="_blank" rel="noreferrer">Chemi Explorer</a></p>
  {chosen?<div className="member-portraits"><Album key={chosen.id} post={chosen}/></div>:<div className="albumShelf">{list.slice(0,limit).map(p=>
  <button key={p.id} onClick={()=>pick(p)}>
  <img loading="lazy" decoding="async" src={p.preview?asset(p.preview):p.cover} alt="" onError={e=>{const img=e.currentTarget;if(img.src!==p.cover)img.src=p.cover;else img.hidden=true}}/>

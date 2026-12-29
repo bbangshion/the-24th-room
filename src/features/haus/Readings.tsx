@@ -1,3 +1,5 @@
+import { useMusic } from '../pulse15/feed'
+import { RunningTotal } from '../pulse15/renders'
 import { useEffect, useState } from 'react'
 import { useLiveArchive } from '../live/useLiveArchive'
 import { useArchivePulse } from '../live/useArchivePulse'
@@ -20,7 +22,9 @@ export default function Readings({ play }: { play: (t: Tune) => void }) {
   }, [])
   const rows = new Map<string, { id: string; title: string; views: number; at: string; late: boolean }>()
   const fast = liveMeasurement(pulse?.videos, now)
-  const sources = [fast, liveMeasurement(home?.observations?.videos, now)]
+  const slow = liveMeasurement(home?.observations?.videos, now)
+  const {speeds}=useMusic(fast,slow)
+  const sources = [fast, slow]
   for (const source of sources)
     if (source)
       for (const row of source.value) {
@@ -33,6 +37,10 @@ export default function Readings({ play }: { play: (t: Tune) => void }) {
           late: source === fast ? age > 150000 : retained || age > 2100000,
         })
       }
+  for(const id of new Set([...featuredMusicVideos.map(x=>x.id),...rows.keys()])) {
+    const entry=speeds.get(id)?.last
+    if(entry&&entry.at>(rows.get(id)?.at||'')) rows.set(id,{...entry,late:now-Date.parse(entry.at)>18*60000})
+  }
   const base = sample?.value,
     minute = base?.minute
   const delayed = base && now - Date.parse(base.through) > 150000
@@ -71,7 +79,7 @@ export default function Readings({ play }: { play: (t: Tune) => void }) {
       {[...rows.values()].map((row) => (
         <button className="heLine" key={row.id} onClick={() => play({ ch: 1, video: row.id })}>
           <span>{row.title}</span>
-          <b>{row.views.toLocaleString()} 회</b>
+          {speeds.has(row.id)?<RunningTotal stats={speeds.get(row.id)!} compact/>:<b>{row.views.toLocaleString()} 회</b>}
           <small>
             {kstTimestamp(row.at)}
             {row.late ? ' · 이전 기록' : ''}

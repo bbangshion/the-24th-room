@@ -73,7 +73,7 @@ export function Caption({ print, open }: { print: Print; open: (p: Photo) => voi
     <div className="epLine">
       <div aria-live="polite">
         <External className="epSource" href={print.source}>
-          {print.credit} ↗
+          {print.credit}
         </External>
         {print.date && (
           <small>

@@ -51,8 +51,8 @@ function Wall({rows}:{rows:Video[]}){
   const v=rows.find(x=>x.id===id)!
   return <article key={id}>
   {active?<iframe data-video={id} title={v.title} allowFullScreen allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" src={origin+'/embed/'+id+'?enablejsapi=1&playsinline=1&mute=1&origin='+encodeURIComponent(location.origin)}/>:<img loading="lazy" alt="" src={'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'}/>}
-  <a href={link(v)} target="_blank" rel="noreferrer">{v.title} ↗</a>
-  <button aria-pressed={sound===id} onClick={()=>audio(id)}>{sound===id?'● ':'○ '}{L('주 오디오','Audio','音声')}</button></article>
+  <a href={link(v)} target="_blank" rel="noreferrer">{v.title}</a>
+  <button aria-pressed={sound===id} onClick={()=>audio(id)}>{sound===id?L('주 오디오 사용 중','Audio on','音声オン'):L('주 오디오','Audio','音声')}</button></article>
  })}</div>
  <small>{L('각 영상의 시작점이 다를 수 있어요. 동시 재생이 제한되면 각 화면에서 재생해 주세요.','Start times may vary. Use individual controls if needed.','開始位置は動画ごとに異なります。必要に応じて各画面で再生してください。')}</small>
  </>
@@ -74,10 +74,10 @@ function Health({rows}:{rows:Video[]}){
  <button className="launch120" onClick={()=>saveFile('wav-health-'+data.asOf+'.json',new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))}>{L('점검 결과 저장','Export report','レポート保存')} ↓ JSON</button>
  <details><summary>{L('점검 대상','Review','確認項目')} · {issues?.length??'—'} / {duplicates.size} / {flagged.length+undated.length}</summary>
  {issues?.map(x=><p key={x.id+x.field}>{x.id} · {x.field}</p>)}{[...duplicates].map(id=><p key={id}>{id}</p>)}
- {[...new Set([...flagged,...undated])].map(v=><p key={v.id}><a href={link(v)} target="_blank" rel="noreferrer">{v.unavailable?'⚠ ':''}{v.date||'—'} · {v.title} ↗</a></p>)}</details>
+ {[...new Set([...flagged,...undated])].map(v=><p key={v.id}><a href={link(v)} target="_blank" rel="noreferrer">{v.unavailable?'⚠ ':''}{v.date||'—'} · {v.title}</a></p>)}</details>
  <div className="members120">{members.map(m=>{
   const count=data.coverage?.members.find(x=>x.id===m.id)
-  return <a key={m.id} href={'#/members/'+m.id+'/gallery'}><small>{m.id}</small> {memberName(m)} ↗<br/>{L('사진','Photos','写真')} {count?.photos??'—'} · {L('영상','Videos','動画')} {rows.filter(x=>x.members.includes(m.id)).length}</a>
+  return <a key={m.id} href={'#/members/'+m.id+'/gallery'}><small>{m.id}</small> {memberName(m)}<br/>{L('사진','Photos','写真')} {count?.photos??'—'} · {L('영상','Videos','動画')} {rows.filter(x=>x.members.includes(m.id)).length}</a>
  })}</div></>
 }
 export function Studio({mode}:{mode:number}){

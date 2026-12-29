@@ -130,8 +130,7 @@ export function BaseState({
               'Base 공용 계약에서 전송 보기',
               'View transfers on the shared Base contract',
               'Base 共通コントラクトで転送を確認',
-            )}{' '}
-            ↗
+            )}
           </a>
         </p>
       )}

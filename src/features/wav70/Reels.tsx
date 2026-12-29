@@ -18,7 +18,7 @@ export function Reels(){
   return ()=>c.abort()
  },[active])
  return <div><div className="line70"><select aria-label="Instagram Reels" value={active||''} onChange={e=>pick(e.target.value)}>{months.map(x=><option key={x.month}>{x.month}</option>)}</select>
- <a href="https://www.instagram.com/triplescosmos/reels/" target="_blank" rel="noreferrer">Instagram ↗</a></div>
- <div className="queue118">{rows?.map(x=><a className="track70" key={x.id} href={x.permalink} target="_blank" rel="noreferrer"><small>{x.day}</small>{x.caption?.split('\n')[0]||'Reel'} ↗</a>)}
+ <a href="https://www.instagram.com/triplescosmos/reels/" target="_blank" rel="noreferrer">Instagram</a></div>
+ <div className="queue118">{rows?.map(x=><a className="track70" key={x.id} href={x.permalink} target="_blank" rel="noreferrer"><small>{x.day}</small>{x.caption?.split('\n')[0]||'Reel'}</a>)}
  {failed||rows?.length===0?L('표시할 릴스가 없어요','No reels available','表示できません'):!rows&&'…'}</div></div>
 }

@@ -28,10 +28,10 @@ test('ten museum doors, fallback, member routes and main hall', async ({ page })
     'wav',
   ]) {
     await expect(room).toHaveAttribute('data-wing', id)
-    await tap('다음 관 ›')
+    await tap('다음 관')
   }
   await expect(room).toHaveAttribute('data-wing', 'origin')
-  await tap('‹ 이전 관')
+  await tap('이전 관')
   await expect(room).toHaveAttribute('data-wing', 'wav')
   await tap('본관으로')
   await expect(room).not.toHaveAttribute('data-wing')

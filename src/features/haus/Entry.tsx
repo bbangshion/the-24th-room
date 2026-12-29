@@ -1,4 +1,3 @@
-import { ArrowUpRight } from 'lucide-react'
 import { asset } from '../../data/DataSyncService'
 import { useEntry } from './entryState'
 import './portal.css'
@@ -40,11 +39,10 @@ export function Portal() {
             <img key={id} alt="" loading="lazy" decoding="async" src={asset('media/' + id + '.webp')} />
           ))}
         </div>
-        <ArrowUpRight aria-label="입장" />
       </a>
       {e.again && (
         <a className="wrap hsAgain" href="#/home/haus/lobby?panel=arena&return=1">
-          {e.again} ↗
+          {e.again}
         </a>
       )}
     </>

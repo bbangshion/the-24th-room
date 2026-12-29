@@ -16,7 +16,7 @@ type Props = { open: Open; wing: Wing; play: (t: Tune) => void }
 function Source({ url }: { url?: string }) {
   return url && /^https?:\/\//i.test(url) ? (
     <a href={url} target="_blank" rel="noreferrer">
-      출처 ↗
+      출처
     </a>
   ) : null
 }

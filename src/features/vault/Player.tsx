@@ -358,7 +358,7 @@ export function Marks({ p, a }: { p: Post; a: Activity }) {
       </button>
       {p.source?.startsWith('https://') && (
         <a target="_blank" rel="noreferrer" href={p.source}>
-          {L('원문', 'Source', '原文')} ↗
+          {L('원문', 'Source', '原文')}
         </a>
       )}
     </div>

@@ -1,3 +1,4 @@
+import {MemberGrid,EditionRadar,EditionNet} from '../pulse15/flow'
 import {registerCopy as addCaptions} from '../../i18n/locale'
 import '../../i18n/market-copy'
 import './market.css'
@@ -55,6 +56,8 @@ export default function MarketPanel(){
       {!period.complete&&<p className="flow-partial">{t('수집 중 · 최근 {0}분만 반영했어요',fmt.format(period.observedMs/60000))}</p>}
       <dl>{[[t('순증'),signed(period.totals.net)],[t('민팅'),fmt.format(period.totals.minted)],[t('스핀 투입'),fmt.format(period.totals.spun)],[t('전송'),fmt.format(period.totals.sent)],[t('시간당 이동'),fmt.format(period.perHour)]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       <p>{t('순증은 민팅에서 스핀 투입을 뺀 값이에요. 각 줄은 민팅 / 스핀과 순증 순이에요')}</p>
+      <MemberGrid period={period}/>
+      <EditionRadar title={editionTitle} Trace={EditionTrace}/>
       <div className="flow-grid"><Rank kind="member" rows={period.members}/><Rank kind="season" rows={period.seasons}/></div>
       <div className="sweep-title"><span className="eyebrow">Objekt Diary</span>
         <h4>{t('지난 24시간 동안 한 번에 여러 장이 움직인 기록')}</h4></div>
@@ -81,6 +84,7 @@ function Trace({data}:{data:Edition}){
       <div><dt>{t('신규 발행 희소도')}</dt><dd>{metricOk?data.scarcity:'—'}<small> / 100</small></dd></div></dl>
     {complete&&!metricOk&&<p>{t('이 구간에 집계된 기록이 없어요')}</p>}
     {!complete&&<p>{t('7일치가 쌓이면 지수를 표시해요')} {stamp(since)}</p>}
+    <EditionNet data={data}/>
     <div className="trace-field">
       <svg viewBox="0 0 400 116" aria-hidden="true">
         <path d="M6 58H394" stroke="currentColor" opacity=".28"/>

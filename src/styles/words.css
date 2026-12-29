@@ -1,1 +1,7 @@
 html body,html body *,html body *::before,html body *::after,html body ::placeholder{word-break:keep-all!important;overflow-wrap:anywhere}
+
+/* Keep semantic lists and ordered rankings. Remove decorative bullets from copy. */
+:root body ul, :root body ul > li {list-style-type:none}
+:root body ul > li::marker {content:""}
+:root .member-card-info:before, :root .journal40 header small:before, :root .badge-timeline>li::before {content:none}
+:root .home-aside .minor-date.next121 {grid-template-columns:minmax(0,1fr)}

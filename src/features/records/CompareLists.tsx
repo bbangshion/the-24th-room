@@ -43,8 +43,8 @@ export default function CompareLists({cards}:{cards:Objekt[]}){
  <textarea rows={2} value={line} spellCheck={false} maxLength={4201} onChange={e=>{(i?right:left)(e.target.value);load(undefined);fail(false)}}/></label>)}
  </div>
  <div className="recTools"><button disabled={!b.trim()} onClick={run}>{L('목록 비교','Compare lists','一覧比較')}</button>
- <a href={href('my','share')}>{L('내 링크 만들기','Create a link','リンク作成')} ↗</a>
- <a href={href('my','trade')}>{L('교환표','Trade sheet','交換表')} ↗</a></div>
+ <a href={href('my','share')}>{L('내 링크 만들기','Create a link','リンク作成')}</a>
+ <a href={href('my','trade')}>{L('교환표','Trade sheet','交換表')}</a></div>
  {problem&&<p role="alert">{L('링크를 읽지 못했어요. 각 칸에 24TH 링크 한 개를 넣어 주세요.','Enter one valid 24TH link per field.','各欄に有効な24THリンクを1つ入れてください。')}</p>}
  {diff&&<>
  <div className="recTools">{(['owned','wish'] as const).map(k=><button key={k} aria-pressed={field===k} onClick={()=>{choose(k);more(12)}}>{k==='owned'?L('소장','Owned','所持'):L('위시','Wishes','希望')}</button>)}</div>

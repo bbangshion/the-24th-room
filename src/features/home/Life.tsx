@@ -73,8 +73,8 @@ function ReturnShelf(){
  {replay&&<button className="recLine" onClick={()=>play(replay)}><Faces members={replay.members}/><span>{L('이어서 보기','Resume','続きから')} · {new Date(resume.sec*1000).toISOString().slice(11,19)}</span><strong>{recordText(replay.title)}</strong></button>}
  {!!fresh.length&&<><button className="recLine" aria-expanded={all} onClick={()=>expand(!all)}><span>{L('지난 방문 이후 올라온 최애 영상','New for your favorites','前回からの推しの新着')} · {fresh.length}</span>{all?'−':'＋'}</button>
  {all&&fresh.slice(0,take).map(v=><button className="recLine" key={v.id} onClick={()=>play(v)}><Faces members={v.members}/><strong>{recordText(v.title)}</strong></button>)}{all&&fresh.length>take&&<button className="recButton" onClick={()=>more(take+12)}>{L('영상 더 보기','Show more','もっと見る')} · {take}/{fresh.length}</button>}</>}
- {!known.size&&!replay&&<a className="recLine" href={href('media','tv',{intro:'1'})}>{L('처음이라면 이 영상부터','Start watching here','初めての方はこちら')} <span>WAV TV ↗</span></a>}
- {airing?.broadcast&&<a className="recLine" href={href('media','record',{event:'air-'+airing.date+'-'+airing.broadcast.show})}><span>{L('한 회차 모아보기','Explore a show','放送記録を見る')}</span><strong>{airing.date}　{recordText(airing.broadcast.song)} ↗</strong></a>}
+ {!known.size&&!replay&&<a className="recLine" href={href('media','tv',{intro:'1'})}>{L('처음이라면 이 영상부터','Start watching here','初めての方はこちら')} <span>WAV TV</span></a>}
+ {airing?.broadcast&&<a className="recLine" href={href('media','record',{event:'air-'+airing.date+'-'+airing.broadcast.show})}><span>{L('한 회차 모아보기','Explore a show','放送記録を見る')}</span><strong>{airing.date}　{recordText(airing.broadcast.song)}</strong></a>}
  {playing&&<VideoModal video={playing} autoPlay startAt={playing.id===resume?.id?resume.sec:0} onClose={()=>play(undefined)}/>}
  </div>
 }

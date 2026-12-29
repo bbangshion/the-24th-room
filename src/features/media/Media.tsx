@@ -119,8 +119,8 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
     {mode==='stage'?<BroadcastArchive source={source} params={params} open={setFocus} fallback={feed.status==='fallback'}/>:<>
     {duo&&<div className="duo13"><Faces members={duoIds}/><strong>{duoIds.map(id=>nameFor(id)).join(' × ')}</strong><small>{t('24인 단체 영상 제외')}</small>
        <label className="check-field"><input type="checkbox" checked={duets} onChange={e=>onlyTwo(e.target.checked)}/>{t('두 명만 태그')}</label>
-       <a href={href('lab','chemistry',{left:member,right:partner,...(duets?{duet:'1'}:{}),...(year!=='all'?{year}:{})})}>{t('케미 지도')} ↗</a>
-       <a href={href('lab','chemistry',{left:member,right:partner,scenes:'1',...(duets?{duet:'1'}:{}),...(year!=='all'?{year}:{})})}>{L('장면 찾기','Find moments','シーン検索')} ↗</a>
+       <a href={href('lab','chemistry',{left:member,right:partner,...(duets?{duet:'1'}:{}),...(year!=='all'?{year}:{})})}>{t('케미 지도')}</a>
+       <a href={href('lab','chemistry',{left:member,right:partner,scenes:'1',...(duets?{duet:'1'}:{}),...(year!=='all'?{year}:{})})}>{L('장면 찾기','Find moments','シーン検索')}</a>
        <button onClick={()=>{pick('all');setMember('all');onlyTwo(false)}}>{t('멤버 조건 해제')}</button></div>}
     <div className="filters"><TextSearch label={t('영상 검색')} value={q} onChange={setQ} placeholder={t('제목, 활동기, 채널')}/>
       <Select label={t('멤버')} value={member} onChange={id=>{setMember(id);if(id!=='all'&&scope.startsWith('missing'))chooseScope('all');if(id==='all'||partner===id)pick('all')}} choices={[all,...optionsForMembers()]}/>

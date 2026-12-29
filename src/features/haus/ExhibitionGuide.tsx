@@ -220,7 +220,7 @@ function Shows({ open }: { open: Open }) {
       {poster && (
         <a className="hePoster" href={poster.source} target="_blank" rel="noreferrer">
           <img alt={poster.title} src={media(poster.image)} />
-          {poster.title} ↗
+          {poster.title}
         </a>
       )}
       <h2>공연 기록과 예정 일정</h2>
@@ -239,7 +239,7 @@ function Shows({ open }: { open: Open }) {
               {e.date}
               {e.date > kstDay() ? ' · 예정' : ''}
             </small>
-            <span>{e.title}　›</span>
+            <span>{e.title}</span>
           </a>
         ))}
       {!shows.length && <p>연결된 공연 기록이 없어요.</p>}

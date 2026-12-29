@@ -47,7 +47,7 @@ function Profile({member}:{member:Member}) {
   const memberDims=dimensions.filter(dim=>dim.members.includes(member.id))
   const rep=dimensionIndex.get(member.representative)
   return <div className="member-tab-body">
-    {next.length>0&&<div className="nextMember121"><small>UP NEXT · {member.id}</small>{next.map(x=><a key={x.id} className="minor-date" href={href('archive','schedule',{date:x.date})}><span>{x.date} {x.time&&!x.localDate?x.time+' KST':''}</span><strong>{activityTitle(x)} ↗</strong></a>)}</div>}
+    {next.length>0&&<div className="nextMember121"><small>UP NEXT · {member.id}</small>{next.map(x=><a key={x.id} className="minor-date" href={href('archive','schedule',{date:x.date})}><span>{x.date} {x.time&&!x.localDate?x.time+' KST':''}</span><strong>{activityTitle(x)}</strong></a>)}</div>}
     <dl className="profile-details">
       <div><dt>{t('S넘버 · 합류 순서')}</dt><dd>{member.id} {member.index}{t('번째')}</dd></div>
       <div><dt>{t('본명')}</dt><dd>{memberFullName(member)}{memberFullName(member)!==member.fullNameEn && <small>{member.fullNameEn}</small>}</dd></div>

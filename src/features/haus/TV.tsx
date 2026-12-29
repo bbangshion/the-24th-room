@@ -14,7 +14,6 @@ import {
   Pause,
   Plus,
   Check,
-  ExternalLink,
   ZoomIn,
   ZoomOut,
   Radio,
@@ -383,7 +382,7 @@ export function TV({
               {error}{' '}
               {id && (
                 <a href={watchAt(id)} target="_blank" rel="noreferrer">
-                  YouTube ↗
+                  YouTube
                 </a>
               )}
             </small>
@@ -526,7 +525,7 @@ export function TV({
           )}
           {power && !!id && (
             <a className="htExternal" target="_blank" rel="noreferrer" href={watchAt(id)}>
-              YouTube에서 열기 <ExternalLink />
+              YouTube에서 열기
             </a>
           )}
         </div>

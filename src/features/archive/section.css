@@ -8,7 +8,7 @@
 .gravity-list details[open] summary,.release-list details[open] summary{background:var(--panel)}
 .gravity-list details>div,.release-tracks{padding:12px 16px 17px;font-size:.86rem;color:var(--muted)}
 .gravity-list p{margin:3px 0 10px}
-.gravity-list ul{margin:5px 0 10px;padding-left:20px;list-style:circle}
+.gravity-list ul{margin:5px 0 10px;padding-left:0;list-style:none}
 .release-row summary{grid-template-columns:51px 1fr}
 .release-row summary .image-frame{aspect-ratio:1}
 .release-row summary div:last-child{display:grid;gap:4px}

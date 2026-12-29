@@ -26,7 +26,7 @@ function PersonalCards({id}:{id:string}){
   <summary>{L('이 무대와 함께 간직한 Objekt','My Objekts for this show','このステージと残すマイObjekt')} · {selected.length}</summary>
   <p>{L('직접 고른 소장 카드는 이 기기에만 남아요. 방송 발행 카드와 구분해요.','Personal picks on this device only. No official connection to the show is implied.','端末だけに保存する個人の選択です。番組の公式発行とは別です。')}</p>
   {failed&&<p role="alert">{storageWarning()}</p>}
-  {visible&&(Object.keys(owned).length?<CardList selected={selected} save={save}/>:<a className="recordLink" href={href('objekt','catalog')}>{L('먼저 소장 카드를 등록하세요','Add an Objekt first','所持カードを登録')} ↗</a>)}
+  {visible&&(Object.keys(owned).length?<CardList selected={selected} save={save}/>:<a className="recordLink" href={href('objekt','catalog')}>{L('먼저 소장 카드를 등록하세요','Add an Objekt first','所持カードを登録')}</a>)}
  </details>
 }
 function CardList({selected,save}:{selected:string[];save:(ids:string[])=>void}){
@@ -42,7 +42,7 @@ function CardList({selected,save}:{selected:string[];save:(ids:string[])=>void})
   {picked.map(o=><div className="recLine" key={o.id}><button onClick={()=>open(o)}>{o.title}</button><button onClick={()=>save(selected.filter(x=>x!==o.id))}>{L('연결 해제','Unlink','解除')}</button></div>)}
   {cards.length?<><input type="search" aria-label={L('소장 카드 검색','Search collection','所持検索')} placeholder={L('멤버, 시즌, 번호','Member, season, no.','メンバー、シーズン、番号')} value={filter} onChange={e=>search(e.target.value)}/>
    <div className="recordChoices">{options.map(o=><button key={o.id} onClick={()=>save([...selected,o.id])}><LazyImage as="span" src={o.image} backup={o.original} alt="" aspect="2/3"/>＋ {o.title}</button>)}</div>
-   {!options.length&&<p>{L('추가할 카드가 없어요.','No cards to add.','追加できるカードなし')}</p>}</>:<a href={href('objekt','catalog')}>{status==='fallback'?L('도감 열기','Catalog','図鑑'):L('먼저 소장 카드를 등록하세요','Add an Objekt first','所持カードを登録')} ↗</a>}
+   {!options.length&&<p>{L('추가할 카드가 없어요.','No cards to add.','追加できるカードなし')}</p>}</>:<a href={href('objekt','catalog')}>{status==='fallback'?L('도감 열기','Catalog','図鑑'):L('먼저 소장 카드를 등록하세요','Add an Objekt first','所持カードを登録')}</a>}
   {card&&<Suspense fallback={<progress/>}><ObjektModal item={card} onClose={()=>open(undefined)}/></Suspense>}
  </>
 
@@ -77,7 +77,7 @@ function Page({event,all,videos}:{event:Show;all:Show[];videos:Video[]}){
  const liked=keep.includes(id)
  const full=new URL(urlFor(id),location.origin+location.pathname).href
  return <article className="recordPage">
- <div className="recTools"><a href={href('media','stage',{show:event.show,q:date.replaceAll('-','')})}>← {L('방송 목록','Broadcasts','放送一覧')}</a>
+ <div className="recTools"><a href={href('media','stage',{show:event.show,q:date.replaceAll('-','')})}>{L('방송 목록','Broadcasts','放送一覧')}</a>
  <a href={href('archive','schedule',{date,event:id})}>{L('캘린더','Calendar','カレンダー')}</a>
  <CopyLink url={full}/></div>
  <div className="recordLead">
@@ -93,13 +93,13 @@ function Page({event,all,videos}:{event:Show;all:Show[];videos:Video[]}){
  <div className="recordClips">{rows.map(v=><button className="recClip" key={v.id} onClick={()=>show(v)}><VideoThumbnail id={v.id} unavailable={v.unavailable}/><span>{v.members.length?<Faces members={v.members}/>:<small>{L('출연진 미확인','Cast unknown','出演未確認')}</small>}<strong>{recordText(v.title)}</strong><small>{v.channel} {inHistory(v,watched)?'✓':''}</small></span></button>)}</div>
  {!rows.length&&<p>{L('이 조건의 영상이 없어요.','No matching clips.','映像がありません。')}</p>}
  {!!music.length&&<section><h3>{L('무대에서 들은 곡','Music from the stage','ステージの曲')}</h3>
- {music.map(({r,t:track})=><div key={r.id+track.title} className="recLine"><a href={href('archive','discography',{release:r.id})}>{recordText(track.title)}　·　{recordText(r.title)} ↗</a>
- {track.source&&<a href={track.source} target="_blank" rel="noreferrer">{L('곡 정보','Track','楽曲')} ↗</a>}</div>)}</section>}
+ {music.map(({r,t:track})=><div key={r.id+track.title} className="recLine"><a href={href('archive','discography',{release:r.id})}>{recordText(track.title)}　·　{recordText(r.title)}</a>
+ {track.source&&<a href={track.source} target="_blank" rel="noreferrer">{L('곡 정보','Track','楽曲')}</a>}</div>)}</section>}
  {signal&&<section><h3>SIGNAL</h3><p className="recHint">{L('같은 날 공개되고 제목에 방송명이 있는 공식 영상입니다.','Official video dated that day with the show named in its title.','同じ日付で番組名がタイトルにある公式映像です。')}</p><div className="recordClips"><VideoCard video={signal} open={()=>show(signal)}/></div></section>}
  {photoFile(id)&&<ShowPhotos event={event}/>}
  <PersonalCards id={id}/>
  {!!nearby.length&&<section><h3>{L('같은 곡, 다른 무대','Other stages of the same song','同じ曲の別のステージ')}</h3>
- {nearby.map(x=><a key={x.id} className="recLine" href={urlFor(x.id)} onClick={()=>window.scrollTo(0,0)}><span>{t(x.show)}　{x.date}</span><span>{x.clips.length} ↗</span></a>)}</section>}
+ {nearby.map(x=><a key={x.id} className="recLine" href={urlFor(x.id)} onClick={()=>window.scrollTo(0,0)}><span>{t(x.show)}　{x.date}</span><span>{x.clips.length}</span></a>)}</section>}
  {play&&<VideoModal video={play} autoPlay={!play.unavailable} onClose={()=>show(undefined)}/>}
  </article>
 }
@@ -109,5 +109,5 @@ export default function ShowRecord({id}:{id:string}){
  const today=useToday()
  const all=useMemo(()=>groupShows(value.items).filter(x=>x.date<=today),[value,today])
  const event=all.find(x=>x.id===id)
- return event?<Page key={id} event={event} all={all} videos={value.items}/>:<p role="status">{status==='fallback'?L('방송 자료 확인 중','Checking shows','放送を確認中'):L('해당 회차를 찾을 수 없어요.','Show unavailable.','該当回がありません。')} <a href={href('media','stage')}>{L('방송 목록','Broadcasts','放送一覧')} ↗</a></p>
+ return event?<Page key={id} event={event} all={all} videos={value.items}/>:<p role="status">{status==='fallback'?L('방송 자료 확인 중','Checking shows','放送を確認中'):L('해당 회차를 찾을 수 없어요.','Show unavailable.','該当回がありません。')} <a href={href('media','stage')}>{L('방송 목록','Broadcasts','放送一覧')}</a></p>
 }

@@ -54,7 +54,7 @@ export function Journal({ theme, open }: { theme: MemberTheme; open: (id: string
           <h2>다음 일정</h2>
           <a className="heLine" target="_blank" rel="noreferrer" href={next.source}>
             <small>{next.date}</small>
-            <span>{next.title} ↗</span>
+            <span>{next.title}</span>
           </a>
         </>
       )}
@@ -63,7 +63,7 @@ export function Journal({ theme, open }: { theme: MemberTheme; open: (id: string
         recent.map((e) => (
           <a key={e.id} className="heLine" href={e.source} rel="noreferrer" target="_blank">
             <small>{e.date}</small>
-            <span>{e.title} ↗</span>
+            <span>{e.title}</span>
           </a>
         ))
       ) : (
@@ -79,7 +79,6 @@ export function Journal({ theme, open }: { theme: MemberTheme; open: (id: string
               {artist(r)}　·　{r.date}
             </small>
           </span>
-          <span aria-hidden>›</span>
         </button>
       ))}
     </article>

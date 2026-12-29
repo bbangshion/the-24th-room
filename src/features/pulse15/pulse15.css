@@ -1,0 +1,427 @@
+/* Live values share the archive's paper, ink and brass tokens. */
+.pacePanel,
+.v15Broadcast,
+.v15Map,
+.v15Radar,
+.v15Net,
+.mvCounter {
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+  color: var(--ink);
+}
+.v15Top,
+.v15Choices {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.v15Top {
+  justify-content: space-between;
+}
+.v15Kicker {
+  color: var(--accent);
+  font: 650 0.69rem/1.5 var(--sans);
+  letter-spacing: 0.15em;
+}
+.v15Choices {
+  border-bottom: 1px solid var(--line-strong);
+  gap: 0;
+}
+.v15Choices button {
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 0 10px;
+  min-height: 44px;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.v15Choices button[aria-pressed='true'] {
+  color: var(--accent);
+  border-bottom-color: currentColor;
+  font-weight: 650;
+}
+.pacePanel {
+  padding: clamp(16px, 3vw, 34px);
+  border-radius: var(--frame, 14px);
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+  margin-block: 16px;
+}
+.os .pacePanel h2 {
+  font-size: clamp(16px, 1.85vw, 22px);
+  line-height: 1.5;
+  margin: 22px 0 18px;
+  font-weight: 550;
+}
+.mvCounter {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+.mvCap {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  flex-basis: 100%;
+}
+.mvCount {
+  font: 510 clamp(2.1rem, 6.9vw, 5.2rem) / 1.16 var(--sans);
+  letter-spacing: -0.055em;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+.mvOfficial,
+.pacePanel time,
+.v15Broadcast small,
+.v15Broadcast time,
+.v15At {
+  color: var(--muted);
+  font-size: 0.81rem;
+  line-height: 1.65;
+}
+.mvCounter[data-estimate='true'] .mvCount {
+  color: var(--accent);
+}
+.pacePanel time {
+  display: block;
+  margin-top: 6px;
+}
+.paceMetrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 22px;
+  padding: 16px 0;
+  border-block: 1px solid var(--line);
+  gap: 8px;
+}
+.paceMetrics > div {
+  display: grid;
+  align-content: space-between;
+  gap: 6px;
+}
+.paceMetrics span,
+.paceMilestone span,
+.pacePanel p,
+.v15Map p,
+.v15Radar p {
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 0.805rem;
+}
+.paceMetrics b {
+  font-size: clamp(1rem, 2.2vw, 1.55rem);
+  font-weight: 560;
+  letter-spacing: -0.03em;
+}
+.paceMilestone {
+  margin: 20px 0 12px;
+}
+.paceMilestone strong,
+.v15Detail strong {
+  font-weight: 620;
+}
+.paceMilestone .paceAchieved {
+  display: block;
+  color: var(--accent);
+  font-size: 0.85rem;
+  margin-top: 10px;
+}
+.paceRule {
+  height: 5px;
+  background: var(--line);
+  margin: 10px 0;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.paceRule i {
+  height: 100%;
+  display: block;
+  background: var(--accent);
+}
+.pacePanel p {
+  margin: 14px 0 0;
+  text-wrap: pretty;
+}
+.os .v15Broadcast,
+.live-pulse .v15Broadcast {
+  padding: 14px clamp(14px, 2vw, 24px);
+  border-block: 1px solid var(--line);
+}
+.v15Broadcast .v15Top {
+  margin: 0 0 6px;
+}
+.v15Broadcast > small + small {
+  margin-inline-start: 8px;
+}
+.v15Show {
+  display: grid;
+  grid-template-columns: minmax(90px, 25%) minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding-block: 10px;
+}
+.v15Show :is(strong, b, time) {
+  display: block;
+  line-height: 1.55;
+}
+.v15Show b {
+  color: var(--accent);
+  font-size: 0.79rem;
+}
+.v15Show strong {
+  font-size: 0.95rem;
+}
+.v15Show .video-thumbnail {
+  display: block;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.mvCounter.isMini {
+  display: grid;
+  gap: 2px;
+  justify-items: end;
+  text-align: right;
+}
+.mvCounter.isMini .mvCap,
+.mvCounter.isMini small {
+  font: 500 11px/1.5 var(--sans);
+  color: var(--muted);
+}
+.mvCounter.isMini .live-number {
+  letter-spacing: -0.025em;
+  line-height: 1.35;
+}
+.mvCounter.isMini[data-estimate='true'] .mvCap,
+.mvCounter.isMini[data-estimate='true'] strong {
+  color: var(--accent);
+}
+.live-pulse .pulse-mvs li .v15NumberLink {
+  display: block;
+  text-decoration: none;
+}
+.live-pulse .pulse-mvs li .v15NumberLink:hover strong {
+  text-decoration: underline;
+}
+.v15More {
+  justify-self: end;
+  margin-top: 4px;
+}
+.v15Map,
+.v15Radar,
+.v15Net {
+  margin-top: 22px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.v15Heat {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin: 14px 0;
+}
+.v15Heat button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: space-between;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  min-height: 90px;
+  min-width: 0;
+  padding: 10px 12px;
+  color: var(--ink);
+  text-align: left;
+}
+.v15Heat button[aria-pressed='true'],
+.v15Heat button:hover {
+  border-color: var(--accent);
+}
+.v15Heat button[aria-pressed='true']:after {
+  content: '';
+  position: absolute;
+  right: 6px;
+  top: 7px;
+  width: 9px;
+  height: 2px;
+  background: var(--accent);
+}
+.v15Heat span {
+  font: 600 10px/1.3 var(--sans);
+  letter-spacing: 0.06em;
+  opacity: 0.81;
+}
+.v15Heat strong {
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.4;
+  margin-block: 5px;
+}
+.v15Heat b {
+  font-size: clamp(0.96rem, 2.2vw, 1.33rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.v15Detail,
+.v15Pinned {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 10px;
+  background: var(--panel-top);
+}
+.v15Detail .paceMetrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 10px 0;
+  padding: 10px 0;
+}
+.v15Detail .paceMetrics b {
+  font-size: clamp(0.9rem, 1.8vw, 1.16rem);
+}
+.v15Detail p,
+.market-view .v15Map p {
+  margin: 5px 0;
+}
+.v15Ratio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+}
+.v15At {
+  display: block;
+  margin-top: 8px;
+}
+.v15Radar p {
+  margin: 9px 0 14px;
+}
+.v15Rise {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) minmax(52px, auto);
+  text-align: left;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 1px;
+  border-top: 1px solid var(--line);
+}
+.v15Rise small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+.v15Rise b,
+.v15Rise[aria-expanded='true'],
+.v15Pinned button,
+.v15Net b {
+  color: var(--accent);
+}
+.v15Rise b,
+.v15Rise strong,
+.v15Net {
+  font-size: 0.9rem;
+  font-weight: 560;
+}
+.v15Rise b {
+  max-width: 9em;
+  text-align: right;
+}
+.v15Pinned button {
+  min-height: 44px;
+}
+.v15Pinned .market-view.trace {
+  margin: 0;
+  padding: 14px 0 0;
+  border: 0;
+}
+@media (min-width: 920px) {
+  .pacePanel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 5%;
+  }
+  .pacePanel > .v15Top,
+  .pacePanel > p {
+    grid-column: 1/-1;
+  }
+  .pacePanel > h2,
+  .pacePanel > .mvCounter,
+  .pacePanel > time {
+    grid-column: 1;
+  }
+  .pacePanel > .paceMetrics {
+    grid-column: 2;
+    grid-row: 2/4;
+    align-self: start;
+  }
+  .pacePanel > .paceMilestone {
+    grid-column: 2;
+    grid-row: 4/5;
+    margin: 0;
+    align-self: end;
+  }
+}
+@media (max-width: 680px) {
+  .v15Heat {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .v15Heat button {
+    padding: 8px 6px;
+    min-height: 82px;
+  }
+  .v15Heat strong {
+    font-size: 0.75rem;
+  }
+  .v15Heat b {
+    font-size: clamp(0.83rem, 3.6vw, 1rem);
+  }
+  .v15Choices button {
+    font-size: 0.79rem;
+    padding: 0 8px;
+  }
+  .v15Map .v15Choices {
+    width: 100%;
+  }
+  .v15Map .v15Choices button {
+    flex: 1 0 auto;
+  }
+  .paceMetrics span,
+  .paceMilestone span,
+  .v15Rise b {
+    font-size: 0.75rem;
+  }
+  .mvCount {
+    font-size: clamp(1.88rem, 9.5vw, 3.7rem);
+  }
+  .pacePanel .v15Kicker {
+    font-size: 0.63rem;
+  }
+  .v15Rise {
+    grid-template-columns: 18px 1fr auto;
+    gap: 6px;
+  }
+  .v15Rise b {
+    max-width: 6em;
+  }
+  .v15Detail {
+    padding: 11px;
+  }
+  .v15Detail .paceMetrics {
+    gap: 5px;
+  }
+}
+@media (max-width: 365px) {
+  .v15Heat {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .v15Detail .paceMetrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

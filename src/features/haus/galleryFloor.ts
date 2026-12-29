@@ -199,7 +199,7 @@ export function galleryFloor(b: Batch, x: number, z: number, data: SceneData) {
         c.font = '24px Georgia,serif'
         c.fillText('MUSEUM', w / 2, 32)
         c.font = 'bold 13px sans-serif'
-        c.fillText('10 GALLERIES   ›', w / 2, 58)
+        c.fillText('10 GALLERIES', w / 2, 58)
         for (let j = 0; j < 10; j++) c.fillRect(16 + j * 12.5, 77, 8, 17)
       })
     })

@@ -35,6 +35,6 @@ export default function Coverage({videos,current,change,segments,partial}:{video
  {(current==='subs'||current.startsWith('sub-'))&&<div className="recTools"><label>{L('가져온 자막 언어','Imported language','端末字幕の言語')}
  <select value={current} onChange={e=>change(e.target.value)}>{languages().map(([key,text])=><option key={key} value={key==='all'?'subs':'sub-'+key}>{key==='all'?L('모든 언어','Any language','全言語'):text}</option>)}</select></label></div>}
  <p className="recHint">{partial&&L('기본 자료 · ','Sample data · ','基本資料 · ')}{L('공식 SIGNAL 설명란 확인','Official SIGNAL descriptions checked','公式SIGNAL概要欄の確認')}　{stats?.checked?num(stats.checked)+' / '+num(stats.total)+' · '+kstTimestamp(stats.at||undefined):L('확인 전','Pending','未確認')}　{failed&&L('일부 구간 확인 실패','Incomplete segment index','一部未確認')}</p>
- <a className="recordLink" href={link('scenes')}>{L('장면 검색 · 자막 추가','Search moments · add subtitles','場面検索・字幕追加')} ↗</a>
+ <a className="recordLink" href={link('scenes')}>{L('장면 검색 · 자막 추가','Search moments · add subtitles','場面検索・字幕追加')}</a>
  </div>
 }

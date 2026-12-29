@@ -109,7 +109,7 @@ export function VideoModal({ video,onClose,children,startAt,autoPlay=false }: {a
     <Cast key={video.id} full video={video}/>
     <div className="rollContext">
       {video.evidence&&video.memberBasis!=='description'&&<TextLink href={video.evidence} external>{t('태그 출처')}</TextLink>}
-      {video.date&&<a href={href('archive','photos',{date:video.date})}>{t('같은 날의 사진과 영상')} ↗</a>}
+      {video.date&&<a href={href('archive','photos',{date:video.date})}>{t('같은 날의 사진과 영상')}</a>}
     </div>
     <Suspense fallback={null}><Correction key={video.id} row={video}/></Suspense>
     {getLocale()!=='ko'&&recordText(video.title)!==video.title&&/[가-힣]/u.test(video.title)&&<details className="source-text">

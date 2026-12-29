@@ -143,11 +143,11 @@ export function PortraitPrint({ m, open, inside = false }: { m: Member; open: Op
             </button>
           )}
           <a href={pick.source} target="_blank" rel="noreferrer">
-            출처 ↗
+            출처
           </a>
           {pick.high && (
             <a href={pick.high} target="_blank" rel="noreferrer">
-              큰 사진 ↗
+              큰 사진
             </a>
           )}
         </div>
@@ -195,24 +195,24 @@ function RecordDetail({ r, play, open }: { r: Release; play: Play; open: Open })
               </button>
             )}
             <a href={r.source} target="_blank" rel="noreferrer">
-              발매 정보 ↗
+              발매 정보
             </a>
           </div>
         </div>
       </div>
       <div className="hpNav">
         <button disabled={ix === ordered.length - 1} onClick={() => open('album-' + ordered[ix + 1].id)}>
-          ‹ 이전 발매
+          이전 발매
         </button>
         <button onClick={() => open('albums')}>전체 음반</button>
         <button disabled={ix === 0} onClick={() => open('album-' + ordered[ix - 1].id)}>
-          다음 발매 ›
+          다음 발매
         </button>
       </div>
       {r.members.length > 0 && (
         <div className="hpLineup">
           {r.members.length === 24 ? (
-            <button onClick={() => open('portraits')}>tripleS 24인　↗</button>
+            <button onClick={() => open('portraits')}>tripleS 24인</button>
           ) : (
             r.members.map((id) => (
               <button key={id} onClick={() => open('face-' + id)}>
@@ -248,7 +248,7 @@ function RecordDetail({ r, play, open }: { r: Release; play: Play; open: Open })
                 </button>
               ) : t.source ? (
                 <a href={t.source} target="_blank" rel="noreferrer">
-                  곡 정보 ↗
+                  곡 정보
                 </a>
               ) : null}
             </li>

@@ -30,7 +30,7 @@ export function opening(){
  const gold=document.createElement('b'),title=document.createElement('span'),button=document.createElement('button')
  gold.textContent='24'
  title.textContent='THE 24TH PLATFORM'
- button.textContent=skip+'  ›'
+ button.textContent=skip
  const meter=document.createElement('div')
  meter.className='score24'
  fan.append(gold,title,meter)

@@ -111,7 +111,7 @@ export function CreatorPhone() {
           rel="noopener noreferrer"
           href="https://www.instagram.com/bbangshion/"
         >
-          Instagram에서 열기　↗
+          Instagram에서 열기
         </a>
         <div className="hsGesture" aria-hidden="true" />
       </div>

@@ -7,7 +7,9 @@ import { useState } from 'react'
 import { VideoModal } from '../../components/Cards'
 import { VideoThumbnail } from '../../components/VideoThumbnail'
 import type { Video } from '../../data/model'
-import { ArrowUpRight, Play } from 'lucide-react'
+import {useMusic} from '../pulse15/feed'
+import {RunningTotal,Broadcasts,lang} from '../pulse15/renders'
+import { Play } from 'lucide-react'
 import { kstTimestamp, useToday } from '../../app/dates'
 import { href } from '../../app/routes'
 import { observe } from '../../data/archiveLive'
@@ -40,6 +42,11 @@ export default function LivePulseBar() {
       if (!previous || Date.parse(source.at)>Date.parse(previous.at)) measured.set(row.id,{...row,at:source.at,stale})
     }
   }
+  const {music:shows,speeds}=useMusic(fast,slow)
+  for(const id of new Set([...featuredMusicVideos.map(x=>x.id),...measured.keys()])){
+    const entry=speeds.get(id)?.last
+    if(entry&&(!measured.has(id)||entry.at>measured.get(id)!.at))measured.set(id,{...entry,stale:Date.now()-Date.parse(entry.at)>18*60000})
+  }
   const videos=[...new Map([...measured.values(),...featuredMusicVideos].map(row=>[row.id,row])).values()]
     .sort((a,b)=>Number(measured.has(b.id))-Number(measured.has(a.id))).slice(0,3)
   const charts=mergeCharts(feed?.appleCharts??null,pulse?.charts?.charts??[])
@@ -49,7 +56,7 @@ export default function LivePulseBar() {
     <header className="live-region-header"><div><span className="eyebrow">{t('아카이브 관측')}</span><h2 id="live-pulse-title">LIVE PULSE</h2></div>
       <a href={href('objekt','live')} className="text-link">{t('발행·민팅')}</a>
     </header>
-    <div className="pulse-readings">
+    <Broadcasts music={shows} brief/><div className="pulse-readings">
       <article><h3>{t('오늘 추가')}</h3>
         {additions?.day===today?<><strong className="live-number">{format(additions.total)}</strong>
           <time dateTime={additions.day}>{additions.day} KST</time></>:<span className="live-muted">{t('수집 확인 중')}</span>}
@@ -57,17 +64,19 @@ export default function LivePulseBar() {
       <article><h3>{t('공식 MV 조회수')}</h3>
         <ul className="pulse-mvs">{videos.map(video=>{
           const reading=measured.get(video.id)
+          const stats=speeds.get(video.id)
           const title=recordText(reading?.title??video.title)
           return <li key={video.id}>
             <button type="button" className="pulse-watch" aria-label={t('동영상 재생')+' '+title} title={title}
               onClick={()=>setPlaying({id:video.id,title,channel:'tripleS official',members:cast[video.id]||[],kind:'official',official:true})}>
               <VideoThumbnail id={video.id} label="MV"/><Play size={19} fill="currentColor" aria-hidden/>
             </button>
-            <div>{reading?<><strong className="live-number">{format(reading.views)}</strong>
+            <div>{reading?<><a className="v15NumberLink" href={href('home','os',{mv:video.id},'pulse')} aria-label={title+' '+lang('조회 속도','view rate','再生ペース')}>{stats?<RunningTotal stats={stats} compact/>:<strong className="live-number">{format(reading.views)}</strong>}</a>
               <time dateTime={reading.at}>{reading.stale?t('최근 확인 값')+' ':''}{kstTimestamp(reading.at)}</time></>
               :<span className="live-muted">{t('수집 확인 중')}</span>}{cast[video.id]&&<Faces members={cast[video.id]} limit={2}/>}</div>
           </li>
         })}</ul>
+        <a className="text-link v15More" href={href('home','os',{},'pulse')}>{lang('상승 속도와 다음 기록','Pace and milestones','再生ペースと目標')}</a>
         {playing && <VideoModal key={playing.id} video={playing} autoPlay onClose={()=>setPlaying(null)}/>}
       </article>
       <article><AppleMusicChart snapshot={charts}/>

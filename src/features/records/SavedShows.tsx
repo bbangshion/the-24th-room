@@ -18,6 +18,6 @@ function List({ids,remove}:{ids:string[],remove:(id:string)=>void}){
  const shows=useMemo(()=>new Map(groupShows(value.items).map(e=>[e.id,e])),[value])
  return ids.map(id=>{
   const e=shows.get(id)
-  return <div className="recLine" key={id}><a href={href('media','record',{event:id})}>{e?e.date+'　'+t(e.show)+' · '+e.songs.join(' / '):id} ↗</a>
+  return <div className="recLine" key={id}><a href={href('media','record',{event:id})}>{e?e.date+'　'+t(e.show)+' · '+e.songs.join(' / '):id}</a>
    <button onClick={()=>remove(id)}>{L('저장 해제','Unsave','保存解除')}</button></div>})
 }

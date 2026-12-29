@@ -48,7 +48,7 @@ test('HAUS stamp trail, physical exhibition catalogue and visitor ticket survive
       expect((await saving).suggestedFilename()).toBe('HAUS-museum-pass.png')
     }
     await tap('닫기 ×')
-    if (i !== 9) await tap('다음 관 ›')
+    if (i !== 9) await tap('다음 관')
   }
   await page.reload()
   await tap('전시관 지도')

@@ -47,7 +47,7 @@ export default function Journal({member:m}:{member:Member}){
  <a href={href('objekt','catalog',{member:id})}>{L('소장','Owned','所持')} / Objekt<b>{cards.filter(v=>owned[v.id]).length} / {cards.length}</b></a>
  </div>
  {(archive.status==='fallback'||video.status==='fallback')&&<small>{L('기본 자료로 표시 중','Showing local sample','基本データを表示中')}</small>}
- <a className="recLine" href={href('archive','photos',{member:id})}>{L('사진과 영상 날짜별로 보기','Photos and videos by date','写真と動画を日付順に見る')} ↗</a>
+ <a className="recLine" href={href('archive','photos',{member:id})}>{L('사진과 영상 날짜별로 보기','Photos and videos by date','写真と動画を日付順に見る')}</a>
  <div className="photos40">{picks.map(v=><button key={v.id} onClick={()=>show(v)}><LazyImage as="span" src={v.image} backup={v.original} alt={recordText(v.title)} label={id}/></button>)}</div>
  {video.status!=='fallback'&&first&&<div className="first14">
  <button className="recClip" onClick={()=>show(first)}><VideoThumbnail id={first.id}/><span>
@@ -56,7 +56,7 @@ export default function Journal({member:m}:{member:Member}){
  </span></button>
  <small>{L('공식 채널에서 출연이 확인된 가장 이른 기록이에요. 24인 단체 영상과 제목만으로 붙인 태그는 제외했어요.','Official channel, excluding full-group and title-only tags.','公式チャンネルの全員タグとタイトルのみのタグを除きます。')}</small>
  {stage?.broadcast&&stage.date&&<a className="recLine" href={href('media','record',{event:showId(stage.date,stage.broadcast.show)})}>
- <span>{L('최근 개인 직캠이 있는 무대','Latest show with a solo cam','個人映像のある最新の舞台')}</span><strong><time>{stage.date}</time> · {recordText(stage.broadcast.song)} ↗</strong>
+ <span>{L('최근 개인 직캠이 있는 무대','Latest show with a solo cam','個人映像のある最新の舞台')}</span><strong><time>{stage.date}</time> · {recordText(stage.broadcast.song)}</strong>
  </a>}</div>}
  <div className="filters40">{options.map((x,i)=><button key={i} aria-pressed={i===which} onClick={()=>{choose(i);setLimit(3)}}>{x}</button>)}</div>
  {rows.slice(0,limit).map(v=><button className="clip40" key={v.id} onClick={()=>show(v)}><small>{v.date}</small><Faces members={v.members}/>{recordText(v.title)}</button>)}

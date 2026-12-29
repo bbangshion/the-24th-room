@@ -212,7 +212,7 @@ export function Journey({ a, events, posts }: { a: Activity; events: Entry[]; po
               </button>
             ) : r.link && /^(https:\/\/|#\/)/.test(r.link) ? (
               <a href={r.link} rel="noreferrer" target={r.link.startsWith('https:') ? '_blank' : undefined}>
-                {r.title} ↗
+                {r.title}
               </a>
             ) : (
               r.title
@@ -293,7 +293,7 @@ export function Calendar({ events }: { events: Entry[] }) {
         )}
         {e.source.startsWith('https://') && (
           <a href={e.source} target="_blank" rel="noreferrer">
-            출처 ↗
+            출처
           </a>
         )}
       </div>
@@ -467,7 +467,7 @@ export function Chapters({ a, posts, cues }: { a: Activity; posts: Post[]; cues:
               e.target.value = ''
             }}
           />
-          <a href="#/home/os/scenes">장면 메모 추가 ↗</a>
+          <a href="#/home/os/scenes">장면 메모 추가</a>
         </div>
         <p role="status">{msg}</p>
       </details>

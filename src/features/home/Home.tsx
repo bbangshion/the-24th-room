@@ -4,7 +4,7 @@ import {registerCopy as addCaptions} from '../../i18n/locale'
 import '../../i18n/v7-nav'
 import { activityTitle } from '../../i18n/records'
 import { t, getLocale } from '../../i18n/locale'
-import { Aperture,Archive,Boxes,ScanLine,ArrowRight, BookOpen, CalendarDays, CircleDot, Swords } from 'lucide-react'
+import { Aperture,Archive,Boxes,ScanLine, BookOpen, CalendarDays, CircleDot, Swords } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { dateText, ddi, upcomingOn, useToday } from '../../app/dates'
@@ -129,7 +129,7 @@ function Overview() {
           {upcoming.filter(x=>['tour','broadcast'].includes(x.type)&&!planned.slice(0,2).includes(x)).slice(0,4).map(x=><a key={x.id} className="minor-date next121" href={href('archive','schedule',{date:x.date})}><div><time dateTime={x.date}>
             <span>{dateText(x.date)} ({new Intl.DateTimeFormat(getLocale(),{weekday:'short',timeZone:'UTC'}).format(Date.parse(x.date))})</span>
             {x.time&&!x.localDate&&<span>{x.time} KST</span>}
-          </time><strong>{activityTitle(x)}</strong></div><ArrowRight size={16}/></a>)}
+          </time><strong>{activityTitle(x)}</strong></div></a>)}
           {upcoming.find(item=>item.type!=='release') && <TextLink href={href('archive','schedule')}>{t('공연 및 방송 일정')}</TextLink>}
         </aside>
       </section>
@@ -148,7 +148,7 @@ function Overview() {
         </div>
         <div className="home-feed-grid">{data.photos.slice(0,2).map(photo=><PhotoCard key={photo.id} photo={photo} open={()=>setPreview(photo)}/>)}
           {data.videos.slice(0,2).map(video=><VideoCard key={video.id} video={video} interactive={false} open={()=>setPreview(video)}/>)}</div>
-        <div className="homeCastLink"><TextLink href={href('media','all',{cast:'description'})}>{t('설명란에 멤버가 태그된 영상')} <ArrowRight size={15} aria-hidden/></TextLink></div>
+        <div className="homeCastLink"><TextLink href={href('media','all',{cast:'description'})}>{t('설명란에 멤버가 태그된 영상')}</TextLink></div>
       </section>
       <DeferredRegion className="home-social-slot"><InstagramPosts compact/></DeferredRegion>
     </div>

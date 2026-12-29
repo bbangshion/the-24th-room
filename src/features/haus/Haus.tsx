@@ -462,7 +462,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
       ) : (
         <>
           <header inert={editing}>
-            <button onClick={exit}>← 돌아가기</button>
+            <button onClick={exit}>돌아가기</button>
             <strong>
               <img className="hpMark" alt="" src={asset('media/haus/mark.webp')} />
               THE 24TH <i>HAUS</i>
@@ -588,7 +588,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 onClick={() => open(closeTo)}
               >
                 {spots.find((s) => s.id === closeTo)?.title}
-                {room === 'gallery' && closeTo !== 'lobby' ? ' · 자세히 보기' : ''} ›
+                {room === 'gallery' && closeTo !== 'lobby' ? ' · 자세히 보기' : ''}
               </button>
             )}
           </div>
@@ -630,8 +630,8 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
               {wing && (
                 <>
                   <button onClick={() => show('notes')}>전시 해설</button>
-                  <button onClick={() => open('wing-' + beside(wing, 1).id)}>다음 관 ›</button>
-                  <button onClick={() => open('wing-' + beside(wing, -1).id)}>‹ 이전 관</button>
+                  <button onClick={() => open('wing-' + beside(wing, 1).id)}>다음 관</button>
+                  <button onClick={() => open('wing-' + beside(wing, -1).id)}>이전 관</button>
                   <button onClick={() => go('gallery')}>본관으로</button>
                   <button onClick={() => show('capture')}>포토존</button>
                   {mode === '3d' && <button onClick={() => turn('front')}>입구 시점</button>}

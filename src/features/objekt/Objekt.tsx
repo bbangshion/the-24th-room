@@ -81,7 +81,7 @@ function Catalogue({mode,param}:{mode:string;param:URLSearchParams}) {
     <div className="recTools catalogPick"><button aria-pressed={selecting} onClick={()=>enable(!selecting)}>{L('교환표에 담기','Select for trade','交換表に選択')}{!!picked.length&&' · '+picked.length}</button>
     {selecting&&<><span>{L('보유','Have','所持')} {give.length}/24　{L('구함','Want','希望')} {want.length}/24</span>
     <button onClick={()=>pick([])}>{L('선택 해제','Clear picks','選択解除')}</button>
-    <button onClick={transfer} disabled={!picked.length||give.length>24||want.length>24}>{L('교환표로 이동','Open trade sheet','交換表へ')} ↗</button>
+    <button onClick={transfer} disabled={!picked.length||give.length>24||want.length>24}>{L('교환표로 이동','Open trade sheet','交換表へ')}</button>
     <p>{L('선택한 미보유 카드는 교환표의 구함에만 담기며, 위시를 바꾸지 않아요.','Missing picks enter the trade draft only. Your wishlist stays unchanged.','未所持カードは交換表のみ。希望一覧は変わりません。')}</p>{warning&&<p role="alert">{warning}</p>}</>}</div>
     <FeedNote fallback={feed.status==='fallback'}/>{pending?<p role="status" className="result-count">{t('기록을 불러오는 중')}</p>:<><p className="result-count" aria-live="polite">{formatted(rows.length)}{t('점')}</p>
     {rows.length?<div className="objekt-grid" key={attempt} ref={page.section}>{page.rows.map(item=><ObjektCard key={item.id} item={item} open={()=>setFocus(item)} choice={selecting?<button className="recButton pickCard" aria-pressed={picked.includes(item.id)} disabled={!picked.includes(item.id)&&(wav.owned[item.id]?give:want).length>=24} onClick={()=>pick(list=>list.includes(item.id)?list.filter(k=>k!==item.id):[...list,item.id])}>{picked.includes(item.id)?'✓ ':'＋ '}{wav.owned[item.id]?L('보유','Have','所持'):L('구함','Want','希望')}</button>:null}/>)}</div>:

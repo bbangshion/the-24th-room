@@ -119,7 +119,7 @@ function PairMap({year,choose,initialDuet,initialScenes,videos,left,right,onPick
  <div className="recTools pairActions">
  <select aria-label={L('케미 연도','Pair year','ケミ年')} value={year} onChange={e=>choose(e.target.value)}><option value="">{L('모든 연도','All years','全年')}</option>{[...new Set([...years,...(year?[year]:[])])].map(y=><option key={y}>{y}</option>)}</select>
  <button aria-expanded={openScenes} onClick={()=>{toggle(!openScenes);if(!openScenes)setTimeout(()=>document.querySelector('.sceneAnchor')?.scrollIntoView({block:'start'}),60)}}>{openScenes?L('장면 접기','Hide moments','閉じる'):L('장면 찾기','Find moments','シーン検索')}</button></div>
- <h4>{L('최근 영상','Recent videos','最近の動画')}{selected.length>0&&<a className="pairBrowse" ref={browse} onClick={remember} href={href('media','all',{member:left,with:right,...(year?{year}:{}),...(duets?{duet:'1'}:{})})}>{L('전체 보기','View all','すべて見る')} ↗</a>}</h4>
+ <h4>{L('최근 영상','Recent videos','最近の動画')}{selected.length>0&&<a className="pairBrowse" ref={browse} onClick={remember} href={href('media','all',{member:left,with:right,...(year?{year}:{}),...(duets?{duet:'1'}:{})})}>{L('전체 보기','View all','すべて見る')}</a>}</h4>
  {selected.slice(0,3).map(v=><button className="pairClip" key={v.id} onClick={()=>play(v)}><span><time>{v.date||'—'}</time>{recordText(v.title)}</span><Faces members={foreground(v.members,[left,right])} limit={2}/>▷</button>)}
  {!selected.length&&<p>{L('공동 영상 기록이 없어요','No shared videos','共演記録なし')}</p>}
  <h4>{nameFor(left)}　/　TOP 5</h4>

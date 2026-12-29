@@ -68,7 +68,7 @@ export default function PhotoView({photo:p,photos,select}:PhotoProps){
  <div className="rollContext">
  {p.id.startsWith('gallery7-w16-')&&p.members.length>0&&<small>{p.gallery?L('갤러리·파일 표기','Gallery or file label','ギャラリー・ファイル表記'):L('파일명 기준','File label','ファイル名基準')}</small>}
  {p.members.length?p.members.map(id=><a key={id} href={href('members',id)}>{id} {nameFor(id)}</a>):<span>{L('이 사진의 멤버는 아직 확인하지 못했어요.','Members in this photo are unconfirmed.','この写真のメンバーは未確認です。')}</span>}
- {p.date&&<a href={href('archive','photos',{date:p.date})}>{L('같은 날의 사진과 영상','More from this date','同じ日の写真と動画')} ↗</a>}
+ {p.date&&<a href={href('archive','photos',{date:p.date})}>{L('같은 날의 사진과 영상','More from this date','同じ日の写真と動画')}</a>}
  </div>
  <Correction key={p.id} row={p}/>
  </>

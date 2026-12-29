@@ -3,24 +3,16 @@ import {useLiveArchive} from '../live/useLiveArchive'
 import {useArchivePulse} from '../live/useArchivePulse'
 import {useObjektMinute} from '../live/useObjektMinute'
 import {useFeed} from '../../data/DataSyncService'
-import {isOfficialMusicVideo,featuredMusicVideos} from '../../data/pulseSources'
 import {VideoModal} from '../../components/Cards'
 import {kstTimestamp} from '../../app/dates'
 import {href} from '../../app/routes'
 import {memberNames,recordText} from '../../i18n/records'
-import {L,MemberSelect,link,num,useJson,empty,read,write} from './common'
+import {L,MemberSelect,link,num,empty} from './common'
 import type {MemberId,Video} from '../../data/model'
 import {Tape} from './Live'
-type Entry={id:string;title:string;at:string;views:number}
-function combine(all:Entry[]){
- const seen=new Map<string,Entry>()
- for(const e of all){
-  if(!/^[\w-]{11}$/.test(e?.id)||!Number.isSafeInteger(e.views)||e.views<0||typeof e.title!=='string'||!(Date.parse(e.at)>Date.now()-29*86400000)||Date.parse(e.at)>Date.now()+120000)continue
-  if(isOfficialMusicVideo(e.title.normalize('NFC'))||featuredMusicVideos.some(v=>v.id===e.id))
-    seen.set(e.id+e.at,e)
- }
- return Array.from(seen.values()).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)).slice(-16000)
-}
+import {useMusic} from '../pulse15/feed'
+import {Broadcasts,PacePanel} from '../pulse15/renders'
+import type {Entry} from '../pulse15/metrics'
 function Graph({points:all}:{points:Entry[]}){
  const [days,setDays]=useState(29)
  const points=all.filter(x=>Date.parse(x.at)>=Date.parse(all.at(-1)!.at)-days*86400000)
@@ -54,17 +46,10 @@ export default function Signals({chain}:{chain:boolean}){
 }
 function Charts({base,recorded}:{base?:string;recorded?:import('../../data/archiveLive').Observations['videos']}){
  const fast=useArchivePulse(base)?.videos
- const disk=useJson<Entry[]>('data/os/mv.json',[])
+ const {music,latest,speeds,groups}=useMusic(fast,recorded)
  const [query,search]=useState('')
- const [selected,choose]=useState('')
+ const [selected,choose]=useState(()=>new URLSearchParams(location.hash.split('?')[1]).get('mv')||'')
  const [playing,play]=useState<Video>()
- const history=useMemo(()=>{
-  const observations=[fast,recorded].flatMap(s=>s?s.value.map(x=>({...x,at:s.at})):[])
-  const local=read<Entry[]>('views',[])
-  return combine([...(Array.isArray(disk)?disk:[]),...(Array.isArray(local)?local:[]),...observations])
- },[disk,fast,recorded])
- useEffect(()=>{if(history.length)write('views',history.slice(-600))},[history])
- const latest=Array.from(new Map(history.map(x=>[x.id,x])).values()).sort((a,b)=>b.views-a.views)
  const [index,advance]=useState(0)
  const [auto,rotate]=useState(()=>!matchMedia('(prefers-reduced-motion: reduce)').matches)
  useEffect(()=>{
@@ -73,15 +58,14 @@ function Charts({base,recorded}:{base?:string;recorded?:import('../../data/archi
   return ()=>clearInterval(timer)
  },[auto,latest.length])
  const ticker=latest[index%latest.length]
- const recent=history.filter(e=>e.id===ticker?.id)
- const prev=recent.at(-2)
- const counts=new Map<string,number>()
- for(const x of history)counts.set(x.id,(counts.get(x.id)??0)+1)
+ const prev=groups.get(ticker?.id)?.at(-2)
  const terms=query.normalize('NFKC').trim().toLowerCase().split(/\s+/)
  const visible=latest.filter(e=>terms.every(t=>(e.title+' '+recordText(e.title)).normalize('NFKC').toLowerCase().includes(t)))
- const picked=visible.find(x=>x.id===selected)??visible.find(x=>counts.get(x.id)!>1)??visible[0]
+ const picked=visible.find(x=>x.id===selected)??visible.find(x=>speeds.get(x.id)?.canEstimate&&speeds.get(x.id)!.until>Date.now())??visible.find(x=>(groups.get(x.id)?.length??0)>1)??visible[0]
  const films=useFeed('videos').value.items
  return <>
+ {picked&&<PacePanel stats={speeds.get(picked.id)!}/>}
+ <Broadcasts music={music}/>
  {ticker&&<div className="osTicker"><button onClick={()=>{search('');choose(ticker.id)}}><b>MV {index%latest.length+1}</b><span>{recordText(ticker.title)}</span><strong>{num(ticker.views)}</strong>
  {prev&&<small title={kstTimestamp(prev.at)+' – '+kstTimestamp(ticker.at)}>{ticker.views>=prev.views?'+':''}{num(ticker.views-prev.views)}</small>}</button>
  <button className="osBtn" aria-pressed={auto} aria-label={L('자동 순환','Auto cycle','自動切替')} onClick={()=>rotate(!auto)}>{auto?'Ⅱ':'▶'}</button></div>}
@@ -89,7 +73,7 @@ function Charts({base,recorded}:{base?:string;recorded?:import('../../data/archi
  {!!latest.length&&<div className="osBetween chartSearch"><input type="search" aria-label={L('뮤비 검색','Search MVs','MV検索')} placeholder={L('곡명으로 검색','Find a song','曲名で検索')} value={query} onChange={e=>search(e.target.value)}/><small role="status">{visible.length} / {latest.length}</small></div>}
  {picked?<div className="osDuo chartGrid"><div className="osList">
   {visible.map(e=><button className="osLine" key={e.id} aria-pressed={picked===e} onClick={()=>choose(e.id)}><b>{latest.indexOf(e)+1}</b><span>{recordText(e.title)}<small>{kstTimestamp(e.at)}</small></span><strong>{num(e.views)}</strong></button>)}
- </div><div><Graph key={picked.id} points={history.filter(e=>e.id===picked.id)}/>
+ </div><div><Graph key={picked.id} points={groups.get(picked.id)!}/>
  <button className="osBtn" onClick={()=>play(films.find(x=>x.id===picked.id)??{id:picked.id,title:picked.title,members:[],kind:'official',official:true})}>▶ YouTube</button><a className="osBtn" href={"#/home/haus/lounge?panel=tv&ch=1&video="+picked.id}>Haus TV로 보기</a></div></div>:
  <p>{latest.length?empty():L('확인된 조회수 없음','No available measurements','確認できる再生数がありません')}</p>}
  {playing&&<VideoModal video={playing} onClose={()=>play(undefined)}/>}</>

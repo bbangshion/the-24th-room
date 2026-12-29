@@ -3,7 +3,6 @@ import { arrivalMs, arrivalPhase, walkLabels, gates, entrance } from './arenaPat
 import { SeatPlan } from './SeatPlan'
 import { useEffect, useRef, useState } from 'react'
 import {
-  ArrowLeft,
   Armchair,
   SlidersHorizontal,
   RotateCcw,
@@ -506,7 +505,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
   const corridor = !media && !two && !matchMedia('(prefers-reduced-motion: reduce)').matches && (
     <button className="arFull arWalk" onClick={walkIn} disabled={!ready}>
       <span> B2 입장 통로</span>
-      <small>{ready ? 'GATE 1　/　25초　›' : '3D 준비 중'}</small>
+      <small>{ready ? 'GATE 1　/　25초' : '3D 준비 중'}</small>
     </button>
   )
   function closeSheet() {
@@ -574,7 +573,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
     >
       <div className="arTop" inert={!!sheet} aria-hidden={sheet ? true : undefined}>
         <button aria-label="공연장 나가기" onClick={exit}>
-          <ArrowLeft size={18} /> HAUS
+          HAUS
         </button>
         <strong>
           WAV <i>Arena</i>
@@ -727,7 +726,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
                 </button>
                 {ahead && <button onClick={play.next}>다음 무대</button>}
                 <a target="_blank" rel="noopener noreferrer" href={'https://www.youtube.com/watch?v=' + id}>
-                  원본 ↗
+                  원본
                 </a>
               </div>
             )}
@@ -886,7 +885,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
                 {!two && (
                   <button className="arFull arWalk" disabled={!ready} onClick={() => explore(1)}>
                     <span>공연장 걷기</span>
-                    <small>게이트 · 계단 · 플로어　›</small>
+                    <small>게이트 · 계단 · 플로어</small>
                   </button>
                 )}
                 <div className="arBar">
@@ -920,7 +919,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
                 {scope}
                 <div className="arRow">
                   <a href={listUrl(index)} target="_blank" rel="noopener noreferrer">
-                    THE IDOL × Nikon ↗
+                    THE IDOL × Nikon
                   </a>
                   {cycle}
                 </div>
@@ -1091,7 +1090,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
                   target="_blank"
                   rel="noreferrer"
                 >
-                  서울시설공단 장충체육관 좌석 도면 ↗
+                  서울시설공단 장충체육관 좌석 도면
                 </a>
               </>
             ) : (
