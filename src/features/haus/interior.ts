@@ -1,5 +1,6 @@
 import { glass } from './tvFrame'
 import { items } from './furnishing'
+import { fitOut } from './apartment78'
 import { entry, kitchen, balcony, daybed, refinements } from './residence'
 import { phoneDock } from './creator'
 import { foyer, listeningWall, sofaThrow } from './joinery'
@@ -209,6 +210,7 @@ export function decorate(data: SceneData, finishes: Surfaces) {
       furnishStudio(b, data, x, z)
       daybed(b, data.decor)
     }
+    fitOut(b, theme ? 'suite' : room, x, z, day)
     if (!theme) refinements(b, room, x, z)
     if (room === 'lounge' || room === 'mine' || (room === 'gallery' && !data.wing)) {
       const X = room === 'gallery' ? -2.05 : room === 'mine' ? 1.45 : 1.22,

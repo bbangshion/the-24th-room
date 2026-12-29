@@ -110,6 +110,7 @@ function Cinema({ wing, play }: Props) {
       items.filter(
         (v) =>
           v.kind === wing.id &&
+          (wing.id !== 'signal' || v.official) &&
           !v.unavailable &&
           /^[a-zA-Z0-9_-]{11}$/.test(v.id) &&
           (!who || v.members.includes(who) || v.tagged?.includes(who)) &&
@@ -123,13 +124,13 @@ function Cinema({ wing, play }: Props) {
         <MemberSelect value={who} set={choose} />
         <TextFilter value={q} set={query} />
       </div>
-      <small>HAUS TV　 /　 CH 03　 ·　{list.length.toLocaleString()}편</small>
+      <small>{wing.id === 'signal' ? 'HAUS Cinema' : 'STAGE'}　 ·　{list.length.toLocaleString()}편</small>
       {!list.length && <p>조건에 맞는 영상이 없어요. 멤버나 검색어를 바꿔 보세요.</p>}
       {list.slice(0, limit).map((v) => (
         <button className="hmRow hmFilm" key={v.id} onClick={() => play({ ch: 3, video: v.id })}>
           <img alt="" loading="lazy" src={thumbOf(v.id)} onError={(e) => (e.currentTarget.hidden = true)} />
           <span>
-            <small>{v.date}　 /　 TV로 보기</small>
+            <small>{v.date}　 /　 {wing.id === 'signal' ? '시네마에서 보기' : '무대 자료 보기'}</small>
             {v.title}
           </span>
         </button>

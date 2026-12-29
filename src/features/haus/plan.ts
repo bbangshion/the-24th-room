@@ -85,6 +85,7 @@ export function plan(room: Room, theme?: MemberTheme): Spot[] {
     )
   if (room === 'lobby')
     return [
+      spot('cinema', '시네마 입장', -2.08, 1.72),
       spot('entry', '현관', -1.26, 2.5),
       spot('lift', '엘리베이터', 2.06, -1.42),
       spot('lounge', '거실로', -1.15, -2.54),

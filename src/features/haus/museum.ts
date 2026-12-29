@@ -52,7 +52,7 @@ export const wings = [
     tone: '#3e4943',
     cover: 'media/hero-1024.webp',
     link: 'tv',
-    action: '거실 TV',
+    action: '시네마 상영표',
   },
   {
     id: 'stage',

@@ -32,7 +32,8 @@ import { useWav } from '../../app/wavState'
 import type { Tune } from './Room'
 import { useEntry } from './entryState'
 import './tv.css'
-export const channels = ['편성표', '공식 뮤비', '직캠', '무대 · SIGNAL', '내 플레이리스트']
+import { isOfficialMusicVideo } from '../../data/pulseSources'
+export const channels = ['편성표', '공식 뮤비', '직캠', '시네마', '내 플레이리스트']
 export const ambient = ['#c3a576', '#c19070', '#92a598', '#cfaa77', '#aca081']
 type Player = {
   playVideo(): void
@@ -46,6 +47,7 @@ type Player = {
 }
 const valid = (id?: string) => !!id && /^[\w-]{11}$/.test(id)
 export function TV({
+  cinema,
   mode,
   view,
   tune,
@@ -54,6 +56,7 @@ export function TV({
   signal,
   notifyPower,
 }: {
+  cinema: () => void
   mode: 'loading' | '2d' | '3d'
   view: (open: boolean, zoom: boolean) => void
   tune: Tune
@@ -136,17 +139,17 @@ export function TV({
     const all = videos.filter((v) => valid(v.id) && !v.unavailable)
     const selected = all.filter((v) =>
       ch === 1
-        ? v.official && /official (music video|m\/?v)|\bMV$|뮤직비디오$/i.test(v.title)
+        ? v.official && isOfficialMusicVideo(v.title)
         : ch === 2
           ? v.kind === 'fancam' &&
             (!member || v.members.some((x) => x === member) || v.tagged?.some((x) => x === member))
           : ch === 3
-            ? v.kind === 'stage' || v.kind === 'signal'
+            ? v.kind === 'stage' // Existing links from the stage exhibition only.
             : ch === 4 && (playlist.includes(v.id) || !!wav.saved[v.id]),
     )
     const map = new Map(selected.map((v) => [v.id, { id: v.id, title: v.title }]))
     if (ch === 1) {
-      const removed = new Set(videos.filter((v) => v.unavailable).map((v) => v.id))
+      const removed = new Set(videos.filter((v) => v.unavailable || !v.official || v.catalogGenre !== 'mv').map((v) => v.id))
       for (const r of [...releases].reverse())
         for (const t of r.tracks)
           if (t.video && valid(t.video) && !map.has(t.video) && !removed.has(t.video))
@@ -265,6 +268,7 @@ export function TV({
     }
   }, [id, ch])
   function change(n: number) {
+    if ((n + 5) % 5 === 3) return cinema()
     setStick(false)
     powerOn(true)
     guideOn(n === 0)
@@ -365,7 +369,7 @@ export function TV({
             </button>
           </div>
           <div className="htReadout">
-            <b>{power ? <>{'CH.0' + ch + ' ' + channels[ch] + (member ? ' ' + member : '')}</> : 'TV OFF'}</b>
+            <b>{power ? <>{'CH.0' + ch + ' ' + (ch === 3 ? '무대 자료' : channels[ch]) + (member ? ' ' + member : '')}</> : 'TV OFF'}</b>
             <span>{power && id ? (muted ? 'MUTE' : 'VOL ' + volume) : '24'}</span>
             <p title={current?.title}>
               {!power

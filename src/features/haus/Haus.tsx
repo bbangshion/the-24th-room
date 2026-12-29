@@ -1,4 +1,4 @@
-const quickActions = new Set(['entry', 'kitchen', 'balcony', 'lift', 'rest', 'brew', 'fridge'])
+const quickActions = new Set(['cinema', 'entry', 'kitchen', 'balcony', 'lift', 'rest', 'brew', 'fridge'])
 import { Bookmark, ExhibitionGuide, Pocket, exhibitsIndex } from './ExhibitionGuide'
 import { lazy, Suspense } from 'react'
 import { useWeather } from './weather'
@@ -36,6 +36,11 @@ import { beside, wingOf, wingSpots, noOf } from './museum'
 const Museum = lazy(() => import('./Museum'))
 const Goods = lazy(() => import('./Goods'))
 const DesignRoom = lazy(() => import('./DesignRoom'))
+import { Graduation, GradPrint } from './Graduation'
+import type { Admission } from './Cinema'
+import './residence78.css'
+
+const Cinema = lazy(() => import('./Cinema'))
 const Arena = lazy(() => import('./Arena'))
 const Readings = lazy(() => import('./Readings'))
 export default function Haus({ route, exit }: { route: IntranetRoute; exit: () => void }) {
@@ -46,9 +51,19 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   )
   const [wingId, setWing] = useState(() => wingOf(q.get('wing'))?.id)
   const wing = room === 'gallery' ? wingOf(wingId) : undefined
-  const [panel, show] = useState(q.get('panel') || '')
+  const [panel, show] = useState(
+    route.detail === 'cinema' || (q.get('panel') === 'tv' && q.get('ch') === '3')
+      ? 'cinema' : q.get('panel') || '',
+  )
   const [goodsTab, changeGoods] = useState(0)
   const editing = panel === 'design' || panel === 'goods'
+  const inCinema = panel === 'cinema'
+  const [admission, admit] = useState<Admission>(() => ({
+    video: q.get('video') || undefined,
+    member: q.get('member') || undefined,
+    series: q.get('series') || (q.get('ch') === '3' ? 'signal' : undefined),
+  }))
+  const cinemaCancel = useRef<null | (() => boolean)>(null)
   const inArena = panel === 'arena'
   const arenaCancel = useRef<null | (() => boolean)>(null)
   const previousRoom = useRef<Room[]>([])
@@ -62,13 +77,13 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   const snapshot = useRef<Snapshot>({})
   const hunt = useHunt(e.today)
   const [tune, setTune] = useState<Tune>({
-    ch: Math.max(0, Math.min(4, Math.trunc(q.has('ch') ? Number(q.get('ch')) || 0 : home.channel))),
+    ch: q.has('ch') && q.get('ch') !== '3' ? Math.max(0, Math.min(4, Math.trunc(Number(q.get('ch')) || 0))) : 1,
     video:
       q.get('video') ||
       (q.has('ch')
         ? undefined
         : Object.values(home.history)
-            .filter((h) => h.channelId === home.channel)
+            .filter((h) => h.channelId === 1)
             .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]?.videoId),
   })
   const playback = useRef({ playing: false, time: 0, id: '' })
@@ -123,7 +138,19 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
       }),
     [home, e.today, e.rotation, hunt.progress],
   )
+  function screenHall(pick: Admission = {}) {
+    sit(false)
+    priorPanel.current = panel === 'tv' ? '' : panel
+    lastFocus.current = document.activeElement as HTMLElement | null
+    admit(pick)
+    sound('door')
+    show('cinema')
+  }
   function play(t: Tune) {
+    if (t.ch === 3 && wing?.id !== 'stage') {
+      screenHall({video: t.video?.match(/(?:v=|\/|^)([\w-]{11})(?:[?&]|$)/)?.[1], series: 'signal'})
+      return
+    }
     setTune(t)
     go('lounge')
     show('tv')
@@ -213,6 +240,15 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     near('')
   }
   function open(id: string, moment?: Moment) {
+    if (id === 'cinema') {
+      screenHall(wing?.id === 'signal' ? {series: 'signal'} : {})
+      return
+    }
+    if (id === 'tv' && room === 'lounge') {
+      if (tune.ch !== 1) setTune({ch: 1})
+      show('tv')
+      return
+    }
     if (id.startsWith('wing-')) {
       const next = wingOf(id.slice(5))
       if (!next) return
@@ -345,7 +381,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   ])
   useEffect(() => {
     let done = false
-    if (inArena) return
+    if (inArena || inCinema) return
     const el = host.current
     if (flat || !el || !('WebGL2RenderingContext' in window)) {
       status('2d')
@@ -373,7 +409,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
       engine.current?.dispose()
       engine.current = null
     }
-  }, [flat, inArena])
+  }, [flat, inArena, inCinema])
   useEffect(() => () => stopSound(), [])
   const stickHeld = useRef(home.stick.held)
   const oldArt = useRef(home.room.updatedAt)
@@ -384,13 +420,13 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     stickHeld.current = home.stick.held
   }, [home.stick.held, home.room.updatedAt, room])
   function back() {
-    if (inArena) {
+    if (inArena || inCinema) {
       show(priorPanel.current)
       requestAnimationFrame(() => {
         const target = lastFocus.current
         if (target?.isConnected) target.focus()
         else
-          ref.current?.querySelector<HTMLButtonElement>('.hsSheet header button, [data-arena-entry]')?.focus()
+          ref.current?.querySelector<HTMLButtonElement>(priorPanel.current ? '.hsSheet header button' : inCinema ? '[data-cinema-entry]' : '[data-arena-entry]')?.focus()
       })
     } else if (panel) show('')
     else if (resting) sit(false)
@@ -416,6 +452,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
           : panel === 'albums'
             ? '발매 음반'
             : '') ||
+    (panel === 'graduation' ? '졸업 기념 액자' : '') ||
     spots.find((s) => s.id === panel)?.title ||
     exhibitsIndex[panel] ||
     (
@@ -446,10 +483,14 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
       data-suite={theme?.memberId}
       onCancel={(ev) => {
         ev.preventDefault()
-        if (!inArena || !arenaCancel.current?.()) back()
+        if (inCinema ? !cinemaCancel.current?.() : !inArena || !arenaCancel.current?.()) back()
       }}
     >
-      {inArena ? (
+      {inCinema ? (
+        <Suspense fallback={<div className="hsFlat" role="status">시네마 입장 중…<button onClick={back}>돌아가기</button></div>}>
+          <Cinema exit={back} admission={admission} cancelRef={cinemaCancel} />
+        </Suspense>
+      ) : inArena ? (
         <Suspense
           fallback={
             <div className="hsFlat" role="status">
@@ -485,6 +526,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 {label}
               </button>
             ))}
+            <button data-cinema-entry onClick={() => open('cinema')}>시네마</button>
             <button data-arena-entry onClick={() => open('arena')}>
               공연장
             </button>
@@ -519,6 +561,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             />
             {panel === 'tv' && (
               <TV
+                cinema={() => screenHall({series: 'signal'})}
                 mode={mode}
                 view={(remote,zoom) => {
                   effects.current.tvRemote = remote
@@ -542,7 +585,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             )}
             {mode === '2d' && (
               <div className="hsFlat">
-                {wing ? (
+                {theme?.memberId === 'S12' ? <GradPrint onOpen={() => show('graduation')} /> : wing ? (
                   <img
                     style={{ width: 'min(36vw,22dvh)', height: 'min(36vw,22dvh)', objectFit: 'contain' }}
                     src={asset(wing.cover)}
@@ -578,7 +621,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 <span>
                   {theme.memberId}　{theme.name}
                 </span>
-                <i>{theme.title}</i>
+                <i>{theme.memberId === 'S12' ? '연지야, 졸업 축하해!' : theme.title}</i>
               </div>
             )}
             {closeTo && !panel && mode === '3d' && (
@@ -620,6 +663,9 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
               </button>
             </div>
             <div className="hsRow" ref={strip}>
+              {theme?.memberId === 'S12' && <button className="hrGradOpen" onClick={() => show('graduation')}>졸업 기념 액자</button>}
+              {theme && <button onClick={() => screenHall({member: theme.memberId})}>{theme.name} 상영표</button>}
+              {room === 'lobby' && <button onClick={() => open('S12')}>연지 졸업 기념</button>}
               {room === 'mine' && (
                 <>
                   <button onClick={() => open('design')}>방 꾸미기</button>
@@ -843,6 +889,8 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                   <ExhibitionGuide panel={panel} open={open} turn={turn} />
                 ) : isGallery ? (
                   <Gallery panel={panel} open={open} play={play} />
+                ) : panel === 'graduation' && theme?.memberId === 'S12' ? (
+                  <Graduation showFilms={() => screenHall({member:'S12'})} />
                 ) : panel === 'journal' && theme ? (
                   <Journal theme={theme} open={open} />
                 ) : theme ? (

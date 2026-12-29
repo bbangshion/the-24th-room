@@ -27,6 +27,8 @@ import { keepsake } from './keepsakes'
 
 // Different room plans share the wall, sill and case dimensions, so their hit areas
 // are derived from the same coordinates that place each physical exhibit.
+import { portrait12 } from './commencement'
+import { bouquet } from './apartment78'
 const plans = [
   ['shelf', 'linen', 'film', 'arch', 'desk', 'gallery'],
   ['arch', 'desk', 'gallery', 'shelf', 'film', 'linen'],
@@ -53,7 +55,7 @@ export function furnishSuite(b: Batch, t: MemberTheme, x: number, z: number, por
     )[layout] * mirror
   const left = center > 0 ? -1 : 1
   const pw = layout === 'film' ? 0.86 : layout === 'gallery' ? 0.92 : 0.769
-  const ph = pw * 1.44
+  const ph = pw * (t.memberId === 'S12' ? 1.5 : 1.44)
   const y = layout === 'film' ? 1.533 : 1.57
   const lip = layout === 'desk' ? 0.765 : layout === 'film' ? 0.605 : 0.685
   const cloth = layout === 'linen'
@@ -102,9 +104,9 @@ export function furnishSuite(b: Batch, t: MemberTheme, x: number, z: number, por
       ph,
       'photo',
       '#fffdfa',
-      b.mat.portrait(portrait, printUrl(t.memberId), 312, 451),
+      t.memberId === 'S12' ? b.mat.portrait(portrait12, portrait, 300, 450) : b.mat.portrait(portrait, printUrl(t.memberId), 312, 451),
     )
-    b.hit('portrait', center, y, 0.11, pw + 0.096, ph + 0.11, 0.048)
+    b.hit(t.memberId === 'S12' ? 'graduation' : 'portrait', center, y, 0.11, pw + 0.096, ph + 0.11, 0.048)
     b.box(center, y + ph / 2 + 0.124, 0.186, pw * 0.688, 0.031, 0.054, bronze, 'brass')
     b.box(center, y + ph / 2 + 0.106, 0.185, pw * 0.665, 0.007, 0.029, '#fff4db', 'bulb')
     b.box(center, y + ph / 2 + 0.131, 0.112, 0.016, 0.017, 0.15, bronze, 'brass')
@@ -206,11 +208,12 @@ export function furnishSuite(b: Batch, t: MemberTheme, x: number, z: number, por
       lamp(b, cx, lip, 0.297)
       b.face(cx, lip + 0.36, 0.071, 1.06, 1.15, 'halo', '#f4c489')
     }
+    if (t.memberId === 'S12') bouquet(b, center, lip)
     const plate = center
     b.at({ x: plate, y: lip + 0.072, z: 0.349, rx: -0.2 }, () => {
       b.box(0, 0, 0, 0.537, 0.142, 0.019, bronze, 'brass')
-      b.print(0, 0, 0.011, 0.52, 0.129, 268, 67, label(t.prop, base))
-      b.hit('reading', 0, 0, 0.01, 0.552, 0.18, 0.04)
+      b.print(0, 0, 0.011, 0.52, 0.129, 268, 67, label(t.memberId === 'S12' ? '졸업 축하해   /   26.12.29' : t.prop, base))
+      b.hit(t.memberId === 'S12' ? 'graduation' : 'reading', 0, 0, 0.01, 0.552, 0.18, 0.04)
     })
     if (layout === 'shelf' || layout === 'film') books(b, center - left * 0.437, lip, 0.326, 3)
   })

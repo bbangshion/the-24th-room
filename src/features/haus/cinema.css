@@ -1,0 +1,619 @@
+dialog.hs:has(> .hc) {
+  background: #100e0d;
+  display: flex;
+}
+.hs .hc {
+  --brass: #ebc795;
+  --smoke: #c6baad;
+  --edge: rgba(253, 222, 190, 0.15);
+  display: grid;
+  grid-template: 'bar bar' 56px 'theatre programme' minmax(0, 1fr) / minmax(0, 1fr) clamp(345px, 32vw, 510px);
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: #100e0d;
+  color: #f7f1e9;
+  font: 400 14px/1.46 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.hs .hc * {
+  min-width: 0;
+  box-sizing: border-box;
+}
+.hs .hc :is(button, a, select, input[type='search']) {
+  padding: 7px 11px;
+  min-height: 40px;
+  border-radius: 6px;
+  box-shadow: none;
+  border: 1px solid transparent;
+  color: #ede5dd;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: -0.01em;
+  gap: 6px;
+  cursor: pointer;
+}
+.hs .hc :is(button, a, select):focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: -2px;
+}
+.hs .hc button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.hs .hc :is(button, a):not(:disabled):hover {
+  background-color: #fff1dd0c;
+  color: var(--brass);
+}
+.hs .hc button[aria-pressed='true'] {
+  color: var(--brass);
+  background: #ffe0a80e;
+}
+.hs .hc button.hcStart {
+  background: var(--brass);
+  color: #21190f;
+}
+.hcHead,
+.hcCaption,
+.hcControls,
+.hcSource,
+.hcBar,
+.hcTools,
+.hcChips,
+.hcNote {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.hcHead {
+  grid-area: bar;
+  border-bottom: 1px solid var(--edge);
+  padding: 0 max(10px, env(safe-area-inset-left));
+}
+.hcHead h2 {
+  font: 400 clamp(20px, 2vw, 28px) / 1.1 var(--serif, Georgia, serif);
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+.hcHead h2 span {
+  font-size: 0.76em;
+  letter-spacing: 0.03em;
+}
+.hcHead h2 i {
+  color: var(--brass);
+  font:
+    italic 1em Georgia,
+    serif;
+}
+.hcTheatre {
+  grid-area: theatre;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  position: relative;
+  background: #060505;
+  min-height: 0;
+}
+.hcView {
+  position: relative;
+  isolation: isolate;
+  container-type: size;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #070606;
+}
+.hcScreen {
+  position: absolute;
+  top: 43%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 70%;
+  width: min(98cqw, 146cqh, max(57.15cqw, 79cqh));
+  aspect-ratio: 16/9;
+  background: #100e10;
+  transition:
+    width 0.52s cubic-bezier(0.15, 0.7, 0.15, 1),
+    top 0.52s;
+}
+.hcInterior {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 175%;
+  height: auto;
+  max-width: none;
+  transform: translate(-50%, -20.81%);
+  pointer-events: none;
+  z-index: -2;
+  transition: filter 0.9s;
+}
+.hcScreen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #090909;
+  box-shadow: 0 0 52px 5px #f1d1af14;
+}
+.hc[data-lit='false'] .hcInterior {
+  filter: brightness(0.26) saturate(0.78);
+}
+.hc[data-lit='false'] .hcScreen::before {
+  box-shadow: 0 0 40px 8px #c8d5fc24;
+}
+.hc[data-near='true'] .hcScreen {
+  width: min(96cqw, 160cqh);
+  top: 50%;
+}
+.hc[data-playing='true'] .hcScreen {
+  width: min(100cqw, 164cqh, max(356px, 63cqw, 79cqh));
+  top: 47%;
+}
+.hc[data-playing='true'][data-near='true'] .hcScreen,
+.hc[data-focus='true'] .hcScreen {
+  width: min(100cqw, 177.77cqh);
+  top: 50%;
+}
+.hcScreen iframe {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: black;
+}
+.hs .hc button.hcCurtain {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 1px;
+  flex-flow: column;
+  gap: 4%;
+  padding: 0;
+  color: white;
+  background: #101013;
+  border: 0;
+}
+.hs .hc .hcCurtain .video-thumbnail,
+.hcCurtain::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  color: transparent;
+  background: #161118;
+}
+.hcCurtain .video-thumbnail img,
+.hcFilm .video-thumbnail img {
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+}
+.hcCurtain::after {
+  content: '';
+  z-index: -1;
+  background:
+    linear-gradient(to top, #07050ad9, #10091384 50%, #0805109c),
+    radial-gradient(ellipse, #24161605 40%, #07040a8c);
+}
+.hcCurtain > strong {
+  font: 500 clamp(18px, 3.5cqw, 47px) / 1.3 var(--serif, Georgia, serif);
+  letter-spacing: -0.04em;
+  text-shadow: 0 2px 13px #20140c;
+  max-width: 94%;
+}
+.hcCurtain > span:not(.video-thumbnail) {
+  font: 600 clamp(8px, 0.95cqw, 12px) / 1.1 var(--sans);
+  letter-spacing: 0.21em;
+  color: #f7ce9f;
+}
+.hcCurtain b {
+  font: 500 clamp(11px, 1.3cqw, 15px) / 1.3 var(--sans);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hcNow {
+  background: linear-gradient(#100e0e, #100e0d);
+  border-top: 1px solid var(--edge);
+  padding: 15px clamp(16px, 3vw, 42px) 20px;
+  position: relative;
+}
+.hcCaption small,
+.hcCount,
+.hcSource {
+  font-size: 11px;
+  letter-spacing: 0.096em;
+  color: var(--brass);
+}
+.hcCaption h3 {
+  font-size: clamp(16px, 1.68vw, 24px);
+  font-weight: 550;
+  line-height: 1.45;
+  letter-spacing: -0.03em;
+  margin: 4px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hs .hc button.hcSave {
+  flex: none;
+  border: 1px solid var(--edge);
+  width: 40px;
+}
+.hcControls {
+  justify-content: flex-start;
+  margin-top: 14px;
+  gap: 8px;
+}
+.hs .hc .hcControls button {
+  border: 1px solid var(--edge);
+  padding-inline: 15px;
+  white-space: nowrap;
+}
+.hcControls button:last-child {
+  margin-left: auto;
+}
+.hcSource {
+  letter-spacing: 0;
+  color: var(--smoke);
+  margin: 3px 0 -9px;
+}
+.hs .hc .hcSource a {
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 12px;
+  color: var(--smoke);
+}
+.hcAlerts:empty {
+  display: none;
+}
+.hcFail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+  border-bottom: 1px solid var(--edge);
+  font-size: 12px;
+}
+.hs .hc .hcFail :is(a, button) {
+  font-size: 12px;
+  color: var(--brass);
+  padding: 2px 5px;
+}
+.hcProgramme:not([hidden]) {
+  grid-area: programme;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-flow: column;
+  background: #1a1817;
+  border-left: 1px solid var(--edge);
+  padding: 10px 0 0;
+}
+.hcBar,
+.hcTools {
+  padding: 0 18px;
+  min-height: 43px;
+}
+.hcBar h3 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-weight: 550;
+  font-size: 16px;
+  white-space: nowrap;
+}
+.hcBar h3 svg {
+  color: var(--brass);
+}
+.hs .hc .hcResume {
+  color: var(--brass);
+  font-size: 12px;
+  padding-inline: 0;
+}
+.hcChips {
+  position: relative;
+  overflow: auto;
+  overscroll-behavior-x: contain;
+  justify-content: flex-start;
+  gap: 15px;
+  padding-inline: 18px;
+  margin: 4px 0 14px;
+  scrollbar-width: thin;
+  flex: none;
+  border-bottom: 1px solid var(--edge);
+  scrollbar-color: #66513d transparent;
+}
+.hs .hc .hcChips button {
+  flex: none;
+  white-space: nowrap;
+  background: none;
+  padding: 0 0 3px;
+  border: 0;
+  border-radius: 0;
+  color: #c8beb6;
+  min-height: 42px;
+  position: relative;
+}
+.hs .hc .hcChips button[aria-pressed='true'] {
+  color: #f6ce9a;
+}
+.hcChips button[aria-pressed='true']::after {
+  content: '';
+  width: 100%;
+  height: 2px;
+  background: var(--brass);
+  position: absolute;
+  bottom: 0;
+}
+.hcTools {
+  gap: 7px;
+}
+.hcTools label {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  background: #121110;
+  border-radius: 6px;
+  padding: 0 9px;
+  gap: 5px;
+  color: var(--smoke);
+}
+.hs .hc .hcTools label input[type='search'] {
+  padding: 0;
+  display: block;
+  width: 100%;
+  color: #fff;
+  cursor: text;
+}
+.hs .hc .hcTools :is(select, button) {
+  padding: 0 6px;
+  font-size: 12px;
+  background-color: #25211f;
+  border: 1px solid var(--edge);
+}
+.hcTools select {
+  max-width: 29% !important;
+}
+.hcFilms {
+  overflow: auto;
+  margin: 8px 0 0;
+  padding: 0 18px 30px;
+  scrollbar-width: thin;
+  scrollbar-color: #70563e transparent;
+  overscroll-behavior: contain;
+  flex: 1;
+}
+.hcCount {
+  padding: 10px 0 5px;
+  letter-spacing: 0.01em;
+  color: var(--smoke);
+  font-size: 12px;
+}
+.hcCount b {
+  color: var(--brass);
+  margin-right: 6px;
+  font-weight: 550;
+}
+.hcFilms p {
+  font-size: 13px;
+  color: var(--smoke);
+  padding: 10px 0;
+}
+.hs .hc button.hcFilm {
+  border: 0;
+  border-bottom: 1px solid var(--edge);
+  border-radius: 0;
+  display: grid;
+  grid-template-columns: 31% minmax(0, 1fr) 18px;
+  gap: 13px;
+  width: 100%;
+  text-align: left;
+  padding: 14px 0;
+  letter-spacing: -0.02em;
+}
+.hs .hc .hcFilm[aria-current='true'] {
+  color: var(--brass);
+  border-color: var(--brass);
+}
+.hcFilm .video-thumbnail {
+  width: 100%;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  color: var(--smoke);
+  background: #292521;
+  font:
+    italic 15px Georgia,
+    serif;
+}
+.hcFilm small,
+.hcFilm em {
+  color: var(--smoke);
+  font: 400 11px/1.5 var(--sans);
+  display: block;
+}
+.hcFilm em {
+  color: var(--brass);
+  margin-top: 5px;
+}
+.hcFilm strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.48;
+  margin-top: 2px;
+}
+.hs .hc button.hcMore {
+  margin: 18px auto;
+  display: flex;
+  border: 1px solid var(--edge);
+  padding: 10px 24px;
+}
+.hs .hc[data-focus='true'] {
+  grid-template: 'bar' 48px 'theatre' minmax(0, 1fr) / 100%;
+}
+@media (max-width: 819px) and (orientation: portrait) {
+  .hs .hc {
+    grid-template: 'bar' 46px 'theatre' auto 'programme' minmax(0, 1fr) / 100%;
+  }
+  .hcTheatre {
+    grid-template-rows: clamp(180px, min(73vw, 34dvh), 420px) auto;
+  }
+  .hc[data-playing='true'] .hcTheatre {
+    grid-template-rows: clamp(212px, min(73vw, 34dvh), 420px) auto;
+  }
+  .hc[data-focus='true'] .hcTheatre {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .hcNow {
+    padding: 8px 15px 10px;
+  }
+  .hcCaption h3 {
+    margin-top: 2px;
+    font-size: 16px;
+  }
+  .hcCaption small {
+    font-size: 10px;
+  }
+  .hcControls {
+    margin-top: 8px;
+    gap: 6px;
+  }
+  .hs .hc .hcControls button {
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+  .hcHead {
+    padding: 0 3px;
+  }
+  .hcProgramme:not([hidden]) {
+    padding: 0;
+    border-left: 0;
+  }
+  .hcBar,
+  .hcTools {
+    padding-inline: 15px;
+  }
+  .hcChips {
+    margin: 0 0 6px;
+    padding-inline: 15px;
+    scrollbar-width: none;
+  }
+  .hcFilms {
+    margin: 3px 0 0;
+    padding: 0 15px 26px;
+  }
+  .hcFilm .video-thumbnail {
+    min-width: 0;
+  }
+  .hcSource {
+    margin: 0;
+  }
+  .hs .hc .hcSource a {
+    min-height: 29px;
+  }
+}
+@media (max-width: 370px) and (orientation: portrait) {
+  .hs .hc .hcControls button {
+    padding-inline: 6px;
+  }
+  .hc[data-playing='true'] .hcScreen {
+    min-height: 200px;
+    top: 50%;
+  }
+  .hcBar:not(:has(.hcResume)) {
+    display: none;
+  }
+  .hs .hc .hcChips button {
+    min-height: 41px;
+  }
+}
+@media (orientation: landscape) and (max-height: 570px) {
+  .hs .hc {
+    grid-template-rows: 40px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) clamp(252px, 38vw, 395px);
+  }
+  .hcBar,
+  .hcTools {
+    padding-inline: 10px;
+  }
+  .hcHead {
+    padding: 0 6px;
+  }
+  .hcNow {
+    padding: 3px 10px 6px;
+  }
+  .hcCaption,
+  .hcSource {
+    display: none;
+  }
+  .hcControls {
+    margin-top: 0;
+    gap: 5px;
+  }
+  .hs .hc .hcControls button {
+    padding-inline: 7px;
+    font-size: 11px;
+  }
+  .hcProgramme:not([hidden]) {
+    padding-top: 0;
+  }
+  .hcChips {
+    margin: 0 0 5px;
+  }
+  .hcFilms {
+    padding: 0 12px 12px;
+  }
+  .hc[data-focus='true'] .hcTheatre {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .hs .hc[data-focus='true'] {
+    grid-template-rows: 38px minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hcScreen,
+  .hcInterior {
+    transition: none;
+  }
+}
+
+@media (orientation: portrait) and (max-height: 700px) {
+  .hcProgramme:not([hidden]) {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .hcFilms {
+    flex: none;
+    overflow: visible;
+  }
+  .hcTools {
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 360px) {
+  .hs .hc .hcControls button {
+    padding-inline: 4px;
+  }
+  .hs .hc .hcFail {
+    justify-content: center;
+  }
+}
