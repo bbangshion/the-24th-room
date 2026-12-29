@@ -1,3 +1,4 @@
+import { SeasonRack } from './SeasonFoil'
 import { useState } from 'react'
 import { asset, media, useFeed } from '../../data/DataSyncService'
 import { useWav } from '../../app/wavState'
@@ -67,6 +68,7 @@ export function Pocket({ open }: { open: Open }) {
 }
 function Directory({ open, turn }: Visit) {
   const list = [
+    ['museum', '전시관 지도', 'media/era/assemble24.webp'],
     ['group', '24인 단체 사진', 'media/hero-640.webp'],
     ['centerpiece', '스물네 빛', 'media/haus/mark.webp'],
     ['albums', '음반 목록', 'media/albums/access.webp'],
@@ -212,7 +214,9 @@ function Shows({ open }: { open: Open }) {
   return (
     <article>
       <div className="hpMeta">LIVE ARCHIVE　/　TOUR</div>
-      <button className="hot" onClick={() => open('arena')}>ANDLESS · 장충 공연장 입장</button>
+      <button className="hot" onClick={() => open('arena')}>
+        ANDLESS · 장충 공연장 입장
+      </button>
       {poster && (
         <a className="hePoster" href={poster.source} target="_blank" rel="noreferrer">
           <img alt={poster.title} src={media(poster.image)} />
@@ -252,12 +256,8 @@ export function ExhibitionGuide({ panel, open, turn }: Visit & { panel: string }
     return (
       <article>
         <div className="hpMeta">WAV　/　EDITIONS</div>
-        <img className="heFoil" alt="Binary01 실버 팩" src={asset('media/haus/binary01.webp')} />
-        <h2>팩 한 장을 뜯던 순간</h2>
-        <p>
-          Binary01 은박 팩부터 시즌별 팬메이드 팩까지 골라서 열어보세요. 체험으로 실제 Objekt가 지급되지는
-          않아요.
-        </p>
+        <h2>시즌별 Objekt 팩</h2>
+        <SeasonRack open={open} />
         <div className="hsRow">
           <button className="hot" onClick={() => open('delivery')}>
             시즌 팩 체험

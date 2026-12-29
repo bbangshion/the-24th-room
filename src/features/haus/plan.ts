@@ -60,6 +60,7 @@ export function plan(room: Room, theme?: MemberTheme): Spot[] {
     ]
   if (room === 'gallery')
     return [
+      spot('museum', '전시관 지도', -0.925, 0.452),
       spot('centerpiece', '스물네 빛', 0, -0.68),
       spot('group', 'LOVE&POP 단체 사진', 0, -3.61),
       spot('albums', '음반 목록', -3.05, 0.52),

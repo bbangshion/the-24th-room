@@ -185,6 +185,26 @@ export function galleryFloor(b: Batch, x: number, z: number, data: SceneData) {
   for (let i = 0; i < 2; i++)
     for (const k of [-1, 1]) b.box(k * (1.207 - i * 0.03), 0.02, -0.33, 0.008, 0.003, 3.76, bone, 'linen')
   sculpture(b)
+  b.at({ x: -0.925, z: 0.452, ry: 0.24 }, () => {
+    b.contact(0, 0, 0.674, 0.634, 0.025)
+    b.box(0, 0.059, 0, 0.348, 0.059, 0.322, black, 'timber')
+    b.box(0, 0.573, 0, 0.032, 1.006, 0.039, bronze, 'brass')
+    b.at({ y: 1.107, rx: -0.41 }, () => {
+      b.box(0, 0, 0, 0.498, 0.359, 0.031, bronze, 'brass')
+      b.print(0, 0, 0.017, 0.476, 0.337, 156, 110, (c, w, h) => {
+        c.fillStyle = pine
+        c.fillRect(0, 0, w, h)
+        c.fillStyle = bone
+        c.textAlign = 'center'
+        c.font = '24px Georgia,serif'
+        c.fillText('MUSEUM', w / 2, 32)
+        c.font = 'bold 13px sans-serif'
+        c.fillText('10 GALLERIES   ›', w / 2, 58)
+        for (let j = 0; j < 10; j++) c.fillRect(16 + j * 12.5, 77, 8, 17)
+      })
+    })
+    b.hit('museum', 0, 0.665, 0, 0.512, 1.28, 0.33, true)
+  })
   b.at({ x: -x, z: -2.119, ry: half }, () => {
     windowBay(b, 1.36)
     sideboard(b, 0, 0.322, 1.38, 0.651)

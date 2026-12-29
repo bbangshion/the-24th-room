@@ -8,6 +8,8 @@ import { furnishSuite } from './suiteSpace'
 import { asset } from '../../data/DataSyncService'
 import { recordCover } from './collection'
 import { members } from '../../data/catalog'
+import { museumSpace } from './museumSpace'
+import { wingSpots } from './museum'
 import { plan, sizes } from './plan'
 import type { SceneData } from './scene'
 import { Batch, type Surfaces, random } from './surfaces'
@@ -41,7 +43,7 @@ export function decorate(data: SceneData, finishes: Surfaces) {
   const dims = sizes[theme ? 'suite' : room],
     x = dims.width / 2,
     z = dims.depth / 2
-  const spots = plan(room, theme).map((s) => {
+  const spots = (data.wing ? wingSpots(data.wing) : plan(room, theme)).map((s) => {
     if (room !== 'mine') return s
     const k = s.id === 'rest' ? 'bed' : s.id
     const p = items.find((id) => id === k)
@@ -131,7 +133,8 @@ export function decorate(data: SceneData, finishes: Surfaces) {
     } else if (theme) {
       furnishSuite(b, theme, x, z, data.exhibits.portraits[theme.memberId])
     } else if (room === 'gallery') {
-      walls(b, x, z, data)
+      if (data.wing) museumSpace(b, data.wing, x, z, data)
+      else walls(b, x, z, data)
     } else if (room === 'lobby') {
       b.at({ z, ry: Math.PI }, () => door(b, 'gallery', 'GALLERY', '#c69972', true, 'S01 – S24'))
       b.at({ x: -x, z: 0.18, ry: half }, () => windowBay(b, 1.79))
@@ -206,7 +209,7 @@ export function decorate(data: SceneData, finishes: Surfaces) {
       daybed(b, data.decor)
     }
     if (!theme) refinements(b, room, x, z)
-    if (room === 'lounge' || room === 'mine' || room === 'gallery') {
+    if (room === 'lounge' || room === 'mine' || (room === 'gallery' && !data.wing)) {
       const X = room === 'gallery' ? -2.05 : room === 'mine' ? 1.45 : 1.22,
         Z = -z + 0.3,
         Y = room === 'gallery' ? 0.85 : room === 'mine' ? 0.69 : 0.456

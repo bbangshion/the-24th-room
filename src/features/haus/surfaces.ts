@@ -385,7 +385,15 @@ export class Surfaces {
   portrait(url: string, backup: string, w: number, h: number) {
     return this.photo(url, w, h, false, undefined, backup)
   }
-  photo(url: string, w: number, h: number, strip = false, destination?: Page, backup?: string) {
+  photo(
+    url: string,
+    w: number,
+    h: number,
+    strip = false,
+    destination?: Page,
+    backup?: string,
+    paint?: (c: Paint, w: number, h: number, im: HTMLImageElement) => void,
+  ) {
     const page = destination ?? this.photos ?? (this.photos = new Page(768, 768))
     const cell = page.alloc(w, h)
     cell.paint((c, W, H) => {
@@ -407,6 +415,7 @@ export class Surfaces {
       this.loads.delete(im)
       if (this.disposed || !im.naturalWidth) return
       cell.paint((c, W, H) => {
+        if (paint) return paint(c, W, H, im)
         const n = strip ? 4 : 1,
           b = H / n,
           ratio = Math.max(W / im.naturalWidth, b / im.naturalHeight)

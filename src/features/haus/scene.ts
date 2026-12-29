@@ -31,6 +31,7 @@ export type SceneData = {
   light: import('./weather').Light
   rain: boolean
   high: boolean
+  wing?: import('./museum').Wing
   face: 'albums' | 'portraits' | 'front' | 'tours'
   today: string
   art: string
@@ -41,7 +42,7 @@ export type Engine = {
   sync: (data: SceneData) => void
   dispose: () => void
 }
-const keyOf = (d: SceneData) => d.theme?.memberId ?? d.room
+const keyOf = (d: SceneData) => d.theme?.memberId ?? (d.wing ? 'wing-' + d.wing.id : d.room)
 const eyeHeight = 1.6
 type Pose = { x: number; z: number; y: number; yaw: number; pitch: number; fov: number }
 const planPose = (p: Pose, q: Pose, f: number): Pose => ({
@@ -325,6 +326,14 @@ export function mount(
     const sign = side === 'portraits' ? -1 : 1
     const portrait = width < height
     const [x, z, yaw, pitch] = world!.dims.eye
+    if (active.wing && side === 'front') {
+      return {
+        x: portrait ? -1.035 : -1.52,
+        z: portrait ? 2.52 : 2.1,
+        yaw: portrait ? -0.244 : -0.38,
+        pitch: portrait ? -0.174 : -0.157,
+      }
+    }
     if (side === 'front') return { x, z: portrait ? z : 1.55, yaw, pitch }
     return {
       x: sideWall ? sign * (portrait ? 1.6 : -0.56) : 1.862,

@@ -1,63 +1,20 @@
+import { useSeasonIndex } from './useSeasonIndex'
+import { printUrl } from './collection'
 import { sound } from './foley'
-import { useState, useRef, useEffect, type PointerEvent, type CSSProperties } from 'react'
-import { useFeed, media, asset } from '../../data/DataSyncService'
+import { useState, useMemo, useRef, useEffect, type PointerEvent, type CSSProperties } from 'react'
+import { media, asset } from '../../data/DataSyncService'
 import { members } from '../../data/catalog'
 import { useWav } from '../../app/wavState'
 import { finish, odds } from './rewards'
 import { hang, update, useHaus, userId } from './store'
-import { printUrl } from './collection'
 import './pack.css'
 
-// The user-supplied Binary01 foil is the reference. The other colourways are fan designs.
-const editions: Record<string, [string, string, string]> = {
-  Atom01: ['#b6e3c6', '#d8eebe', '#4a326b'],
-  Binary01: ['#ddd6ce', '#12a1ee', '#ffe348'],
-  Cream01: ['#f6e3c4', '#f3b0a0', '#f6e3c4'],
-  Divine01: ['#cab7d9', '#dfc4ff', '#ffedb0'],
-  Ever01: ['#acc9b5', '#84e7c4', '#fdf5da'],
-  Atom02: ['#9facc9', '#a0ceef', '#e2f782'],
-  Binary02: ['#889eac', '#faba6d', '#cef2f5'],
-  Cream02: ['#e5bcbc', '#fff2dc', '#f9ac97'],
-  Divine02: ['#bd8a87', '#f9cd94', '#f4d6b2'],
-}
-function Foil({ season, tab = false }: { season: string; tab?: boolean }) {
-  const [tone, stamp, letter] = editions[season] ?? ['#ddd6ce', '#efe2ce', '#fdf1ae']
-  const serial = season[0] + season.slice(-2)
-  const native = season === 'Binary01'
-  return (
-    <span
-      aria-hidden
-      className={tab ? 'hsFoil hsTorn' : 'hsFoil'}
-      data-season={season}
-      data-source={native}
-      data-series={season.slice(-2)}
-      style={
-        {
-          '--foil': 'url("' + asset('media/haus/binary01.webp') + '")',
-          '--wash': tone,
-          '--stamp': stamp,
-          '--letter': letter,
-        } as CSSProperties
-      }
-    >
-      {!native && (
-        <>
-          <i className="hsClean" />
-          <i className="hsMetal" />
-          <span className="hsDisc">
-            {serial}
-            <small>tripleS</small>
-          </span>
-          <b className="hsSticker">FIRST</b>
-        </>
-      )}
-    </span>
-  )
-}
+import { Foil } from './SeasonFoil'
+import { seasonCard, seasons, photographed } from './foil'
 function SeasonSelect({ value, onChange }: { value: string; onChange: (s: string) => void }) {
   return (
     <select value={value} aria-label="팩 시즌" onChange={(e) => onChange(e.target.value)}>
-      {Object.keys(editions).map((k) => (
+      {seasons.map((k) => (
         <option key={k}>{k}</option>
       ))}
     </select>
@@ -68,18 +25,28 @@ export function fanMember(id: string) {
   return members.find((m) => id.startsWith('haus-' + m.id + '-'))
 }
 const labels = { pack: '가상 카드 팩', badge: '탐험 배지', skin: 'Aurora 스킨', furniture: '오크 가구' }
-export function Parcel({ drawer = false }: { drawer?: boolean }) {
+export function Parcel({
+  drawer = false,
+  starting,
+  leave,
+}: {
+  drawer?: boolean
+  starting?: string
+  leave?: () => void
+}) {
   const d = useHaus(),
     wav = useWav(),
-    { objekts } = useFeed('archive').value
+    { objekts, rows, ready } = useSeasonIndex()
   const [id, pick] = useState(''),
     [step, stepTo] = useState(0),
     [amount, drag] = useState(0),
     [saving, fly] = useState(false),
-    [preview, demo] = useState(false),
+    [preview, demo] = useState(!!starting),
     [loaded, setLoaded] = useState(''),
-    [season, edition] = useState('Binary01'),
-    [subject, choose] = useState(wav.favorites[0] ?? members[0].id),
+    [season, edition] = useState(seasons.find((s) => s === starting?.split('-')[1]) || 'Binary01'),
+    [subject, choose] = useState(
+      members.find((m) => m.id === starting?.split('-')[2])?.id ?? wav.favorites[0] ?? members[0].id,
+    ),
     [count, more] = useState(80)
   const timer = useRef(0),
     start = useRef({ x: 0, y: 0, at: 0, step: -1 }),
@@ -90,13 +57,27 @@ export function Parcel({ drawer = false }: { drawer?: boolean }) {
     ? members.find((m) => m.id === subject)
     : fanMember(reward?.selection?.objektId || '')
   const series = owned?.season || season
-  const chosen = preview
-    ? objekts.find(
-        (o) => o.season === series && o.members.length === 1 && o.members[0] === subject && o.image,
-      )
-    : owned
-  const cover = member ? printUrl(member.id) : media(owned?.image)
-  const print = media(chosen?.original) || media(chosen?.high) || media(chosen?.image)
+  const shownMember = member?.id
+  const seasonMembers = useMemo(
+    () =>
+      new Set(
+        rows
+          .filter((v) => v.season === series && v.members.length === 1 && !!v.image && !v.unavailable)
+          .map((v) => v.members[0]),
+      ),
+    [rows, series],
+  )
+  const chosen = useMemo(
+    () => owned || (shownMember ? seasonCard(rows, series, shownMember) : undefined),
+    [owned, shownMember, series, rows],
+  )
+  const absent = !!(member && !chosen && ready)
+  const virtualFallback = !!reward && !chosen && member
+  const cover = virtualFallback ? printUrl(virtualFallback.id) : media(chosen?.image)
+  const print = media(chosen?.original) || media(chosen?.high) || cover
+  const [failed, fail] = useState('')
+  const [thumbLoaded, setThumb] = useState('')
+  const visible = !!((print && print === loaded) || (cover && cover === thumbLoaded))
   const rarity = reward?.selection?.rarity ?? chosen?.klass ?? 'HAUS'
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   useEffect(
@@ -109,6 +90,8 @@ export function Parcel({ drawer = false }: { drawer?: boolean }) {
     sound(strong ? 'tear' : 'rustle')
   }
   function advance() {
+    if (step === 1) start.current.step = -1
+    if (preview && absent && step === 0) return
     if (step === 1) {
       noise(true)
       try {
@@ -278,7 +261,7 @@ export function Parcel({ drawer = false }: { drawer?: boolean }) {
             </button>
           </div>
         </section>
-        <small>Binary01은 실물 사진을 사용했어요. 다른 시즌은 HAUS에서 재해석한 포장입니다.</small>
+        <small>Atom01·Binary01은 실물 사진, 나머지는 도감의 시즌 색상을 쓴 HAUS 디자인이에요.</small>
         <h2>내 소장 Objekt · 다시 연출</h2>
         <small>추가 지급이나 소장 수량 변경이 없어요.</small>
         <div className="hsRow">
@@ -327,8 +310,26 @@ export function Parcel({ drawer = false }: { drawer?: boolean }) {
       </small>
       <div className="hsEd">
         {!step && !owned ? <SeasonSelect value={series} onChange={edition} /> : series}　/　
-        {series === 'Binary01' ? 'FIRST' : 'HAUS EDITION'}
+        {photographed(series) ? '실물 사진' : 'HAUS 디자인'}
       </div>
+      {preview && step === 0 && (
+        <div className="hmPackChoice">
+          <select
+            aria-label="개봉 멤버"
+            value={subject}
+            onChange={(e) => choose(e.target.value as typeof subject)}
+          >
+            {members.map((m) => (
+              <option key={m.id} disabled={ready && !seasonMembers.has(m.id)} value={m.id}>
+                {m.id} {m.ko}
+              </option>
+            ))}
+          </select>
+          {absent && (
+            <span role="status">이 시즌 도감에 {member?.ko} 카드가 없어요. 다른 멤버를 골라 주세요.</span>
+          )}
+        </div>
+      )}
       <h2>
         {
           [
@@ -356,6 +357,7 @@ export function Parcel({ drawer = false }: { drawer?: boolean }) {
         }}
         onPointerMove={move}
         onPointerCancel={() => drag(0)}
+        onPointerUp={() => drag(0)}
         onClick={(ev) => {
           if (ev.detail === 0 && step < 4) {
             advance()
@@ -381,7 +383,26 @@ export function Parcel({ drawer = false }: { drawer?: boolean }) {
               </>
             ) : (
               <>
-                <img className="hsCardPrint" alt={owned?.title || member?.ko} src={cover} />
+                <span className="hsCardMissing">
+                  {series}
+                  <br />
+                  {member?.ko}
+                  <br />
+                  {chosen?.serial || (absent ? '도감에 없는 조합' : '카드 정보 미확인')}
+                  <br />
+                  {failed === cover ? '사진을 불러올 수 없어요' : ''}
+                </span>
+                {cover && failed !== cover && (
+                  <img
+                    key={cover}
+                    className="hsCardPrint"
+                    alt={chosen?.title || member?.ko}
+                    src={cover}
+                    referrerPolicy="no-referrer"
+                    onLoad={() => setThumb(cover)}
+                    onError={() => fail(cover)}
+                  />
+                )}
                 {print && print !== cover && (
                   <img
                     className="hsCardPrint"
@@ -406,18 +427,19 @@ export function Parcel({ drawer = false }: { drawer?: boolean }) {
         )}
       </button>
       {step === 4 && (
-        <p className="hsSerial">
+        <p className="hsSerial" data-season={series} data-objekt={chosen?.id}>
+          {virtualFallback ? 'HAUS 가상 사진 · ' : ''}
           {preview
-            ? loaded && print === loaded
+            ? visible
               ? chosen?.title
-              : member?.ko + ' · 전시 사진'
+              : series + ' · ' + member?.ko + ' · ' + (chosen?.serial || '카드 미확인')
             : owned?.title || member?.ko}
-          　·　{preview && (!print || loaded !== print) ? '체험' : rarity}
+          　·　{preview && !visible ? '체험' : rarity}
         </p>
       )}
       <div className="hsRow">
         {step < 4 ? (
-          <button className="hot" onClick={advance}>
+          <button className="hot" disabled={preview && absent && !step} onClick={advance}>
             {['절취선 열기', '버튼으로 뜯기', '버튼으로 꺼내기', '뒤집기'][step]}
           </button>
         ) : preview ? (
@@ -440,10 +462,18 @@ export function Parcel({ drawer = false }: { drawer?: boolean }) {
             </button>
           </>
         )}
-        {step < 3 && <button onClick={() => stepTo(3)}>연출 건너뛰기</button>}
+        {step < 3 && (
+          <button disabled={preview && absent && !step} onClick={() => stepTo(3)}>
+            연출 건너뛰기
+          </button>
+        )}
         {preview && (
           <button
             onClick={() => {
+              if (starting && leave) {
+                leave()
+                return
+              }
               demo(false)
               drag(0)
               stepTo(0)

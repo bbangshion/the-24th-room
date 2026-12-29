@@ -43,6 +43,8 @@ export type LightstickState = {
 }
 import type { Moment, Spot } from './moments'
 export type HomeData = {
+  museumVisits?: Record<string, string>
+  museumPrints?: MemberId[]
   decor?: Design
   presets?: RoomSave[]
   magnets?: MemberId[]

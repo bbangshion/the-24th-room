@@ -32,6 +32,8 @@ import Moments from './Moments'
 import { suggest, type Moment } from './moments'
 import { safeDesign } from './furnishing'
 import type { Preview } from './DesignRoom'
+import { beside, wingOf, wingSpots, noOf } from './museum'
+const Museum = lazy(() => import('./Museum'))
 const Goods = lazy(() => import('./Goods'))
 const DesignRoom = lazy(() => import('./DesignRoom'))
 const Arena = lazy(() => import('./Arena'))
@@ -42,6 +44,8 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   const [room, setRoom] = useState<Room>(
     route.detail && Object.hasOwn(spaces, route.detail) ? (route.detail as Room) : 'lobby',
   )
+  const [wingId, setWing] = useState(() => wingOf(q.get('wing'))?.id)
+  const wing = room === 'gallery' ? wingOf(wingId) : undefined
   const [panel, show] = useState(q.get('panel') || '')
   const [goodsTab, changeGoods] = useState(0)
   const editing = panel === 'design' || panel === 'goods'
@@ -138,7 +142,12 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     room === 'mine'
       ? JSON.stringify([exhibits, decor, trial?.view])
       : room === 'gallery'
-        ? JSON.stringify([home.display, exhibits.showcase, exhibits.portraits])
+        ? JSON.stringify([
+            home.display,
+            exhibits.showcase,
+            exhibits.portraits,
+            wing?.id === 'wav' ? exhibits.curators : null,
+          ])
         : room === 'hall'
           ? JSON.stringify(exhibits.portraits)
           : room === 'kitchen'
@@ -171,14 +180,14 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   const strip = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     if (strip.current) strip.current.scrollLeft = 0
-  }, [room, theme])
+  }, [room, theme, wing])
   function turn(next: typeof face) {
     show('')
     setFace(next)
     if (mode !== '3d') show(next === 'front' ? 'group' : next)
     else engine.current?.wall(next)
   }
-  const spots = plan(room, theme).map((s) => {
+  const spots = (wing ? wingSpots(wing) : plan(room, theme)).map((s) => {
     if (s.id === 'rest' && resting) return { ...s, title: '일어나기' }
     if (s.id === 'brew')
       return {
@@ -191,13 +200,32 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     sit(false)
     if (room !== r) previousRoom.current = [...previousRoom.current.slice(-15), room]
     if (room !== r || theme) sound('door')
-    if (r === 'gallery' && room !== r) setFace('front')
+    if (r === 'gallery') {
+      if (wing) sound('door')
+      setWing(undefined)
+      setFace('front')
+    }
     visit(undefined)
     setRoom(r)
     show('')
     near('')
   }
   function open(id: string, moment?: Moment) {
+    if (id.startsWith('wing-')) {
+      const next = wingOf(id.slice(5))
+      if (!next) return
+      if (room !== 'gallery') go('gallery')
+      else if (next !== wing) sound('door')
+      setWing(next.id)
+      setFace('front')
+      show('')
+      near('')
+      return
+    }
+    if (id === 'tv' && wing?.id === 'signal') {
+      play({ ch: 3 })
+      return
+    }
     if (id === 'goods-slogan') {
       changeGoods(4)
       show('goods')
@@ -226,6 +254,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
       return
     }
     if (suites.has(id)) {
+      if (room !== 'gallery' && !theme) setWing(undefined)
       sit(false)
       sound('door')
       setRoom('hall')
@@ -272,6 +301,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     today: e.today,
     art,
     face,
+    wing,
   })
   latest.current = {
     room,
@@ -290,6 +320,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     today: e.today,
     art,
     face,
+    wing,
   }
   useLayoutEffect(() => {
     engine.current?.sync(latest.current)
@@ -302,6 +333,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     high,
     art,
     face,
+    wing,
     debug,
     resting,
     home.stick,
@@ -360,6 +392,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
       })
     } else if (panel) show('')
     else if (resting) sit(false)
+    else if (wing) go('gallery')
     else if (theme) {
       visit(undefined)
       near('')
@@ -371,6 +404,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   const isGallery =
     panel === 'albums' || panel === 'portraits' || panel.startsWith('album-') || panel.startsWith('face-')
   const title =
+    (panel.startsWith('foil-') ? '시즌 팩 개봉' : '') ||
     (panel.startsWith('album-')
       ? '음반 정보'
       : panel.startsWith('face-')
@@ -384,6 +418,8 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     exhibitsIndex[panel] ||
     (
       {
+        museum: '전시관 지도',
+        notes: '전시 해설',
         goods: '굿즈 꺼내기',
         design: '방 꾸미기',
         creator: '제작자 휴대폰',
@@ -404,6 +440,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
       onPointerDownCapture={unlock}
       onKeyDownCapture={unlock}
       data-room={room}
+      data-wing={wing?.id}
       data-suite={theme?.memberId}
       onCancel={(ev) => {
         ev.preventDefault()
@@ -497,8 +534,24 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             )}
             {mode === '2d' && (
               <div className="hsFlat">
-                <img className="hpLoading" src={asset('media/haus/mark.webp')} alt="" />
-                <b>{theme ? theme.memberId + ' ' + theme.name + '의 방' : spaces[room]} · 2D 안내</b>
+                {wing ? (
+                  <img
+                    style={{ width: 'min(36vw,22dvh)', height: 'min(36vw,22dvh)', objectFit: 'contain' }}
+                    src={asset(wing.cover)}
+                    alt=""
+                  />
+                ) : (
+                  <img className="hpLoading" src={asset('media/haus/mark.webp')} alt="" />
+                )}
+                <b>
+                  {theme
+                    ? theme.memberId + ' ' + theme.name + '의 방'
+                    : wing
+                      ? noOf(wing) + ' ' + wing.name
+                      : spaces[room]}{' '}
+                  · 2D 안내
+                </b>
+                {wing && <button onClick={() => show('notes')}>전시 해설</button>}
                 <span>{flat ? '아래 소품을 선택하세요' : 'WebGL을 사용할 수 없어 2D로 열었어요.'}</span>
               </div>
             )}
@@ -534,7 +587,13 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
           <footer inert={editing}>
             {home.error && <small>저장 공간 부족 · 이 탭에서만 유지됩니다</small>}
             <div className="hsLocation">
-              <small>{theme ? theme.memberId + ' ' + theme.name + '의 방' : spaces[room]}</small>
+              <small>
+                {theme
+                  ? theme.memberId + ' ' + theme.name + '의 방'
+                  : wing
+                    ? noOf(wing) + ' ' + wing.name
+                    : spaces[room]}
+              </small>
               {mode === '3d' && hint && (
                 <>
                   <small className="hsTouch">왼쪽 이동　·　오른쪽 둘러보기</small>
@@ -558,6 +617,22 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                   <button onClick={() => open('design')}>방 꾸미기</button>
                   <button onClick={() => open('goods')}>굿즈 꺼내기</button>
                 </>
+              )}
+              {room === 'gallery' && <button onClick={() => show('museum')}>전시관 지도</button>}
+              {wing && (
+                <>
+                  <button onClick={() => show('notes')}>전시 해설</button>
+                  <button onClick={() => open('wing-' + beside(wing, 1).id)}>다음 관 ›</button>
+                  <button onClick={() => open('wing-' + beside(wing, -1).id)}>‹ 이전 관</button>
+                  <button onClick={() => go('gallery')}>본관으로</button>
+                  <button onClick={() => show('capture')}>포토존</button>
+                  {mode === '3d' && <button onClick={() => turn('front')}>입구 시점</button>}
+                </>
+              )}
+              {theme && (
+                <button onClick={() => (wingId ? open('wing-' + wingId) : show('museum'))}>
+                  {wingId ? '전시관으로' : '전시관 지도'}
+                </button>
               )}
               {theme && editions[theme.memberId] && (
                 <button onClick={() => show('journal')}>{theme.memberId} 활동 기록</button>
@@ -586,7 +661,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
               {room !== 'gallery' && room !== 'balcony' && room !== 'entry' && (
                 <button onClick={() => show('seoul')}>서울 창가</button>
               )}
-              {room === 'gallery' && (
+              {room === 'gallery' && !wing && (
                 <>
                   <button onClick={() => show('guide')}>전시 안내</button>
                   <button onClick={() => turn('albums')}>음반 벽</button>
@@ -649,7 +724,16 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 {panel !== 'goods' && panel !== 'design' && panel !== 'guide' && panel !== 'tickets' && (
                   <Bookmark id={panel} />
                 )}
-                {panel === 'goods' && room === 'mine' ? (
+                {panel === 'museum' || panel === 'notes' ? (
+                  <Suspense fallback={<p>전시 정보를 펼치고 있어요.</p>}>
+                    <Museum wing={wing} panel={panel} open={open} play={play} />
+                  </Suspense>
+                ) : panel.startsWith('foil-') ? (
+                  <Parcel
+                    starting={panel}
+                    leave={() => show(wing?.id === 'objekt' ? 'notes' : 'collection')}
+                  />
+                ) : panel === 'goods' && room === 'mine' ? (
                   <Suspense fallback={<p>굿즈를 꺼내고 있어요.</p>}>
                     <Goods tab={goodsTab} choose={changeGoods} open={open} play={play} />
                   </Suspense>

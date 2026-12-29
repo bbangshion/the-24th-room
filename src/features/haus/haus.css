@@ -546,3 +546,7 @@ dialog.hs {
     display: none;
   }
 }
+/* The fallback otherwise lets pointer events through to the canvas. */
+.hs .hsFlat > button {
+  pointer-events: auto;
+}

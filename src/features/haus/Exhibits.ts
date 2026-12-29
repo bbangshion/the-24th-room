@@ -1,3 +1,4 @@
+import { useWav } from '../../app/wavState'
 import { memberIndex } from '../../data/catalog'
 import { usePrints } from './prints'
 import { selectedPrint } from './collection'
@@ -8,7 +9,8 @@ import { useHaus } from './store'
 import { usePictures } from './photos'
 import type { Member } from '../../data/model'
 export function useExhibits(rotation: Member, enabled: boolean, gallery: boolean) {
-  const { room, wall, deliveries, display, signed, slogan, stand } = useHaus(),
+  const { favorites } = useWav()
+  const { museumPrints, room, wall, deliveries, display, signed, slogan, stand } = useHaus(),
     pics = usePictures(enabled ? wall.slots : []),
     signedUrls = usePictures(enabled ? (signed ?? []) : [])
   const prints = usePrints()
@@ -30,6 +32,7 @@ export function useExhibits(rotation: Member, enabled: boolean, gallery: boolean
     [room, objekts],
   )
   return {
+    curators: (museumPrints ?? favorites).filter((id) => memberIndex.has(id)).slice(0, 4),
     signed: signedUrls,
     stand: [0, 1, 2].includes(stand ?? -1) ? stand : 1,
     slogan: slogan ? memberIndex.get(slogan)?.id : undefined,
