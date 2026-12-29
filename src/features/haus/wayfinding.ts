@@ -45,7 +45,10 @@ export function wayfinding(scene: T.Scene) {
         y + (0.5 - w) * height,
         p.z - (u - 0.5) * width * Math.sin(a) * dir,
       )
-      uv.push((x + (index >= 18 ? 159 + 194 * u : 3 + 506 * u)) / 1024, 1 - (v + 2 + 84 * w) / 1024)
+      uv.push(
+        (x + (index === 18 || index === 19 ? 159 + 194 * u : 3 + 506 * u)) / 1024,
+        1 - (v + 2 + 84 * w) / 1024,
+      )
     }
   }
   gates.forEach(({ a, id }, i) =>
@@ -63,6 +66,7 @@ export function wayfinding(scene: T.Scene) {
     ),
   )
   stairs.forEach((a, i) => {
+    if (a === 0) return mark(20, 0, 27.917, 8.764, 1.37, 0.244, '#202b35', '#e9e6ce', '중앙 계단', 53)
     const name = String.fromCharCode(65 + ((Math.round((-a * 8) / PI - 0.5) + 16) % 16)) + '2'
     mark(6 + i, a, 27.917, 8.764, 1.37, 0.244, '#202b35', '#e9e6ce', name + '　 관람석', 53)
   })

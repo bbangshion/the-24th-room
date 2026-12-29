@@ -6,6 +6,8 @@ import { wayfinding } from './wayfinding'
 import { seatingBank } from './seatingBank'
 import {
   endAngle,
+  gallery,
+  alongPortal,
   gates,
   gateHalf,
   rowRadius,
@@ -154,16 +156,22 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
   }
   box(0, -0.19, 0, 65, 0.36, 65, 0x8a8987)
   floorDetails(box, tube)
-  // This end stays curved. Straight banks on the flanks leave a level
-  // promenade under the upper stand and a flat aisle beside the floor.
-  const rear = 1.11
-  for (let i = 0; i < 13; i++) {
-    band(18.45 + 0.055 * i, 0.16 + i * 0.246, 0.243, 0.85, 0x202635, rear, 26)
-    band(18.01 + 0.055 * i, 0.25 + i * 0.246, 0.047, 0.06, 0x98a0b7, rear, 26)
+  // Return the folded wings into the blue wall at each end of the gallery.
+  function returnBank(r: number, y: number, h: number, d: number, tint: number) {
+    const span = (1.11 - gallery.end) / 5
+    for (const sign of [-1, 1])
+      for (let j = 0; j < 5; j++) {
+        const a = sign * (gallery.end + (j + 0.5) * span)
+        const p = arc(r, y, a)
+        box(p.x, p.y, p.z, 2 * r * Math.tan(span / 2) + 0.018, h, d, tint, a)
+      }
   }
-  band(19.14, 3.32, 0.44, 0.64, 0xb5bdcc, rear, 26)
-  // The two long sides are closed banks. The only change in level at the
-  // floor is along the stage wings, parallel to the wall, never up to tier 2.
+  for (let i = 0; i < 13; i++) {
+    returnBank(18.45 + 0.055 * i, 0.16 + i * 0.246, 0.243, 0.85, 0x202635)
+    returnBank(18.01 + 0.055 * i, 0.25 + i * 0.246, 0.047, 0.06, 0x98a0b7)
+  }
+  returnBank(19.14, 3.32, 0.44, 0.64, 0xb5bdcc)
+  // The two long sides stay closed below the promenade.
   function sideStand(side: number) {
     const part = (x: number, y: number, z: number, w: number, h: number, d: number, c: number) =>
       box(side * x, y, z, w, h, d, c)
@@ -196,21 +204,6 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
         part(x + 0.24, y, z + bay / 2, 0.48, 0.191, bay - 0.035, i % 3 === 0 ? 0x191e2b : 0x232736)
         part(x - 0.021, y + 0.074, z + bay / 2, 0.071, 0.045, bay - 0.012, alloy)
       }
-    }
-    const rail = inner + 0.095
-    for (const h of [3.91, 4.36]) tube(pt(rail, h, start), pt(rail, h, end), 0.033, steel)
-    for (let i = 0; i <= 21; i++) {
-      const z = start + (i * length) / 21
-      tube(pt(rail, 3.54, z), pt(rail, 4.36, z), 0.024, frame)
-    }
-
-    // A thin cap, clamps and gasket pick up the light along the clear guard.
-    part(rail - 0.037, 4.306, middle, 0.014, 0.018, length, 0x9fc5db)
-    part(rail - 0.037, 3.623, middle, 0.022, 0.042, length, 0x2b3f54)
-    for (let j = 0; j < 21; j++) {
-      const z = start + ((j + 0.5) * length) / 21
-      part(rail - 0.036, 3.69, z, 0.032, 0.094, 0.062, 0xb6b6be)
-      if (j % 3 === 0) part(rail - 0.026, 3.97, z, 0.016, 0.672, 0.014, 0x8baaba)
     }
     // Main stage -> short flight -> flat black side deck -> floor.
     // Keep the outer chair row and the clear aisle on its audience side.
@@ -280,9 +273,9 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
       }
     }
   }
+  const bank = seatingBank(scene, box, tube)
   sideStand(-1)
   sideStand(1)
-  const bank = seatingBank(scene, box, tube)
   const signs = wayfinding(scene)
   band(28.3, 8.4, 1.2, 0.72, 0x555966, endAngle, 48)
   band(28.7, 10.89, 0.52, 1.56, 0xaeb2bd)
@@ -685,7 +678,8 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
     for (let k = -count; k < count; k++) {
       const a = ((k + 0.5) * endAngle) / count
       if (stairs.some((s) => Math.abs(s - a) < stairHalf + 0.24 / r)) continue
-      if (row < 5 && gates.some((g) => Math.abs(g.a - a) < gateHalf + 0.26 / r)) continue
+      if (row < 5 && (alongPortal(a, 0.26 / r) || gates.some((g) => Math.abs(g.a - a) < gateHalf + 0.26 / r)))
+        continue
       if (row === seatRows - 1 && Math.abs(a - seatAngle) * r < 0.47) continue
       wave(arc(r, y, a), a)
     }

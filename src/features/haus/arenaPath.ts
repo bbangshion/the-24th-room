@@ -25,7 +25,36 @@ export const gates = [1, 2, 3, 6, 7, 8].map((id) => ({
   id,
   a: gate1 - ((id - 1) * PI) / 4 + (id > 5 ? 2 * PI : 0),
 }))
-export const stairs = Array.from({ length: 12 }, (_, i) => ((i - 5.5) * PI) / 8)
+// Centre gangway between the rear portals, independent of their access tunnels.
+export const stairs = [...Array.from({ length: 12 }, (_, i) => ((i - 5.5) * PI) / 8), 0]
+export const rearGates = gates.filter((g) => g.id === 1 || g.id === 8).map((g) => g.a)
+export const rearCheek = 0.043
+export const alongPortal = (a: number, extra = 0) =>
+  rearGates.some((t) => Math.abs(a - t) < gateHalf + rearCheek + extra)
+
+// One section for the lower doors, press gallery and the upper concourse.
+// Keep the edge on a seam of the existing radial slab grid.
+export const apronBays = 156
+export const gallery = {
+  end: (48 * endAngle) / apronBays,
+  front: 17.53,
+  height: 2.51,
+  upper: 2.87,
+  passage: 18.93,
+  near: 18.71,
+  far: 19.025,
+  back: 20.84,
+  foot: 19.13,
+  half: 0.044,
+  count: 9,
+} as const
+export const galleryStep = (gallery.back - gallery.foot) / gallery.count
+export const galleryRise = (deck - gallery.height) / gallery.count
+export const galleryHeight = (r: number) =>
+  gallery.height + (deck - gallery.height) * limit((r - gallery.foot) / (gallery.back - gallery.foot), 0, 1)
+export const guard = { height: 0.98, grip: 0.026, post: 0.02, spacing: 1.06, finish: 0xb4bdc5 } as const
+export const baysFor = (metres: number) => Math.max(1, Math.round(metres / guard.spacing))
+
 export function stairHeight(r: number) {
   // Finish the ramp on the last tread, before the capsule reaches the rear rail.
   const run = limit((r - lip) / stepGoing + 0.5, 0, stairCount)
@@ -37,6 +66,7 @@ export const rowRadius = (row: number) => seatRadius - (seatRows - row - 1) * 3 
 export const rowHeight = (row: number) => deck + (row + 1) * 3 * stepRise
 export const isWell = (a: number, row: number) => row < 5 && gates.some((g) => Math.abs(a - g.a) < gateHalf)
 export const tableBay = (angle: number) =>
+  Math.abs(angle) >= gallery.end &&
   Math.abs(angle) < 1.09 &&
   !gates.some((g) => Math.abs(angle - g.a) < 0.089) &&
   !stairs.some((a) => Math.abs(a - angle) < 0.047)

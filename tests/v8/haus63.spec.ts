@@ -49,18 +49,20 @@ test('G1, flat landing, ascent, row and seated eye form one continuous path', ()
 
 import { area, clearFloor, floorSeat, spawn, walkFrame } from '../../src/features/haus/arenaWalk'
 import { preShowRoute } from '../../src/features/haus/waitingFans'
-import { door, lip, topRadius } from '../../src/features/haus/arenaPath'
+import { door, lip, topRadius, gallery, rearGates } from '../../src/features/haus/arenaPath'
 
 test('a manual entry walks out of the flat wells and cannot cross the rail, chairs or closed portal', () => {
-  for (const { id } of gates) {
+  for (const { id, a } of gates) {
     const w = spawn({ from: id })
     expect(area(w)).toBe('GATE ' + id + ' · 출입구')
     for (let j = 0; j < 205; j++) walkFrame(w, 1 / 60, 0, -1, true)
     expect(Math.hypot(w.x, w.z)).toBeCloseTo(door - 0.41)
     for (let j = 0; j < 265; j++) walkFrame(w, 1 / 60, 0, 1, true)
-    expect(w.y).toBe(deck)
+    // Only the two rear landings now lead down to the press gallery.
+    const rear = rearGates.includes(a)
+    expect(w.y).toBe(rear ? gallery.height : deck)
     expect(area(w)).toContain('유리 난간')
-    expect(Math.hypot(w.x, w.z)).toBeCloseTo(19.19)
+    expect(Math.hypot(w.x, w.z)).toBeCloseTo(rear ? gallery.front + 0.36 : 19.19)
   }
 })
 test('walking up B2 reaches the last row and descends to the same landing at 30 and 60Hz', () => {

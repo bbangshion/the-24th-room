@@ -1034,9 +1034,20 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
                         1층 플로어
                       </button>
                     </div>
+                    <div>
+                      <button onClick={() => explore('thrust')} disabled={!ready}>
+                        객석 전경
+                      </button>
+                      <button onClick={() => explore('gallery')} disabled={!ready}>
+                        중층 조정석
+                      </button>
+                      <button onClick={() => explore('centre')} disabled={!ready}>
+                        중앙 계단
+                      </button>
+                    </div>
                     <p>
-                      B2 계단을 끝까지 오르면 171번에 앉을 수 있어요. 양쪽 접이식 관람석은 닫혀 있어 층 이동은
-                      버튼으로 해요.
+                      G1·G8 앞 계단으로 내려가면 중층 조정석이에요. B2 계단을 끝까지 오르면 171번에 앉을 수
+                      있어요.
                     </p>
                   </div>
                 )}
