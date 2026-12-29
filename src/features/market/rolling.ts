@@ -7,7 +7,7 @@ export type Counts={sent:number;spun:number;minted:number}
 type Point={n:Counts;m:Record<string,Counts>;s:Record<string,Counts>}
 type Range={since:number;through:number}
 type Alert={ms:number;tx:string;metric:'sent'|'spun';units:number;edition:string}
-export type Market=Range & {type:'overview'; periods:ReturnType<typeof velocity>[]; alerts:Alert[]}
+export type Market=Range & {type:'overview'; queue?:QueueSnapshot; periods:ReturnType<typeof velocity>[]; alerts:Alert[]}
 export type Edition=Range & {type:'edition';edition:string;bins:Counts[];liquidity:number;scarcity:number;totals:Counts}
 export type MarketQuery={kind:'market';edition?:string}
 export type Snapshot=Market|Edition
@@ -81,5 +81,28 @@ export function marketSnapshot(raw:unknown,edition?:string,now=Date.now()):Snaps
     return velocity(first,last,hours,through-start)
   })
   for(let i=1;i<periods.length;i++)diff(periods[i-1].totals,periods[i].totals)
-  return {type:'overview',through,since,periods,alerts}
+  return {type:'overview',through,since,periods,alerts,queue:parseQueue(raw.baseQueue,through,now)}
+}
+
+type VerifiedRange=Counts & {hours:number; pending:number}
+export type QueueSnapshot={
+  through:number; at:number; asOf:number; pending:number; events:number; known:number
+  ranges:(VerifiedRange|null)[]; cards?:'access'|'limit'
+}
+// Ignore unsupported/invalid queue data without losing the original verified snapshot.
+function parseQueue(x:unknown,edge:number,now:number):QueueSnapshot|undefined{
+  if(!object(x)||x.version!==6||!natural(x.at)||!natural(x.through)||!natural(x.asOf)||
+     Math.floor(x.at/60000)*60000!==edge||x.through<x.at||x.through>x.asOf+5000||x.asOf>now+60000||
+     now-x.asOf>600000||!natural(x.events)||!natural(x.pending)||!natural(x.known)||
+     x.events<x.pending+x.known||!Array.isArray(x.ranges)||![0,3].includes(x.ranges.length))return
+  const {through,at,asOf,pending,events,known}=x
+  const ranges:(VerifiedRange|null)[]=[]
+  for(const [i,item] of x.ranges.entries()){
+    if(item===null){ranges.push(null);continue}
+    if(!object(item)||item.hours!==windows[i]||!natural(item.pending)||item.pending>pending)return
+    const wait=item.pending
+    if(!valid(item))return
+    ranges.push({hours:windows[i],pending:wait,sent:item.sent,spun:item.spun,minted:item.minted})
+  }
+  return {through,at,asOf,pending,events,known,ranges,cards:x.cards==='access'||x.cards==='limit'?x.cards:undefined}
 }

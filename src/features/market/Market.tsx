@@ -50,8 +50,8 @@ export default function MarketPanel(){
     <div className="market-line"><h3 id="market-heading">{t('Objekt 유통 흐름')}</h3>
       <div className="market-windows">{['1시간','24시간','7일'].map((label,i)=><button type="button" key={label} aria-pressed={index===i} onClick={()=>choose(i)}>{t(label)}</button>)}</div>
     </div>
-    <Note error={error} through={market?.through}/>
-    <BaseState through={market?.through} failed={error} busy={busy} revision={revision} refresh={refresh}/>
+    {!(market?.queue&&market.queue.events>0)&&<Note error={error} through={market?.through}/>}
+    <BaseState queue={market?.queue} index={index} through={market?.through} failed={error} busy={busy} revision={revision} refresh={refresh}/>
     {market&&period&&<>
       {!period.complete&&<p className="flow-partial">{t('수집 중 · 최근 {0}분만 반영했어요',fmt.format(period.observedMs/60000))}</p>}
       <dl>{[[t('순증'),signed(period.totals.net)],[t('민팅'),fmt.format(period.totals.minted)],[t('스핀 투입'),fmt.format(period.totals.spun)],[t('전송'),fmt.format(period.totals.sent)],[t('시간당 이동'),fmt.format(period.perHour)]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>

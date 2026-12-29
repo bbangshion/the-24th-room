@@ -1,3 +1,5 @@
+import { BufferPanel } from './Buffer'
+import type { QueueSnapshot } from './rolling'
 import { useEffect, useState } from 'react'
 import { asset } from '../../data/DataSyncService'
 import { liveRoot, object, supabaseOrigin, validManifest } from '../../data/archiveLive'
@@ -22,13 +24,15 @@ export function BaseState({
   failed,
   refresh,
   busy,
-  revision,
+  revision, queue, index=0,
 }: {
   through?: number
   failed: boolean
   refresh: () => void
   busy: boolean
   revision: number
+  queue?: QueueSnapshot
+  index?: number
 }) {
   const locale = useLocale()
   const msg = (ko: string, en: string, ja: string) => (locale === 'ko' ? ko : locale === 'ja' ? ja : en)
@@ -49,7 +53,7 @@ export function BaseState({
     }
   }, [through, revision])
   useEffect(() => {
-    if (!slow || !through) {
+    if (!slow || !through || queue?.events) {
       set({})
       return
     }
@@ -81,7 +85,8 @@ export function BaseState({
       for (const k of ['online', 'offline', 'pageshow']) window.removeEventListener(k, poll)
       document.removeEventListener('visibilitychange', poll)
     }
-  }, [slow, revision, through])
+  }, [slow, revision, through, !!queue?.events])
+  if(queue&&queue.events>0) return <BufferPanel queue={queue} index={index} now={now} refresh={refresh} busy={busy} failed={failed}/>
   const h = state.health
   return (
     <div className="baseState" data-sync={failed ? "error" : slow ? "delayed" : through ? "checking" : "loading"}>
