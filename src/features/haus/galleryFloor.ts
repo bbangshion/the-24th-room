@@ -122,12 +122,12 @@ function cabinets(b: Batch, data: SceneData) {
           b.box(x, y, 0.17, 0.175, 0.26, 0.023, ['#acccc7', '#ecd2aa', '#dba49a', '#97ad9b'][j], 'brass')
           b.print(x, y, 0.184, 0.111, 0.051, 58, 26, label(name, black, gold))
         }
-        b.hit('collection', -0.16, 1.075, 0.23, 0.71, 0.45, 0.28)
+        b.hit('collection', -0.16, 1.203, 0.23, 0.71, 0.177, 0.28)
         for (const [j, id] of ['access', 'dream-drip', 'lit-pop'].entries()) {
           const x = -0.395 + j * 0.208
           b.box(x, 0.978, 0.213, 0.198, 0.236, 0.03, cream)
           b.face(x, 0.989, 0.23, 0.186, 0.186, 'edition', '#fff', b.mat.printPhoto(recordCover(id), 74, 74))
-          b.hit('album-' + id, x, 0.985, 0.366, 0.193, 0.243, 0.015)
+          b.hit('album-' + id, x, 0.985, 0.236, 0.193, 0.243, 0.026)
         }
       } else {
         const card = data.exhibits.showcase
@@ -238,7 +238,7 @@ export function galleryFloor(b: Batch, x: number, z: number, data: SceneData) {
         b.box(0, 1.499, 0.051, 1.875, 1.506, 0.094, walnut, 'timber')
         b.box(0, 1.499, 0.104, 1.806, 1.446, 0.021, pine, 'linen')
         pictureLight(b, 0, 2.29, 0.14, 1.61)
-        b.hit(i < 0 ? 'tours' : 'capture', 0, 1.5, 0.135, 1.893, 1.52, 0.057)
+        b.hit(i < 0 ? 'tours' : 'capture', 0, i < 0 ? 1.5 : 1.625, 0.135, 1.893, i < 0 ? 1.52 : 1.27, 0.057)
         b.print(
           0,
           2.015,

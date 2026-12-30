@@ -176,9 +176,11 @@ export function furnishSuite(b: Batch, t: MemberTheme, x: number, z: number, por
       }
     } else if (layout === 'arch') {
       // A pair of separate oak consoles follows the two wings of the arch.
-      for (const d of [-1, 1]) sideboard(b, d * 0.82, 0.305, 1.17, lip)
-      b.box(0, lip - 0.026, 0.309, 0.509, 0.052, 0.415, wood, 'timber')
-      b.hit('', 0, lip * 0.5, 0.309, 0.506, lip, 0.415, true)
+      const offset = 0.82, width = 1.17
+      const bridge = 2 * offset - width
+      for (const d of [-1, 1]) sideboard(b, d * offset, 0.305, width, lip)
+      b.box(0, lip - 0.026, 0.309, bridge, 0.052, 0.415, wood, 'timber')
+      b.hit('', 0, lip * 0.5, 0.309, bridge, lip, 0.415, true)
       b.at({ y: 1.515, z: 0.065, rx: half }, () => b.lathe(0, 0, 0, 0.714, 0.008, base, 'linen', 1, 38))
     } else {
       sideboard(b, 0, 0.31, length, lip)

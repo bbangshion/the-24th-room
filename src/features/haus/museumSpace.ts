@@ -286,7 +286,8 @@ export function museumSpace(b: Batch, w: Wing, x: number, z: number, data: Scene
       c.font = '51px Georgia, serif'
       c.fillText(signOf(w).split('').join(' '), W / 2, 52, W * 0.956)
     })
-    b.hit('museum', 0, 1.364, 0.165, 4.853, 2.054, 0.17)
+    // The underlying map surface must stay behind the individually tappable albums.
+    b.hit('museum', 0, 1.364, 0.125, 4.853, 2.054, 0.084)
     for (const y of [0.159, 0.232]) b.box(0, y, 0.101, 5.946, 0.021, 0.055, bronze, 'brass')
   })
   rug(b, 0, -0.64, 3.245, 3.854, tone)

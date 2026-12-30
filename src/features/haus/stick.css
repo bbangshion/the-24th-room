@@ -39,9 +39,27 @@
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
-.hs[data-concert='true'] .hsCanvas canvas,
-.hs[data-concert='true'] .hsFlat {
-  filter: brightness(0.22);
+/* A saved lightstick setting must never darken the room or the 2D guide.
+   Keep the colour local to the lens, below the handle and outside the TV. */
+.hs[data-concert='true'] .hsWand::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  width: 176%;
+  aspect-ratio: 1;
+  top: 22%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, var(--light), transparent);
+  opacity: .42;
+}
+.hs[data-concert='true'] .hsWand.isTV::before { opacity: .24 }
+@media (max-width: 600px), (max-height: 540px) {
+  .hs .hsWand:not(.isTV) {
+    right: 6%;
+    bottom: 5%;
+    width: clamp(46px, min(15vw, 9dvh), 80px);
+  }
 }
 @keyframes hsWave {
   0%,

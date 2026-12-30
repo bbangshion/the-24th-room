@@ -36,6 +36,7 @@ import {
   label,
   vista,
 } from './fittings'
+import { coffeeTable } from './roomLayout167'
 import { furnishStudio } from './studioRoom'
 
 export function decorate(data: SceneData, finishes: Surfaces) {
@@ -163,7 +164,7 @@ export function decorate(data: SceneData, finishes: Surfaces) {
         for (let i = 0; i < 29; i++)
           b.box(-0.563 + i * 0.04, 1.27, 0.025, 0.033, 2.53, 0.05, '#74513a', 'timber')
         b.face(-0.02, 1.55, 0.059, 1.08, 1.47, 'shade', '#2e1b0d')
-        b.at({ x: -0.045, y: 1.632, rz: -0.014 }, () => {
+        b.at({ x: -0.02, y: 1.69, rz: -0.006 }, () => {
           b.box(0, 0, 0.086, 0.82, 0.968, 0.066, ink, 'timber')
           b.box(0, 0, 0.121, 0.776, 0.927, 0.012, '#e7ddcc')
           b.box(0, 0.024, 0.128, 0.74, 0.822, 0.01, '#0b0a09')
@@ -188,11 +189,11 @@ export function decorate(data: SceneData, finishes: Surfaces) {
             label('상상을 전부 구현해버리기', '#e7ddcc', '#413327'),
           )
         })
-        b.hit('news', -0.04, 1.64, 0.12, 0.86, 1, 0.055)
+        b.hit('news', -0.02, 1.69, 0.12, 0.86, 1, 0.055)
         sideboard(b, -0.024, 0.3, 1.14, 0.74, 'news')
-        lamp(b, -0.347, 0.74, 0.31)
-        books(b, 0.12, 0.74, 0.32, 3)
-        plant(b, 0.335, 0.74, 0.246, 0.54)
+        lamp(b, -0.379, 0.74, 0.322)
+        books(b, 0.122, 0.74, 0.327, 3)
+        plant(b, 0.416, 0.74, 0.251, 0.485)
         b.face(-0.36, 1.195, 0.136, 1.06, 1.24, 'halo', '#ffb268')
         outlet(b, 1.84, 0.36)
       })
@@ -222,14 +223,14 @@ export function decorate(data: SceneData, finishes: Surfaces) {
       furnishStudio(b, data, x, z)
       daybed(b, data.decor)
     }
-    readingCorner(b,data,x)
+    readingCorner(b,data,x,z)
     fitOut(b, theme ? 'suite' : room, x, z, day)
     if (!theme) refinements(b, room, x, z)
     if (room === 'lounge' || room === 'mine' || (room === 'gallery' && !data.wing)) {
       const X = room === 'gallery' ? -2.05 : room === 'mine' ? 1.45 : 1.22,
         Z = -z + 0.3,
         Y = room === 'gallery' ? 0.85 : room === 'mine' ? 0.69 : 0.456
-      b.hit('stick', X, Y + 0.189, Z, 0.21, 0.46, 0.22)
+      b.hit('stick', X, Y + 0.252, Z, 0.21, 0.398, 0.22)
       b.lathe(X, Y + 0.024, Z, 0.083, 0.048, walnut, 'timber', 0.84)
       b.lathe(X, Y + 0.057, Z, 0.042, 0.024, bronze, 'brass')
       b.stand.position.set(X,Y+.062,Z)
@@ -337,53 +338,60 @@ function living(b: Batch, x: number, z: number) {
     b.box(-1.292, 0.492, 0.073, 0.033, 0.386, 0.453, '#ded2ba', 'linen', 0.014)
     for (const v of [-0.112, -0.072, 0.21]) b.box(-1.129, 0.696, v, 0.363, 0.003, 0.014, walnut, 'linen')
   })
-  b.at({ x: -0.099, z: -0.523, ry: -0.092 }, () => {
+  const t = coffeeTable
+  b.at(t.frame, () => {
     b.contact(0, 0, 1.84, 1.07, 0.024)
     b.hit('', 0, 0.196, 0, 1.159, 0.39, 0.57, true)
     b.box(0, 0.372, 0, 1.16, 0.046, 0.572, oak, 'timber', 0.021)
     for (const i of [-1, 1]) b.box(i * 0.437, 0.192, 0.01, 0.067, 0.365, 0.412, walnut, 'timber', 0.02)
-    books(b, -0.31, 0.396, 0.065, 2)
-    phoneDock(b, -0.401, 0.396, -0.134)
-    b.contact(-0.115, 0.116, 0.215, 0.221, 0.399)
-    b.lathe(-0.115, 0.404, 0.116, 0.071, 0.011, '#714a35', 'timber')
-    b.lathe(-0.115, 0.453, 0.116, 0.042, 0.089, cream, 'matte', 1.09)
-    b.lathe(-0.115, 0.499, 0.116, 0.041, 0.003, '#40281e')
-    b.line(
-      [
-        [-0.074, 0.474, 0.116],
-        [-0.048, 0.474, 0.116],
-        [-0.048, 0.438, 0.116],
-        [-0.074, 0.438, 0.116],
-      ],
-      0.006,
-      cream,
-    )
-    b.contact(0.31, 0.136, 0.115, 0.247, 0.399)
-    b.contact(0.117, -0.067, 0.32, 0.32, 0.399)
-    b.box(0.31, 0.414, 0.136, 0.059, 0.029, 0.18, ink, 'matte', 0.009)
-    // Keep a comfortable touch target above the table's own collision box.
-    b.hit('tv',0.31,0.435,0.136,0.149,0.067,0.243)
-    b.lathe(0.295,0.430,0.07,0.006,0.004,'#ac453c','matte')
-    b.lathe(0.31,0.430,0.115,0.019,0.004,'#77736a','matte')
-    b.lathe(0.31,0.433,0.115,0.011,0.003,'#282827','matte')
-    for (const x of [0.296,0.324]) b.box(x,0.43,0.165,0.012,0.005,0.04,'#625e58','matte',0.002)
-    for (let i = 0; i < 3; i++) b.box(0.296+i*.014,0.43,0.202,0.009,0.004,0.007,'#aaa292')
-    b.lathe(0.117, 0.464, -0.067, 0.082, 0.139, '#ae6640', 'matte', 1.6, 28)
-    b.lathe(0.117, 0.529, -0.067, 0.133, 0.013, cream)
-    const rng = random(511)
-    for (let i = 0; i < 43; i++) {
-      const a = i * 2.4,
-        r = Math.sqrt(rng()) * 0.103
-      b.oval(
-        0.117 + Math.sin(a) * r,
-        0.536 + 0.032 * (1 - r / 0.105) + rng() * 0.018,
-        -0.067 + Math.cos(a) * r,
-        0.046,
-        0.038,
-        0.042,
-        i % 3 ? cream : '#eeb763',
+    books(b, t.books.x, t.surface, t.books.z, 2)
+    phoneDock(b, t.dock.x, t.surface, t.dock.z)
+    b.at(t.cup, () => {
+      b.contact(0, 0, 0.215, 0.221, 0.399)
+      b.lathe(0, 0.404, 0, 0.071, 0.011, '#714a35', 'timber')
+      b.lathe(0, 0.453, 0, 0.042, 0.089, cream, 'matte', 1.09)
+      b.lathe(0, 0.499, 0, 0.041, 0.003, '#40281e')
+      b.line(
+        [
+          [0.041, 0.474, 0],
+          [0.067, 0.474, 0],
+          [0.067, 0.438, 0],
+          [0.041, 0.438, 0],
+        ],
+        0.006,
+        cream,
       )
-    }
+    })
+    b.at(t.remote, () => {
+      b.contact(0, 0, 0.115, 0.247, 0.399)
+      b.box(0, 0.414, 0, 0.059, 0.029, 0.18, ink, 'matte', 0.009)
+      // Keep a comfortable touch target above the table's own collision box.
+      b.hit('tv',0,0.435,0,0.149,0.067,0.243)
+      b.lathe(-0.015,0.430,-0.066,0.006,0.004,'#ac453c','matte')
+      b.lathe(0,0.430,-0.021,0.019,0.004,'#77736a','matte')
+      b.lathe(0,0.433,-0.021,0.011,0.003,'#282827','matte')
+      for (const x of [-0.014,0.014]) b.box(x,0.43,0.029,0.012,0.005,0.04,'#625e58','matte',0.002)
+      for (let i = 0; i < 3; i++) b.box(-0.014+i*.014,0.43,0.066,0.009,0.004,0.007,'#aaa292')
+    })
+    b.at(t.bowl, () => {
+      b.contact(0, 0, 0.32, 0.32, 0.399)
+      b.lathe(0, 0.464, 0, 0.082, 0.139, '#ae6640', 'matte', 1.6, 28)
+      b.lathe(0, 0.529, 0, 0.133, 0.013, cream)
+      const rng = random(511)
+      for (let i = 0; i < 43; i++) {
+        const a = i * 2.4,
+          r = Math.sqrt(rng()) * 0.103
+        b.oval(
+          Math.sin(a) * r,
+          0.536 + 0.032 * (1 - r / 0.105) + rng() * 0.018,
+          Math.cos(a) * r,
+          0.046,
+          0.038,
+          0.042,
+          i % 3 ? cream : '#eeb763',
+        )
+      }
+    })
   })
   b.at({ x: x - 0.205, z: -0.12, ry: -half }, () => {
     sideboard(b, 0, 0, 1.7, 0.76)

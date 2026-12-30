@@ -83,19 +83,64 @@ export const fixed = [
   { x: -0.52, z: -1.06, w: 0.55, d: 0.43, name: '택배' },
   { x: 1.31, z: 2.08, w: 1.38, d: 1.36, name: '출입구' },
 ]
-export function problem(d: Design) {
-  const occupied = [...fixed]
-  for (const id of items) {
-    const r = box(id, d.layout[id]),
-      name = furniture[id][0]
-    if (Math.abs(r.x) + r.w / 2 > 2.055 || Math.abs(r.z) + r.d / 2 > 2.68) return name + '이 벽에 닿아요'
-    if (id === 'rug') continue
-    for (const f of occupied)
-      if (Math.abs(r.x - f.x) < (r.w + f.w) / 2 + 0.008 && Math.abs(r.z - f.z) < (r.d + f.d) / 2 + 0.008)
-        return name + ' ' + f.name + ' 사이에 공간이 필요해요'
-    occupied.push({ ...r, name })
+// Clearance in metres. A wall fitting only blocks furniture tall enough to touch it.
+// Both book rails sit above the tallest movable object, even with all twelve monthly issues.
+export const wallFittings = [
+  { x: -0.48, z: 2.664, w: 1.99, d: 0.205, bottom: 0.576, name: '창틀' },
+  { x: 2.0, z: 1.22, w: 0.12, d: 1.01, bottom: 0.948, name: '티켓 보드' },
+  { x: -2.019, z: -1.32, w: 0.082, d: 0.422, bottom: 1.1995, name: '달력' },
+]
+const heights = { bed: 0.915, desk: 1.365, albums: 1.21, badges: 1.094, drawer: 1.375, rug: 0.02 }
+type Rect = { x:number; z:number; w:number; d:number }
+const overlaps = (a: Rect, b: Rect) =>
+  Math.abs(a.x - b.x) < (a.w + b.w) / 2 + 0.008 && Math.abs(a.z - b.z) < (a.d + b.d) / 2 + 0.008
+
+function blockers(d: Design, id: Item, walls: boolean) {
+  if (id === 'rug') return []
+  return [
+    ...fixed,
+    ...items.filter(other => other !== id && other !== 'rug')
+      .map(other => ({ ...box(other, d.layout[other]), name: furniture[other][0] })),
+    ...(walls ? wallFittings.filter(f => heights[id] + 0.008 > f.bottom) : []),
+  ]
+}
+function obstruction(d: Design, id: Item, walls = true) {
+  const r = box(id, d.layout[id])
+  if (Math.abs(r.x) + r.w / 2 > 2.055 || Math.abs(r.z) + r.d / 2 > 2.68) return '벽'
+  return blockers(d, id, walls).find(f => overlaps(r, f))?.name
+}
+export function problem(d: Design, current?: Item) {
+  for (const id of current ? [current, ...items.filter(i => i !== current)] : items) {
+    const hit = obstruction(d, id)
+    if (hit) return furniture[id][0] + ' 위치를 조정해 주세요 ' + hit + '에 닿아요'
   }
   return ''
+}
+
+// Only try the nearest separating edges. This bounds work independently of
+// screen size and avoids moving any other item or changing its orientation.
+export function nearby(d: Design, id: Item, limit = 0.55): Design | undefined {
+  const r = box(id, d.layout[id])
+  const xs = [r.x], zs = [r.z]
+  for (const f of blockers(d, id, true)) {
+    for (const sign of [-1, 1]) {
+      xs.push(f.x + sign * ((r.w + f.w) / 2 + 0.012))
+      zs.push(f.z + sign * ((r.d + f.d) / 2 + 0.012))
+    }
+  }
+  const clamp = (n: number, max: number) => Math.min(max, Math.max(-max, Math.round(n * 1000) / 1000))
+  let best = limit, choice: Design | undefined
+  for (const u of xs) for (const v of zs) {
+    const x = clamp(u, 2.055 - r.w / 2), z = clamp(v, 2.68 - r.d / 2)
+    const gap = Math.hypot(x - r.x, z - r.z)
+    if (gap >= best) continue
+    const candidate = { ...d, layout: { ...d.layout, [id]: { x, z, q: r.q } } }
+    if (!obstruction(candidate, id)) {
+      best = gap
+      choice = candidate
+    }
+  }
+  return choice
 }
 export function safeDesign(v?: Design): Design {
   const d = original()
@@ -105,7 +150,14 @@ export function safeDesign(v?: Design): Design {
     if (p && Number.isFinite(p.x) && Number.isFinite(p.z) && Number.isInteger(p.q) && p.q >= 0 && p.q < 4)
       d.layout[key] = { x: p.x, z: p.z, q: p.q }
   }
-  if (problem(d)) d.layout = original().layout
+  // Preserve old valid floor plans. A newly reserved wall edge may require
+  // a short nudge to one item. Never write a migration back without Apply.
+  if (items.some(id => obstruction(d, id, false))) d.layout = original().layout
+  else for (const id of items) {
+    if (!obstruction(d, id)) continue
+    const fit = nearby(d, id, Infinity)
+    if (fit) d.layout = fit.layout
+  }
   const idx = (n: number, len: number) => (Number.isInteger(n) && n >= 0 && n < len ? n : 0)
   d.wall = idx(v.wall, walls.length)
   d.linen = idx(v.linen, fabrics.length)

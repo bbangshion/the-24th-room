@@ -8,7 +8,7 @@ type Cue = { bpm: number; offset: number; chant: [number, number][] }
 const cues: Record<string, Cue> = {} // Only verified cues belong here. Otherwise use channel lighting.
 export type SyncEvent = { at: number; duration: number; hex: string }
 export function configure(change: Partial<LightstickState>) {
-  update((d) => ({ stick: { ...d.stick, ...change } }))
+  update((d) => ({ stick: { ...d.stick, ...change, ...(change.held === false ? { concert: false } : {}) } }))
 }
 // Separate paint servers for the handheld lens and the display on the remote.
 function Lens() {
@@ -227,10 +227,11 @@ export function Controls() {
             <button aria-pressed={s.held} onClick={() => configure({ held: !s.held })}>
               {s.held ? '내려놓기' : '들고 흔들기'}
             </button>
-            <button aria-pressed={s.concert} onClick={() => configure({ held: true, concert: !s.concert })}>
+            <button aria-pressed={s.held && s.concert} onClick={() => configure({ held: true, concert: !(s.held && s.concert) })}>
               콘서트 모드
             </button>
           </div>
+          {s.held && s.concert && <small>방 조명은 그대로 두고 응원봉 주변에만 빛을 더해요</small>}
         </div>
       </div>
       <label>

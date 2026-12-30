@@ -1,5 +1,6 @@
 import { memberIndex } from '../../data/catalog'
 import { placed } from './furnishing'
+import { writing } from './roomLayout167'
 import { printUrl } from './collection'
 import { phoneDock } from './creator'
 import { studioRail } from './joinery'
@@ -127,9 +128,9 @@ export function furnishStudio(b: Batch, data: SceneData, x: number, z: number) {
         else b.face(cx, cy, 0.133, 0.055, 0.085, 'linen', '#8c7b68')
       })
     }
-    lamp(b, -1.15, 0.69, 0.27)
-    b.face(-1.11, 1.09, 0.247, 1.365, 1.88, 'halo', '#ffbf7b')
-    books(b, 1.194, 0.69, 0.304, 3, true)
+    lamp(b, -1.332, 0.69, 0.309)
+    b.face(-1.332, 1.09, 0.247, 1.365, 1.88, 'halo', '#ffbf7b')
+    books(b, 1.165, 0.69, 0.304, 3, true)
     books(b, -0.57, 0.69, 0.32, 7, true)
     // Freestanding double frame. Private surfaces are omitted by both capture modes.
     if (data.exhibits.signed.length) {
@@ -200,17 +201,42 @@ export function furnishStudio(b: Batch, data: SceneData, x: number, z: number) {
   })
   placed(b, 'desk', data.decor, () =>
     b.at({ x: -x, ry: half }, () => {
-      b.hit('desk', 0.12, 0.66, 0.311, 1.34, 1.32, 0.616, true)
-      b.box(0.12, 0.744, 0.312, 1.316, 0.052, 0.616, oak, 'timber', 0.012)
+      const { monitor: m, lamp: light, dock, surface } = writing
+      // A full-height solid box here used to intercept taps on the phone.
+      b.hit('desk', 0.12, surface / 2, 0.317, 1.316, surface, 0.606, true)
+      b.hit('desk', m.x, m.y, m.z, m.width, m.height, m.depth + 0.008)
+      b.hit('desk', 0.046, 0.794, 0.475, 0.465, 0.05, 0.155)
+      b.box(0.12, 0.744, 0.317, 1.316, 0.052, 0.606, oak, 'timber', 0.012)
       for (const t of [-0.415, 0.655]) b.box(t, 0.37, 0.314, 0.048, 0.73, 0.5, walnut, 'timber')
-      b.box(0.108, 0.91, 0.196, 0.056, 0.37, 0.07, ink)
-      b.box(0.108, 1.184, 0.207, 0.674, 0.402, 0.057, ink, 'matte', 0.018)
-      b.print(0.108, 1.186, 0.238, 0.629, 0.35, 250, 135, label('THE 24TH', '#354642'))
-      b.box(0.123, 0.791, 0.475, 0.449, 0.037, 0.139, '#d9d3bd', 'matte', 0.013)
+      b.box(m.x, surface + 0.009, m.z, 0.207, 0.018, 0.152, ink, 'matte', 0.007)
+      b.box(m.x, 0.88, m.z, 0.056, 0.19, 0.043, ink)
+      b.box(m.x, m.y, m.z, m.width, m.height, m.depth, ink, 'matte', 0.018)
+      b.print(m.x, m.y + 0.003, m.z + m.depth / 2 + 0.002, 0.629, 0.35, 315, 175, (c, w, h) => {
+        const night = c.createLinearGradient(0, 0, w, h)
+        night.addColorStop(0, '#334741')
+        night.addColorStop(1, '#101b1a')
+        c.fillStyle = night
+        c.fillRect(0, 0, w, h)
+        c.lineWidth = 0.9
+        c.strokeStyle = '#d9bb8454'
+        for (let i = 0; i < 6; i++) {
+          c.beginPath()
+          c.arc(w * 0.89, h * 1.19, 87 + i * 8, 0, Math.PI * 2)
+          c.stroke()
+        }
+        c.fillStyle = '#ffebca'
+        c.font = '34px Georgia,serif'
+        c.fillText('THE 24TH', 23, 86)
+        c.fillStyle = '#dfc092'
+        c.font = '12px sans-serif'
+        c.fillText('W A V    /    H A U S', 25, 112)
+        c.fillRect(25, 44, 29, 2)
+      })
+      b.box(0.046, 0.791, 0.475, 0.449, 0.037, 0.139, '#d9d3bd', 'matte', 0.013)
       for (let row = 0; row < 5; row++)
         for (let col = 0; col < 15; col++)
           b.box(
-            -0.079 + col * 0.029,
+            -0.157 + col * 0.029,
             0.811,
             0.422 + row * 0.026,
             0.025,
@@ -218,15 +244,16 @@ export function furnishStudio(b: Batch, data: SceneData, x: number, z: number) {
             0.022,
             col === 0 && row === 0 ? '#ae6550' : '#aaa696',
           )
-      b.oval(-0.232, 0.8, 0.453, 0.062, 0.049, 0.093, cream)
-      phoneDock(b, 0.585, 0.771, 0.356)
+      b.oval(-0.278, 0.795, 0.453, 0.062, 0.049, 0.093, cream)
+      phoneDock(b, dock.x, surface + 0.001, dock.z)
       // The power strip sits below the desktop and travels with it.
       b.box(0.423, 0.672, 0.082, 0.404, 0.08, 0.066, ink, 'matte', 0.006)
       b.at({ z: 0.089 }, () => outlet(b, 0.49, 0.672))
       b.line(
         [
-          [0.174, 1.04, 0.148],
-          [0.347, 0.822, 0.11],
+          [m.x, 1.04, m.z - 0.029],
+          [m.x, 0.976, 0.162],
+          [m.x, 0.767, 0.12],
           [0.448, 0.624, 0.15],
           [0.52, 0.622, 0.15],
           [0.52, 0.672, 0.13],
@@ -234,10 +261,11 @@ export function furnishStudio(b: Batch, data: SceneData, x: number, z: number) {
         0.006,
         ink,
       )
-      lamp(b, 0.582, 0.77, 0.25)
+      b.lathe(m.x, surface + 0.001, 0.12, 0.019, 0.003, ink)
+      lamp(b, light.x, surface, light.z)
 
       b.at({ x: 0.12, z: 0.99, ry: 0.18 }, () => {
-        b.hit('desk', 0, 0.43, 0, 0.458, 0.83, 0.463, true)
+        b.hit('desk', 0, 0.448, 0, 0.458, 0.896, 0.463, true)
         b.contact(0, 0, 0.82, 0.75)
         for (const t of [-1, 1])
           for (const r of [-1, 1]) b.lathe(0.173 * t, 0.218, 0.18 * r, 0.018, 0.436, oak, 'timber')
@@ -248,7 +276,7 @@ export function furnishStudio(b: Batch, data: SceneData, x: number, z: number) {
   )
   placed(b, 'drawer', data.decor, () =>
     b.at({ x: -x, ry: half }, () => {
-      sideboard(b, -0.951, 0.234, 0.609, 0.613, 'drawer')
+      sideboard(b, -0.951, 0.239, 0.609, 0.613, 'drawer')
       plant(b, -0.919, 0.613, 0.244, 0.69)
     }),
   )
@@ -279,7 +307,7 @@ export function furnishStudio(b: Batch, data: SceneData, x: number, z: number) {
       const w = p.size * 0.0075,
         h = w * 1.38
       const u = -0.69 + (p.x / 100 - 0.5) * (2.38 - w),
-        v = 1.91 + (0.5 - p.y / 100) * (1.1 - h)
+        v = 1.93 + (0.5 - p.y / 100) * (1.06 - h)
       b.face(u + 0.013, v - 0.024, 0.018, w * 1.19, h * 1.14, 'shade', '#352a22')
       b.box(u, v, 0.036, w, h, 0.038, [walnut, cream, ink][p.frame], 'timber')
       b.box(u, v, 0.056, w - 0.033, h - 0.033, 0.004, cream)

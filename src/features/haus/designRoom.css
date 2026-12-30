@@ -42,6 +42,14 @@
     linear-gradient(#ccb99f66 1px, transparent 1px), linear-gradient(90deg, #ccb99f66 1px, transparent 1px);
   background-size: 12.136% 9.058%;
 }
+.hs .hrMap > i {
+  position: absolute;
+  pointer-events: none;
+  background: #886a46;
+}
+.hs .hrMap > i[data-contact='true'] { background: #a8291c; z-index: 2; outline: 1px solid #ffe0be }
+.hs .hr [role='status'] .hrFit { margin: 6px 6px 0 0; border-color: var(--hs); display: flex }
+.hs .hrPreview .hrStrip { flex-wrap: wrap; gap: 4px }
 .hs .hrMap > div,
 .hs .hrMap button {
   touch-action: none;

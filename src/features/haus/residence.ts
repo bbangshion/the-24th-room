@@ -191,7 +191,7 @@ export function kitchen(b: Batch, x: number, z: number, data: SceneData) {
       b.face(0, h - 0.083, -0.146, 1.96, 0.36, 'shade', ink)
     }
     books(b, -0.6, 1.473, 0, 6, true)
-    plant(b, 0.56, 1.473, 0, 0.72)
+    plant(b, 0.56, 1.944, 0, 0.435)
     for (let i = 0; i < 5; i++) mug(b, -0.593 + 0.195 * i, 1.944, 0.024)
   })
   const tx = 0.612,
@@ -215,7 +215,7 @@ export function kitchen(b: Batch, x: number, z: number, data: SceneData) {
       0.106,
       j % 2 ? '#ae5536' : '#e5ad43',
     )
-  b.at({x:tx-.13,y:.779,z:tz-.204,ry:-.21},()=>{
+  b.at({x:tx-.159,y:.779,z:tz-.204,ry:-.21},()=>{
     b.contact(0,0,.328,.31,.002)
     b.lathe(0,.008,0,.106,.01,cream,'matte',1.16,28)
     b.lathe(0,.019,0,.094,.011,'#d9ccb0','matte',1.05,28)
@@ -230,8 +230,8 @@ export function kitchen(b: Batch, x: number, z: number, data: SceneData) {
   })
   mug(b, tx - 0.258, 0.778, tz + 0.053, true)
   books(b, tx + 0.06, 0.778, tz + 0.164, 1)
-  seat(b, tx + 0.048, tz + 0.764, 0.098)
-  seat(b, tx + 0.785, tz - 0.089, 1.676)
+  seat(b, tx + 0.048, tz + 0.858, 0.098)
+  seat(b, tx + 0.869, tz - 0.089, 1.676)
 }
 export function balcony(b: Batch, x: number, z: number) {
   // The guard, outdoor furniture and skyline are separate planes for near-field parallax.
@@ -365,11 +365,12 @@ export function entry(b: Batch, x: number, z: number, data: SceneData) {
       b.box(h, 1.66, 0.169, 0.017, 0.09, 0.068, bronze, 'brass')
   })
   b.at({ x: 1.14, z: -0.971, ry: -0.105 }, () => {
-    b.hit('delivery', 0, 0.281, 0, 0.604, 0.562, 0.412, true)
+    b.hit('delivery', 0, 0.2465, 0, 0.604, 0.493, 0.412, true)
     b.box(0, 0.237, 0, 0.587, 0.427, 0.393, walnut, 'timber', 0.021)
     b.box(0, 0.466, 0, 0.593, 0.054, 0.411, forest, 'linen', 0.017)
     b.contact(0, 0, 0.975, 0.75)
     if (data.exhibits.waiting) {
+      b.hit('delivery', 0, 0.626, 0, 0.396, 0.262, 0.298)
       b.box(0, 0.626, 0, 0.396, 0.263, 0.298, '#b88a58')
       b.box(0, 0.626, 0, 0.054, 0.267, 0.306, '#9b6941')
       b.print(-0.095, 0.635, 0.151, 0.131, 0.067, 76, 42, label('HAUS', cream, ink))
@@ -436,7 +437,7 @@ export function refinements(b: Batch, room: SceneData['room'], x: number, z: num
   if (room === 'lounge') {
     b.at({ x, z: -1.61, ry: -half }, () => door(b, 'kitchen', 'KITCHEN', forest, true))
     b.at({ x: 1.63, z, ry: Math.PI }, () => door(b, 'balcony', 'TERRACE', '#779196', true))
-    b.hit('tv', 0.223, 0.42, -0.36, 0.095, 0.062, 0.215)
+    // The remote and its hit area share the coffee table's local transform in living().
     b.at({ z, x: -0.16, ry: Math.PI }, () => {
       b.box(0, 2.157, 0.147, 1.12, 0.287, 0.226, chalk, 'matte', 0.037)
       for (let i = 0; i < 4; i++) b.box(0, 2.064 + i * 0.012, 0.26, 0.976, 0.008, 0.009, metal)

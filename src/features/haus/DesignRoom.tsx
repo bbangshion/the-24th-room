@@ -10,6 +10,8 @@ import {
   furniture,
   items,
   problem,
+  nearby,
+  wallFittings,
   themes,
   walls,
   floors,
@@ -21,10 +23,10 @@ import {
 import { printUrl } from './collection'
 import './designRoom.css'
 
-export type Preview = { design: Design; view: 'front' | 'bed' | 'poster' }
+export type Preview = { design: Design; view: 'front' | 'bed' | 'poster' | 'desk' }
 const tabs = ['배치', '마감', '포스터', '보관함']
-const positions = ['전시대', '침대', '포스터']
-const choices = ['front', 'bed', 'poster'] as const
+const positions = ['전시대', '침대', '포스터', '책상']
+const choices = ['front', 'bed', 'poster', 'desk'] as const
 const equal = (a: Design, b: Design) => JSON.stringify(a) === JSON.stringify(b)
 function rect(r: { x: number; z: number; w: number; d: number }) {
   return {
@@ -52,6 +54,7 @@ export default function DesignRoom({
     [msg, say] = useState(''),
     [sample, view] = useState(-1)
   const [ghost, drag] = useState<Design>()
+  const [suggestion, offer] = useState<Design>()
   const gesture = useRef<
     { key: number; x: number; y: number; start: Placement; unit: number; id: Item } | undefined
   >(undefined)
@@ -59,9 +62,14 @@ export default function DesignRoom({
     show = ghost ?? d
   const presets = Array.isArray(home.presets) ? home.presets.slice(0, 6) : []
   const [pending, ask] = useState<number>()
-  function change(next: Design) {
-    const reason = problem(next)
+  function change(next: Design, moving?: Item) {
+    offer(undefined)
+    const reason = problem(next, moving)
     if (reason) {
+      if (moving) {
+        const fit = nearby(next, moving)
+        if (fit && !equal(fit, d) && !problem(fit)) offer(fit)
+      }
       say(reason)
       return
     }
@@ -101,7 +109,7 @@ export default function DesignRoom({
   }
   function move(dx: number, dz: number, q = 0) {
     const p = d.layout[id]
-    change(candidate(id, { x: p.x + dx, z: p.z + dz, q: (p.q + q) % 4 }))
+    change(candidate(id, { x: p.x + dx, z: p.z + dz, q: (p.q + q) % 4 }), id)
   }
   function slide(e: PointerEvent, end = false) {
     const g = gesture.current
@@ -113,7 +121,7 @@ export default function DesignRoom({
     if (end) {
       gesture.current = undefined
       drag(undefined)
-      change(next)
+      change(next, g.id)
     } else drag(next)
   }
   function store(index = -1) {
@@ -128,7 +136,7 @@ export default function DesignRoom({
       say(index < 0 ? '보관함에 넣었어요 방에 놓으려면 적용을 눌러주세요' : '프리셋을 삭제했어요')
     } else say('저장할 공간이 부족해요')
   }
-  const bad = ghost && problem(ghost)
+  const bad = ghost && problem(ghost, id)
   const p = show.poster
   const paint = (key: 'wall' | 'floor' | 'linen', label: string, palette: string[]) => (
     <div className="hrSwatches">
@@ -182,6 +190,9 @@ export default function DesignRoom({
       {tab === 0 && (
         <div className="hrPlan">
           <div className="hrMap">
+            {wallFittings.map(r => (
+              <i key={r.name} title={r.name} aria-hidden="true" data-contact={!!bad && bad.includes(r.name)} style={rect(r)} />
+            ))}
             {fixed.map((r) => (
               <div key={r.name} style={rect(r)}>
                 {r.name === '조명' ? '' : r.name}
@@ -196,7 +207,7 @@ export default function DesignRoom({
                 aria-label={furniture[i][0]}
                 aria-pressed={id === i}
                 style={rect(box(i, show.layout[i]))}
-                onClick={() => pick(i)}
+                onClick={() => { if (i !== id) { say(''); offer(undefined) }; pick(i) }}
                 onPointerDown={(e) => {
                   if (gesture.current || e.button !== 0) return
                   pick(i)
@@ -393,7 +404,10 @@ export default function DesignRoom({
           ))}
         </>
       )}
-      <div role="status">{bad || msg || '적용 전에는 현재 방이 바뀌지 않아요'}</div>
+      <div role="status">
+        {bad || msg || '적용 전에는 현재 방이 바뀌지 않아요'}
+        {suggestion && msg && !bad && tab === 0 && <button className="hrFit" onClick={() => change(suggestion)}>가까운 빈자리로 이동</button>}
+      </div>
       <div className="hrActions">
         <button
           aria-label="되돌리기"
@@ -417,7 +431,7 @@ export default function DesignRoom({
         </button>
         <button onClick={() => change(original())}>기본값</button>
         {webgl && (
-          <button onClick={() => preview(tab === 2 ? 2 : tab === 1 ? 1 : 0)}>
+          <button onClick={() => preview(tab === 2 ? 2 : tab === 1 ? 1 : id === 'desk' && tab === 0 ? 3 : 0)}>
             <Eye size={15} />
             미리보기
           </button>

@@ -1,4 +1,5 @@
 import { glass as tvGlass, tvFrame, alignTV } from './tvFrame'
+import { deskView } from './roomLayout167'
 import { bedSeat, type Design } from './furnishing'
 import { latch } from './sunroom'
 import * as T from 'three'
@@ -15,7 +16,7 @@ export type SceneData = {
   postal?:{recipient:import('../../data/model').MemberId;spines:string[];received:boolean}
   deskNo?:number
   decor: Design
-  sample?: 'front' | 'bed' | 'poster'
+  sample?: 'front' | 'bed' | 'poster' | 'desk'
   magnets: import('../../data/model').MemberId[]
   coffee: string
   theme?: import('./MemberSuite').MemberTheme
@@ -47,7 +48,7 @@ export type SceneData = {
   art: string
 }
 export type Engine = {
-  inspect: () => void
+  inspect: (part?: 'desk') => void
   wall: (side: SceneData['face']) => void
   sync: (data: SceneData) => void
   dispose: () => void
@@ -271,6 +272,8 @@ export function mount(
       world.b.dispose()
       world = undefined
     }
+    // Interrupting a cut with a preview or room update must not strand a half-transparent canvas.
+    if (again && cameraMove?.cut && data.room === 'mine' && !data.effects.resting) canvas.style.opacity = '1'
     const wasSample = active?.sample
     world = decorate(data, finishes)
     active = data
@@ -306,11 +309,13 @@ export function mount(
       const bx = 0.43,
         bz = -1.85
       const target =
-        data.sample === 'bed'
-          ? { x: bx, z: bz, yaw: Math.atan2(bx - bed.x, bz - bed.z), pitch: -0.34 }
-          : data.sample === 'poster'
-            ? { x: -1.26, z: -0.31, yaw: -1.45, pitch: 0.04 }
-            : { x, z, yaw, pitch }
+        data.sample === 'desk'
+          ? deskView(data.decor.layout.desk, width / height, collision.resolve)
+          : data.sample === 'bed'
+            ? { x: bx, z: bz, yaw: Math.atan2(bx - bed.x, bz - bed.z), pitch: -0.34 }
+            : data.sample === 'poster'
+              ? { x: -1.26, z: -0.31, yaw: -1.45, pitch: 0.04 }
+              : { x, z, yaw, pitch }
       Object.assign(pose, { ...target, y: eyeHeight, fov: width < height ? 67 : 62 })
       if (!data.sample) collision.resolve(pose)
     }
@@ -382,11 +387,13 @@ export function mount(
     cameraMove = { from: { ...pose }, to, t: 0, cut: true }
     redraw()
   }
-  function inspect() {
+  function inspect(part?: 'desk') {
     if (!world || leaving || seated || cameraMove) return
     if (active.room !== 'mine' && active.room !== 'kitchen') return
     const target =
-      active.room === 'mine'
+      active.room === 'mine' && part === 'desk'
+        ? deskView(active.decor.layout.desk, width / height, collision.resolve)
+        : active.room === 'mine'
         ? {
             x: 0.43,
             z: -1.85,

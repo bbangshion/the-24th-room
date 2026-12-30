@@ -536,9 +536,24 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
       data-room={room}
       data-wing={wing?.id}
       data-suite={theme?.memberId}
+      onKeyDown={(ev) => {
+        if (ev.key !== 'Escape' || ev.defaultPrevented || ev.nativeEvent.isComposing) return
+        const target = ev.target as HTMLElement
+        if (!target.closest('.hsSheet') || target.closest('dialog') !== ev.currentTarget) return
+        if (target instanceof HTMLInputElement && target.type === 'search' && target.value) return
+        ev.preventDefault()
+        if (!ev.repeat) back()
+      }}
       onCancel={(ev) => {
+        if (ev.target !== ev.currentTarget) return
         ev.preventDefault()
         if (inCinema ? !cinemaCancel.current?.() : !inArena || !arenaCancel.current?.()) back()
+      }}
+      onClose={(ev) => {
+        // Chrome can send a non-cancelable close on repeated Back requests.
+        // While HAUS is still mounted, back() only dismissed the inner view.
+        const dialog = ev.currentTarget
+        if (ev.target === dialog && ref.current === dialog && dialog.isConnected && !dialog.open) dialog.showModal()
       }}
     >
       {inCinema ? (
@@ -730,6 +745,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
               {room === 'mine' && (
                 <>
                   <button onClick={() => open('design')}>방 꾸미기</button>
+                  {mode === '3d' && !resting && <button onClick={() => engine.current?.inspect('desk')}>{L('책상 보기','Desk view','机を見る')}</button>}
                   <button onClick={() => open('goods')}>굿즈 꺼내기</button>
                 </>
               )}
@@ -906,6 +922,10 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                         2D 안내
                       </button>
                     </div>
+                    {home.stick.held && <div className="hsRow">
+                      <button onClick={() => show('stick')}>{L('응원봉 설정','Lightstick settings','ペンライト設定')}</button>
+                      <button onClick={() => configure({ held: false })}>{L('응원봉 내려놓기','Put lightstick away','ペンライトを置く')}</button>
+                    </div>}
                     <p>
                       3D 선명에서는 시선이 멈추면 사진과 글자를 더 또렷하게 그려요
                     </p>
@@ -919,7 +939,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                       <input aria-label="간접조명 밝기" type="range" min={15} max={135} step={5} value={lamp.power} onChange={ev=>setLamp({...lamp,power:ev.currentTarget.valueAsNumber})}/></label>
                       <label>색온도 <span>{lamp.kelvin} K</span>
                       <input aria-label="간접조명 색온도" type="range" min={2600} max={5400} step={100} value={lamp.kelvin} onChange={ev=>setLamp({...lamp,kelvin:ev.currentTarget.valueAsNumber})}/></label>
-                      <button onClick={()=>setLamp({power:100,kelvin:3500})}>기본 조명</button>
+                      <button onClick={()=>{setMood(0);setLamp({power:100,kelvin:3500})}}>기본 조명</button>
                      </div>
                      <p>실내 조명만 바뀌어요　영상과 전시 사진의 색은 그대로예요</p>
                     </>}

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { coffeeTable, shelfMount } from './roomLayout167'
 import { members } from '../../data/catalog'
 import { asset } from '../../data/DataSyncService'
 import type { MemberId } from '../../data/model'
@@ -12,13 +13,18 @@ import type { SceneData } from './scene'
 const pale = (id:MemberId) => new T.Color(colorOf(id)).lerp(new T.Color('#f6ead9'),.46)
 const paper = '#fbf2db'
 // Fixed above the writing desk wall. It never moves with the editable furniture.
-function rail(b: Batch, x: number, mask: number) {
-  const u = -.075, height = 1.68, count = order.filter((_,i)=>mask&(1<<i)).length
+function rail(b: Batch, x: number, mask: number, mount: ReturnType<typeof shelfMount>) {
+  const {z:u, upper:height} = mount
+  const count = order.filter((_,i)=>mask&(1<<i)).length
   b.at({x:-x, z:u, y:height, ry:half},()=>{
-    b.hit('shelf',0,.15,.164,1.13,.46,.3)
+    b.hit('shelf',0,.183,.164,1.13,.458,.3)
     b.face(0,.115,.012,1.56,.9,'shade',ink)
     b.box(0,.193,.036,1.1,.43,.05,walnut,'timber')
-    b.box(0,.18,.068,1.03,.375,.016,'#372319','timber')
+    b.box(0,.18,.068,1.03,.375,.016,'#624735','timber')
+    if(!count){
+      b.print(0,.181,.078,.527,.109,250,54,label('W A V    E D I T I O N S','#453021','#f7dfb6'))
+      for(const sign of [-1,1]) b.box(sign*.309,.182,.079,.058,.004,.004,bronze,'brass')
+    }
     for(const y of [-.025,.391]) b.box(0,y,.159,1.13,.042,.292,walnut,'timber',.005)
     for(const sign of [-1,1]) b.box(.529*sign,.188,.153,.031,.382,.268,oak,'timber')
     b.box(0,.366,.255,1.01,.006,.032,'#ffe3b7','bulb')
@@ -28,10 +34,10 @@ function rail(b: Batch, x: number, mask: number) {
       b.box(x,.186,.29,.007,.364,.009,bronze,'brass')
       b.box(x*.94,.195,.30,.01,.065,.012,bronze,'brass',.002)
     }
-    b.box(0,.055,.285,1.02,.105,.003,'#c7dfeb','glass')
-    b.box(0,.109,.285,1.02,.003,.004,'#af9a71','brass')
+    b.box(0,.055,.291,1.02,.105,.003,'#c7dfeb','glass')
+    b.box(0,.109,.291,1.02,.003,.004,'#af9a71','brass')
     b.face(0,.315,.08,1.18,.241,'halo','#f8b761')
-    b.print(0,-.024,.307,.324,.036,161,19,label('WAV   EDITIONS',ink,cream))
+    b.print(0,-.024,.307,.324,.036,161,19,label('WAV   /   '+pad(count)+'   OF   24',ink,cream))
     for(let i=0; i<24; i++) {
       b.box((i-11.5)*.041,.001,.232,.035,.005,.097,mask&(1<<i)?bronze:ink,'brass')
     }
@@ -52,7 +58,7 @@ function rail(b: Batch, x: number, mask: number) {
   let instance=0
   order.forEach((id,i)=>{
     if(!(mask & (1<<i)))return
-    covers.setMatrixAt(instance,new T.Matrix4().makeTranslation(-x+.185,height+.16,u-(i-11.5)*.041))
+    covers.setMatrixAt(instance,new T.Matrix4().makeTranslation(-x+.185,height+.165,u-(i-11.5)*.041))
     covers.setColorAt(instance++,pale(id))
   })
   covers.castShadow=true
@@ -65,7 +71,7 @@ function mailer(b:Batch,data:SceneData) {
   b.at({x:1.14,z:-.971,y:data.exhibits.waiting ? .758 : .493,ry:-.105},()=>{
     b.contact(0,0,.53,.42,.002)
     b.at({y:.018,rx:-half,rz:-.087},()=>{
-      b.hit('post',0,0,.02,.383,.278,.072)
+      b.hit('post',0,0,.012,.383,.278,.048)
       b.box(0,0,0,.358,.251,.032,'#bf9969','matte',.006)
       b.box(0,.103,.017,.342,.006,.003,'#a07b4a')
       b.print(-.043,.002,.018,.213,.132,158,96,(c,w,h)=>{
@@ -82,7 +88,7 @@ function mailer(b:Batch,data:SceneData) {
 }
 function magazine(b:Batch, id:MemberId, key:string, high:boolean) {
   const background = pale(id)
-  b.hit(key,0,0,.012,.305,.403,.072)
+  b.hit(key,0,0,.012,.278,.363,.046)
   b.box(0,0,0,.253,.346,.033,background,'linen',.003)
   b.box(.004,0,0,.249,.341,.025,paper)
   b.box(-.122,0,.017,.007,.344,.004,bronze,'brass')
@@ -174,14 +180,19 @@ function table(b:Batch,id:MemberId,high:boolean) {
   })
   b.readingPoint=new T.Vector3(x,.86,z)
 }
-export function readingCorner(b:Batch,data:SceneData,x:number) {
+export function readingCorner(b:Batch,data:SceneData,x:number,z:number) {
   if(data.theme)table(b,data.theme.memberId,data.high)
   else if(data.room==='entry'){
     if(!((data.bindings??0)&(1<<24)))mailer(b,data)
     if(data.postal&&!data.postal.received){
-      b.at({x:1.14,z:-.971,y:.493,ry:-.105},()=>{
-        b.at({x:-.115,z:.181,y:.157,rx:-.061},()=>{
-          b.hit('monthly',0,0,0,.265,.329,.057)
+      // The monthly envelope has a separate pocket beside the entry keypad.
+      // Its tap surface no longer crosses the parcel or the weekly mailer.
+      b.at({x:1.298,z:-z,y:1.294},()=>{
+        b.box(0,0,.044,.352,.394,.046,walnut,'timber',.01)
+        b.box(0,-.165,.112,.348,.017,.119,bronze,'brass')
+        b.box(0,-.136,.167,.348,.055,.008,oak,'timber')
+        b.at({z:.118,y:.004,rx:-.145},()=>{
+          b.hit('monthly',0,0,0,.322,.366,.081)
           b.box(0,0,0,.246,.313,.028,'#c79f6f','linen',.004)
           b.box(0,.119,.016,.235,.004,.003,bronze,'brass')
           b.print(0,.03,.016,.194,.093,139,66,label('WAV   '+data.today.slice(0,7),paper,ink))
@@ -191,11 +202,14 @@ export function readingCorner(b:Batch,data:SceneData,x:number) {
     }
   }
   else if(data.room==='mine'){
-    rail(b,x,(data.bindings??0)&0xffffff)
-    const shelf=data.postal?.spines
-    if(shelf?.length)b.at({x:-x,z:-.075,y:1.268,ry:half},()=>{
-      b.hit('shelf',0,.167,.16,1.13,.379,.291)
-      b.box(0,.185,.048,1.1,.37,.065,'#39261e','timber')
+    const shelf=data.postal?.spines?.slice(-12)
+    const mount=shelfMount(!!shelf?.length)
+    rail(b,x,(data.bindings??0)&0xffffff,mount)
+    if(shelf?.length)b.at({x:-x,z:mount.z,y:mount.lower,ry:half},()=>{
+      b.hit('shelf',0,.1795,.16,1.13,.401,.30)
+      b.box(0,.185,.048,1.1,.37,.065,'#6b4a34','timber')
+      b.box(0,.374,.207,1.01,.006,.021,'#ffe1ae','bulb')
+      b.face(0,.314,.082,1.16,.251,'halo','#f9b969')
       b.box(0,0,.156,1.13,.042,.30,walnut,'timber')
       for(const s of [-1,1])b.box(s*.53,.19,.152,.034,.38,.276,oak,'timber')
       b.print(0,0,.309,.344,.032,178,17,label('MONTHLY   /   '+shelf.at(-1)!.slice(0,4),ink,paper))
@@ -210,26 +224,29 @@ export function readingCorner(b:Batch,data:SceneData,x:number) {
   else if(data.room==='lounge'){
     const issue=data.deskNo??issueWeek(data.today)
     const monthlyId=data.postal?.recipient
-    if(monthlyId)b.at({x:-.449,y:.481,z:-.479,rx:-half,rz:-.061},()=>{
-      magazine(b,monthlyId,'monthly',false)
-      b.box(-.078,-.163,.021,.014,.067,.002,bronze,'brass')
-    })
-    b.at({x:.312,y:.415,z:-.666,rx:-half,rz:.025},()=>{
-      magazine(b,issueMember(issue),'post',data.high)
-      if(issue!==issueWeek(data.today)||((data.bindings??0)&(1<<24))){
-        b.box(.072,-.158,.02,.014,.086,.0018,'#9e3643','linen')
-        b.box(.072,-.194,.021,.015,.005,.002,bronze,'brass')
-      }
-    })
-    const born=members.find(m=>m.birth.slice(-5)===data.today.slice(-5))
-    if(born)b.at({x:.258,y:.396,z:-.377,ry:-.24},()=>{
-      const color=born.color||'#ecd2b4'
-      b.contact(0,0,.225,.16,.002)
-      b.box(0,.046,0,.136,.089,.099,color,'linen',.004)
-      b.box(0,.094,0,.144,.014,.107,paper,'linen',.003)
-      b.box(-.04,.053,0,.012,.103,.109,bronze,'brass')
-      for(const sign of [-1,1])b.oval(-.039+.018*sign,.111,0,.021,.008,.01,bronze,'brass')
-      b.print(.015,.049,.051,.095,.046,150,70,label('HBD   '+born.ko,paper,ink))
+    const t = coffeeTable
+    b.at(t.frame, () => {
+      if(monthlyId)b.at({...t.books,y:t.surface+.068+.0165,rx:-half,ry:.069},()=>{
+        magazine(b,monthlyId,'monthly',false)
+        b.box(-.078,-.163,.021,.014,.067,.002,bronze,'brass')
+      })
+      b.at({...t.weekly,y:t.surface+.0165,rx:-half},()=>{
+        magazine(b,issueMember(issue),'post',data.high)
+        if(issue!==issueWeek(data.today)||((data.bindings??0)&(1<<24))){
+          b.box(.072,-.158,.02,.014,.086,.0018,'#9e3643','linen')
+          b.box(.072,-.194,.021,.015,.005,.002,bronze,'brass')
+        }
+      })
+      const born=members.find(m=>m.birth.slice(-5)===data.today.slice(-5))
+      if(born)b.at({...t.gift,y:t.surface},()=>{
+        const color=born.color||'#ecd2b4'
+        b.contact(0,0,.225,.16,.002)
+        b.box(0,.046,0,.136,.089,.099,color,'linen',.004)
+        b.box(0,.094,0,.144,.014,.107,paper,'linen',.003)
+        b.box(-.04,.053,0,.012,.103,.109,bronze,'brass')
+        for(const sign of [-1,1])b.oval(-.039+.018*sign,.111,0,.021,.008,.01,bronze,'brass')
+        b.print(.015,.049,.051,.095,.046,150,70,label('HBD   '+born.ko,paper,ink))
+      })
     })
   }
 }

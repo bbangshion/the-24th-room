@@ -25,7 +25,8 @@ export function phoneDock(b: Batch, x: number, y: number, z: number, gallery = f
       )
       b.box(0, -0.043, 0.0067, 0.061, 0.01, 0.001, '#ecdfc9', 'ink')
       b.box(0, -0.068, 0.0067, 0.027, 0.001, 0.001, '#ccc', 'ink')
-      b.hit('creator', 0, 0, 0.01, 0.182, 0.233, 0.112)
+      // Keep a generous horizontal target without extending below the table.
+      b.hit('creator', 0, 0.012, 0.01, 0.182, 0.157, 0.076)
     })
   })
 }

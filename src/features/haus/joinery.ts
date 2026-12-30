@@ -32,10 +32,10 @@ export function foyer(b: Batch) {
     b.box(side * 0.582, 1.277, 0.032, 0.012, 2.476, 0.039, '#ffe4b9', 'bulb')
   }
   // A walnut tray with a brass key and fob.
-  b.lathe(-0.086, 0.748, 0.409, 0.079, 0.016, '#543628', 'timber', 1.06)
-  b.lathe(-0.107, 0.76, 0.411, 0.024, 0.008, bronze, 'brass')
-  b.box(-0.074, 0.761, 0.411, 0.057, 0.007, 0.011, bronze, 'brass')
-  b.box(-0.05, 0.761, 0.403, 0.014, 0.007, 0.014, bronze, 'brass')
+  b.lathe(-0.124, 0.748, 0.409, 0.079, 0.016, '#543628', 'timber', 1.06)
+  b.lathe(-0.145, 0.76, 0.411, 0.024, 0.008, bronze, 'brass')
+  b.box(-0.112, 0.761, 0.411, 0.057, 0.007, 0.011, bronze, 'brass')
+  b.box(-0.088, 0.761, 0.403, 0.014, 0.007, 0.014, bronze, 'brass')
 }
 
 export function listeningWall(b: Batch) {
