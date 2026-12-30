@@ -41,6 +41,7 @@ async function collect(readPage,maxPages,start) {
     try {
       const next=await readPage({after,signal})
       for (const post of next.snapshot.items) items.set(post.id,post)
+      if (next.unconfirmed) return {items,complete:false,warning:'DISCOVERY_END_UNCONFIRMED',checkpoint:null}
       if (!next.after) return {items,complete:true,warning:'',checkpoint:null}
       if (!validCursor(next.after) || cursors.has(next.after)) return {items,complete:false,warning:'HISTORY_CURSOR_REPEATED',checkpoint:null}
       cursors.add(next.after)
@@ -107,7 +108,9 @@ export async function syncInstagramHistory({folder=defaultFolder,recent,scan=fal
   }
   const stamp=now.toISOString()
   const updates=[]
-  const index={...emptyHistory,completedAt:sweep?.complete && !emptySweep?stamp:before.completedAt,months:[]}
+  const unfinished=sweep?.checkpoint || sweep?.warning==='DISCOVERY_END_UNCONFIRMED'
+  const completedAt=sweep?.complete && !emptySweep?stamp:unfinished?null:before.completedAt
+  const index={...emptyHistory,completedAt,months:[]}
   for (const [month,items] of partitions) {
     const syncedAt=scannedMonths.has(month)?stamp:recentMonths.has(month)?recent.syncedAt:previous.get(month)?.syncedAt ?? null
     const snapshot=parseInstagramMonth({schema:1,account:instagramAccount,month,syncedAt,items})
@@ -134,5 +137,7 @@ export async function syncInstagramHistory({folder=defaultFolder,recent,scan=fal
       await writeInstagramJSON(cursorFile,serialize({...sweep.checkpoint,scope,startedAt:cursor?.startedAt ?? stamp}))
     } else await rm(cursorFile,{force:true})
   }
-  return {changed,warning:emptySweep?'HISTORY_EMPTY_SWEEP':sweep?.warning ?? '',count:merged.size,complete:Boolean(validated.completedAt)}
+  // Empty or overlapping pages can still advance the next scheduled scan.
+  const advanced=!!(cursorFile && sweep && (sweep.checkpoint?.after??null)!==(rawCursor?.after??null))
+  return {changed:changed||advanced,warning:emptySweep?'HISTORY_EMPTY_SWEEP':sweep?.warning ?? '',count:merged.size,complete:Boolean(validated.completedAt)}
 }

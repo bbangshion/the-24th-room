@@ -75,12 +75,31 @@ export async function fetchDiscoveryPage({token,owner,version='v27.0',fetcher=fe
   if (result.error===100) result=await request(baseFields)
   if (result.error) throw new Error('META_' + result.error)
   const snapshot=normalizeDiscovery(result.json,now,limit)
-  const paging=history?result.json.business_discovery.media.paging:undefined
-  const next=typeof paging?.next==='string' ? paging.cursors?.after : undefined
-  if (typeof paging?.next==='string' && (typeof next!=='string' || !cursorToken.test(next) || next.includes(token))) {
+  const media=result.json.business_discovery.media
+  let paging=history?media.paging:undefined
+  // A full page without a cursor can be a truncated field expansion. Ask
+  // once for just the identifiers and only use its cursor on identical rows.
+  const checkEnd=history && expanded && media.data.length===limit
+  if (checkEnd && paging?.cursors?.after==null && typeof paging?.next!=='string' && !result.nearLimit) {
+    const probe=await request('id,permalink')
+    if (probe.error) throw new Error('META_'+probe.error)
+    const account=probe.json?.business_discovery
+    const rows=account?.media?.data
+    if (account?.username?.toLowerCase()!==instagramAccount || !Array.isArray(rows) ||
+        rows.length!==media.data.length || rows.some((row,i)=>instagramPermalink(row?.permalink)?.id!==
+          instagramPermalink(media.data[i].permalink)?.id || row?.id!==media.data[i].id)) {
+      throw new Error('DISCOVERY_PAGE_SHIFT')
+    }
+    paging=account.media.paging
+    result.nearLimit=probe.nearLimit
+  }
+  // Business Discovery can return just the cursor on a nested media edge.
+  // Never follow (or persist) a next URL carrying credentials.
+  const next=paging?.cursors?.after
+  if ((next!=null || typeof paging?.next==='string') && (typeof next!=='string' || !cursorToken.test(next) || next.includes(token))) {
     throw new Error('DISCOVERY_CURSOR')
   }
-  return {snapshot,after:next ?? undefined,nearLimit:result.nearLimit}
+  return {snapshot,after:next ?? undefined,nearLimit:result.nearLimit,...(checkEnd&&!next?{unconfirmed:true}:{})}
 }
 
 export async function fetchDiscovery(options){

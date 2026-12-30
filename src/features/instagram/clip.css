@@ -7,3 +7,9 @@
 .modal.instagram-dialog:has(.instagram-clip){width:min(470px,96vw);border-radius:15px}
 .instagram-dialog .instagram-viewer video.instagram-clip,.native-reels .reels-stage video.instagram-clip{display:block;margin:auto;width:100%;height:auto;max-height:66dvh;object-fit:contain;background:#070707;border-radius:12px}
 .native-reels .reels-stage video.instagram-clip{height:100%;max-height:100%}
+.native-reels .reels-stage.igActive{block-size:auto;touch-action:auto;display:block}
+.igOfficial{width:min(100%,430px);min-width:0;margin-inline:auto}
+.igOfficial iframe,.native-reels .igOfficial iframe{display:block;border:0;width:100%;height:clamp(300px,65dvh,760px);background:var(--panel);border-radius:12px}
+.igPlayerBar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.8rem;flex-wrap:wrap;background:var(--panel);color:var(--ink);padding-inline:9px}
+.igPlayerBar>*{display:inline-flex;align-items:center;min-height:44px}
+.igPlayerBar a{color:var(--accent);text-decoration:underline;text-underline-offset:4px}

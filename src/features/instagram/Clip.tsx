@@ -7,7 +7,7 @@ export function clips(id:string,slot:number,mirror?:string,original?:string){
  const base='/src/playback/reels/'+id+(slot?'.'+slot:'')
  return [...new Set([files[base+'.mp4'],files[base+'.webm'],mirror,availableInstagramAsset(original)].filter((s):s is string=>!!s))]
 }
-export function Clip({urls,poster,permalink,postId,slot=0}:{postId?:string;slot?:number;urls:string[];poster?:string;permalink:string}){
+export function Clip({urls,poster,permalink,postId,slot=0,onEmbed}:{onEmbed?:()=>void;postId?:string;slot?:number;urls:string[];poster?:string;permalink:string}){
  postId=postId||permalink.match(/\/(?:reel|p|tv)\/([A-Za-z0-9_-]+)/)?.[1]
  const [bad,skip]=useState<string[]>([])
  const [local,set]=useState('')
@@ -69,7 +69,8 @@ export function Clip({urls,poster,permalink,postId,slot=0}:{postId?:string;slot?
  {poster&&<img src={poster} alt="" onError={e=>{e.currentTarget.hidden=true}}/>}
  <p role="status">{detail && state==='checking'?detail:message}</p>
  {detail&&state==='error'&&<small>{detail}</small>}
- <a className="button primary" href={permalink} target="_blank" rel="noopener noreferrer">{t('원본 릴스 열기')}</a>
+ {onEmbed&&<button type="button" className="button primary" onClick={onEmbed}>{L('Instagram 플레이어로 보기','Use Instagram player','Instagramで再生')}</button>}
+ <a className="button outline" href={permalink} target="_blank" rel="noopener noreferrer">{t('원본 릴스 열기')}</a>
  <label className="button outline">{L('내 기기에서 영상 열기','Play a local video','端末の動画を開く')}<input type="file" accept="video/*" onChange={e=>{const f=e.target.files?.[0];if(f)set(URL.createObjectURL(f))}}/></label>
  </div>
 }

@@ -161,7 +161,7 @@ export default function TV({query=new URLSearchParams()}:{query?:URLSearchParams
  <nav className="genres118" aria-label="Video categories">
  {formats.slice(8,15).map((format,i)=><button key={format} aria-pressed={ch===32&&(station.format===format||format==="Units"&&Object.hasOwn(units,station.format))&&!reels} onClick={()=>{show(false);tune(32);edit({format})}}>{[L('음방 개인 직캠','Music & focus','音楽番組・個人'),L('공식 쇼츠','Shorts','ショート'),L('자체 예능 배지전쟁','Variety','バラエティ'),L('콘서트 행사','Live events','公演・イベント'),L('인터뷰 라디오 예능','Interviews','インタビュー'),L('유닛','Units','ユニット'),L('해외 활동','Overseas','海外')][i]}</button>)}
  <button aria-expanded={reels} onClick={()=>show(!reels)}>{L('공식 릴스','Reels','リール')}</button></nav>
- {reels&&<Reels/>}
+ {reels&&<Reels pause={()=>start(false)}/>}
  {ch===32&&<div className="filters118">
  {(station.format==='Units'||Object.hasOwn(units,station.format))&&<div className="genres118 units118">{['Units',...Object.keys(units)].map(u=><button key={u} aria-pressed={station.format===u} onClick={()=>edit({format:u})}>{u==='Units'?L('유닛 전체','All units','全ユニット'):u}</button>)}</div>}
  <input type="search" aria-label="Video search" value={term} placeholder={L('영상 제목이나 채널 검색','Title or channel','タイトル・チャンネル')} onChange={e=>{search(e.target.value);edit({})}}/>
