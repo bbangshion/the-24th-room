@@ -1,0 +1,207 @@
+name: THE 24TH PLATFORM 15.7.1 Objekt Album Fix
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/wav1571.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  platform:
+    name: Fix 24-member album navigation and request publication
+    if: >-
+      github.repository == 'bbangshion/the-24th-room' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    permissions:
+      contents: write
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency:
+      group: wav1571
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Check WAV15 sources, payload integrity and local modifications
+        id: patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64, gzip, hashlib, json, os, subprocess
+          from pathlib import Path
+
+          def die(message):
+              raise SystemExit('::error::' + message)
+
+          def digest(blob):
+              return hashlib.sha256(blob).hexdigest()
+
+          ref = os.environ['GITHUB_WORKFLOW_REF']
+          location = Path(ref.removeprefix(os.environ['GITHUB_REPOSITORY'] + '/').split('@refs/heads/',1)[0])
+          if location.parent != Path('.github/workflows') or location.is_symlink():
+              die('워크플로 경로를 확인해 주세요')
+          parts = [line[7:] for line in location.read_text().splitlines() if line.startswith('# TEXT ')]
+          data = base64.b64decode(''.join(parts), validate=True)
+          if len(data) != 2794 or digest(data) != 'b7fc7de6712855f8f434e099fff8c030f4d8ead5f32de1667f75f490aa53fbc4':
+              die('설치 파일이 손상됐어요 원본 YML을 다시 올려주세요')
+          pkg = json.loads(Path('package.json').read_text())
+          if (pkg.get('name'), pkg.get('version')) != ('the-24th-room-platform','15.0.0-rc.1'):
+              die('THE 24TH PLATFORM v15 저장소에서 실행해 주세요')
+          if not Path('.github/workflows/auto-sync-v15.yml').is_file():
+              die('기존 배포 워크플로가 없어요')
+          mark = Path('public/media/haus/mark.webp')
+          if not mark.is_file() or not mark.stat().st_size:
+              die('기존 tripleS 로고 파일을 찾지 못했어요')
+          files = json.loads(gzip.decompress(data))
+          if len(files)!=4:
+              die('변경 파일 수가 맞지 않아요')
+          edits, conflicts = {}, []
+          for name, (old, new, blocks) in files.items():
+              path = Path(name)
+              ok = name in ('src/features/issues/Collection.tsx', 'src/features/issues/model.ts', 'tests/browser/editions157.spec.ts', 'tests/v8/editions157.spec.ts') and path.suffix in {'.ts','.tsx','.css'}
+              if not ok or path.is_absolute() or '..' in path.parts or str(path)!=name or any(p.is_symlink() for p in (path,*path.parents)):
+                  die('허용되지 않은 파일 경로예요')
+              if path.exists() and not path.is_file():
+                  die('일반 파일만 변경할 수 있어요')
+              before = path.read_bytes() if path.is_file() else None
+              if before is not None and digest(before)==new:
+                  continue
+              if (digest(before) if before is not None else None)!=old:
+                  conflicts.append(name)
+                  continue
+              lines = (before or b'').decode('utf-8').splitlines(keepends=True)
+              stop = len(lines)
+              for i,j,replace in reversed(blocks):
+                  if not 0 <= i <= j <= stop:
+                      die('변경 행이 겹쳐요')
+                  lines[i:j]=replace
+                  stop=i
+              content=''.join(lines).encode('utf-8')
+              if digest(content)!=new:
+                  die('적용 후 파일이 원본 패치와 달라요 '+name)
+              edits[name]=content
+          if conflicts:
+              die('15.6과 15.7 통합본의 소스와 달라 저장하지 않았어요  '+', '.join(conflicts))
+          if edits:
+              for name,content in edits.items():
+                  p=Path(name)
+                  p.parent.mkdir(parents=True,exist_ok=True)
+                  p.write_bytes(content)
+              subprocess.run(['git','add','--',*edits],check=True)
+              staged = subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().split(chr(0))
+              if set(filter(None,staged))!=set(edits):
+                  die('변경 파일 목록이 맞지 않아요')
+              for name,content in edits.items():
+                  if subprocess.check_output(['git','show',':'+name])!=content:
+                      die('저장할 파일이 검증한 내용과 달라요')
+          tree = subprocess.check_output(['git','write-tree'],text=True).strip()
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              print('tree='+tree,file=f)
+              print('count='+str(len(edits)),file=f)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              print('### THE 24TH PLATFORM 15.7.1',file=f)
+              print('소장 앨범과 테스트 파일 '+str(len(edits))+'개를 확인했어요' if edits else '같은 버전이 이미 적용돼 있어요',file=f)
+          PY
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      - name: Verify partial series, saved notes and binder navigation
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d "$RUNNER_TEMP/wav1571.XXXXXXXX")"
+          git checkout-index --all --prefix="$work/"
+          cd "$work"
+          npm ci --no-audit --no-fund
+          node --input-type=module <<'JS'
+          import { readJson, atomic, serialize } from './scripts/archive-os/io.ts'
+          import { pagesCache, priorPages } from './scripts/archive-os/pagesLive.ts'
+          import { validPagesReading } from './src/data/archivePulse.ts'
+          import { existsSync } from 'node:fs'
+          const manifest = await readJson('public/data/archive-os/current.json')
+          if (manifest.pagesLive && !existsSync(pagesCache)) {
+            // The install build is never deployed. The publishing workflow fetches live readings.
+            const reading = await priorPages(pagesCache, undefined)
+            if (!validPagesReading(reading)) throw Error('Invalid Pages verification snapshot')
+            await atomic(pagesCache, serialize(reading))
+            console.log('Preview verification only using the built-in empty observations for this runner.')
+          }
+          JS
+          npm test
+          npm run build
+          node scripts/verify-v6-build.mjs
+          npx playwright install --with-deps chromium
+          npm run test:browser -- tests/browser/editions157.spec.ts tests/browser/life30.spec.ts --project=desktop --project=mobile
+          echo "PC와 모바일에서 미등록 칸과 선택한 멤버의 페이지 및 메모를 확인했어요" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save verified files on main
+        if: steps.patch.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_TREE: ${{ steps.patch.outputs.tree }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          upstream=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$upstream" != "$GITHUB_SHA" ]]; then
+            echo "::error::검증 중 main이 변경되어 저장하지 않았어요 최신 main에서 이 워크플로를 다시 실행해 주세요"
+            exit 1
+          fi
+          test "$(git write-tree)" = "$EXPECTED_TREE"
+          git diff --exit-code --quiet
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "WAV 15.7.1 open partial Objekt series on a populated album page"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$EXPECTED_TREE"
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/main
+          echo "설치 완료  $(git rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Request the existing WAV15 Pages workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh workflow run auto-sync-v15.yml --repo "$GITHUB_REPOSITORY" --ref main
+          echo "배포 요청 완료  [배포 결과 확인]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/auto-sync-v15.yml)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Sync and Publish가 성공하면 소장 앨범 수정이 사이트에 반영돼요" >> "$GITHUB_STEP_SUMMARY"
+
+# WAV 15.7.1. Four verified source and test diffs for the 15.6 + 15.7 install.
+# TEXT H4sIAAAAAAACA7VZW4/bxhX+K2M1CMmWS/F+US0vYhtG3TZOkA1SoNpFPZwZSsxSpEpSe7EqIHZe0qZvKVCgcAv0JQ9tUfghDy6Q/pnuW70/omdm
+# TEXT SEnUrjabBF3vheLMfOfMOWfO+c540atK0k8Yruclq/ppVc3hz4Miyxip0yI36uqsNxj1LM/0KHECy/bdmPg0iEITYyuJMY0YtlnoWzaNIzNwQzOw
+# TEXT gwgzx8WWb4aOZYcE+z29ZztO7DrUDBw/tKzIdxISMMC0sR9ETuBT6lInJo6F/cgicRyYdhSDBIsSEvs+6+mjkWXplq2Peul0VpQ1WiCc1Kx8lKUz
+# TEXT Hc0whV8FOWZ19T4r38djpqOKlSmrHhVl+3hQ47LmY2iJkrKYIsXoTwvKMuUw7x0d6SPb020fRCDU76NHYIjiFNUThnBZpidpPkYE1zgrxnOGijw7
+# TEXT R/O8TjMxo2SYshKRSVFUrEIYNBozA2B1ACNFXtVoNBNajYsjNETzioE2Nbubz6cxLPwNyudZdk/lvzW9UccxdccS6iBYJseaId/T/UAMSfBZyRJW
+# TEXT lowCdpJmYBhjyjhyowJC+0jtDCBcoXfF02OqrWYNUFXMS8LQ2283T0YKmMMh+vWclefGmNWqwmjK40PRNmZJ0MrIWD6uJ2KFtULl0rvzRubRxugA
+# TEXT LElZkuaMdkyW4Zxysw8Rd5MAVaQrFY7YdapaFqeVvraEBrBmB26KzwDqXVxPDHhULV0+E5ZmYnGrfH8rlDThEaksrlcQaa5yl6L9/VZRXYjYQ5bW
+# TEXT kXuSVmmcgf5ISKmylDAVgH54JWT52x/B8itDrd+tyNGtyG2Covu1aOTA5maqukBpzaYDRHQEHlxqaHgPLdo4N32d/1yHIr8oBPpeEX/MjuvhgkAM
+# TEXT LDfctWO6dO1wISfL82Tq/GdbzuKqOyGSYO934FXrdHhzp91RVUyZqlZZUYt98AeDb09EoHqtandpeoJIhqvqCZ6y4WHvlH1QnB727u3YyN14XtdF
+# TEXT jurzGZ8tPx324KA/AH8dDxeqEJ1AvlFbFfdAZ215b6dpFj9XbzDb08t/ffXmi5f/ffUJuvzLZ29+9wf01qJFhiBYXv7t35cvv37z15dP9ZtQDiaQ
+# TEXT pQguaQW6iryzhXPz8osXf7/49OuLT3978fyfF89fXLz4vLv64tM/8fEXry+ev74BSdsVIHf70pTXW+luH9x03ZAmYwii6NoqJdI2FChen5hpujQi
+# TEXT JAkiz3Utx6MBJTY2zShwPTsmEQ2tkBE4OrbruqbvOhGUIWK7tofDhBGQ7ZmYWoxZNnMi27Yj5lIrxiwITcY85mA3xmbsONSNLUYpCyjzophhQLdd
+# TEXT GsayPvm6xY8UOxP1qcnLnVMMGcAXe4Xy8j6krRRnUDkyhnnNOGZsJmpJBfGKbBfJ0gApnYd7ZaAn7ATS9rQ4gYIkHI7qgif7DD6O8UxWm0Z6Ms9F
+# TEXT Db+SJAXWQNQrUcIgTdD9waoS/FhkDXjxnjj7aDk6gqQmBjdmaSKTrBMcoENh4Glalpb9RmXI6PQxZPazK2dX1pRmOj/pdzbO9ADtWR38lGMAfCPn
+# TEXT 3hCZIKP5NLhB2CZsg1gyCKRcpvAkK4pSXRUEU5eStKsVQCxeh2TNqrrqxzyds7Lf1MPK8gKjmjHSxCUFLuTFXmzS2A6w5/qB4xHquwGOrTDxfWI6
+# TEXT iQXUyUmSKKaJH9pArsIkTGzbjByMQaKLg8AO/cSlJIEBQvzAdD2fRK7lh0lkWSaxQERAPddxHQ9+TAZPIQni2DRjIuJStzZZ0/hZOjs4z8mKA+Vw
+# TEXT lAbPsjResSBI2mbLgn7WRiVPLHvCdOyMlSStOAdCGD5WNY6ztJrwSIVQhrcQqDmi85LnEIxydtoMKBXEawkOpWUx67KjZuUQzTjHuH/+QZExVSHF
+# TEXT NC7i4kzRQfMczsUAKZefv7z88vfwhp1hUg9QXQIdW7buxac4bdGMinEq+96Me0dVHnIOx0xbaYspcD1bkii5Cs4OTFdnRlYA0YPIUIxTxt1fIomk
+# TEXT aJpRFz/BJ+wjnM1BP0fpVnoZ0A/42YRCxnDShRIxNdosloe9A9s67B0pXf0bTdZwXO599pEsh2pXaBN+IFEuXq/ipnynrssUUjBou1HUV/IaSQ2G
+# TEXT FPNhOa8n52pXpQ1Uwgui2lrRcXT4Hn1L2zue7vhXbd/dMbf0Dv31dtt3bqtmqMP3qNdECj/BqjK7Ngmz6aw+l1kFApyiYgbhLFh+Op7UssQmRYkY
+# TEXT JpMmwYp5lC/O0vwYtMMVP2Nqmyf5mgGCTgVcVrOzWhbSNStbe1NW8iFSOTDOILvVpaCWshxA7pYPoyOxuHkrOV/ewesGJUAqBwqU9AOBB3MN6JpE
+# TEXT YVBtHSmmsu4Cmhy52KjLKYWj15hpj8NI9eBBER+lEB3VaZ3BThuZMIrWk3V0DPkVcFofbuDLqIGxD8ExDyE9gA2POXuDVw+LOUS9oq9gmiZigEby
+# TEXT CWqUbC9g8qSuZ9Wg34fsMJ0BdSzKcX9DUktTlt0zlDDROv304L0nhjR4mpyrawNUZMKmeICgZ5hNirrgso/WqHJD/KVhGMKDkBts55egM1B2HUE+
+# TEXT RTastcHStgM/7pGmo825rpgb8mlH2gp5K601wWOUBT8P6ly4u3942OcnA/7gkkzSE3Z4aHwMxlT3B/A0fqbtv9U3RLzPweX1hOdRkK4KFA6x9jt/
+# TEXT YyTzjLMKOW6UDDo/WKsZ8zKD3yyn1S/SegIZbfxsI2Z4j7eQGub1h0CiwRd4NoMziPkx7fO6A1uMC3o+WBUhldtdQ8tOL3gTCt/XCkU4bal1bQT1
+# TEXT A/yjKv0f9CfQNfTJ6j7j+hzbzfbr2w9oJIsxMM5qnfQ3UhHQBVBDCbfyP0/56xrGQ/kxVZVTtoezeD7dmjwTlYXP3l1vtmqkSDW3q5FvvvzH5Zef
+# TEXT 3VwmJTNXIS0ptnv559fozatXl3/8StE2cudVg3EFd9bBztQdFXBt0QfFPK9V/9stNgSHULVdFULmBO6eAyvaUkwov1WbzFsqfx/aouPvqXt3sbnT
+# TEXT HVdaQ3fVDX5/78g42rICT0H9JtPeGtn6jn6/wWVm+H3c4d02Gew39GHY1jS+/z0gY8r/Peh3MhrlG3TZfSJuCojOiidFDQ3mfDrF5bnUqMsqN9ub
+# TEXT k3BXZ+M7zMTYTKzYiaFzZmHEfD8OiO05AXUxdR1KiEtpHMeJn2ALBxg68cgxcUT8JAxBy9iNfIdQ+Bea1GckiSlNAo/ZPjRIjuPiKGC2aVmeHycB
+# TEXT AwwvDhzXDqjDV/gW72x8XTLIrR63vT61HN1y160Pv9iBDNn2sPqqxW3vgo0+fPPLBu6V7sWw6+uulLXKoCnQR04MK9mzi7ME5QhooWxxSjZOq3rV
+# TEXT v6NTqJlQUIEYgvl5Y3RgWv/55IsD0wdPwUzwv3otfcPQ4A/RO2WJzw2uqbpA8p5ywC8JlrDsV9C3bi1ddc503bUDytODtxYN/0vFReMVDrh8ehVD
+# TEXT 3CM21hp2hHBeuEnHUsqpWEvlVqS/ZW7wrmFF29Sug7nFEltOyUXdRPM6KJuUoqWzAoHvZmN0qW2Zu20JhtzwklZz/7UmBrvdRVYoyA43bnudsWzu
+# TEXT IbQ1XnMAt29gGgHN4VOd2y4QydFSvtM6+9usg323k831ZN7wqM3/ZKS62OsRKhJhJeBqHAJKcic6duPrrd1aQRvXMSnqI3/DjMtv0hc6oavq7pa9
+# TEXT uh5vb8XbZ60DwzPh8n84xg63IxsAAA==
