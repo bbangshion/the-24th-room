@@ -3,14 +3,14 @@ import { memberIndex } from '../../data/catalog'
 import { memberName } from '../../i18n/records'
 import type { MemberId } from '../../data/model'
 import { L } from '../os/common'
-import { pad, issueMember, issueWeek, editionUrl, fileFor, albumUrl, diaryUrl } from './model'
-import { shots } from './looks'
+import { pad, issueMember, issueWeek, editionUrl, albumUrl, diaryUrl } from './model'
+import { pressShot, useMasters } from './weeklyArt'
 import { Favorite, memberInk, copyFor } from './Favorite'
 import Swatch from './Swatch'
 import './cover.css'
 
-export function coverFor(id: MemberId) {
-  return shots.find((p) => p.members[0] === id)?.image || fileFor(id)
+export function coverFor(id: MemberId, available?: ReadonlySet<string>) {
+  return pressShot(id,0,available).src
 }
 export function Links() {
   return (
@@ -25,12 +25,13 @@ export default function Cover() {
   const week = issueWeek(useToday()),
     id = issueMember(week),
     member = memberIndex.get(id)!
+  const masters = useMasters(id==='S20')
   const [title, subtitle] = copyFor(id)
   return (
     <section className="wrap weShelf" data-testid="wav-weekly">
       <a href={editionUrl(id)} className="weFront" style={memberInk(id)}>
         <span className="weVisual">
-          <Swatch key={id} id={id} src={coverFor(id)} alt="" />
+          <Swatch key={id} id={id} src={coverFor(id,masters)} alt="" />
         </span>
         <span className="weLabel">
           <small>WAV EDITIONS <span>/</span> {pad(week + 1)}</small>

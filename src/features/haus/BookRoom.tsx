@@ -1,13 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { memberIndex } from '../../data/catalog'
-import { currentPortrait } from '../../data/currentPortrait'
+import { Print, PrintGlass, enlarge } from './PrintGlass'
 import { asset } from '../../data/DataSyncService'
 import type { MemberId } from '../../data/model'
 import { memberName } from '../../i18n/records'
 import { L } from '../os/common'
 import { copyFor, Favorite, memberInk } from '../issues/Favorite'
-import { shots } from '../issues/looks'
-import { editionUrl, fileFor, issueDate, issueMember, order, pad } from '../issues/model'
+import { editionUrl, issueDate, issueMember, order, pad } from '../issues/model'
 import { lastPage, annotate, schedule, useBooks, weekFor, type Leaf } from './press'
 import { sound } from './foley'
 import './press.css'
@@ -22,22 +21,13 @@ function ink(id:MemberId) {
   const accent:Record<string,string> = { S21:'#ffacc6', S19:'#debe7e', S20:'#f7aeb3', S12:'#173ebb', S18:'#cff889' }
   return {...memberInk(id), '--slip':accent[id] || 'var(--we-tint)'} as CSSProperties
 }
-function shoot(id:MemberId, photo:number) {
-  const locals = shots.filter(p => p.members[0]===id)
-  const path = fileFor(id).replace('-1-hd', '-' + (photo%3+1) + '-hd')
-  return asset(locals[photo]?.image || (photo===3 && !locals.length ? currentPortrait(id).high : path))
-}
-
-function Print({id, pos}: {id:MemberId; pos:number}) {
-  const [missing,fail] = useState(false)
-  return <img alt={nameFor(id)} src={missing ? asset(fileFor(id)) : shoot(id,pos)}
-    draggable={false} decoding="async" onError={()=>fail(true)}/>
-}
-function Cover({no}: {no:number}) {
+type Zoom=(pos:number,count?:number)=>void
+function Cover({no,zoom}: {no:number;zoom?:Zoom}) {
   const id = issueMember(no)
   return <div className="prCover">
     <div className="prCap"><span>WAV EDITIONS</span><span>Nº {pad(no+1)}</span></div>
-    <div className="prPortrait"><Print id={id} pos={0}/></div>
+    <div className="prPortrait">{zoom?<button className="prEnlarge" aria-label={enlarge(0)} onClick={()=>zoom(0)}>
+      <Print id={id} pos={0}/></button>:<Print id={id} pos={0}/>}</div>
     <div className="prSignature"><i>{titleFor(no)}</i><span>{nameFor(id)} <Favorite id={id}/></span></div>
   </div>
 }
@@ -68,38 +58,51 @@ function Wrap({no, receive}: {no:number; receive:()=>void}) {
     </button>
   </div>
 }
-function Insert({id}: {id:MemberId}) {
+function Insert({id,zoom}: {id:MemberId;zoom:Zoom}) {
   const [turned,flip]=useState(false)
-  const film=id==='S12'
+  if(id==='S12')return <div className="prInsert prColorFilm" data-id={id}>
+    <div className="prFilmHead"><i>{memberIndex.get(id)!.en}</i><small>COLOR FILM</small></div>
+    <div className="prStrip" data-back={turned}>
+      {turned?<div className="prImprint"><Favorite id={id}/><i>{copyFor(id)[0]}</i><small>WAV EDITIONS</small></div>:
+        [0,1,2].map(i=><button key={i} className="prFrame" aria-label={enlarge(i)} onClick={()=>zoom(i,3)}>
+          <Print id={id} pos={i}/>
+        </button>)}
+    </div>
+    <div className="prFilmFoot">
+      <span>{turned?nameFor(id):L('사진을 눌러 확대','Tap a frame to enlarge','タップして拡大')}</span>
+      <button aria-label={L('부록 뒤집기','Flip the insert','付録を裏返す')} aria-pressed={turned} onClick={()=>{
+        flip(!turned);sound('rustle')
+      }}>{turned?L('앞면','Front','表面'):L('뒤집기','Flip','裏面')}</button>
+    </div>
+  </div>
   const label = id==='S21' ? 'BOOKMARK' : id==='S19' ? 'STICKER' : id==='S20' ? 'POSTCARD' :
-    film ? 'NEGATIVE' : id==='S18' ? 'MINI PORTRAIT' : 'PHOTO PRINT'
+    id==='S18' ? 'MINI PORTRAIT' : 'PHOTO PRINT'
   return <div className="prInsert" data-id={id}>
     <small>EXTRA &nbsp; / &nbsp; {label}</small>
     <button className="prGift" aria-label={L('부록 뒤집기','Flip the insert','付録を裏返す')} aria-pressed={turned} onClick={e=>{
       e.stopPropagation(); flip(!turned);sound('rustle')
     }}>
       <span className="prRecto">
-        {id==='S21'||id==='S19'? <Favorite id={id}/> : film?
-          [0,1,2].map(i=><Print key={i} id={id} pos={i}/>) : <Print id={id} pos={0}/>}
-        {!film&&<em>{id==='S20' ? <Favorite id={id}/> : copyFor(id)[0]}</em>}
+        {id==='S21'||id==='S19'? <Favorite id={id}/> : <Print id={id} pos={0}/>}
+        <em>{id==='S20' ? <Favorite id={id}/> : copyFor(id)[0]}</em>
       </span>
       <span className="prVerso"><Favorite id={id}/><b>{memberIndex.get(id)!.en}</b></span>
     </button>
     <span>{L('눌러서 뒤집기', 'Tap to turn over', 'タップして裏返す')}</span>
   </div>
 }
-function Page({no, index}: {no:number;index:number}) {
+function Page({no, index,zoom}: {no:number;index:number;zoom:Zoom}) {
   const id=issueMember(no), member=memberIndex.get(id)!, [title,caption]=copyFor(id)
-  if(index===0) return <Cover no={no}/>
+  if(index===0) return <Cover no={no} zoom={zoom}/>
   if(index===1) return <div className="prEssay">
     <div className="prCap"><span>FROM A WAV</span><span>01</span></div>
     <div><i>{title}</i><p>{caption}</p></div>
     <div><b>{nameFor(id)} <Favorite id={id}/></b><small>{member.en.toUpperCase()}</small></div>
   </div>
-  if(index===4) return <Insert id={id}/>
+  if(index===4) return <Insert id={id} zoom={zoom}/>
   if(index===6) return <div className="prColophon">
     <div className="prCap"><span>CONTACT SHEET</span><span>06</span></div>
-    <div className="prContact">{[0,1,2].map(i=><div key={i}><Print id={id} pos={i}/><small>{pad(i+1)}</small></div>)}</div>
+    <div className="prContact">{[0,1,2].map(i=><div key={i}><button className="prEnlarge" aria-label={enlarge(i)} onClick={()=>zoom(i,3)}><Print id={id} pos={i}/></button><small>{pad(i+1)}</small></div>)}</div>
     <div className="prCredit"><i>{member.en}</i><span>{nameFor(id)}</span></div>
     <a href={editionUrl(id)}>{L('화보와 출처 보기','Photo credits & archive','画報と出典を見る')}</a>
   </div>
@@ -107,8 +110,9 @@ function Page({no, index}: {no:number;index:number}) {
     <div className="prCap"><span>THE 24TH HAUS</span><span>{issueDate(no)}</span></div>
     <i>{title}</i><div><span className="prCode"/><small>WAV EDITIONS &nbsp; / &nbsp; {pad(no+1)}</small></div>
   </div>
+  const pos=index===2?1:index===3?2:3
   return <div className="prPlate">
-    <Print id={id} pos={index===2?1:index===3?2:3}/>
+    <button className="prEnlarge" aria-label={enlarge(pos)} onClick={()=>zoom(pos)}><Print id={id} pos={pos}/></button>
     <div className="prCap"><span>{member.en.toUpperCase()}</span><span>{pad(index)}</span></div>
   </div>
 }
@@ -161,6 +165,7 @@ export default function BookRoom({today,panel,member,issue,close,monthly}:Props)
   const id=issueMember(no), {file,temporary}=useBooks(), book=file[no]
   const [library,browse]=useState(panel==='shelf')
   const [page,move]=useState(book?.page ?? 0)
+  const [loupe,inspect]=useState<{start:number;count:number}>()
   const [wide,resize]=useState(spreads)
   const [tools,menu]=useState(false)
   const [direction,turn]=useState('open')
@@ -247,7 +252,7 @@ export default function BookRoom({today,panel,member,issue,close,monthly}:Props)
             data-wide={String(pair)}>
             {visible.map(n=><div className="prPage" data-leaf={n} key={n}
               onClick={()=>{ if(!tools&&page!==n) {move(n); if(!preview)annotate(no,today,{page:n})} }}>
-              <Page index={n} no={no}/>
+              <Page index={n} no={no} zoom={(start,count=4)=>inspect({start,count})}/>
               <button className="prRibbon" aria-label={L('책갈피','Bookmark','しおり')+' '+pad(n+1)}
                 aria-pressed={tag(n)} onClick={ev=>{ev.stopPropagation();move(n);flag(n)}}>
                 {tag(n)? <Favorite id={id} decorative/> : '+'}
@@ -292,5 +297,6 @@ export default function BookRoom({today,panel,member,issue,close,monthly}:Props)
           </div>
         </div>}
       </>}
+    {loupe&&<PrintGlass {...loupe} id={id} close={()=>inspect(undefined)}/>}
   </dialog>
 }

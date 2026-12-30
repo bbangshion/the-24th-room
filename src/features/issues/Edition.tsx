@@ -12,6 +12,7 @@ import { Links, coverFor } from './Cover'
 import Swatch from './Swatch'
 import { Favorite, memberInk, copyFor } from './Favorite'
 import { shots } from './looks'
+import { masterFor, pressShot, useMasters } from './weeklyArt'
 import { pad, issueMember, issueWeek, issueDate, editionUrl, albumUrl, uniquePhotos } from './model'
 import './issues.css'
 
@@ -107,10 +108,19 @@ function Spread({ id, number }: { id: MemberId; number?: number }) {
   const [mode, select] = useState('all'),
     [size, more] = useState(8),
     [film, choose] = useState('signal')
+  const masters = useMasters()
   const [title, line] = copyFor(id)
-  const { all, special, eraNames, cover } = useMemo(() => {
-    const library = portraitsFor(person, latest)
-    const source = shots.filter((x) => x.members[0] === id)
+  const { all, special, eraNames, cover, previews } = useMemo(() => {
+    const previews=new Map<string,string>()
+    const library = portraitsFor(person, latest).map(p => {
+      const high=masterFor(p.id.replace(/^exhibit-/,''),masters)
+      return high ? {...p,high} : p
+    })
+    const source = shots.filter((x) => x.members[0] === id).map((p,i)=>{
+      const art=pressShot(id,i,masters)
+      if(art.src!==p.image)previews.set(p.id,art.src)
+      return art.full===p.image ? p : {...p,high:art.full}
+    })
     const special = id === 'S12' ? library.filter((x) => x.edition === 'concept') : source
     const cover = source[0] || library.find((x) => x.edition === 'concept') || library[0]
     const all = uniquePhotos([
@@ -120,8 +130,8 @@ function Spread({ id, number }: { id: MemberId; number?: number }) {
       ...archive.value.photos.filter((p) => p.members.length === 1 && p.members[0] === id),
     ])
     const eraNames = Array.from(new Set(all.map((p) => p.era).filter((v): v is string => !!v))).sort()
-    return { all, special, eraNames, cover }
-  }, [archive.value, latest, id, person])
+    return { all, special, eraNames, cover, previews }
+  }, [archive.value, latest, id, person, masters])
   const matches = mode === 'look' ? special : mode === 'all' ? all : all.filter((p) => p.era === mode)
   const look =
     id === 'S21'
@@ -156,7 +166,7 @@ function Spread({ id, number }: { id: MemberId; number?: number }) {
           aria-label={L('표지 크게 보기', 'View cover', '表紙を拡大')}
           onClick={() => show(cover)}
         >
-          <Swatch id={id} src={coverFor(id)} alt={name} />
+          <Swatch id={id} src={coverFor(id,masters)} alt={name} />
         </button>
         <header>
           <div className="weDateline">
@@ -225,8 +235,8 @@ function Spread({ id, number }: { id: MemberId; number?: number }) {
             <button key={p.id} onClick={() => show(p)} aria-label={recordText(p.title)}>
               <LazyImage
                 as="span"
-                src={p.image}
-                backup={p.high || p.original}
+                src={previews.get(p.id) || p.image}
+                backup={previews.has(p.id) ? p.image : p.high || p.original}
                 label={name}
                 alt={recordText(p.title)}
                 aspect="4 / 5"

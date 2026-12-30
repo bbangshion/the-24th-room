@@ -33,10 +33,10 @@ dialog.prDesk {
 .prPage,.prCopy { position:relative; aspect-ratio: .7; width:100%; container-type:inline-size; color:var(--pr-ink); background:var(--pr-cream); font:500 1rem/1.45 var(--sans) }
 .prPage { min-width:0; box-shadow:0 1px #91877b,0 2px #eadfcc,0 3px #ada594,0 4px #e0cfb5,0 5px #9d8873,0 6px #decfb7; isolation:isolate }
 .prPage::after,.prCopy::after { content:''; position:absolute; inset:0; pointer-events:none; z-index:3;
- background:repeating-linear-gradient(113deg,#ffffff05 0 1px,#231b1303 1px 2px),linear-gradient(122deg,transparent 24%,#fff1 38%,transparent 56%),linear-gradient(var(--fold,90deg),#0003,#42271a0d 2%,#fff1 5%,transparent 10%,transparent 99%,#291b1324) }
+ background:linear-gradient(var(--fold,90deg),#0002,transparent 3%,transparent 99%,#291b1324) }
 .prVolume[data-wide=true] .prPage:first-child { --fold:270deg }
 .prPage>*:first-child,.prCopy>div { position:absolute; inset:0; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; padding:7cqw; font:520 4cqw/1.5 var(--sans) }
-.prDesk .prPage img,.prCopy img { width:100%; height:100%; object-fit:cover; display:block; object-position:50% 29%; user-select:none; -webkit-user-drag:none }
+.prDesk .prPage img,.prCopy img { width:100%; height:100%; object-fit:contain; display:block; object-position:center; user-select:none; -webkit-user-drag:none }
 .prCap,.prDesk .prPage small,.prCopy small { font:650 2.7cqw/1.26 var(--sans); letter-spacing:.13em; color:inherit }
 .prCap { display:flex; justify-content:space-between; width:100%; align-items:center }
 .prDesk .prCap { padding-right:8cqw }
@@ -54,9 +54,6 @@ dialog.prDesk {
 .prEssay>div:nth-child(2)::before { display:block; content:''; height:1cqw; width:16cqw; margin-bottom:9cqw; background:var(--we-tint) }
 .prPlate { gap:5cqw }
 .prDesk .prPlate img { min-height:0; object-fit:contain }
-.prDesk [data-leaf="3"] .prPlate { padding:0; background:var(--pr-color) }
-.prDesk [data-leaf="3"] .prPlate img { object-fit:cover }
-.prDesk [data-leaf="3"] .prCap { position:absolute; bottom:0; padding:14cqw 6cqw 5cqw; background:linear-gradient(transparent,#0008); color:white }
 .prInsert { align-items:center; background:linear-gradient(141deg,var(--pr-color),var(--pr-cream)) }
 .prInsert>span { font-size:3.25cqw }
 .prDesk .prGift,.prDesk .prGift[aria-pressed],.prDesk .prGift:not(:disabled):hover {
@@ -66,7 +63,7 @@ dialog.prDesk {
 .prGift>span { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:4cqw; padding:3cqw; backface-visibility:hidden; background:#fffcf6; box-shadow:-1cqw 3cqw 5cqw #33170f40,.2cqw .3cqw #76503e4f; border-radius:1cqw }
 .prGift .prVerso { transform:rotateY(180deg); font:italic 6cqw/1 var(--pr-font); background:linear-gradient(120deg,#fff8ed,var(--slip)) }
 .prGift .weFavorite { font-size:12cqw; line-height:1.25 }
-.prDesk .prRecto img { min-height:0; object-fit:cover }
+.prDesk .prRecto img { min-height:0; object-fit:contain }
 .prGift em { font:italic 5.8cqw/1 var(--pr-font); padding-bottom:1.2cqw }
 .prDesk [data-id="S21"] .prGift { width:31%; aspect-ratio:.285 }
 .prDesk [data-id="S21"] .prRecto { background:linear-gradient(160deg,#fffdf9,var(--slip)); justify-content:space-between; padding-block:7cqw; border-radius:15cqw 15cqw .8cqw .8cqw }
@@ -77,9 +74,6 @@ dialog.prDesk {
 .prDesk [data-id="S20"] .prGift { width:90%; aspect-ratio:1.36 }
 .prDesk [data-id="S20"] .prRecto { flex-direction:row; background:#fff8eb }
 .prDesk [data-id="S20"] .prRecto img { width:66% }
-.prDesk [data-id="S12"] .prGift { width:52%; aspect-ratio:.44 }
-.prDesk [data-id="S12"] .prRecto { gap:2cqw; background:#13141d; padding:2cqw 3cqw; border-inline:1.8cqw dashed #e2d5c4 }
-.prDesk [data-id="S12"] .prRecto img { filter:invert(1) sepia(.44) hue-rotate(182deg) }
 .prDesk [data-id="S18"] .prGift { width:54%; aspect-ratio:.64 }
 .prDesk [data-id="S18"] .prRecto { border-radius:3cqw; background:var(--slip) }
 .prContact { display:flex; gap:1.5cqw; margin-top:18cqw }
@@ -168,3 +162,71 @@ dialog.prDesk {
 .prDesk [data-book],.prDesk .prWood .prSpine { --pr-color:color-mix(in srgb,var(--we-tint) 50%,var(--pr-cream)); }
 .prDesk .prPlate img { flex:1; }
 .prDesk .prGift[aria-pressed=true]:hover { transform:perspective(1000px) rotate(4deg) rotateY(180deg); }
+
+/* Positive prints. Only paper edges have shading. No color processing over the artwork. */
+.prDesk .prPortrait { background:transparent; display:grid; grid-template-rows:minmax(0,1fr); align-items:center }
+.prDesk .prEnlarge,.prDesk .prEnlarge:not(:disabled):hover {
+  min-height:0; height:100%; width:100%; min-width:0; display:block; border:none; background:none;
+  padding:0; border-radius:0; cursor:zoom-in; overflow:hidden; color:inherit
+}
+.prDesk .prPlate .prEnlarge { flex:1 1 0; height:0 }
+.prDesk .prPage .prEnlarge img,.prDesk .prCopy .prPortrait img { object-fit:contain; object-position:center }
+.prDesk .prPlate .prCap { padding-right:0 }
+.prDesk .prPage>.prColorFilm {
+  display:grid; grid-template-rows:10cqw minmax(0,1fr) 12cqw; grid-template-columns:minmax(0,1fr);
+  align-items:center; justify-items:center; padding:4cqw 6cqw 4.5cqw;
+  background:linear-gradient(138deg,#dadcf4,#efedf3 57%,#f9f4eb);
+  color:#252538;
+}
+.prFilmHead,.prFilmFoot { width:100%; display:flex; align-items:center; justify-content:space-between }
+.prDesk .prFilmHead { padding-right:12cqw }
+.prDesk .prFilmHead i { font-size:8cqw }
+.prDesk .prFilmHead small { font-size:2.65cqw; letter-spacing:.2em }
+.prDesk .prStrip {
+  width:62cqw; padding:1.8cqw 4.6cqw; display:grid; gap:1.1cqw; grid-template-columns:minmax(0,1fr);
+  grid-template-rows:repeat(3,minmax(0,1fr)); height:111.5cqw; position:relative; background:#191a24;
+  box-shadow:0 2cqw 4cqw #18112326,0 .2cqw .6cqw #28223c3b; border-radius:1cqw;
+}
+.prStrip::before,.prStrip::after {
+  content:''; position:absolute; inset:2.6cqw auto 2.6cqw 1.15cqw; width:2.2cqw; opacity:.95;
+  background:repeating-linear-gradient(180deg,#efece9 0 2.64cqw,transparent 2.64cqw 4.5cqw)
+}
+.prStrip::after { left:auto; right:1.15cqw }
+.prDesk .prStrip .prFrame {
+  padding:0; border:0; height:100%; width:100%; min-width:0; min-height:0; border-radius:.25cqw;
+  cursor:zoom-in; overflow:hidden; display:block;
+}
+.prDesk .prPage .prFrame img { object-fit:contain; object-position:center }
+.prDesk .prStrip[data-back=true] { background:#27283c; color:#fffbf1 }
+.prImprint { grid-row:1/-1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6cqw; text-align:center }
+.prImprint .weFavorite { font-size:10cqw }
+.prDesk .prImprint i { font-size:8cqw }
+.prFilmFoot { font:530 3.45cqw/1.3 var(--sans); margin-top:3cqw }
+.prDesk .prFilmFoot button,.prDesk .prFilmFoot button[aria-pressed=true],.prDesk .prFilmFoot button:not(:disabled):hover {
+  background:#ffffff52; color:#27283b; border:1px solid #25234142; border-radius:10cqw; padding:1.5cqw 4cqw;
+  min-height:9.8cqw; font-size:3.4cqw
+}
+.prDesk .prGlass[open] {
+  position:fixed; inset:0; height:100dvh; max-height:none; width:100%; max-width:none; margin:0;
+  border:none; background:#111114; color:#faf8f4; overscroll-behavior:contain; overflow:hidden;
+  padding:max(10px,env(safe-area-inset-top)) 0 max(10px,env(safe-area-inset-bottom)); display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto; grid-template-columns:minmax(0,1fr); gap:8px;
+  font:500 14px/1.3 var(--sans); font-variant-numeric:tabular-nums
+}
+.prGlassBar { width:min(100%,740px); padding-inline:max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right)); display:flex; margin:auto; align-items:center; justify-content:space-between }
+.prGlassBar small { margin-left:14px; color:#cfcad4; letter-spacing:.08em; font-size:12px }
+.prDesk .prGlass .prGlassBar button { color:#f4f0ee; padding:6px 10px; min-width:42px; min-height:44px }
+.prGlassBar>div { display:flex; gap:4px }
+.prDesk .prGlass .prGlassBar button[aria-pressed=true] { color:#171520; background:#e4dff7 }
+.prGlassFoot output { display:block; margin:0 0 9px; color:#d6d2df; font:480 12px/1.3 var(--sans); letter-spacing:.12em; text-align:center; min-height:1.3em }
+.prDesk .prGlass .prFocus { overflow:hidden; touch-action:none; user-select:none; cursor:grab; position:relative }
+.prFocus:active { cursor:grabbing }
+.prFocus>div { width:100%; height:100%; display:grid; place-items:center; grid-template: minmax(0,1fr) / minmax(0,1fr) }
+.prDesk .prGlass .prFocus img { width:100%; height:100%; object-fit:contain; display:block; pointer-events:none; max-width:none; max-height:none }
+.prDesk .prNoPhoto { display:grid; place-items:center; color:inherit; font-size:12px }
+.prStrip .prNoPhoto { color:white }
+@media (max-height:480px) {
+  .prDesk .prGlass[open] { padding-block:2px; gap:2px }
+  .prGlassFoot output { position:absolute; top:15px; right:25%; pointer-events:none }
+}
+

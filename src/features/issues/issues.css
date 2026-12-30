@@ -252,10 +252,8 @@
 .wePhotos :is(img, .image-frame img) {
   height: 100%;
   width: 100%;
-  object-fit: cover;
-}
-.wePhotos.weCards .image-frame img {
   object-fit: contain;
+  object-position: center;
 }
 .wePhotos button > span:last-child {
   display: block;
@@ -584,11 +582,12 @@
   .weEdition .weHero { grid-template-columns: minmax(0, 1fr); }
   .weHero .weArt { overflow: hidden; }
   .weHero img {
-    aspect-ratio: 4 / 5;
+    width: 100%;
+    height: auto;
     max-height: 55vh;
     max-height: max(260px, 55svh);
-    object-fit: cover;
-    object-position: 50% 30%;
+    object-fit: contain;
+    object-position: center;
   }
   .weHero header {
     padding: 14px 24px 28px;

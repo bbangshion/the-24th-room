@@ -1,3 +1,4 @@
+import {cacheWeekly} from './lib/weekly1641.mjs'
 import {monthly164} from './lib/monthly164.mjs'
 import {connectPrints,corroborate,audit162,cachePrints} from './lib/complete162.mjs'
 import {growMedia} from './lib/mediaGrowth.mjs'
@@ -356,6 +357,8 @@ if (verifyOnly) {
   const castReport=await refreshDescriptions(videos.items,core.members,day,{old:oldVideo.items,rss:descriptions,key:youtubeKey})
   const linked=connectPrints(archive.photos)
   if(!fixture)await cachePrints()
+  if(!fixture)try{await cacheWeekly(resolve(disk,'public'))}
+  catch{console.warn('Weekly originals unavailable, retaining the exhibition prints')}
   if(!fixture)try{
     await monthly164({archive,day,root:resolve(disk,'public'),seconds:210})
   }catch{console.warn('Monthly photo edition deferred. Keeping the previous issue.')}
