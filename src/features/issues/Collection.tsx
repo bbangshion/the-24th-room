@@ -9,7 +9,7 @@ import { HolographicObjektCard } from '../hologram/HolographicObjektCard'
 import { ObjektModal } from '../objekt/ObjektCards'
 import { L } from '../os/common'
 import { Links } from './Cover'
-import { afterFlip, pad, seriesFor } from './model'
+import { afterFlip, pad, pocketsPerPage, seriesFor, seriesStartPage } from './model'
 import './issues.css'
 type Mode = 'all' | 'owned' | 'missing' | 'series'
 type Pocket = { item?: Objekt; id?: MemberId }
@@ -23,12 +23,13 @@ export default function Collection({ query }: { query: URLSearchParams }) {
     mode: (query.has('edition') ? 'series' : 'all') as Mode,
   }))
   const wav = useWav()
-  const [page, go] = useState(0),
+  // Follow the arriving catalogue only until the reader chooses a page.
+  const [page, go] = useState<number | null>(null),
     [open, show] = useState<Objekt>(),
     [back, reverse] = useState(false)
   const start = useRef<[number, number] | undefined>(undefined)
   const set = (diff: Partial<typeof filter>) => {
-    go(0)
+    go(null)
     change({ ...filter, ...diff })
   }
   const seasons = useMemo(() => Array.from(new Set(items.map((c) => c.season))), [items])
@@ -63,8 +64,15 @@ export default function Collection({ query }: { query: URLSearchParams }) {
       .filter((c) => mode === 'all' || !!wav.owned[c.id] === (mode === 'owned'))
       .map((item) => ({ item }))
   }, [seed, selected, wav.owned, mode, items])
-  const max = Math.max(1, Math.ceil(rows.length / 6)),
-    at = Math.min(page, max - 1)
+  const preferred = filter.member
+    ? (filter.member as MemberId)
+    : source && source.id === query.get('edition') && source.members.length === 1
+      ? source.members[0]
+      : undefined
+  const landing = mode === 'series' ? seriesStartPage(rows, preferred) : 0
+  const max = Math.max(1, Math.ceil(rows.length / pocketsPerPage)),
+    at = Math.min(page ?? landing, max - 1)
+  const visible = rows.slice(at * pocketsPerPage, (at + 1) * pocketsPerPage)
   const flip = (dir: number) => {
     reverse(dir < 0)
     go(afterFlip(at, max, dir))
@@ -191,7 +199,7 @@ export default function Collection({ query }: { query: URLSearchParams }) {
                   className={'wePockets' + (back ? ' reverse' : '')}
                   key={[at, mode, season, seed?.id, filter.member].join(':')}
                 >
-                  {rows.slice(at * 6, at * 6 + 6).map(({ item: c, id }) => {
+                  {visible.map(({ item: c, id }) => {
                     if (!c)
                       return (
                         <span className="weBlank" key={id}>
@@ -204,6 +212,8 @@ export default function Collection({ query }: { query: URLSearchParams }) {
                       <button
                         type="button"
                         className="wePocket"
+                        data-objekt={c.id}
+                        data-member={id}
                         key={c.id}
                         onClick={() => show(c)}
                         aria-label={c.title}
@@ -248,6 +258,17 @@ export default function Collection({ query }: { query: URLSearchParams }) {
                   {L('다음', 'Next', '次へ')}
                 </button>
               </div>
+              {mode === 'series' && at !== landing && !visible.some((slot) => slot.item) && (
+                <div className="weRow">
+                  <button type="button" onClick={() => flip(landing - at)}>
+                    {L(
+                      `카드가 있는 ${landing + 1}쪽으로`,
+                      `Show cards on page ${landing + 1}`,
+                      `カードのある${landing + 1}ページへ`,
+                    )}
+                  </button>
+                </div>
+              )}
             </>
           ) : (
             <p className="weEmpty">

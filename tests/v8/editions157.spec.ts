@@ -4,6 +4,7 @@ import {
   issueWeek,
   issueMember,
   seriesFor,
+  seriesStartPage,
   afterFlip,
   uniquePhotos,
 } from '../../src/features/issues/model'
@@ -11,7 +12,7 @@ import { pairAt, timeAt } from '../../src/features/issues/angles'
 import { forward } from '../../src/features/haus/concertQueue'
 import { shots } from '../../src/features/issues/looks'
 import catalog from '../../src/features/haus/andless.json'
-import type { Objekt } from '../../src/data/model'
+import type { MemberId, Objekt } from '../../src/data/model'
 describe('Weekly editions, album, camera pairs', () => {
   it('rotates at Monday in the KST calendar without duplicating a member', () => {
     expect(issueWeek('2027-01-03')).toBe(0)
@@ -44,6 +45,26 @@ describe('Weekly editions, album, camera pairs', () => {
         item,
       ).size,
     ).toBe(1)
+  })
+  it('opens the selected or first registered slot without assuming S01–S06 exist', () => {
+    const all = Array.from({ length: 24 }, (_, i) => {
+      const id: MemberId = `S${String(i + 1).padStart(2, '0')}`
+      const item: Objekt = {
+        id, members: [id], season: 'Divine02', serial: '323Z', klass: 'Double',
+        kind: 'objekt', title: id, source: 'https://example.org',
+      }
+      return { id, item }
+    })
+    const partial = all.map((slot, i) => (i < 18 ? { id: slot.id } : slot))
+    expect(seriesStartPage(partial)).toBe(3)
+    expect(seriesStartPage(partial, 'S01')).toBe(3)
+    expect(seriesStartPage(partial, 'S21')).toBe(3)
+    expect(seriesStartPage(all)).toBe(0)
+    for (const [i, slot] of all.entries()) {
+      expect(seriesStartPage(all, slot.id)).toBe(Math.floor(i / 6))
+    }
+    expect(seriesStartPage([])).toBe(0)
+    expect(seriesStartPage(all.map(({ id }) => ({ id })))).toBe(0)
   })
   it('only matches different cameras at the same performance', () => {
     const pairs = new Set()

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { gzipSync } from 'node:zlib'
 const button = (p: Page, name: string) => p.getByRole('button', { name, exact: true }).first()
 test.beforeEach(async ({ page: p }) => {
   await p.addInitScript(() => localStorage.setItem('24th.opened.4', '1'))
@@ -18,24 +19,76 @@ test('weekly cover, verified cuts, album leaves and private provenance', async (
   await expect(p.locator('.wePhotos').first().locator('button')).toHaveCount(3)
   await p.locator('.weHero a[href*="collection"]').click()
   const leaf = p.getByTestId('we-album')
+  // Keep the page-turn exercise on an established season even during a new season's first drop.
+  const season = p.getByRole('combobox', { name: '시즌', exact: true })
+  await season.selectOption('Divine02')
   await expect(leaf.locator('.wePocket')).toHaveCount(6)
   await button(p, '다음').click()
   await expect(p.locator('.wePager select')).toHaveValue('1')
   await button(p, '이전').click()
   await button(p, '24인 배열').click()
   await expect(p.locator('.wePager option')).toHaveCount(4)
-  await leaf.locator('.wePocket').first().click()
+  await expect(p.locator('.wePager select')).toHaveValue('3')
+  const memberCard = leaf.locator('.wePocket[data-member="S21"]')
+  await expect(memberCard).toBeVisible()
+  const edition = await memberCard.getAttribute('data-objekt')
+  expect(edition).toBeTruthy()
+  await memberCard.click()
   await p.locator('.weNote summary').click()
   await p.locator('.weNote textarea').fill('PERSONAL-TEST-157')
   await button(p, '기록 저장').click()
   await expect(p.locator('.weNote [role=status]')).toContainText('저장')
   await p.keyboard.press('Escape')
   await p.reload()
+  await season.selectOption('Divine02')
   await expect(p.getByTestId('we-album').locator('.wePocket')).toHaveCount(6)
   await button(p, '24인 배열').click()
-  await leaf.locator('.wePocket').first().click()
+  await expect(memberCard).toHaveAttribute('data-objekt', edition!)
+  await memberCard.click()
   await p.locator('.weNote summary').click()
   await expect(p.locator('.weNote textarea')).toHaveValue('PERSONAL-TEST-157')
+})
+test('partial releases keep empty slots and open the right page for each series and deep link', async ({
+  page: p, context,
+}) => {
+  const cards = (serial: string, numbers: number[]) => numbers.map((n) => {
+    const member = 'S' + String(n).padStart(2, '0')
+    return {
+      id: 'release-' + serial + '-' + member, title: member + ' ' + serial, kind: 'objekt',
+      season: 'TestDrop', klass: 'Double', serial, members: [member], source: 'https://example.org/',
+    }
+  })
+  const feed = JSON.stringify({
+    schema: 1, photos: [],
+    objekts: [...cards('323Z', [19, 20, 21, 22, 23, 24]), ...cards('324Z', [8, 21])],
+  })
+  await context.route((u) => /\/data\/archive\.json(?:\.gz)?$/.test(u.pathname), (route) =>
+    route.fulfill(route.request().url().endsWith('.gz')
+      ? { contentType: 'application/gzip', body: gzipSync(feed) }
+      : { contentType: 'application/json', body: feed }))
+  await p.goto('/#/home/collection')
+  await expect(p.locator('.weCollection progress')).toHaveAttribute('max', '8')
+  const leaf = p.getByTestId('we-album')
+  const pager = p.locator('.wePager select')
+  const series = p.getByRole('combobox', { name: '시리즈', exact: true })
+  await button(p, '24인 배열').click()
+  await expect(pager).toHaveValue('3')
+  await expect(leaf.locator('.wePocket')).toHaveCount(6)
+  await expect(leaf.locator('.wePocket').first()).toHaveAttribute('data-member', 'S19')
+  await pager.selectOption('0')
+  await expect(leaf.locator('.weBlank')).toHaveCount(6)
+  await expect(leaf.locator('.wePocket')).toHaveCount(0)
+  await button(p, '카드가 있는 4쪽으로').click()
+  await expect(pager).toHaveValue('3')
+  await series.selectOption('324Z/Double')
+  await expect(pager).toHaveValue('1')
+  await expect(leaf.locator('.wePocket')).toHaveAttribute('data-member', 'S08')
+  await expect(leaf.locator('.weBlank')).toHaveCount(5)
+  await p.goto('/#/home/collection?edition=release-324Z-S21')
+  await expect(pager).toHaveValue('3')
+  await expect(leaf.locator('.wePocket')).toHaveAttribute('data-objekt', 'release-324Z-S21')
+  await leaf.locator('.wePocket').click()
+  await expect(p.locator('.weNote summary')).toBeVisible()
 })
 test('local diary persists an uploaded image, edits and deletes it without network storage', async ({
   page: p,

@@ -14,6 +14,13 @@ export const editionUrl = (member: MemberId) => '#/home/editions?member=' + memb
 export const albumUrl = (member?: MemberId) => '#/home/collection' + (member ? '?member=' + member : '')
 export const diaryUrl = '#/my/memories'
 export const pad = (n: number) => String(n).padStart(2, '0')
+export const pocketsPerPage = 6
+// Partial releases keep the same 24 numbered slots. Never move a card to fill a gap.
+export function seriesStartPage(slots: readonly { id?: MemberId; item?: Objekt }[], member?: MemberId) {
+  const target = member ? slots.findIndex((slot) => slot.id === member && !!slot.item) : -1
+  const index = target >= 0 ? target : slots.findIndex((slot) => !!slot.item)
+  return Math.floor(Math.max(0, index) / pocketsPerPage)
+}
 export function seriesFor(rows: Objekt[], item: Objekt) {
   const slots = new Map<MemberId, Objekt>()
   for (const o of rows)
