@@ -1,3 +1,5 @@
+import {phonePlates} from '../lib/phone166.mjs'
+import {publishWorker} from '../shell166.mjs'
 import {measure} from '../lib/review145.mjs'
 import fs from 'node:fs'
 import sharp from 'sharp'
@@ -86,3 +88,7 @@ for(const item of read('dist/data/latest.json').events.filter(e=>e.type==='tour'
 fs.writeFileSync(output+'lens.json',JSON.stringify(lens))
 fs.writeFileSync('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(u=>'<url><loc>'+escape(u)+'</loc></url>').join('')+'</urlset>')
 console.log('WAV OS · public URLs',urls.length,'· visual search',lens.length,'· MV readings',mv.length)
+
+// The final HTML includes shared metadata added above.
+await phonePlates()
+await publishWorker()

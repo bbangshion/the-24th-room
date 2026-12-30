@@ -31,7 +31,10 @@ export function normalizeDiscovery(response, now = new Date(), limit = maxPosts)
     const kind=classify(row?.media_type)
     const date=typeof row?.timestamp==='string' ? new Date(row.timestamp) : new Date(NaN)
     if (!link || !kind || !Number.isFinite(+date) || +date>+now+3600_000) throw new Error('DISCOVERY_POST')
-    const assets=kind==='carousel' && Array.isArray(row.children?.data) && row.children.data.length && row.children.data.every(child=>toAsset(child))
+    const children=Array.isArray(row.children?.data)?row.children.data:[]
+    const ids=children.map(c=>c?.id).filter(Boolean)
+    const assets=kind==='carousel' && children.length && children.length<=20 && !row.children.paging?.next &&
+      new Set(ids).size===ids.length && children.every(child=>toAsset(child))
       ? row.children.data.slice(0,20).map(toAsset).filter(Boolean)
       : [toAsset(kind==='carousel'?{...row,media_type:'IMAGE'}:row)].filter(Boolean)
     return {id:link.id,permalink:link.url,day:instagramDay(date),timestamp:date.toISOString(),kind,source:'meta',
@@ -50,7 +53,7 @@ function nearRateLimit(headers){
   } catch { return false }
 }
 
-export async function fetchDiscoveryPage({token,owner,version='v27.0',fetcher=fetch,now,history=false,expanded=false,after,signal}){
+export async function fetchDiscoveryPage({token,owner,version='v27.0',fetcher=fetch,now,history=false,expanded=false,after,signal,repairRecent=false,budget}){
   if (!/^\d{5,32}$/.test(owner) || !/^v\d{1,3}\.0$/.test(version) || !token) throw new Error('DISCOVERY_CONFIGURATION')
   if (after!==undefined && !cursorToken.test(after)) throw new Error('DISCOVERY_CURSOR')
   let limit=history?(expanded?40:historyPageSize):maxPosts
@@ -66,34 +69,41 @@ export async function fetchDiscoveryPage({token,owner,version='v27.0',fetcher=fe
     if (response.ok && !json.error) return {json,nearLimit:nearRateLimit(response.headers)}
     return {error:Number(json?.error?.code)||response.status}
   }
+  let reduced=false
   let result=await request(history && !expanded?previewFields:richFields)
   if (history && expanded && (result.error===1 || result.error===100)) {
     limit=16
     result=await request(richFields)
-    if (result.error===100) result=await request(previewFields)
+    if (result.error===100) { reduced=true;result=await request(previewFields) }
   }
-  if (result.error===100) result=await request(baseFields)
+  if (result.error===100) { reduced=true;result=await request(baseFields) }
   if (result.error) throw new Error('META_' + result.error)
-  // When a large expansion only returns covers, retry with a compact projection once.
-  // Keep the original cursor. A shifted page or a rate limit cannot overwrite good items.
+  // Ask the same account for one smaller projection. Match by parent ID,
+  // canonical link and existing child prefix, never by row position.
   const items=result.json?.business_discovery?.media?.data
-  if (history && expanded && !result.nearLimit && Array.isArray(items) &&
-       items.some(r=>r?.media_type==='CAROUSEL_ALBUM'&&(!r.children?.data?.length||r.children.data.some(child=>!toAsset(child))))){
+  const usable=c=>{
+    const a=toAsset(c)
+    return !!a && !!availableInstagramAsset(a.original,+(now??new Date()))
+  }
+  const needs=r=>r?.media_type==='CAROUSEL_ALBUM' && r.id && instagramPermalink(r.permalink)
+    && (!Array.isArray(r.children?.data)||r.children.data.length<2||r.children.paging?.next||r.children.data.some(c=>!usable(c)))
+  if (((history&&expanded)||(repairRecent&&!reduced)) && !result.nearLimit && (!budget||budget.left>0)
+      && Array.isArray(items) && items.some(needs)) {
+    if(budget)budget.left--
     try{
       const compact=await request('id,permalink,children.limit(20){id,media_type,media_url}')
-      if([4,17,32,613,429,80000,80004].includes(compact.error))result.nearLimit=true
+      if(compact.nearLimit||[4,17,32,613,429,80000,80004].includes(compact.error))result.nearLimit=true
       const account=compact.json?.business_discovery, rows=account?.media?.data
-      if(compact.nearLimit)result.nearLimit=true
-      if(account?.username?.toLowerCase()===instagramAccount && Array.isArray(rows) && rows.length===items.length &&
-         rows.every((r,i)=>r?.id && items[i]?.id===r.id && items[i].permalink===r.permalink)){
-        rows.forEach((r,i)=>{
-          const data=r.children?.data, current=items[i].children?.data
-          if(items[i].media_type==='CAROUSEL_ALBUM' && Array.isArray(data) && data.length>=2 && data.length<=20 &&
-             data.every(c=>toAsset(c)) && (!current?.length || current.length===data.length&&
-             data.every((c,j)=>!!c.id&&c.id===current[j].id))){
-            items[i].children={data:data.map((c,j)=>toAsset(current?.[j])?current[j]:c)}
-          }
-        })
+      if(account?.username?.toLowerCase()===instagramAccount&&Array.isArray(rows)&&rows.length<=limit){
+        for(const parent of items.filter(needs)){
+          const found=rows.filter(r=>r?.id===parent.id)
+          if(found.length!==1||instagramPermalink(found[0].permalink)?.url!==instagramPermalink(parent.permalink).url)continue
+          const children=found[0].children, data=children?.data, old=parent.children?.data??[]
+          if(children?.paging?.next||!Array.isArray(data)||data.length<2||data.length>20||!Array.isArray(old)||
+            data.length<old.length||!data.every(c=>c?.id&&usable(c))||new Set(data.map(c=>c.id)).size!==data.length||
+            old.some((c,j)=>!c?.id||c.id!==data[j].id||c.media_type!==data[j].media_type))continue
+          parent.children={data:data.map((row,i)=>usable(old[i])?old[i]:{...old[i],...row})}
+        }
       }
     }catch(e){if(signal?.aborted)throw e}
   }
@@ -122,7 +132,11 @@ export async function fetchDiscoveryPage({token,owner,version='v27.0',fetcher=fe
   if ((next!=null || typeof paging?.next==='string') && (typeof next!=='string' || !cursorToken.test(next) || next.includes(token))) {
     throw new Error('DISCOVERY_CURSOR')
   }
-  return {snapshot,after:next ?? undefined,nearLimit:result.nearLimit,...(checkEnd&&!next?{unconfirmed:true}:{})}
+  // Pause at the validated cursor once the optional lookups run out. Otherwise
+  // the tail of every batch would always miss its chance to repair albums.
+  return {snapshot,after:next ?? undefined,nearLimit:result.nearLimit,
+    ...(history&&next&&budget?.left===0?{repairBudgetUsed:true}:{}),
+    ...(checkEnd&&!next?{unconfirmed:true}:{})}
 }
 
 export async function fetchDiscovery(options){
@@ -150,10 +164,12 @@ export async function syncInstagram({
   const previous=await readFile(output,'utf8').then(JSON.parse).then(parseInstagram).catch(()=>null)
   let posts=previous?.items.filter(post=>post.source==='meta') ?? []
   let syncedAt=previous?.syncedAt ?? null
-  let warning=''
+  let warning='',nearLimit=false
   if (token && owner) {
     try {
-      const fetched=await fetchDiscovery({token,owner,version,fetcher,now})
+      const current=await fetchDiscoveryPage({token,owner,version,fetcher,now,repairRecent:true})
+      const fetched=current.snapshot
+      nearLimit=current.nearLimit
       if (!fetched.items.length && posts.length) throw new Error('EMPTY_DISCOVERY')
       const last=parseInstagram({schema:1,account:instagramAccount,syncedAt,items:posts})
       const prior=new Map(posts.map(p=>[p.id,p]))
@@ -174,7 +190,7 @@ export async function syncInstagram({
   if (changed) {
     await writeInstagramJSON(output instanceof URL?fileURLToPath(output):String(output),stableString(next))
   }
-  return {changed,warning,count:next.items.length,synced:Boolean(token&&owner&&!warning)}
+  return {changed,warning,count:next.items.length,synced:Boolean(token&&owner&&!warning),...(nearLimit?{nearLimit:true}:{})}
 }
 
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
@@ -185,10 +201,11 @@ if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   const archiveRun=process.env.SYNC_KIND!=='instagram'
   const recent=parseInstagram(JSON.parse(await readFile(defaultOutput,'utf8')))
   const scope=createHash('sha256').update('expanded-v74:'+(options.owner ?? '')+':'+(options.version ?? 'v27.0')).digest('hex')
-  const history=await syncInstagramHistory({recent,scan:result.synced,resumeOnly:!archiveRun,force:process.env.ARCHIVE_REFRESH_HISTORY==='true',
-    now:options.now,maxPages:archiveRun?44:20,
+  const budget={left:archiveRun?14:6}
+  const history=await syncInstagramHistory({recent,scan:result.synced&&!result.nearLimit,repairGaps:true,resumeOnly:!archiveRun,force:process.env.ARCHIVE_REFRESH_HISTORY==='true',
+    now:options.now,maxPages:archiveRun?28:12,
     cursorFile:fileURLToPath(new URL('../content/archive-os-instagram-cursor.json',import.meta.url)),scope,
-    readPage:({after,signal})=>fetchDiscoveryPage({...options,history:true,expanded:true,after,signal})})
+    readPage:({after,signal})=>fetchDiscoveryPage({...options,history:true,expanded:true,after,signal,budget})})
   if (history.warning) console.warn('::warning title=Instagram history::' + history.warning + ' · verified history retained')
   console.log('Instagram history records ' + history.count + (history.complete?' · full scan recorded':' · collecting'))
   if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT,'changed='+(result.changed || history.changed)+'\n')

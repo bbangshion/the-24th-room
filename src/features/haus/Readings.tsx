@@ -18,8 +18,16 @@ export default function Readings({ play }: { play: (t: Tune) => void }) {
   const sample = useObjektMinute(home?.pulseBase)
   const [now, setNow] = useState(Date.now)
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 15000)
-    return () => clearInterval(t)
+    let timer = 0
+    const resume = () => {
+      clearInterval(timer)
+      if (document.hidden) return
+      setNow(Date.now())
+      timer = window.setInterval(() => setNow(Date.now()), 15000)
+    }
+    resume()
+    document.addEventListener('visibilitychange',resume)
+    return () => {clearInterval(timer);document.removeEventListener('visibilitychange',resume)}
   }, [])
   const rows = new Map<string, { id: string; title: string; views: number; at: string; late: boolean }>()
   const fast = liveMeasurement(pulse?.videos, now)

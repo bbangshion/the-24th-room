@@ -66,6 +66,8 @@ export function LazyImage({ src, backup, alt, accent = '#413830', label, classNa
 }) {
   const primary = media(src)
   const next = media(backup)
+  const [candidateError,skipCandidates]=useState<string>()
+  const choices=srcSet&&candidateError!==primary?srcSet:undefined
   const [failure,setFailure]=useState<{primary?:string;secondary?:string}>({})
   const useFirst = !!primary && failure.primary!==primary
   const current = useFirst ? primary : next && failure.secondary!==next && next!==primary ? next : undefined
@@ -82,7 +84,7 @@ export function LazyImage({ src, backup, alt, accent = '#413830', label, classNa
   const fill = current && backdrop?.src===current ? backdrop.url : undefined
   const style = {'--image-accent':accent,'--image-backdrop':fill,aspectRatio:aspect} as CSSProperties
   return <Tag className={`image-frame ${className}`} style={style} data-image-backdrop={fill ? '' : undefined}>
-    {current ? <img key={current+retry} referrerPolicy={isCard?'no-referrer':undefined} src={current} alt={alt} sizes={sizes} srcSet={useFirst?srcSet:undefined} loading={srcSet&&src?.includes("hero-")?"eager":"lazy"} fetchPriority={src?.includes("hero-")?"high":"auto"} decoding="async"
+    {current ? <img key={current+retry} referrerPolicy={isCard?'no-referrer':undefined} src={current} alt={alt} sizes={sizes} srcSet={useFirst?choices:undefined} loading={srcSet&&src?.includes("hero-")?"eager":"lazy"} fetchPriority={src?.includes("hero-")?"high":"auto"} decoding="async"
       onLoad={fillEdges ? ({currentTarget:image}) => {
         if (useFirst && next && className==="video-thumbnail" && image.naturalWidth<=120){setFailure({...failure,primary});return}
         const ratio = image.naturalWidth / image.naturalHeight
@@ -90,7 +92,7 @@ export function LazyImage({ src, backup, alt, accent = '#413830', label, classNa
           setBackdrop({src:current,url:`url(${JSON.stringify(image.currentSrc)})`})
         }
       } : undefined}
-      onError={() => setFailure(useFirst ? {...failure, primary} : {...failure, secondary:next})}/> :
+      onError={() => useFirst&&choices?skipCandidates(primary):setFailure(useFirst ? {...failure, primary} : {...failure, secondary:next})}/> :
       <Tag className="image-fallback" role={alt?'img':undefined} aria-label={alt?t('{0} · 사진 원문',alt):undefined}><ImageOff size={18} aria-hidden />{label && <span aria-hidden>{label}</span>}</Tag>}
   </Tag>
 }

@@ -15,10 +15,16 @@ export function FolioDialog({children,label,close,kind}:{children:ReactNode;labe
   return <dialog aria-label={label} ref={dialog} className={'mf164 '+kind} onCancel={e=>{e.preventDefault();e.stopPropagation();close()}}
     onKeyDown={e=>e.stopPropagation()}>{children}</dialog>
 }
-function Image164({p,small}:{p:LeafData;small?:boolean}){
+function Image164({p,small,reading}:{p:LeafData;small?:boolean;reading?:boolean}){
   const [bad,fail]=useState(0)
-  const url=[...new Set([small?p.thumb:undefined,p.art,p.original,p.fallback].map(media).filter(Boolean))][bad]
-  return url?<img key={url} src={url} alt={p.title} decoding="async" referrerPolicy="no-referrer" onError={()=>fail(n=>n+1)}/>:
+  const mayScale=reading&&p.masterWidth&&p.art&&/^media\/press164\/[a-f0-9]{24}\.webp$/.test(p.art)
+  const mid=mayScale?p.art!.replace('.webp','-m.webp'):undefined
+  const save=(navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData
+  const url=[...new Set([mid,small?p.thumb:undefined,p.art,p.original,p.fallback].map(media).filter(Boolean))][bad]
+  return url?<img key={url} src={url}
+    srcSet={mid&&!bad&&!save?media(mid)+' 840w, '+media(p.art)+' '+p.masterWidth+'w':undefined}
+    sizes={mid?'(max-width: 740px) 86vw, min(58vh, 80vw)':undefined}
+    loading={small?'lazy':'eager'} alt={p.title} decoding="async" referrerPolicy="no-referrer" onError={()=>fail(n=>n+1)}/>:
     <span className="mfAbsent">{p.art?L('사진을 불러오지 못했어요','Image unavailable','画像を読み込めません'):p.title}</span>
 }
 export const Notice=()=>temporaryCopy()?<div role="alert">{L('저장 공간이 부족해요  이번 방문에만 남아요','Not saved beyond this visit','この画面でのみ保持されます')}</div>:null
@@ -64,7 +70,7 @@ export function Reader164({pages,title,accent,page,change,close,bind,sofa,bound}
             return <article key={n} className={'mfPage '+(!n?'mfCover':p.caption.includes('ANDLESS')?'mfNight':'')}>
               <div className="mfMast"><i>WAV</i><span>THE 24TH PLATFORM<br/>{title}</span></div>
               {p.art?<button className="mfPhoto" type="button" onClick={()=>enlarge(p)} aria-label={L('사진 확대','Enlarge photo','写真を拡大')}>
-                <Image164 key={p.art} p={p}/></button>:<div className="mfNote">{p.title}</div>}
+                <Image164 key={p.art} p={p} reading/></button>:<div className="mfNote">{p.title}</div>}
               <div className="mfHeadline"><strong>{p.art?p.title:p.head.split('/').at(-1)}</strong><small>{pad(n+1)}　/　{pad(pages.length)}</small></div>
               <div className="mfCredit">{p.caption}</div>
             </article>

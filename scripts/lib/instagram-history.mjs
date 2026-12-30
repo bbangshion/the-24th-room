@@ -47,6 +47,7 @@ async function collect(readPage,maxPages,start) {
       cursors.add(next.after)
       after=next.after
       if (next.nearLimit) return {items,complete:false,warning:'HISTORY_RATE_LIMIT',checkpoint:checkpoint()}
+      if (next.repairBudgetUsed) return {items,complete:false,warning:'HISTORY_PAGE_BUDGET',checkpoint:checkpoint()}
     } catch (error) {
       const message=error instanceof Error ? error.message : ''
       const warning=/^(?:DISCOVERY_[A-Z_]+|META_\d+)$/.test(message)?message:'HISTORY_NETWORK'
@@ -56,7 +57,7 @@ async function collect(readPage,maxPages,start) {
   return {items,complete:false,warning:'HISTORY_PAGE_BUDGET',checkpoint:checkpoint()}
 }
 
-export async function syncInstagramHistory({folder=defaultFolder,recent,scan=false,resumeOnly=false,force=false,readPage,now=new Date(),maxPages=120,cursorFile,scope}={}) {
+export async function syncInstagramHistory({folder=defaultFolder,recent,scan=false,resumeOnly=false,force=false,readPage,now=new Date(),maxPages=120,cursorFile,scope,repairGaps=false}={}) {
   const indexPath=join(folder,'index.json')
   const before=parseInstagramHistory(await readFile(indexPath,'utf8').then(JSON.parse).catch(error=>{
     if(error.code==='ENOENT') return emptyHistory
@@ -70,9 +71,10 @@ export async function syncInstagramHistory({folder=defaultFolder,recent,scan=fal
   const due=scan && (cursor || !resumeOnly && (force || !before.completedAt || +now-Date.parse(before.completedAt)>=refreshInterval))
   const count=before.months.reduce((sum,entry)=>sum+entry.count,0)
   const retain=warning=>({changed:false,warning,count,complete:Boolean(before.completedAt)})
-  if (!due && !recent) return retain('')
+  if (!due && !recent && !(repairGaps && scan)) return retain('')
 
   const previous=new Map()
+  const incomplete=new Set()
   const merged=new Map()
   const months=await Promise.all(before.months.map(async entry=>{
     const month=parseInstagramMonth(JSON.parse(await readFile(join(folder,entry.month+'.json'),'utf8')))
@@ -84,10 +86,16 @@ export async function syncInstagramHistory({folder=defaultFolder,recent,scan=fal
     for (const post of month.items) {
       if (merged.has(post.id)) throw new Error('DUPLICATE_INSTAGRAM_HISTORY_POST')
       merged.set(post.id,post)
+      if(post.source==='meta'&&post.kind==='carousel'&&post.assets.length<2)incomplete.add(post.id)
     }
   }
 
-  const sweep=due ? await collect(readPage,maxPages,cursor) : null
+  // A completed page walk can still contain cover-only albums. Use the
+  // existing cursor and API budget; never start an independent crawl.
+  const gaps=repairGaps && scan && !cursor && !!before.completedAt &&
+    +now-Date.parse(before.completedAt)>=6*3600_000 &&
+    incomplete.size>0
+  const sweep=(due||gaps) ? await collect(readPage,maxPages,cursor) : null
   const emptySweep=sweep?.complete && !sweep.items.size && !cursor?.seen && merged.size>0
   const scannedMonths=new Set()
   for (const [id,post] of sweep?.items ?? []) {
@@ -101,6 +109,7 @@ export async function syncInstagramHistory({folder=defaultFolder,recent,scan=fal
     if (post.source==='meta') recentMonths.add(post.day.slice(0,7))
   }
 
+  const fixed=[...incomplete].filter(id=>(merged.get(id)?.assets.length??0)>1).length
   const partitions=new Map()
   for (const post of merged.values()) {
     const month=post.day.slice(0,7)
@@ -111,7 +120,7 @@ export async function syncInstagramHistory({folder=defaultFolder,recent,scan=fal
   const partial=sets.filter(p=>p.assets.length<2).length
   if(process.env.GITHUB_STEP_SUMMARY) {
     const {appendFile}=await import('node:fs/promises')
-    await appendFile(process.env.GITHUB_STEP_SUMMARY,'### Instagram\n\n기록 '+merged.size+' / 캐러셀 '+sets.length+' / 여러 장 확인 '+(sets.length-partial)+' / 원문 확인 필요 '+partial+'\n\n')
+    await appendFile(process.env.GITHUB_STEP_SUMMARY,'### Instagram\n\n기록 '+merged.size+' / 캐러셀 '+sets.length+' / 여러 장 확인 '+(sets.length-partial)+' / 이번에 복원 '+fixed+' / 원문 확인 필요 '+partial+'\n\n')
   }
   const stamp=now.toISOString()
   const updates=[]
@@ -146,5 +155,5 @@ export async function syncInstagramHistory({folder=defaultFolder,recent,scan=fal
   }
   // Empty or overlapping pages can still advance the next scheduled scan.
   const advanced=!!(cursorFile && sweep && (sweep.checkpoint?.after??null)!==(rawCursor?.after??null))
-  return {changed:changed||advanced,warning:emptySweep?'HISTORY_EMPTY_SWEEP':sweep?.warning ?? '',count:merged.size,complete:Boolean(validated.completedAt)}
+  return {changed:changed||advanced,...(repairGaps?{repaired:fixed,partial}:{}),warning:emptySweep?'HISTORY_EMPTY_SWEEP':sweep?.warning ?? '',count:merged.size,complete:Boolean(validated.completedAt)}
 }

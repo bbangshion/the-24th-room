@@ -48,6 +48,7 @@ function source<K extends Dataset>(key: K) {
   const listeners = new Set<() => void>()
   return {
     get: () => current,
+    active: () => listeners.size>0,
     subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener) } },
     refresh(force = false) {
       if (pending || (!force && Date.now() - lastAttempt < refreshAfter)) return pending
@@ -65,7 +66,7 @@ function source<K extends Dataset>(key: K) {
 
 export const DataSyncService = { archive: source('archive'), videos: source('videos'), latest: source('latest') }
 export function useFeed<K extends Dataset>(key: K): Snapshot<K> {
-  const item = DataSyncService[key] as { get: () => Snapshot<K>; subscribe: (cb: () => void) => () => void; refresh: (force?: boolean) => void }
+  const item = DataSyncService[key] as { get: () => Snapshot<K>; active: () => boolean; subscribe: (cb: () => void) => () => void; refresh: (force?: boolean) => void }
   const snapshot = useSyncExternalStore(item.subscribe, item.get)
   useEffect(() => { item.refresh() }, [item])
   return snapshot
@@ -73,9 +74,18 @@ export function useFeed<K extends Dataset>(key: K): Snapshot<K> {
 export function refreshOnFocus() {
   const update = () => {
     if (document.visibilityState !== 'visible') return
-    for (const key of resources) if (key === 'latest' || DataSyncService[key].get().status !== 'fallback') DataSyncService[key].refresh()
+    for (const key of resources) if (DataSyncService[key].active()) DataSyncService[key].refresh()
   }
-  window.addEventListener('online', () => resources.forEach(key => { if (key === 'latest' || DataSyncService[key].get().status !== 'fallback') DataSyncService[key].refresh(true) }))
-  document.addEventListener('visibilitychange', update)
-  window.setInterval(update, refreshAfter)
+  window.addEventListener('online', () => {
+    if (!document.hidden) for (const key of resources) if (DataSyncService[key].active()) DataSyncService[key].refresh(true)
+  })
+  let timer=0
+  function resume() {
+    window.clearInterval(timer)
+    if (document.hidden) return
+    update()
+    timer=window.setInterval(update,refreshAfter)
+  }
+  document.addEventListener('visibilitychange', resume)
+  resume()
 }

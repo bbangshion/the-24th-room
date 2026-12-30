@@ -53,7 +53,7 @@ export function useLiveArchive(kind: 'home'|'objekt'|'mirrors', partitionKey = '
     const query: LiveQuery=kind==='mirrors'?{kind,months:partitionKey.split(',')}:{kind}
     function refresh(force=false) {
       const cached=entries.get(key)
-      if (document.hidden || pending || !force && cached && Date.now()-cached.checked<90_000) return
+      if (document.hidden || navigator.onLine===false || pending || !force && cached && Date.now()-cached.checked<90_000) return
       const request=new AbortController()
       pending=request
       const timer=window.setTimeout(()=>request.abort(),9500)
@@ -66,23 +66,29 @@ export function useLiveArchive(kind: 'home'|'objekt'|'mirrors', partitionKey = '
         }
         return {value,retained:value.kind!=='mirrors'&&value.offline===true,checked:Date.now()}
       }).catch(()=>({value:entries.get(key)?.value??null,retained:true,checked:Date.now()})).then(state=>{
-        if (mounted) { put(key,state);setResult({key,state}) }
-      }).finally(()=>{ clearTimeout(timer);pending=undefined })
+        if (mounted&&pending===request) { put(key,state);setResult({key,state}) }
+      }).finally(()=>{ clearTimeout(timer);if(pending===request)pending=undefined })
     }
-    const reopen=()=>refresh()
-    const online=()=>refresh(true)
-    refresh()
-    const interval=window.setInterval(reopen,90_000)
-    document.addEventListener('visibilitychange',online)
-    window.addEventListener('online',online)
-    window.addEventListener('pageshow',online)
+    let interval=0
+    function resume(e?:Event){
+      window.clearInterval(interval)
+      if(document.hidden||navigator.onLine===false||e?.type==='pagehide'){
+        pending?.abort()
+        pending=undefined
+        return
+      }
+      refresh(e?.type==='online'||entries.get(key)?.retained===true)
+      interval=window.setInterval(()=>refresh(),90_000)
+    }
+    resume()
+    document.addEventListener('visibilitychange',resume)
+    for(const type of ['online','offline','pageshow','pagehide']) window.addEventListener(type,resume)
     return ()=>{
       mounted=false
       pending?.abort()
       window.clearInterval(interval)
-      document.removeEventListener('visibilitychange',online)
-      window.removeEventListener('online',online)
-      window.removeEventListener('pageshow',online)
+      document.removeEventListener('visibilitychange',resume)
+      for(const type of ['online','offline','pageshow','pagehide']) window.removeEventListener(type,resume)
     }
   },[key,kind,partitionKey])
   return result.key===key?result.state:entries.get(key)??empty

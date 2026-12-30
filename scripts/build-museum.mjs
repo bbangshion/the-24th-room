@@ -20,13 +20,6 @@ const style = '<style>.platform-return{position:fixed;z-index:1000;right:1rem;bo
 await writeFile(entrance, (await readFile(entrance, 'utf8')).replace('</head>', `${style}</head>`).replace('</body>', `${back}</body>`))
 await writeFile(new URL('dist/.nojekyll', root), '')
 
-const shell = await readFile(new URL('dist/index.html', root), 'utf8')
-const files = Array.from(shell.matchAll(/(?:src|href)="(\.\/assets\/[^"?#]+)"/g), match => match[1])
-const sw = (await readFile(new URL('scripts/platform-worker.js', root), 'utf8'))
-  .replace('__CORE_FILES__', JSON.stringify(['./index.html', ...files]))
-  .replace('__BUILD_ID__', files.find(file => file.endsWith('.js')) || 'platform')
-await writeFile(new URL('dist/sw.js', root), sw)
-
 // Keep the short-lived observation file in the Pages artifact, outside Git history.
 const manifest = JSON.parse(await readFile(new URL('dist/data/archive-os/current.json',root),'utf8'))
 if (manifest.pagesLive) {

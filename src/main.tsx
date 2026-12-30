@@ -24,7 +24,17 @@ void initLanguage().then(()=>{
 refreshOnFocus()
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator && window.isSecureContext) {
-  const register = () => { void navigator.serviceWorker.register(asset('sw.js')).catch(() => undefined) }
+  const register = () => {
+    void navigator.serviceWorker.register(asset('sw.js'),{updateViaCache:'none'}).then(reg=>{
+      let checked=Date.now()
+      document.addEventListener('visibilitychange',()=>{
+        if (!document.hidden && navigator.onLine && Date.now()-checked>900000) {
+          checked=Date.now()
+          void reg.update().catch(()=>{})
+        }
+      })
+    }).catch(()=>{})
+  }
   if (document.readyState === 'complete') register()
   else window.addEventListener('load', register, { once: true })
 }

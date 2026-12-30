@@ -6,7 +6,7 @@ import {L} from '../os/common'
 import {pad} from './model'
 import type {Copy164} from './cabinet164'
 import type {LeafData} from './Personal'
-type Info={thumb?:boolean;member:MemberId;key:string;title:string;kind:string;date?:string;source?:string;era?:string}
+type Info={w?:number;h?:number;mid?:number;thumb?:boolean;member:MemberId;key:string;title:string;kind:string;date?:string;source?:string;era?:string}
 export type Plates={v:number;items:Record<string,Info>;months:Record<string,Record<string,string[]>>}
 let retained:Plates|undefined
 export function usePlates(){
@@ -36,7 +36,8 @@ function localCuts(plates:Plates|undefined,id:MemberId,period:string,tag:string)
     const title=card?'Objekt':typeof info.era==='string'&&info.era.length<30&&info.era?info.era:tag
     const date=typeof info.date==='string'?info.date:''
     const credit=card?'COSMO':date.startsWith(month||'-')?L('이달의 사진','This month','今月の一枚'):L('보관 사진','From the archive','アーカイブ')
-    rows.push({uid,thumb:info.thumb?'media/press164/'+info.key+'-t.webp':undefined,head:card?'OBJEKT':'PORTRAIT',art:'media/press164/'+info.key+'.webp',title,source:publicUrl(info.source)?info.source:undefined,date,
+    rows.push({uid,masterHeight:info.h&&Number.isSafeInteger(info.h)&&info.h<=2400&&info.h>0?info.h:undefined,masterWidth:info.mid===840&&info.w&&Number.isSafeInteger(info.w)&&info.w>840&&info.w<=2260?info.w:undefined,
+      thumb:info.thumb?'media/press164/'+info.key+'-t.webp':undefined,head:card?'OBJEKT':'PORTRAIT',art:'media/press164/'+info.key+'.webp',title,source:publicUrl(info.source)?info.source:undefined,date,
       caption:[tag,credit,date].filter(Boolean).join('    /    ')})
   }
   return rows

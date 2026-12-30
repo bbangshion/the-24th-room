@@ -1,3 +1,4 @@
+import {asset} from '../data/DataSyncService'
 import { wording } from '../i18n/wording.js'
 import {useMoment} from '../features/records/resume'
 import {lazy,Suspense,useEffect} from 'react'
@@ -18,7 +19,9 @@ import { VideoThumbnail } from './VideoThumbnail'
 
 export function MemberPortrait({ member, className = '', high=false }: { member: Member; className?:string; high?:boolean }) {
   const view=currentPortrait(member.id)
-  return <LazyImage src={high?view.high:view.image} backup={high?view.image:view.high} alt={t('{0} 프로필 사진',memberName(member))} label={member.id} accent={member.room.accent} className={className}/>
+  const save=(navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData
+  return <LazyImage sizes="(max-width:640px) 29vw, (max-width:960px) 23vw, 195px"
+    srcSet={!high&&!save?asset(view.image)+' 192w, '+asset(view.high)+' 583w':undefined} src={high?view.high:view.image} backup={high?view.image:view.high} alt={t('{0} 프로필 사진',memberName(member))} label={member.id} accent={member.room.accent} className={className}/>
 }
 export function PortraitCredit({ member }: {member:Member}) {
   const view=currentPortrait(member.id)
@@ -40,8 +43,11 @@ export function ActivityLine({ item }: {item:Activity}) {
 }
 export function PhotoCard({ photo, open }: {photo:Photo;open:()=>void}) {
   const first=memberIndex.get(photo.members[0])
+  const thumb=photo.image
+  const srcSet=thumb?.startsWith('https://static.wikia.nocookie.net/')&&thumb.includes('/scale-to-width-down/420?')?
+    [240,420,720].map(w=>thumb.replace('/420?','/'+w+'?')+' '+w+'w').join(', '):undefined
   return <article className="media-card photo-card">
-    <button type="button" className="media-hit" onClick={open} aria-label={t('{0} 열기',recordText(photo.title))}><LazyImage src={photo.image} backup={photo.original} alt={recordText(photo.title)} accent={first?.room.accent} label={t('원문 보기')}/></button>
+    <button type="button" className="media-hit" onClick={open} aria-label={t('{0} 열기',recordText(photo.title))}><LazyImage srcSet={srcSet} sizes="(max-width:640px) 44vw, (max-width:1000px) 32vw, 390px" src={photo.image} backup={photo.original} alt={recordText(photo.title)} accent={first?.room.accent} label={t('원문 보기')}/></button>
     <div className="media-info"><div className="mini-meta">{recordText(photo.era) || (photo.reference?t('원문 아카이브'):t('PHOTO'))}<span>{photo.date&&(photo.dateBasis==='blog'||photo.origin==='official-blog'||photo.origin==='chemi-album')?t('게시일')+' ':''}{photo.date?<time>{dateText(photo.date)}</time>:photo.year?t('{0}년',photo.year):''}</span></div>
       <h3><button type="button" onClick={open}><span>{recordText(photo.title)}</span></button></h3></div>
   </article>

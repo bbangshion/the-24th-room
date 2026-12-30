@@ -18,7 +18,7 @@ import {makeEdition,usePlates} from './folio164'
 import {useCabinet,annotate} from './cabinet164'
 import {Reader164,Editor164,Notice} from './Reader164'
 
-export type LeafData={head:string; title:string; caption:string; art?:string; original?:string; fallback?:string;uid?:string;source?:string;date?:string;thumb?:string}
+export type LeafData={head:string; title:string; caption:string; art?:string; original?:string; fallback?:string;uid?:string;source?:string;date?:string;thumb?:string;masterWidth?:number;masterHeight?:number}
 function plate(id?:string){
   return id&&shots.some(s=>s.id===id&&s.high?.startsWith('https://raw.githubusercontent.com/bbangshion/'))?'media/wav-editions/'+id+'.webp':undefined
 }
@@ -51,18 +51,23 @@ export function OnShelf(){
 function Photograph({leaf,report}:{leaf:LeafData;report:(text:string)=>void}){
   const [bad,fail]=useState(0)
   const dialog=useRef<HTMLDialogElement>(null)
-  const url=[...new Set([leaf.art,leaf.original,leaf.fallback].map(media).filter(Boolean))][bad]
+  const [open,show]=useState(false)
+  const [originalFailed,reset]=useState(false)
+  const small=leaf.masterWidth&&leaf.masterHeight&&leaf.art&&/^media\/press164\/[a-f0-9]{24}\.webp$/.test(leaf.art)?
+    leaf.art.replace('.webp','-m.webp'):undefined
+  const url=[...new Set([small,leaf.art,leaf.original,leaf.fallback].map(media).filter(Boolean))][bad]
   if(!url)return <div className="pvMark">WAV</div>
   return <>
-    <button className="pvOpen" aria-label={L('사진 크게 보기','Enlarge photo','写真を拡大')} onClick={()=>dialog.current?.showModal()}>
+    <button className="pvOpen" aria-label={L('사진 크게 보기','Enlarge photo','写真を拡大')} onClick={()=>{show(true);dialog.current?.showModal()}}>
       <img src={url} onError={()=>fail(x=>x+1)} alt="" decoding="async" referrerPolicy="no-referrer" onLoad={e=>{
-        const {naturalWidth:w,naturalHeight:h}=e.currentTarget
+        const w=small&&!bad?leaf.masterWidth!:e.currentTarget.naturalWidth
+        const h=small&&!bad?leaf.masterHeight!:e.currentTarget.naturalHeight
         const limited=leaf.head.startsWith('01')?w<2112||h<2085:w<2112&&h<1758
         report(w+' × '+h+(limited?L('   원본 크기 제한','   Limited resolution','   元画像のサイズ制限'):''))
       }}/>
     </button>
-    <dialog ref={dialog} className="pvZoom" aria-label={leaf.title} onClick={()=>dialog.current?.close()}>
-      <img src={url} alt={leaf.title} referrerPolicy="no-referrer" />
+    <dialog ref={dialog} className="pvZoom" onClose={()=>show(false)} aria-label={leaf.title} onClick={()=>dialog.current?.close()}>
+      {open&&<img src={small&&!bad&&!originalFailed?media(leaf.art):url} onError={()=>reset(true)} alt={leaf.title} referrerPolicy="no-referrer" />}
       <button type="button" onClick={()=>dialog.current?.close()}>{L('닫기','Close','閉じる')}</button>
     </dialog>
   </>

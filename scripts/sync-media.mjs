@@ -1,3 +1,4 @@
+import {markEditions} from './objekt166.mjs'
 import {cacheWeekly} from './lib/weekly1641.mjs'
 import {monthly164} from './lib/monthly164.mjs'
 import {connectPrints,corroborate,audit162,cachePrints} from './lib/complete162.mjs'
@@ -388,8 +389,8 @@ if (verifyOnly) {
   }
   checkData(archive,videos,latest)
   verifyCompetitions(gravities,badgeWar,core,videos)
-  if(!fixture&&objektRaw&&referenceRows.length===objektRaw.length&&new Set(referenceRows.map(x=>x[0])).size===referenceRows.length)
-    await atomically(fileURLToPath(dataFile('objekt-reference')),JSON.stringify(referenceRows)+'\n')
+  if(!fixture&&!pinned&&objektRaw&&new Set(referenceRows.map(x=>x[0])).size===referenceRows.length)
+    await markEditions(oldArchive.objekts,objectRecords,referenceRows,day)
   const products={archive,videos,gravity:gravities,'badge-war':badgeWar,latest}
   for (const [name,item] of Object.entries(products)) await atomically(fileURLToPath(dataFile(name)),jsonText(item))
   await atomically(fileURLToPath(stateFile),jsonText({history:audit.history,rotation:audit.rotation}))

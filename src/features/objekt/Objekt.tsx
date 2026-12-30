@@ -1,3 +1,4 @@
+import {Arrivals,useEditionSet} from './Arrivals'
 import CardTools from '../records/CardTools'
 import {neutral,matchesCard,draftKey} from '../records/collection'
 import {L,storageWarning} from '../os/common'
@@ -46,6 +47,9 @@ function Catalogue({mode,param}:{mode:string;param:URLSearchParams}) {
   const [focus,setFocus]=useState<Item|null>(null)
   const search=useDeferredValue(q)
   const objekts=feed.value.objekts
+  const [onlyNew,limitToNew]=useState(false)
+  const edition=useEditionSet(objekts,mode==='catalog'&&feed.status!=='fallback')
+  const recentKeys=onlyNew?edition?.keys:undefined
   const requested=useRef(param.get('edition'))
   useEffect(()=>{
     if(!requested.current)return
@@ -62,14 +66,14 @@ function Catalogue({mode,param}:{mode:string;param:URLSearchParams}) {
   const rows=useMemo(()=>{
     if(pending)return []
     const tokens=query.split(' ').filter(Boolean)
-    const displayed=objekts.filter((row,i)=>matchesCard(row,filters,wav)&&(mode==='catalog'||!!(mode==='owned'?wav.owned:wav.wish)[row.id])&&
+    const displayed=objekts.filter((row,i)=>(!recentKeys||recentKeys.has(row.id))&&matchesCard(row,filters,wav)&&(mode==='catalog'||!!(mode==='owned'?wav.owned:wav.wish)[row.id])&&
       (!season.length||season.includes(row.season))&&(!classes.length||classes.includes(row.klass))&&
       (!member.length||member.some(id=>row.members.includes(id as MemberId)))&&tokens.every(word=>keys![i].includes(word)))
     if(sort==='serial') displayed.sort((a,b)=>serialOrder.compare(a.serial,b.serial) || a.id.localeCompare(b.id))
     if(sort==='oldest') displayed.sort((a,b)=>a.date&&b.date?a.date.localeCompare(b.date):a.date?-1:b.date?1:0)
     return displayed
-  },[objekts,keys,mode,filters,wav.owned,wav.wish,wav.copies,pending,query,season,classes,member,sort])
-  const page=usePagination(rows,[q,mode,...Object.values(filters),season.join(),classes.join(),member.join(),sort].join('|'),20)
+  },[objekts,recentKeys,keys,mode,filters,wav.owned,wav.wish,wav.copies,pending,query,season,classes,member,sort])
+  const page=usePagination(rows,[q,mode,onlyNew,edition?.day,...Object.values(filters),season.join(),classes.join(),member.join(),sort].join('|'),20)
   const give=picked.filter(k=>wav.owned[k]),want=picked.filter(k=>!wav.owned[k])
   function transfer(){
    try{
@@ -79,10 +83,11 @@ function Catalogue({mode,param}:{mode:string;param:URLSearchParams}) {
   }
   return <section>
     <div className="collection-progress"><div className="progress-block"><label htmlFor="owned-progress">{t('내 소장률')+ ' '}<strong>{percent.toLocaleString('ko-KR',{maximumFractionDigits:2})}%</strong></label><progress id="owned-progress" value={owned} max={Math.max(1,objekts.length)}/></div><span>{formatted(owned)} / {formatted(objekts.length)}{t('점')}{feed.status==='fallback'?' '+t(' · 기본 도감'):''}</span></div>
+    {edition&&<Arrivals set={edition} active={onlyNew} toggle={()=>limitToNew(!onlyNew)}/>}
     <div className="filters objekt-filter"><TextSearch label={t('Objekt 검색')} value={q} onChange={setQ} placeholder={t('시즌, 멤버, 카드 번호')}/>
       <MultiPick label={t('시즌')} values={season} onChange={setSeason} options={seasons}/><MultiPick label={t('클래스')} values={classes} onChange={setClasses} options={kinds}/>
       <MultiPick label={t('멤버')} values={member} onChange={setMember} options={optionsForMembers()}/><Select label={t('정렬')} value={sort} onChange={setSort} choices={[["newest",t('최신순')],["oldest",t('오래된 순')],["serial",t('카드 번호순')]]}/>
-      <button type="button" className="button outline" onClick={()=>{setQ('');setSeason([]);setClasses([]);setMember([]);setSort('newest');refine(neutral)}}>{t('필터 초기화')}</button><button type="button" className="button outline" onClick={()=>retry(n=>n+1)}>{t('사진 다시 불러오기')}</button><OrientationControl/></div>
+      <button type="button" className="button outline" onClick={()=>{setQ('');setSeason([]);setClasses([]);setMember([]);setSort('newest');limitToNew(false);refine(neutral)}}>{t('필터 초기화')}</button><button type="button" className="button outline" onClick={()=>retry(n=>n+1)}>{t('사진 다시 불러오기')}</button><OrientationControl/></div>
     <CardTools mode={mode} cards={objekts} filter={filters} set={refine}/>
     <div className="recTools catalogPick"><button aria-pressed={selecting} onClick={()=>enable(!selecting)}>{L('교환표에 담기','Select for trade','交換表に選択')}{!!picked.length&&' '+picked.length}</button>
     {selecting&&<><span>{L('보유','Have','所持')} {give.length}/24　{L('구함','Want','希望')} {want.length}/24</span>

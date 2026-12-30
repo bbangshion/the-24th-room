@@ -78,7 +78,8 @@ export function mount(
   const q = new Quality()
   // On constrained devices cap only the moving indoor canvas. Keep a sharp still frame and full-size video.
   const mem=(navigator as Navigator&{deviceMemory?:number}).deviceMemory
-  const limited=mobile&&((mem??8)<=3||(navigator.hardwareConcurrency||8)<=4)
+  const saving=(navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData
+  const limited=mobile&&(saving||(mem??8)<=4||(navigator.hardwareConcurrency||8)<=4)
   const canvas = document.createElement('canvas')
   const initialRatio = q.profile(
     host.clientWidth,
@@ -244,7 +245,8 @@ export function mount(
     const lamp=pending.lamp
     finishes.lighting.fixture.value.set((lamp?.power??100)/100,((lamp?.kelvin??3500)-2600)/2800)
     finishes.lighting.grade.value.set(pending.high?1:0,daylight,pending.mood===1?1:0,pending.mood===2?1:0)
-    const dpr=limited&&!settled&&!pending.effects.tv?Math.min(1.35,devicePixelRatio):devicePixelRatio
+    const dpr=mobile&&!settled&&!pending.effects.tv?
+      Math.min(limited?1.15:q.tier?1.35:1.6,devicePixelRatio):devicePixelRatio
     const prof = q.profile(width, height, dpr, mobile, pending.high, pending.effects.tv,settled)
     if (prof.ratio !== ratio) {
       ratio = prof.ratio
@@ -661,7 +663,7 @@ export function mount(
     clearTimeout(roadTimer)
     if (!reduced.matches) {
       finishes.moveTraffic(now / 1000)
-      if (pending.high && !q.tier && !blocked()) world.b.breeze(now / 1000)
+      if (pending.high && !limited && !q.tier && !blocked()) world.b.breeze(now / 1000)
     }
     renderer.info.autoReset = false
     renderer.info.reset()
@@ -679,7 +681,8 @@ export function mount(
     ) {
       clip.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)
       if (view.setFromProjectionMatrix(clip).intersectsBox(glass.box)) {
-        roadTimer = window.setTimeout(redraw, q.tier > 0 || !pending.high ? 68 : 36)
+        // Ambient street traffic alone never needs the movement frame rate.
+        roadTimer = window.setTimeout(redraw, limited||q.tier>1?160:mobile||q.tier>0||!pending.high?84:36)
       }
     }
     lastCalls = renderer.info.render.calls
