@@ -555,3 +555,11 @@ dialog.hs {
 .hs .hsFlat > button {
   pointer-events: auto;
 }
+
+.hs .weLamps{display:grid;gap:8px;margin:20px 0;max-width:550px}
+.hs .weLamps label{display:block;font-size:14px;line-height:1.7}
+.hs .weLamps label span{float:right;color:var(--ar,#edcb9f);font-variant-numeric:tabular-nums}
+.hs .weLamps input[type=range]{display:block;width:100%;height:39px;accent-color:#eaca9a;touch-action:pan-y}
+.hs .weLamps button{justify-self:start}
+.hs .weAngles .arBar{display:flex;flex-wrap:wrap;gap:8px;margin-block:12px}
+.hs .weAngles .arBar button{flex:1;min-width:54px;white-space:nowrap}

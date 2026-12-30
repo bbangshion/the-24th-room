@@ -80,7 +80,16 @@ export function useConcert(seat: number, menuOpen: boolean, view: () => Sight) {
     if (q) select(forward(q))
   }
   function prev() {
-    if (q && q.at > 0) select({ ...q, exact: false, at: q.at - 1, start: 0, retries: 0 })
+    if(!q)return
+    const {list,at}=q.origin??q
+    if(at>0)select({...q,origin:undefined,list,exact:false,at:at-1,start:0,retries:0})
+  }
+  function switchCamera(list:number,at:number,start:number){
+    if(!q||!programs[list]?.ids[at]||programs[list].day!==program?.day)return
+    const origin=q.origin??{list:q.list,at:q.at}
+    select({...q,list,at,start,origin:origin.list===list&&origin.at===at?undefined:origin,exact:true,retries:0})
+    banner('')
+    fail('')
   }
   function stop() {
     select(null)
@@ -196,12 +205,13 @@ export function useConcert(seat: number, menuOpen: boolean, view: () => Sight) {
       if (!alive() || !seen || reported) return
       ended = true
       const next = forward(q!)
-      const last = !next || next.list !== q!.list
+      const last = !next || next.list !== (q!.origin??q!).list
       const title = 'ANDLESS SEOUL DAY ' + program!.day + ' WAV Arena'
       const place = '장충체육관 ' + seats[prefs.current.seat].text + ' 팬메이드'
       update((s) => {
         const concerts = { ...s.concerts }
-        if (last) delete concerts[program!.id]
+        if(q!.origin)delete concerts[program!.id]
+        if (last) delete concerts[programs[(q!.origin??q!).list].id]
         if (next)
           concerts[programs[next.list].id] = {
             video: programs[next.list].ids[next.at],
@@ -350,6 +360,7 @@ export function useConcert(seat: number, menuOpen: boolean, view: () => Sight) {
     adjust,
     retry,
     full,
+    switchCamera,
     seconds: () => api.current?.getCurrentTime?.() || 0,
     dismiss: () => banner(''),
   }

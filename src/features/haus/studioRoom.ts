@@ -54,7 +54,17 @@ export function furnishStudio(b: Batch, data: SceneData, x: number, z: number) {
     b.hit('rotation', 0.161, 1.608, 0.081, 0.54, 0.73, 0.074)
     b.box(0.94, 1.515, 0.048, 0.78, 0.658, 0.078, walnut, 'timber')
     b.box(0.94, 1.515, 0.092, 0.748, 0.62, 0.013, '#645443', 'linen')
-    b.hit('frames', 0.94, 1.52, 0.116, 0.8, 0.694, 0.095)
+    b.hit('frames', 0.94, 1.52, 0.141, 0.8, 0.694, 0.128)
+    // Shallow glazed cabinet around the seven existing sockets, sharing the batch materials.
+    for(const x of [0.56,1.32])b.box(x,1.515,0.141,0.018,0.658,0.117,walnut,'timber')
+    for(const y of [1.195,1.835]){
+      b.box(0.94,y,0.141,0.753,0.018,0.117,walnut,'timber')
+      b.box(0.94,y,0.2,0.747,0.004,0.003,bronze,'brass')
+    }
+    b.face(0.94,1.515,0.185,0.741,0.62,'glass','#b5d8e0')
+    b.face(0.94,1.795,0.143,0.689,0.013,'matte','#ffe9bb')
+    b.face(0.94,1.73,0.14,0.762,0.19,'halo','#ffc57d')
+    b.box(1.277,1.51,0.197,0.012,0.081,0.015,bronze,'brass')
     b.print(0.94, 1.706, 0.108, 0.48, 0.068, 268, 39, label('O B J E K T    /    2 4', '#645443'))
     const fallback = [
       [24, 48],
@@ -113,7 +123,7 @@ export function furnishStudio(b: Batch, data: SceneData, x: number, z: number) {
       b.box(cx, cy, 0.126, i ? 0.09 : 0.164, i ? 0.124 : 0.275, 0.006, '#dbcbaa')
       b.inGroup(b.pictures, () => {
         if (frame.url)
-          b.face(cx, cy, 0.133, 0.055, 0.085, 'photo', '#ffffff', b.mat.photo(frame.url, 88, 136))
+          b.face(cx,cy,0.133,i?0.068:0.143,i?0.105:0.221,'photo','#ffffff',b.mat.photo(frame.url,i?110:198,i?170:306))
         else b.face(cx, cy, 0.133, 0.055, 0.085, 'linen', '#8c7b68')
       })
     }

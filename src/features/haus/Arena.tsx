@@ -1,3 +1,5 @@
+import {pairAt} from '../issues/angles'
+import {Cameras} from '../issues/Cameras'
 import { wording } from '../../i18n/wording.js'
 import type { StartPoint, WalkStart } from './arenaWalk'
 import { arrivalMs, arrivalPhase, walkLabels, gates, entrance } from './arenaPath'
@@ -46,7 +48,7 @@ type Props = {
   flat: boolean
   debug: boolean
 }
-type Sheet = 'ticket' | 'stage' | 'seat' | 'options' | ''
+type Sheet = 'angles' | 'ticket' | 'stage' | 'seat' | 'options' | ''
 export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Props) {
   const home = useHaus(),
     last = home.arena
@@ -120,6 +122,8 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
     })
   }
   const { q, program, id, playing } = play
+  const pair=q?pairAt(q.list,q.at):undefined
+  const [cameraSecond,point]=useState(0)
   const [two, setTwo] = useState(flat || !('WebGL2RenderingContext' in window))
   const [personal, setPersonal] = useState<File | null>(null)
   const [inMotion, setMotion] = useState(false)
@@ -528,7 +532,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
   })
   const seatName = free ? '자유 관람' : seats[seat].text
   const head =
-    sheet === 'ticket'
+    sheet === 'angles' ? '카메라 전환' : sheet === 'ticket'
       ? '모바일 티켓'
       : sheet === 'seat'
         ? '좌석과 시야'
@@ -733,6 +737,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
             )}
             {q && (
               <div className="arSave" role="status">
+                {pair&&!receipt&&<button disabled={!play.canCapture&&!play.unavailable} onClick={()=>{point(play.capture()??q.start);open('angles')}}>카메라 전환</button>}
                 {receipt ? (
                   <>
                     {receipt.text}
@@ -767,7 +772,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
             </div>
             {q && (
               <div className="arTransport">
-                <button aria-label="이전 영상" onClick={play.prev} disabled={!q.at}>
+                <button aria-label="이전 영상" onClick={play.prev} disabled={!(q.origin??q).at}>
                   <SkipBack size={18} />
                 </button>
                 <button
@@ -866,7 +871,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
                 <X size={20} />
               </button>
             </div>
-            {sheet === 'ticket' ? (
+            {sheet==='angles'&&pair?<Cameras pair={pair} id={id} seconds={cameraSecond} home={closeSheet} swap={(n,at,t)=>{play.switchCamera(n,at,t);choose(n);open('')}}/>:sheet === 'ticket' ? (
               <>
                 <div className="arTicket">
                   <div>
@@ -993,6 +998,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
                             {info.member ? info.member + ' 세로 직캠 ' : ''}
                             {info.unit}
                             {i === selection.opening ? '　/　오프닝' : ''}
+                            {pairAt(index,i)?'　2 CAM':''}
                           </small>
                         </span>
                         <Play size={14} fill={q?.list === index && id === v ? 'currentColor' : 'none'} />

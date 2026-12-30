@@ -1,6 +1,7 @@
 import catalog from './andless.json'
 const programs = catalog.lists
 export type Queue = {
+  origin?: { list:number; at:number }
   checks?: boolean
   seen?: string[]
   exact?: boolean
@@ -11,8 +12,9 @@ export type Queue = {
   retries: number
 }
 export function forward(q: Queue): Queue | null {
-  let { list, at, left } = q
-  const seen = q.seen && [...q.seen, programs[list].ids[at]]
+  let {list,at}=q.origin??q
+  let left=q.left
+  const seen=q.seen && Array.from(new Set([...q.seen,programs[list].ids[at],programs[q.list].ids[q.at]]))
   while (left > 0) {
     at += 1
     if (at >= programs[list].ids.length) {

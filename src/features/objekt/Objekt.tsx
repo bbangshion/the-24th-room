@@ -101,7 +101,7 @@ const WorldCup=lazy(()=>import('./WorldCup'))
 export default function Objekt({route}:{route:IntranetRoute}) {
   const view=views.some(([id])=>route.part===id)?route.part!:'catalog'
   return <div className="wrap page objekt-page"><Heading art={<SectionArt kind="objekt"/>} tag="COLLECTOR'S EDITION" title="Objekt Universe" description={t('한 장씩 모은 오브젝트, 내 바인더에 꽂아두세요')}/>
-    <nav className="tabs route-tabs" aria-label={t('Objekt 메뉴')}>{views.map(([id,name])=><a key={id} aria-current={view===id?'page':undefined} href={href('objekt',id)}>{t(name)}</a>)}</nav>
+    <nav className="tabs route-tabs" aria-label={t('Objekt 메뉴')}>{views.map(([id,name])=><a key={id} aria-current={view===id?'page':undefined} href={href('objekt',id)}>{t(name)}</a>)}<a href="#/home/collection">{L('소장 앨범','Collection','コレクション')}</a></nav>
     <div className="feature-body" key={view+route.query.toString()}>{view==='binder'?<Suspense fallback={<progress/>}><Binder/></Suspense>:view==='worldcup'?<Suspense fallback={<p>Objekt …</p>}><WorldCup top={route.query.get("top")}/></Suspense>:view==='live'?
       <Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><ObjektLiveTracker/></Suspense>:
       <Catalogue mode={view} param={route.query}/>}</div>

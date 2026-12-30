@@ -17,3 +17,12 @@
 .choose30>div button{font-size:12px;overflow-wrap:anywhere;align-self:start}
 .choose30 input{min-width:0;width:100%;padding:12px;background:var(--panel);border:1px solid var(--line-strong)}
 @media(max-width:720px){.binder30{grid-template-columns:minmax(0,460px)}.binder30 aside h2{display:none}}
+
+.album30{perspective:1450px}
+.album30 .pockets30{touch-action:pan-y}
+@media(prefers-reduced-motion:no-preference) {
+ .album30 .pockets30{transform-origin:left center;animation:binderNext .42s cubic-bezier(.2,.67,.14,1) both}
+ .album30 .pockets30[data-reverse=true]{transform-origin:right center;animation-name:binderBack}
+}
+@keyframes binderNext{from{transform:rotateY(-51deg);opacity:.45}to{transform:rotateY(0);opacity:1}}
+@keyframes binderBack{from{transform:rotateY(51deg);opacity:.45}to{transform:rotateY(0);opacity:1}}

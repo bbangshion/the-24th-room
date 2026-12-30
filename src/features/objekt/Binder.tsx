@@ -1,6 +1,6 @@
 import { wording } from '../../i18n/wording.js'
 import {cardPhoto} from '../wav70/images'
-import {useMemo,useState} from 'react'
+import {useMemo,useState,useRef} from 'react'
 import {useWav} from '../../app/wavState'
 import {href} from '../../app/routes'
 import {useFeed} from '../../data/DataSyncService'
@@ -48,6 +48,8 @@ async function poster(title:string,no:number,rows:(Objekt|undefined)[]){
 }
 export default function Binder(){
  const feed=useFeed('archive'),{owned}=useWav()
+ const origin=useRef<[number,number]|undefined>(undefined)
+ const [reverse,turn]=useState(false)
  const [book,set]=useState(restore),[page,go]=useState(0),[slot,pick]=useState(-1),[query,search]=useState(''),[limit,more]=useState(24)
  const [busy,wait]=useState(false),[note,say]=useState(''),[saved,ok]=useState(true)
  const data=useMemo(()=>new Map(feed.value.objekts.filter(c=>owned[c.id]).map(c=>[c.id,c])),[feed.value.objekts,owned])
@@ -71,10 +73,19 @@ export default function Binder(){
  <div className="album30">
  <header><span>WAV COLLECTION</span><span>{String(page+1).padStart(2,'0')} / {book.length}</span></header>
  <input maxLength={36} aria-label={L('페이지 제목','Page title','ページ名')} placeholder={label} value={current.title} onChange={e=>update({title:e.target.value})}/>
- <div className="pockets30">{cards.map((c,i)=><button key={i} aria-label={(i+1)+' '+(c?.title||L('카드 넣기','Add card','追加'))} onClick={()=>{search('');more(24);pick(i)}}>
+ <div className="pockets30" data-reverse={reverse} key={page}
+   onTouchStart={ev=>{const finger=ev.touches[0];origin.current=ev.touches.length===1?[finger.clientX,finger.clientY]:undefined}}
+   onTouchCancel={()=>{origin.current=undefined}}
+   onTouchEnd={ev=>{
+    const first=origin.current, finger=ev.changedTouches[0];origin.current=undefined
+    if(!first||!finger||Math.abs(finger.clientX-first[0])<65||Math.abs(finger.clientY-first[1])>40)return
+    const back=finger.clientX>first[0],next=page+(back?-1:1)
+    if(next>=0&&next<book.length){turn(back);go(next);say('')}
+   }}>{cards.map((c,i)=><button key={i} aria-label={(i+1)+' '+(c?.title||L('카드 넣기','Add card','追加'))} onClick={()=>{search('');more(24);pick(i)}}>
  {c?<LazyImage as="span" src={c.image} backup={c.original} label={c.serial} alt={wording(c.title)}/>:<span>{current.slots[i]?L('소장 확인','Check card','所持確認'):'＋'}</span>}</button>)}</div>
- <footer><button disabled={!page} onClick={()=>{go(page-1);say('')}}>{L('이전','Prev','前へ')}</button><span>{cards.filter(Boolean).length} / 9</span><button disabled={page+1===book.length} onClick={()=>{go(page+1);say('')}}>{L('다음','Next','次へ')}</button></footer></div>
- <aside><h2>{label}</h2><p>{L('빈칸을 눌러 카드를 꽂아보세요 이미 꽂힌 카드를 고르면 두 카드의 자리가 바뀌어요','Choose a pocket and a card Pick a placed card to swap positions','ポケットを選んでカードを追加。配置済みのカードを選ぶと入れ替わります')}</p>
+ <footer><button disabled={!page} onClick={()=>{turn(true);go(page-1);say('')}}>{L('이전','Prev','前へ')}</button><span>{cards.filter(Boolean).length} / 9</span><button disabled={page+1===book.length} onClick={()=>{turn(false);go(page+1);say('')}}>{L('다음','Next','次へ')}</button></footer></div>
+ <aside><h2>{label}</h2>
+ <a href="#/home/collection">{L('시즌별 소장 앨범','Season collection','シーズン別アルバム')}</a><p>{L('빈칸을 눌러 카드를 꽂아보세요 이미 꽂힌 카드를 고르면 두 카드의 자리가 바뀌어요','Choose a pocket and a card Pick a placed card to swap positions','ポケットを選んでカードを追加。配置済みのカードを選ぶと入れ替わります')}</p>
  <a href={href('objekt','catalog')}>{L('도감에서 소장 등록','Collect in catalogue','図鑑で登録')}</a>
  <button className="button" disabled={busy||!cards.some(Boolean)} onClick={save}>{busy?'PNG…':L('이미지 저장','Save PNG','画像保存')}</button>
  <button className="button outline" onClick={()=>{commit([...book,blank()]);go(book.length)}}>{L('페이지 추가','Add page','ページ追加')}</button>

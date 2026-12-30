@@ -30,6 +30,7 @@ import { Lift, MagnetBoard } from './HomeControls'
 import { magnets, plan, primary, spaces, type Room } from './plan'
 import './haus.css'
 import Moments from './Moments'
+import {pendingMemory} from '../issues/revisit'
 import { suggest, type Moment } from './moments'
 import { safeDesign } from './furnishing'
 import type { Preview } from './DesignRoom'
@@ -73,7 +74,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   const home = useHaus()
   const quick = suggest(home)
   const [target, returnTo] = useState<Moment | undefined>(() =>
-    inArena && q.get('return') === '1' ? quick?.m : undefined,
+    inArena && q.get('revisit') === '1' ? pendingMemory() : inArena && q.get('return') === '1' ? quick?.m : undefined,
   )
   const snapshot = useRef<Snapshot>({})
   const hunt = useHunt(e.today)
@@ -100,6 +101,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   }, [coffee])
   const [debug, setDebug] = useState(false)
   const [powered, setPowered] = useState(true)
+  const [spill,setSpill]=useState('')
   const [audio, setAudio] = useState(isAudible)
   const weather = useWeather(audio, panel, room)
   const effects = useRef({
@@ -121,7 +123,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   effects.current.held = home.stick.held
   effects.current.stickColor = members.find((m) => m.id === home.stick.colorMemberId)?.color ?? '#fff'
   effects.current.tv = panel === 'tv'
-  effects.current.ambient = powered ? ambient[tune.ch] : '#211b13'
+  effects.current.ambient = powered && panel==='tv' ? (spill||ambient[tune.ch]) : '#211b13'
   useEffect(() => {
     if (panel === 'tv' && home.channel !== tune.ch) update(() => ({ channel: tune.ch }))
   }, [panel, tune.ch, home.channel])
@@ -196,6 +198,14 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   const [hint, showHint] = useState(true)
   const [closeTo, near] = useState('')
   const [mode, status] = useState<'loading' | '2d' | '3d'>('loading')
+  const [lamp,setLamp]=useState(()=>{
+    try{
+      const {power,kelvin}=JSON.parse(localStorage.getItem('haus.v15.lamps')||'{}')
+      if(Number.isInteger(power)&&power>=15&&power<=135&&Number.isInteger(kelvin)&&kelvin>=2600&&kelvin<=5400)return {power:power as number,kelvin:kelvin as number}
+    }catch{}
+    return {power:100,kelvin:3500}
+  })
+  useEffect(()=>{try{localStorage.setItem('haus.v15.lamps',JSON.stringify(lamp))}catch{}},[lamp])
   const [high, quality] = useState(()=>{try{return localStorage.getItem('haus.v8.detail')!=='eco'}catch{return true}})
   const [mood,setMood]=useState<0|1|2>(()=>{try{const m=localStorage.getItem('haus.v8.lighting');return m==='1'?1:m==='2'?2:0}catch{return 0}})
   useEffect(()=>{try{
@@ -338,7 +348,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     day: weather.day,
     light: weather.light,
     rain: weather.rain,
-    high, mood,
+    high, mood, lamp,
     exhibits,
     snapshot: snapshot.current,
     effects: effects.current,
@@ -357,7 +367,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     day: weather.day,
     light: weather.light,
     rain: weather.rain,
-    high, mood,
+    high, mood, lamp,
     exhibits,
     snapshot: snapshot.current,
     effects: effects.current,
@@ -374,13 +384,14 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     weather.light,
     weather.rain,
     e.today,
-    high, mood,
+    high, mood, lamp,
     art,
     face,
     wing,
     debug,
     resting,
     home.stick,
+    spill,
     panel,
     tune.ch,
     powered,
@@ -578,6 +589,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 setTune={setTune}
                 leave={back}
                 notifyPower={setPowered}
+                onSpill={setSpill}
                 signal={(playing, time, id) => {
                   playback.current = { playing, time, id }
                 }}
@@ -851,6 +863,13 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                      <div className="hsRow" role="group" aria-label="실내 조명">
                       {(['자연스러운 빛','따뜻한 조명','영화 감상'] as const).map((v,i)=><button key={v}
                        aria-pressed={i===mood} onClick={()=>setMood(i as 0|1|2)}>{v}</button>)}
+                     </div>
+                     <div className="weLamps">
+                      <label>간접조명 밝기 <span>{lamp.power}%</span>
+                      <input aria-label="간접조명 밝기" type="range" min={15} max={135} step={5} value={lamp.power} onChange={ev=>setLamp({...lamp,power:ev.currentTarget.valueAsNumber})}/></label>
+                      <label>색온도 <span>{lamp.kelvin} K</span>
+                      <input aria-label="간접조명 색온도" type="range" min={2600} max={5400} step={100} value={lamp.kelvin} onChange={ev=>setLamp({...lamp,kelvin:ev.currentTarget.valueAsNumber})}/></label>
+                      <button onClick={()=>setLamp({power:100,kelvin:3500})}>기본 조명</button>
                      </div>
                      <p>실내 조명만 바뀌어요　영상과 전시 사진의 색은 그대로예요</p>
                     </>}

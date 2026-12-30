@@ -12,6 +12,7 @@ import { memberNames, recordText } from '../../i18n/records'
 import { LazyImage, Modal, TextLink } from '../../components/ui'
 import { HolographicObjektCard } from '../hologram/HolographicObjektCard'
 
+const CardNote=lazy(()=>import('../issues/CardNote'))
 const Family=lazy(()=>import('./Family'))
 const EditionTrace=lazy(()=>import('../market/Market').then(m=>({default:m.EditionTrace})))
 const OpticalViewer=lazy(()=>import('../hologram/OpticalObjektViewer'))
@@ -40,6 +41,7 @@ export function ObjektModal({ item:initial,onClose,readOnly=false }: {item:Objek
     <Suspense fallback={<LazyImage src={item.image} alt={recordText(item.title)} label={item.serial}/>}><OpticalViewer key={item.id} item={item} readOnly={readOnly}/></Suspense>
     <div className="photo-caption"><div><p>{item.season} {item.klass} {item.serial}　{item.colour&&/^#[0-9a-f]{6}$/i.test(item.colour)&&<span><i className="recChip" style={{backgroundColor:item.colour}}/>{item.colour}</span>}</p><small>{memberNames(item.members) || t('단체 Objekt')}{item.date?t(' · 등록 {0}',dateText(item.date)):''}</small></div></div>
     {!readOnly&&<ObjektActions item={item}/>}<div className="inline-actions"><a className="button outline" href={'#/home/haus/mine?panel=frames&objekt='+encodeURIComponent(item.id)}>액자에 걸기</a><TextLink href={item.source} external>{t('카탈로그 출처')}</TextLink>{origin && <TextLink href={origin} external>{t('고화질 원본')}</TextLink>}</div>
+    {!readOnly&&<Suspense fallback={null}><CardNote key={item.id} item={item}/></Suspense>}
     <Suspense fallback={null}><Family key={item.id} item={item} initial={initial} readOnly={readOnly} choose={card=>pick({root:initial.id,item:card})}/></Suspense>
     <Suspense fallback={null}><EditionTrace key={item.id} id={item.id}/></Suspense>
   </Modal>

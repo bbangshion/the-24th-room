@@ -3,13 +3,17 @@ import * as T from 'three'
 // All opaque batches share a single set of uniforms. Project area-light falloff
 // onto actual world positions rather than compositing a screen-space glow.
 export class RoomLight {
+  readonly fixture={value:new T.Vector2(1,0.32)}
+  readonly screen={value:new T.Color(0)}
   readonly geometry = { value: new T.Vector4(2, 2, 0, 0) }
   readonly grade = { value: new T.Vector4(1, 0, 0, 0) }
   install(mat: T.MeshStandardMaterial) {
     const geometry = this.geometry,
       grade = this.grade
-    mat.customProgramCacheKey = () => 'wav-interior-v8'
+    mat.customProgramCacheKey = () => 'wav-interior-v15'
     mat.onBeforeCompile = (shader) => {
+      shader.uniforms.hausScreen=this.screen
+      shader.uniforms.hausFixture=this.fixture
       shader.uniforms.hausRoom = geometry
       shader.uniforms.hausGrade = grade
       const pass = 'varying vec3 hausP;\n'
@@ -21,7 +25,7 @@ export class RoomLight {
         )
       shader.fragmentShader =
         pass +
-        'uniform vec4 hausRoom,hausGrade;\n' +
+        'uniform vec2 hausFixture; uniform vec3 hausScreen; uniform vec4 hausRoom,hausGrade;\n' +
         shader.fragmentShader.replace(
           '#include <opaque_fragment>',
           `
@@ -45,7 +49,8 @@ export class RoomLight {
     float w=0.21+0.29*d;
     float pool=exp2(-(dx*dx+0.60*(back-0.32)*(back-0.32))/(w*w))/(1.+d*d*0.73);
     float cove=rim*exp2(-abs(ceiling-0.115)*5.2);
-    vec3 bulb=vec3(1.,0.72,0.43);
+    vec3 bulb=hausFixture.x*mix(vec3(1.06,0.55,0.255),vec3(0.92,0.967,1.06),hausFixture.y);
+    float bounce=exp2(-abs(hausP.x)*1.64-abs(y-1.17)*2.0-back*1.40);
     vec3 soft=vec3(0.84,0.93,1.14);
     vec3 light=mix(vec3(1.0,1.01,1.06),vec3(0.95,1.06,1.22),night);
     light+=bulb*(pool*1.35+cove*0.44)*(0.52+night*0.67+warmth*0.5);
@@ -62,6 +67,9 @@ export class RoomLight {
     light+=bulb*(lounge*1.25/(1.+dot(toLamp,toLamp)*2.8));
     float shelf=exp2(-abs(y-1.79)*10.0-abs(back-0.093)*5.0)*(1.-smoothstep(1.0,1.33,abs(hausP.x+0.105)));
     light+=lounge*bulb*shelf*0.92;
+    light*=1.+(hausFixture.x-1.)*(0.14+night*0.29);
+    // The TV colour is sampled from a local jacket and only updates on playback events.
+    light+=lounge*hausScreen*(0.14+1.42*bounce);
     light*=mix(vec3(1.),vec3(1.12,0.97,0.81),warmth);
     light*=mix(vec3(1.),vec3(0.48,0.53,0.63),focus);
     outgoingLight*=mix(vec3(1.),light*occlusion,hausGrade.x);

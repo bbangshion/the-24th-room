@@ -47,6 +47,7 @@ function Countdown({ event,today }: {event?:Activity;today:string}) {
   </article>
 }
 export default function Home({route}: {route:IntranetRoute}) {
+  if(route.part==='editions'||route.part==='collection')return <Suspense fallback={<div className="wrap page" role="status">{t('기록을 불러오는 중')}</div>}>{route.part==='editions'?<Edition query={route.query}/>:<Collection key={route.query.toString()} query={route.query}/>}</Suspense>
   const os=route.part==='os'
   const blog=route.part==='blog'
   return <>
@@ -61,6 +62,9 @@ function Sections({os=false,blog=false}){return <nav className="wrap home-sectio
       <a href={href('home','blog')} aria-current={blog?'page':undefined}><BookOpen aria-hidden size={16}/>{t('공식 블로그')}</a>
       <a href={href('home','os')} aria-current={os?'page':undefined}>WAV OS</a>
     </nav>}
+const Cover=lazy(()=>import('../issues/Cover'))
+const Edition=lazy(()=>import('../issues/Edition'))
+const Collection=lazy(()=>import('../issues/Collection'))
 const Life=lazy(()=>import('./Life'))
 const DailyCards=lazy(()=>import('./DailyCards'))
 const Universe=lazy(()=>import('./Universe'))
@@ -96,6 +100,7 @@ function Overview() {
         <a href={href('home','os')}><i aria-hidden="true" className="doorPhoto doorPhoto-os"/><ScanLine aria-hidden/><span>WAV OS</span><small>WORKSPACE</small></a>
       </nav>
     </section>
+    <Suspense fallback={null}><Cover/></Suspense>
     <details className="inside24" open={expanded} onToggle={e=>expand(e.currentTarget.open)}>
       <summary className="wrap">{t('전체 메뉴')}</summary>
       <Sections/>

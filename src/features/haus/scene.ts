@@ -35,6 +35,7 @@ export type SceneData = {
   light: import('./weather').Light
   rain: boolean
   high: boolean
+  lamp?:{power:number;kelvin:number}
   mood?:0|1|2
   wing?: import('./museum').Wing
   face: 'albums' | 'portraits' | 'front' | 'tours'
@@ -233,6 +234,8 @@ export function mount(
   function applyProfile() {
     const isDay = pending.day && !world?.hall
     const daylight=pending.rain?0.20:pending.light==='day'?1:isDay?0.64:0
+    const lamp=pending.lamp
+    finishes.lighting.fixture.value.set((lamp?.power??100)/100,((lamp?.kelvin??3500)-2600)/2800)
     finishes.lighting.grade.value.set(pending.high?1:0,daylight,pending.mood===1?1:0,pending.mood===2?1:0)
     const prof = q.profile(width, height, devicePixelRatio, mobile, pending.high, pending.effects.tv,settled)
     if (prof.ratio !== ratio) {
@@ -638,6 +641,7 @@ export function mount(
     world.b.display.visible = !settled
     host.toggleAttribute('data-tv-seated',settled)
     displayStick?.set(pending.effects.stickColor, 0.28, active.day ? 0.94 : 0.61)
+    finishes.lighting.screen.value.copy(ambient).multiplyScalar(pending.effects.tv?1:0)
     world.b.mat.tint('tvLight', ambient)
     clearTimeout(roadTimer)
     if (!reduced.matches) {

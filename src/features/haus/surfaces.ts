@@ -343,7 +343,7 @@ export class Surfaces {
       const normalMap = base
         ? this.texture(
             k + '-relief',
-            relief(base, k === 'linen' ? 0.012 : k === 'lime' ? 0.004 : k === 'timber' ? 0.006 : 0.0035),
+            relief(base, k === 'linen' ? 0.015 : k === 'lime' ? 0.004 : k === 'timber' ? 0.007 : 0.0035),
           )
         : null
       if (normalMap) normalMap.colorSpace = T.NoColorSpace
@@ -352,7 +352,7 @@ export class Surfaces {
         map,
         normalMap,
         envMap: polished ? this.probe : null,
-        envMapIntensity: k === 'brass' ? 1.1 : k === 'timber' ? 0.47 : 0.61,
+        envMapIntensity: k === 'brass' ? 1.1 : k === 'timber' ? 0.53 : 0.61,
         vertexColors: true,
         roughness: {
           planks: 0.38,

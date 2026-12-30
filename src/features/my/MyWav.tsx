@@ -19,6 +19,7 @@ import type { WavState } from '../../app/wavState'
 import { Empty, Eyebrow, Heading, Modal, SectionTitle, Select, TextLink, formatted, styleVar } from '../../components/ui'
 import { memberIndex, members } from '../../data/catalog'
 
+const Memories=lazy(()=>import('../issues/Memories'))
 const SavedShows=lazy(()=>import('../records/SavedShows'))
 const Atelier=lazy(()=>import('../atelier/Atelier'))
 const Trade=lazy(()=>import('../trade/TradeCard'))
@@ -79,11 +80,13 @@ export default function MyWav({route}:{route:IntranetRoute}) {
   return <div className="wrap page my-page"><Heading art={<SectionArt kind="my"/>} tag="PERSONAL ARCHIVE" title="My WAV" description={t('내가 WAV가 된 날부터 차곡차곡. 이 브라우저에 남긴 기록이에요')}/>
     <div className="inline-actions"><a className="button primary" href="#/home/haus/mine">HAUS 내 방</a><a className="button outline" href="#/home/haus/mine?panel=wall">포토월 설정</a></div>
     <nav className="tabs route-tabs" aria-label={t('MY WAV 메뉴')}><a href={href('my')} aria-current={!route.part?'page':undefined}>{t('내 기록')}</a>
+      <a href="#/my/memories" aria-current={route.part==='memories'?'page':undefined}>{L('공연 일기','Concert diary','公演日記')}</a>
+      <a href="#/home/collection">{L('소장 앨범','Collection','コレクション')}</a>
       <a href={href('archive','photos',{saved:'1'})}>{L('내 사진첩','My album','マイアルバム')} {ids.length.toLocaleString()}</a>
       <a href={href('my','atelier')} aria-current={route.part==='atelier'?'page':undefined}>{t('포토카드 스튜디오')}</a>
       <a href={href('my','share')} aria-current={route.part==='share'||route.part==='shared'?'page':undefined}>{t('내 전시와 컬렉션 공유')}</a>
       <a href={href('my','trade')} aria-current={route.part==='trade'?'page':undefined}>{t('Objekt 교환표')}</a></nav>
-    {route.part==='trade'?<Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><Trade key={route.query.toString()} fromCatalog={route.query.get("draft")==="catalog"}/></Suspense>:
+    {route.part==='memories'?<Suspense fallback={<progress/>}><Memories/></Suspense>:route.part==='trade'?<Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><Trade key={route.query.toString()} fromCatalog={route.query.get("draft")==="catalog"}/></Suspense>:
       route.part==='atelier'?<Suspense fallback={<p className="feed-note">{t('기록을 불러오는 중')}</p>}><Atelier/></Suspense>:
       route.part==='share'||route.part==='shared'?<Suspense fallback={<p className="feed-note">{t('기록을 불러오는 중')}</p>}>
         <Share key={route.query.toString()+route.part} token={route.part==='shared'?route.query.get('share') ?? 'invalid':undefined} exhibitionId={route.query.get('exhibition')}/>

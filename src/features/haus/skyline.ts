@@ -68,6 +68,12 @@ export function droplets() {
     const x = rng() * 512,
       y = 17 + rng() * 362,
       r = 0.3 + rng() ** 3 * 1.27
+    if(r>1.23){
+      const trail=rng()*26+4
+      beam(x-0.5,y,x+0.9,y-trail,'#cbeaff22',1.05)
+      dot(x+0.5,y-trail*0.76,r*0.54,'#def3ff70')
+      dot(x+0.3,y-0.54*r,r*0.49,'#17223480')
+    }
     if (r > 1.18) beam(x, y, x + 0.8, y - rng() * 16, '#eeece831', r * 0.8)
     dot(x, y, r, '#15202c68')
     dot(x + r * 0.18, y + r * 0.34, r * 0.72, '#e4ece783')

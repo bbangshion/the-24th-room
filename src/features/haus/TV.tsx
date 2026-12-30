@@ -26,7 +26,8 @@ import { Controls } from './Stick'
 import { useState, useMemo, useEffect, useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { useFeed } from '../../data/DataSyncService'
 import { watchAt, thumbOf } from '../../data/catalog'
-import { records as releases } from './collection'
+import {tone} from '../issues/Swatch'
+import { records as releases, recordCover } from './collection'
 import { youtube } from '../vault/Player'
 import { update, userId, useHaus } from './store'
 import { useWav } from '../../app/wavState'
@@ -56,6 +57,7 @@ export function TV({
   leave,
   signal,
   notifyPower,
+  onSpill,
 }: {
   cinema: () => void
   mode: 'loading' | '2d' | '3d'
@@ -64,6 +66,7 @@ export function TV({
   setTune: (v: Tune) => void
   leave: () => void
   notifyPower: (on: boolean) => void
+  onSpill?:(value:string)=>void
   signal: (playing: boolean, time: number, id: string) => void
 }) {
   const { ch, member, video } = tune,
@@ -166,6 +169,18 @@ export function TV({
   }, [ch, member, video, videos, playlist, wav.saved])
   const current = list.find((x) => x.id === video) ?? list[0],
     id = power && current ? current.id : ''
+  const [jacket,setJacket]=useState({video:'',color:''})
+  useEffect(()=>{
+    if(!id)return
+    const release=releases.find(r=>r.tracks.some(t=>t.video===id))
+    if(!release)return
+    const img=new Image()
+    img.onload=()=>setJacket({video:id,color:tone(img)||''})
+    img.src=recordCover(release.id)
+    return ()=>{img.onload=null}
+  },[id])
+  const spill=!power?'#100f10':!playing?'#493731':(jacket.video===id&&jacket.color)||ambient[ch]
+  useEffect(()=>{onSpill?.(spill)},[onSpill,spill])
   const start = useMemo(() => Math.floor(history[id]?.lastPositionSec || 0), [id])
   useEffect(() => {
     sound('channel')
@@ -310,7 +325,7 @@ export function TV({
       void screen.current.requestFullscreen().catch(() => err('영상 안의 전체화면을 이용하세요'))
     else err('영상 안의 전체화면을 이용하세요')
   }
-  const style = { '--glow': power ? ambient[ch] : '#100f10' } as CSSProperties
+  const style = { '--glow': spill } as CSSProperties
   return (
     <div ref={room} className="hsTV" data-render={mode} data-open={remote} style={style}>
       <div
@@ -319,7 +334,7 @@ export function TV({
         data-playing={playing}
         ref={screen}
         key={ch + '-' + id}
-        style={{ '--glow': power ? ambient[ch] : '#100f10' } as CSSProperties}
+        style={{ '--glow': spill } as CSSProperties}
       >
         {id ? (
           <iframe
