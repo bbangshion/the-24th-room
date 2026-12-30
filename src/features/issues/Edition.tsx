@@ -1,15 +1,16 @@
-import { lazy, Suspense, useMemo, useState, type CSSProperties } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { useToday } from '../../app/dates'
 import { memberIndex, members } from '../../data/catalog'
 import { useFeed } from '../../data/DataSyncService'
-import { memberFullName, memberName, recordText } from '../../i18n/records'
+import { memberName, recordText } from '../../i18n/records'
 import type { MemberId, Objekt, Photo, Video } from '../../data/model'
 import { PhotoModal, VideoModal } from '../../components/Cards'
 import { LazyImage } from '../../components/ui'
 import { L } from '../os/common'
 import { portraitsFor } from '../exhibition/portraitBook'
-import { Links, copyFor, coverFor } from './Cover'
+import { Links, coverFor } from './Cover'
 import Swatch from './Swatch'
+import { Engraving, Favorite, memberInk, favoriteName, copyFor } from './Favorite'
 import { shots } from './looks'
 import { pad, issueMember, issueWeek, issueDate, editionUrl, albumUrl, uniquePhotos } from './model'
 import './issues.css'
@@ -23,11 +24,12 @@ export default function Edition({ query }: { query: URLSearchParams }) {
   const id = memberIndex.has(requested) ? requested : issueMember(n)
   const person = memberIndex.get(id)!
   return (
-    <div className="wrap wePage">
+    <div className="wrap wePage weEdition" style={memberInk(id)}>
       <Links />
       <div className="weHead">
         <span>WAV EDITIONS</span>
-        <label>
+        <label className="weChooser">
+          <Favorite id={id} decorative />
           <select
             aria-label={L('멤버별 화보', 'Member editions', 'メンバー画報')}
             value={id}
@@ -37,7 +39,7 @@ export default function Edition({ query }: { query: URLSearchParams }) {
           >
             {members.map((m) => (
               <option value={m.id} key={m.id}>
-                {m.id}　{memberName(m)}
+                {memberName(m)}
               </option>
             ))}
           </select>
@@ -53,15 +55,16 @@ export default function Edition({ query }: { query: URLSearchParams }) {
             return (
               <a
                 key={at}
+                style={memberInk(m)}
                 href={'#/home/editions?issue=' + at}
                 aria-current={at === n && id === m ? 'page' : undefined}
               >
-                <Swatch id={m} src={coverFor(m)} alt={m} />
+                <Swatch id={m} src={coverFor(m)} alt="" />
                 <span>
                   <small>
                     {pad(at + 1)}　{issueDate(at)}
                   </small>
-                  {memberFullName(memberIndex.get(m)!)}
+                  <span className="weByline"><Favorite id={m} />{memberName(memberIndex.get(m)!)}</span>
                 </span>
               </a>
             )
@@ -79,10 +82,10 @@ export default function Edition({ query }: { query: URLSearchParams }) {
         <h2>{L('24명의 화보', 'Portrait index', '24人の画報')}</h2>
         <div className="weIndex">
           {members.map((m) => (
-            <a key={m.id} href={editionUrl(m.id)} aria-current={m.id === person.id ? 'page' : undefined}>
+            <a key={m.id} href={editionUrl(m.id)} style={memberInk(m.id)}
+               aria-current={m.id === person.id ? 'page' : undefined}>
               <Swatch id={m.id} src={coverFor(m.id)} alt="" />
-              <small>{m.id}</small>
-              {memberName(m)}
+              <span className="weByline"><Favorite id={m.id} />{memberName(m)}</span>
             </a>
           ))}
         </div>
@@ -93,11 +96,10 @@ export default function Edition({ query }: { query: URLSearchParams }) {
 
 function Spread({ id, number }: { id: MemberId; number?: number }) {
   const person = memberIndex.get(id)!,
-    name = memberFullName(person)
+    name = memberName(person)
   const archive = useFeed('archive'),
     latest = useFeed('latest').value,
     videos = useFeed('videos').value.items
-  const [color, tint] = useState(person.color)
   const [photo, show] = useState<Photo>(),
     [video, watch] = useState<Video>(),
     [card, pick] = useState<Objekt>()
@@ -147,22 +149,28 @@ function Spread({ id, number }: { id: MemberId; number?: number }) {
   }
   return (
     <>
-      <article className="weHero" style={{ '--we-tint': color } as CSSProperties}>
+      <article className="weHero">
         <button
           className="weArt"
           aria-label={L('표지 크게 보기', 'View cover', '表紙を拡大')}
           onClick={() => show(cover)}
         >
-          <Swatch id={id} src={cover.image} alt={name} tint={tint} />
+          <Swatch id={id} src={coverFor(id)} alt={name} />
         </button>
         <header>
-          <small>
-            {number === undefined
-              ? 'PORTRAIT　/　' + id
-              : 'ISSUE ' + pad(number + 1) + '　/　' + issueDate(number)}
-          </small>
+          <div className="weDateline">
+            <small>
+              {number === undefined
+                ? 'PORTRAIT'
+                : 'ISSUE ' + pad(number + 1) + '　/　' + issueDate(number)}
+            </small>
+            <Engraving id={id} />
+          </div>
           <h1>{title}</h1>
-          <h2>{name}</h2>
+          <h2 className="weByline">
+            {name}
+            <span className="weTaste"><Favorite id={id} decorative />{favoriteName(id)}</span>
+          </h2>
           <p>{line}</p>
           <div className="weMiniLinks">
             <a href={'#/exhibition/' + id}>{L('전시실', 'Exhibition', '展示室')}</a>
@@ -213,7 +221,7 @@ function Spread({ id, number }: { id: MemberId; number?: number }) {
                 as="span"
                 src={p.image}
                 backup={p.high || p.original}
-                label={id}
+                label={name}
                 alt={recordText(p.title)}
                 aspect="4 / 5"
               />
@@ -266,7 +274,7 @@ function Spread({ id, number }: { id: MemberId; number?: number }) {
         </div>
         {clips.slice(0, limit).map((v) => (
           <button className="weFilm" key={v.id} onClick={() => watch(v)}>
-            <small>{v.date || id}</small>
+            <small>{v.date || name}</small>
             <span>{recordText(v.title)}</span>
           </button>
         ))}

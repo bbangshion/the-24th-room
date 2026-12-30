@@ -1,27 +1,37 @@
 .weShelf {
-  margin-block: clamp(18px, 3.5vw, 46px) 12px;
+  margin-block: clamp(32px, 4vw, 58px) clamp(20px, 2.5vw, 36px);
 }
-.weFront {
+:is(.weFront, .weEdition, .weEdition .weIndex a, .weEdition .weShelfList a) {
+  --we-foil: color-mix(in srgb, var(--we-tint) 42%, var(--ink));
+  --we-rule: color-mix(in srgb, var(--we-tint) 28%, var(--line));
+  --we-print: color-mix(in srgb, var(--we-tint) 72%, var(--ink));
+}
+:root[data-theme='light'] :is(.weFront, .weEdition, .weEdition .weIndex a, .weEdition .weShelfList a) {
+  --we-foil: color-mix(in srgb, var(--we-tint) 26%, var(--ink));
+  --we-print: color-mix(in srgb, var(--we-tint) 50%, var(--ink));
+}
+.weFront, .weEdition .weHero {
   display: grid;
   position: relative;
-  isolation: isolate;
   overflow: hidden;
-  grid-template-columns: minmax(0, 36%) 1fr;
   align-items: stretch;
   background: var(--panel);
-  background: linear-gradient(
-    115deg,
-    color-mix(in srgb, var(--we-tint) 32%, var(--panel)),
-    color-mix(in srgb, var(--we-tint) 10%, var(--panel))
-  );
+  background:
+    radial-gradient(ellipse 42% 140% at 100% 95%, color-mix(in srgb, var(--we-tint) 19%, transparent), transparent),
+    linear-gradient(117deg, color-mix(in srgb, var(--we-tint) 32%, var(--panel)),
+      color-mix(in srgb, var(--we-tint) 9%, var(--panel)) 69%, var(--panel));
   border: 1px solid var(--line);
-  border-radius: 15px;
+  border-color: var(--we-rule);
+  border-radius: 17px;
+  color: var(--ink);
+}
+.weFront {
+  grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
 }
 .weFront .weVisual {
-  display: block;
   position: relative;
   overflow: hidden;
-  min-height: 235px;
+  min-height: 248px;
 }
 .weVisual > img {
   position: absolute;
@@ -29,116 +39,159 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 35%;
-  transition: transform 800ms ease;
+  object-position: 50% 27%;
 }
 .weLabel {
-  padding: clamp(28px, 4vw, 62px) 6vw;
+  position: relative;
   display: flex;
-  align-items: start;
+  align-items: flex-start;
   flex-direction: column;
   justify-content: center;
+  padding: clamp(32px, 4vw, 60px) 34% clamp(32px, 4vw, 60px) 9%;
+  min-width: 0;
+  overflow-wrap: anywhere;
   word-break: keep-all;
 }
-.weLabel small,
-.weLabel strong {
-  font: 600 0.76rem var(--sans);
+.weLabel small, .weLabel em {
+  color: var(--ink);
+  color: var(--we-foil);
+}
+.weLabel small {
+  font: 650 clamp(10px, 1vw, 13px) / 1.5 var(--sans);
   letter-spacing: 0.15em;
 }
-.weLabel small,
-.weLabel em {
-  color: var(--accent);
+.weLabel small span {
+  margin-inline: 0.45em;
+  font-weight: 420;
 }
 .weLabel b {
-  font: italic 400 clamp(56px, 6.5vw, 110px) / 1 var(--serif);
-  display: block;
-  margin: 19px 0 23px;
+  font: italic 400 clamp(42px, 5.85vw, 91px) / 1.05 var(--serif);
+  margin: clamp(15px, 1.55vw, 24px) 0 clamp(22px, 2.2vw, 34px);
   letter-spacing: -0.025em;
+  text-wrap: balance;
 }
-.weLabel strong {
-  font-size: 1.04rem;
-  letter-spacing: 0.035em;
+.weLabel strong, .weByline, .weTaste {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font: 570 clamp(1rem, 1.35vw, 1.22rem) / 1.5 var(--sans);
+  letter-spacing: 0.02em;
 }
-.weLabel > span {
+.weDeck {
   margin-top: 9px;
-  color: var(--muted);
+  color: var(--ink);
+  color: color-mix(in srgb, var(--ink) 84%, var(--panel));
   line-height: 1.75;
-  font-size: 0.94rem;
+  font-size: clamp(14px, 1.25vw, 16px);
+  text-wrap: pretty;
+}
+.weRead {
+  margin-top: clamp(22px, 2vw, 32px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
 }
 .weLabel em {
-  margin-top: 24px;
-  padding: 4px 0;
-  font: 600 0.84rem var(--sans);
+  padding: 4px 0 5px;
+  font: 600 0.88rem / 1.55 var(--sans);
   border-bottom: 1px solid currentColor;
 }
-.weStamp {
-  font: italic 400 clamp(215px, 24vw, 388px) / 1 var(--serif);
-  position: absolute;
-  bottom: -0.18em;
-  right: -0.06em;
+.weFavorite {
+  display: block;
+  flex-shrink: 0;
   color: var(--ink);
-  opacity: 0.045;
-  z-index: -1;
+  color: var(--we-print);
+  width: 1.46em;
+  height: 1.46em;
+  stroke-width: 5.2;
 }
+.weFavorite .wePen { stroke-width: 4; }
+.weFavorite .weDots { stroke-width: 6; }
+.weStamp {
+  position: absolute;
+  width: 32%;
+  top: 50%;
+  right: 2.5%;
+  transform: translateY(-50%);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  color: var(--we-print);
+  pointer-events: none;
+}
+.weOrbit, .weStamp .weFavorite {
+  grid-area: 1/1;
+  width: 100%;
+  height: auto;
+}
+.weOrbit { opacity: .84; }
+.weOrbit g { opacity: .55; }
+.weStamp .weFavorite {
+  width: 62%;
+  stroke-width: 2.05;
+  transform: rotate(12deg);
+}
+.weStamp .wePen { stroke-width: 1.5; }
+.weStamp .weDots { stroke-width: 3.4; }
 .weLinks {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: clamp(15px, 3vw, 42px);
+  gap: 6px clamp(16px, 3vw, 42px);
   flex-wrap: wrap;
 }
+.weShelf .weLinks { margin-top: clamp(10px, 1.15vw, 16px); }
 .weLinks a {
-  padding: 14px 0;
-  min-height: 45px;
+  display: inline-flex;
+  align-items: center;
+  padding: 12px 0;
+  min-height: 46px;
   font-size: 0.9rem;
   font-weight: 540;
 }
-.weLinks a:hover,
-.weLinks a:focus-visible {
-  color: var(--accent);
-}
+.weLinks a:hover, .weLinks a:focus-visible { color: var(--accent); }
 @media (min-width: 740px) and (prefers-reduced-motion: no-preference) {
-  .weFront:hover img {
-    transform: scale(1.03);
-  }
+  .weVisual > img { transition: transform 800ms ease; }
+  .weFront:hover img { transform: scale(1.03); }
+  .weStamp .weFavorite { transition: transform 600ms ease; }
+  .weFront:hover .weStamp .weFavorite { transform: rotate(3deg) scale(1.05); }
+}
+@media (max-width: 900px) {
+  .weLabel { padding: 30px 31% 30px 7%; }
+  .weRead .weStamp { width: 29%; right: 1.6%; }
 }
 @media (max-width: 680px) {
-  .weFront {
-    grid-template-columns: 40% minmax(0, 1fr);
-  }
-  .weLabel {
-    padding: 23px 14px;
-  }
+  .weFront { grid-template-columns: 40% minmax(0, 1fr); }
+  .weFront .weVisual { min-height: 225px; }
+  .weLabel { padding: 23px clamp(14px, 4.3vw, 28px) 17px; }
   .weLabel b {
-    font-size: clamp(30px, 8.7vw, 47px);
-    margin: 15px 0 18px;
+    font-size: clamp(28px, 8.7vw, 50px);
+    margin: 14px 0 18px;
   }
-  .weLabel small {
-    font-size: 10px;
-    letter-spacing: 0.08em;
+  .weLabel small { font-size: 10px; letter-spacing: 0.08em; }
+  .weLabel small span { margin-inline: 0.22em; }
+  .weLabel strong { font-size: .94rem; }
+  .weDeck { font-size: .815rem; line-height: 1.65; }
+  .weRead { margin-top: 10px; gap: 4px; }
+  .weRead .weStamp {
+    position: relative;
+    inset: auto;
+    width: clamp(45px, 15vw, 76px);
+    flex-shrink: 0;
+    transform: none;
   }
-  .weLabel strong {
-    font-size: 0.88rem;
-  }
-  .weLabel > span {
-    font-size: 12px;
-    line-height: 1.65;
-  }
-  .weLabel em {
-    margin-top: 13px;
-    font-size: 0.78rem;
-  }
-  .weLinks {
-    justify-content: space-between;
-    gap: 6px;
-  }
-  .weLinks a {
-    font-size: 0.81rem;
-  }
-  .weStamp {
-    font-size: 160px;
-  }
-  .weVisual > img {
-    object-position: 50% 33%;
-  }
+  .weRead .weStamp .weFavorite { width: 68%; stroke-width: 3.2; }
+  .weRead .weStamp .wePen { stroke-width: 2.5; }
+  .weRead .weStamp .weDots { stroke-width: 4.8; }
+  .weLabel em { font-size: 0.79rem; }
+  .weLinks { justify-content: space-between; gap: 3px 10px; }
+  .weLinks a { font-size: 0.81rem; }
+  .weVisual > img { object-position: 50% 33%; }
+}
+@media (max-width: 359px) {
+  .weLabel { padding-inline: 12px; }
+  .weRead .weStamp { width: 43px; }
+  .weLabel em { font-size: .75rem; }
+  .weLabel small { letter-spacing: 0.055em; }
 }
