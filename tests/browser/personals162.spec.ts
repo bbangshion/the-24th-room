@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises'
 
 test.beforeEach(async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'})
+  // Preserve the old 8-page edition when the monthly index cannot be fetched.
+  if(!process.env.WAV162_SCREEN)await page.route('**/data/monthly164.json',r=>r.fulfill({status:503,body:''}))
   await page.addInitScript(()=>{
     localStorage.setItem('24th.opened.4','1')
     HTMLCanvasElement.prototype.getContext=new Proxy(HTMLCanvasElement.prototype.getContext,{
@@ -12,6 +14,7 @@ test.beforeEach(async({page})=>{
   await page.clock.setFixedTime(new Date('2026-12-30T16:00:00+09:00'))
 })
 test('16.2 a tagged solo cut, monthly note, year, HQ images and local restore',async({page:p},info)=>{
+  await p.route('**/data/monthly164.json',r=>r.fulfill({status:503,body:''}))
   await p.goto('/#/home/editions?member=S21')
   const styles=p.getByTestId('style-index')
   await expect(styles).toBeVisible()
@@ -96,8 +99,9 @@ test('16.2 Seoul weather is optional and the manual setting still works',async({
   await expect(toggle).toHaveAttribute('aria-pressed','false')
 })
 
-test('16.2 photo editions for all members have 8 distinct pages and keep the personal journal separate',async({page:p},info)=>{
-  test.setTimeout(150000)
+test('16.2 photo editions for all members have distinct pages and keep the personal journal separate',async({page:p},info)=>{
+  test.setTimeout(260000)
+  const total=process.env.WAV162_SCREEN?16:8
   await p.goto('/#/my?volume=2026-12')
   const issue=p.getByTestId('personal-issue')
   await issue.getByRole('button',{name:'멤버 화보',exact:true}).click()
@@ -106,7 +110,7 @@ test('16.2 photo editions for all members have 8 distinct pages and keep the per
   const ids=await choose.locator('option').evaluateAll(rows=>rows.map(row=>(row as HTMLOptionElement).value))
   for(const id of ids){
     await choose.selectOption(id)
-    await expect(issue.locator('nav button')).toHaveCount(8)
+    await expect(issue.locator('nav button')).toHaveCount(total)
     await expect(issue.locator('textarea')).toHaveCount(0)
     if(process.env.WAV162_SCREEN){
       const pics=await issue.evaluate(async(el)=>{
@@ -126,7 +130,7 @@ test('16.2 photo editions for all members have 8 distinct pages and keep the per
         }
         return sources
       })
-      expect(new Set(pics).size,id).toBe(8)
+      expect(new Set(pics).size,id).toBe(total)
     }
   }
   await choose.selectOption('S21')
@@ -139,6 +143,11 @@ test('16.2 photo editions for all members have 8 distinct pages and keep the per
     const rendered=await download
     expect(rendered.suggestedFilename()).toBe('WAV-202612-S21-HQ.zip')
     await rendered.saveAs(info.outputPath(rendered.suggestedFilename()))
+    const pending=p.waitForEvent('download',{timeout:70000})
+    await issue.locator('.pvSave button').nth(2).click()
+    const pdf=await pending
+    expect(pdf.suggestedFilename()).toBe('WAV-202612-S21.pdf')
+    await pdf.saveAs(info.outputPath(pdf.suggestedFilename()))
   }
   await issue.getByRole('button',{name:'내 기록',exact:true}).click()
   await issue.locator('nav button').nth(6).click()

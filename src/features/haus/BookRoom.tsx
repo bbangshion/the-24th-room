@@ -11,9 +11,10 @@ import { editionUrl, fileFor, issueDate, issueMember, order, pad } from '../issu
 import { lastPage, annotate, schedule, useBooks, weekFor, type Leaf } from './press'
 import { sound } from './foley'
 import './press.css'
+import { YearShelf } from './MonthlyHaus'
 import { OnShelf } from '../issues/Personal'
 
-type Props = { today:string; panel:string; member?:MemberId; issue:string|null; close:()=>void }
+type Props = { monthly:(key:string)=>void; today:string; panel:string; member?:MemberId; issue:string|null; close:()=>void }
 const titleFor = (no: number) => copyFor(issueMember(no))[0]
 const nameFor = (id: MemberId) => memberName(memberIndex.get(id)!)
 const spreads = () => window.matchMedia('(min-width: 860px) and (min-height: 500px) and (pointer: fine)').matches
@@ -112,7 +113,7 @@ function Page({no, index}: {no:number;index:number}) {
   </div>
 }
 
-function Shelf({now,file,read}: {now:number;file:Record<number,Leaf>;read:(n:number)=>void}) {
+function Shelf({now,file,read,monthly}: {monthly:Props['monthly'];now:number;file:Record<number,Leaf>;read:(n:number)=>void}) {
   const cycle=Math.max(0,Math.floor(now/24))
   const [selected,choose]=useState(cycle)
   const collected=Object.keys(file).map(Number).filter(n=>n<=now && file[n].bound)
@@ -137,6 +138,7 @@ function Shelf({now,file,read}: {now:number;file:Record<number,Leaf>;read:(n:num
       </select>}
       <span>{L('이 기기에 저장','On this device','この端末に保存')}</span>
     </div>
+    <YearShelf read={monthly}/>
     <OnShelf/>
     <div className="prGrid">
     {order.map((id,i)=>{
@@ -153,7 +155,7 @@ function Shelf({now,file,read}: {now:number;file:Record<number,Leaf>;read:(n:num
   </div>
 }
 
-export default function BookRoom({today,panel,member,issue,close}:Props) {
+export default function BookRoom({today,panel,member,issue,close,monthly}:Props) {
   const now=schedule(today)
   const [no,select]=useState(()=>weekFor(Math.max(0,now),panel==='press'?member:undefined,issue))
   const id=issueMember(no), {file,temporary}=useBooks(), book=file[no]
@@ -231,7 +233,7 @@ export default function BookRoom({today,panel,member,issue,close}:Props) {
       <button onClick={close}>{L('닫기','Close','閉じる')}</button>
     </div>
     {temporary && <p role="alert">{L('저장 공간이 부족하거나 차단되어 이번 창에서만 유지돼요','Storage unavailable. Changes last until this tab closes.','このタブを閉じると変更は失われます')}</p>}
-    {library?<Shelf now={now} read={read} file={file}/> :
+    {library?<Shelf monthly={monthly} now={now} read={read} file={file}/> :
       parcel?<Wrap key={no} no={no} receive={()=>{move(0); annotate(no,today,{opened:true})}}/>:
       <>
         <div className="prStage" inert={tools}>

@@ -1,0 +1,20 @@
+dialog.hs:has(.mf164[open])>:is(header,nav,footer),dialog.hs:has(.mf164[open]) .hsFlat{visibility:hidden}
+dialog.hs:has(.mf164[open]){background:#150f0b}
+.mf164 .mfPacket{width:min(93vw,460px);margin:auto;min-height:100%;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:12px;padding:max(16px,env(safe-area-inset-top)) 14px max(20px,env(safe-area-inset-bottom))}
+.mfPacket .mfToolbar{margin-bottom:10px}
+.mfPacket .mfEnvelope{container-type:inline-size;width:min(100%,48vh);margin:0 auto 16px;position:relative;aspect-ratio:.9;display:grid;place-items:end center;color:#322214}
+.mfEnvelope .mfPaper{width:100%;height:66%;z-index:1;background:linear-gradient(147deg,#f5ddb7 4%,#c5a173 70%,#bd9367);border:1px solid #efd6b1;box-shadow:0 16px 26px #0005,inset 0 0 0 5px #ffe0b033;border-radius:6px;display:flex;flex-direction:column;justify-content:center;padding:8%;text-align:left}
+.mfPaper:after{content:"";width:35%;height:10%;margin-top:3%;background:repeating-linear-gradient(90deg,#302419 0 1px,transparent 1px 4px,#302419 4px 7px,transparent 7px 9px,#302419 9px 11px,transparent 11px 15px)}
+.mf164 .mfWrap small,.mf164 .mfPaper small,.mf164 .mfPage small{color:inherit}
+.mfPaper small{letter-spacing:.14em;font:650 3.2cqw var(--sans);padding-bottom:6%;border-bottom:1px solid #674d2eb0}
+.mfPaper>div{display:flex;align-items:center;justify-content:space-between;font-size:8cqw;padding-block:4%}.mfPaper>span{letter-spacing:.16em;font-size:2.8cqw}
+.mfEnvelope .mfWrap{position:absolute;display:flex;flex-direction:column;justify-content:flex-start;padding:5%;background:linear-gradient(120deg,#fff8e7,color-mix(in srgb,#f5e7d7 55%,var(--spine)));width:82%;bottom:1%;height:64%;border-radius:2px;box-shadow:3px 5px 3px #36271b44;transition:transform .7s cubic-bezier(.2,.64,.14,1)}
+.mfWrap b{font:italic 14cqw/1 Georgia,serif;letter-spacing:-.07em}.mfWrap i{font:italic 6cqw/1.6 Georgia,serif;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.mfWrap small{font-size:4cqw}
+.mfUnwrapped .mfWrap{transform:translateY(-55%) rotate(-5deg)}
+.myYear{margin-top:26px;border-top:1px solid #9d85674d;padding-top:20px}.myYear>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:10px}.myYear p{font-size:.88rem;line-height:1.8}
+.myYear select{background:transparent;border:1px solid #ab9e8a75;color:inherit;border-radius:9px;font:inherit;padding:8px 14px}
+.myYear select option{color:#161413;background:#f4efde}
+.mySpines{background:linear-gradient(#140f0c,#513525);margin-top:15px;overflow:auto;display:flex;align-items:flex-end;gap:3px;padding:20px 14px 0;border-bottom:8px solid #86654a;box-shadow:inset 0 3px 12px #0007}
+.myYear .mySpines button{display:flex;align-items:center;flex-direction:column;flex:0 0 50px;gap:10px;justify-content:space-between;border-radius:5px 5px 0 0;padding:12px 0;height:197px;color:#241d1b;background:linear-gradient(90deg,#0002,transparent 12%,#fff4 35%,transparent 84%,#0002),color-mix(in srgb,#fcead7 55%,var(--spine));border:1px solid #0002}
+.mySpines span{font-size:.87rem;line-height:1.35;writing-mode:vertical-rl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:108px}
+.mySpines b{font-size:.79rem;letter-spacing:.1em}.mySpines i{font:italic 26px/1 Georgia,serif}

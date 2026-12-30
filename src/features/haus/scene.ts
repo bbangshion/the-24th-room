@@ -12,6 +12,7 @@ import { Quality } from './quality'
 import { sound, rainDistance } from './foley'
 export type SceneData = {
   bindings?: number
+  postal?:{recipient:import('../../data/model').MemberId;spines:string[];received:boolean}
   deskNo?:number
   decor: Design
   sample?: 'front' | 'bed' | 'poster'
@@ -21,6 +22,7 @@ export type SceneData = {
   snapshot: import('./Capture').Snapshot
   effects: {
     tv: boolean
+    reading?: boolean
     tvRemote?:boolean
     tvZoom?:boolean
     ambient: string
@@ -399,17 +401,20 @@ export function mount(
     }
     redraw()
   }
+  let readingSeat=false
   function beginMove() {
     if (!world || cameraMove) return
     const tv = active.room === 'lounge'
     const outside = active.room === 'balcony'
-    const toTV = tv ? pending.effects.tv : (outside || active.room === 'mine') && pending.effects.resting
+    const toTV = tv ? (pending.effects.tv||!!pending.effects.reading) : (outside || active.room === 'mine') && pending.effects.resting
     if (seated === toTV) return
     const perch: Pose = outside
       ? { x: -0.96, y: 1.16, z: 0.19, yaw: -0.34, pitch: -0.06, fov: 66 }
       : bedSeat(active.decor)
     if (toTV && !prior) prior = { ...pose }
-    const to = toTV ? (tv ? seat : perch) : prior
+    if(toTV)readingSeat=tv&&!!pending.effects.reading
+    const sofa=pending.effects.reading?{...seat,y:1.13,pitch:-.31,fov:66}:seat
+    const to = toTV ? (tv ? sofa : perch) : prior
     if (!to) return
     halt()
     seated = toTV
@@ -633,11 +638,11 @@ export function mount(
       cam.updateProjectionMatrix()
     }
     world.b.stand.visible = !pending.effects.held
-    const watching = active.room === 'lounge' && seated && !leaving
+    const watching = active.room === 'lounge' && seated && !leaving && !pending.effects.reading
     const settled = watching && !cameraMove && pending.effects.tv
     // Lens shift keeps the seated eye and the TV parallel. Reserve room below
     // or beside the bezel without touching the player or reading its pixels.
-    const blend = active.room !== 'lounge' ? 0 : cameraMove
+    const blend = active.room !== 'lounge' || readingSeat ? 0 : cameraMove
       ? (seated ? ease(cameraMove.t) : 1-ease(cameraMove.t))
       : watching ? 1 : 0
     if (blend && width && height) {

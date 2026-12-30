@@ -98,7 +98,7 @@ function magazine(b:Batch, id:MemberId, key:string, high:boolean) {
     c.font='20px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'
     c.fillText(symbolFor(id),w-30,25)
   })
-  b.print(0,.153,.018,.209,.026,136,18,label('WAV    EDITIONS','#'+background.getHexString(),ink))
+  b.print(0,.153,.018,.209,.026,136,18,label(key==='monthly'?'WAV    MONTHLY':'WAV    EDITIONS','#'+background.getHexString(),ink))
 }
 
 function table(b:Batch,id:MemberId,high:boolean) {
@@ -176,10 +176,44 @@ function table(b:Batch,id:MemberId,high:boolean) {
 }
 export function readingCorner(b:Batch,data:SceneData,x:number) {
   if(data.theme)table(b,data.theme.memberId,data.high)
-  else if(data.room==='entry'&&!((data.bindings??0)&(1<<24)))mailer(b,data)
-  else if(data.room==='mine')rail(b,x,(data.bindings??0)&0xffffff)
+  else if(data.room==='entry'){
+    if(!((data.bindings??0)&(1<<24)))mailer(b,data)
+    if(data.postal&&!data.postal.received){
+      b.at({x:1.14,z:-.971,y:.493,ry:-.105},()=>{
+        b.at({x:-.115,z:.181,y:.157,rx:-.061},()=>{
+          b.hit('monthly',0,0,0,.265,.329,.057)
+          b.box(0,0,0,.246,.313,.028,'#c79f6f','linen',.004)
+          b.box(0,.119,.016,.235,.004,.003,bronze,'brass')
+          b.print(0,.03,.016,.194,.093,139,66,label('WAV   '+data.today.slice(0,7),paper,ink))
+          b.box(-.071,-.098,.015,.048,.05,.003,bronze,'brass')
+        })
+      })
+    }
+  }
+  else if(data.room==='mine'){
+    rail(b,x,(data.bindings??0)&0xffffff)
+    const shelf=data.postal?.spines
+    if(shelf?.length)b.at({x:-x,z:-.075,y:1.268,ry:half},()=>{
+      b.hit('shelf',0,.167,.16,1.13,.379,.291)
+      b.box(0,.185,.048,1.1,.37,.065,'#39261e','timber')
+      b.box(0,0,.156,1.13,.042,.30,walnut,'timber')
+      for(const s of [-1,1])b.box(s*.53,.19,.152,.034,.38,.276,oak,'timber')
+      b.print(0,0,.309,.344,.032,178,17,label('MONTHLY   /   '+shelf.at(-1)!.slice(0,4),ink,paper))
+      shelf.forEach((key,i)=>{
+        const p=(i-5.5)*.082
+        b.box(p,.173,.176,.075,.304,.192,pale(key.slice(8) as MemberId),'linen')
+        b.box(p,.052,.273,.07,.006,.003,bronze,'brass')
+        b.print(p,.276,.274,.06,.038,30,19,label(key.slice(5,7),cream,ink))
+      })
+    })
+  }
   else if(data.room==='lounge'){
     const issue=data.deskNo??issueWeek(data.today)
+    const monthlyId=data.postal?.recipient
+    if(monthlyId)b.at({x:-.449,y:.481,z:-.479,rx:-half,rz:-.061},()=>{
+      magazine(b,monthlyId,'monthly',false)
+      b.box(-.078,-.163,.021,.014,.067,.002,bronze,'brass')
+    })
     b.at({x:.312,y:.415,z:-.666,rx:-half,rz:.025},()=>{
       magazine(b,issueMember(issue),'post',data.high)
       if(issue!==issueWeek(data.today)||((data.bindings??0)&(1<<24))){

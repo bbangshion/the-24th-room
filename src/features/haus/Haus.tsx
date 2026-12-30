@@ -17,6 +17,10 @@ import { delivery, enqueue } from './rewards'
 import { L } from '../os/common'
 import { useBindings,useDeskNumber } from './press'
 import { issueMember,issueWeek } from '../issues/model'
+import { useCabinet } from '../issues/cabinet164'
+import { useWav } from '../../app/wavState'
+import type { MemberId } from '../../data/model'
+const MonthlyHaus=lazy(()=>import('./MonthlyHaus'))
 const BookRoom = lazy(() => import('./BookRoom'))
 import { Parcel } from './Parcel'
 import { Stick, Controls, configure } from './Stick'
@@ -64,6 +68,19 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   const [goodsTab, changeGoods] = useState(0)
   const printView = panel === 'press' || panel === 'post' || panel === 'shelf'
   const bindings = useBindings(e.today)
+  const cabinet=useCabinet(),month=e.today.slice(0,7)
+  const favorite=useWav().favorites[0]
+  const recent=Object.keys(cabinet).filter(k=>k.startsWith(month)&&cabinet[k].opened).sort((a,b)=>cabinet[b].touched-cabinet[a].touched)[0]
+  const recipient=recent?recent.slice(8) as MemberId:favorite||issueMember(issueWeek(e.today))
+  const [monthly,selectCopy]=useState('')
+  const mailView=panel==='monthly',readView=panel==='monthly-read'&&!!monthly
+  const postTitle=L('월간 화보','Monthly issue','月刊写真集')
+  const newMonth=recent?postTitle:L('월간 화보 도착','New monthly issue','月刊号が届きました')
+  const spines=Object.keys(cabinet).filter(k=>cabinet[k].bound).sort().slice(-12)
+  const postal={recipient,spines,received:!!recent}
+  function readCopy(key:string){
+    selectCopy(key);go('lounge');show('monthly-read')
+  }
   const deskNo=useDeskNumber(e.today)
   const resumeDesk=room==='lounge'&&deskNo!==issueWeek(e.today)
   const mail = bindings & (1 << 24) ? L('이번 호 다시 읽기','Reopen issue','今週号を読む') : L('이번 주 매거진','Weekly magazine','今週の雑誌')
@@ -123,6 +140,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     resting: false,
     blocked: false,
     tv: false,
+    reading: false,
     tvRemote:true,
     tvZoom:false,
     ambient: ambient[0],
@@ -137,6 +155,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   effects.current.held = home.stick.held
   effects.current.stickColor = members.find((m) => m.id === home.stick.colorMemberId)?.color ?? '#fff'
   effects.current.tv = panel === 'tv'
+  effects.current.reading = readView&&room==='lounge'
   effects.current.ambient = powered && panel==='tv' ? (spill||ambient[tune.ch]) : '#211b13'
   useEffect(() => {
     if (panel === 'tv' && home.channel !== tune.ch) update(() => ({ channel: tune.ch }))
@@ -186,7 +205,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   const selectedMagnets = magnets(home.magnets)
   const art =
     room === 'mine'
-      ? JSON.stringify([exhibits, decor, trial?.view,bindings & 0xffffff])
+      ? JSON.stringify([exhibits, decor, trial?.view,bindings & 0xffffff,spines])
       : room === 'gallery'
         ? JSON.stringify([
             home.display,
@@ -199,8 +218,8 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
           : room === 'kitchen'
             ? JSON.stringify([coffee, selectedMagnets])
             : room === 'entry'
-              ? String(exhibits.waiting) + '-' + String(bindings >>> 24)
-              : room==='lounge'?String(deskNo):''
+              ? String(exhibits.waiting) + '-' + String(bindings >>> 24)+String(!!recent)
+              : room==='lounge'?String(deskNo)+recipient:''
   useEffect(
     () =>
       update((d) => ({
@@ -270,6 +289,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     near('')
   }
   function open(id: string, moment?: Moment) {
+    if(id==='monthly'){if(room==='lobby')go('entry');show('monthly');return}
     if (id === 'cinema') {
       screenHall(wing?.id === 'signal' ? {series: 'signal'} : {})
       return
@@ -388,6 +408,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     effects: effects.current,
     today: e.today,
     bindings,
+    postal,
     deskNo,
     art,
     face,
@@ -662,10 +683,10 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             {closeTo && !panel && mode === '3d' && (
               <button
                 className="hsPrompt"
-                aria-label={spots.find((s) => s.id === closeTo)?.title + ' 상호작용'}
+                aria-label={(closeTo==='monthly'?postTitle:spots.find((s) => s.id === closeTo)?.title) + ' 상호작용'}
                 onClick={() => open(closeTo)}
               >
-                {wording(spots.find((s) => s.id === closeTo)?.title ?? '')}
+                {closeTo==='monthly'?postTitle:wording(spots.find((s) => s.id === closeTo)?.title ?? '')}
                 {room === 'gallery' && closeTo !== 'lobby' ? ' 자세히 보기' : ''}
               </button>
             )}
@@ -700,6 +721,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             <div className="hsRow" ref={strip}>
               {room==='lobby'&&<button onClick={()=>{go('entry'); show('post')}}>{mail}</button>}
               {(room==='entry'||room==='lounge')&&<button onClick={()=>show('post')}>{resumeDesk?L('읽던 호 이어보기','Resume reading','続きから読む'):mail}</button>}
+              {(room==='entry'||room==='lounge'||room==='lobby')&&<button data-testid="monthly-post" onClick={()=>open('monthly')}>{newMonth}</button>}
               {room==='mine'&&<button onClick={()=>show('shelf')}>{L('내 방 책장','My bookshelf','本棚')}</button>}
               {theme&&<button onClick={()=>show('press')}>{theme.name} {L('화보 읽기','Edition','画報')}</button>}
               {theme?.memberId === 'S12' && <button className="hrGradOpen" onClick={() => show('graduation')}>졸업 기념 액자</button>}
@@ -795,9 +817,13 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             </div>
           </footer>
           {printView && <Suspense fallback={<div className="hsFlat" role="status">WAV EDITIONS<button onClick={back}>{L('닫기','Close','閉じる')}</button></div>}>
-            <BookRoom today={e.today} panel={panel==='post'&&resumeDesk?'press':panel} member={panel==='post'&&resumeDesk?issueMember(deskNo):theme?.memberId} issue={panel==='post'&&resumeDesk?String(deskNo):q.get('issue')} close={back}/>
+            <BookRoom monthly={readCopy} today={e.today} panel={panel==='post'&&resumeDesk?'press':panel} member={panel==='post'&&resumeDesk?issueMember(deskNo):theme?.memberId} issue={panel==='post'&&resumeDesk?String(deskNo):q.get('issue')} close={back}/>
           </Suspense>}
-          {panel && !printView && panel !== 'tv' && (
+          {(mailView||readView)&&<Suspense fallback={<div className="hsFlat" role="status">{postTitle}<button onClick={back}>{L('닫기','Close','閉じる')}</button></div>}>
+            <MonthlyHaus period={readView?monthly.slice(0,7):month} member={readView?monthly.slice(8) as MemberId:recipient}
+              read={readCopy} reading={readView} close={back} shelve={()=>{go('mine');show('shelf')}}/>
+          </Suspense>}
+          {panel && !printView && !readView && !mailView && panel !== 'tv' && (
             <div
               className={trial ? 'hsVeil hrPreview' : 'hsVeil'}
               onClick={(ev) => {
@@ -967,7 +993,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                     </button>
                   </>
                 ) : panel === 'delivery' || panel === 'drawer' ? (
-                  <>{panel==='delivery'&&<button onClick={()=>show('post')}>{mail}</button>}<Parcel drawer={panel === 'drawer'} /></>
+                  <>{panel==='delivery'&&<><button onClick={()=>show('post')}>{mail}</button><button onClick={()=>open('monthly')}>{newMonth}</button></>}<Parcel drawer={panel === 'drawer'} /></>
                 ) : room === 'mine' && panel !== 'stick' ? (
                   <RoomPanel panel={panel} q={q} play={play} />
                 ) : (

@@ -14,8 +14,11 @@ import { colorOf,Favorite } from './Favorite'
 import { shots } from './looks'
 import { portraitsFor } from '../exhibition/portraitBook'
 import './personal.css'
+import {makeEdition,usePlates} from './folio164'
+import {useCabinet,annotate} from './cabinet164'
+import {Reader164,Editor164,Notice} from './Reader164'
 
-export type LeafData={head:string; title:string; caption:string; art?:string; original?:string; fallback?:string}
+export type LeafData={head:string; title:string; caption:string; art?:string; original?:string; fallback?:string;uid?:string;source?:string;date?:string;thumb?:string}
 function plate(id?:string){
   return id&&shots.some(s=>s.id===id&&s.high?.startsWith('https://raw.githubusercontent.com/bbangshion/'))?'media/wav-editions/'+id+'.webp':undefined
 }
@@ -64,21 +67,29 @@ function Photograph({leaf,report}:{leaf:LeafData;report:(text:string)=>void}){
     </dialog>
   </>
 }
-export default function Personal({initial}:{initial:string}){
+type Sofa={id:MemberId;close:()=>void;shelf:()=>void}
+export default function Personal({initial,sofa}:{initial:string;sofa?:Sofa}){
+  const plates=usePlates(),cabinet=useCabinet()
+  const [explicit,userSelected]=useState(false)
+  const [view,setView]=useState<'reader'|'editor'|''>('')
   const log=useVolume(),wav=useWav(),home=useHaus(),today=useToday()
   const section=useRef<HTMLElement>(null)
   const {photos,objekts}=useFeed('archive').value,videos=useFeed('videos').value.items
   const latest=useFeed('latest').value
-  const [photoId,choose]=useState<MemberId>()
+  const [photoId,choose]=useState<MemberId|undefined>(sofa?.id)
   const [choice,select]=useState(initial),[index,turn]=useState(0),[progress,mark]=useState(''),[busy,working]=useState(false)
   const [unsaved,warn]=useState<string>()
   const [quality,measure]=useState({key:'',text:''})
   const start=useRef<number|null>(null)
-  useEffect(()=>{if(knownPeriod(initial)){select(initial);turn(0);requestAnimationFrame(()=>section.current?.scrollIntoView({block:'start'}))}},[initial])
+  useEffect(()=>{if(!sofa&&knownPeriod(initial)){select(initial);turn(0);requestAnimationFrame(()=>section.current?.scrollIntoView({block:'start'}))}},[initial])
   const moments=slips(home)
   const options=periods(today,[...Object.keys(log.months),...Object.keys(log.notes)],
     [...Object.values(wav.owned),...Object.values(wav.watched),...moments.map(m=>m.date)])
-  const period=options.includes(choice)?choice:today.slice(0,7)
+  for(const month of [...Object.keys(plates?.months||{}),...Object.keys(cabinet).map(key=>key.slice(0,7))]){
+    if(knownPeriod(month)&&month<=today.slice(0,7)&&!options.includes(month))options.push(month)
+  }
+  options.sort().reverse()
+  const period=sofa?initial:options.includes(choice)?choice:today.slice(0,7)
   const annual=period.length===4,counts=combine(log,period),line=unsaved??counts.note
   const title=annual?'MY '+period+' WITH tripleS':period.replace('-',' / ')
   const [top]=rank(counts.people)
@@ -133,16 +144,19 @@ export default function Personal({initial}:{initial:string}){
       r.credit?.replaceAll(' · ','  /  '):r.era||'tripleS'
     const title=n===0?tag:r===stage?'ANDLESS':r.id.startsWith('exhibit-')?tag:r.era||tag
     const kind=r===stage?'LIVE':caption?.includes('COSMO')?'OBJEKT':'PORTRAIT'
-    return {head:pad(n+1)+'     /     '+(n===0?'COVER':kind),title,
+    return {uid:r.id,source:r.source,date:r.date,thumb:r.image,head:pad(n+1)+'     /     '+(n===0?'COVER':kind),title,
       caption:editor+'    /    '+(caption||tag)+(r.date?'    /    '+r.date:''),
       art:plate(r.id)||r.high||r.original||r.image,original:plate(r.id)?r.high:r.original,fallback:r.image}
   })
-  if(gallery.length<7)gallery.push({head:pad(gallery.length+1)+'     /     HAUS',title:'THE 24TH HAUS',caption:editor+'    /    HAUS',art:'media/haus/salon78.webp'})
-  if(gallery.length<7&&person)gallery.push({head:pad(gallery.length+1)+'     /     ARCHIVE',title:tag,
+  if(gallery.length<7)gallery.push({uid:'salon',head:pad(gallery.length+1)+'     /     HAUS',title:'THE 24TH HAUS',caption:editor+'    /    HAUS',art:'media/haus/salon78.webp'})
+  if(gallery.length<7&&person)gallery.push({uid:'archive',head:pad(gallery.length+1)+'     /     ARCHIVE',title:tag,
     caption:[editor,person.portrait.credit?.replaceAll(' · ',' / '),person.portrait.license].filter(Boolean).join('    /    '),
     art:person.portrait.high||person.portrait.image})
-  gallery.push({head:pad(gallery.length+1)+'     /     GROUP',title:'tripleS',caption:editor+'    /    LOVE&POP',art:group})
+  gallery.push({uid:'hero',head:pad(gallery.length+1)+'     /     GROUP',title:'tripleS',caption:editor+'    /    LOVE&POP',art:group})
   // Data from this device always takes precedence. Fill open spreads with labelled archive selections only.
+  const key=period+'.'+id
+  const copy=!annual?cabinet[key]:undefined
+  const edition=makeEdition(gallery,plates,id,period,tag,copy)
   const taken=new Set(personal.flatMap(page=>[page.art,page.original,page.fallback]).filter(Boolean))
   const spare=gallery.filter(item=>item.art&&!taken.has(item.art))
   for(const n of [1,2,3,4,5]){
@@ -153,21 +167,42 @@ export default function Personal({initial}:{initial:string}){
     if(alt)personal[n]={...alt,head:pad(n+1)+'     /     ARCHIVE'}
   }
   if(!room&&personal[5].title===none)personal[5]={head:'06     /     ARCHIVE',title:'tripleS',caption:editor+'    /    LOVE&POP',art:group}
-  const pages=photoId?gallery.slice(0,8):personal
-  const p=pages[index]||pages[0],imgKey=period+index+p.art
-  const change=(n:number)=>{turn(Math.max(0,Math.min(7,n)));mark('')}
-  async function save(all:boolean){
+  if(!annual&&edition.initial.length===16){
+    const used=new Set(personal.flatMap(x=>[x.art,x.original,x.fallback]).filter(Boolean))
+    const supplement=edition.all.filter(page=>page.art&&!used.has(page.art)).slice(0,8)
+    if(supplement.length===8){
+      personal[7].head='16     /     COLOPHON'
+      personal.splice(7,0,...supplement.map((item,i)=>({...item,head:pad(8+i)+'     /     PORTFOLIO'})))
+    }
+  }
+  const pages=photoId?edition.pages:personal
+  const reading=!!sofa||view==='reader',monthly=photoId&&!annual
+  const page=Math.min(pages.length-1,reading&&monthly?(copy?.page??index):index)
+  const close=()=>{turn(page);setView('');sofa?.close()}
+  function move(n:number){
+    turn(n)
+    if(monthly)annotate(key,{page:n,opened:true})
+  }
+  const saveShelf=()=>{
+    annotate(key,{bound:true,opened:true,page,order:pages.map(p=>p.uid!)})
+    if(sofa)sofa.shelf()
+    else {close();location.hash='#/home/haus/mine?panel=shelf'}
+  }
+  const p=pages[page]||pages[0],imgKey=period+page+p.art
+  const change=(n:number)=>{userSelected(false);turn(Math.max(0,Math.min(pages.length-1,n)));mark('')}
+  async function save(all:boolean,pdf=false){
     working(true);mark('')
     try{
       const {print}=await import('./printPersonal')
-      const complete=await print(title,number,all?pages:[p],accent,photoId)
-      mark(complete?(all?L('고화질 8장 ZIP을 만들었어요','ZIP ready','ZIPを作成しました'):L('PNG를 만들었어요','PNG ready','PNGを作成しました')):L('불러올 수 없는 이미지는 글자로 남겼어요','Unavailable art was saved as text','一部の画像を文字で保存しました'))
+      const complete=await print(title,number,all?pages:[p],accent,photoId,pdf,pages.length,n=>mark((pdf?'PDF':all?'ZIP':'PNG')+'  '+n+' / '+(all?pages.length:1)))
+      mark(complete?(pdf?L('인쇄용 PDF를 만들었어요','PDF ready','PDFを作成しました'):all?L('고화질 ZIP을 만들었어요','ZIP ready','ZIPを作成しました'):L('PNG를 만들었어요','PNG ready','PNGを作成しました')):L('불러올 수 없는 이미지는 글자로 남겼어요','Unavailable art was saved as text','一部の画像を文字で保存しました'))
     }catch{mark(L('이 기기에서는 한 장씩 저장해 주세요','Try saving one page at a time','1ページずつ保存してください'))}
     finally{working(false)}
   }
+  if(sofa)return <Reader164 pages={pages} title={title} accent={accent} page={page} change={move} close={close} sofa bind={saveShelf} bound={copy?.bound}/>
   return <section className="pv" data-testid="personal-issue" ref={section} aria-label="Personal Editions">
     <div className="pvPad">
-      <div className={'pvLeaf pv'+index} style={{backgroundColor:accent}}>
+      <div className={'pvLeaf pv'+(photoId&&page===6?'Inside':page)} style={{backgroundColor:accent}}>
         <div className="pvTop"><b>WAV</b><span>{title}</span></div>
         <div className="pvFilm"><Photograph key={imgKey} leaf={p} report={text=>measure({key:imgKey,text})}/></div>
         <div className="pvType"><small>{p.head}</small><h3>{p.title}</h3><span>{p.caption}</span></div>
@@ -191,18 +226,32 @@ export default function Personal({initial}:{initial:string}){
       </div>
       <div className="pvTitle" aria-live="polite">{index===0&&person&&<Favorite id={person.id} decorative/>} {p.title}</div>
       <p>{p.caption}</p>
+      {photoId&&p.source&&p.source.startsWith('https://')&&<a className="mfRef" href={p.source} target="_blank" rel="noreferrer">{L('사진 출처','Source','出典')}</a>}
+      <div className="mfActions">
+        <button disabled={busy} onClick={()=>{
+          if(monthly)annotate(key,{page:explicit?page:copy?.page??page,opened:true})
+          setView('reader')
+        }}>{copy?.page&&!explicit&&!page?L('이어서 읽기','Resume','続きから'):L('책 펼치기','Read','本を開く')}</button>
+        {monthly&&<button disabled={busy} onClick={()=>setView('editor')}>{L('화보 편집','Edit issue','写真集を編集')}</button>}
+      </div>
+      {monthly&&<Notice/>}
+      {monthly&&pages.length===8&&<small>{L('새 화보를 준비하는 동안 기본 8쪽을 볼 수 있어요','The 8-page selection is available while this issue loads','基本の8ページを表示しています')}</small>}
       {!photoId&&index===6&&<label className="pvText">{L('이 기기에 저장   PNG에도 포함돼요','Saved locally and printed in the PNG','この端末に保存  PNGにも含まれます')}
         <textarea maxLength={180} value={line} onChange={e=>{const value=e.target.value;warn(saveLine(period,value)?undefined:value)}}/></label>}
       {unsaved!==undefined&&<p role="alert">{L('저장 공간이 부족해요  메모를 복사해 두세요','Storage unavailable. Copy your note.','空き容量を確認してください')}</p>}
-      <nav aria-label={L('화보 페이지','Pages','ページ')}>{pages.map((x,i)=><button key={x.head} type="button" aria-label={x.head} aria-pressed={i===index} onClick={()=>change(i)}>{pad(i+1)}</button>)}</nav>
+      <nav aria-label={L('화보 페이지','Pages','ページ')}>{pages.map((x,i)=><button key={x.head} type="button" aria-label={x.head} aria-pressed={i===page} onClick={()=>{change(i);userSelected(true)}}>{pad(i+1)}</button>)}</nav>
       <small>PNG　2400 × 3000　/　300 ppi</small>
       {p.art&&quality.key===imgKey&&<small>{L('사용 사진','Source','元画像')}　{quality.text}</small>}
       <div className="pvSave">
         <button disabled={busy} onClick={()=>save(false)}>{L('이 장 저장','Save page','このページを保存')}</button>
-        <button disabled={busy} onClick={()=>save(true)}>{busy?L('저장 중','Saving','保存中'):L('8장 고화질 ZIP','8 PNGs ZIP','8枚のZIP')}</button>
+        <button disabled={busy} onClick={()=>save(true)}>{L(pages.length+'장 ZIP',pages.length+' PNGs ZIP',pages.length+'枚 ZIP')}</button>
+        <button disabled={busy} onClick={()=>save(true,true)}>{L('인쇄용 PDF','Print PDF','印刷用 PDF')}</button>
       </div>
       {progress&&<p role="status">{progress}</p>}
       <small>{photoId?L('이달의 기록과 별개로 보관 사진을 골랐어요','Selected archive images are separate from your activity','個人記録とは別に選んだ写真です'):L('한국 시간 기준  이 브라우저에 남은 기록으로만 만들어요','Built from records on this browser in Seoul time','この端末に残る記録から作成  韓国時間基準')}</small>
     </div>
+    {reading&&<Reader164 pages={pages} title={title} accent={accent} page={page} change={move} close={close} bind={monthly?saveShelf:undefined} bound={copy?.bound}/>}
+    {view==='editor'&&<Editor164 initial={edition.initial} all={edition.all} pages={pages} title={copy?.title} name={tag} close={close}
+      save={(name,order)=>{annotate(key,{title:name,order,page:0});turn(0);setView('');mark('')}}/>}
   </section>
 }

@@ -1,6 +1,7 @@
 import type { LeafData } from './Personal'
 import { media } from '../../data/DataSyncService'
 import { printDpi,packPrints } from './pressZip'
+import { printPdf } from './printPdf'
 import { saveFile } from '../../app/export'
 
 async function photo(path?:string){
@@ -14,9 +15,9 @@ async function photo(path?:string){
     return await createImageBitmap(blob)
   }catch{return}
 }
-export async function print(title:string,no:string,leaves:LeafData[],accent:string,member?:string){
+export async function print(title:string,no:string,leaves:LeafData[],accent:string,member?:string,pdf=false,count=leaves.length,progress?:(n:number)=>void){
   const stem='WAV-'+no+(member?'-'+member:'')
-  const canvas=document.createElement('canvas'),full=leaves.length===8
+  const canvas=document.createElement('canvas'),full=leaves.length>1
   const w=2400,h=3000
   const files:{name:string;data:Blob}[]=[]
   canvas.width=w;canvas.height=h
@@ -36,6 +37,7 @@ export async function print(title:string,no:string,leaves:LeafData[],accent:stri
   }
   try{
     for(const [i,p] of leaves.entries()){
+      progress?.(i+1)
       c.save();c.scale(w/800,w/800)
       const cover=p.head.startsWith('01')
       const src=[...new Set([p.art,p.original,p.fallback].filter(Boolean))]
@@ -87,14 +89,15 @@ export async function print(title:string,no:string,leaves:LeafData[],accent:stri
       }
       c.fillRect(48,922,704,1)
       c.font='21px sans-serif';c.fillText(p.caption,48,965,585)
-      c.textAlign='right';c.font='bold 17px sans-serif';c.fillText(p.head.slice(0,2)+'   /   08',752,964)
+      c.textAlign='right';c.font='bold 17px sans-serif';c.fillText(p.head.slice(0,2)+'   /   '+String(count).padStart(2,'0'),752,964)
       c.restore()
-      const blob=await new Promise<Blob|null>(done=>canvas.toBlob(done,'image/png'))
+      const blob=await new Promise<Blob|null>(done=>canvas.toBlob(done,pdf?'image/jpeg':'image/png',.97))
       if(!blob)throw Error('PNG')
-      files.push({name:stem+'-'+p.head.slice(0,2)+'.png',data:await printDpi(blob)})
-      if(full&&i<7)await new Promise(done=>setTimeout(done,20))
+      files.push({name:stem+'-'+p.head.slice(0,2)+'.png',data:pdf?blob:await printDpi(blob)})
+      if(full&&i<count-1)await new Promise(done=>setTimeout(done,20))
     }
-    if(full)saveFile(stem+'-HQ.zip',await packPrints(files))
+    if(pdf)saveFile(stem+'.pdf',printPdf(files.map(f=>f.data)))
+    else if(full)saveFile(stem+'-HQ.zip',await packPrints(files))
     else saveFile(files[0].name,files[0].data)
     return complete
   }finally{canvas.height=canvas.width=1}

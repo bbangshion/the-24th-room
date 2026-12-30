@@ -1,3 +1,4 @@
+import {monthly164} from './lib/monthly164.mjs'
 import {connectPrints,corroborate,audit162,cachePrints} from './lib/complete162.mjs'
 import {growMedia} from './lib/mediaGrowth.mjs'
 import {mediaDiscovery} from './lib/mediaDiscovery.mjs'
@@ -355,6 +356,9 @@ if (verifyOnly) {
   const castReport=await refreshDescriptions(videos.items,core.members,day,{old:oldVideo.items,rss:descriptions,key:youtubeKey})
   const linked=connectPrints(archive.photos)
   if(!fixture)await cachePrints()
+  if(!fixture)try{
+    await monthly164({archive,day,root:resolve(disk,'public'),seconds:210})
+  }catch{console.warn('Monthly photo edition deferred. Keeping the previous issue.')}
   const credits=corroborate(videos.items,core.members,day)
   await audit162({archive,videos,previous:oldArchive.objekts,current:objektRaw,linked,credits,broken:audit.broken})
   console.log('Description credits',castReport)
