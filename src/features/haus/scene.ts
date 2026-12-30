@@ -11,6 +11,7 @@ import { bounds, damp, ease, input, limit, walkSpeed, type Point } from './motio
 import { Quality } from './quality'
 import { sound, rainDistance } from './foley'
 export type SceneData = {
+  bindings?: number
   decor: Design
   sample?: 'front' | 'bed' | 'poster'
   magnets: import('../../data/model').MemberId[]
@@ -615,6 +616,10 @@ export function mount(
   function draw(now: number) {
     if (!world) return
     cam.position.set(pose.x, pose.y + bob, pose.z)
+    const book=world.b
+    if(book.promote && pending.high && !q.tier && !blocked() && book.readingPoint && book.readingPoint.distanceToSquared(cam.position)<2.25){
+      if (book.promote()) book.promote=undefined
+    }
     cam.rotation.set(pose.pitch, pose.yaw, 0)
     const angle =
       pose.fov + (entering ? Math.min(2, 70 - pose.fov) * (1 - ease(limit(travel / 0.42, 0, 1))) : 0)

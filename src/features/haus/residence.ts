@@ -215,6 +215,19 @@ export function kitchen(b: Batch, x: number, z: number, data: SceneData) {
       0.106,
       j % 2 ? '#ae5536' : '#e5ad43',
     )
+  b.at({x:tx-.13,y:.779,z:tz-.204,ry:-.21},()=>{
+    b.contact(0,0,.328,.31,.002)
+    b.lathe(0,.008,0,.106,.01,cream,'matte',1.16,28)
+    b.lathe(0,.019,0,.094,.011,'#d9ccb0','matte',1.05,28)
+    for(const sign of [-1,1]){
+      b.oval(sign*.034,.034,.005,.062,.024,.061,'#ab642f')
+      b.oval(sign*.034,.04,.005,.058,.019,.059,'#dc9951')
+    }
+    b.at({x:-.089,z:.068,y:.022,ry:-.51},()=>{
+      b.box(0,0,.033,.012,.004,.117,bronze,'brass')
+      b.oval(0,.002,-.039,.029,.007,.043,bronze,'brass')
+    })
+  })
   mug(b, tx - 0.258, 0.778, tz + 0.053, true)
   books(b, tx + 0.06, 0.778, tz + 0.164, 1)
   seat(b, tx + 0.048, tz + 0.764, 0.098)

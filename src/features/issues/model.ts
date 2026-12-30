@@ -46,3 +46,11 @@ export function uniquePhotos(items: Photo[]) {
 export function afterFlip(page: number, count: number, direction: number) {
   return Math.max(0, Math.min(count - 1, page + direction))
 }
+
+// One native emoji per member. The name keeps the exact favourite for assistive
+// technology, including foods without a dedicated Unicode character.
+const glyphs = [
+  '🍦','🧀','🍕','🐟','🥛','🍟','🍜','🍪','🥑','☀️','🎳','📷',
+  '🥦','📖','🎂','🧋','🍣','🥚','👻','🍞','🍓','🍫','🥭','🍰',
+]
+export const symbolFor = (id: MemberId) => glyphs[Number(id.slice(1)) - 1]

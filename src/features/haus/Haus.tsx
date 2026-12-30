@@ -14,6 +14,9 @@ import { Suite, suites, type MemberTheme } from './MemberSuite'
 import { useHunt, Book, Hunt, Token } from './Social'
 import { Capture, type Snapshot } from './Capture'
 import { delivery, enqueue } from './rewards'
+import { L } from '../os/common'
+import { useBindings } from './press'
+const BookRoom = lazy(() => import('./BookRoom'))
 import { Parcel } from './Parcel'
 import { Stick, Controls, configure } from './Stick'
 import { TV, ambient } from './TV'
@@ -58,6 +61,9 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
       ? 'cinema' : q.get('panel') || '',
   )
   const [goodsTab, changeGoods] = useState(0)
+  const printView = panel === 'press' || panel === 'post' || panel === 'shelf'
+  const bindings = useBindings(e.today)
+  const mail = bindings & (1 << 24) ? L('이번 호 다시 읽기','Reopen issue','今週号を読む') : L('이번 주 매거진','Weekly magazine','今週の雑誌')
   const editing = panel === 'design' || panel === 'goods'
   const inCinema = panel === 'cinema'
   const [admission, admit] = useState<Admission>(() => ({
@@ -172,7 +178,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   const selectedMagnets = magnets(home.magnets)
   const art =
     room === 'mine'
-      ? JSON.stringify([exhibits, decor, trial?.view])
+      ? JSON.stringify([exhibits, decor, trial?.view,bindings & 0xffffff])
       : room === 'gallery'
         ? JSON.stringify([
             home.display,
@@ -185,7 +191,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
           : room === 'kitchen'
             ? JSON.stringify([coffee, selectedMagnets])
             : room === 'entry'
-              ? String(exhibits.waiting)
+              ? String(exhibits.waiting) + '-' + String(bindings >>> 24)
               : ''
   useEffect(
     () =>
@@ -353,6 +359,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     snapshot: snapshot.current,
     effects: effects.current,
     today: e.today,
+    bindings,
     art,
     face,
     wing,
@@ -372,6 +379,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     snapshot: snapshot.current,
     effects: effects.current,
     today: e.today,
+    bindings,
     art,
     face,
     wing,
@@ -681,6 +689,10 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
               </button>
             </div>
             <div className="hsRow" ref={strip}>
+              {room==='lobby'&&<button onClick={()=>{go('entry'); show('post')}}>{mail}</button>}
+              {(room==='entry'||room==='lounge')&&<button onClick={()=>show('post')}>{mail}</button>}
+              {room==='mine'&&<button onClick={()=>show('shelf')}>{L('내 방 책장','My bookshelf','本棚')}</button>}
+              {theme&&<button onClick={()=>show('press')}>{theme.name} {L('화보 읽기','Edition','画報')}</button>}
               {theme?.memberId === 'S12' && <button className="hrGradOpen" onClick={() => show('graduation')}>졸업 기념 액자</button>}
               {theme && <button onClick={() => screenHall({member: theme.memberId})}>{theme.name} 상영표</button>}
               {room === 'lobby' && <button onClick={() => open('S12')}>연지 졸업 기념</button>}
@@ -773,7 +785,10 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
               {theme && <button onClick={() => show('portraits')}>다른 멤버의 방</button>}
             </div>
           </footer>
-          {panel && panel !== 'tv' && (
+          {printView && <Suspense fallback={<div className="hsFlat" role="status">WAV EDITIONS<button onClick={back}>{L('닫기','Close','閉じる')}</button></div>}>
+            <BookRoom today={e.today} panel={panel} member={theme?.memberId} issue={q.get('issue')} close={back}/>
+          </Suspense>}
+          {panel && !printView && panel !== 'tv' && (
             <div
               className={trial ? 'hsVeil hrPreview' : 'hsVeil'}
               onClick={(ev) => {
@@ -943,7 +958,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                     </button>
                   </>
                 ) : panel === 'delivery' || panel === 'drawer' ? (
-                  <Parcel drawer={panel === 'drawer'} />
+                  <>{panel==='delivery'&&<button onClick={()=>show('post')}>{mail}</button>}<Parcel drawer={panel === 'drawer'} /></>
                 ) : room === 'mine' && panel !== 'stick' ? (
                   <RoomPanel panel={panel} q={q} play={play} />
                 ) : (

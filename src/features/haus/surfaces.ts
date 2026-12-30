@@ -95,7 +95,12 @@ function grain(kind: string) {
           if (y % 64 === 0 || seam === 0) v *= 0.74
           if (y % 64 === 1 || seam === 1) v += 8
         }
-      } else if (kind === 'linen') v -= ((x + (y % 16 < 8 ? y : -y) + 128) % 4) * 7 + Math.sin(x * 1.57) * 7
+      } else if (kind === 'linen') {
+        const weave=(x + (y % 16 < 8 ? y : -y) + 128) % 4
+        const warp=Math.sin(x * Math.PI / 2) * Math.cos(y * Math.PI / 4)
+        const fold=Math.sin((x+.23*y)*.147+Math.cos(y*.15))*.5+.5
+        v -= weave*5 + warp*9 + 11*Math.pow(fold,8)
+      }
       pixels[offset] = pixels[offset + 1] = pixels[offset + 2] = v
       pixels[offset + 3] = 255
     }
@@ -122,6 +127,7 @@ class Page {
   x = 2
   y = 2
   line = 0
+  readonly used: {x:number;y:number;w:number;h:number}[]=[]
   ctx: Paint
   constructor(
     public w: number,
@@ -143,12 +149,24 @@ class Page {
       this.y += this.line + 4
       this.line = 0
     }
-    if (this.y + h + 2 > this.h)
-      throw Error('HAUS print atlas overflow ' + [this.w, this.h, this.x, this.y, w, h].join(','))
-    const x = this.x,
-      y = this.y
-    this.x += w + 4
-    this.line = Math.max(h, this.line)
+    let x=this.x,y=this.y
+    if (h+2+y>this.h) {
+      // Rows with a large portrait leave clear space under adjacent thumbnails.
+      // Reuse a free rectangle, preserving the gutter and every existing UV.
+      this.y=this.h
+      const free = (u:number,v:number) => u+w+2<=this.w && v+h+2<=this.h &&
+        this.used.every(r=>u>=r.x+r.w+4 || v>=r.y+r.h+4 || u+w+4<=r.x || v+h+4<=r.y)
+      const lefts=[2,...this.used.map(r=>r.x+r.w+4)]
+      for (const top of [2,...this.used.map(r=>r.y+r.h+4)]) {
+        const left=lefts.find(u=>free(u,top))
+        if (left!==undefined) { x=left; y=top; break }
+      }
+      if (h+2+y>this.h) throw Error('HAUS print atlas overflow ' + [this.w,this.h,x,y,w,h].join(','))
+    } else {
+      this.x+=w+4
+      this.line=Math.max(h,this.line)
+    }
+    this.used.push({x,y,w,h})
     const rect: Rect = [(x + 0.5) / this.w, 1 - (y + h - 0.5) / this.h, (w - 1) / this.w, (h - 1) / this.h]
     return {
       rect,
@@ -255,6 +273,7 @@ export class Surfaces {
     const p = this.paper
     p.x = p.y = 2
     p.line = 0
+    p.used.length=0
     p.ctx.clearRect(0, 0, p.w, p.h)
     const tex = this.maps.get('paper')
     if (tex) tex.needsUpdate = true
@@ -297,7 +316,8 @@ export class Surfaces {
     if (old) return old
     let m: T.Material
     if (k === 'glass') {
-      m = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.11, depthWrite: false })
+      m = new T.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: .124,
+        roughness:.18, metalness:.14, envMap:this.probe, envMapIntensity:.9, depthWrite:false })
     } else if (k === 'edition') {
       m = new T.MeshBasicMaterial({
         map: this.texture(k, this.edition!.ctx, false),
@@ -358,7 +378,7 @@ export class Surfaces {
           planks: 0.38,
           marble: 0.33,
           lime: 0.96,
-          linen: 0.987,
+          linen: 0.929,
           timber: 0.46,
           matte: 0.83,
           brass: 0.34,
@@ -403,6 +423,7 @@ export class Surfaces {
     destination?: Page,
     backup?: string,
     paint?: (c: Paint, w: number, h: number, im: HTMLImageElement) => void,
+    onNear?: (upgrade: (url:string)=>boolean)=>void,
   ) {
     const page = destination ?? this.photos ?? (this.photos = new Page(768, 768,this.detail))
     const cell = page.alloc(w, h)
@@ -448,6 +469,13 @@ export class Surfaces {
       else if (!this.flush) this.flush = window.setTimeout(() => this.uploadSheet(), 85)
     }
     im.src = url
+    // Repaint the allocated cell in place only when a close view needs it.
+    onNear?.((src)=>{
+      if(this.disposed || !im.complete || !im.naturalWidth) return false
+      this.loads.add(im)
+      im.src=src
+      return true
+    })
     return cell.rect
   }
   private cancelLoads() {
@@ -479,6 +507,9 @@ const WHITE = '#ffffff'
 // Bake transforms, UVs and per-vertex occlusion once. Each surface in a rigid batch
 // is a single indexed draw. Object selection uses separate CPU boxes, never GPU IDs.
 export class Batch {
+  bindings?:T.InstancedMesh<T.BoxGeometry,T.MeshStandardMaterial>
+  readingPoint?:T.Vector3
+  promote?:()=>boolean
   private streams = new Map<T.Group, Map<Kind, Stream>>()
   private source = new Map<string, T.BufferGeometry>()
   private basis = new T.Matrix4()
@@ -865,6 +896,10 @@ export class Batch {
     this.source.clear()
   }
   dispose() {
+    this.bindings?.geometry.dispose()
+    this.bindings?.material.dispose()
+    this.bindings?.dispose()
+    this.promote=undefined
     this.mirror?.dispose()
     this.geometry.forEach((g) => g.dispose())
     this.source.forEach((g) => g.dispose())

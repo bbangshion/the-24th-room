@@ -47,7 +47,7 @@
   align-items: flex-start;
   flex-direction: column;
   justify-content: center;
-  padding: clamp(32px, 4vw, 60px) 34% clamp(32px, 4vw, 60px) 9%;
+  padding: clamp(32px, 4vw, 60px) 10% clamp(32px, 4vw, 60px) 9%;
   min-width: 0;
   overflow-wrap: anywhere;
   word-break: keep-all;
@@ -98,42 +98,14 @@
   border-bottom: 1px solid currentColor;
 }
 .weFavorite {
-  display: block;
-  flex-shrink: 0;
-  color: var(--ink);
-  color: var(--we-print);
-  width: 1.46em;
-  height: 1.46em;
-  stroke-width: 5.2;
+  display: inline-block;
+  flex: none;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", emoji, sans-serif;
+  font-size: 1.22em;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: normal;
 }
-.weFavorite .wePen { stroke-width: 4; }
-.weFavorite .weDots { stroke-width: 6; }
-.weStamp {
-  position: absolute;
-  width: 32%;
-  top: 50%;
-  right: 2.5%;
-  transform: translateY(-50%);
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  color: var(--we-print);
-  pointer-events: none;
-}
-.weOrbit, .weStamp .weFavorite {
-  grid-area: 1/1;
-  width: 100%;
-  height: auto;
-}
-.weOrbit { opacity: .84; }
-.weOrbit g { opacity: .55; }
-.weStamp .weFavorite {
-  width: 62%;
-  stroke-width: 2.05;
-  transform: rotate(12deg);
-}
-.weStamp .wePen { stroke-width: 1.5; }
-.weStamp .weDots { stroke-width: 3.4; }
 .weLinks {
   display: flex;
   align-items: center;
@@ -154,12 +126,9 @@
 @media (min-width: 740px) and (prefers-reduced-motion: no-preference) {
   .weVisual > img { transition: transform 800ms ease; }
   .weFront:hover img { transform: scale(1.03); }
-  .weStamp .weFavorite { transition: transform 600ms ease; }
-  .weFront:hover .weStamp .weFavorite { transform: rotate(3deg) scale(1.05); }
 }
 @media (max-width: 900px) {
-  .weLabel { padding: 30px 31% 30px 7%; }
-  .weRead .weStamp { width: 29%; right: 1.6%; }
+  .weLabel { padding: 30px 9% 30px 7%; }
 }
 @media (max-width: 680px) {
   .weFront { grid-template-columns: 40% minmax(0, 1fr); }
@@ -174,16 +143,6 @@
   .weLabel strong { font-size: .94rem; }
   .weDeck { font-size: .815rem; line-height: 1.65; }
   .weRead { margin-top: 10px; gap: 4px; }
-  .weRead .weStamp {
-    position: relative;
-    inset: auto;
-    width: clamp(45px, 15vw, 76px);
-    flex-shrink: 0;
-    transform: none;
-  }
-  .weRead .weStamp .weFavorite { width: 68%; stroke-width: 3.2; }
-  .weRead .weStamp .wePen { stroke-width: 2.5; }
-  .weRead .weStamp .weDots { stroke-width: 4.8; }
   .weLabel em { font-size: 0.79rem; }
   .weLinks { justify-content: space-between; gap: 3px 10px; }
   .weLinks a { font-size: 0.81rem; }
@@ -191,7 +150,6 @@
 }
 @media (max-width: 359px) {
   .weLabel { padding-inline: 12px; }
-  .weRead .weStamp { width: 43px; }
   .weLabel em { font-size: .75rem; }
   .weLabel small { letter-spacing: 0.055em; }
 }

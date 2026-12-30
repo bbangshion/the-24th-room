@@ -1,3 +1,4 @@
+import { readingCorner } from './libraryFit'
 import { glass } from './tvFrame'
 import { items } from './furnishing'
 import { fitOut } from './apartment78'
@@ -221,6 +222,7 @@ export function decorate(data: SceneData, finishes: Surfaces) {
       furnishStudio(b, data, x, z)
       daybed(b, data.decor)
     }
+    readingCorner(b,data,x)
     fitOut(b, theme ? 'suite' : room, x, z, day)
     if (!theme) refinements(b, room, x, z)
     if (room === 'lounge' || room === 'mine' || (room === 'gallery' && !data.wing)) {
@@ -322,6 +324,10 @@ function living(b: Batch, x: number, z: number) {
           b.oval(0, 0.032, -0.094, 0.036, 0.036, 0.01, i === 1 ? '#804c2c' : '#ab956d', 'linen')
         },
       )
+    }
+    for (const x of [-.893,.894]) {
+      for (const offset of [-.12,.078])
+        b.line([[x-.035,.444,offset-.11],[x+.011,.451,offset-.04],[x+.015,.45,offset+.036],[x-.016,.444,offset+.104]],.006,'#b59c83','linen')
     }
     sofaThrow(b)
     b.box(-1.129, 0.681, 0.073, 0.365, 0.028, 0.453, '#ded2ba', 'linen', 0.013)

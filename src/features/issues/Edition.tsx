@@ -10,7 +10,7 @@ import { L } from '../os/common'
 import { portraitsFor } from '../exhibition/portraitBook'
 import { Links, coverFor } from './Cover'
 import Swatch from './Swatch'
-import { Engraving, Favorite, memberInk, favoriteName, copyFor } from './Favorite'
+import { Favorite, memberInk, copyFor } from './Favorite'
 import { shots } from './looks'
 import { pad, issueMember, issueWeek, issueDate, editionUrl, albumUrl, uniquePhotos } from './model'
 import './issues.css'
@@ -164,12 +164,11 @@ function Spread({ id, number }: { id: MemberId; number?: number }) {
                 ? 'PORTRAIT'
                 : 'ISSUE ' + pad(number + 1) + '　/　' + issueDate(number)}
             </small>
-            <Engraving id={id} />
           </div>
           <h1>{title}</h1>
           <h2 className="weByline">
             {name}
-            <span className="weTaste"><Favorite id={id} decorative />{favoriteName(id)}</span>
+            <span className="weTaste"><Favorite id={id} /></span>
           </h2>
           <p>{line}</p>
           <div className="weMiniLinks">
@@ -179,6 +178,12 @@ function Spread({ id, number }: { id: MemberId; number?: number }) {
           </div>
         </header>
       </article>
+      <div className="weDoor">
+        <a href={'#/home/haus/hall?panel=press&member=' + id + (number === undefined ? '' : '&issue=' + number)}>
+          <span>WAV EDITIONS</span>{L('방에서 잡지 펼치기', 'Read in HAUS', '部屋で雑誌を読む')}
+        </a>
+        <a href="#/home/haus/mine?panel=shelf">{L('내 방 책장', 'My bookshelf', '本棚')}</a>
+      </div>
       <section className="weSection">
         <div className="weHead">
           <h2>{L('화보 노트', 'Contact sheet', 'グラビア')}</h2>

@@ -5,7 +5,7 @@ import type { MemberId } from '../../data/model'
 import { L } from '../os/common'
 import { pad, issueMember, issueWeek, editionUrl, fileFor, albumUrl, diaryUrl } from './model'
 import { shots } from './looks'
-import { Engraving, Favorite, memberInk, copyFor } from './Favorite'
+import { Favorite, memberInk, copyFor } from './Favorite'
 import Swatch from './Swatch'
 import './cover.css'
 
@@ -42,7 +42,6 @@ export default function Cover() {
           <span className="weDeck">{subtitle}</span>
           <span className="weRead">
             <em>{L('이번 호 읽기', 'Read this issue', '今週号を読む')}</em>
-            <Engraving id={id} />
           </span>
         </span>
       </a>

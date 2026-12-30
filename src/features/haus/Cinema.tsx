@@ -1,3 +1,4 @@
+import { L } from '../os/common'
 import { wording } from '../../i18n/wording.js'
 import { useMemo, useState, useEffect, useRef, type MutableRefObject } from 'react'
 import {
@@ -216,6 +217,9 @@ export default function Cinema({
       </div>
       <div className="hcTheatre">
         <div className="hcView">
+          {!playing && preview && <span className="hcWelcome">
+            {L('작품을 고른 뒤 스크린을 눌러 주세요','Select a title and tap the screen','作品を選んでスクリーンをタップ')}
+          </span>}
           <div className="hcScreen">
             <img
               src={asset('media/haus/salon78.webp')}

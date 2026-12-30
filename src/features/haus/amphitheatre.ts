@@ -43,7 +43,12 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
       const tint = chair
         ? `
         float shade=.65+.35*clamp(position.y*1.55,0.,1.);
-        vColor.rgb*=shade*(.97+.13*sin(house.x*.41+house.z*.64));
+        // Diffuse variation follows the mould and a narrow specular rim catches
+        // the existing stage colour. No new light, pass or timing dependency.
+        float edge=1.-abs(normal.z);
+        float cloth=.982+.019*sin(house.x*3.1+house.z*1.93);
+        vColor.rgb*=shade*(.97+.13*sin(house.x*.41+house.z*.64))*cloth;
+        vColor.rgb*=1.+.085*edge*edge*smoothstep(.18,.83,position.y);
         vColor.rgb+=vec3(.016,.019,.025)*smoothstep(.73,.82,position.y);
       `
         : `

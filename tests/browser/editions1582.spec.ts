@@ -13,7 +13,9 @@ test('Weekly ink survives image load, the KST roll-over and all 24 portrait link
   await expect(front).toHaveAttribute('href', '#/home/editions?member=S21')
   await expect.poll(() => front.locator('.weVisual img').evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(0)
   await expect(front.locator('strong')).toContainText('김채원')
-  await expect(front.locator('strong svg')).toHaveAccessibleName('딸기')
+  await expect(front.locator('strong .weFavorite')).toHaveAccessibleName('딸기')
+  await expect(front.locator('.weFavorite')).toHaveText('🍓')
+  await expect(front.locator('svg')).toHaveCount(0)
   await expect(front).not.toContainText('S21')
   await expect(front).toHaveCSS('--we-tint', '#C7A3E0')
   await expect(front.locator('.weLabel b')).toHaveText('Sunlit Pink')
@@ -23,9 +25,9 @@ test('Weekly ink survives image load, the KST roll-over and all 24 portrait link
   const data = await index.evaluateAll((links) => links.map(a => ({
     id: a.getAttribute('href')!.split('member=')[1],
     ink: (a as HTMLElement).style.getPropertyValue('--we-tint').trim(),
-    mark: a.querySelector('.weFavorite path')!.getAttribute('d'),
+    mark: a.querySelector('.weFavorite')!.textContent,
     label: a.querySelector('.weFavorite')!.getAttribute('aria-label'),
-    name: (a as HTMLElement).innerText.trim(),
+    name: a.querySelector('.weByline')!.lastChild!.textContent!.trim(),
   })))
   for (const field of ['id','ink','mark','label','name'] as const) {
     expect(new Set(data.map(x => x[field]).filter(Boolean)).size).toBe(24)
@@ -36,9 +38,9 @@ test('Weekly ink survives image load, the KST roll-over and all 24 portrait link
   for (const {id, ink, mark, label, name} of data) {
     await chooser.selectOption(id)
     await expect(page.locator('.weEdition')).toHaveCSS('--we-tint', ink)
-    await expect(page.locator('.weHero .weTaste')).toHaveText(label!)
+    await expect(page.locator('.weHero .weTaste .weFavorite')).toHaveAccessibleName(label!)
     await expect(page.locator('.weHero h2')).toContainText(name)
-    await expect(page.locator('.weHero .weFavorite').first().locator('path').first()).toHaveAttribute('d', mark!)
+    await expect(page.locator('.weHero .weFavorite').first()).toHaveText(mark!)
     await expect(page.locator('.weIndex a[aria-current=page]')).toHaveAttribute('href', '#/home/editions?member=' + id)
     await expect(page.locator('.weHero header')).not.toContainText(id)
     titles.add(await page.locator('.weHero h1').innerText())
@@ -49,13 +51,13 @@ test('Weekly ink survives image load, the KST roll-over and all 24 portrait link
   await page.clock.setFixedTime(new Date('2027-01-04T00:01:00+09:00'))
   await page.goto('/#/home')
   await expect(front).toHaveAttribute('href', '#/home/editions?member=S19')
-  await expect(front.locator('strong svg')).toHaveAccessibleName('공포 영화')
+  await expect(front.locator('strong .weFavorite')).toHaveAccessibleName('공포 영화')
   await expect(front).toHaveCSS('--we-tint', '#52D9BB')
 })
 
 test('The portrait page keeps date, heading and actions apart on narrow and wide screens', async ({ page, isMobile }) => {
   await page.goto('/?lang=en#/home/editions?issue=0')
-  await expect(page.locator('.weHero .weTaste')).toHaveText('Strawberry')
+  await expect(page.locator('.weHero .weTaste .weFavorite')).toHaveAccessibleName('Strawberry')
   await page.evaluate(() => document.fonts.ready)
   for (const width of (isMobile ? [320, 390, 430] : [680, 1024, 1440])) {
     await page.setViewportSize({ width, height: 900 })

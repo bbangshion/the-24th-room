@@ -218,6 +218,11 @@ export function door(b: Batch, id: string, title: string, color: string, opens: 
   for (const s of [-1, 1]) b.box(s * 0.498, 1.073, 0.057, 0.068, 2.146, 0.096, oak, 'timber')
   b.box(0, 2.135, 0.061, 1.068, 0.077, 0.097, oak, 'timber')
   b.box(0, 0.01, 0.07, width, 0.02, 0.156, bronze, 'brass')
+  if (/^S\d{2}$/.test(id)) {
+    b.box(0,.029,.105,.86,.008,.015,'#ffd7a0','bulb')
+    b.at({y:.024,z:.147,rx:-half},()=>b.face(0,0,0,1.17,.49,'halo','#f7ae58'))
+    b.box(-.313,1.04,.108,.046,.011,.014,bronze,'brass')
+  }
   const leaf = () => {
     b.box(0, 1.055, 0.074, width, 2.1, 0.05, panel, 'timber')
     for (const x of [-0.379, 0.379]) b.box(x, 1.065, 0.105, 0.017, 1.92, 0.011, walnut, 'timber')

@@ -617,3 +617,18 @@ dialog.hs:has(> .hc) {
     justify-content: center;
   }
 }
+
+.hcWelcome {
+  position:absolute; bottom:4%; left:50%; transform:translateX(-50%); z-index:2;
+  width:max-content; max-width:94%; border-radius:5px; padding:6px 11px;
+  background:#100b0ae0; color:#efdfcb; font-size:clamp(11px,2.9cqw,14px);
+  letter-spacing:.02em; text-align:center; pointer-events:none
+}
+.hc[data-playing=true] .hcView::after {
+  content:''; position:absolute; inset:0; pointer-events:none; z-index:-1;
+  background:radial-gradient(ellipse 46% 24% at 50% 84%,#b7cff033,transparent 94%);
+  mix-blend-mode:screen;
+}
+.hc[data-playing=true] .hcScreen::before { box-shadow:0 3px 62px 13px #bfd6f337 }
+.hc[data-playing=true][data-lit=false] .hcInterior { filter:brightness(.32) saturate(.84) contrast(1.06) }
+@container (max-height:180px) { .hcWelcome {display:none} }

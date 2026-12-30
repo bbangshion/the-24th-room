@@ -185,13 +185,6 @@
   gap: 12px;
 }
 .weDateline small { line-height: 1.8; word-break: normal; }
-.weDateline .weStamp {
-  position: relative;
-  inset: auto;
-  transform: none;
-  width: clamp(82px, 10vw, 150px);
-  flex-shrink: 0;
-}
 .weHero h1,
 .weEmpty em {
   font: 400 italic clamp(3rem, 7vw, 7.8rem) / 1.03 var(--serif);
@@ -204,13 +197,7 @@
   text-wrap: balance;
 }
 .weEdition h2.weByline { flex-wrap: wrap; gap: 10px 18px; }
-.weTaste {
-  font-size: .88rem;
-  font-weight: 480;
-  color: var(--we-foil);
-  padding-left: 16px;
-  border-left: 1px solid var(--we-rule);
-}
+.weEdition .weTaste { font-size: 1em; }
 .weHero p {
   font-size: 1rem;
   line-height: 1.86;
@@ -683,9 +670,14 @@
 @media (max-width: 370px) {
   .weEdition .weIndex { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .weEdition .weHero header { padding: 14px 19px 24px; }
-  .weDateline .weStamp { width: 67px; }
   .weEdition .weMiniLinks { column-gap: 12px; }
   .weEdition .weMiniLinks a { font-size: .77rem; }
   .weEdition h2.weByline { gap: 9px 12px; }
-  .weEdition .weTaste { padding-left: 12px; }
+  .weEdition .weTaste { padding-left: 0; }
 }
+
+.weDoor { display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:clamp(22px,3vw,44px); align-items:center; }
+.weDoor a { display:flex; flex-wrap:wrap; gap:4px 16px; align-items:center; min-height:46px; font-size:.94rem; font-weight:560; color:var(--we-foil); }
+.weDoor a:first-child { background:color-mix(in srgb,var(--we-tint) 9%,var(--panel)); border:1px solid var(--we-rule); padding:14px 18px; border-radius:10px; color:var(--ink); }
+.weDoor span { color:var(--we-foil); font-size:.7rem; letter-spacing:.12em; }
+.weDoor a:hover { text-decoration:underline; text-underline-offset:5px; }
