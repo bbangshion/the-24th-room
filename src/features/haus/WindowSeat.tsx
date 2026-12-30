@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { asset } from '../../data/DataSyncService'
+import { L } from '../os/common'
 import { times, type useWeather } from './weather'
 import { droplets, W, H, panorama, traffic, deck, lanePosition } from './skyline'
 import './window.css'
 
-export function SeoulView({ day: sun, mode, choose, light, rain, setRain }: ReturnType<typeof useWeather>) {
+export function SeoulView({ day: sun, mode, choose, light, rain, setRain, linked, follow, sky, failed }: ReturnType<typeof useWeather>) {
   const [moving, move] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches)
   const time = useRef(0),
     ref = useRef<HTMLCanvasElement>(null)
@@ -80,7 +81,12 @@ export function SeoulView({ day: sun, mode, choose, light, rain, setRain }: Retu
         {mode === 'auto' ? '서울 시각' : '직접 선택'} {times[light]}
         {rain ? ' 비' : ''}　방 안의 조명도 함께 바뀌어요
       </p>
-      <small>날씨와 차의 움직임은 가상 연출이에요 공간 효과음을 켜면 빗소리도 들려요</small>
+      <div className="hsRow">
+        <button aria-pressed={linked} data-testid="seoul-weather" onClick={()=>follow(!linked)}>{L('서울 날씨 연동','Seoul weather','ソウルの天気')}</button>
+        {linked&&<span role="status">{sky?sky.c.toFixed(1)+' °C    '+new Date(sky.at+32400000).toISOString().slice(11,16)+' KST':
+          failed?L('서울 시각으로 연출 중','Using Seoul time','ソウル時間で表示'):L('확인 중','Checking','確認中')}</span>}
+      </div>
+      <small>{L('서울의 강수와 밤낮을 반영해요  직접 비를 켜면 연동이 꺼져요','Seoul rain and daylight. Manual rain turns sync off.','ソウルの雨と昼夜を反映  手動の雨で同期を解除')}　<a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></small>
     </section>
   )
 }

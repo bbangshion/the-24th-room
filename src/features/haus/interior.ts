@@ -253,6 +253,9 @@ function living(b: Batch, x: number, z: number) {
     for (let i = 0; i < 21; i++) b.box(0.992 + i * 0.042, 1.277, 0.04, 0.032, 2.51, 0.044, walnut, 'timber')
     b.box(-0.18, 1.298, 0.039, 2.293, 2.366, 0.036, '#9a9c8e', 'lime')
     b.face(0, 1.144, 0.069, 3.33, 2.4, 'tvLight')
+    // Diffuse spill on the wood and the floor shares the existing, batched TV material.
+    b.at({y:.461,z:.311,rx:-half},()=>b.face(0,0,0,1.95,.35,'tvLight','#b1a6a3'))
+    b.at({y:.008,z:.92,rx:-half},()=>b.face(0,0,0,2.17,1.36,'tvLight','#86776b'))
     b.face(0.04, 1.125, 0.074, 2.76, 1.78, 'shade', '#372413')
     b.box(0, 1.15, 0.109, 1.82, 1.042, 0.06, '#211f1c', 'matte', 0.012)
     b.hit('tv', 0, 1.15, 0.12, 1.86, 1.09, 0.13)

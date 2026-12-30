@@ -1,3 +1,4 @@
+import {connectPrints,corroborate,audit162,cachePrints} from './lib/complete162.mjs'
 import {growMedia} from './lib/mediaGrowth.mjs'
 import {mediaDiscovery} from './lib/mediaDiscovery.mjs'
 import {validRoster,blocked} from './lib/castRules.mjs'
@@ -247,12 +248,17 @@ if (verifyOnly) {
   })
   console.log(`Verified ${oldArchive.photos.length} photo records, ${oldArchive.objekts.length} Objekts, ${oldVideo.items.length} videos, ${oldLatest.events.length} dated records`)
 } else {
+  let referenceRows=[]
   const descriptions=new Map()
   const [objektRaw,signalRaw,calendar,rss,profile,sony,privateArchives,freshGravity,badgeRssEntries]=await Promise.all([
     snapshot('Objekt · objekt.top',async()=>{
       const raw=JSON.parse(await webText('objekt-live.json',objektApi))
       const parsed=normalizeObjects(raw,resolveMember,eras).filter(r=>!r.date || r.date<=day)
       if (parsed.length<Math.max(10000,Math.floor(oldArchive.objekts.length*.97)) || new Set(parsed.map(r=>r.id)).size!==parsed.length) throw new Error('Invalid coverage or duplicate Objekt slugs')
+      const accepted=new Set(parsed.map(x=>x.id))
+      if(Array.isArray(raw.collections))referenceRows=raw.collections.filter(x=>x.artist==='triples'&&
+        accepted.has(x.slug)&&/^[a-z0-9-]{3,115}$/.test(x.slug)&&['online','offline'].includes(x.onOffline)&&typeof x.hasAudio==='boolean')
+        .map(x=>[x.slug,x.onOffline,x.hasAudio]).sort((a,b)=>a[0].localeCompare(b[0],'en'))
       return parsed
     }),
     snapshot('SIGNAL · WAV ARCHIVE',()=>upstreamJson('wav-archive',cfg.files.signal)),
@@ -347,6 +353,10 @@ if (verifyOnly) {
   console.log('Reviewed photos & credits',review(archive,videos,core,day))
   console.log('Media v16',growMedia(archive,videos,core,day,{oldPhotos:oldArchive.photos,fresh:additionalPictures}))
   const castReport=await refreshDescriptions(videos.items,core.members,day,{old:oldVideo.items,rss:descriptions,key:youtubeKey})
+  const linked=connectPrints(archive.photos)
+  if(!fixture)await cachePrints()
+  const credits=corroborate(videos.items,core.members,day)
+  await audit162({archive,videos,previous:oldArchive.objekts,current:objektRaw,linked,credits,broken:audit.broken})
   console.log('Description credits',castReport)
   if(process.env.GITHUB_STEP_SUMMARY){
     const {appendFile}=await import('node:fs/promises')
@@ -371,6 +381,8 @@ if (verifyOnly) {
   }
   checkData(archive,videos,latest)
   verifyCompetitions(gravities,badgeWar,core,videos)
+  if(!fixture&&objektRaw&&referenceRows.length===objektRaw.length&&new Set(referenceRows.map(x=>x[0])).size===referenceRows.length)
+    await atomically(fileURLToPath(dataFile('objekt-reference')),JSON.stringify(referenceRows)+'\n')
   const products={archive,videos,gravity:gravities,'badge-war':badgeWar,latest}
   for (const [name,item] of Object.entries(products)) await atomically(fileURLToPath(dataFile(name)),jsonText(item))
   await atomically(fileURLToPath(stateFile),jsonText({history:audit.history,rotation:audit.rotation}))

@@ -3,7 +3,7 @@ import type { MemberId } from '../../data/model'
 import { issueDate, issueMember, issueWeek, order } from '../issues/model'
 
 export const lastPage = 7
-export type Leaf = { page: number; opened: boolean; bound: boolean; marks: number[]; notes: Record<number, string> }
+export type Leaf = { touched?:number; page: number; opened: boolean; bound: boolean; marks: number[]; notes: Record<number, string> }
 type File = Record<number, Leaf>
 export const pressKey = 'wav15.haus.press.v1.device'
 const blank = (): Leaf => ({ page: 0, opened: false, bound: false, marks: [], notes: {} })
@@ -16,6 +16,7 @@ export function decodeBooks(json: string | null) {
     for (const [key, item] of Object.entries(input)) {
       if (!/^(0|[1-9]\d{0,4})$/.test(key) || !item || typeof item !== 'object') continue
       const v = item as Partial<Leaf>, row = blank()
+      if(typeof v.touched==='number'&&Number.isSafeInteger(v.touched)&&v.touched>0)row.touched=v.touched
       row.opened = v.opened === true
       row.bound = row.opened && v.bound === true
       if (validPage(v.page)) row.page = v.page
@@ -79,9 +80,18 @@ export function useBindings(date: string) {
   const value = () => shelfMask(load().file, now) + (load().file[now]?.opened ? 1 << 24 : 0)
   return useSyncExternalStore(subscribe, value, value)
 }
+export function deskNumber(file:Record<number,Leaf>,today:string){
+  const issued=schedule(today)
+  return Object.keys(file).map(Number).filter(i=>i<=issued&&file[i].opened&&!file[i].bound)
+    .sort((a,b)=>(file[b].touched||0)-(file[a].touched||0)||b-a)[0]??Math.max(0,issued)
+}
+export function useDeskNumber(today:string) {
+  const value=()=>deskNumber(load().file,today)
+  return useSyncExternalStore(subscribe,value,value)
+}
 export function annotate(no: number, day: string, edit: Partial<Leaf>) {
   const { file } = load()
-  const next = { ...file, [no]:record(file[no], edit, no <= schedule(day)) }
+  const next = { ...file, [no]:record(file[no], {...edit,touched:Date.now()}, no <= schedule(day)) }
   try {
     const json = JSON.stringify(next)
     localStorage.setItem(pressKey,json)

@@ -12,6 +12,7 @@ import { Quality } from './quality'
 import { sound, rainDistance } from './foley'
 export type SceneData = {
   bindings?: number
+  deskNo?:number
   decor: Design
   sample?: 'front' | 'bed' | 'poster'
   magnets: import('../../data/model').MemberId[]
@@ -73,6 +74,9 @@ export function mount(
   // Size the drawing buffer before getContext. Resizing an existing WebGL canvas
   // immediately after generating the wall atlas can force a blocking GPU flush.
   const q = new Quality()
+  // On constrained devices cap only the moving indoor canvas. Keep a sharp still frame and full-size video.
+  const mem=(navigator as Navigator&{deviceMemory?:number}).deviceMemory
+  const limited=mobile&&((mem??8)<=3||(navigator.hardwareConcurrency||8)<=4)
   const canvas = document.createElement('canvas')
   const initialRatio = q.profile(
     host.clientWidth,
@@ -238,7 +242,8 @@ export function mount(
     const lamp=pending.lamp
     finishes.lighting.fixture.value.set((lamp?.power??100)/100,((lamp?.kelvin??3500)-2600)/2800)
     finishes.lighting.grade.value.set(pending.high?1:0,daylight,pending.mood===1?1:0,pending.mood===2?1:0)
-    const prof = q.profile(width, height, devicePixelRatio, mobile, pending.high, pending.effects.tv,settled)
+    const dpr=limited&&!settled&&!pending.effects.tv?Math.min(1.35,devicePixelRatio):devicePixelRatio
+    const prof = q.profile(width, height, dpr, mobile, pending.high, pending.effects.tv,settled)
     if (prof.ratio !== ratio) {
       ratio = prof.ratio
       if (canvas.width !== Math.floor(width * ratio) || canvas.height !== Math.floor(height * ratio)) {
@@ -741,7 +746,8 @@ export function mount(
           needs = run = true
         } else run = updateMovement(dt) || run
       }
-      target.set(seated ? pending.effects.ambient : '#211b13')
+      target.set(pending.effects.tv && seated ? pending.effects.ambient : '#211b13')
+      if(seated&&pending.effects.tv)target.multiplyScalar(pending.day?0.9:1.24)
       if (
         Math.abs(ambient.r - target.r) + Math.abs(ambient.g - target.g) + Math.abs(ambient.b - target.b) >
         0.007

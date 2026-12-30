@@ -50,7 +50,9 @@ const PhotoView=lazy(()=>import('../features/records/PhotoView'))
 const Correction=lazy(()=>import('../features/records/Correction'))
 export function PhotoModal({onClose,...props}:import('../features/records/PhotoView').PhotoProps&{onClose:()=>void}){
   const {photo}=props
-  useEffect(()=>{void import('../app/activity').then(m=>m.openMedia('photo')).catch(()=>{})},[photo.id])
+  useEffect(()=>{void import('../app/activity').then(m=>m.openMedia('photo')).catch(()=>{})
+    if(photo.image&&!photo.unavailable)void import('../features/issues/personalLog').then(m=>m.remember('photos',photo.id,photo.members)).catch(()=>{})
+  },[photo.id])
   return <Modal label={recordText(photo.title)} onClose={onClose} className="photo-modal">
     <Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><PhotoView {...props}/></Suspense>
   </Modal>
@@ -96,6 +98,7 @@ export function VideoModal({ video,onClose,children,startAt,autoPlay=false }: {a
   useEffect(()=>{void import('../app/activity').then(m=>m.openMedia('video')).catch(()=>{})},[video.id])
   const [loaded,setLoaded]=useState(autoPlay)
   useEffect(()=>{
+    if(loaded)void import('../features/issues/personalLog').then(m=>m.remember('videos',video.id,video.members)).catch(()=>{})
     if(loaded)try{localStorage.setItem('wav.os.9.life.last',JSON.stringify(video.id))}catch{/* optional history */}
   },[loaded,video.id])
   const wav=useWav()

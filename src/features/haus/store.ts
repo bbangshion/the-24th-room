@@ -79,7 +79,8 @@ export type HomeData = {
   error?: boolean
 }
 export const userId = 'device'
-const key = 'wav15.haus.v1.' + userId
+export const homeKey = 'wav15.haus.v1.' + userId
+const key=homeKey
 const init: HomeData = {
   claims: [],
   notes: [],
@@ -140,6 +141,8 @@ function subscribe(f: () => void) {
     if (!listeners.size) window.removeEventListener('storage', storage)
   }
 }
+export const loadHome=()=>current
+export const resetHome=()=>{current=read();notify()}
 export const useHaus = () => useSyncExternalStore(subscribe, () => current)
 export function update(fn: (d: HomeData) => Partial<HomeData>) {
   commit(fn, false)

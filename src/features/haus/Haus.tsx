@@ -15,7 +15,8 @@ import { useHunt, Book, Hunt, Token } from './Social'
 import { Capture, type Snapshot } from './Capture'
 import { delivery, enqueue } from './rewards'
 import { L } from '../os/common'
-import { useBindings } from './press'
+import { useBindings,useDeskNumber } from './press'
+import { issueMember,issueWeek } from '../issues/model'
 const BookRoom = lazy(() => import('./BookRoom'))
 import { Parcel } from './Parcel'
 import { Stick, Controls, configure } from './Stick'
@@ -63,6 +64,8 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   const [goodsTab, changeGoods] = useState(0)
   const printView = panel === 'press' || panel === 'post' || panel === 'shelf'
   const bindings = useBindings(e.today)
+  const deskNo=useDeskNumber(e.today)
+  const resumeDesk=room==='lounge'&&deskNo!==issueWeek(e.today)
   const mail = bindings & (1 << 24) ? L('이번 호 다시 읽기','Reopen issue','今週号を読む') : L('이번 주 매거진','Weekly magazine','今週の雑誌')
   const editing = panel === 'design' || panel === 'goods'
   const inCinema = panel === 'cinema'
@@ -73,6 +76,11 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   }))
   const cinemaCancel = useRef<null | (() => boolean)>(null)
   const inArena = panel === 'arena'
+  const visitSpace = inArena ? 'arena' : inCinema ? 'cinema' : room
+  useEffect(()=>{
+    const id=window.setTimeout(()=>{void import('../issues/personalLog').then(m=>m.remember('rooms',visitSpace)).catch(()=>{})},800)
+    return ()=>window.clearTimeout(id)
+  },[visitSpace])
   const arenaCancel = useRef<null | (() => boolean)>(null)
   const previousRoom = useRef<Room[]>([])
   const priorPanel = useRef('')
@@ -192,7 +200,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             ? JSON.stringify([coffee, selectedMagnets])
             : room === 'entry'
               ? String(exhibits.waiting) + '-' + String(bindings >>> 24)
-              : ''
+              : room==='lounge'?String(deskNo):''
   useEffect(
     () =>
       update((d) => ({
@@ -380,6 +388,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     effects: effects.current,
     today: e.today,
     bindings,
+    deskNo,
     art,
     face,
     wing,
@@ -690,7 +699,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             </div>
             <div className="hsRow" ref={strip}>
               {room==='lobby'&&<button onClick={()=>{go('entry'); show('post')}}>{mail}</button>}
-              {(room==='entry'||room==='lounge')&&<button onClick={()=>show('post')}>{mail}</button>}
+              {(room==='entry'||room==='lounge')&&<button onClick={()=>show('post')}>{resumeDesk?L('읽던 호 이어보기','Resume reading','続きから読む'):mail}</button>}
               {room==='mine'&&<button onClick={()=>show('shelf')}>{L('내 방 책장','My bookshelf','本棚')}</button>}
               {theme&&<button onClick={()=>show('press')}>{theme.name} {L('화보 읽기','Edition','画報')}</button>}
               {theme?.memberId === 'S12' && <button className="hrGradOpen" onClick={() => show('graduation')}>졸업 기념 액자</button>}
@@ -786,7 +795,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             </div>
           </footer>
           {printView && <Suspense fallback={<div className="hsFlat" role="status">WAV EDITIONS<button onClick={back}>{L('닫기','Close','閉じる')}</button></div>}>
-            <BookRoom today={e.today} panel={panel} member={theme?.memberId} issue={q.get('issue')} close={back}/>
+            <BookRoom today={e.today} panel={panel==='post'&&resumeDesk?'press':panel} member={panel==='post'&&resumeDesk?issueMember(deskNo):theme?.memberId} issue={panel==='post'&&resumeDesk?String(deskNo):q.get('issue')} close={back}/>
           </Suspense>}
           {panel && !printView && panel !== 'tv' && (
             <div

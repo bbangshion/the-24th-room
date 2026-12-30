@@ -127,6 +127,8 @@ function persist(value: WavState, mirror = false) {
   } catch { storageError=true;modified=true }
   notify()
 }
+export function wavWriteFailed(){return storageError}
+export function rereadWav(){current=loadState(blank());storageError=false;modified=false;notify()}
 function update(fn: (value: WavState) => WavState, mirror = false) {
   persist(fn(modified?current:loadState(current)),mirror)
 }

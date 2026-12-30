@@ -74,6 +74,29 @@ export async function fetchDiscoveryPage({token,owner,version='v27.0',fetcher=fe
   }
   if (result.error===100) result=await request(baseFields)
   if (result.error) throw new Error('META_' + result.error)
+  // When a large expansion only returns covers, retry with a compact projection once.
+  // Keep the original cursor. A shifted page or a rate limit cannot overwrite good items.
+  const items=result.json?.business_discovery?.media?.data
+  if (history && expanded && !result.nearLimit && Array.isArray(items) &&
+       items.some(r=>r?.media_type==='CAROUSEL_ALBUM'&&(!r.children?.data?.length||r.children.data.some(child=>!toAsset(child))))){
+    try{
+      const compact=await request('id,permalink,children.limit(20){id,media_type,media_url}')
+      if([4,17,32,613,429,80000,80004].includes(compact.error))result.nearLimit=true
+      const account=compact.json?.business_discovery, rows=account?.media?.data
+      if(compact.nearLimit)result.nearLimit=true
+      if(account?.username?.toLowerCase()===instagramAccount && Array.isArray(rows) && rows.length===items.length &&
+         rows.every((r,i)=>r?.id && items[i]?.id===r.id && items[i].permalink===r.permalink)){
+        rows.forEach((r,i)=>{
+          const data=r.children?.data, current=items[i].children?.data
+          if(items[i].media_type==='CAROUSEL_ALBUM' && Array.isArray(data) && data.length>=2 && data.length<=20 &&
+             data.every(c=>toAsset(c)) && (!current?.length || current.length===data.length&&
+             data.every((c,j)=>!!c.id&&c.id===current[j].id))){
+            items[i].children={data:data.map((c,j)=>toAsset(current?.[j])?current[j]:c)}
+          }
+        })
+      }
+    }catch(e){if(signal?.aborted)throw e}
+  }
   const snapshot=normalizeDiscovery(result.json,now,limit)
   const media=result.json.business_discovery.media
   let paging=history?media.paging:undefined
@@ -160,10 +183,10 @@ if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   if (result.warning) console.warn('::warning title=Instagram feed::' + result.warning + ' · previous verified posts retained')
   console.log('Official Instagram records ' + result.count + (result.changed?' · snapshot updated':' · snapshot unchanged'))
   const archiveRun=process.env.SYNC_KIND!=='instagram'
-  const recent=result.changed || archiveRun ? parseInstagram(JSON.parse(await readFile(defaultOutput,'utf8'))) : undefined
+  const recent=parseInstagram(JSON.parse(await readFile(defaultOutput,'utf8')))
   const scope=createHash('sha256').update('expanded-v74:'+(options.owner ?? '')+':'+(options.version ?? 'v27.0')).digest('hex')
   const history=await syncInstagramHistory({recent,scan:result.synced,resumeOnly:!archiveRun,force:process.env.ARCHIVE_REFRESH_HISTORY==='true',
-    now:options.now,maxPages:archiveRun?44:16,
+    now:options.now,maxPages:archiveRun?44:20,
     cursorFile:fileURLToPath(new URL('../content/archive-os-instagram-cursor.json',import.meta.url)),scope,
     readPage:({after,signal})=>fetchDiscoveryPage({...options,history:true,expanded:true,after,signal})})
   if (history.warning) console.warn('::warning title=Instagram history::' + history.warning + ' · verified history retained')

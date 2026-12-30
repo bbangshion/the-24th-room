@@ -96,7 +96,8 @@ export async function syncInstagramHistory({folder=defaultFolder,recent,scan=fal
   }
   const recentMonths=new Set()
   for (const post of recent?.items ?? []) {
-    if (!merged.has(post.id) || post.source==='meta' && !sweep?.items.has(post.id)) merged.set(post.id,keepInstagramAssets(merged.get(post.id),post,now))
+    if (!merged.has(post.id) || post.source==='meta' && !sweep?.items.has(post.id) ||
+      post.source==='meta' && post.kind==='carousel' && post.assets.length>merged.get(post.id).assets.length) merged.set(post.id,keepInstagramAssets(merged.get(post.id),post,now))
     if (post.source==='meta') recentMonths.add(post.day.slice(0,7))
   }
 
@@ -105,6 +106,12 @@ export async function syncInstagramHistory({folder=defaultFolder,recent,scan=fal
     const month=post.day.slice(0,7)
     if (!partitions.has(month)) partitions.set(month,[])
     partitions.get(month).push(post)
+  }
+  const sets=[...merged.values()].filter(p=>p.kind==='carousel')
+  const partial=sets.filter(p=>p.assets.length<2).length
+  if(process.env.GITHUB_STEP_SUMMARY) {
+    const {appendFile}=await import('node:fs/promises')
+    await appendFile(process.env.GITHUB_STEP_SUMMARY,'### Instagram\n\n기록 '+merged.size+' / 캐러셀 '+sets.length+' / 여러 장 확인 '+(sets.length-partial)+' / 원문 확인 필요 '+partial+'\n\n')
   }
   const stamp=now.toISOString()
   const updates=[]

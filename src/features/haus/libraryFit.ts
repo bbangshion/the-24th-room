@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { members } from '../../data/catalog'
 import { asset } from '../../data/DataSyncService'
 import type { MemberId } from '../../data/model'
 import { colorOf, copyFor, symbolFor } from '../issues/Favorite'
@@ -21,6 +22,14 @@ function rail(b: Batch, x: number, mask: number) {
     for(const y of [-.025,.391]) b.box(0,y,.159,1.13,.042,.292,walnut,'timber',.005)
     for(const sign of [-1,1]) b.box(.529*sign,.188,.153,.031,.382,.268,oak,'timber')
     b.box(0,.366,.255,1.01,.006,.032,'#ffe3b7','bulb')
+    // Etched display rail, twin brass runners and flush catches.
+    for(const y of [-.004,.373])b.box(0,y,.294,1.075,.007,.009,bronze,'brass')
+    for(const x of [-.512,.512]){
+      b.box(x,.186,.29,.007,.364,.009,bronze,'brass')
+      b.box(x*.94,.195,.30,.01,.065,.012,bronze,'brass',.002)
+    }
+    b.box(0,.055,.285,1.02,.105,.003,'#c7dfeb','glass')
+    b.box(0,.109,.285,1.02,.003,.004,'#af9a71','brass')
     b.face(0,.315,.08,1.18,.241,'halo','#f8b761')
     b.print(0,-.024,.307,.324,.036,161,19,label('WAV   EDITIONS',ink,cream))
     for(let i=0; i<24; i++) {
@@ -169,6 +178,24 @@ export function readingCorner(b:Batch,data:SceneData,x:number) {
   if(data.theme)table(b,data.theme.memberId,data.high)
   else if(data.room==='entry'&&!((data.bindings??0)&(1<<24)))mailer(b,data)
   else if(data.room==='mine')rail(b,x,(data.bindings??0)&0xffffff)
-  else if(data.room==='lounge')
-    b.at({x:.312,y:.415,z:-.666,rx:-half,rz:.025},()=>magazine(b,issueMember(issueWeek(data.today)),'post',false))
+  else if(data.room==='lounge'){
+    const issue=data.deskNo??issueWeek(data.today)
+    b.at({x:.312,y:.415,z:-.666,rx:-half,rz:.025},()=>{
+      magazine(b,issueMember(issue),'post',data.high)
+      if(issue!==issueWeek(data.today)||((data.bindings??0)&(1<<24))){
+        b.box(.072,-.158,.02,.014,.086,.0018,'#9e3643','linen')
+        b.box(.072,-.194,.021,.015,.005,.002,bronze,'brass')
+      }
+    })
+    const born=members.find(m=>m.birth.slice(-5)===data.today.slice(-5))
+    if(born)b.at({x:.258,y:.396,z:-.377,ry:-.24},()=>{
+      const color=born.color||'#ecd2b4'
+      b.contact(0,0,.225,.16,.002)
+      b.box(0,.046,0,.136,.089,.099,color,'linen',.004)
+      b.box(0,.094,0,.144,.014,.107,paper,'linen',.003)
+      b.box(-.04,.053,0,.012,.103,.109,bronze,'brass')
+      for(const sign of [-1,1])b.oval(-.039+.018*sign,.111,0,.021,.008,.01,bronze,'brass')
+      b.print(.015,.049,.051,.095,.046,150,70,label('HBD   '+born.ko,paper,ink))
+    })
+  }
 }

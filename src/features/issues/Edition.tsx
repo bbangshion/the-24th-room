@@ -15,6 +15,7 @@ import { shots } from './looks'
 import { pad, issueMember, issueWeek, issueDate, editionUrl, albumUrl, uniquePhotos } from './model'
 import './issues.css'
 
+const Styles=lazy(()=>import('./StyleIndex'))
 const Detail = lazy(() => import('../objekt/ObjektCards').then((m) => ({ default: m.ObjektModal })))
 export default function Edition({ query }: { query: URLSearchParams }) {
   const week = issueWeek(useToday()),
@@ -240,6 +241,7 @@ function Spread({ id, number }: { id: MemberId; number?: number }) {
           </button>
         )}
       </section>
+      <Suspense fallback={null}><Styles id={id} all={all} special={special} movies={memberVideos} cards={archive.value.objekts} show={show} watch={watch} pick={pick}/></Suspense>
       <section className="weSection">
         <div className="weHead">
           <h2>{L('움직이는 기록', 'On film', '映像の記録')}</h2>

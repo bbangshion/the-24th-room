@@ -11,6 +11,7 @@ import { editionUrl, fileFor, issueDate, issueMember, order, pad } from '../issu
 import { lastPage, annotate, schedule, useBooks, weekFor, type Leaf } from './press'
 import { sound } from './foley'
 import './press.css'
+import { OnShelf } from '../issues/Personal'
 
 type Props = { today:string; panel:string; member?:MemberId; issue:string|null; close:()=>void }
 const titleFor = (no: number) => copyFor(issueMember(no))[0]
@@ -136,6 +137,7 @@ function Shelf({now,file,read}: {now:number;file:Record<number,Leaf>;read:(n:num
       </select>}
       <span>{L('이 기기에 저장','On this device','この端末に保存')}</span>
     </div>
+    <OnShelf/>
     <div className="prGrid">
     {order.map((id,i)=>{
       const no=selected*24+i

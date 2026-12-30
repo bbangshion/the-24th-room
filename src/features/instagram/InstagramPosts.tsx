@@ -1,3 +1,4 @@
+import {L} from '../os/common'
 import {Clip,clips} from './Clip'
 import '../../i18n/v7-copy'
 import {displayText,OriginalCaption} from './caption'
@@ -11,7 +12,7 @@ import { availableInstagramAsset, instagramProfile } from '../../data/instagramS
 import type { InstagramPost } from '../../data/instagramSchema.mjs'
 import { searchText } from '../../data/search'
 import { t, uiCopy, useLocale } from '../../i18n/locale'
-import { useInstagramFeed } from './useInstagramFeed'
+import { alternateFrames, useInstagramFeed } from './useInstagramFeed'
 import {InstagramEmbed} from './InstagramEmbed'
 import { useAllInstagram, useInstagramHistory } from './useInstagramHistory'
 import { mirroredUrl, useLiveArchive } from '../live/useLiveArchive'
@@ -45,15 +46,17 @@ const bySearch=(post:InstagramPost,translated:boolean)=>searchText([post.caption
 export function PostDialog({post,close}:{post:InstagramPost;close:()=>void}) {
   const [position,setPosition]=useState(0)
   const [viewer,setViewer]=useState<'cover'|'video'|'embed'|'back'>('cover')
-  const count=post.assets.length
+  const local=alternateFrames(post)
+  const frames=local?.assets??post.assets
+  const count=frames.length
   const slot=Math.min(position,Math.max(0,count-1))
-  const asset=post.assets[slot]
+  const asset=frames[slot]
   const hasVideo=asset?.kind==='video' || post.kind==='video'
   const {value:mirrors}=useLiveArchive('mirrors',post.day.slice(0,7))
-  const mirror=mirroredUrl(mirrors,post.id,slot,hasVideo?'video':'photo')
+  const mirror=local?undefined:mirroredUrl(mirrors,post.id,slot,hasVideo?'video':'photo')
   const source=availableInstagramAsset(asset?.original)
   const original=mirror ?? source
-  const preview=mirroredUrl(mirrors,post.id,slot,'poster') ?? availableInstagramAsset(asset?.preview)
+  const preview=(local?undefined:mirroredUrl(mirrors,post.id,slot,'poster')) ?? availableInstagramAsset(asset?.preview)
   const urls=hasVideo?[preview,availableInstagramAsset(asset?.preview)]:[mirror,source,preview,availableInstagramAsset(asset?.preview)]
   const embedded=viewer==='embed'||(!hasVideo&&viewer==='cover'&&!urls.some(Boolean))
   const caption=displayText(post)
@@ -87,13 +90,18 @@ export function PostDialog({post,close}:{post:InstagramPost;close:()=>void}) {
       </nav>}
     </div>
     <div className="instagram-caption"><div className="mini-meta">@triplescosmos <time dateTime={post.timestamp ?? post.day}>{stamp}</time></div>
+      {local && <small>{L('보관한 사진으로 보기','From the saved set','保存済み写真')}</small>}
+      {post.kind==='carousel' && count<2 && !embedded &&
+        <button className="button outline" type="button" onClick={()=>setViewer('embed')}>
+          {L('여러 장은 원본 게시물에서 보기','View slides on the original post','元の投稿で全て見る')}
+        </button>}
       <p>{caption || t('원문에서 문구 보기')}</p><OriginalCaption post={post}/>
     </div>
     <div className="inline-actions">
       {asset?.kind==='image' && original && <TextLink href={original} external>{t('고해상도 보기')}</TextLink>}
       <TextLink href={canonical} external>{t('원문 게시물 열기')}</TextLink>
       {hasVideo && !embedded && viewer!=='video' && <button type="button" className="button outline" onClick={()=>setViewer('embed')}>{t('인스타그램 영상 플레이어')}</button>}
-      {!hasVideo && !embedded && <button type="button" className="button outline" onClick={()=>setViewer('embed')}>{t('원본 게시물 불러오기')}</button>}
+      {!hasVideo && !embedded && !(post.kind==='carousel'&&count<2) && <button type="button" className="button outline" onClick={()=>setViewer('embed')}>{t('원본 게시물 불러오기')}</button>}
       {(embedded || (hasVideo && viewer==='video')) && <button type="button" className="button outline" onClick={()=>setViewer('back')}>{t('미리보기로 돌아가기')}</button>}
     </div>
   </Modal>

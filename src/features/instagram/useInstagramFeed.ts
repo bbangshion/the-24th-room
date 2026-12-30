@@ -7,6 +7,12 @@ import archived from '../../../content/instagram-posts.json'
 const base=asset('data/instagram.json')
 type Status='idle'|'ready'|'retained'
 const fallback:InstagramSnapshot=parseInstagram(archived) ?? {schema:1,account:instagramAccount,syncedAt:null,items:[]}
+// Keep the archive projection apart from the Meta snapshot, even for a known shortcode.
+export function alternateFrames(post:InstagramSnapshot['items'][number]){
+  if(post.kind!=='carousel'||post.assets.length>1)return
+  return fallback.items.find(p=>p.kind==='carousel' && p.id===post.id && p.day===post.day &&
+    p.permalink===post.permalink && p.assets.length>post.assets.length)
+}
 let value:{feed:InstagramSnapshot;status:Status}={feed:fallback,status:'idle'}
 let pending:Promise<void>|undefined
 let requestedAt=0
