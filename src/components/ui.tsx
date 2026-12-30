@@ -51,8 +51,8 @@ export function Pagination({ page, size, total, change }: {page:number;size:numb
     <button type="button" className="icon-button" aria-label={t('다음 페이지')} onClick={()=>change(page+1)} disabled={page>=max}><ArrowRight aria-hidden size={18}/></button>
   </nav>
 }
-export function usePagination<T>(rows: T[], key: string, size=18) {
-  const [location, setLocation] = useState({ key, page:1 })
+export function usePagination<T>(rows: T[], key: string, size=18, start=1) {
+  const [location, setLocation] = useState({ key, page:start })
   const page = location.key===key?Math.min(location.page,Math.max(1, Math.ceil(rows.length/size))):1
   const section = useRef<HTMLDivElement>(null)
   const move = (next: number) => {

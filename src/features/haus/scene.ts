@@ -9,9 +9,14 @@ import { lightstick, baseY } from './lightstickModel'
 import { decorate } from './interior'
 import { Surfaces } from './surfaces'
 import { bounds, damp, ease, input, limit, walkSpeed, type Point } from './motion'
-import { Quality } from './quality'
+import {locator17} from './locator17'
+import { Quality,type Level17 } from './quality'
 import { sound, rainDistance } from './foley'
 export type SceneData = {
+  level?:Level17
+  map17?:boolean
+  bear?:boolean
+  selection17?:(string|undefined)[]
   bindings?: number
   postal?:{recipient:import('../../data/model').MemberId;spines:string[];received:boolean}
   deskNo?:number
@@ -48,6 +53,8 @@ export type SceneData = {
   art: string
 }
 export type Engine = {
+  interact:()=>void
+  freeLook:()=>Promise<boolean>
   inspect: (part?: 'desk') => void
   wall: (side: SceneData['face']) => void
   sync: (data: SceneData) => void
@@ -88,7 +95,7 @@ export function mount(
     devicePixelRatio,
     mobile,
     initial.high,
-    initial.effects.tv,true,
+    initial.effects.tv,true,initial.level,
   ).ratio
   canvas.width = Math.max(1, Math.floor(host.clientWidth * initialRatio))
   canvas.height = Math.max(1, Math.floor(host.clientHeight * initialRatio))
@@ -105,6 +112,7 @@ export function mount(
   stats.setAttribute('aria-live', 'off')
   canvas.setAttribute('aria-label', 'HAUS 3D 공간')
   host.append(canvas, stats)
+  const locator=locator17(host)
   renderer.toneMapping = T.ACESFilmicToneMapping
   renderer.shadowMap.type = T.PCFShadowMap
   renderer.shadowMap.autoUpdate = false
@@ -204,7 +212,20 @@ export function mount(
     wasWalking = false
     path = []
   }
-  function pick(x: number, y: number) {
+  function interact(){
+    if(blocked()||!world)return
+    if(closest){open(closest);return}
+    const box=canvas.getBoundingClientRect()
+    pick(box.x+box.width/2,box.y+box.height/2,true)
+  }
+  async function freeLook(){
+    try{
+      if(!canvas.requestPointerLock)return false
+      await canvas.requestPointerLock()
+      return true
+    }catch{return false}
+  }
+  function pick(x: number, y: number, center=false) {
     if (!world) return
     const rect = canvas.getBoundingClientRect()
     pointer.set(((x - rect.left) * 2) / rect.width - 1, 1 - ((y - rect.top) * 2) / rect.height)
@@ -219,6 +240,7 @@ export function mount(
         id = h.id
       }
     }
+    if(center&&!id)return
     if (id) {
       open(id)
       return
@@ -248,7 +270,7 @@ export function mount(
     finishes.lighting.grade.value.set(pending.high?1:0,daylight,pending.mood===1?1:0,pending.mood===2?1:0)
     const dpr=mobile&&!settled&&!pending.effects.tv?
       Math.min(limited?1.15:q.tier?1.35:1.6,devicePixelRatio):devicePixelRatio
-    const prof = q.profile(width, height, dpr, mobile, pending.high, pending.effects.tv,settled)
+    const prof = q.profile(width, height, dpr, mobile, pending.high, pending.effects.tv,settled,pending.level)
     if (prof.ratio !== ratio) {
       ratio = prof.ratio
       if (canvas.width !== Math.floor(width * ratio) || canvas.height !== Math.floor(height * ratio)) {
@@ -278,6 +300,7 @@ export function mount(
     world = decorate(data, finishes)
     active = data
     const { b, dims, hall } = world
+    locator.layout(dims,b.obstacles,world.spots)
     scene.add(b.root)
     if (b.hits.some((h) => h.id === 'stick')) {
       displayStick ??= lightstick()
@@ -437,7 +460,10 @@ export function mount(
   function sync(data: SceneData) {
     if (disposed) return
     pending = data
-    if (data.effects.blocked || data.effects.tv) halt()
+    if (data.effects.blocked || data.effects.tv) {
+      if(document.pointerLockElement===canvas)document.exitPointerLock()
+      halt()
+    }
     if (keyOf(data) !== keyOf(active)) {
       if (!leaving) {
         travel = 0
@@ -692,6 +718,7 @@ export function mount(
         roadTimer = window.setTimeout(redraw, limited||q.tier>1?160:mobile||q.tier>0||!pending.high?84:36)
       }
     }
+    locator.move(pose,!!pending.map17&&!pending.effects.blocked)
     lastCalls = renderer.info.render.calls
     tri = renderer.info.render.triangles
     if (!seated && !leaving && !cameraMove) proximity()
@@ -864,6 +891,8 @@ export function mount(
     cancelAnimationFrame(raf)
     cancelAnimationFrame(probe)
     observer.disconnect()
+    locator.dispose()
+    if(document.pointerLockElement===canvas)document.exitPointerLock()
     control.dispose()
     document.removeEventListener('visibilitychange', visibility)
     canvas.removeEventListener('webglcontextlost', error)
@@ -900,5 +929,5 @@ export function mount(
     dispose()
     throw e
   }
-  return { sync, wall, inspect, dispose }
+  return { sync, wall, inspect, dispose, interact,freeLook }
 }

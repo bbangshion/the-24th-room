@@ -19,6 +19,7 @@ import type { Activity, Photo, Video } from '../../data/model'
 import { anniversariesAt } from '../archive/scheduleModel'
 
 const groupSet=[640,1024,1536].map(width=>`${asset(`media/hero-${width}.webp`)} ${width}w`).join(', ')
+const Edition17=lazy(()=>import('../desktop/Edition'))
 const Workspace=lazy(()=>import('../os/Workspace'))
 const OfficialBlog=lazy(()=>import('../blog/OfficialBlog'))
 const InstagramPosts=lazy(()=>import('../instagram/InstagramPosts'))
@@ -47,6 +48,7 @@ function Countdown({ event,today }: {event?:Activity;today:string}) {
   </article>
 }
 export default function Home({route}: {route:IntranetRoute}) {
+  if(['day','desk','replay'].includes(route.part||''))return <Suspense fallback={<progress/>}><Edition17 key={route.part==='replay'?route.part:route.part+route.query.toString()} route={route}/></Suspense>
   if(route.part==='editions'||route.part==='collection')return <Suspense fallback={<div className="wrap page" role="status">{t('기록을 불러오는 중')}</div>}>{route.part==='editions'?<Edition query={route.query}/>:<Collection key={route.query.toString()} query={route.query}/>}</Suspense>
   const os=route.part==='os'
   const blog=route.part==='blog'
@@ -100,6 +102,7 @@ function Overview() {
         <a href={href('home','os')}><i aria-hidden="true" className="doorPhoto doorPhoto-os"/><ScanLine aria-hidden/><span>WAV OS</span><small>WORKSPACE</small></a>
       </nav>
     </section>
+    <nav className="access17 wrap"><a href="#/home/desk">MY WAV DESKTOP</a><a href="#/home/replay">STAGE REPLAY</a><a href="#/home/day">TIMELINE</a></nav>
     <Suspense fallback={null}><Cover/></Suspense>
     <details className="inside24" open={expanded} onToggle={e=>expand(e.currentTarget.open)}>
       <summary className="wrap">{t('전체 메뉴')}</summary>

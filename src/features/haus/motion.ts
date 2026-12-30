@@ -156,10 +156,20 @@ export function input(
   )
   window.addEventListener('blur', reset, opt)
   document.addEventListener('visibilitychange', reset, opt)
+  const locked=()=>document.pointerLockElement===canvas
+  document.addEventListener('pointerlockchange',()=>{reset();canvas.toggleAttribute('data-free',locked());wake()},opt)
+  document.addEventListener('mousemove',e=>{
+    if(!locked()||blocked()||(!e.movementX&&!e.movementY))return
+    look(e.movementX,e.movementY); wake()
+  },opt)
   canvas.addEventListener(
     'pointerdown',
     (e) => {
       if (blocked() || e.button !== 0) return
+      if(locked()){
+        const b=canvas.getBoundingClientRect()
+        tap(b.x+b.width/2,b.y+b.height/2);return
+      }
       const rect = canvas.getBoundingClientRect()
       const p = { id: e.pointerId, x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, moved: false }
       if (e.pointerType !== 'mouse' && e.clientX - rect.left < rect.width * 0.47) {

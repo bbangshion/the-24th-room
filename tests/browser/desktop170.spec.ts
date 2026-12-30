@@ -1,0 +1,135 @@
+import {test,expect,type Page} from '@playwright/test'
+
+test.beforeEach(async ({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce',colorScheme:'dark'})
+ await page.addInitScript(()=>{
+  if(self===top){
+   localStorage.setItem('24th.opened.4','1')
+   localStorage.setItem('haus.v8.detail','eco')
+  }
+ })
+})
+
+// Mock the player boundary only. No external media is required to check timing and sound control.
+async function players(page:Page){
+ await page.route('https://www.youtube-nocookie.com/embed/**',route=>route.fulfill({contentType:'text/html',body:`<script>
+  window.addEventListener('message',event=>{
+    const data=JSON.parse(event.data)
+    if(data.event==='listening'){
+     document.body.dataset.ready='true'
+     parent.postMessage(JSON.stringify({event:'onReady'}),event.origin)
+    }
+    if(data.event==='command')document.body.setAttribute('data-'+data.func.toLowerCase(),JSON.stringify(data.args))
+  })
+ </script><body></body>`}))
+}
+test('17.0 saved search, adjustable split view, mini-player, pins and back navigation',async({page,isMobile})=>{
+ await players(page)
+ await page.goto('/#/archive/search?q=김채원')
+ const filter=page.locator('.archive-filters select').first()
+ await filter.selectOption('video')
+ const first=page.locator('button.result-row').first()
+ await expect(first.locator('.meta-label')).toHaveText('영상')
+ await page.locator('.act17 button').last().click()
+ if(!isMobile){
+  await page.locator('.bar17 button').click()
+  const edge=page.locator('.edge17')
+  await edge.press('ArrowLeft')
+  await expect(edge).toHaveAttribute('aria-valuenow','39')
+  await first.click()
+  await expect(page.locator('.side17 iframe')).toHaveCount(1)
+  await page.locator('.preview17').getByText('데스크에 고정').click()
+  await page.locator('.head17 button').first().click()
+  await expect(page.locator('.side17')).toHaveAttribute('data-mini','true')
+ }
+ await page.locator('.act17 a').click()
+ await expect(page.locator('[data-slot=queries] .row17')).toHaveCount(1)
+ if(!isMobile){
+  await expect(page.locator('.side17 iframe')).toHaveCount(1)
+  await page.locator('[data-slot=pins] .row17 button').click()
+  await page.locator('.head17 button').first().click()
+  await expect(page.locator('.preview17')).toContainText('데스크에 고정')
+  await page.locator('.head17 button').last().click()
+ }
+ await page.goBack()
+ await expect(filter).toHaveValue('video')
+ await expect(first.locator('.meta-label')).toHaveText('영상')
+})
+test('17.0 desktop widget order, calendar and language switch survive navigation', async({page})=>{
+ await page.goto('/#/home/desk')
+ const widgets=page.locator('.tiles17>section')
+ await expect(widgets).toHaveCount(8)
+ await page.getByText('위젯 편집',{exact:true}).click()
+ await widgets.first().locator('button[aria-label="뒤로"]').click()
+ await page.reload()
+ await expect(widgets.first()).toHaveAttribute('data-slot','members')
+ await page.locator('.edition17 header nav a').last().click()
+ const input=page.locator('.calendar17 input[type=date]')
+ await input.fill('2026-06-13')
+ await expect(page.locator('.days17 article').first()).toBeVisible()
+ await expect(page).toHaveURL(/day\?date=2026-06-13/)
+ await page.locator('.site-header button[aria-label="English"]').first().click()
+ await expect(input).toHaveAttribute('aria-label','Archive date')
+ await page.locator('.site-header button[aria-label="日本語"]').first().click()
+ await expect(input).toHaveAttribute('aria-label','日付')
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1)
+})
+test('17.0 four cameras, correction, primary sound and saved cue',async({page})=>{
+ await players(page)
+ await page.goto('/#/home/replay')
+ const stage=page.locator('.stage17 aside a').filter({hasText:/\/\s*(?:[4-9]|\d\d) CAM/}).first()
+ await stage.click()
+ await expect(page).toHaveURL(/replay\?video=/)
+ for(let i=0;i<2;i++)await page.locator('.cams17 button[aria-pressed=false]').first().click()
+ await expect(page.locator('.cams17 button[aria-pressed=true]')).toHaveCount(4)
+ await expect(page.locator('.players17 iframe')).toHaveCount(0)
+ await page.locator('.sync17 input').first().fill('-1.2')
+ await page.getByText('+5s',{exact:true}).click()
+ await page.locator('.wall17 .gold17').click()
+ await expect(page.locator('.players17 iframe')).toHaveCount(4)
+ const first=page.locator('.players17 iframe').first().contentFrame().locator('body')
+ await expect(first).toHaveAttribute('data-ready','true')
+ await page.locator('.wall17 .gold17').click()
+ await expect(first).toHaveAttribute('data-seekto','[3.8,1]')
+ await expect(first).toHaveAttribute('data-unmute','[]')
+ await page.locator('.sync17 button').nth(1).click()
+ const second=page.locator('.players17 iframe').nth(1).contentFrame().locator('body')
+ await expect(second).toHaveAttribute('data-unmute','[]')
+ await page.getByText('모두 정지',{exact:true}).click()
+ await expect(second).toHaveAttribute('data-pausevideo','[]')
+ await page.locator('.wall17 form input').fill('four cam test')
+ await page.locator('.wall17 form button').click()
+ await page.locator('.wall17 .row17 a').first().click()
+ await expect(page).toHaveURL(/at=5/)
+ await expect(page.locator('.players17 article')).toHaveCount(4)
+ await expect(page.locator('.players17 article').nth(1)).toHaveAttribute('data-main','true')
+ await expect(page.locator('.sync17 input').first()).toHaveValue('-1.2')
+})
+test('17.0 annex on the 2D fallback, local print ordering and Podong', async({page})=>{
+ await page.addInitScript(()=>{
+  HTMLCanvasElement.prototype.getContext=new Proxy(HTMLCanvasElement.prototype.getContext,{
+   apply(f,t,a){return a[0].startsWith('webgl')?null:Reflect.apply(f,t,a)}
+  })
+ })
+ await page.goto('/#/home/haus/lobby')
+ const h=page.locator('dialog.hs')
+ await expect(h.locator('.hsFlat')).toBeVisible()
+ await h.locator('.extra17').click()
+ await expect(h.locator('.rooms17 button')).toHaveCount(5)
+ await h.locator('.rooms17 button').nth(1).click()
+ await h.locator('footer').getByText('사진 선별',{exact:true}).click()
+ const photos=h.locator('.files17>button')
+ await photos.first().click()
+ await photos.nth(1).click()
+ const selected=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('wav.os.9.prints17')||'[]'))
+ const before=await selected()
+ expect(before).toHaveLength(2)
+ await h.getByText(/내 셀렉션/).click()
+ await h.locator('.spread17 button[aria-label="뒤로"]').first().click()
+ expect(await selected()).toEqual(before.reverse())
+ await h.locator('.hsSheet header button').first().click()
+ await h.getByRole('button',{name:'내 방',exact:true}).first().click()
+ await h.locator('footer').getByText('포동이',{exact:true}).click()
+ await h.getByText('보관함에 넣기').click()
+ await expect.poll(()=>page.evaluate(()=>localStorage.getItem('haus.bear17'))).toBe('off')
+})

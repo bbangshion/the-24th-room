@@ -1,3 +1,4 @@
+import {side} from '../desktop/session'
 import './quantity.css'
 import {useEffect,useState} from 'react'
 import { Check, Heart } from 'lucide-react'
@@ -28,8 +29,8 @@ function ObjektActions({ item }: {item:Objekt}) {
 }
 export function ObjektCard({ item, open, readOnly=false,choice }: {choice?:React.ReactNode;item:Objekt;open:()=>void;readOnly?:boolean}) {
   return <article className="media-card objekt-card">
-    <button type="button" className="media-hit" aria-label={t('{0} 열기',recordText(item.title))} onClick={open}><HolographicObjektCard klass={item.klass}><LazyImage as="span" src={item.image} backup={item.original} alt={recordText(item.title)} label={item.serial} accent={item.colour || memberIndex.get(item.members[0])?.room.accent}/></HolographicObjektCard></button>
-    <div className="media-info"><div className="mini-meta">{item.season}<span>{item.klass}</span></div><h3><button type="button" onClick={open}>{recordText(item.title)}</button></h3>{!readOnly&&<ObjektActions item={item}/>}{choice}</div>
+    <button type="button" className="media-hit" aria-label={t('{0} 열기',recordText(item.title))} onClick={()=>{if(!side(item))open()}}><HolographicObjektCard klass={item.klass}><LazyImage as="span" src={item.image} backup={item.original} alt={recordText(item.title)} label={item.serial} accent={item.colour || memberIndex.get(item.members[0])?.room.accent}/></HolographicObjektCard></button>
+    <div className="media-info"><div className="mini-meta">{item.season}<span>{item.klass}</span></div><h3><button type="button" onClick={()=>{if(!side(item))open()}}>{recordText(item.title)}</button></h3>{!readOnly&&<ObjektActions item={item}/>}{choice}</div>
   </article>
 }
 export function ObjektModal({ item:initial,onClose,readOnly=false }: {item:Objekt;onClose:()=>void;readOnly?:boolean}) {

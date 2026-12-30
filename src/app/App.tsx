@@ -16,6 +16,7 @@ import { memberIndex } from '../data/catalog'
 import type { MemberId } from '../data/model'
 import { EditorialAudioProvider, useEditorialAudio } from '../features/audio/EditorialAudioPlayer'
 
+const DeskBar=lazy(()=>import('../features/desktop/Bar'))
 const Haus=lazy(()=>import('../features/haus/Haus'))
 const CommandPalette=lazy(()=>import('../features/command/CommandPalette'))
 
@@ -77,7 +78,7 @@ function Header({ section }: {section:Section}) {
         title={t('음악')} aria-expanded={audio.panelOpen} onClick={event=>audio.panelOpen?audio.hidePanel():audio.openPanel(event.currentTarget)}><Music2 size={18} aria-hidden/></button>
       <button type="button" ref={menuButton} className="icon-button menu-toggle" aria-label={t('메뉴 열기')} onClick={()=>setModal('menu')}><Menu size={21} aria-hidden/></button>
     </div>
-  </div><div className="header-edition wrap"><LastUpdated/></div>
+  </div><div className="header-edition wrap"><Suspense fallback={null}><DeskBar/></Suspense><LastUpdated/></div>
   {modal==='search' && <Suspense fallback={<Modal label={t('통합 검색')} onClose={()=>setModal(null)}><p role="status">{t('기록을 불러오는 중')}</p></Modal>}>
     <CommandPalette close={()=>setModal(null)}/></Suspense>}
   {modal==='menu' && <Modal className="room-index" label={t('전체 메뉴')} onClose={()=>setModal(null)}><nav className="menu-list" aria-label={t('전체 메뉴')}>

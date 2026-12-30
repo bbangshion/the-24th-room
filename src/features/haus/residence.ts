@@ -380,9 +380,14 @@ export function entry(b: Batch, x: number, z: number, data: SceneData) {
   b.hit('', -1.13, 0.42, 1.17, 0.43, 0.84, 0.43, true)
   pendant(b, -0.33, 0.16, 2.218, 0.88)
 }
-export function daybed(b: Batch, decor: Design) {
+import {friend} from './suites17'
+export function daybed(b: Batch, decor: Design, bear=true) {
   placed(b, 'bed', decor, () => {
     b.at({ x: -0.515, z: 1.972 }, () => {
+      if(bear){
+        b.at({x:-.194,y:.59,z:.21,ry:2.74},()=>friend(b))
+        b.hit('bear17',-.194,.814,.21,.343,.36,.327)
+      }
       b.hit('rest', 0, 0.314, 0, 2.092, 0.628, 1.085, true)
       b.contact(0, 0, 2.83, 1.67, 0.024)
       for (const a of [-1, 1])

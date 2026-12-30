@@ -1,3 +1,4 @@
+import {annex,isAnnex,destinations} from './annex17'
 import { suites, type MemberTheme } from './MemberSuite'
 import { members } from '../../data/catalog'
 
@@ -9,7 +10,7 @@ export function magnets(saved?: readonly string[]) {
     .slice(0, 4) as import('../../data/model').MemberId[]
 }
 export const primary = { lobby: '로비', lounge: '거실', mine: '내 방', hall: '복도', gallery: '전시실' }
-export const spaces = { ...primary, entry: '현관', kitchen: '주방', balcony: '베란다' }
+export const spaces = { ...primary, ...annex, entry: '현관', kitchen: '주방', balcony: '베란다' }
 export type Room = keyof typeof spaces
 export type Spot = { id: string; title: string; x: number; z: number }
 export type Layout = {
@@ -19,6 +20,11 @@ export type Layout = {
 }
 // All distances are metres. The last two eye components are yaw and pitch in radians.
 export const sizes: Record<Room | 'suite', Layout> = {
+  vinyl: {width:4.8,depth:4.8,eye:[0,1.75,0,-.115]},
+  atelier: {width:4.8,depth:4.8,eye:[.48,1.64,.139,-.133]},
+  storage: {width:4.8,depth:4.8,eye:[-.49,1.7,-.14,-.114]},
+  roof: {width:4.8,depth:4.8,eye:[0,1.32,0,.016]},
+  private: {width:4.8,depth:4.8,eye:[0,1.89,0,-.13]},
   entry: { width: 3.32, depth: 3.76, eye: [-0.19, 1.554, -0.05, -0.24] },
   kitchen: { width: 4.2, depth: 4.4, eye: [1.46, 1.806, 0.52, -0.247] },
   balcony: { width: 4.56, depth: 2.8, eye: [1.19, 1.043, 0.69, -0.235] },
@@ -31,6 +37,7 @@ export const sizes: Record<Room | 'suite', Layout> = {
 }
 export function plan(room: Room, theme?: MemberTheme): Spot[] {
   const spot = (id: string, title: string, x: number, z: number) => ({ id, title, x, z })
+  if(isAnnex(room))return destinations(room)
   if (room === 'entry')
     return [
       spot('lobby', '로비로', 0.24, -1.8),

@@ -1,0 +1,52 @@
+.hs .rooms17{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:12px}
+.hs .rooms17 button{display:grid;justify-content:start;text-align:left;gap:8px;padding:20px 18px;border:1px solid var(--hl);background:linear-gradient(125deg,#34251f,#1b1715);color:#f4e8d9}
+.hs .rooms17 button:nth-child(2){background:linear-gradient(125deg,#414137,#262822)}
+.hs .rooms17 button:nth-child(3){grid-column:1/-1;background:linear-gradient(105deg,#28343d,#202535 65%,#4f3933)}
+.hs .rooms17 button:nth-child(4){background:linear-gradient(120deg,#3e372b,#25221e)}
+.hs .rooms17 button:nth-child(5){background:linear-gradient(120deg,#552c35,#241921)}
+.hs .rooms17 button:hover,.hs .rooms17 [aria-pressed=true]{border-color:#f1cf8d}
+.hs .rooms17 small{font-size:10px;letter-spacing:.11em;color:#e8cd9f}
+.hs .rooms17 strong{font-size:18px;font-weight:520}
+.hs .files17{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(124px,43%),1fr));gap:10px;margin:15px 0}
+.hs .files17 :is(button,a){width:100%;display:grid;gap:7px;font-size:12px;padding:8px;min-width:0;justify-content:stretch}
+.hs .files17>div>button+button{margin-top:5px}
+.files17 img,.files17 .image-frame{width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;border-radius:6px}
+.hs .screen17{width:100%;aspect-ratio:16/9;border:0;background:black}
+.hs .queue17{display:grid;gap:7px}
+.hs .queue17 button{text-align:left;justify-content:start}
+.hs .guide17{width:clamp(84px,10vw,138px);max-height:31vh;position:absolute;right:16px;top:14px;border:1px solid #f7d7a996;background:#180f0cd4;pointer-events:none;box-shadow:0 5px 20px #0003;z-index:2;border-radius:6px}
+.guide17>*{position:absolute;transform:translate(-50%,-50%);display:block;pointer-events:none}
+.guide17 span{background:#eddec740;outline:1px solid #f0d69d4d}
+.guide17 b{width:4px;height:4px;background:#e6bf7e;border-radius:50%}
+.guide17 i{width:12px;height:15px;background:#fff;clip-path:polygon(50% 0,100% 100%,50% 78%,0 100%)}
+.hsCanvas:has([data-free])::after{content:'';width:7px;height:7px;border-radius:50%;background:white;box-shadow:0 0 0 2px #17130f83;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+.hs .hrMap :is(button,div)[data-contact=true]{background:repeating-linear-gradient(45deg,#9f3a2e,#9f3a2e 5px,#792621 5px,#792621 9px);color:white;outline:2px solid #e55a42}
+.hs footer .hsRow[data-list=true]{flex-wrap:wrap;overflow:auto;max-height:29dvh;justify-content:center}
+.hs footer .hsRow [data-near=true]{order:-1;border-color:var(--hs)}
+.hs .hsLocation{max-width:1130px}
+.hs .hsLocation button{white-space:nowrap}
+.hs footer .hsRow button{font-size:12px}
+@media(min-width:1080px){.hs footer .hsRow button{min-height:37px;padding-inline:11px}}
+@media(max-width:850px),(pointer:coarse){.hs .pc17{display:none!important}}
+@media(max-width:600px){
+ .hs>nav button{min-width:0;padding-inline:0;font-size:clamp(10px,2.85vw,12px)}
+ .hs .hsLocation{gap:3px}
+ .hs .hsLocation .hsTouch{display:none}
+ .hs .hsLocation button{font-size:11px;min-height:34px}
+ .hs .rooms17 button{padding:14px 10px}
+ .hs .rooms17 strong{font-size:15px}
+ .hs .rooms17 small{font-size:9px}
+}
+.hs .spread17{background:#eae2d6;color:#34271e;padding:14px 10px;border-radius:5px;margin:10px 0 18px}
+.hs .spread17>div:not(.hsRow){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hs .spread17 input{background:transparent;color:#34271e;text-align:center;width:100%;border:0;font:21px/1.35 var(--serif);padding:5px;margin-bottom:10px}
+.hs .spread17 input::placeholder{color:#624b39}
+.hs .spread17 :is(.image-frame,img){width:100%;aspect-ratio:3/4;object-fit:contain;background:#dbd3c8;height:auto}
+.hs .spread17 .hsRow{justify-content:center;gap:5px}
+.hs .spread17 .hsRow button{color:#34271e;background:#f9f5ef;border:1px solid #c4b8a6;min-width:31px;padding:5px 10px}
+
+.hs .touch17{display:none}
+@media(max-width:600px){
+ .hs .touch17{position:absolute;display:block;bottom:8%;left:50%;transform:translateX(-50%);padding:7px 16px;background:#1f1513ce;color:#ffefd9;font-size:12px;white-space:nowrap;border-radius:20px;animation:touch17 4s forwards;pointer-events:none}
+}
+@keyframes touch17{0%,80%{opacity:1}100%{opacity:0;visibility:hidden}}

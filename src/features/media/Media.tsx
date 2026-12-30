@@ -44,27 +44,29 @@ const all = ['all','전체'] as const
 function videoKey(row:Video){
   return videoSearchKey(row,recordIndex(row))+' '+searchText(row.series==='hayeon'?'마법소녀 정하연 '+row.channel:row.channel||'')+' '+searchText(recordText(row.title))
 }
+import {restored,useReturn} from '../desktop/session'
 function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
   const locale=useLocale()
   const feed=useFeed('videos')
   const wav=useWav()
-  const [q,setQ]=useState(params.get('q') || '')
-  const [member,setMember]=useState(params.get('member') || 'all')
-  const [partner,pick]=useState(params.get('with')||'all')
-  const [duets,onlyTwo]=useState(params.get('duet')==='1')
-  const [genre,filterGenre]=useState('all')
+  const prev=restored<Partial<Record<'q'|'member'|'partner'|'genre'|'year'|'kind'|'scope'|'origin'|'sort',string>> & {page?:number;duets?:boolean}>('video',{})
+  const [q,setQ]=useState(prev.q??params.get('q')??'')
+  const [member,setMember]=useState(prev.member??params.get('member')??'all')
+  const [partner,pick]=useState(prev.partner??params.get('with')??'all')
+  const [duets,onlyTwo]=useState(prev.duets??(params.get('duet')==='1'))
+  const [genre,filterGenre]=useState(prev.genre||'all')
   const today=useToday()
   const duo=mode==='all'&&member!==partner&&memberIndex.has(member as MemberId)&&memberIndex.has(partner as MemberId)
   const duoIds=[member,partner] as MemberId[]
-  const [year,setYear]=useState(/^20[0-9]{2}$/.test(params.get('year')||'')?params.get('year')!:'all')
-  const [scope,chooseScope]=useState(()=>['sources','mentioned','title','missing','description'].includes(params.get('cast')||'')?params.get('cast')!:'all')
+  const [year,setYear]=useState(prev.year||(/^20[0-9]{2}$/.test(params.get('year')||'')?params.get('year')!:'all'))
+  const [scope,chooseScope]=useState(()=>prev.scope||(['sources','mentioned','title','missing','description'].includes(params.get('cast')||'')?params.get('cast')!:'all'))
   const [expanded,expand]=useState(false)
   const index=useSegments(expanded||scope!=='all')
   const stamp=/^\d{1,5}$/.test(params.get('at')||'')?Number(params.get('at')):0
   const at=stamp>0&&stamp<86400?stamp:0
-  const [origin,setOrigin]=useState(params.get('source')==='fan'&&mode==='fancam'?'fan':'all')
-  const [sort,setSort]=useState('members')
-  const [kind,setKind]=useState('all')
+  const [origin,setOrigin]=useState(prev.origin==='fan'||params.get('source')==='fan'&&mode==='fancam'&&prev.origin!=='all'?'fan':'all')
+  const [sort,setSort]=useState(prev.sort||'members')
+  const [kind,setKind]=useState(prev.kind||'all')
   const [focus,setFocus]=useState<Video|null>(null)
   const requestId=params.get('video')
   const linkedId=requestId && /^[A-Za-z0-9_-]{11}$/.test(requestId) ? requestId : null
@@ -107,8 +109,9 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
     const filtered=origin==='all'?matching:matching.filter(v=>matchesSource(v,origin))
     return sort==='members'&&member==='all'?balanced(filtered):filtered
   },[matching,origin,mode,sort,member])
-  const page=usePagination(items,[mode,q,member,scope,year,kind,sort,origin,partner,genre,duets].join('|'),mode==='fancam'?24:18)
-  return <section aria-label={t('영상 목록')}>
+  const page=usePagination(items,[mode,q,member,scope,year,kind,sort,origin,partner,genre,duets].join('|'),mode==='fancam'?24:18,prev.page)
+  useReturn('video',{q,member,partner,duets,genre,year,kind,scope,origin,sort,page:page.page},!pending&&feed.status!=='fallback'&&!!items.length)
+  return <section className="films17" aria-label={t('영상 목록')}>
     {mode==='personal'&&<div className="inline-actions" style={{flexWrap:'wrap'}}>
       <TextLink href={href('media','personal',{member:'S19'})}>마법소녀 정하연</TextLink>
       <TextLink href={href('media','personal',{member:'S04'})}>13년 차 신인 김채연</TextLink>

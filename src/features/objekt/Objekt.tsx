@@ -31,23 +31,25 @@ function MultiPick({label,values,onChange,options}: {label:string;values:string[
   </details>
 }
 const serialOrder=new Intl.Collator('en',{numeric:true})
+import {restored,useReturn} from '../desktop/session'
 function Catalogue({mode,param}:{mode:string;param:URLSearchParams}) {
-  const [filters,refine]=useState(neutral)
+  const prev=restored<{q?:string;filters?:typeof neutral;season?:string[];member?:string[];classes?:string[];sort?:string;onlyNew?:boolean;page?:number}>('catalog',{})
+  const [filters,refine]=useState(prev.filters||neutral)
   const [selecting,enable]=useState(false)
   const [picked,pick]=useState<string[]>([])
   const [warning,warn]=useState('')
   const [attempt,retry]=useState(0)
   const feed=useFeed('archive')
   const wav=useWav()
-  const [q,setQ]=useState(param.get('q') || '')
-  const [season,setSeason]=useState<string[]>(param.get('season')?.split(',') || [])
-  const [classes,setClasses]=useState<string[]>([])
-  const [member,setMember]=useState<string[]>(param.get('member')?.split(',') || [])
-  const [sort,setSort]=useState('newest')
+  const [q,setQ]=useState(prev.q??param.get('q')??'')
+  const [season,setSeason]=useState<string[]>(prev.season||param.get('season')?.split(',') || [])
+  const [classes,setClasses]=useState<string[]>(prev.classes||[])
+  const [member,setMember]=useState<string[]>(prev.member||param.get('member')?.split(',') || [])
+  const [sort,setSort]=useState(prev.sort||'newest')
   const [focus,setFocus]=useState<Item|null>(null)
   const search=useDeferredValue(q)
   const objekts=feed.value.objekts
-  const [onlyNew,limitToNew]=useState(false)
+  const [onlyNew,limitToNew]=useState(!!prev.onlyNew)
   const edition=useEditionSet(objekts,mode==='catalog'&&feed.status!=='fallback')
   const recentKeys=onlyNew?edition?.keys:undefined
   const requested=useRef(param.get('edition'))
@@ -73,7 +75,8 @@ function Catalogue({mode,param}:{mode:string;param:URLSearchParams}) {
     if(sort==='oldest') displayed.sort((a,b)=>a.date&&b.date?a.date.localeCompare(b.date):a.date?-1:b.date?1:0)
     return displayed
   },[objekts,recentKeys,keys,mode,filters,wav.owned,wav.wish,wav.copies,pending,query,season,classes,member,sort])
-  const page=usePagination(rows,[q,mode,onlyNew,edition?.day,...Object.values(filters),season.join(),classes.join(),member.join(),sort].join('|'),20)
+  const page=usePagination(rows,[q,mode,onlyNew,...Object.values(filters),season.join(),classes.join(),member.join(),sort].join('|'),20,prev.page)
+  useReturn('catalog',{q,filters,season,member,classes,sort,onlyNew,page:page.page},!pending&&feed.status!=='fallback'&&!!rows.length&&(!onlyNew||!!edition))
   const give=picked.filter(k=>wav.owned[k]),want=picked.filter(k=>!wav.owned[k])
   function transfer(){
    try{
@@ -81,7 +84,7 @@ function Catalogue({mode,param}:{mode:string;param:URLSearchParams}) {
     location.hash=href('my','trade',{draft:'catalog'})
    }catch{warn(storageWarning())}
   }
-  return <section>
+  return <section className="catalog17"><div className="controls17">
     <div className="collection-progress"><div className="progress-block"><label htmlFor="owned-progress">{t('내 소장률')+ ' '}<strong>{percent.toLocaleString('ko-KR',{maximumFractionDigits:2})}%</strong></label><progress id="owned-progress" value={owned} max={Math.max(1,objekts.length)}/></div><span>{formatted(owned)} / {formatted(objekts.length)}{t('점')}{feed.status==='fallback'?' '+t(' · 기본 도감'):''}</span></div>
     {edition&&<Arrivals set={edition} active={onlyNew} toggle={()=>limitToNew(!onlyNew)}/>}
     <div className="filters objekt-filter"><TextSearch label={t('Objekt 검색')} value={q} onChange={setQ} placeholder={t('시즌, 멤버, 카드 번호')}/>
@@ -94,11 +97,11 @@ function Catalogue({mode,param}:{mode:string;param:URLSearchParams}) {
     <button onClick={()=>pick([])}>{L('선택 해제','Clear picks','選択解除')}</button>
     <button onClick={transfer} disabled={!picked.length||give.length>24||want.length>24}>{L('교환표로 이동','Open trade sheet','交換表へ')}</button>
     <p>{L('없는 카드는 교환표의 구함에만 담고 위시는 그대로 둬요','Missing picks enter the trade draft only Your wishlist stays unchanged','未所持カードは交換表のみ。希望一覧は変わりません')}</p>{warning&&<p role="alert">{warning}</p>}</>}</div>
-    <FeedNote fallback={feed.status==='fallback'}/>{pending?<p role="status" className="result-count">{t('기록을 불러오는 중')}</p>:<><p className="result-count" aria-live="polite">{formatted(rows.length)}{t('점')}</p>
+    </div><div className="cards17"><FeedNote fallback={feed.status==='fallback'}/>{pending?<p role="status" className="result-count">{t('기록을 불러오는 중')}</p>:<><p className="result-count" aria-live="polite">{formatted(rows.length)}{t('점')}</p>
     {rows.length?<div className="objekt-grid" key={attempt} ref={page.section}>{page.rows.map(item=><ObjektCard key={item.id} item={item} open={()=>setFocus(item)} choice={selecting?<button className="recButton pickCard" aria-pressed={picked.includes(item.id)} disabled={!picked.includes(item.id)&&(wav.owned[item.id]?give:want).length>=24} onClick={()=>pick(list=>list.includes(item.id)?list.filter(k=>k!==item.id):[...list,item.id])}>{picked.includes(item.id)?'✓ ':'＋ '}{wav.owned[item.id]?L('보유','Have','所持'):L('구함','Want','希望')}</button>:null}/>)}</div>:
       <Empty action={mode!=='catalog'?<a className="text-link" href={href('objekt','catalog')}>{t('도감 열기')}</a>:undefined}>{mode==='catalog'?t('검색 조건에 맞는 카드가 없어요'):mode==='owned'?t('조건에 맞는 소장 카드가 없어요'):t('조건에 맞는 위시 카드가 없어요')}</Empty>}
     <Pagination page={page.page} size={page.size} total={rows.length} change={page.move}/></>}
-    {focus&&<ObjektModal item={focus} onClose={()=>setFocus(null)}/>}
+    </div>{focus&&<ObjektModal item={focus} onClose={()=>setFocus(null)}/>}
   </section>
 }
 const Binder=lazy(()=>import('./Binder'))

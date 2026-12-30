@@ -1,5 +1,6 @@
 import { limit } from './motion'
 // Foreground time is a conservative heat proxy. Browsers expose no reliable SoC sensor.
+export type Level17='eco'|'balanced'|'sharp'|'ultra'
 export class Quality {
   elapsed = 0
   scale = 1
@@ -42,10 +43,11 @@ export class Quality {
       this.good = 0
     }
   }
-  profile(w: number, h: number, dpr: number, mobile: boolean, high: boolean, tv: boolean, settled = false) {
+  profile(w: number, h: number, dpr: number, mobile: boolean, high: boolean, tv: boolean, settled = false,level?:Level17) {
     const tier = this.tier
     const restful = settled && high && !tv
-    const budget = !high
+    const desktop=mobile||tv?undefined:level
+    const budget = desktop==='ultra'?(restful?6200000:4300000):desktop==='balanced'?(restful?2450000:1650000):!high
       ? tv
         ? 610000
         : 825000
@@ -60,7 +62,7 @@ export class Quality {
             : 3020000
     const max = Math.min(
       dpr || 1,
-      high ? (restful ? 2.5 : 2) : 1.05,
+      desktop==='balanced'?1.25:high ? (restful ? 2.5 : 2) : 1.05,
       Math.sqrt(budget / Math.max(1, w * h)),
       tv ? (high ? 1.75 : 1) : 2.5,
     )
@@ -68,7 +70,9 @@ export class Quality {
     const fraction = restful
       ? [1, 1, 0.94, 0.86][tier]
       : this.scale * (high ? [1, 0.96, 0.9, 0.83] : [1, 0.9, 0.78, 0.66])[tier]
-    const ratio = Math.min(max, Math.max(high ? 1 : 0.56, Math.floor(10 * max * fraction) / 10))
-    return { ratio: limit(ratio, 0.1, 2.5), shadow: high && !tv && tier === 0 && this.scale > 0.82 }
+    // A 1x laptop display needs headroom below its native pixel ratio while moving.
+    const floor = !high ? 0.56 : mobile || tv || restful ? 1 : desktop==='ultra' ? 0.8 : desktop==='balanced' ? 0.58 : 0.68
+    const ratio = Math.min(max, Math.max(floor, Math.floor(10 * max * fraction) / 10))
+    return { ratio: limit(ratio, 0.1, 2.5), shadow: high && !tv && (desktop!=='balanced'||settled) && tier === 0 && this.scale > 0.82 }
   }
 }

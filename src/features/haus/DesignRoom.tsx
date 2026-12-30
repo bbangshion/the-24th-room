@@ -39,16 +39,17 @@ function rect(r: { x: number; z: number; w: number; d: number }) {
 export default function DesignRoom({
   onTry,
   done,
-  webgl,
+  webgl, initialTab=0,
 }: {
   onTry: (v?: Preview) => void
   done: () => void
+  initialTab?:number
   webgl: boolean
 }) {
   const home = useHaus()
   const [initial] = useState(() => safeDesign(home.decor))
   const [history, set] = useState({ seq: [initial], at: 0 })
-  const [tab, go] = useState(0),
+  const [tab, go] = useState(initialTab),
     [id, pick] = useState<Item>('bed')
   const [name, rename] = useState(''),
     [msg, say] = useState(''),
@@ -137,6 +138,7 @@ export default function DesignRoom({
     } else say('저장할 공간이 부족해요')
   }
   const bad = ghost && problem(ghost, id)
+  const contact=bad||msg||''
   const p = show.poster
   const paint = (key: 'wall' | 'floor' | 'linen', label: string, palette: string[]) => (
     <div className="hrSwatches">
@@ -191,10 +193,10 @@ export default function DesignRoom({
         <div className="hrPlan">
           <div className="hrMap">
             {wallFittings.map(r => (
-              <i key={r.name} title={r.name} aria-hidden="true" data-contact={!!bad && bad.includes(r.name)} style={rect(r)} />
+              <i key={r.name} title={r.name} aria-hidden="true" data-contact={contact.includes(r.name)} style={rect(r)} />
             ))}
             {fixed.map((r) => (
-              <div key={r.name} style={rect(r)}>
+              <div key={r.name} data-contact={contact.includes(r.name)} style={rect(r)}>
                 {r.name === '조명' ? '' : r.name}
               </div>
             ))}
@@ -203,7 +205,7 @@ export default function DesignRoom({
                 type="button"
                 key={i}
                 data-part={i}
-                data-bad={!!bad && i === id}
+                data-contact={i!==id&&contact.includes(furniture[i][0])} data-bad={!!bad && i === id}
                 aria-label={furniture[i][0]}
                 aria-pressed={id === i}
                 style={rect(box(i, show.layout[i]))}

@@ -1,3 +1,4 @@
+import {useZoom} from '../desktop/Zoom'
 import {useEffect,useRef} from 'react'
 import {Bookmark,ChevronLeft,ChevronRight} from 'lucide-react'
 import {dateText} from '../../app/dates'
@@ -14,6 +15,7 @@ import './roll.css'
 
 export type PhotoProps={photo:Photo; photos?:Photo[]; select?:(p:Photo)=>void}
 export default function PhotoView({photo:p,photos,select}:PhotoProps){
+ const {frame,zoom,reset}=useZoom(p.id)
  const {ids,volatile}=useRoll()
  const saved=ids.includes(p.sameAs||p.id)
  const start=useRef<[number,number]|null>(null)
@@ -33,7 +35,7 @@ export default function PhotoView({photo:p,photos,select}:PhotoProps){
  })
  const stamp=p.date?dateText(p.date):p.year?t('{0}년',p.year):t('날짜 미상')
  return <>
- <div className="rollFrame" onTouchStart={e=>{start.current=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null}}
+ <div ref={frame} className="rollFrame" onTouchStart={e=>{start.current=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null}}
   onTouchCancel={()=>{start.current=null}}
   onTouchEnd={e=>{
     const point=start.current;start.current=null
@@ -43,7 +45,7 @@ export default function PhotoView({photo:p,photos,select}:PhotoProps){
   }}>
   <LazyImage key={p.id} src={p.albumOriginal||p.high||p.original||p.image} backup={p.image} alt={recordText(p.title)} label={t('원문 보기')} accent={memberIndex.get(p.members[0])?.room.accent}/>
  </div>
- <div className="rollBar">
+ <div className="rollBar">{zoom>1&&<button onClick={reset}>↺ {Math.round(zoom*100)}%</button>}
  {canPage&&<div role="group" aria-label={L('사진 넘기기','Browse photos','写真をめくる')}>
   <button type="button" disabled={!index} aria-label={L('이전 사진','Previous photo','前の写真')} onClick={()=>move(-1)}><ChevronLeft size={19}/></button>
   <span aria-live="polite">{index+1} / {photos.length}</span>

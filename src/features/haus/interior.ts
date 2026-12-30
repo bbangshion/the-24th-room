@@ -1,3 +1,5 @@
+import {annexRoom} from './suites17'
+import {isAnnex} from './annex17'
 import { readingCorner } from './libraryFit'
 import { glass } from './tvFrame'
 import { items } from './furnishing'
@@ -100,7 +102,7 @@ export function decorate(data: SceneData, finishes: Surfaces) {
                 [-1.42, 1, -0.54, 0.9],
               ]
             : fixtures
-    shell(
+    if(room!=='roof')shell(
       b,
       x,
       z,
@@ -109,7 +111,7 @@ export function decorate(data: SceneData, finishes: Surfaces) {
       room === 'entry' || room === 'lobby',
       room === 'mine' ? data.decor : undefined,
     )
-    if(!hall && room!=='balcony'){
+    if(!hall && room!=='balcony' && room!=='roof'){
       // Recessed ceiling fittings and twin wall washers, batched with existing materials.
       for (const side of [-1,1]){
         const xx=side*x*0.42, zz=-z+0.32
@@ -119,7 +121,8 @@ export function decorate(data: SceneData, finishes: Surfaces) {
         b.at({x:xx,y:2.547,z:zz,rx:half},()=>b.face(0,0,0,.41,.41,'halo','#ffd6a8'))
       }
     }
-    if (hall) {
+    if (isAnnex(room)) annexRoom(b,room,data,x,z)
+    else if (hall) {
       for (let i = 0; i < 7; i++) {
         const pos = 8.4 - i * 2.8
         b.lathe(0, 2.525, pos, 0.16, 0.09, bronze, 'brass')
@@ -221,11 +224,13 @@ export function decorate(data: SceneData, finishes: Surfaces) {
     else if (room === 'lounge') living(b, x, z)
     else {
       furnishStudio(b, data, x, z)
-      daybed(b, data.decor)
+      daybed(b, data.decor, data.bear!==false)
     }
+    if(!isAnnex(room)){
     readingCorner(b,data,x,z)
     fitOut(b, theme ? 'suite' : room, x, z, day)
     if (!theme) refinements(b, room, x, z)
+    }
     if (room === 'lounge' || room === 'mine' || (room === 'gallery' && !data.wing)) {
       const X = room === 'gallery' ? -2.05 : room === 'mine' ? 1.45 : 1.22,
         Z = -z + 0.3,

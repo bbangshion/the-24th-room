@@ -28,6 +28,7 @@ import { TV, ambient } from './TV'
 import { publish } from './entryState'
 import { userId } from './store'
 import { RoomPanel, type Tune } from './Room'
+import {useSelection17} from './Selection17'
 import { useExhibits } from './Exhibits'
 import { useHaus, update } from './store'
 import { useState, useEffect, useRef, useLayoutEffect } from 'react'
@@ -37,6 +38,10 @@ import { useEntry } from './entryState'
 import { Lift, MagnetBoard } from './HomeControls'
 import { magnets, plan, primary, spaces, type Room } from './plan'
 import './haus.css'
+import {annex,annexName,isAnnex,type Annex} from './annex17'
+import type {Level17} from './quality'
+import './annex.css'
+const AnnexPanel=lazy(()=>import('./AnnexPanel'))
 import Moments from './Moments'
 import {pendingMemory} from '../issues/revisit'
 import { suggest, type Moment } from './moments'
@@ -191,9 +196,10 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     go('lounge')
     show('tv')
   }
+  const selection17=useSelection17(room,panel==='curate17')
   const exhibits = useExhibits(
     members.find((x) => x.id === q.get('member')) ?? e.rotation,
-    room === 'mine',
+    room === 'mine'||room==='storage'||room==='atelier',
     room === 'gallery',
   )
   const [sample, preview] = useState<Preview>()
@@ -203,9 +209,15 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     if (panel !== 'design') preview(undefined)
   }, [panel])
   const selectedMagnets = magnets(home.magnets)
+  const [bear,placeBear]=useState(()=>{try{return localStorage.getItem('haus.bear17')!=='off'}catch{return true}})
+  const [map17,toggleMap]=useState(()=>{try{return localStorage.getItem('haus.map17')==='on'}catch{return false}})
+  const [fullList,toggleList]=useState(false)
+  const [lookError,refused]=useState(false)
+  const [posterEdit,posterTab]=useState(false)
+  useEffect(()=>{try{localStorage.setItem('haus.bear17',bear?'on':'off');localStorage.setItem('haus.map17',map17?'on':'off')}catch{}},[bear,map17])
   const art =
-    room === 'mine'
-      ? JSON.stringify([exhibits, decor, trial?.view,bindings & 0xffffff,spines])
+    room === 'mine'||room==='atelier'||room==='storage'
+      ? JSON.stringify([selection17,exhibits, decor, trial?.view,bindings & 0xffffff,spines,bear])
       : room === 'gallery'
         ? JSON.stringify([
             home.display,
@@ -240,6 +252,17 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   })
   useEffect(()=>{try{localStorage.setItem('haus.v15.lamps',JSON.stringify(lamp))}catch{}},[lamp])
   const [high, quality] = useState(()=>{try{return localStorage.getItem('haus.v8.detail')!=='eco'}catch{return true}})
+  const [level,setLevel]=useState<Level17>(()=>{
+    try{
+      const value=localStorage.getItem('haus.level17')
+      if(high&&(value==='balanced'||value==='ultra'))return value
+    }catch{}
+    return high?'sharp':'eco'
+  })
+  function adjust(level:Level17){
+   quality(level!=='eco');setLevel(level);setFlat(false)
+   try{localStorage.setItem('haus.level17',level)}catch{}
+  }
   const [mood,setMood]=useState<0|1|2>(()=>{try{const m=localStorage.getItem('haus.v8.lighting');return m==='1'?1:m==='2'?2:0}catch{return 0}})
   useEffect(()=>{try{
     localStorage.setItem('haus.v8.detail',high?'sharp':'eco')
@@ -275,6 +298,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     return s
   })
   function go(r: Room) {
+    toggleList(false)
     sit(false)
     if (room !== r) previousRoom.current = [...previousRoom.current.slice(-15), room]
     if (room !== r || theme) sound('door')
@@ -289,6 +313,10 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     near('')
   }
   function open(id: string, moment?: Moment) {
+    if(id==='poster17'){
+      go('mine');posterTab(true);show('design');return
+    }
+    if(id==='curate17'&&room==='roof'){show('seoul');return}
     if(id==='monthly'){if(room==='lobby')go('entry');show('monthly');return}
     if (id === 'cinema') {
       screenHall(wing?.id === 'signal' ? {series: 'signal'} : {})
@@ -319,7 +347,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
       show('goods')
       return
     }
-    if (id === 'design') sit(false)
+    if (id === 'design') {posterTab(false);sit(false)}
     if (id === 'rest') {
       sit(!resting)
       sound('rustle')
@@ -382,8 +410,8 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     day: weather.day,
     light: weather.light,
     rain: weather.rain,
-    high, mood, lamp,
-    exhibits,
+    high, mood, lamp, level, map17, bear,
+    exhibits,selection17,
     snapshot: snapshot.current,
     effects: effects.current,
     today: e.today,
@@ -402,8 +430,8 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     day: weather.day,
     light: weather.light,
     rain: weather.rain,
-    high, mood, lamp,
-    exhibits,
+    high, mood, lamp, level, map17, bear,
+    exhibits,selection17,
     snapshot: snapshot.current,
     effects: effects.current,
     today: e.today,
@@ -422,7 +450,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     weather.light,
     weather.rain,
     e.today,
-    high, mood, lamp,
+    high, mood, lamp, level, map17, bear,
     art,
     face,
     wing,
@@ -465,6 +493,20 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
       engine.current = null
     }
   }, [flat, inArena, inCinema])
+  useEffect(()=>{
+    if(mode!=='3d'||panel)return
+    function action(ev:KeyboardEvent){
+      if(ev.defaultPrevented||ev.isComposing||ev.repeat||ev.altKey||ev.ctrlKey||ev.metaKey||
+        ev.target instanceof Element&&ev.target.closest('input,select,textarea,[contenteditable]'))return
+      if(ev.code==='KeyE'){ev.preventDefault();engine.current?.interact()}
+      if(ev.code==='KeyM'){ev.preventDefault();toggleMap(v=>!v)}
+      if(ev.code==='KeyF'&&document.pointerLockElement===null){
+        ev.preventDefault();void engine.current?.freeLook().then(ok=>refused(!ok))
+      }
+    }
+    window.addEventListener('keydown',action)
+    return ()=>window.removeEventListener('keydown',action)
+  },[mode,panel])
   useEffect(() => () => stopSound(), [])
   const stickHeld = useRef(home.stick.held)
   const oldArt = useRef(home.room.updatedAt)
@@ -512,6 +554,8 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     exhibitsIndex[panel] ||
     (
       {
+        annex17:L('HAUS 별관','HAUS annex','HAUS 別館'),
+        bear17:L('포동이','Podong','ポドン'),
         museum: '전시관 지도',
         notes: '전시 해설',
         goods: '굿즈 꺼내기',
@@ -535,6 +579,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
       onKeyDownCapture={unlock}
       data-room={room}
       data-wing={wing?.id}
+      data-level={level}
       data-suite={theme?.memberId}
       onKeyDown={(ev) => {
         if (ev.key !== 'Escape' || ev.defaultPrevented || ev.nativeEvent.isComposing) return
@@ -596,6 +641,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 {label}
               </button>
             ))}
+            <button className="extra17" aria-pressed={isAnnex(room)} onClick={()=>show('annex17')}>{L('별관','Annex','別館')}</button>
             <button data-cinema-entry onClick={() => open('cinema')}>시네마</button>
             <button data-arena-entry onClick={() => open('arena')}>
               공연장
@@ -620,6 +666,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                   : undefined
               }
             />
+            {!panel&&mode==='3d'&&hint&&<span className="touch17">{L('왼쪽은 이동 · 오른쪽은 둘러보기','Left to move · Right to look','左で移動 · 右で見回す')}</span>}
             {!panel && mode !== 'loading' && <Token room={room} hunt={hunt} done={() => show('hunt')} />}
             <Stick
               ch={tune.ch}
@@ -670,7 +717,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                     ? theme.memberId + ' ' + theme.name + '의 방'
                     : wing
                       ? noOf(wing) + ' ' + wing.name
-                      : spaces[room]}{' '}
+                      : isAnnex(room)?annexName(room):spaces[room]}{' '}
  2D 안내
                 </b>
                 {wing && <button onClick={() => show('notes')}>전시 해설</button>}
@@ -714,14 +761,16 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                   ? theme.memberId + ' ' + theme.name + '의 방'
                   : wing
                     ? noOf(wing) + ' ' + wing.name
-                    : spaces[room]}
+                    : isAnnex(room)?annexName(room):spaces[room]}
               </small>
               {mode === '3d' && hint && (
                 <>
                   <small className="hsTouch">왼쪽은 이동, 오른쪽은 둘러보기</small>
-                  <small className="hsKeys">WASD / 방향키 이동 Shift 달리기 드래그 회전</small>
+                  <small className="hsKeys">{L('WASD 이동 · E 사용 · F 자유 시점 · M 지도','WASD move · E use · F look · M map','WASD 移動 · E 操作 · F 視点 · M 地図')}</small>
                 </>
               )}
+              {mode==='3d'&&<button className="map17" aria-pressed={map17} onClick={()=>toggleMap(!map17)}>{L('미니맵','Map','マップ')}</button>}
+              <button className="more17" aria-expanded={fullList} onClick={()=>toggleList(!fullList)}>{fullList?L('접기','Fold','閉じる'):L('전체 동작','Actions','操作一覧')}</button>
               <button
                 aria-pressed={audio}
                 aria-label="공간 효과음"
@@ -733,7 +782,9 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 효과음 {audio ? 'ON' : 'OFF'}
               </button>
             </div>
-            <div className="hsRow" ref={strip}>
+            <div className="hsRow" data-list={fullList} ref={strip}>
+              {isAnnex(room)&&<button onClick={()=>show('annex17')}>{L('별관 이동','Change room','別館移動')}</button>}
+              {room==='mine'&&<button onClick={()=>show('bear17')}>{L('포동이','Podong','ポドン')}</button>}
               {room==='lobby'&&<button onClick={()=>{go('entry'); show('post')}}>{mail}</button>}
               {(room==='entry'||room==='lounge')&&<button onClick={()=>show('post')}>{resumeDesk?L('읽던 호 이어보기','Resume reading','続きから読む'):mail}</button>}
               {(room==='entry'||room==='lounge'||room==='lobby')&&<button data-testid="monthly-post" onClick={()=>open('monthly')}>{newMonth}</button>}
@@ -823,6 +874,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 .map((s) => (
                   <button
                     key={s.id}
+                    data-near={s.id===closeTo}
                     onClick={() => open(s.id)}
                     style={{ borderColor: members.find((m) => m.id === s.id)?.color }}
                   >
@@ -862,7 +914,17 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 {panel !== 'goods' && panel !== 'design' && panel !== 'guide' && panel !== 'tickets' && (
                   <Bookmark id={panel} />
                 )}
-                {panel === 'museum' || panel === 'notes' ? (
+                {panel==='annex17'?<div className="rooms17">
+                  {(Object.keys(annex) as Annex[]).map((k,index)=><button key={k} aria-pressed={room===k} onClick={()=>go(k)}>
+                    <small>{['B1　 /　 LISTENING','02　 /　 ATELIER','RF　 /　 SEOUL','03　 /　 COLLECTION','04　 /　 PRIVATE'][index]}</small>
+                    <strong>{annexName(k)}　↗</strong>
+                  </button>)}
+                </div>:panel==='bear17'?<>
+                  <p>{bear?L('포동이가 침대에서 쉬고 있어요','Podong is resting on the bed','ポドンはベッドで休んでいます'):L('포동이를 침대에 앉힐까요?','Put Podong on the bed?','ベッドに置きますか？')}</p>
+                  <div className="hsRow"><button onClick={()=>{placeBear(!bear);show('')}}>{bear?L('보관함에 넣기','Put away','しまう'):L('침대에 놓기','Place on bed','ベッドに置く')}</button></div>
+                </>:panel==='curate17'&&isAnnex(room)?
+                 <Suspense fallback={<progress/>}><AnnexPanel room={room} open={open} play={play}/></Suspense>:
+                 panel === 'museum' || panel === 'notes' ? (
                   <Suspense fallback={<p>전시 정보를 펼치고 있어요</p>}>
                     <Museum wing={wing} panel={panel} open={open} play={play} />
                   </Suspense>
@@ -877,7 +939,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                   </Suspense>
                 ) : panel === 'design' && room === 'mine' ? (
                   <Suspense fallback={<p>방을 준비하고 있어요</p>}>
-                    <DesignRoom onTry={preview} done={() => show('')} webgl={mode === '3d'} />
+                    <DesignRoom initialTab={posterEdit?2:0} onTry={preview} done={() => show('')} webgl={mode === '3d'} />
                   </Suspense>
                 ) : panel === 'lift' ? (
                   <Lift from={room} arrive={go} />
@@ -895,23 +957,23 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                   <>
                     <div className="hsRow">
                       <button
-                        aria-pressed={!high && !flat && mode === '3d'}
+                        aria-pressed={level==='eco' && !flat && mode === '3d'}
                         onClick={() => {
-                          quality(false)
-                          setFlat(false)
+                          adjust('eco')
                         }}
                       >
                         3D 절약
                       </button>
+                      <button className="pc17" aria-pressed={level==='balanced'&&!flat} onClick={()=>adjust('balanced')}>{L('3D 균형','Balanced','バランス')}</button>
                       <button
-                        aria-pressed={high && !flat && mode === '3d'}
+                        aria-pressed={level==='sharp' && !flat && mode === '3d'}
                         onClick={() => {
-                          quality(true)
-                          setFlat(false)
+                          adjust('sharp')
                         }}
                       >
                         3D 선명
                       </button>
+                      <button className="pc17" aria-pressed={level==='ultra'&&!flat} onClick={()=>adjust('ultra')}>{L('3D 최고','Ultra','最高')}</button>
                       <button
                         aria-pressed={mode === '2d'}
                         onClick={() => {
@@ -922,12 +984,18 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                         2D 안내
                       </button>
                     </div>
+                    {!flat&&mode==='3d'&&<div className="hsRow pc17">
+                     <button onClick={()=>{void engine.current?.freeLook().then(ok=>{refused(!ok);if(ok)show('')})}}>{L('자유 시점','Free look','自由視点')} · F</button>
+                     <span>{L('Esc로 해제','Esc to release','Esc で解除')}</span>
+                     {lookError&&<p>{L('이 브라우저에서는 드래그로 둘러보세요','Drag to look around in this browser','ドラッグで見回してください')}</p>}
+                    </div>}
                     {home.stick.held && <div className="hsRow">
                       <button onClick={() => show('stick')}>{L('응원봉 설정','Lightstick settings','ペンライト設定')}</button>
                       <button onClick={() => configure({ held: false })}>{L('응원봉 내려놓기','Put lightstick away','ペンライトを置く')}</button>
                     </div>}
                     <p>
-                      3D 선명에서는 시선이 멈추면 사진과 글자를 더 또렷하게 그려요
+                      <span className="pc17">{L('노트북은 균형, 큰 모니터는 최고로 시작해 보세요','Try Balanced on laptops and Ultra on large screens','ノート PC ではバランス、大画面では最高がおすすめです')}<br/></span>
+                      {L('3D 선명에서는 시선이 멈추면 사진과 글자를 더 또렷하게 그려요','Sharp restores image and text detail when you stop moving','高精細では停止中に写真や文字が鮮明になります')}
                     </p>
                     {high && !flat && mode==='3d' && <>
                      <div className="hsRow" role="group" aria-label="실내 조명">

@@ -1,6 +1,8 @@
 import SectionArt from '../../components/SectionArt'
 import './section.css'
-import {L} from '../os/common'
+import {L,useLocal,storageWarning} from '../os/common'
+import {restored,useReturn,side,useSide,toggleSide,type SavedQuery} from '../desktop/session'
+import type {SearchFilters} from '../command/rank'
 import {showId} from '../records/shows'
 import '../records/records.css'
 import {registerCopy as addCaptions} from '../../i18n/locale'
@@ -34,12 +36,19 @@ const tabs = new Map<string,string>(archiveTabs)
 const kinds=[['all','전체 자료'],['member','멤버'],['dimension','디멘션'],['photo','사진'],['objekt','Objekt'],['video','영상'],['release','음반'],['activity','활동'],['gravity','Gravity'],['episode','배지전쟁']] as const
 const all=['all','전체'] as const
 function Search({params}:{params:URLSearchParams}) {
-  const [query,setQuery]=useState(params.get('q')||'')
-  const [filters,setFilters]=useState({
+  const init=restored<{query:string,filters:SearchFilters}|null>('search',null)
+  const [query,setQuery]=useState(init?.query??params.get('q')??'')
+  const [filters,setFilters]=useState(init?.filters??{
     kind:params.get('type')||'all',member:params.get('member')||'all',dimension:params.get('dimension')||'all',
     era:params.get('era')||'all',year:params.get('year')||'all',record:params.get('record')||'',page:1,
   })
   const {response,years,eras}=useSearch(query,true,filters)
+  const on=useSide()
+  const [saved,save,failed]=useLocal<SavedQuery[]>('queries17',[])
+  useReturn('search',{query,filters},!!response&&!response.partial)
+  const url=href('archive','search',{q:query,type:filters.kind,member:filters.member,dimension:filters.dimension,era:filters.era,year:filters.year})
+  const pinned=saved.some(r=>r.url===url)
+  const label=[query,...[filters.member,filters.kind,filters.dimension,filters.era,filters.year].filter(x=>x!=='all')].filter(Boolean).join(' · ')
   const rows=response?.results??[]
   const [selected,setSelected]=useState<Photo|Objekt|Video>()
   const [focus,highlight]=useState(-1)
@@ -57,7 +66,7 @@ function Search({params}:{params:URLSearchParams}) {
     setQuery('');update({kind:'all',member:'all',dimension:'all',era:'all',year:'all'})
   }
   const options=(list:string[],selected:string)=>[all,...Array.from(new Set([...list,...(selected==='all'?[]:[selected])])).map(value=>[value,value] as const)]
-  return <section aria-label={t('통합 검색')}>
+  return <section className="search17" aria-label={t('통합 검색')}><div className="find17">
     <label className="field search-field archive-search"><span>{t('WAV 아카이브 검색')}</span><span className="search-input">
       <SearchIcon size={17} aria-hidden/><input type="search" value={query} maxLength={160} placeholder={t('멤버, 디멘션, 활동 또는 영상 제목')}
         aria-controls="archive-results" aria-activedescendant={focus>=0?'hit-'+focus:undefined}
@@ -73,6 +82,10 @@ function Search({params}:{params:URLSearchParams}) {
           }else if(e.key==='Escape')highlight(-1)
         }}/>
     </span></label>
+    <div className="act17"><button className="send17" onClick={toggleSide} aria-pressed={on}>{L('감상 패널','Viewer','プレビュー')}</button>
+    <button aria-pressed={pinned} disabled={!label||!!filters.record} onClick={()=>save(pinned?saved.filter(r=>r.url!==url):[{label,url},...saved].slice(0,30))}>{pinned?L('저장 해제','Unsave','保存解除'):L('검색 저장','Save search','検索を保存')}</button>
+    <a href="#/home/desk">{L('저장한 검색','Saved searches','保存した検索')} {saved.length}</a></div></div>
+    <div className="query17">
     {!query&&!filters.record&&<div className="command-examples">{examples.slice(0,3).map(s=><button className="small-link" type="button" key={s} onClick={()=>change(t(s))}>{t(s)}</button>)}</div>}
     <div className="feed-note archive-tips">
       <span>{t('착장은 확인한 사진만 검색돼요. 날짜에 전후를 붙이면 앞뒤 3일을 찾아요')}</span>
@@ -84,7 +97,7 @@ function Search({params}:{params:URLSearchParams}) {
       <Select label={t('활동기')} value={filters.era} onChange={era=>update({era})} choices={options(eras,filters.era)}/>
       <Select label={t('연도')} value={filters.year} onChange={year=>update({year})} choices={options(years,filters.year)}/>
       <button type="button" onClick={reset} className="button outline reset-button">{t('필터 초기화')}</button></div>
-    <FeedNote fallback={!!response?.partial}/>
+    </div><div className="hits17">{failed&&<p>{storageWarning()}</p>}<FeedNote fallback={!!response?.partial}/>
     <p className="result-count" aria-live="polite">{!response?t('검색 결과를 불러오는 중'):response.failed?t('검색 인덱스를 열 수 없어요'):t('검색 결과 {0}건',formatted(response.total??0))}</p>
     <div className="search-results" id="archive-results" ref={section}>{rows.map((row,i)=>{
       const media=row.preview
@@ -95,12 +108,12 @@ function Search({params}:{params:URLSearchParams}) {
         <span className="row-date">{row.date?dateText(row.date):''}</span></>
       const item={className:'result-row',id:'hit-'+i,'data-cursor':focus===i}
       const key=row.type+':'+row.id
-      return media?<button key={key} type="button" {...item} onClick={()=>setSelected(media)}>{body}</button>:
+      return media?<button key={key} type="button" {...item} onClick={()=>{if(!side(media))setSelected(media)}}>{body}</button>:
         <a key={key} {...item} href={route(row)}>{body}</a>
     })}</div>
     {response&&!response.failed&&!rows.length&&<Empty action={<button type="button" className="button outline" onClick={reset}>{t('필터 초기화')}</button>}>{t('맞는 자료가 없어요')}</Empty>}
     <Pagination page={filters.page} size={20} total={response?.total??0} change={page=>{update({page});section.current?.scrollIntoView({block:'start'})}}/>
-    {opened&&(opened.kind==='photo'?<PhotoModal photo={opened} onClose={close}/>:opened.kind==='objekt'?<ObjektModal item={opened} onClose={close}/>:<VideoModal video={opened} onClose={close}>
+    </div>{opened&&(opened.kind==='photo'?<PhotoModal photo={opened} onClose={close}/>:opened.kind==='objekt'?<ObjektModal item={opened} onClose={close}/>:<VideoModal video={opened} onClose={close}>
      {opened.broadcast&&opened.date&&!opened.unavailable&&<a className="recordLink" href={href('media','record',{event:showId(opened.date,opened.broadcast.show)})}>{L('이날의 무대와 직캠','Stage and cams from this show','この日の舞台と個人映像')}</a>}
      {opened.members.length===2&&<a className="recordLink" href={href('lab','chemistry',{left:opened.members[0],right:opened.members[1],duet:'1',scenes:'1'})}>{L('두 사람의 장면 찾기','Find moments for this pair','二人の場面を探す')}</a>}
     </VideoModal>)}

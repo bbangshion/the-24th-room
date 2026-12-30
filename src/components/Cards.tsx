@@ -1,3 +1,5 @@
+import {side,replayLink} from '../features/desktop/session'
+import {L} from '../features/os/common'
 import {asset} from '../data/DataSyncService'
 import { wording } from '../i18n/wording.js'
 import {useMoment} from '../features/records/resume'
@@ -41,7 +43,8 @@ export function ActivityLine({ item }: {item:Activity}) {
       <h3><External href={item.source}>{activityTitle(item)}</External></h3>{item.detail && item.detail!==item.title && <p>{recordText(item.detail)}</p>}</div>
   </article>
 }
-export function PhotoCard({ photo, open }: {photo:Photo;open:()=>void}) {
+export function PhotoCard({ photo, open:show }: {photo:Photo;open:()=>void}) {
+  const open=()=>{if(!side(photo))show()}
   const first=memberIndex.get(photo.members[0])
   const thumb=photo.image
   const srcSet=thumb?.startsWith('https://static.wikia.nocookie.net/')&&thumb.includes('/scale-to-width-down/420?')?
@@ -81,7 +84,8 @@ function videoDate(v:Video){
 export function inHistory(video:Video,history:Record<string,string>){
   return !!history[video.id]||!!video.alternateIds?.some(id=>history[id])
 }
-export function VideoCard({ video, open, interactive = true, pinned }: {pinned?:Video['members'];video:Video;open:()=>void;interactive?:boolean}) {
+export function VideoCard({ video, open:show, interactive = true, pinned }: {pinned?:Video['members'];video:Video;open:()=>void;interactive?:boolean}) {
+  const open=()=>{if(!side(video))show()}
   const state=useWav()
   const saved=inHistory(video,state.saved)
   const watched=inHistory(video,state.watched)
@@ -116,6 +120,8 @@ export function VideoModal({ video,onClose,children,startAt,autoPlay=false }: {a
     <div className="photo-caption"><div><p>{video.channel || t(videoLabels[video.kind])}{video.date?` ${videoDate(video)}`:''}</p>
       {!video.members.length && !!video.tagged?.length && <small>{t('출연 확인 전 ·')+ ' '}{memberNames(video.tagged)}</small>}</div>
       <a className="text-link" href={'#/home/haus/lounge?panel=tv&ch='+(video.kind==='fancam'?2:video.kind==='stage'||video.kind==='signal'?3:1)+'&video='+video.id}>Haus TV로 보기</a><TextLink href={watchAt(video.id)+(start?'&t='+start+'s':'')} external>{t('YouTube 원문')}</TextLink></div>
+    <div className="rollContext">{video.broadcast&&<a href={replayLink(video.id)} onClick={onClose}>STAGE REPLAY ↗</a>}
+    <button className="text-link send17" onClick={()=>{if(side(video,start,true))onClose()}}>{L('분할 화면에서 보기','Open in split view','分割表示で見る')} ↗</button></div>
     <Cast key={video.id} full video={video}/>
     <div className="rollContext">
       {video.evidence&&video.memberBasis!=='description'&&<TextLink href={video.evidence} external>{t('태그 출처')}</TextLink>}
