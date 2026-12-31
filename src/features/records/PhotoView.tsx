@@ -59,10 +59,15 @@ export default function PhotoView({photo:p,photos,select}:PhotoProps){
   <div>{p.credit&&<p>{recordText(p.credit)}</p>}
    <small>{p.origin==='official-blog'||p.origin==='chemi-album'||p.dateBasis==='blog'?t('게시일')+' ':''}<time>{stamp}</time></small>
   </div>
+  {p.origin==='cosmo-room'&&p.roomPost&&Array.isArray(p.roomPost.tagged)&&typeof p.roomPost.posted==='string'&&<div className="room190-credit">
+   <small>{L('팬 계정의 공개 게시물','Public fan post','ファンの公開投稿')}</small>
+   {p.roomPost.posted!==p.date&&<small>{L('X 게시일','Posted on X','X投稿日')} {dateText(p.roomPost.posted)}</small>}
+   {!!p.roomPost.tagged.length&&<small>{L('함께 태그된 멤버','Also tagged','一緒にタグ付けされたメンバー')}　{p.roomPost.tagged.map(id=>nameFor(id)).join(', ')}</small>}
+  </div>}
   <div className="photo-references">
    {p.albumOriginal&&<TextLink href={p.albumOriginal} external>{L('공식 블로그 사진','Official blog image','公式ブログの写真')}</TextLink>}
    {p.original&&p.original!==p.source&&<TextLink href={p.original} external>{t('큰 사진 보기')}</TextLink>}
-   <TextLink href={p.source} external>{p.origin==='official-x'?'@triplescosmos · ':''}{t('원문 보기')}</TextLink>
+   <TextLink href={p.source} external>{p.origin==='cosmo-room'?L('X 게시물 보기','View X post','Xの投稿を見る'):p.origin==='official-x'?'@triplescosmos '+t('원문 보기'):t('원문 보기')}</TextLink>
    {p.gallery&&p.gallery!==p.source&&<TextLink href={p.gallery} external>{t('보관처')}</TextLink>}
    {p.publishedSource&&<Source183 url={p.publishedSource} label={L('게시일','Date','公開日')} group={recordText(p.title)}/>}
    {p.evidence&&<Source183 url={p.evidence} label={L('멤버 정보','Credits','メンバー')} group={recordText(p.title)}/>}

@@ -46,6 +46,7 @@ interface Linkable {
 }
 
 export interface Photo extends Linkable, ImageRef {
+  roomPost?: { posted:string; tagged:MemberId[] }
   evidence?:string
   sameAs?:string
   dateBasis?:'blog'

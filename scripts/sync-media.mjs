@@ -3,6 +3,7 @@ import {cacheWeekly} from './lib/weekly1641.mjs'
 import {monthly164} from './lib/monthly164.mjs'
 import {connectPrints,corroborate,audit162,cachePrints} from './lib/complete162.mjs'
 import {growMedia} from './lib/mediaGrowth.mjs'
+import {roomPhotos} from './lib/cosmoRoom190.mjs'
 import {officialPhotos} from './lib/xPortraits189.mjs'
 import {mediaDiscovery} from './lib/mediaDiscovery.mjs'
 import {validRoster,blocked} from './lib/castRules.mjs'
@@ -359,6 +360,8 @@ if (verifyOnly) {
   console.log('Reviewed photos & credits',review(archive,videos,core,day))
   console.log('Media v16',growMedia(archive,videos,core,day,{oldPhotos:oldArchive.photos,fresh:additionalPictures}))
   archive.photos=officialPhotos(archive.photos,core.members,day)
+  archive.photos=roomPhotos(archive.photos,core.members,day)
+  console.log('COSMO Room public references',archive.photos.filter(p=>p.origin==='cosmo-room').length)
   const castReport=await refreshDescriptions(videos.items,core.members,day,{old:oldVideo.items,rss:descriptions,key:youtubeKey})
   const linked=connectPrints(archive.photos)
   if(!fixture)await cachePrints()

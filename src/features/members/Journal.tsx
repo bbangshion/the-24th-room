@@ -39,7 +39,7 @@ export default function Journal({member:m}:{member:Member}){
  const seen=new Set<string>()
  const gallery=photos.filter(v=>{
    if(v.members.length!==1||v.unavailable||v.sameAs||v.date&&v.date>today)return false
-   if(v.origin!=='official-x')return true
+   if(v.origin!=='official-x'&&v.origin!=='cosmo-room')return true
    if(seen.has(v.source))return false
    seen.add(v.source)
    return true

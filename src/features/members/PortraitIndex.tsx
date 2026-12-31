@@ -1,3 +1,4 @@
+import {L} from '../os/common'
 import {Source183} from '../../components/Sources183'
 import {parseInstagram,availableInstagramAsset} from '../../data/instagramSchema.mjs'
 import {useHistoryFile} from '../instagram/useInstagramHistory'
@@ -25,13 +26,16 @@ registerCopy({
  '폴라로이드':['Polaroid','ポラロイド'],
  '날짜 범위':['Date range','期間']
 })
+type Channel='photos'|'x'|'room'
 type State = { id:MemberId, photos:Photo[] } | { id:MemberId, failed:true }
 const cached = new Map<MemberId, {time:number, rows:Photo[]}>()
-function Portraits({member,photos:catalogue,fallback=false,official}:{member:Member;photos:Photo[];fallback?:boolean;official:boolean}) {
+function Portraits({member,photos:catalogue,fallback=false,channel}:{member:Member;photos:Photo[];fallback?:boolean;channel:Channel}) {
   const today=useToday()
+  const focused=channel!=='photos'
+  const room=channel==='room'
   const [dateMode,dates]=useState('all')
   const decode=useMemo(()=>(value:unknown)=>value&&typeof value==='object'&&'member' in value&&value.member===member.id?parseInstagram(value,2400):null,[member.id])
-  const social=useHistoryFile('data/member-posts/'+member.id+'.json',decode,1800000)
+  const social=useHistoryFile(focused?undefined:'data/member-posts/'+member.id+'.json',decode,1800000)
   const combined=useMemo(()=>{
     const rows:Photo[]=[...catalogue]
     const urls=new Set(rows.flatMap(p=>[p.original,p.image].map(x=>x?.split('?')[0])))
@@ -50,7 +54,7 @@ function Portraits({member,photos:catalogue,fallback=false,official}:{member:Mem
   },[catalogue,social,member.id])
   const photos=useMemo(()=>combined.filter(p=>!p.unavailable && (p.image||p.original||p.high)&&
     (p.date?p.date>=member.reveal&&p.date<=today:(!p.year||p.year>=member.reveal.slice(0,4)&&p.year<=today.slice(0,4)))),[combined,member.reveal,today])
-  const [group,changeGroup]=useState<PhotoGroup>(official?'officialX':'all')
+  const [group,changeGroup]=useState<PhotoGroup>(room?'cosmoRoom':focused?'officialX':'all')
   const [era,setEra]=useState('all')
   const [year,setYear]=useState('all')
   const [sort,setSort]=useState('newest')
@@ -93,9 +97,9 @@ function Portraits({member,photos:catalogue,fallback=false,official}:{member:Mem
     if(!x||!y)return x?-1:y?1:a.title.localeCompare(b.title,'en',{numeric:true})
     const direction=sort==='oldest'?-1:1
     if(x!==y)return direction*y.localeCompare(x)
-    const officialA=a.origin==='official-x',officialB=b.origin==='official-x'
-    if(officialA!==officialB)return officialA?-1:1
-    if(officialA)return direction*b.source.localeCompare(a.source)||a.id.localeCompare(b.id)
+    const linkedA=a.origin==='official-x'||a.origin==='cosmo-room',linkedB=b.origin==='official-x'||b.origin==='cosmo-room'
+    if(linkedA!==linkedB)return linkedA?-1:1
+    if(linkedA)return direction*b.source.split('/').pop()!.localeCompare(a.source.split('/').pop()!)||a.id.localeCompare(b.id)
     return a.title.localeCompare(b.title,'en',{numeric:true})
   }),[photos,filters,group,era,year,scope,sort,dateMode])
   const distinct=useMemo(()=>{
@@ -104,37 +108,35 @@ function Portraits({member,photos:catalogue,fallback=false,official}:{member:Mem
   },[items])
   const pages=usePagination(distinct,[member.id,group,era,year,scope,sort,dateMode].join(':'),18)
   const handles:string[] = photography.sources[member.id as keyof typeof photography.sources] ?? []
-  const labels:Record<PhotoGroup,string>={all:t('전체'),officialX:t('공식 X'),concept:t('프로모션'),editorial:t('화보'),behind:t('비하인드'),stage:t('무대'),social:'SNS',polaroid:t('폴라로이드'),blog:t('공식 블로그 사진'),fan:t('팬 아카이브'),post:t('X 원문'),other:t('기타')}
+  const labels:Record<PhotoGroup,string>={all:t('전체'),officialX:t('공식 X'),cosmoRoom:'COSMO Room',concept:t('프로모션'),editorial:t('화보'),behind:t('비하인드'),stage:t('무대'),social:'SNS',polaroid:t('폴라로이드'),blog:t('공식 블로그 사진'),fan:t('팬 아카이브'),post:t('X 원문'),other:t('기타')}
   const reset=()=>{dates('all');setSort('newest');changeGroup('all');setScope('all');setYear('all');setEra('all')}
   return <section className="member-portraits" aria-label={t('{0} 사진',memberName(member))}>
-    {group!=='officialX'&&member.officialPost&&<p className="feed-note"><TextLink href={member.officialPost} external>LOVE&amp;POP pt.2 AndlessX</TextLink></p>}
-    <div className="portrait-sources" role="group" aria-label={t('사진 유형')}>
+    {!focused&&member.officialPost&&<p className="feed-note"><TextLink href={member.officialPost} external>LOVE&amp;POP pt.2 AndlessX</TextLink></p>}
+    {!focused&&<div className="portrait-sources" role="group" aria-label={t('사진 유형')}>
       {(Object.keys(labels) as PhotoGroup[]).map(key=>{
         const count=key==='all'?filters.total:filters.groups.get(key)
-        if(!count)return null
-        return <button type="button" key={key} aria-pressed={group===key} onClick={()=>{
-          if(key==='officialX'){if(sort==='portraits')setSort('newest');setScope('all');dates('all');setYear('all');setEra('all')}
-          changeGroup(key)
-        }}>{labels[key]} <span>{formatted(count||0)}</span></button>
+        if(!count||key==='officialX'||key==='cosmoRoom')return null
+        return <button type="button" key={key} aria-pressed={group===key} onClick={()=>changeGroup(key)}>{labels[key]} <span>{formatted(count)}</span></button>
       })}
-    </div>
-    {group!=='officialX'&&<p className="feed-note">{member.reveal} — {today} {t('기록일 기준 · 날짜 미상은 마지막에 표시')}</p>}
-    <div className="filters" data-social={group==='officialX'}>
-      {group==='officialX'?<div className="x189-heading">
+    </div>}
+    {!focused&&<p className="feed-note">{member.reveal} — {today} {t('기록일 기준 · 날짜 미상은 마지막에 표시')}</p>}
+    <div className="filters" data-social={focused}>
+      {focused?<div className="x189-heading">
         <strong>#{member.en}</strong>
-        <a href="https://x.com/triplescosmos" target="_blank" rel="noopener noreferrer">@triplescosmos</a>
+        <small aria-live="polite">{formatted(distinct.length)}{L('장',distinct.length===1?' photo':' photos','枚')}　{room?L('팬 계정 출처','Fan sources','ファンの投稿'):<a href="https://x.com/triplescosmos" target="_blank" rel="noopener noreferrer">@triplescosmos</a>}</small>
       </div>:<>
       <Select label={t('날짜 범위')} value={dateMode} onChange={dates} choices={[['all',t('전체')],['known',t('날짜 확인됨')],['unknown',t('날짜 미상')]]}/>
       <Select label={t('연도')} value={year} onChange={setYear} choices={[['all',t('전체')],...filters.years.map(v=>[v,v]as const)]}/>
       <Select label={t('활동기')} value={era} onChange={setEra} choices={[['all',t('전체')],...filters.eras]}/>
       <Select label={t('멤버 태그')} value={scope} onChange={setScope} choices={[['all',t('전체')],['solo',t('한 명')],['group',t('두 명 이상')]]}/>
       </>}
-      <Select label={t('정렬')} value={sort} onChange={setSort} choices={group==='officialX'?[['newest',t('최신순')],['oldest',t('오래된 순')]]:[['portraits',t('개인 사진 먼저')],['newest',t('최신순')],['oldest',t('오래된 순')]]}/>
+      <Select label={t('정렬')} value={sort} onChange={setSort} choices={focused?[['newest',t('최신순')],['oldest',t('오래된 순')]]:[['portraits',t('개인 사진 먼저')],['newest',t('최신순')],['oldest',t('오래된 순')]]}/>
     </div>
+    {room&&<p className="room190-note">{L('팬 계정이 X에 공개한 사진으로 날짜와 멤버는 게시물 표기를 따릅니다','Dates and member tags follow fans’ public posts on X','日付とメンバーはファンがXで公開した投稿の表記に基づきます')}</p>}
     <FeedNote fallback={fallback}/>
-    {group!=='officialX'&&<div className="portrait-line"><p className="result-count" aria-live="polite">{formatted(distinct.length)}{t('점')}</p>
+    {!focused&&<div className="portrait-line"><p className="result-count" aria-live="polite">{formatted(distinct.length)}{t('점')}</p>
       {(sort!=='newest'||dateMode!=='all'||group!=='all'||scope!=='all'||year!=='all'||era!=='all')&&<button type="button" className="text-link" onClick={reset}>{t('필터 초기화')}</button>}</div>}
-    {group!=='officialX'&&!!handles.length&&<details className="portrait-attribution"><summary>{t('팬사이트 사진 더 보기')} X</summary>
+    {!focused&&!!handles.length&&<details className="portrait-attribution"><summary>{t('팬사이트 사진 더 보기')} X</summary>
       <div>{handles.map(handle=><a key={handle} target="_blank" rel="noopener noreferrer" href={'https://x.com/'+handle+'/media'}>@{handle}</a>)}
       <Source183 url={photography.source} label={t('목록 출처')} group={member.id}/></div>
     </details>}
@@ -147,12 +149,12 @@ function Portraits({member,photos:catalogue,fallback=false,official}:{member:Mem
   </section>
 }
 
-function FullIndex({member,official}:{member:Member;official:boolean}) {
+function FullIndex({member,channel}:{member:Member;channel:Channel}) {
   const feed=useFeed('archive')
   const photos=useMemo(()=>feed.value.photos.filter(p=>p.members.includes(member.id)),[feed.value,member.id])
-  return <Portraits member={member} official={official} photos={photos} fallback={feed.status==='fallback'}/>
+  return <Portraits member={member} channel={channel} photos={photos} fallback={feed.status==='fallback'}/>
 }
-export function MemberPhotos({member,official=false}:{member:Member;official?:boolean}){
+export function MemberPhotos({member,channel='photos'}:{member:Member;channel?:Channel}){
   const id=member.id
   const [state,set]=useState<State>()
   useEffect(()=>{
@@ -182,5 +184,5 @@ export function MemberPhotos({member,official=false}:{member:Member;official?:bo
     return ()=>{active=false;window.clearTimeout(timer);controller.abort()}
   },[id])
   if(state?.id!==id)return <p role="status" className="feed-note">{t('사진을 불러오는 중')}</p>
-  return 'failed' in state ? <FullIndex member={member} official={official}/> : <Portraits member={member} official={official} photos={state.photos}/>
+  return 'failed' in state ? <FullIndex member={member} channel={channel}/> : <Portraits member={member} channel={channel} photos={state.photos}/>
 }
