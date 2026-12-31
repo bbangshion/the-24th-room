@@ -9,7 +9,7 @@ import { VideoThumbnail } from '../../components/VideoThumbnail'
 import type { Video } from '../../data/model'
 import {useMusic} from '../pulse15/feed'
 import {RunningTotal,Broadcasts,lang} from '../pulse15/renders'
-import { Play } from 'lucide-react'
+import { Layers, Orbit, Play } from 'lucide-react'
 import { kstTimestamp, useToday } from '../../app/dates'
 import { href } from '../../app/routes'
 import { observe } from '../../data/archiveLive'
@@ -54,8 +54,10 @@ export default function LivePulseBar() {
   const latestTrack=music.status==='available'?[...music.value].sort((a,b)=>b.at.localeCompare(a.at))[0]:null
   return <section className="live-pulse" aria-labelledby="live-pulse-title">
     <header className="live-region-header"><div><span className="eyebrow">{t('아카이브 관측')}</span><h2 id="live-pulse-title">LIVE PULSE</h2></div>
-      <a className="text-link" href={href('archive','gravity')}>Gravity</a>
-      <a href={href('objekt','live')} className="text-link">{t('발행·민팅')}</a>
+      <nav className="pulse-links home-links" aria-label={lang('LIVE PULSE 바로가기','Live Pulse shortcuts','LIVE PULSE ショートカット')}>
+        <a href={href('archive','gravity')}><Orbit aria-hidden/>Gravity</a>
+        <a href={href('objekt','live')}><Layers aria-hidden/>{t('발행·민팅')}</a>
+      </nav>
     </header>
     <Broadcasts music={shows} brief/><div className="pulse-readings">
       <article><h3>{t('오늘 추가')}</h3>

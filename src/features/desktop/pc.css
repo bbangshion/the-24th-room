@@ -1,9 +1,12 @@
-.bar17,.act17,.access17{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px}
+.bar17,.act17{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px}
 .bar17{margin-right:auto;font:600 11px/1.6 var(--sans);letter-spacing:.08em;color:var(--muted)}
 .bar17 a:hover,.bar17 button,.act17 [aria-pressed=true],.bar17 button:hover,.act17 a,.side17 a,.side17 small,.side17 [aria-pressed=true]{color:var(--accent)}
 .bar17 :is(button,a){padding-block:4px}
 .bar17 button{letter-spacing:.045em}
-.access17{display:none}
+/* The overview has its own shortcuts below the five doors. Retain the viewer controls. */
+:root:has(.home>.access17) .header-edition .bar17>a{display:none}
+:root:has(.home>.access17) .header-edition .bar17{margin-inline-end:0}
+:root:has(.home>.access17) .header-edition .keys173{margin-inline:20px auto}
 .act17{font-size:12px;margin-bottom:14px}
 .act17 button,.side17 button{border-radius:6px;border:1px solid var(--line-strong);padding:8px 12px;min-height:34px}
 .act17 button:disabled{opacity:.5}
@@ -35,8 +38,6 @@
 .hits17{min-width:0}
 @media (max-width:1079px){
  .bar17,.send17,.side17{display:none!important}
- .access17{display:flex;justify-content:space-between;gap:8px;padding:6px 0 18px;font:600 clamp(9px,2.6vw,12px)/1.6 var(--sans);color:var(--accent)}
- .access17 a{padding-block:9px}
  .act17{margin:10px 0}
 }
 @media (min-width:1080px){

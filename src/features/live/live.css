@@ -25,6 +25,27 @@
   padding:1rem clamp(1rem,2.5vw,2rem);
 }
 .live-region-header h2 {font:400 clamp(1.8rem,4vw,3.1rem)/1.03 var(--serif);margin:.18rem 0 0}
+:root .home .live-pulse>.live-region-header{
+  padding-block:clamp(10px,1vw,15px);
+  gap:8px;
+  container:pulse-head / inline-size;
+}
+:root .home .live-pulse .live-region-header h2{margin:0}
+.home .live-pulse .pulse-links{
+  display:flex;
+  align-items:stretch;
+  margin-inline-start:auto;
+  background:var(--ground);
+  padding:2px;
+  border-radius:10px;
+  font-size:clamp(13px,.95vw,14px);
+}
+.live-pulse .pulse-links>a{padding-inline:clamp(14px,1.25vw,22px);gap:8px}
+.live-pulse .pulse-links svg{width:16px;height:16px}
+@container pulse-head (max-width:400px){
+  .live-pulse .pulse-links svg{display:none}
+  .live-pulse .pulse-links>a{font-size:12px;padding-inline:clamp(8px,3.5cqw,14px);color:var(--accent)}
+}
 .pulse-readings {display:grid;grid-template-columns:.8fr 1.5fr 1fr}
 .pulse-readings :is(h3,ul),.tracker-columns :is(h3,ul,ol) {margin:0;padding:0;list-style:none}
 .pulse-readings h3,.tracker-columns h3 {font-size:.87rem;font-weight:640}

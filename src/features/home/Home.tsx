@@ -4,7 +4,8 @@ import {registerCopy as addCaptions} from '../../i18n/locale'
 import '../../i18n/v7-nav'
 import { activityTitle } from '../../i18n/records'
 import { t, getLocale } from '../../i18n/locale'
-import { Aperture,Archive,Boxes,ScanLine, BookOpen, CalendarDays, CircleDot, Swords } from 'lucide-react'
+import { L } from '../../i18n/inline183'
+import { Aperture,Archive,Boxes,ScanLine, BookOpen, CalendarDays, CircleDot, Swords, Monitor, Clapperboard, History } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { dateText, ddi, upcomingOn, useToday } from '../../app/dates'
@@ -102,7 +103,11 @@ function Overview() {
         <a href={href('home','os')}><i aria-hidden="true" className="doorPhoto doorPhoto-os"/><ScanLine aria-hidden/><span>WAV OS</span><small>WORKSPACE</small></a>
       </nav>
     </section>
-    <nav className="access17 wrap"><a href="#/home/desk">MY WAV DESKTOP</a><a href="#/home/replay">STAGE REPLAY</a><a href="#/home/day">TIMELINE</a></nav>
+    <nav className="access17 wrap home-links" aria-label={L('WAV 바로가기','WAV shortcuts','WAV ショートカット')}>
+      <a href={href('home','desk')}><Monitor aria-hidden/>MY WAV DESKTOP</a>
+      <a href={href('home','replay')}><Clapperboard aria-hidden/>STAGE REPLAY</a>
+      <a href={href('home','day')}><History aria-hidden/>TIMELINE</a>
+    </nav>
     <Suspense fallback={null}><Cover/></Suspense>
     <details className="inside24" open={expanded} onToggle={e=>expand(e.currentTarget.open)}>
       <summary className="wrap">{t('전체 메뉴')}</summary>
