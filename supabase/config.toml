@@ -4,3 +4,5 @@ verify_jwt = false
 [functions.objekt-sync]
 verify_jwt = false
 
+[functions.objekt-wallet]
+verify_jwt = false

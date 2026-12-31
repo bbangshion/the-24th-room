@@ -7,3 +7,22 @@
 .multi-options{display:grid;max-height:243px;overflow:auto}
 .multi-options label{display:flex;align-items:center;gap:8px;min-height:34px;white-space:nowrap;padding:4px 2px;font-size:.82rem}
 
+
+/* The verified grid and the manual catalogue share the same search and grid. */
+#verified184{scroll-margin-top:26px}
+.source184{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;margin:16px 0}
+.source184 button{min-height:44px;color:var(--muted);font-weight:550;font-size:13px;border:1px solid transparent;border-radius:var(--control);line-height:1.45;padding:6px;overflow-wrap:anywhere}
+.source184 button[aria-pressed=true]{border-color:var(--line-strong);color:var(--accent);background:var(--ground)}
+.source184 button:hover,.source184 button:focus-visible{color:var(--accent)}
+.held184{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 20px;margin:0 0 18px;padding:clamp(14px,2vw,24px);border:1px solid var(--line);border-radius:var(--frame);background:var(--panel);overflow-wrap:anywhere}
+.held184>div{display:grid;gap:4px;min-width:0}
+.held184>div:first-child{flex:1 1 120px}
+.held184>div:nth-child(2){text-align:right;margin-inline-start:auto}
+.held184 :is(h2,strong){font:600 clamp(19px,2.1vw,28px)/1.25 var(--sans);letter-spacing:-.02em;margin:0;font-variant-numeric:tabular-nums}
+.held184 small{font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--accent)}
+.held184 :is(time,span,p){font-size:12px;line-height:1.5;color:var(--muted);font-variant-numeric:tabular-nums}
+.held184 p{flex-basis:100%;margin:0;border-top:1px solid var(--line);padding-top:10px}
+.copy184{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;min-width:0;margin-top:8px;border-top:1px solid var(--line);padding-top:10px;font-size:13px;font-variant-numeric:tabular-nums;line-height:1.55;overflow-wrap:anywhere}
+.copy184 b{color:var(--accent);font-weight:570}
+.copy184 span{overflow:auto;max-height:5em}
+.copy184 small{font-size:11px;color:var(--muted);flex-basis:100%;max-height:4.8em;overflow:auto}

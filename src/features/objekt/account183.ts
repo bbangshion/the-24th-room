@@ -72,9 +72,15 @@ export function names183(data:unknown,ids:string[]){
  for(const t of reject)result.delete(t)
  return result
 }
+// A new feed gives us a new array. Reuse its catalogue while ownership batches arrive.
+const editions184=new WeakMap<Objekt[],Map<string,Objekt>>()
 export function match183(items:Objekt[],ids:string[],names:CardNames183){
- const index=new Map<string,Objekt>()
- for(const c of items)if(editionKey(c.id)===key(c.title))index.set(editionKey(c.id),c)
+ let index=editions184.get(items)
+ if(!index){
+  index=new Map<string,Objekt>()
+  for(const c of items)if(editionKey(c.id)===key(c.title))index.set(editionKey(c.id),c)
+  editions184.set(items,index)
+ }
  const rows=new Map<string,{item:Objekt;tokens:string[]}>(),unmatched:string[]=[]
  let other=0
  for(const t of new Set(ids)){
