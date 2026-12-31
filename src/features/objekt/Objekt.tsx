@@ -1,3 +1,4 @@
+import {Linked185,link185,current185,useActive185,ready185} from './linked185'
 import type {Snapshot184} from './Cosmo183'
 import {kstTimestamp} from '../../app/dates'
 import './filters183.css'
@@ -24,6 +25,8 @@ import type { MemberId, Objekt as Item } from '../../data/model'
 import { searchText,recordIndex,sortedOptions } from '../../data/search'
 
 import '../trade/ledger181.css'
+const Prices185=lazy(()=>import('./Prices185'))
+const Desk185=lazy(()=>import('./Desk185'))
 const Cosmo183=lazy(()=>import('./Cosmo183'))
 const Planner182=lazy(()=>import('./Planner182'))
 const Progress181=lazy(()=>import('./Progress181'))
@@ -48,6 +51,8 @@ function Catalogue({mode,param,snapshot,publish}:{mode:string;param:URLSearchPar
   const [manual,showManual]=useState(false)
   const [wallet,showWallet]=useState(param.get('wallet')==='1')
   const [opened,activate]=useState(wallet)
+  const [prices,quote]=useState(false)
+  const active=useActive185()
   const [goal,plan]=useState(false)
   const [drops,showDrops]=useState(false)
   const [stats,showStats]=useState(false),[address,showAddress]=useState(false)
@@ -77,6 +82,7 @@ function Catalogue({mode,param,snapshot,publish}:{mode:string;param:URLSearchPar
   },[objekts])
   const result=mode!=='wish'?snapshot:undefined
   const live=!!result&&!manual
+  const missing=live&&ready185(result)&&(filters.stock==='missing'||filters.stock==='want')
   const shelf=useMemo(()=>{
     const cards=new Map<string,{ids:string[];numbers:string[];date:number}>()
     const owned:Record<string,string>={},copies:Record<string,number>={}
@@ -103,13 +109,13 @@ function Catalogue({mode,param,snapshot,publish}:{mode:string;param:URLSearchPar
     const data=live?{...wav,owned:shelf.owned,copies:shelf.copies}:wav
     const displayed=objekts.filter((row,i)=>{
       const verified=live?shelf.cards.get(row.id):undefined
-      if(live?!verified:mode!=='catalog'&&!(mode==='owned'?wav.owned:wav.wish)[row.id])return false
+      if(live?!verified&&!missing:mode!=='catalog'&&!(mode==='owned'?wav.owned:wav.wish)[row.id])return false
       if(!live&&recentKeys&&!recentKeys.has(row.id)||!matchesCard(row,filters,data))return false
       if(season.length&&!season.includes(row.season)||classes.length&&!classes.includes(row.klass)||
         member.length&&!member.some(id=>row.members.includes(id as MemberId)))return false
       return tokens.every(word=>keys![i].includes(word)||!!verified&&[...verified.ids,...verified.numbers].some(n=>n.includes(word)))
     })
-    if(live&&sort!=='serial')displayed.sort((a,b)=>(sort==='oldest'?1:-1)*(shelf.cards.get(a.id)!.date-shelf.cards.get(b.id)!.date))
+    if(live&&!missing&&sort!=='serial')displayed.sort((a,b)=>(sort==='oldest'?1:-1)*(shelf.cards.get(a.id)!.date-shelf.cards.get(b.id)!.date))
     else if(sort==='serial') displayed.sort((a,b)=>serialOrder.compare(a.serial,b.serial) || a.id.localeCompare(b.id))
     else if(sort==='oldest') displayed.sort((a,b)=>a.date&&b.date?a.date.localeCompare(b.date):a.date?-1:b.date?1:0)
     return displayed
@@ -131,10 +137,15 @@ function Catalogue({mode,param,snapshot,publish}:{mode:string;param:URLSearchPar
   return <section className="catalog17"><div className="controls17">
     <div className="collection-progress"><div className="progress-block"><label htmlFor="owned-progress">{(result?L('직접 등록한 소장률','Manual progress','手動登録の収集率'):t('내 소장률'))+ ' '}<strong>{percent.toLocaleString('ko-KR',{maximumFractionDigits:2})}%</strong></label><progress id="owned-progress" value={owned} max={Math.max(1,objekts.length)}/></div><span>{formatted(owned)} / {formatted(objekts.length)}{t('점')}{feed.status==='fallback'?' '+t(' · 기본 도감'):''}</span></div>
     {mode!=='wish'&&<details className="cosmo183" open={wallet} onToggle={e=>{showWallet(e.currentTarget.open);if(e.currentTarget.open)activate(true)}}>
-      <summary>{L('닉네임으로 내 옵젝 보기','My Objekts by nickname','ニックネームで所持Objektを見る')}</summary>
+      <summary>{L('COSMO 닉네임으로 옵젝 보기','My Objekts by nickname','ニックネームで所持Objektを見る')}</summary>
       {opened&&<Suspense fallback={<progress/>}><Cosmo183 items={objekts} open={setFocus} initial={result} publish={publish} viewList={viewList}/></Suspense>}
     </details>}
-    {mode==='catalog'&&<details className="fold181" ref={controls} onToggle={e=>showStats(e.currentTarget.open)}>
+    {active&&<Linked185/>}
+    <details className="priceFinder185 foldPrice185" onToggle={e=>quote(e.currentTarget.open)}>
+      <summary>{L('관심 카드와 판매 등록가','Watchlist and asking prices','登録カードと出品価格')}</summary>
+      {prices&&<Suspense fallback={<progress/>}><Prices185 items={objekts}/></Suspense>}
+    </details>
+    {(mode==='catalog'||mode==='owned'&&active)&&<details className="fold181" ref={controls} onToggle={e=>showStats(e.currentTarget.open)}>
      <summary>{L('멤버와 시즌, 클래스별 수집률','Progress by member, season & class','メンバー・シーズン・クラス別の収集率')}</summary>
      {stats&&<Suspense fallback={<progress/>}><Progress181 items={objekts} partial={feed.status==='fallback'} apply={(axis,key,stock)=>{
        setQ('');setSeason(axis==='season'?[key]:[]);setClasses(axis==='klass'?[key]:[]);setMember(axis==='member'?[key]:[])
@@ -157,7 +168,7 @@ function Catalogue({mode,param,snapshot,publish}:{mode:string;param:URLSearchPar
     </details>}
     {result&&<div className="source184" role="group" aria-label={L('목록 선택','Collection view','一覧を選択')}>
       <button type="button" aria-pressed={live} onClick={viewList}>{L('내 지갑','Wallet','ウォレット')} {waiting?'':formatted(shelf.total)}</button>
-      <button type="button" aria-pressed={!live} onClick={()=>showManual(true)}>{mode==='owned'?L('직접 등록','Manual','手動登録'):L('전체 도감','Catalog','全図鑑')}</button>
+      <button type="button" aria-pressed={!live} onClick={()=>{link185();showManual(true)}}>{mode==='owned'?L('직접 등록','Manual','手動登録'):L('전체 도감','Catalog','全図鑑')}</button>
     </div>}
     {!live&&edition&&<Arrivals set={edition} active={onlyNew} toggle={()=>limitToNew(!onlyNew)}/>}
     <div className="filters objekt-filter"><TextSearch label={t('Objekt 검색')} value={q} onChange={setQ} placeholder={live?L('멤버, 카드 번호, 시리얼, Token ID','Member, card, serial or token ID','メンバー、番号、シリアル、トークンID'):t('시즌, 멤버, 카드 번호')}/>
@@ -184,12 +195,13 @@ function Catalogue({mode,param,snapshot,publish}:{mode:string;param:URLSearchPar
       {result.source==='file'&&<p>{L('카드 정보는 불러온 목록에서 가져왔고 보유 여부는 Base에서 확인했어요','Details come from your file. Ownership was checked on Base.','カード情報は読込ファイル、所持情報はBaseで確認しています')}</p>}
       {!waiting&&(result.verified<result.view.account.total||result.bag.unmatched.length>0)&&<p>{L('보유와 사진을 확인한 카드부터 보여요','Showing verified matches so far','確認できたカードから表示します')}</p>}
     </header>}
+    {live&&result&&<Suspense fallback={null}><Desk185 key={result.view.account.owner+'-'+result.view.account.block} snap={result} open={setFocus} items={objekts}/></Suspense>}
     <FeedNote fallback={feed.status==='fallback'}/>{pending?<p role="status" className="result-count">{t('기록을 불러오는 중')}</p>:<>{!waiting&&<p className="result-count" aria-live="polite">{formatted(rows.length)}{t('점')}</p>}
     {rows.length?<div className="objekt-grid" key={attempt} ref={page.section}>{page.rows.map(item=><ObjektCard key={item.id} item={item} readOnly={live} open={()=>setFocus(item)} choice={live?
       <div className="copy184">
        <b>{L('보유','Owned','所持')} × {shelf.cards.get(item.id)!.ids.length}</b>
        <span>{shelf.cards.get(item.id)!.numbers.map(n=>'#'+n).join(', ')}</span>
-       <small>{shelf.cards.get(item.id)!.ids.map(n=>'ID '+n).join(', ')}</small>
+       <small>{shelf.cards.get(item.id)!.ids.map(n=>'ID\u00a0'+n).join(', ')}</small>
       </div>:selecting?<button className="recButton pickCard" aria-pressed={picked.includes(item.id)} disabled={!picked.includes(item.id)&&(wav.owned[item.id]?give:want).length>=24} onClick={()=>pick(list=>list.includes(item.id)?list.filter(k=>k!==item.id):[...list,item.id])}>{picked.includes(item.id)?'✓ ':'＋ '}{wav.owned[item.id]?L('보유','Have','所持'):L('구함','Want','希望')}</button>:null}/>)}</div>:
       <Empty action={!live&&mode!=='catalog'?<a className="text-link" href={href('objekt','catalog')}>{t('도감 열기')}</a>:undefined}>{waiting?L('보유 정보와 도감이 일치하는 카드부터 여기에 보여요','Cards appear here as ownership and editions are matched','所持と図鑑の一致を確認できたカードからここに表示します'):live&&!shelf.total?L('아직 도감과 연결된 tripleS 카드가 없어요','No matching tripleS editions yet','一致したtripleSカードはまだありません'):mode==='catalog'?t('검색 조건에 맞는 카드가 없어요'):mode==='owned'?t('조건에 맞는 소장 카드가 없어요'):t('조건에 맞는 위시 카드가 없어요')}</Empty>}
     <Pagination page={page.page} size={page.size} total={rows.length} change={page.move}/></>}
@@ -199,7 +211,7 @@ function Catalogue({mode,param,snapshot,publish}:{mode:string;param:URLSearchPar
 const Binder=lazy(()=>import('./Binder'))
 const WorldCup=lazy(()=>import('./WorldCup'))
 export default function Objekt({route}:{route:IntranetRoute}) {
-  const [snapshot,publish]=useState<Snapshot184>()
+  const [snapshot,publish]=useState<Snapshot184|undefined>(current185)
   useEffect(()=>{
     const forget=(e:StorageEvent)=>{if(!e.key||e.key==='wav.device.objekt.alias.183')publish(undefined)}
     window.addEventListener('storage',forget)

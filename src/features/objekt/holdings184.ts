@@ -5,7 +5,7 @@ import {hex181,objektAddress} from '../live/base181.ts'
 import {validOwner,type Account181} from '../trade/proof181.ts'
 import {token182} from '../trade/wallet182.ts'
 
-export type Copy184={id:string;slug?:string;serial?:number;received?:number}
+export type Copy184={id:string;slug?:string;serial?:number;received?:number;transferable?:boolean;mint?:number}
 type Cursor={id:string;receivedAt:string}
 type Page={copies:Copy184[];next?:Cursor}
 export const public184='https://objekt.top/api/v1/objekts/owned-by/'
@@ -37,6 +37,8 @@ export function page184(data:unknown,owner:string,fromFile=false):Page{
       if(typeof row.serial==='number'&&Number.isSafeInteger(row.serial)&&row.serial>0)item.serial=row.serial
     }else if(artist&&artist!=='triples')item.slug='other'
     if(typeof row.receivedAt==='string'&&row.receivedAt.length<=40&&Number.isFinite(Date.parse(row.receivedAt)))item.received=Date.parse(row.receivedAt)
+    if(!fromFile&&typeof row.transferable==='boolean')item.transferable=row.transferable
+    if(!fromFile&&typeof row.mintedAt==='string'&&row.mintedAt.length<=40&&Number.isFinite(Date.parse(row.mintedAt)))item.mint=Date.parse(row.mintedAt)
     copies.push(item)
   }
   return {copies,next}
@@ -48,20 +50,32 @@ export function unique184(input:Copy184[]){
     const old=rows.get(x.id)
     if(!old)rows.set(x.id,x)
     else if(old.slug!==x.slug||old.serial!==x.serial)rows.set(x.id,{id:x.id})
+    else if(old.transferable!==x.transferable)rows.set(x.id,{...old,transferable:false})
   }
   return [...rows.values()]
 }
 
-export async function candidates184(origin:unknown,owner:string,signal:AbortSignal){
+export async function request185(origin:unknown,body:object,signal:AbortSignal,max=100000){
+  if(!supabaseOrigin(origin)||signal.aborted)throw Error('service')
+  const response=await fetch(new URL('/functions/v1/objekt-wallet',origin),{
+    method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),
+    signal,credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer'
+  })
+  if(response.status===429){await response.body?.cancel();throw Error('slow')}
+  const data=await pulseJson(response,max)
+  if(!dict(data)||signal.aborted)throw Error('service')
+  return data
+}
+export async function candidates184(origin:unknown,owner:string,signal:AbortSignal,at?:string){
   if(!validOwner(owner)||!supabaseOrigin(origin))throw Error('Wallet service unavailable')
   const seen=new Set<string>(),rows:Copy184[]=[]
   let cursor:Cursor|undefined
   do{
-    const response=await fetch(new URL('/functions/v1/objekt-wallet',origin),{
-      method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({address:owner,cursor}),
-      signal,credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer'
-    })
-    const page=page184(await pulseJson(response,3600000),owner)
+    const response=await request185(origin,{address:owner,cursor,at},signal,5200000)
+    if(response.at!==at)throw Error('time')
+    const page=page184(response,owner)
+    if(at&&Array.isArray(response.objekts)&&(page.copies.length!==response.objekts.length||
+      page.copies.some(r=>r.received!=null&&r.received>Date.parse(at))))throw Error('history')
     rows.push(...page.copies)
     cursor=page.next
     if(rows.length>25000||cursor&&(seen.has(cursor.id)||seen.size>=20))throw Error('Incomplete wallet list')

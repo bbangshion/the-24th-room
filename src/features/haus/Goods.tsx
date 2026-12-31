@@ -1,3 +1,4 @@
+import {Linked185,useStock185} from '../objekt/linked185'
 import { wording } from '../../i18n/wording.js'
 import { useState, useRef, useMemo, type CSSProperties } from 'react'
 import { ChevronLeft, ChevronRight, RotateCw, Ticket } from 'lucide-react'
@@ -150,7 +151,7 @@ function Album({ open, play }: { open: Open; play: Play }) {
 
 function Binder() {
   const d = useHaus(),
-    wav = useWav()
+    wav = useStock185(true)
   const { objekts } = useFeed('archive').value
   const [page, setPage] = useState(0),
     [chosen, pick] = useState(-1),
@@ -347,6 +348,7 @@ function Binder() {
           <ChevronRight size={20} />
         </button>
       </div>
+      <Linked185 union/>
       <p className="hgHelp">
         {!ids.length
           ? '이 멤버의 카드가 없어요'

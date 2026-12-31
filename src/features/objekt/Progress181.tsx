@@ -1,6 +1,6 @@
 import {useMemo,useState} from 'react'
 import type {Objekt,MemberId} from '../../data/model'
-import {useWav} from '../../app/wavState'
+import {useStock185 as useWav} from './linked185'
 import {nameFor} from '../../i18n/records'
 import {L,num} from '../os/common'
 import {progress181,type Axis181} from './totals181'

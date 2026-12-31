@@ -4,7 +4,7 @@ import { Download, Link } from 'lucide-react'
 import { lazy, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useToday } from '../../app/dates'
 import { saveFile } from '../../app/export'
-import { useWav } from '../../app/wavState'
+import {Linked185,useStock185} from '../objekt/linked185'
 import { workerTask } from '../../app/workerTask'
 import { Select, SectionTitle, TextLink } from '../../components/ui'
 import { asset, media, useFeed } from '../../data/DataSyncService'
@@ -45,7 +45,7 @@ async function printCard(draft:TradeDraft, signal:AbortSignal) {
 
 export default function TradeCard({fromCatalog=false}:{fromCatalog?:boolean}={}) {
   const [draft]=useState(()=>fromCatalog?loadDraft():{owned:[],wish:[]})
-  const { owned,wish,theme,copies }=useWav()
+  const { owned,wish,theme,copies }=useStock185()
   const archive=useFeed('archive')
   const locale=useLocale(), today=useToday()
   const [picked,setPicked]=useState<Record<Group,string[]>>(draft)
@@ -124,6 +124,7 @@ export default function TradeCard({fromCatalog=false}:{fromCatalog?:boolean}={})
   }
   return <section className="trade-studio" aria-label={t('Objekt 교환표')}>
     <SectionTitle tag="TRADE CARD" title={t('Objekt 교환표')}/>
+    <Linked185/>
     {fromCatalog&&<p className="feed-note">{L('도감에서 만든 임시 교환표라 소장과 위시에는 영향이 없어요','Temporary picks from the catalog Collection and wishes are unchanged','図鑑からの一時選択です。所持・希望は変更されません')}</p>}
     <button className="button outline" disabled={!!job} onClick={()=>{
       setPicked({owned:inventory.owned.filter(id=>(copies?.[id]||1)>1).slice(0,maxTradeGroup),wish:inventory.wish.filter(id=>!owned[id]).slice(0,maxTradeGroup)})

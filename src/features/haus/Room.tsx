@@ -1,3 +1,4 @@
+import {Linked185,useStock185} from '../objekt/linked185'
 import {L} from '../os/common'
 import { wording } from '../../i18n/wording.js'
 import { SignedPair } from './SignedPair'
@@ -250,7 +251,7 @@ export function PhotoWall({ play }: { play: Play }) {
 export function RoomPanel({ panel, q, play }: { panel: string; q: URLSearchParams; play: Play }) {
   const d = useHaus(),
     e = useEntry(),
-    wav = useWav()
+    wav = useStock185(true)
   const { objekts } = useFeed('archive').value
   const [pick, setPick] = useState(q.get('objekt') || Object.keys(wav.owned)[0] || ''),
     [query, search] = useState('')
@@ -276,6 +277,7 @@ export function RoomPanel({ panel, q, play }: { panel: string; q: URLSearchParam
   if (panel === 'frames')
     return (
       <>
+        <Linked185 union/>
         <input
           aria-label="Objekt 검색"
           placeholder="카드명 또는 번호"

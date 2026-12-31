@@ -1,7 +1,7 @@
 import { wording } from '../../i18n/wording.js'
 import {cardPhoto} from '../wav70/images'
 import {useMemo,useState,useRef} from 'react'
-import {useWav} from '../../app/wavState'
+import {Linked185,useStock185} from './linked185'
 import {href} from '../../app/routes'
 import {useFeed} from '../../data/DataSyncService'
 import type {Objekt} from '../../data/model'
@@ -47,7 +47,7 @@ async function poster(title:string,no:number,rows:(Objekt|undefined)[]){
  return failed
 }
 export default function Binder(){
- const feed=useFeed('archive'),{owned}=useWav()
+ const feed=useFeed('archive'),{owned}=useStock185(true)
  const origin=useRef<[number,number]|undefined>(undefined)
  const [reverse,turn]=useState(false)
  const [book,set]=useState(restore),[page,go]=useState(0),[slot,pick]=useState(-1),[query,search]=useState(''),[limit,more]=useState(24)
@@ -70,7 +70,7 @@ export default function Binder(){
   }catch{say(L('이미지를 저장할 수 없어요','Export failed','保存できませんでした'))}finally{wait(false)}
  }
  return <section className="binder30">
- <div className="album30">
+ <div className="album30"><Linked185 union/>
  <header><span>WAV COLLECTION</span><span>{String(page+1).padStart(2,'0')} / {book.length}</span></header>
  <input maxLength={36} aria-label={L('페이지 제목','Page title','ページ名')} placeholder={label} value={current.title} onChange={e=>update({title:e.target.value})}/>
  <div className="pockets30" data-reverse={reverse} key={page}

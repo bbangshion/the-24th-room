@@ -11,8 +11,11 @@ import {token182} from '../trade/wallet182'
 import {time181,objektAddress} from '../live/base181'
 import {useLiveArchive} from '../live/useLiveArchive'
 import {balance183,labels183,match183,name183,nick183,profiles183,saved183,scan183,token183,tokens183,type Alias183,type CardNames183,type View183} from './account183'
-import {asset} from '../../data/DataSyncService'
-import {supabaseOrigin} from '../../data/archiveLive'
+import {clean185,lookup185,nickname185,recent185,type Profile185} from './collector185'
+import {origin185} from './origin185'
+import {link185} from './linked185'
+import {useLocal} from '../os/common'
+import './identity185.css'
 import {candidates184,confirm184,maxFile184,page184,public184,type Copy184} from './holdings184'
 import './cosmo183.css'
 
@@ -21,16 +24,20 @@ function load(){
 }
 const short=(s:string)=>s.slice(0,6)+'…'+s.slice(-4)
 const stamp=(at:number)=>kstTimestamp(new Date(at).toISOString())
-export type Snapshot184={bag:ReturnType<typeof match183>;verified:number;name:string;view:View183;copies:Map<string,Copy184>;names:CardNames183;source:'file'|'index'|'history'}
+export type Snapshot184={profile?:Profile185;bag:ReturnType<typeof match183>;verified:number;name:string;view:View183;copies:Map<string,Copy184>;names:CardNames183;source:'file'|'index'|'history'}
 type Props={items:Objekt[];open:(item:Objekt)=>void;initial?:Snapshot184;publish:(snap?:Snapshot184)=>void;viewList:()=>void}
 export default function Cosmo183({items,open,initial,publish,viewList}:Props){
  const [aliases,setAliases]=useState(load)
- const [name,type]=useState(initial?.name||''),[address,input]=useState(''),[error,fail]=useState(''),[unsaved,warn]=useState(false)
+ const [profile,identify]=useState<Profile185|undefined>(initial?.profile)
+ const [query,search]=useState(initial?.profile?.nickname||'')
+ const [history,remember,lost]=useLocal<unknown>('recent.cosmo.185',[])
+ const recent=recent185(history)
+ const [name,type]=useState(initial?.profile?'':initial?.name||''),[address,input]=useState(''),[error,fail]=useState(''),[unsaved,warn]=useState(false)
  const [value,show]=useState<View183|undefined>(initial?.view),[pending,wait]=useState(false),[remove,confirm]=useState(false)
  const [token,enter]=useState(''),[raw,paste]=useState('')
  const [copies,details]=useState(()=>initial?.copies??new Map<string,Copy184>())
  const [source,via]=useState<Snapshot184['source']>(initial?.source??'history')
- const [phase,step]=useState<'balance'|'index'|'verify'|'history'>('balance')
+ const [phase,step]=useState<'lookup'|'balance'|'index'|'verify'|'history'>('balance')
  const [progress,advance]=useState([0,0])
  const [names,setNames]=useState<CardNames183>(()=>initial?.names??new Map()),[attempt,retry]=useState(0)
  const [reading,fetching]=useState(false)
@@ -38,14 +45,14 @@ export default function Cosmo183({items,open,initial,publish,viewList}:Props){
  const origin=feed?.kind==='objekt'&&feed.pulseBase||import.meta.env.VITE_WAV_URL
  const wav=useWav()
  const saved=aliases.find(x=>nick183(x.name)===nick183(name))
- const who=saved?.address||address.trim().toLowerCase()
+ const who=profile?.address||saved?.address||address.trim().toLowerCase()
  const ref=useRef<AbortController|null>(null)
  const ids=useMemo(()=>value?tokens183(value):[],[value])
  const bag=useMemo(()=>match183(items,ids,names),[items,ids,names])
  useEffect(()=>{
-  if(value&&value.account.owner===who)publish({view:value,name,copies,names,source,bag,verified:ids.length})
+  if(value&&value.account.owner===who)publish({view:value,profile,name:profile?.nickname||name,copies,names,source,bag,verified:ids.length})
   else publish(undefined)
- },[value,names,name,copies,source,who,publish,bag,ids.length])
+ },[value,names,name,profile,copies,source,who,publish,bag,ids.length])
  const list=ids.filter(t=>!names.has(t)).slice(0,12).join(',')
  const batch=useRef('')
  useEffect(()=>{
@@ -62,10 +69,10 @@ export default function Cosmo183({items,open,initial,publish,viewList}:Props){
  },[origin,list,pending,attempt])
  function clear(keepAddress=false){
   ref.current?.abort();ref.current=null;wait(false);fetching(false);show(undefined);confirm(false)
-  fail('');enter('');if(!keepAddress)input('');paste('');details(new Map());advance([0,0]);via('history');setNames(new Map());batch.current=''
+  identify(undefined);link185();fail('');enter('');if(!keepAddress)input('');paste('');details(new Map());advance([0,0]);via('history');setNames(new Map());batch.current=''
  }
  useEffect(()=>{
-  const sync=(e:StorageEvent)=>{if(!e.key||e.key===saved183){clear();setAliases(load());type('')}}
+  const sync=(e:StorageEvent)=>{if(!e.key||e.key===saved183){clear();setAliases(load());type('');search('')}}
   window.addEventListener('storage',sync)
   return ()=>{ref.current?.abort();ref.current=null;window.removeEventListener('storage',sync)}
  },[])
@@ -73,9 +80,14 @@ export default function Cosmo183({items,open,initial,publish,viewList}:Props){
   setAliases(list)
   try{if(!list.length)localStorage.removeItem(saved183);else localStorage.setItem(saved183,JSON.stringify(list));warn(false)}catch{warn(true)}
  }
- async function check(action:'refresh'|'past'|'single'|'file',provided?:Alias183,file?:File){
+ async function check(action:'refresh'|'past'|'single'|'file',provided?:Alias183,file?:File,lookup?:string){
   if(ref.current)return
-  const owner=provided?.address||who
+  let owner=provided?.address||who
+  let base:unknown=origin
+  const remote=!!lookup||(!provided&&!!profile)
+  if(lookup){
+    clear();type('');search(clean185(lookup))
+  }
   const ctl=ref.current=new AbortController()
   const refresh=action==='refresh'||action==='file'
   const timer=setTimeout(()=>ctl.abort(),refresh?135000:42000)
@@ -84,7 +96,23 @@ export default function Cosmo183({items,open,initial,publish,viewList}:Props){
   let next=refresh?undefined:value
   try{
    if(refresh){
-    if(!validOwner(owner)||!name183(provided?.name||name))throw Error()
+    if(lookup){
+     step('lookup')
+     try{
+      const service=await origin185(ctl.signal,origin)
+      base=service
+      const found=await lookup185(service,lookup,ctl.signal)
+      if(!good())return
+      owner=found.address
+      identify(found);search(found.nickname)
+      remember(recent185(history,found.nickname))
+      step('balance')
+     }catch(e){
+      if(good())fail(e instanceof Error&&['absent','ambiguous','slow'].includes(e.message)?e.message:'lookup')
+      return
+     }
+    }
+    if(!validOwner(owner)||(!remote&&!name183(provided?.name||name)))throw Error()
     let imported:Copy184[]|undefined
     if(action==='file'){
      try{
@@ -96,10 +124,10 @@ export default function Cosmo183({items,open,initial,publish,viewList}:Props){
      if(!good())return
      paste('')
     }
-    show(undefined);setNames(new Map());details(new Map());enter('');via('history');batch.current=''
+    link185();show(undefined);setNames(new Map());details(new Map());enter('');via('history');batch.current=''
     next=await balance183(owner,ctl.signal)
     if(!good())return
-    if(!provided&&!saved&&aliases.length<8){store([...aliases,{name:name.trim(),address:owner}]);input('')}
+    if(!remote&&!provided&&!saved&&aliases.length<8){store([...aliases,{name:name.trim(),address:owner}]);input('')}
     show(next)
     if(!next.account.total)return
     step('index')
@@ -107,11 +135,7 @@ export default function Cosmo183({items,open,initial,publish,viewList}:Props){
     let rows=imported
     if(!rows){
      try{
-      let base:unknown=origin
-      if(!supabaseOrigin(base)){
-       const manifest=await fetch(asset('data/archive-os/current.json'),{signal:ctl.signal,credentials:'omit',cache:'no-store'})
-       if(manifest.ok)base=(await manifest.json())?.pulseBase
-      }
+      base=await origin185(ctl.signal,base)
       if(!good())return
       rows=await candidates184(base,owner,ctl.signal)
      }catch{if(!good())return}
@@ -155,6 +179,10 @@ export default function Cosmo183({items,open,initial,publish,viewList}:Props){
  const count=num(bag.cards.reduce((s,c)=>s+c.tokens.length,0))
  const full=!saved&&aliases.length>=8
  const notes:Record<string,string>={
+  absent:L('일치하는 계정이 없어요\nCOSMO 앱에 표시된 닉네임을 확인해 주세요','No exact match. Check your name in COSMO','一致する名前がありません。COSMOのニックネームを確認してください'),
+  ambiguous:L('계정을 구분하기 어려워요 공개 주소로 확인해 주세요','This name is ambiguous. Use a public address','同名のため公開アドレスをご利用ください'),
+  slow:L('조회가 몰리고 있어요 잠시 후 다시 확인해 주세요','Too many lookups. Please try again later','時間をおいて再試行してください'),
+  lookup:L('닉네임 검색이 안 되면 저장한 지갑이나 공개 주소로 확인해 주세요','Search unavailable. Try a saved wallet or a public address','検索できません。保存済みのウォレットか公開アドレスをお試しください'),
   index:L('목록을 연결하지 못해 최근 기록만 확인했어요','Only recent activity was available','最近の履歴だけ確認できました'),
   format:L('공개 목록에서 받은 JSON을 확인해 주세요','Choose the JSON from the public list','公開リストのJSONを確認してください'),
   wrong:L('이 목록에서 현재 지갑의 카드를 찾지 못했어요','No cards from the list were verified in this wallet','このリストに所持中のカードが見つかりません'),
@@ -165,10 +193,26 @@ export default function Cosmo183({items,open,initial,publish,viewList}:Props){
   other:L('확인한 시각에는 이 지갑에 없던 카드예요','This wallet did not hold that card at the checked time','確認時点では別のウォレットにあるカードです')
  }
  return <div className="ledger181 wallet183">
-  {!saved&&<p>{L('처음에만 닉네임과 공개 지갑 주소를 같이 적어 주세요','Save a nickname and a public wallet address on this device once','最初にニックネームと公開アドレスをこの端末に保存してください')}</p>}
+  <div className="identity185">
+   <form onSubmit={e=>{e.preventDefault();if(nickname185(query)&&!pending)void check('refresh',undefined,undefined,query)}}>
+     <label>{L('COSMO 닉네임','COSMO nickname','COSMOのニックネーム')}
+      <input type="text" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} value={query} maxLength={51} placeholder={L('COSMO에서 쓰는 이름','Name in COSMO','COSMOで使う名前')} onChange={e=>search(e.target.value)} disabled={pending}/>
+     </label>
+     <button type="submit" disabled={!nickname185(query)||pending}>{L('조회','Look up','検索')}</button>
+   </form>
+   <small>{L('검색한 이름은 이 기기에 최근 6개까지 남아요','This device remembers your last six searches','この端末に履歴を6件まで保存します')}</small>
+   {!!recent.length&&<><div className="recents185"><span>{L('최근 검색','Recent searches','最近の検索')}</span>
+    <button type="button" onClick={()=>remember([])}>{L('기록 지우기','Clear history','履歴を消去')}</button></div>
+    <div className="people185">{recent.map(n=><button key={n} aria-pressed={n===profile?.nickname} onClick={()=>void check('refresh',undefined,undefined,n)}>{n}</button>)}</div></>}
+   {lost&&<small role="alert">{storageWarning()}</small>}
+  </div>
+  {!!aliases.length&&<div className="savedTitle185">{L('저장한 지갑','Saved wallets','保存済みのウォレット')}</div>}
   {!!aliases.length&&<div className="aliases183">{aliases.map(a=>
-   <button type="button" key={a.name} aria-pressed={saved===a} onClick={()=>{clear();type(a.name);void check('refresh',a)}}>{a.name}</button>)}</div>}
-  <form onSubmit={e=>{e.preventDefault();if(!pending&&name183(name)&&validOwner(who)&&!full)void check('refresh')}}>
+   <button type="button" key={a.name} aria-pressed={!profile&&saved===a} onClick={()=>{clear();search('');type(a.name);void check('refresh',a)}}>{a.name}</button>)}</div>}
+  <details className="direct185">
+  <summary>{L('공개 주소로 보기','Use a public address','公開アドレスを使う')}</summary>
+  {!saved&&<p>{L('처음에만 닉네임과 공개 지갑 주소를 같이 적어 주세요','Save a nickname and a public wallet address on this device once','最初にニックネームと公開アドレスをこの端末に保存してください')}</p>}
+  <form onSubmit={e=>{e.preventDefault();if(!pending&&!profile&&name183(name)&&validOwner(who)&&!full)void check('refresh')}}>
    <label>{L('이 기기에서 쓸 닉네임','Nickname on this device','端末内のニックネーム')}
    <input autoComplete="off" value={name} spellCheck={false} disabled={pending} placeholder={L('닉네임','Nickname','ニックネーム')} maxLength={33} onChange={e=>{clear(!saved);type(e.target.value)}}/></label>
    {saved?<div className="saved183"><span>{short(who)}</span><button type="button" disabled={pending} onClick={()=>{
@@ -181,13 +225,19 @@ export default function Cosmo183({items,open,initial,publish,viewList}:Props){
    {full&&<small>{L('저장한 닉네임 8개 중 하나를 지워 주세요','Remove one of your eight saved names','保存済みの8件から1件削除してください')}</small>}
    {name&&!name183(name)&&<small>{L('닉네임은 글자와 숫자를 써서 32자 안으로 적어 주세요','Use up to 32 letters or numbers','32文字以内の英数字や文字を入力してください')}</small>}
    {!saved&&<small>{L('0x로 시작하는 42자 주소만 입력하세요','Enter only a 42-character address starting with 0x','0xで始まる42文字の公開アドレスだけを入力してください')}</small>}
-   <button className="submit183" disabled={pending||full||!name183(name)||!validOwner(who)}>
+   <button className="submit183" disabled={pending||!!profile||full||!name183(name)||!validOwner(who)}>
     {pending?L('확인 중','Checking','確認中'):saved?L('내 옵젝 보기','Show my Objekts','所持Objektを見る'):L('주소 저장하고 보기','Save and check','保存して確認')}</button>
   </form>
-  <small>{L('닉네임은 이 기기에만 남아요','Names stay on this device','名前は端末内にのみ保存します')}</small>
-  <small>{L('공개 주소로 Supabase를 거쳐 Objekt Tracker 목록을 불러오고 Base PublicNode에서 보유 여부를 확인해요','Your public address goes to Objekt Tracker via Supabase and to Base PublicNode for ownership checks','公開アドレスでSupabase経由のObjekt TrackerとBase PublicNodeの所持情報を照合します')}</small>
+  <small>{L('지갑에 붙인 별명은 이 기기에만 남아요','Wallet labels stay on this device','ウォレットの別名は端末内だけに保存します')}</small>
+  </details>
+  <small className="privacy185">{L('COSMO 닉네임과 공개 주소는 Supabase를 거쳐 Objekt Tracker에서 조회하고 보유 여부는 Base PublicNode에서 확인해요','Public search uses Objekt Tracker via Supabase. Base PublicNode checks the wallet address','Supabase経由でObjekt Trackerに名前と公開アドレスを照会し、Base PublicNodeで所持を確認します')}</small>
+  {profile&&<div className="profile185">
+    {profile.photo&&<img alt="" width="44" height="44" referrerPolicy="no-referrer" src={profile.photo} key={profile.photo} onError={e=>{e.currentTarget.hidden=true}}/>}
+    <div><strong>{profile.nickname}</strong><span>{short(profile.address)}</span></div>
+    <button type="button" onClick={()=>{clear();type('');search('')}}>{L('닫기','Close','閉じる')}</button>
+  </div>}
   {pending&&<div className="walletProgress184" role="status">
-    <span>{phase==='verify'?L('지갑과 대조하고 있어요','Checking ownership','所持を照合中'):phase==='index'?L('전체 목록을 불러오고 있어요','Loading the full list','一覧を取得中'):phase==='balance'?L('지갑을 확인하고 있어요','Checking wallet','残高を確認中'):L('기록을 확인하고 있어요','Reading transfers','履歴を確認中')}</span>
+    <span>{phase==='lookup'?L('계정을 찾고 있어요','Looking up profile','アカウントを確認中'):phase==='verify'?L('지갑과 대조하고 있어요','Checking ownership','所持を照合中'):phase==='index'?L('전체 목록을 불러오고 있어요','Loading the full list','一覧を取得中'):phase==='balance'?L('지갑을 확인하고 있어요','Checking wallet','残高を確認中'):L('기록을 확인하고 있어요','Reading transfers','履歴を確認中')}</span>
     {phase==='verify'&&progress[1]>0&&<><b>{num(progress[0])} / {num(progress[1])}</b><progress aria-label={L('조회 진행률','Lookup progress','照合の進捗')} value={progress[0]} max={progress[1]}/></>}
   </div>}
   {unsaved&&<p role="alert">{storageWarning()}</p>}

@@ -45,6 +45,7 @@ test('18.3 nickname is local, recent partial tokens stay distinct from balances 
  await page.goto('/#/objekt/owned?wallet=1')
  const box=page.locator('.wallet183')
  await clean(box)
+ await box.locator('.direct185>summary').click()
  await box.getByPlaceholder('닉네임').fill('MyWav183')
  await box.getByPlaceholder('0x…').fill('0x'+'1'.repeat(64))
  await expect(box.locator('.submit183')).toBeDisabled()
@@ -70,6 +71,7 @@ test('18.3 nickname is local, recent partial tokens stay distinct from balances 
  await page.locator('.siteSources183>summary').click()
  await expect(page.locator('.siteSources183 a[href*="basescan.org/block"]')).toHaveCount(1)
  await page.reload()
+ await box.locator('.direct185>summary').click()
  await box.getByPlaceholder('닉네임').fill('mywav183')
  await expect(box.getByPlaceholder('0x…')).toHaveCount(0)
  await box.locator('.submit183').click()
@@ -214,4 +216,96 @@ test('18.4 an unavailable index can be replaced by a public file, with proof for
  await expect(page.locator('.cards17 .objekt-card')).toHaveCount(2)
  await expect(page.locator('.cards17')).not.toContainText('ID 9999')
  await expect(page.locator('#owned-progress')).toHaveAttribute('value','0')
+})
+
+test('18.5 exact COSMO search, collection history, wallet matching and linked draft',async({page})=>{
+ const other='0x'+'8'.repeat(40)
+ const calls:Record<string,unknown>[]=[]
+ await page.clock.setFixedTime(ms+2000)
+ const manual=Object.fromEntries(JSON.parse(readFileSync('dist/data/archive.json','utf8')).objekts.slice(40,66).map(c=>[c.id,'2026-09-01']))
+ await page.addInitScript(owned=>localStorage.setItem('the-24th-room:platform:1',JSON.stringify({version:1,owned})),manual)
+ const headers={'access-control-allow-origin':'*'}
+ await page.route('**/data/archive-os/current.json',r=>r.fulfill({json:{...JSON.parse(readFileSync('dist/data/archive-os/current.json','utf8')),pulseBase:'https://abcdefghijklmnopqrst.supabase.co'}}))
+ await page.route(rpc,r=>{
+  const q=r.request().postDataJSON()
+  const result=Array.isArray(q)?q.map(v=>({jsonrpc:'2.0',id:v.id,
+    result:'0x'+'0'.repeat(24)+(Number('0x'+v.params[0].data.slice(10))>3?other:address).slice(2)})):
+    {jsonrpc:'2.0',id:1,result:q.method==='eth_getBlockByNumber'?{number:hex(block),timestamp:hex(Math.floor(ms/1000))}:word(q.params[0].data.startsWith('0x00fdd58e')?69:3)}
+  return r.fulfill({headers,json:result})
+ })
+ const card=(id:number,i:number)=>({...candidate184(id,i),transferable:true,mintedAt:'2026-12-18T09:00:00Z'})
+ await page.route(wallet184,r=>{
+  const q=r.request().postDataJSON()
+  calls.push(q)
+  const body=q.nickname?{profile:q.nickname==='None'?null:{nickname:q.nickname,address:q.nickname==='Peer'?other:address}}:
+   q.locks?{address:q.address,locked:[]}:
+   {address:q.address,at:q.at,objekts:q.at?[card(1,0),card(11,5)]:q.address===other?[card(4,2),card(5,2),card(6,1)]:[card(1,0),card(2,0),card(3,1)]}
+  return r.fulfill({headers,json:body})
+ })
+ await page.goto('/#/objekt/owned?wallet=1')
+ const input=page.locator('.identity185 input')
+ await input.fill('None')
+ await input.press('Enter')
+ await expect(page.locator('.wallet183')).toContainText('일치하는 계정')
+ await input.fill('@WAV185')
+ await page.locator('.identity185 form button').click()
+ const panel=page.locator('.cards17>.desk185')
+ await expect(page.locator('.wallet183 h4')).toContainText('3 / 3')
+ await expect(page.locator('.profile185')).toContainText('WAV185')
+ await expect(page.locator('#owned-progress')).toHaveAttribute('value','26')
+ await expect(panel).toBeVisible()
+ await panel.getByText('지난 소장',{exact:true}).click()
+ await panel.locator('input[type=date]').fill('2026-11-30')
+ await panel.getByText('그날 보기').click()
+ await expect(panel.locator('.past185 .tile185')).toHaveCount(2)
+ await panel.getByText('그때만',{exact:false}).click()
+ await expect(panel.locator('.past185 .tile185')).toHaveCount(1)
+ expect(calls.some(q=>q.at==='2026-11-30T14:59:59.999Z')).toBe(true)
+ const prior=calls.length
+ const file={savedAt:'2026-11-29T00:12:00.000Z',objekts:[card(1,0)]}
+ await panel.locator('input[type=file]').setInputFiles({name:'saved.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file))})
+ await expect(panel.locator('.past185')).toContainText('직접 불러온 파일')
+ await expect(panel.locator('.past185 .tile185')).toHaveCount(1)
+ expect(calls).toHaveLength(prior)
+ await panel.getByText('연결과 백업',{exact:true}).click()
+ await panel.getByText('이 지갑 연결',{exact:true}).click()
+ await expect(page.locator('.linked185')).toContainText('WAV185')
+ await page.locator('.controls17 .fold181').first().locator('summary').click()
+ await expect(page.locator('.fig181')).toContainText('소장 종류')
+ await page.locator('.controls17 .fold181').first().locator('summary').click()
+ await panel.getByText('소장 비교',{exact:true}).click()
+ await panel.locator('input').fill('Peer')
+ await panel.locator('form button').click()
+ await expect(panel.locator('.comparison185 .tile185')).toHaveCount(2)
+ await panel.getByText('위시 우선 자동 선택').click()
+ await expect(panel.getByText('교환표 만들기 1 / 1')).toBeVisible()
+ await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1)
+ await panel.getByText('교환표 만들기 1 / 1').click()
+ await expect(page.locator('.trade-studio .linked185')).toContainText('WAV185')
+ await expect(page.locator('.trade-picks button')).toHaveCount(1)
+ expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('the-24th-room:platform:1')!).owned)).toEqual(manual)
+ expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBeNull()
+ expect(calls.filter(q=>q.nickname)).toEqual([{nickname:'None'},{nickname:'WAV185'},{nickname:'Peer'}])
+})
+test('18.5 per-edition asking prices, periods, watchlist and empty history',async({page})=>{
+ const headers={'access-control-allow-origin':'*'}
+ const edition=JSON.parse(readFileSync('dist/data/archive.json','utf8')).objekts[0]
+ await page.route('**/data/archive-os/current.json',r=>r.fulfill({json:{...JSON.parse(readFileSync('dist/data/archive-os/current.json','utf8')),pulseBase:'https://abcdefghijklmnopqrst.supabase.co'}}))
+ await page.route(wallet184,r=>{
+  const {slug,range}=r.request().postDataJSON()
+  return r.fulfill({headers,json:{slug,range,at:'2026-12-31T04:00:00Z',current:{floorPrice:2,medianPrice:3.45,total:12,sellers:4},
+   points:range==='7d'?[]:[{date:'2026-12-28',floorUsd:2,medianUsd:4,listingCount:10},{date:'2026-12-30',floorUsd:3,medianUsd:4,listingCount:12}]}})
+ })
+ await page.goto('/#/objekt/catalog')
+ const finder=page.locator('.foldPrice185')
+ await finder.locator('summary').click()
+ await finder.locator('input[type=search]').fill(edition.id)
+ await finder.locator('.choices185 button').first().click()
+ await expect(finder.locator('.figures185')).toContainText('$3.45')
+ await expect(finder.locator('.curve185')).toContainText('2026-12-30')
+ await finder.locator('.quoteName185 button').click()
+ await expect(finder.locator('.pills185 button')).toHaveCount(1)
+ await finder.getByText('7일',{exact:true}).click()
+ await expect(finder).toContainText('기록된 가격이 없어요')
+ await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1)
 })

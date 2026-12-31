@@ -26,3 +26,9 @@
 .copy184 b{color:var(--accent);font-weight:570}
 .copy184 span{overflow:auto;max-height:5em}
 .copy184 small{font-size:11px;color:var(--muted);flex-basis:100%;max-height:4.8em;overflow:auto}
+.priceFinder185>summary{list-style:none;cursor:pointer;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:14px;line-height:1.55;font-size:13px;font-weight:560;color:var(--ink);padding:12px 0}
+.priceFinder185>summary::-webkit-details-marker{display:none}
+.priceFinder185>summary:after{content:'+';font-size:17px;color:var(--accent);font-weight:450}
+.priceFinder185[open]>summary:after{content:'−'}
+.priceFinder185[open]>summary{color:var(--accent)}
+.foldPrice185{border-bottom:1px solid var(--line)}

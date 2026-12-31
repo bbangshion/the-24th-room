@@ -1,0 +1,19 @@
+.wallet183 .identity185{container:lookup / inline-size;margin-bottom:12px}
+.wallet183 .identity185 form{grid-template-columns:minmax(0,1fr) auto;align-items:end;margin:8px 0;gap:8px}
+.identity185 form>*{min-width:0}
+.identity185 form button{min-height:45px;background:var(--accent);color:var(--ground);border:1px solid transparent;padding-inline:clamp(14px,4cqw,26px);font-weight:600}
+.identity185 form button:disabled{background:var(--panel-top);color:var(--muted);border-color:var(--line)}
+.identity185 small,.wallet183 small.privacy185{display:block;color:var(--muted);font-size:12px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+.identity185 .recents185,.wallet183 .savedTitle185{display:flex;gap:8px;align-items:center;justify-content:space-between;color:var(--muted);font-size:12px;margin:10px 0 5px}
+.identity185 .recents185 button{border:0;background:none;padding:6px 1px;color:var(--muted);font-size:12px;min-height:34px}
+.people185,.wallet183 .aliases183{display:flex;gap:6px;flex-wrap:wrap}
+.people185 button,.wallet183 .aliases183 button{min-height:39px;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.wallet183 .direct185{margin:12px 0 6px;border-block:1px solid var(--line)}
+.direct185 summary{font-size:13px;font-weight:500;color:var(--ink);padding:12px 0;cursor:pointer}
+.wallet183 .profile185{display:flex;align-items:center;gap:12px;padding:16px 0 0}
+.profile185 img{object-fit:cover;border-radius:50%;flex-shrink:0}
+.profile185 div{display:grid;gap:2px;flex:1;min-width:0;overflow-wrap:anywhere}
+.profile185 strong{font-size:16px}
+.profile185 span{color:var(--muted);font-size:12px}
+.profile185 button{padding:8px;font-size:12px}
+@container lookup (max-width:245px){.wallet183 .identity185 form{grid-template-columns:1fr}}

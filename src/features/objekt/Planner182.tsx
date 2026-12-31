@@ -1,5 +1,5 @@
 import {useMemo,useState} from 'react'
-import {useWav} from '../../app/wavState'
+import {useStock185 as useWav} from './linked185'
 import {href} from '../../app/routes'
 import type {MemberId,Objekt} from '../../data/model'
 import {nameFor,recordText} from '../../i18n/records'
