@@ -191,6 +191,7 @@ export class Surfaces {
   private maps = new Map<string, T.CanvasTexture>()
   private mats = new Map<Kind, T.Material>()
   private loads = new Set<HTMLImageElement>()
+  readonly displayOnly187 = new Set<string>()
   private flush = 0
   private uploadSheet() {
     clearTimeout(this.flush)
@@ -246,6 +247,7 @@ export class Surfaces {
     this.light = light
     this.rain = rain
     this.day = day
+    this.displayOnly187.clear()
     this.cancelLoads()
     for (const slot of ['photo', 'edition'] as const) {
       const photo = this.maps.get(slot)
@@ -440,7 +442,13 @@ export class Surfaces {
       if (backup && backup !== url) {
         im.src = backup
         backup = undefined
-      } else this.loads.delete(im)
+      } else {
+        this.loads.delete(im)
+        if (!this.disposed && url.startsWith('https://cdn.publishingkit.net/')) {
+          this.displayOnly187.add(url)
+          this.redraw()
+        }
+      }
     }
     im.onload = () => {
       this.loads.delete(im)

@@ -58,7 +58,18 @@ export function furnishStudio(b: Batch, data: SceneData, x: number, z: number) {
       ctx.font='15px sans-serif';ctx.fillText('M Y    M O M E N T',w/2,239)
       ctx.font='italic 24px Georgia,serif';ctx.fillText('with tripleS',w/2,285)
     })
-    else b.face(0.161, 1.603, 0.095, 0.424, 0.594, 'photo', '#fff6ed', b.mat.photo(rotation || '', 192, 240))
+    else {
+      const journalPrint=rotation?.startsWith('https://cdn.publishingkit.net/')
+      const uv=journalPrint&&rotation?b.mat.photo(rotation,192,240,false,undefined,undefined,(ctx,w,h,im)=>{
+        // The frame and the atlas cell have different proportions.
+        const scale=Math.min(.424/im.naturalWidth,.594/im.naturalHeight)
+        const dw=w*im.naturalWidth*scale/.424,dh=h*im.naturalHeight*scale/.594
+        ctx.fillStyle='#f3e9d8'
+        ctx.fillRect(0,0,w,h)
+        ctx.drawImage(im,(w-dw)/2,(h-dh)/2,dw,dh)
+      }):b.mat.photo(rotation||'',192,240)
+      b.face(.161,1.603,.095,.424,.594,'photo','#fff6ed',uv)
+    }
     b.hit('rotation', 0.161, 1.608, 0.081, 0.54, 0.73, 0.074)
     b.box(0.94, 1.515, 0.048, 0.78, 0.658, 0.078, walnut, 'timber')
     b.box(0.94, 1.515, 0.092, 0.748, 0.62, 0.013, '#645443', 'linen')

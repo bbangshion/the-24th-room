@@ -1,15 +1,19 @@
-import { wording } from '../../i18n/wording.js'
 import './copy'
-import ArticleCopy from './ArticleCopy'
+import Reader187,{PostDate} from './Reader187'
+import {members} from '../../data/catalog'
+import {memberName} from '../../i18n/records'
+import {L} from '../../i18n/inline183'
+import {byName,findArticles} from './search187'
+import {useMarks,saveMark} from './frame187'
 import './blog.css'
 import {useEffect,useRef,useState} from 'react'
-import {ArrowLeft,ArrowRight,Images} from 'lucide-react'
+import {Heart,Images,History,BookImage,X} from 'lucide-react'
 import {href} from '../../app/routes'
 import type {IntranetRoute} from '../../app/routes'
 import {asset} from '../../data/DataSyncService'
-import {albumPath,blogRoot,briefTitle,filterPosts,postDay,postLink,readBlogIndex,validPhotos} from '../../data/officialBlog'
+import {blogRoot,briefTitle,filterPosts,postDay,readBlogIndex} from '../../data/officialBlog'
 import type {BlogCard} from '../../data/officialBlog'
-import {Empty,Eyebrow,formatted,LazyImage,Modal,Pagination,Select,TextLink,TextSearch} from '../../components/ui'
+import {Empty,Eyebrow,formatted,LazyImage,Pagination,Select,TextLink,TextSearch} from '../../components/ui'
 import {t,getLocale,sourceCopy} from '../../i18n/locale'
 import {recordText} from '../../i18n/records'
 
@@ -38,6 +42,7 @@ function replace(path:string){
 }
 function useBlog(){
   const [posts,setPosts]=useState<BlogCard[]>()
+  const [lookup,setLookup]=useState<string>()
   const [error,setError]=useState(false)
   const [nonce,setNonce]=useState(0)
   useEffect(()=>{
@@ -51,8 +56,9 @@ function useBlog(){
       try{
         const response=await fetch(asset('data/blog.json'),{cache:'no-cache',signal:controller.signal})
         if(!response.ok)throw Error()
-        const data=readBlogIndex(await response.json())
-        if(active){setPosts(data);setError(false);last=Date.now()}
+        const feed=await response.json()
+        const data=readBlogIndex(feed)
+        if(active){setLookup(feed.lookup);setPosts(data);setError(false);last=Date.now()}
       }catch{if(active)setError(true)}
       finally{clearTimeout(timeout);pending=false}
     }
@@ -61,99 +67,67 @@ function useBlog(){
     document.addEventListener('visibilitychange',load)
     return ()=>{active=false;controller?.abort();clearInterval(timer);document.removeEventListener('visibilitychange',load)}
   },[nonce])
-  return {posts,error,retry:()=>{setError(false);setNonce(n=>n+1)}}
+  return {posts,lookup,error,retry:()=>{setError(false);setNonce(n=>n+1)}}
 }
-function Photo({url,alt}:{url:string;alt:string}){
-  const [state,setState]=useState<'pending'|'ready'|'error'>('pending')
-  return <>
-    {state==='pending'&&<span role="status">{t('사진을 불러오는 중')}</span>}
-    {state==='error'?<span role="status">{t('공식 글에서 사진을 확인해 주세요')}</span>:
-      <img alt={alt} src={url} decoding="async" referrerPolicy="no-referrer" onError={()=>setState('error')}
-        onLoad={()=>setState('ready')} data-loaded={state==='ready'}/>}
-  </>
-}
-function PostDate({post}:{post:BlogCard}){
-  return <time dateTime={postDay(post)}>{t(post.published?'블로그 게시일':'공식 수정일')} <b>{postDay(post).replaceAll('-','.')}</b></time>
-}
-function Reader({post,index,move,close}:{post:BlogCard;index:number;move:(n:number)=>void;close:()=>void}){
-  const [copy,setCopy]=useState('')
-  const [photos,setPhotos]=useState<string[]>()
-  const [failed,setFailed]=useState(false)
-  const [attempt,retry]=useState(0)
-  const touch=useRef<[number,number]|null>(null)
-  const url=asset(albumPath(post))
+function useBodies(path:string|undefined,enabled:boolean){
+  const [result,update]=useState<{path:string;data:Record<string,string>}>()
+  const [failure,fail]=useState(''),[nonce,retry]=useState(0)
+  const ready=result?.path===path
   useEffect(()=>{
-    const controller=new AbortController()
+    if(!path||!enabled||ready)return
+    const ctl=new AbortController()
     let active=true
-    const timeout=setTimeout(()=>controller.abort(),16000)
-    setFailed(false);setCopy("")
-    fetch(url,{signal:controller.signal}).then(async r=>{
+    const deadline=setTimeout(()=>ctl.abort(),15000)
+    fail('')
+    fetch(asset(path),{signal:ctl.signal}).then(async r=>{
       if(!r.ok)throw Error()
       const data=await r.json()
-      if(data?.id!==post.id||!validPhotos(data.photos)||data.photos.length!==post.count)throw Error()
-      if(active){setPhotos(data.photos);if(typeof data.copy==='string'&&data.copy.length<=30000)setCopy(data.copy)}
-    }).catch(()=>{if(active)setFailed(true)}).finally(()=>clearTimeout(timeout))
-    return ()=>{active=false;controller.abort();clearTimeout(timeout)}
-  },[url,post.id,post.count,attempt])
-  useEffect(()=>{
-    const key=(e:KeyboardEvent)=>{
-      if(e.target instanceof HTMLSelectElement||e.altKey||e.metaKey||e.ctrlKey)return
-      if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
-        e.preventDefault()
-        move(index+(e.key==='ArrowLeft'?-1:1))
-      }
-    }
-    window.addEventListener('keydown',key)
-    return ()=>window.removeEventListener('keydown',key)
-  },[index,move])
-  const image=photos?.[index-1]
-  return <Modal label={displayTitle(post)} className="blog-reader" onClose={close}>
-    {failed?<Empty action={<button className="button outline" onClick={()=>retry(n=>n+1)}>{t('다시 불러오기')}</button>}>{t('사진 목록을 불러오지 못했어요')}</Empty>:
-      <div className="blog-image" onTouchStart={e=>{touch.current=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null}}
-        onTouchEnd={e=>{
-          if(!touch.current||e.touches.length)return
-          const dx=e.changedTouches[0].clientX-touch.current[0],dy=e.changedTouches[0].clientY-touch.current[1]
-          touch.current=null
-          if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)move(index+(dx<0?1:-1))
-        }} onTouchCancel={()=>{touch.current=null}}>
-        {image?<Photo key={image} url={image} alt={displayTitle(post)+' '+t('사진 {0} / {1}',index,post.count)}/>:<span role="status">{t('사진을 불러오는 중')}</span>}
-      </div>}
-    {photos&&<div className="blog-controls">
-      <button type="button" className="icon-button" aria-label={t('앞 사진')} disabled={index<=1} onClick={()=>move(index-1)}><ArrowLeft aria-hidden size={18}/></button>
-      <select value={index} aria-label={t('사진 번호')} onChange={e=>move(Number(e.target.value))}>
-        {photos.map((_,i)=><option key={i} value={i+1}>{String(i+1).padStart(2,'0')} / {post.count}</option>)}
-      </select>
-      <button type="button" className="icon-button" aria-label={t('다음 사진 보기')} disabled={index>=post.count} onClick={()=>move(index+1)}><ArrowRight aria-hidden size={18}/></button>
-    </div>}
-    <div className="blog-links"><PostDate post={post}/>{image&&<TextLink external href={image}>{t('사진 원본')}</TextLink>}
-      <TextLink external href={postLink(post)}>{t('공식 글 보기')}</TextLink></div>
-    {getLocale()!=='ko'&&displayTitle(post)!==post.title&&<details className="source-text"><summary>{t('원제')}</summary><p lang="ko">{wording(post.title)}</p></details>}
-    <ArticleCopy key={post.id+getLocale()} source={copy} original={postLink(post)}/>
-    <small>{t('선택한 사진만 원본 화질로 불러와요')}</small>
-  </Modal>
+      if(!data||Array.isArray(data)||typeof data!=='object'||Object.entries(data).some(([id,body])=>
+        !/^\d{1,16}$/.test(id)||typeof body!=='string'||body.length>30000))throw Error()
+      if(active)update({path,data})
+    }).catch(()=>{if(active)fail(path)}).finally(()=>clearTimeout(deadline))
+    return ()=>{active=false;ctl.abort();clearTimeout(deadline)}
+  },[path,enabled,ready,nonce])
+  return {bodies:ready?result?.data||{}:{},busy:enabled&&!!path&&!ready&&failure!==path,
+    failed:enabled&&!!path&&failure===path,retry:()=>retry(n=>n+1)}
 }
 export default function OfficialBlog({route}:{route:IntranetRoute}){
-  const {posts,error,retry}=useBlog()
+  const {posts,lookup,error,retry}=useBlog()
   const anchor=useRef<HTMLDivElement>(null)
   const {query,detail}=route
   const q=(query.get('q')||'').slice(0,120)
+  const selected=byName(members,q)
+  const only=!!selected&&query.get('proof')==='1'
   const order=query.get('order')||'new'
-  const date=query.get('day')||''
-  const month=date.slice(0,7)
-  const all=posts||[],list=filterPosts(all,q,date,order,displayTitle,getLocale())
-  const total=list.reduce((n,p)=>n+p.count,0)
-  const page=number(query.get('p'),Math.max(1,Math.ceil(list.length/listSize)))
+  const date=query.get('day')||'',month=date.slice(0,7)
+  const all=posts||[],current=all.find(p=>p.id===detail)
+  const shelf=query.get('saved')==='1'
+  const journal=useMarks('history')
+  const picks=useMarks('picks')
+  const [frame]=useMarks('frame')
+  const last=journal.find(m=>all.some(p=>p.id===m.post))
+  const [saveError,fail]=useState(false)
+  const search=useBodies(lookup,!!q.trim()&&!only&&!shelf)
+  const sorted=filterPosts(all,'',date,order,displayTitle,getLocale())
+  const list=findArticles(sorted,q,selected,search.bodies,displayTitle,only)
+  const total=list.reduce((n,r)=>n+r.post.count,0)
+  const proven=list.reduce((n,r)=>n+r.positions.length,0)
+  const count=shelf?picks.length:list.length
+  const page=number(query.get('p'),Math.max(1,Math.ceil(count/listSize)))
   const visible=list.slice((page-1)*listSize,page*listSize)
   const months=[...new Set(all.map(p=>postDay(p).slice(0,7)))].sort().reverse()
   const dates=[...new Set(all.map(postDay))].sort().reverse()
-  const current=all.find(p=>p.id===detail)
   const params=Object.fromEntries(query)
   delete params.i
+  delete params.pick
+  delete params.frame
   const to=(updates:Record<string,string>,id?:string)=>href('home','blog',
     Object.fromEntries(Object.entries({...params,...updates}).filter(([,v])=>v)),id)
   const change=(data:Record<string,string>)=>replace(to({p:'',...data}))
   const reset=()=>replace(href('home','blog'))
   const clear=<button className="text-link" onClick={reset}>{t('조건 지우기')}</button>
+  const saved=query.get('frame')==='1'&&frame?.post===detail?frame:
+    picks.find(p=>p.post===detail&&(p.key||String(p.at))===query.get('pick'))
   return <section className="wrap blog" aria-labelledby="blog-title">
     <header className="blog-heading">
       <div><Eyebrow>tripleS PHOTO JOURNAL</Eyebrow><h1 id="blog-title">{t('공식 블로그')}</h1></div>
@@ -162,33 +136,64 @@ export default function OfficialBlog({route}:{route:IntranetRoute}){
     {error&&<Empty action={<button className="button outline" onClick={retry}>{t('다시 불러오기')}</button>}>{t(posts?'기존 목록을 표시하고 있어요':'블로그에 연결하지 못했어요')}</Empty>}
     {!posts&&!error&&<Empty>{t('기록을 불러오는 중')}</Empty>}
     {posts&&<>
-      <div className="blog-filters" ref={anchor}>
-        <TextSearch label={t('제목 또는 날짜')} placeholder={t('서아, Andless, 2026.11')} value={q} onChange={v=>change({q:v})}/>
+      <div ref={anchor} className="bar187">
+        <button aria-pressed={!shelf} onClick={()=>change({saved:''})}><BookImage/>{L('모든 글','Journal','すべての記事')}</button>
+        <button aria-pressed={shelf} onClick={()=>change({saved:'1'})}><Heart/>{L('즐겨찾기','Favorites','お気に入り')} <b>{picks.length}</b></button>
+        <a href={href('archive','photos',{mode:'saved',order:'saved'})}><Images/>{L('내 사진첩','My album','マイアルバム')}</a>
+        {last&&<a className="resume187" href={to({},last.post)}><History/>{L('이어보기','Resume','続きから')} <span>{briefTitle(displayTitle(all.find(p=>p.id===last.post)!))}</span> <b>#{last.at}</b></a>}
+      </div>
+      {shelf?<div className="shelf187">
+        <p className="blog-note">{L('하트를 누른 사진을 이 기기에 모아뒀어요','Your favorites on this device','この端末でお気に入りにした写真です')}</p>
+        {saveError&&<p role="alert">{L('저장 공간을 확인해 주세요','Check device storage','空き容量をご確認ください')}</p>}
+        {picks.length?<div className="blog-grid">{picks.slice((page-1)*listSize,page*listSize).map(mark=>{
+          const post=all.find(p=>p.id===mark.post)
+          return <article key={mark.post+mark.url} className="pick187">
+            {post?<a href={to({pick:mark.key||String(mark.at)},mark.post)}>
+              <LazyImage src={mark.url} alt="" label="tripleS" aspect="4 / 3"/>
+              <b>#{mark.at}</b> {briefTitle(displayTitle(post))}
+            </a>:<p>{t('공개 목록에 없는 글이에요')}</p>}
+            <button aria-label={L('즐겨찾기에서 빼기','Remove favorite','お気に入りを解除')} onClick={()=>fail(!saveMark('picks',mark))}><X size={17}/></button>
+          </article>
+        })}</div>:<Empty>{L('사진을 보다가 마음에 들면 하트를 눌러 봐요','Tap the heart on a photo to keep it here','好きな写真にハートをつけてみてね')}</Empty>}
+      </div>:<>
+      <div className="blog-filters">
+        <TextSearch label={L('제목과 본문 검색','Search titles and text','タイトルと本文を検索')} placeholder={L('시온, S20, 장충 검색','ShiOn, S20, Taipei','シオン、S20、台北')} value={q} onChange={v=>change({q:v,proof:''})}/>
+        <Select label={L('멤버 선택','Member','メンバー選択')} choices={[[ '',L('모든 멤버','Members','全メンバー')],...members.map(m=>[m.id,m.id+' '+memberName(m)] as const)]}
+          value={selected?.id||''} onChange={v=>change({q:v,proof:''})}/>
         <Select label={t('월 선택')} choices={[['','모든 달'],...months.map(m=>[m,m.replace('-','.')] as const)]} value={month} onChange={v=>change({day:v})}/>
         <Select label={t('날짜 선택')} choices={[[month,'모든 날짜'],...dates.filter(d=>d.startsWith(month)).map(d=>[d,d.replaceAll('-','.')] as const)]}
           value={date} onChange={v=>change({day:v})}/>
         <Select label={t('글 정렬')} value={order} choices={[['new','최근 글부터'],['old','이전 글부터'],['title','제목순']]} onChange={v=>change({order:v})}/>
       </div>
       <div className="blog-summary">
-        <strong aria-live="polite">{t('글 {0}개',formatted(list.length))} <span> </span> {t('사진 {0}장',formatted(total))}</strong>
+        <strong aria-live="polite">{t('글 {0}개',formatted(list.length))} <span> </span>
+          {selected?L('태그된 사진 '+formatted(proven)+'장',formatted(proven)+' tagged photos','タグ付き写真 '+formatted(proven)+'枚'):t('사진 {0}장',formatted(total))}</strong>
+        {selected&&<button className="subset187" aria-pressed={only} onClick={()=>change({proof:only?'':'1'})}>
+          {only?L('본문에 나온 글도 보기','Include mentions','本文も含める'):L('사진 태그만','Tagged photos only','写真タグのみ')}</button>}
         {(q||date||order!=='new')&&list.length>0&&clear}
       </div>
+      {search.failed&&<p className="blog-note" role="status">{L('본문을 불러오지 못해 제목과 사진 태그에서 찾았어요','Showing title and photo matches only','タイトルと写真タグの検索結果です')} <button className="text-link" onClick={search.retry}>{t('다시 불러오기')}</button></p>}
+      {selected?<p className="blog-note">{L('멤버 이름이 나온 글과 사진에 태그된 글을 구분해요','Photo tags are shown separately from mentions in the text','記事内の名前と写真のタグを区別しています')}</p>:
+        all.some(row=>row.published?.startsWith('2026-09'))&&<p className="blog-note">{t('블로그 게시일 기준이에요. 이전한 글은 촬영일이나 최초 공개일과 다를 수 있어요')}</p>}
       {all.some(row=>!row.published)&&<p className="blog-note">{t('게시일을 알 수 없는 글은 공식 사이트의 수정일로 분류해요')}</p>}
-      {all.some(row=>row.published?.startsWith('2026-09'))&&<p className="blog-note">{t('블로그 게시일 기준이에요. 이전한 글은 촬영일이나 최초 공개일과 다를 수 있어요')}</p>}
-      {detail&&!current&&<Empty action={clear}>{t('공개 목록에 없는 글이에요')}</Empty>}
       {visible.length?<div className="blog-grid" aria-label={t('공식 블로그 목록')}>
-        {visible.map(post=><article key={post.id} className="blog-card">
-          <a href={to({},post.id)} title={displayTitle(post)}>
+        {visible.map(({post,positions,body})=><article key={post.id} className="blog-card">
+          <a href={to(positions.length?{i:String(positions[0])}:{},post.id)} title={displayTitle(post)}>
             <LazyImage src={post.preview||post.cover} backup={post.preview?post.cover:undefined} alt="" label="tripleS" aspect="3 / 2"/>
             <div className="blog-byline"><PostDate post={post}/><span><Images size={14} aria-hidden/>{t('사진 {0}장',formatted(post.count))}</span></div>
             <h2>{briefTitle(displayTitle(post))}</h2>
+            {!!(q.trim()||selected)&&<span className="evidence187" data-tagged={!!positions.length}>{positions.length&&selected?
+              memberName(selected)+L(' 태그 '+positions.length+'장',' tagged in '+positions.length+(positions.length===1?' photo':' photos'),' タグ付き '+positions.length+'枚'):
+              body?L('본문에 나와요','In the text','本文にあります'):L('제목과 글 정보','Title or date','タイトルと記事情報')}</span>}
           </a>
         </article>)}
-      </div>:<Empty action={clear}>{t('해당하는 공식 글이 없어요')}</Empty>}
-      <Pagination page={page} total={list.length} size={listSize} change={v=>{replace(to({p:String(v)}));anchor.current?.scrollIntoView({block:'start'})}}/>
-      {current&&<Reader key={current.id+current.revision} post={current} index={number(query.get('i'),current.count)}
+      </div>:search.busy?<p role="status">{t('기록을 불러오는 중')}</p>:<Empty action={clear}>{t('해당하는 공식 글이 없어요')}</Empty>}
+      </>}
+      {detail&&!current&&<Empty action={clear}>{t('공개 목록에 없는 글이에요')}</Empty>}
+      <Pagination page={page} total={count} size={listSize} change={v=>{replace(to({p:String(v)}));anchor.current?.scrollIntoView({block:'start'})}}/>
+      {current&&<Reader187 key={current.id+current.revision} post={current} title={displayTitle(current)} selected={shelf?undefined:selected}
+        resume={saved||journal.find(m=>m.post===detail)} explicit={query.has('i')?number(query.get('i'),current.count):undefined}
         move={i=>{if(i>=1&&i<=current.count)replace(to({i:String(i)},current.id))}} close={()=>replace(to({}))}/>}
     </>}
   </section>
 }
-

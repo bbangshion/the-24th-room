@@ -1,3 +1,4 @@
+import {useMarks} from '../blog/frame187'
 import {SourceArea183} from '../../components/Sources183'
 import {Tour176} from './Tour176'
 import {CoffeeBar} from './Daily176'
@@ -230,13 +231,15 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     go('lounge')
     show('tv')
   }
-  const framed=room==='mine'&&!!read('frame18','')
+  const [blogFrame]=useMarks('frame')
+  const framed=room==='mine'&&!blogFrame&&!!read('frame18','')
   const selection17=useSelection17(room,panel==='prints18'||panel==='deck18')
-  const exhibits = useExhibits(
+  const regular = useExhibits(
     members.find((x) => x.id === q.get('member')) ?? e.rotation,
     room === 'mine',
     room === 'gallery',
   )
+  const exhibits=room==='mine'&&blogFrame?{...regular,rotation:blogFrame.url}:regular
   const [sample, preview] = useState<Preview>()
   const trial = panel === 'design' && room === 'mine' ? sample : undefined
   const decor = trial?.design ?? safeDesign(home.decor)
@@ -824,7 +827,8 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             )}
             {mode === '2d' && (
               <div className="hsFlat">
-                {theme?.memberId === 'S12' ? <GradPrint onOpen={() => show('graduation')} /> : wing ? (
+                {room==='mine'&&blogFrame?<img className="hsFlatPhoto187" src={blogFrame.url} alt={blogFrame.title} referrerPolicy="no-referrer"/>:
+                  theme?.memberId === 'S12' ? <GradPrint onOpen={() => show('graduation')} /> : wing ? (
                   <img
                     style={{ width: 'min(36vw,22dvh)', height: 'min(36vw,22dvh)', objectFit: 'contain' }}
                     src={asset(wing.cover)}
@@ -1051,7 +1055,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                   <Bookmark id={panel} />
                 )}
                 <SourceArea183 always={panel==='options'}>
-                {panel==='rotation'&&<Suspense fallback={null}><Year18 open={open} frameOnly/></Suspense>}
+                {panel==='rotation'&&!blogFrame&&<Suspense fallback={null}><Year18 open={open} frameOnly/></Suspense>}
                 {panel==='year18'||panel==='frame18'?<Suspense fallback={<progress/>}><Year18 open={open} chapter={panel==='frame18'?'2':q.get('chapter')}/></Suspense>:panel==='deck18'||panel==='prints18'||panel==='collection18'?
                   <Suspense fallback={<progress/>}><AnnexPanel panel={panel} player={player} pick={chosen} choose={pickTrack} open={open} play={play}/></Suspense>:
                  panel==='tour176'?<Tour176 seen={seen} here={theme?.memberId} open={open}/>:panel==='cafe176'?<CoffeeBar coffee={coffee} blend={blend} pick={chooseBeans} press={()=>open('brew')}/>:panel==='bear17'?<PodongPanel remote={waitingElsewhere} mode={podong} held={bear} pet={pat} change={care}/>: panel === 'museum' || panel === 'notes' ? (

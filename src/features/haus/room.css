@@ -238,3 +238,9 @@
 .hs .hsFrames img{height:clamp(100px,22vw,156px);margin:5px 0;object-fit:contain}
 .hs .hsStrip:has(+.frameNote183){padding:4px 0;scroll-snap-type:x proximity}
 .hs .hsStrip:has(+.frameNote183)>*{scroll-snap-align:start}
+.hsBlog187 img{width:auto;max-width:min(90%,360px);max-height:48dvh;object-fit:contain}
+.hsBlog187 p{margin:12px auto;max-width:38ch;overflow-wrap:anywhere}
+.hsBlog187 a,.hsBlog187 button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;border:1px solid var(--hs);padding:5px 12px;border-radius:9px;margin:4px;font-size:.85rem}
+.hsCanvas .hsPaper187{position:absolute;left:0;top:0;pointer-events:none;user-select:none;transform-origin:0 0;width:212px;height:297px;max-width:none;max-height:none;object-fit:contain;background:#f3e9d8}
+.hsCanvas .hsPaper187[hidden]{display:none}
+.hsFlat .hsFlatPhoto187{max-width:min(62vw,340px);max-height:32dvh;object-fit:contain;border:5px solid #f4e6d1;box-shadow:0 4px 20px #10080040}

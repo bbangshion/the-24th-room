@@ -701,6 +701,43 @@ export function mount(
   const view = new T.Frustum(),
     clip = new T.Matrix4(),
     windowCenter = new T.Vector3()
+  // Some official photos can be shown by the browser but cannot be read by
+  // WebGL. Keep these as ordinary images outside the canvas and its captures.
+  let journalImage:HTMLImageElement|undefined
+  const screen187=new T.Matrix4(), paper187=new T.Matrix4()
+  function placeJournal(){
+    const url=active.room==='mine'&&!active.framed?active.exhibits.rotation:undefined
+    if(!world||!url||!finishes.displayOnly187.has(url)){
+      journalImage?.remove()
+      journalImage=undefined
+      return
+    }
+    const frame=world.b.hits.find(h=>h.id==='rotation')
+    if(!frame)return
+    if(!journalImage||journalImage.src!==url){
+      journalImage?.remove()
+      const el=new Image()
+      el.className='hsPaper187'
+      el.alt=''
+      el.draggable=false
+      el.decoding='async'
+      el.referrerPolicy='no-referrer'
+      el.onload=()=>{if(el===journalImage)redraw()}
+      el.src=url
+      journalImage=el
+      canvas.after(el)
+    }
+    const el=journalImage
+    clip.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
+    el.hidden=!el.naturalWidth||!view.setFromProjectionMatrix(clip).intersectsBox(frame.box)
+    if(el.hidden)return
+    // The 212×297 print occupies the 424×594 mm opening in studioRoom.
+    const x=width/2,y=height/2
+    paper187.makeScale(.002,-.002,1).setPosition(.161-.212,1.603+.297,.095-world.dims.depth/2)
+    screen187.set(x,0,0,x, 0,-y,0,y, 0,0,1,0, 0,0,0,1).multiply(clip).multiply(paper187)
+    el.style.transform='matrix3d('+screen187.elements.join(',')+')'
+    el.style.opacity=canvas.style.opacity||'1'
+  }
   function draw(now: number) {
     if (!world) return
     cam.position.set(pose.x, pose.y + bob, pose.z)
@@ -745,6 +782,7 @@ export function mount(
     renderer.info.reset()
     renderer.render(scene, cam)
     renderer.info.autoReset = true
+    if(journalImage||finishes.displayOnly187.size)placeJournal()
     const glass = world.b.hits.find((h) => h.id === 'seoul')
     if (active.rain && !blocked())
       rainDistance(glass ? glass.box.getCenter(windowCenter).distanceTo(cam.position) : 10)
@@ -982,6 +1020,8 @@ export function mount(
     observer.disconnect()
     dropCompanion()
     locator.dispose()
+    journalImage?.remove()
+    journalImage=undefined
     if(document.pointerLockElement===canvas)document.exitPointerLock()
     control.dispose()
     document.removeEventListener('visibilitychange', visibility)

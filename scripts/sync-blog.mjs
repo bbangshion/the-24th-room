@@ -1,4 +1,4 @@
-// Official public blog. Never store article bodies, cookies or signed/private URLs.
+// Only visible public text and validated images. Discard raw HTML, cookies and private URLs.
 import {readFile,writeFile,appendFile,rename} from 'node:fs/promises'
 import {resolve,join} from 'node:path'
 import {pathToFileURL} from 'node:url'
@@ -105,8 +105,19 @@ export async function reconcile(previous,work,load,limit=24){
       try{
         const body=await load(ref)
         if(body===null){rows.delete(ref.id);continue}
-        const post=await parsePost(ref,body.html??body,body.dates)
+        let post=await parsePost(ref,body.html??body,body.dates)
         const prior=rows.get(ref.id)
+        if(prior&&post.photos.length<prior.photos.length){
+          // Check for a truncated response before accepting a smaller public album.
+          const again=await load(ref)
+          if(again===null){rows.delete(ref.id);continue}
+          const verified=await parsePost(ref,again.html??again,again.dates)
+          if(verified.photos.length<prior.photos.length){
+            if(JSON.stringify(verified.photos)!==JSON.stringify(post.photos))throw Error('Inconsistent photo list')
+            warn('Blog post '+ref.id+' changed from '+prior.photos.length+' to '+verified.photos.length+' photos, confirmed twice')
+          }
+          post=verified
+        }
         if(!post.published&&prior?.published)post.published=prior.published
         if(!post.copy && prior?.copy && prior.slug===post.slug && prior.modified===post.modified && prior.title===post.title)post.copy=prior.copy
         rows.set(post.id,post)

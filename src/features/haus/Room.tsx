@@ -1,3 +1,5 @@
+import {saveMark,useMarks} from '../blog/frame187'
+import {href} from '../../app/routes'
 import {Linked185,useStock185} from '../objekt/linked185'
 import {L} from '../os/common'
 import { wording } from '../../i18n/wording.js'
@@ -249,6 +251,8 @@ export function PhotoWall({ play }: { play: Play }) {
   )
 }
 export function RoomPanel({ panel, q, play }: { panel: string; q: URLSearchParams; play: Play }) {
+  const [blogFrame]=useMarks('frame')
+  const [frameError,setFrameError]=useState<'photo'|'storage'>()
   const d = useHaus(),
     e = useEntry(),
     wav = useStock185(true)
@@ -330,6 +334,14 @@ export function RoomPanel({ panel, q, play }: { panel: string; q: URLSearchParam
         </div>
       </>
     )
+  if(panel==='rotation'&&blogFrame)return <div className="hsPortrait hsBlog187">
+    <img src={blogFrame.url} alt={blogFrame.title} referrerPolicy="no-referrer" onError={()=>setFrameError('photo')} onLoad={()=>setFrameError(undefined)}/>
+    <p>{blogFrame.title} <b>#{blogFrame.at}</b></p>
+    {frameError==='storage'&&<p role="status">{L('저장 공간을 확인해 주세요','Check device storage','空き容量をご確認ください')}</p>}
+    {frameError==='photo'&&<p role="status">{L('사진을 불러오지 못했어요','Photo unavailable','写真を読み込めません')}</p>}
+    <a href={href('home','blog',{frame:'1'},blogFrame.post)}>{L('블로그에서 보기','Open journal','ブログで見る')}</a>
+    <button onClick={()=>{if(!saveMark('frame',blogFrame))setFrameError('storage')}}>{L('원래 액자로 돌리기','Restore original frame','元の額に戻す')}</button>
+  </div>
   if (panel === 'rotation')
     return (
       <div className="hsPortrait">
