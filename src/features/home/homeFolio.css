@@ -1,0 +1,453 @@
+/* This spacing scale is local to the landing page. Shared pages and the HAUS portal keep their own layout. */
+.home.homeFolio {
+  --folio-section:48px;
+  --folio-gutter:12px;
+  --folio-padding:16px;
+  --folio-group:24px;
+  --folio-hit:44px;
+  --folio-label:11px;
+  --folio-rule:color-mix(in srgb,var(--ink) 16%,var(--ground));
+  --folio-tint:color-mix(in srgb,var(--ink) 3%,var(--ground));
+  --folio-secondary:color-mix(in srgb,var(--ink) 76%,var(--ground));
+}
+@media (min-width:681px) {
+  .home.homeFolio {--folio-section:60px;--folio-gutter:16px;--folio-padding:20px;--folio-group:32px}
+}
+@media (min-width:1080px) {
+  .home.homeFolio {--folio-section:72px;--folio-gutter:24px;--folio-padding:24px;--folio-group:40px;--folio-label:12px}
+}
+@media (max-width:359px) {
+  .home.homeFolio {--folio-gutter:8px;--folio-padding:12px}
+}
+:root .home.homeFolio > .wrap.hero {
+  display:grid;
+  grid-template-columns:minmax(0, 37fr) minmax(0, 63fr);
+  align-items:center;
+  gap:var(--folio-group) clamp(28px,4.5vw,80px);
+  padding-block:var(--folio-section) 0;
+}
+:root .home.homeFolio .hero-copy {width:100%;max-width:none;margin:0;padding:0;justify-self:start}
+:root .home.homeFolio .hero-copy .eyebrow {color:var(--accent);letter-spacing:.27em;font:600 clamp(10px,.86vw,14px)/1.25 var(--sans);margin:0 0 var(--folio-group)}
+:root .home.homeFolio .hero h1 {font:400 clamp(64px,8.1vw,164px)/.92 var(--serif);letter-spacing:-.035em;margin:0}
+:root .home.homeFolio .hero h1 em {margin:0;font-style:italic}
+:root .home.homeFolio .hero-copy p {
+  display:block;margin:var(--folio-group) 0 0;max-width:21em;
+  color:var(--muted);letter-spacing:-.015em;text-wrap:balance;
+  font:430 clamp(15px,1.22vw,21px)/1.8 var(--sans);
+}
+:root .home.homeFolio .hero-copy p:lang(ko){max-width:14em;word-break:keep-all}
+:root .home.homeFolio .hero-visual {width:100%;max-width:none;justify-self:stretch;background:none;border:none;border-radius:0}
+:root .home.homeFolio .hero-visual .image-frame {aspect-ratio:1536/1023;border:0;border-radius:0;max-height:none;box-shadow:none}
+:root .home.homeFolio .hero-visual .image-frame img {object-fit:contain;transform:none;border-radius:0}
+:root .home.homeFolio .hero-visual figcaption {display:flex;align-items:center;justify-content:space-between;gap:6%;min-height:0;padding:12px 0 0;border:none;letter-spacing:.16em;font-size:11px}
+:root .home.homeFolio .hero-visual .contact-strip {display:flex;gap:2px;flex:1;max-width:56%;height:3px;opacity:.82}
+:root .home.homeFolio .contact-strip i {display:block;margin:0;flex:1 1 0;height:100%;animation:none;width:auto}
+:root .home.homeFolio .hero .doors24 {
+  grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;
+  border-block:1px solid var(--folio-rule);padding:var(--folio-padding) 0
+}
+:root .home.homeFolio .hero .doors24 > :is(button,a) {
+  min-height:clamp(65px,5.9vw,100px);padding:8px 35% 8px 12%;
+  color:var(--ink);background:transparent!important;border:0;border-radius:0;
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  grid-column:auto;grid-row:auto;gap:8px;box-shadow:none;transition:color 140ms ease;transform:none
+}
+:root .home.homeFolio .hero .doors24 > :first-child {padding-left:0}
+:root .home.homeFolio .hero .doors24 > * + * {border-inline-start:1px solid var(--line)}
+:root .home.homeFolio .hero .doors24 > :is(button,a):is(:hover,:focus-visible){color:var(--accent)}
+:root .home.homeFolio .hero .doors24 .doorPhoto {width:min(32%,90px);right:4%;opacity:.97;pointer-events:none}
+:root .home.homeFolio .hero .doors24 span {font:610 clamp(14px,1.38vw,22px)/1.32 var(--sans);letter-spacing:-.035em}
+:root .home.homeFolio .hero .doors24 small {font-size:clamp(10px,.83vw,13px);color:var(--muted);letter-spacing:.04em}
+:root .home.homeFolio > .access17.home-links {
+  background:none;border:none;border-radius:0;gap:0;letter-spacing:.1em;
+  padding:4px 0;margin-block:0;min-height:52px;font-size:clamp(11px,.95vw,14px)
+}
+:root .home.homeFolio > .access17.home-links a {background:none;border:0;color:var(--muted);padding-inline:3px}
+:root .home.homeFolio > .access17.home-links a:is(:hover,:focus-visible){color:var(--ink);text-decoration:underline;text-underline-offset:5px}
+:root .home.homeFolio > .access17.home-links svg{display:none}
+:root .home.homeFolio > .access17.home-links a+a::before {content:none}
+:root .home.homeFolio > .weShelf {margin-block:var(--folio-group) 0}
+:root .home.homeFolio .weShelf .weFront {
+  --paper:color-mix(in srgb,var(--we-tint) 13%,#f4efe8);
+  background:#f4efe8;background:var(--paper);color:#292321;isolation:isolate;
+  grid-template-columns:minmax(0,32%) minmax(0,1fr);border:0;border-radius:0
+}
+:root .home.homeFolio .weFront .weVisual {min-height:0;align-self:stretch}
+:root .home.homeFolio .weFront .weVisual::before {content:'';display:block;padding-top:150%}
+:root .home.homeFolio .weFront .weVisual>img {object-fit:contain;object-position:center;transform:none;transition:none}
+:root .home.homeFolio .weFront .weLabel {padding:var(--folio-group) 12%}
+:root .home.homeFolio .weFront .weLabel :is(small,em,.weDeck){color:#4b3b37}
+:root .home.homeFolio .weFront .weLabel small {font-weight:620;letter-spacing:.17em}
+:root .home.homeFolio .weFront .weLabel small span {display:none}
+:root .home.homeFolio .weFront .weLabel b {font-size:clamp(48px,7vw,128px);line-height:1.02;margin:var(--folio-group) 0}
+:root .home.homeFolio .weFront .weFavorite {position:absolute;display:inline-block;inline-size:1px;block-size:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:root .home.homeFolio .weFront .weLabel .weRead {margin-top:var(--folio-group)}
+:root .home.homeFolio .weLinks {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:4px 0;margin:0;border-bottom:1px solid var(--folio-rule);align-items:stretch}
+:root .home.homeFolio .weLinks a {width:100%;background:none;border:none;min-height:var(--folio-hit);padding:4px 2px;display:flex;align-items:center;justify-content:center;letter-spacing:-.015em}
+@media (max-width:820px) {
+  :root .home.homeFolio > .wrap.hero {grid-template-columns:minmax(0,1fr);gap:0;padding-top:var(--folio-group)}
+  :root .home.homeFolio .hero .hero-copy {display:contents}
+  :root .home.homeFolio .hero-copy .eyebrow {margin:0 auto 12px;letter-spacing:.21em;font-size:10px}
+  :root .home.homeFolio .hero-copy h1 {display:flex;justify-content:center;align-items:baseline;gap:.2em;font-size:clamp(32px,11vw,94px);margin:0 0 var(--folio-group)}
+  :root .home.homeFolio .hero-copy p {text-align:center;margin:var(--folio-group) auto;max-width:22em;line-height:1.7;font-size:clamp(14px,2.2vw,17px)}
+  :root .home.homeFolio .hero-copy p:lang(ko){max-width:14em;word-break:keep-all}
+  :root .home.homeFolio .hero-visual figcaption {font-size:10px;letter-spacing:.1em;padding-top:12px}
+  :root .home.homeFolio .hero .doors24 {grid-template-columns:1.32fr .76fr 1.11fr .93fr .98fr;gap:0;margin:0;padding-block:var(--folio-padding)}
+  :root .home.homeFolio .hero .doors24 > :is(button,a) {
+    text-align:center;padding:0 1px;align-items:center;border:none;justify-content:flex-start;
+    min-height:60px;gap:8px;overflow:visible
+  }
+  :root .home.homeFolio .hero .doors24 .doorPhoto {
+    position:relative;right:auto;top:auto;z-index:0;display:block;
+    width:clamp(40px,11.4vw,64px);height:auto;transform:none;aspect-ratio:1
+  }
+  :root .home.homeFolio .hero .doors24 span {font-size:clamp(11.5px,3.22vw,16px);letter-spacing:-.045em}
+  :root .home.homeFolio .hero .doors24 small {position:absolute;inset:0 auto auto 0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  :root .home.homeFolio > .access17.home-links {font-size:clamp(10px,2.68vw,13px);letter-spacing:.025em}
+  :root .home.homeFolio > .access17.home-links a {min-height:44px;flex-direction:row}
+  :root .home.homeFolio .weShelf .weFront {grid-template-columns:46% minmax(0,1fr)}
+  :root .home.homeFolio .weFront .weVisual::before {padding-top:149%}
+  :root .home.homeFolio .weFront .weLabel {padding:var(--folio-padding)}
+  :root .home.homeFolio .weFront .weLabel b {font-size:clamp(34px,10.3vw,74px);margin:var(--folio-padding) 0;line-height:1}
+  :root .home.homeFolio .weFront .weLabel strong {font-size:clamp(15px,3.2vw,20px)}
+  :root .home.homeFolio .weFront .weLabel small {font-size:clamp(10px,2vw,12px);letter-spacing:.09em}
+  :root .home.homeFolio .weFront .weLabel .weDeck {font-size:clamp(12px,2.5vw,15px);line-height:1.54;margin-top:6px}
+  :root .home.homeFolio .weFront .weLabel .weRead {margin-top:12px}
+}
+@media(max-width:359px){
+  :root .home.homeFolio .hero .doors24 span {font-size:11px}
+  :root .home.homeFolio .weFront .weLabel {padding:12px}
+  :root .home.homeFolio .weFront .weLabel small {font-size:9px;letter-spacing:.045em}
+  :root .home.homeFolio .hero .doors24 .doorPhoto {width:36px}
+}
+
+
+/* The original title and slogan remain visible on short phones and in landscape. */
+:root .home.homeFolio .hero-copy p {word-spacing:0;text-wrap:balance}
+:root .home.homeFolio .hero .doors24 > :is(button,a) {box-shadow:none}
+:root .home.homeFolio .hero .doors24 > :is(button,a):focus-visible,
+:root .home.homeFolio .weLinks a:focus-visible {outline-offset:-2px}
+:root .home.homeFolio .weFront .weLabel small {
+  display:flex;align-items:center;gap:12px;width:100%;white-space:nowrap;line-height:1.5
+}
+:root .home.homeFolio .weFront .weLabel small::after {content:"";height:1px;background:currentColor;opacity:.25;flex:1}
+:root .home.homeFolio .weLabel .weRead em {padding-bottom:4px;border-color:currentColor}
+:root .home.homeFolio .weFront .weLabel .weDeck {text-wrap:pretty}
+:root .home.homeFolio > .inside24 {margin:0 0 var(--folio-section)}
+:root .home.homeFolio > .inside24 > summary.wrap {
+  min-height:52px;border:0;border-bottom:1px solid var(--folio-rule);padding:4px 0;color:var(--folio-secondary);font-size:13px
+}
+:root .home.homeFolio > .inside24 > summary.wrap::after {width:20px;height:20px;text-align:end;font-size:18px;line-height:1}
+:root .home.homeFolio > .inside24[open] > summary.wrap {margin-bottom:var(--folio-group)}
+@media (max-width:820px) {
+  :root .home.homeFolio .hero-copy p {display:block;grid-row:4}
+  :root .home.homeFolio .hero-visual figcaption {display:flex}
+  :root .home.homeFolio .hero .doors24 {grid-row:5}
+}
+/* Main axis: a single section step, real boxes, no collapsing child margins. */
+:root .home.homeFolio > .home-content {
+  --home-section-space:var(--folio-section);
+  --home-group-space:var(--folio-group);
+  --title-gap:clamp(20px,2vw,28px);
+  --folio-side:clamp(290px,32%,460px);
+  --folio-columns:minmax(0,1fr) var(--folio-side);
+  display:grid;grid-template-columns:minmax(0,1fr);align-content:start;
+  margin-block:0;padding:0 0 var(--folio-section);row-gap:0;
+}
+:root .home.homeFolio > .home-content > * {min-width:0;margin-block:0}
+:root .home.homeFolio > .home-content > :is(.home-pulse-slot,.home-overview,.home-day,.home-additions,.home-social-slot) {
+  margin-block-start:var(--folio-section)
+}
+:root .home.homeFolio > .home-content > .life-slot {margin-block-start:var(--folio-group)}
+:root .home.homeFolio > .home-content > :is(.today-slot,.life-slot,.home-pulse-slot,.home-social-slot) {display:flow-root}
+:root .home.homeFolio > .home-content :is(.todayCards,.live-pulse,.life30,.instagram-feed){margin-block:0}
+:root .home.homeFolio > .home-content :is(.todayHead181,.section-heading,.live-region-header){
+  display:flex;justify-content:space-between;align-items:center;gap:8px var(--folio-gutter);min-height:44px;
+  margin:0 0 var(--title-gap);padding:0;border:none;background:none
+}
+:root .home.homeFolio > .home-content .section-heading>div {flex:1 1 min-content;min-width:0}
+:root .home.homeFolio > .home-content :is(.today24-title,.section-heading h2) {
+  margin:0;min-width:0;letter-spacing:-.048em;text-wrap:balance;
+  font:600 clamp(22px,2.05vw,38px)/1.26 var(--sans);word-break:keep-all;overflow-wrap:anywhere
+}
+:root .home.homeFolio > .home-content .todayHead181 {align-items:stretch}
+:root .home.homeFolio > .home-content .today24-title {align-self:stretch}
+:root .home.homeFolio .today24-title:after {content:none}
+:root .home.homeFolio :is(.recent186,.home-day,.home-additions) .section-heading>div>.eyebrow {
+  display:block!important;margin:0 0 8px;font:600 10px/1.3 var(--sans);letter-spacing:.18em;color:var(--accent)
+}
+:root .home.homeFolio .home-content :is(.todayHead181,.section-heading,.more186,.clip186,.home-aside,.homeCastLink) .text-link {
+  border:1px solid var(--folio-rule);border-radius:6px;background:transparent;
+  display:inline-flex;align-items:center;justify-content:center;text-align:center;
+  padding:6px 14px;min-width:44px;min-height:var(--folio-hit);line-height:1.36;
+  font-size:clamp(12px,1vw,14px);letter-spacing:-.012em;font-weight:540;color:var(--ink);
+  text-decoration:none;transition:background-color 140ms ease,border-color 140ms ease
+}
+:root .home.homeFolio .home-content :is(.todayHead181,.section-heading,.more186,.clip186,.home-aside,.homeCastLink) .text-link:is(:hover,:focus-visible) {
+  background-color:var(--folio-tint);border-color:var(--accent)
+}
+:root .home.homeFolio .home-content .todayHead181 .text-link {font-size:var(--folio-label);color:var(--accent);letter-spacing:.025em}
+:root .home.homeFolio .home-content :is(.section-heading,.clip186,.home-aside) .text-link svg,
+:root .home.homeFolio .live-pulse .pulse-links svg {display:none}
+:root .home.homeFolio .clip186 > .text-link span {display:inline;white-space:nowrap}
+:root .home.homeFolio .home-content :is(.homeCastLink,.more186) {
+  padding:0;margin:var(--folio-padding) 0 0;gap:var(--folio-gutter)
+}
+:root .home.homeFolio .todayCards {
+  padding:var(--folio-padding) 0 0;border:0;border-top:1px solid var(--folio-rule);background:none!important;border-radius:0
+}
+:root .home.homeFolio .todayCards header {margin:0 0 var(--folio-padding);padding:0;gap:8px}
+:root .home.homeFolio .todayCards header time {
+  font:560 var(--folio-label)/1.35 var(--sans);color:var(--accent);letter-spacing:.095em;font-variant-numeric:tabular-nums
+}
+:root .home.homeFolio .todayCards header h2 {font:530 clamp(17px,2.5vw,46px)/1.2 var(--sans);letter-spacing:-.045em;margin-top:6px}
+:root .home.homeFolio .todayCards header a {gap:8px;font-weight:520}
+:root .home.homeFolio .todayRow {gap:var(--folio-gutter);max-width:none}
+:root .home.homeFolio .todayRow button {gap:4px}
+:root .home.homeFolio .todayRow .image-frame {border-radius:6px;margin:0 0 8px;background:none}
+:root .home.homeFolio .todayRow .image-frame img {object-fit:contain}
+:root .home.homeFolio .todayRow strong {font:610 clamp(14px,1.1vw,19px)/1.22 var(--sans);font-variant-numeric:tabular-nums}
+:root .home.homeFolio .todayRow button>span:nth-child(2) {font:450 clamp(11px,.9vw,14px)/1.3 var(--sans);color:var(--folio-secondary)}
+:root .home.homeFolio .life30 {padding:var(--folio-padding) 0 0;border-block:1px solid var(--folio-rule)}
+:root .home.homeFolio .life30 > header {gap:var(--folio-gutter)}
+:root .home.homeFolio .life30 > header a {min-height:var(--folio-hit)}
+:root .home.homeFolio .life30 small {letter-spacing:.045em;font-size:var(--folio-label)}
+:root .home.homeFolio .lifeNext {margin:8px 0;min-height:var(--folio-hit);align-items:center}
+:root .home.homeFolio .life30 .recLine {padding-block:12px;min-height:var(--folio-hit)}
+:root .home.homeFolio .life30 .lifeOpen {
+  margin:0;padding:8px 0;color:var(--accent);background:none;border-radius:0;border:0;
+  border-top:1px solid var(--folio-rule);min-height:var(--folio-hit);font-weight:570
+}
+@media(min-width:930px){
+  :root .home.homeFolio .todayCards {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--folio-group);padding-block:var(--folio-group) 0
+  }
+  :root .home.homeFolio .todayCards header {margin:0;gap:var(--folio-padding);align-self:center}
+  :root .home.homeFolio .todayCards header h2 {margin-top:12px}
+  :root .home.homeFolio .life30 {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:center;column-gap:var(--folio-group);
+    padding-block:var(--folio-padding);row-gap:8px
+  }
+  :root .home.homeFolio .life30>header {grid-column:1;grid-row:1}
+  :root .home.homeFolio .lifeNext {grid-column:1;grid-row:2;margin:0}
+  :root .home.homeFolio .return14 {grid-column:2;grid-row:1;min-width:0}
+  :root .home.homeFolio .lifeOpen {grid-column:2;grid-row:2}
+  :root .home.homeFolio .life30 :is(.lifeList,.lifeNames) {grid-column:1/-1}
+}
+
+/* Reading order on mobile remains daily figure, official videos, chart. */
+:root .home.homeFolio .live-pulse {border:0;border-radius:0;background:none!important}
+:root .home.homeFolio .live-pulse .live-region-header h2 {font:400 clamp(32px,3.35vw,66px)/1 var(--serif);letter-spacing:-.035em;margin:0}
+:root .home.homeFolio .live-pulse .pulse-links {background:none;gap:0;border:0;padding:0}
+:root .home.homeFolio .live-pulse :is(.pulse-links a,.v15More) {
+  display:inline-flex;align-items:center;min-height:var(--folio-hit);padding:4px 12px;color:var(--accent);font-weight:540;
+  background:none;border:none;border-radius:0;letter-spacing:-.01em;font-size:clamp(12px,1vw,15px)
+}
+:root .home.homeFolio .live-pulse .pulse-links a:last-child {padding-inline-end:0}
+:root .home.homeFolio .live-pulse .pulse-links a+a::before {background:var(--folio-rule);height:14px}
+:root .home.homeFolio .live-pulse :is(.pulse-links a,.v15More):is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:5px}
+:root .home.homeFolio .live-pulse .v15More {padding-inline:0;margin:0;justify-self:end}
+:root .home.homeFolio .pulse-readings {display:grid;grid-template-columns:minmax(0,1fr);border-block:1px solid var(--folio-rule);padding:0}
+:root .home.homeFolio .pulse-readings article {border:none;min-width:0;display:grid;align-content:start;gap:8px;padding:var(--folio-padding) 0}
+:root .home.homeFolio .pulse-readings article+article {border-top:1px solid var(--folio-rule)}
+:root .home.homeFolio .pulse-readings article>h3 {font:590 clamp(15px,1.23vw,21px)/1.4 var(--sans);letter-spacing:-.025em}
+:root .home.homeFolio .pulse-readings article:first-child {display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+:root .home.homeFolio .pulse-readings article:first-child > .live-number {
+  font:400 clamp(36px,5vw,84px)/1 var(--serif);margin-left:auto;letter-spacing:-.02em;color:var(--ink)
+}
+:root .home.homeFolio .pulse-readings time {font:460 var(--folio-label)/1.45 var(--sans);letter-spacing:0;font-variant-numeric:tabular-nums}
+:root .home.homeFolio .pulse-choice {gap:8px}
+:root .home.homeFolio .pulse-choice button {
+  background:none;border:0;border-radius:0;border-bottom:1px solid transparent;color:var(--muted);
+  min-height:var(--folio-hit);min-width:48px;line-height:1.4
+}
+:root .home.homeFolio .pulse-choice button[aria-pressed=true] {border-color:var(--accent);color:var(--accent);font-weight:610}
+:root .home.homeFolio .pulse-readings .live-muted {margin-block:4px 8px;line-height:1.55}
+:root .home.homeFolio .pulse-mvs li {
+  grid-template-columns:minmax(0,1fr) minmax(0,41%);gap:var(--folio-gutter);padding-block:var(--folio-padding);margin:0
+}
+:root .home.homeFolio .pulse-mvs li:last-child{padding-bottom:8px}
+:root .home.homeFolio .pulse-mvs .pulse-watch {
+  display:flex;gap:var(--folio-gutter);align-items:center;position:relative;
+  color:var(--ink);background:none;border:0;min-height:var(--folio-hit);aspect-ratio:auto;text-align:start
+}
+.homeFolio .homeMVStill {position:relative;width:42%;min-width:52px;max-width:168px;aspect-ratio:16/9;flex:none}
+.homeFolio .homeMVStill > * {position:absolute;inset:0}
+:root .home.homeFolio .homeMVStill .image-frame {border-radius:2px}
+:root .home.homeFolio .homeMVStill img {object-fit:contain;transform:none}
+.homeFolio .homeMVName {font:585 clamp(14px,1.31vw,23px)/1.32 var(--sans);letter-spacing:-.02em;word-break:normal;overflow-wrap:anywhere}
+.homeFolio .pulse-watch:is(:hover,:focus-visible) .homeMVName {color:var(--accent)}
+:root .home.homeFolio .pulse-mvs .live-number {
+  font:540 clamp(18px,1.62vw,30px)/1.18 var(--sans);letter-spacing:-.032em;font-variant-numeric:tabular-nums
+}
+:root .home.homeFolio .pulse-mvs .mvCap {display:none}
+:root .home.homeFolio .pulse-mvs .mvCounter.isMini {gap:0}
+:root .home.homeFolio .homeChartDelay {display:block;margin-block-start:.4em;color:var(--accent)}
+@media(min-width:930px) {
+  :root .home.homeFolio .pulse-readings {
+    grid-template-columns:var(--folio-columns);grid-template-rows:auto 1fr;
+    grid-template-areas:"videos total" "videos music";column-gap:var(--folio-group)
+  }
+  :root .home.homeFolio .pulse-readings article:first-child {
+    grid-area:total;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+    gap:4px 12px;padding:var(--folio-padding) 0
+  }
+  :root .home.homeFolio .pulse-readings article:first-child > .live-number {grid-row:1/3;grid-column:2}
+  :root .home.homeFolio .pulse-readings article:nth-child(2) {grid-area:videos;border:none;padding-bottom:12px}
+  :root .home.homeFolio .pulse-readings article:last-child {grid-area:music;gap:12px}
+  :root .home.homeFolio .pulse-mvs li {grid-template-columns:minmax(0,1fr) minmax(0,36%);gap:16px}
+}
+/* The release and the chart above it share a column boundary. */
+:root .home.homeFolio .home-overview {
+  grid-template-columns:var(--folio-columns);gap:var(--folio-group)
+}
+:root .home.homeFolio .home-aside {gap:0}
+:root .home.homeFolio .home-aside .count-card {
+  background:#eee7d8;color:#252220;border:none;border-radius:0;padding:var(--folio-padding);
+  --ink:#252220;--muted:#5c5449;--accent:#79552d;--line:#cfc3ae;--folio-rule:#b6a88f;--folio-tint:#e3dac9
+}
+:root[data-theme=light] .home.homeFolio .home-aside .count-card {
+  color:#f8f3e8;background:#282725;--ink:#f8f3e8;--muted:#dfd8ce;--accent:#f5d4a1;
+  --line:#524f48;--folio-rule:#716c63;--folio-tint:#373530
+}
+:root .home.homeFolio .count-label svg {display:none}
+:root .home.homeFolio .count-label .eyebrow {font:610 10px/1.3 var(--sans);letter-spacing:.18em;color:var(--accent);display:flex;width:100%;align-items:center;gap:12px}
+:root .home.homeFolio .count-label .eyebrow::after {content:"";flex:1;height:1px;background:currentColor;opacity:.25}
+:root .home.homeFolio .count-days {font:400 clamp(76px,7vw,126px)/1.32 var(--serif);letter-spacing:-.05em;margin:8px 0;color:var(--ink)}
+:root .home.homeFolio .count-card h3 {font:625 clamp(20px,1.55vw,27px)/1.33 var(--sans);margin:0;letter-spacing:-.036em;color:var(--ink);overflow-wrap:anywhere}
+:root .home.homeFolio .count-date {margin:var(--folio-padding) 0 0;padding:12px 0 0;border-color:var(--line);font-variant-numeric:tabular-nums}
+:root .home.homeFolio .home-aside a.minor-date {padding:var(--folio-padding) 0;border-bottom:1px solid var(--folio-rule)}
+:root .home.homeFolio .home-aside a.minor-date>div {gap:8px}
+:root .home.homeFolio .home-aside>.text-link {margin-top:var(--folio-padding)}
+:root .home.homeFolio .home-day .edition-date {color:var(--accent);font:italic 400 clamp(40px,4.35vw,70px)/1 var(--serif);letter-spacing:-.036em}
+:root .home.homeFolio .activity-list {border-top:1px solid var(--folio-rule)}
+:root .home.homeFolio .home-content .activity-list .activity-line {
+  align-items:center;column-gap:var(--folio-gutter);padding:var(--folio-padding) 0;
+  border-bottom:1px solid var(--folio-rule)
+}
+:root .home.homeFolio .activity-line time {padding:0;font-size:clamp(12px,.96vw,16px);font-variant-numeric:tabular-nums;letter-spacing:.005em;color:var(--folio-secondary)}
+:root .home.homeFolio .activity-line .activity-body {gap:6px}
+:root .home.homeFolio .activity-line .activity-body h3 {font:575 clamp(16px,1.24vw,23px)/1.45 var(--sans);letter-spacing:-.028em;text-wrap:pretty;overflow-wrap:anywhere}
+:root .home.homeFolio .activity-line .activity-body .meta-label {color:var(--accent);font-size:var(--folio-label);letter-spacing:.045em}
+@media(max-width:929px){
+  :root .home.homeFolio .home-overview {grid-template-columns:minmax(0,1fr);row-gap:var(--folio-group)}
+  :root .home.homeFolio .home-aside .count-card {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px var(--folio-group);padding:var(--folio-group)}
+  :root .home.homeFolio .count-card :is(.count-label,.count-date) {grid-column:1/-1;margin:0}
+  :root .home.homeFolio .count-card .count-days {margin:0}
+  :root .home.homeFolio .count-card h3 {font-size:clamp(18px,3.6vw,27px)}
+}
+@media(max-width:640px){
+  :root .home.homeFolio .home-content .activity-list .activity-line {
+    display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;gap:6px 10px
+  }
+  :root .home.homeFolio .home-content .activity-list .clip186 {grid-template-columns:auto minmax(0,1fr) auto}
+  :root .home.homeFolio .activity-line>time {grid-area:1/1;display:flex;gap:8px;align-items:baseline;line-height:1.5}
+  :root .home.homeFolio .activity-line time small {margin:0;font-size:11px}
+  :root .home.homeFolio .activity-line .activity-body {display:contents}
+  :root .home.homeFolio .activity-line .activity-body h3 {grid-column:1/3;grid-row:2;font-size:15px;word-break:keep-all}
+  :root .home.homeFolio .activity-line .activity-body p {grid-column:1/3;grid-row:auto;font-size:12px}
+  :root .home.homeFolio .activity-line .activity-body .meta-label {grid-area:1/2;justify-self:start;font-size:11px;letter-spacing:.02em}
+  :root .home.homeFolio .clip186 > .text-link {grid-area:1/3/3/4;justify-self:end}
+  :root .home.homeFolio .home-content :is(.todayHead181,.section-heading,.more186,.clip186,.home-aside,.homeCastLink) .text-link {padding:6px 11px;font-size:12px}
+  :root .home.homeFolio .home-content .todayHead181 .text-link {font-size:10px}
+  :root .home.homeFolio .home-content .section-heading>.text-link {max-width:43%}
+  :root .home.homeFolio .home-content .section-heading {gap:8px}
+  :root .home.homeFolio .home-content :is(.section-heading h2,.today24-title) {font-size:clamp(18px,5.35vw,24px)}
+  :root .home.homeFolio .live-pulse .pulse-links a {padding-inline:8px}
+}
+@media(max-width:359px) {
+  :root .home.homeFolio .home-content :is(.section-heading,.todayHead181,.clip186) .text-link {padding-inline:8px}
+  :root .home.homeFolio .count-card .count-days {font-size:58px}
+  :root .home.homeFolio .home-aside .count-card {padding:16px;column-gap:16px}
+  :root .home.homeFolio .live-pulse .pulse-links a {padding-inline:5px;font-size:11.5px}
+  :root .home.homeFolio .live-pulse .live-region-header h2 {font-size:28px}
+  :root .home.homeFolio .activity-line>time {gap:5px;font-size:11px}
+  :root .home.homeFolio .activity-line .activity-body .meta-label {font-size:10px}
+  :root .home.homeFolio .activity-line .activity-body h3 {font-size:14px}
+  :root .home.homeFolio .pulse-mvs .live-number {font-size:16px}
+  :root .home.homeFolio .pulse-readings article:first-child {gap:8px}
+}
+
+/* Four equal measure columns. Thumbnails retain the whole frame. */
+:root .home.homeFolio .home-additions .figures-strip {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:var(--folio-padding) 0;
+  background:none;border:none;border-block:1px solid var(--folio-rule);border-radius:0;
+  margin:0 0 var(--title-gap);gap:var(--folio-gutter)
+}
+:root .home.homeFolio .home-additions .figures-strip>div {padding:0;min-height:0;border:0;background:none}
+:root .home.homeFolio .home-additions .figures-strip>div a {padding:0;gap:8px}
+:root .home.homeFolio .home-additions .figures-strip span {font:520 var(--folio-label)/1.45 var(--sans);color:var(--folio-secondary)}
+:root .home.homeFolio .home-additions .figures-strip strong {font:400 clamp(24px,3.6vw,64px)/1.05 var(--serif);letter-spacing:-.02em}
+:root .home.homeFolio .home-additions .home-feed-grid {gap:var(--folio-group) var(--folio-gutter)}
+:root .home.homeFolio .home-feed-grid .media-card {border:0;border-radius:0;background:none!important}
+:root .home.homeFolio .home-feed-grid .media-card .image-frame {
+  border-radius:0;aspect-ratio:16/9;background:var(--folio-tint);box-shadow:none
+}
+:root .home.homeFolio .home-feed-grid .media-card .image-frame img {object-fit:contain;transform:none}
+:root .home.homeFolio .home-feed-grid .media-info {min-height:0;padding:var(--folio-padding) 0 0}
+:root .home.homeFolio .home-feed-grid .media-info h3 {font:560 clamp(14px,1.13vw,20px)/1.48 var(--sans);letter-spacing:-.026em;display:block;overflow:visible;margin-top:8px}
+:root .home.homeFolio .home-feed-grid > .media-card:is(.photo-card,.video-card) .media-info h3 button > span {
+  display:block;overflow:visible;-webkit-line-clamp:unset;max-height:none;line-height:1.5;word-break:normal;overflow-wrap:anywhere;text-wrap:pretty
+}
+:root .home.homeFolio .home-feed-grid .media-info .mini-meta {font-size:var(--folio-label);line-height:1.5}
+:root .home.homeFolio .instagram-status {margin:0 0 var(--folio-padding)}
+:root .home.homeFolio .instagram-status .eyebrow {font:450 var(--folio-label)/1.45 var(--sans);color:var(--folio-secondary);letter-spacing:.035em}
+:root .home.homeFolio .instagram-feed .instagram-grid {gap:var(--folio-gutter)}
+:root .home.homeFolio .instagram-feed .instagram-card {
+  background:none;border:none;border-block:1px solid var(--folio-rule);border-radius:0;
+  padding:var(--folio-padding) 0;grid-template-columns:clamp(60px,5vw,90px) minmax(0,1fr);align-items:center
+}
+:root .home.homeFolio .instagram-feed .instagram-card-copy {padding:0 0 0 var(--folio-padding)}
+:root .home.homeFolio .instagram-feed .instagram-card-copy h3 {line-height:1.48;letter-spacing:-.025em;font-weight:550}
+:root .home.homeFolio .instagram-feed .instagram-hit .image-frame {background:none;border-radius:0;aspect-ratio:4/5}
+:root .home.homeFolio .instagram-recover {font-size:10px;line-height:1.5;word-break:keep-all;text-align:center}
+@media(max-width:700px){
+  :root .home.homeFolio .instagram-feed .instagram-grid {grid-template-columns:1fr;gap:0}
+  :root .home.homeFolio .instagram-feed .instagram-card+.instagram-card {border-top:none}
+  :root .home.homeFolio .home-additions .figures-strip strong {font-size:clamp(23px,6.75vw,36px)}
+  :root .home.homeFolio .home-feed-grid .media-info {padding-top:12px}
+  :root .home.homeFolio .home-feed-grid .media-info h3 {font-size:14px}
+  :root .home.homeFolio .home-feed-grid .media-info .mini-meta {display:flex;flex-direction:column;align-items:start;gap:4px}
+}
+@media(max-width:359px){
+  :root .home.homeFolio .home-additions .figures-strip span {font-size:10px}
+  :root .home.homeFolio .home-additions .figures-strip strong {font-size:22px}
+  :root .home.homeFolio .home-additions .home-feed-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  :root .home.homeFolio .home-feed-grid .media-info h3 {font-size:13px}
+}
+
+/* Footer stays shared; cosmetic overrides require the landing page in main. */
+:root main:has(.home.homeFolio)+.site-footer .footer-links .text-link {
+  min-height:44px;border:0;background:none;color:var(--muted);padding:6px 8px;font-size:12px;letter-spacing:.015em
+}
+:root main:has(.home.homeFolio)+.site-footer .footer-links .text-link:is(:hover,:focus-visible) {color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+:root main:has(.home.homeFolio)+.site-footer .footer-links a:first-child {color:var(--accent);flex-basis:auto}
+@media(max-width:820px){
+  :root main:has(.home.homeFolio)+.site-footer .footer-links {gap:4px 16px;justify-content:flex-start}
+  :root main:has(.home.homeFolio)+.site-footer .footer-links .text-link {padding-inline:0}
+}
+@media(max-width:359px){
+  :root main:has(.home.homeFolio)+.site-footer .footer-links .text-link {font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  :root .home.homeFolio .home-content .text-link {transition:none}
+}
+
+/* Preserve the home grid and keep the S21 weekly cover inside its frame. */
+:root .home.homeFolio > .weShelf > .weFront[href="#/home/editions?member=S21"] {
+  --cover-photo-width:28%;
+  grid-template-columns:minmax(0,var(--cover-photo-width)) minmax(0,1fr);
+}
+:root .home.homeFolio > .weShelf > .weFront[href="#/home/editions?member=S21"] .weLabel b {
+  font-size:clamp(44px,6.5vw,120px);
+  margin-block:clamp(20px,2.25vw,36px);
+}
+@media(max-width:820px) {
+  :root .home.homeFolio > .weShelf > .weFront[href="#/home/editions?member=S21"] {
+    --cover-photo-width:40.25%;
+  }
+  :root .home.homeFolio > .weShelf > .weFront[href="#/home/editions?member=S21"] .weLabel b {
+    font-size:clamp(31px,9.6vw,70px);
+    margin-block:clamp(10px,3.1vw,18px);
+  }
+}

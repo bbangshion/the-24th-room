@@ -1,3 +1,4 @@
+import { homeLabel } from '../home/homeLabel'
 import { useToday } from '../../app/dates'
 import { memberIndex } from '../../data/catalog'
 import { memberName } from '../../i18n/records'
@@ -38,9 +39,9 @@ export default function Cover() {
           <b>{title}</b>
           <strong>
             <Favorite id={id} />
-            {memberName(member)}
+            {homeLabel(memberName(member))}
           </strong>
-          <span className="weDeck">{subtitle}</span>
+          <span className="weDeck">{homeLabel(subtitle)}</span>
           <span className="weRead">
             <em>{L('이번 호 읽기', 'Read this issue', '今週号を読む')}</em>
           </span>

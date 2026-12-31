@@ -36,15 +36,17 @@ export function MemberCard({ member, room = false }: {member:Member; room?:boole
     <div className="member-card-info"><span className="eyebrow">{member.id}</span><strong>{room?member.room.title:memberName(member)}</strong><span>{room?memberName(member):memberName(member)===member.en?member.fullNameEn:member.en}</span></div>
   </a>
 }
-export function ActivityLine({ item }: {item:Activity}) {
+type LabelFormat = {formatLabel?: (text:string)=>string}
+const originalLabel = (text:string) => text
+export function ActivityLine({ item, formatLabel=originalLabel }: {item:Activity} & LabelFormat) {
   const status=item.status==='postponed'?t('연기'):item.status==='cancelled'?t('취소'):undefined
   return <article className="activity-line">
     <time dateTime={item.date}>{dateText(item.date)}{item.time && <small>{item.time} KST</small>}</time>
-    <div className="activity-body"><span className="meta-label">{t(eventLabels[item.type])}{status && ` ${status}`}{item.localDate && t(' · 현지 날짜')}</span>
-      <h3><External href={item.source}>{activityTitle(item)}</External></h3>{item.detail && item.detail!==item.title && <p>{recordText(item.detail)}</p>}</div>
+    <div className="activity-body"><span className="meta-label">{formatLabel(t(eventLabels[item.type]))}{status && ` ${status}`}{item.localDate && (formatLabel===originalLabel ? t(' · 현지 날짜') : ' '+formatLabel(t(' · 현지 날짜')))}</span>
+      <h3><External href={item.source}>{formatLabel(activityTitle(item))}</External></h3>{item.detail && item.detail!==item.title && <p>{formatLabel(recordText(item.detail))}</p>}</div>
   </article>
 }
-export function PhotoCard({ photo, open:show }: {photo:Photo;open:()=>void}) {
+export function PhotoCard({ photo, open:show, formatLabel=originalLabel }: {photo:Photo;open:()=>void} & LabelFormat) {
   const open=()=>{if(!side(photo))show()}
   const first=memberIndex.get(photo.members[0])
   const thumb=photo.image
@@ -54,13 +56,13 @@ export function PhotoCard({ photo, open:show }: {photo:Photo;open:()=>void}) {
   const srcSet=thumb?.startsWith('https://static.wikia.nocookie.net/')&&thumb.includes('/scale-to-width-down/420?')?
     [240,420,720].map(w=>thumb.replace('/420?','/'+w+'?')+' '+w+'w').join(', '):undefined
   return <article className="media-card photo-card">
-    <button type="button" className="media-hit" onClick={open} aria-label={t('{0} 열기',recordText(photo.title))}><LazyImage srcSet={srcSet} sizes="(max-width:640px) 44vw, (max-width:1000px) 32vw, 390px" src={photo.image} backup={photo.original} alt={recordText(photo.title)} accent={first?.room.accent} label={t('원문 보기')}/></button>
+    <button type="button" className="media-hit" onClick={open} aria-label={t('{0} 열기',formatLabel(recordText(photo.title)))}><LazyImage srcSet={srcSet} sizes="(max-width:640px) 44vw, (max-width:1000px) 32vw, 390px" src={photo.image} backup={photo.original} alt={formatLabel(recordText(photo.title))} accent={first?.room.accent} label={t('원문 보기')}/></button>
     {official||room?<div className="media-info x189-info" data-room={room||undefined}>
       <div className="mini-meta"><time>{photo.date}</time>{position&&<span>{position}</span>}</div>
-      <h3><button type="button" onClick={open}>{recordText(tag)}</button></h3>
+      <h3><button type="button" onClick={open}>{formatLabel(recordText(tag))}</button></h3>
       <External href={photo.source}>{room?'X @'+photo.source.split('/')[3]:'X　@triplescosmos'}</External>
-    </div>:<div className="media-info"><div className="mini-meta">{recordText(photo.era) || (photo.reference?t('원문 아카이브'):t('PHOTO'))}<span>{photo.date&&(photo.dateBasis==='blog'||photo.origin==='official-blog'||photo.origin==='chemi-album')?t('게시일')+' ':''}{photo.date?<time>{dateText(photo.date)}</time>:photo.year?t('{0}년',photo.year):''}</span></div>
-      <h3><button type="button" onClick={open}><span>{recordText(photo.title)}</span></button></h3></div>}
+    </div>:<div className="media-info"><div className="mini-meta">{formatLabel(recordText(photo.era)) || (photo.reference?t('원문 아카이브'):t('PHOTO'))}<span>{photo.date&&(photo.dateBasis==='blog'||photo.origin==='official-blog'||photo.origin==='chemi-album')?t('게시일')+' ':''}{photo.date?<time>{dateText(photo.date)}</time>:photo.year?t('{0}년',photo.year):''}</span></div>
+      <h3><button type="button" onClick={open}><span>{formatLabel(recordText(photo.title))}</span></button></h3></div>}
   </article>
 }
 const PhotoView=lazy(()=>import('../features/records/PhotoView'))
@@ -92,22 +94,22 @@ function videoDate(v:Video){
 export function inHistory(video:Video,history:Record<string,string>){
   return !!history[video.id]||!!video.alternateIds?.some(id=>history[id])
 }
-export function VideoCard({ video, open:show, interactive = true, pinned }: {pinned?:Video['members'];video:Video;open:()=>void;interactive?:boolean}) {
+export function VideoCard({ video, open:show, interactive = true, pinned, formatLabel=originalLabel }: {pinned?:Video['members'];video:Video;open:()=>void;interactive?:boolean} & LabelFormat) {
   const open=()=>{if(!side(video))show()}
   const state=useWav()
   const saved=inHistory(video,state.saved)
   const watched=inHistory(video,state.watched)
   return <article className="media-card video-card" data-video-id={video.id}>
-    <button type="button" className="media-hit" onClick={open} aria-label={t('{0} 재생',recordText(video.title))}>
+    <button type="button" className="media-hit" onClick={open} aria-label={t('{0} 재생',formatLabel(recordText(video.title)))}>
       <VideoThumbnail id={video.id} unavailable={video.unavailable}/>
       <span className="video-play"><Play aria-hidden size={17} fill="currentColor"/></span>
     </button>
     <div className="media-info"><div className="mini-meta">{video.series?({hayeon:'마법소녀 정하연',chaeyeon:'13년 차 신인 김채연',naseojiyu:'나서지유'})[video.series]:video.fanFocus?t('팬 직캠'):video.broadcast?.cut==='focus'?t('방송사 직캠'):video.catalogGenre&&genreNames[video.catalogGenre]||t(videoLabels[video.kind])}<span>{videoDate(video)}</span></div>
-      {video.kind==='fancam'&&video.channel&&<p className="focus-channel">{video.channel}</p>}<h3><button type="button" onClick={open}><span>{recordText(video.title)}</span></button></h3>
+      {video.kind==='fancam'&&video.channel&&<p className="focus-channel">{video.channel}</p>}<h3><button type="button" onClick={open}><span>{formatLabel(recordText(video.title))}</span></button></h3>
       <Cast video={video} pinned={pinned}/>
       {interactive && <div className="card-actions">
-        <button type="button" aria-label={t('{0} 시청 {1}',recordText(video.title),t(watched?'취소':'완료'))} aria-pressed={watched} onClick={()=>toggleItem('watched',video.id,video.alternateIds)}><Check size={15} aria-hidden/>{watched?t('시청 완료'):t('시청 체크')}</button>
-        <button type="button" aria-label={t('{0} 보관 {1}',recordText(video.title),t(saved?'해제':'등록'))} aria-pressed={saved} onClick={()=>toggleItem('saved',video.id,video.alternateIds)}><Bookmark size={15} aria-hidden/>{saved?t('보관됨'):t('보관')}</button>
+        <button type="button" aria-label={t('{0} 시청 {1}',formatLabel(recordText(video.title)),t(watched?'취소':'완료'))} aria-pressed={watched} onClick={()=>toggleItem('watched',video.id,video.alternateIds)}><Check size={15} aria-hidden/>{watched?t('시청 완료'):t('시청 체크')}</button>
+        <button type="button" aria-label={t('{0} 보관 {1}',formatLabel(recordText(video.title)),t(saved?'해제':'등록'))} aria-pressed={saved} onClick={()=>toggleItem('saved',video.id,video.alternateIds)}><Bookmark size={15} aria-hidden/>{saved?t('보관됨'):t('보관')}</button>
       </div>}
     </div>
   </article>

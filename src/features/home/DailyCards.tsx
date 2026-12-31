@@ -1,3 +1,4 @@
+import { homeLabel } from './homeLabel'
 import { wording } from '../../i18n/wording.js'
 import {lazy,Suspense,useEffect,useState} from 'react'
 import {kstDay,dateText} from '../../app/dates'
@@ -52,7 +53,7 @@ export default function DailyCards(){
  const cards=result?.date===date?result.cards:undefined
  return <section className="todayCards" aria-labelledby="todays-title">
   <header><div><time dateTime={date}>{dateText(date)} KST</time><h2 id="todays-title">{label}</h2></div>
-  <a href={href('objekt','catalog',{member})}><i style={{background:person.color}} aria-hidden/>{member} {memberName(person,lang)}</a></header>
+  <a href={href('objekt','catalog',{member})}><i style={{background:person.color}} aria-hidden/>{member} {homeLabel(memberName(person,lang))}</a></header>
   <div className="todayRow" aria-busy={!cards}>
    {!cards?[0,1,2].map(i=><i aria-hidden key={i}/>):cards.length===3?cards.map(card=>
     <button key={card.id} type="button" aria-label={wording(card.title)} aria-haspopup="dialog" onClick={()=>show(card)}>

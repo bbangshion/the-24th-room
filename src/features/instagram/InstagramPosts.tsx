@@ -1,3 +1,4 @@
+import { homeLabel } from '../home/homeLabel'
 import {L} from '../os/common'
 import {Clip,clips} from './Clip'
 import '../../i18n/v7-copy'
@@ -122,7 +123,7 @@ export function PostCard({post,open,compact,mirrors,watch}:{watch?:()=>void;post
     </button>
     <div className="instagram-card-copy">
       <div className="mini-meta">@triplescosmos <time dateTime={post.day}>{dateText(post.day)}</time></div>
-      <h3><Icon aria-hidden size={14}/><button type="button" onClick={open}>{name}</button></h3>
+      <h3><Icon aria-hidden size={14}/><button type="button" onClick={open}>{compact?homeLabel(name):name}</button></h3>
       {!compact && caption && <p>{caption}</p>}
       {watch&&<button className="igWatch" type="button" onClick={watch}>
         <Play size={14} aria-hidden/>{locale==='ko'?'릴스 바로 보기':locale==='ja'?'リールを見る':'Watch Reel'}</button>}
@@ -194,7 +195,9 @@ export default function InstagramPosts({compact=false}:{compact?:boolean}) {
           ['new',L('최신순','Newest','新しい順')],['old',L('오래된순','Oldest','古い順')]
         ]}/>
         <Tabs label={t('게시물 유형')} value={mode} choices={modes} onChange={setMode}/></div></>}
-    <div className="instagram-status"><Eyebrow>{updatedAt?t('최근 반영 · {0}',kstTimestamp(updatedAt) ?? ''):t('출처를 확인한 게시물')}</Eyebrow>
+    <div className="instagram-status"><Eyebrow>{updatedAt
+      ? compact ? homeLabel(t('최근 반영 · {0}',kstTimestamp(updatedAt) ?? '')) : t('최근 반영 · {0}',kstTimestamp(updatedAt) ?? '')
+      : t('출처를 확인한 게시물')}</Eyebrow>
       {!compact && <span aria-live="polite">{t('게시물 {0}개',rows.length)}</span>}</div>
     {!compact && archive.index && <p className="feed-note">{archive.index.completedAt
       ?t('과거 게시물 {0}개 보관',archivedCount):t('과거 게시물 수집 중 · {0}개 보관',archivedCount)}</p>}

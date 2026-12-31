@@ -69,7 +69,12 @@ test('MV count opens the matching player and excludes practices and visual clips
   await page.locator('.home-pulse-slot').scrollIntoViewIfNeeded()
   const row=page.locator('.pulse-mvs li').filter({hasText:'28,811,835'})
   await expect(row).toBeVisible()
-  await expect(page.locator('.pulse-mvs')).not.toContainText(/573,086|122,764|Andless/)
+  // Compact home rows now include the song name alongside the count.
+  const list=page.locator('.pulse-mvs')
+  await expect(row.locator('.homeMVName')).toHaveText('Andless')
+  await expect(list.getByText('Andless',{exact:true})).toHaveCount(1)
+  await expect(list).not.toContainText(/573,086|122,764|Official Dance Practice|Special Visual Clip|Andless Official MV/)
+  await expect(list.getByRole('button',{name:/Dance Practice|Visual Clip/})).toHaveCount(0)
   await row.getByRole('button').click()
   await expect(page.getByRole('dialog').locator('iframe')).toHaveAttribute('src',/embed\/uqJ6GDJSyfY\?autoplay=1/)
 })

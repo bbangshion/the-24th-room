@@ -1,3 +1,4 @@
+import { homeLabel } from './homeLabel'
 import {lastMoment} from '../records/resume'
 import '../records/records.css'
 import {Faces} from '../../components/Cast'
@@ -42,7 +43,7 @@ function Picks({today}:{today:string}){
  const replay=list.find(v=>v.id===last)
  if(replay&&!picks.some(([,v])=>v.id===last))picks.push([L('마지막으로 연 영상','Last opened','前回の動画'),replay])
  add(L('아직 안 본 영상','Unwatched','未視聴'),unseen)
- function row(v:Video,title:string){return <button key={v.id} onClick={()=>show(v)}><small>{title}　{v.date}</small><strong>{recordText(v.title)}</strong><Faces members={v.members}/></button>}
+ function row(v:Video,title:string){return <button key={v.id} onClick={()=>show(v)}><small>{title}　{v.date}</small><strong>{homeLabel(recordText(v.title))}</strong><Faces members={v.members}/></button>}
  return <div className="lifeList">
  {picks.map(([title,v])=>row(v,title))}
  {!picks.length&&<p>{L('다음 추천을 준비하고 있어요','No picks yet','おすすめはまだありません')}</p>}
@@ -71,11 +72,11 @@ function ReturnShelf(){
  const replay=resume&&value.items.find(x=>x.id===resume.id&&!x.unavailable&&!inHistory(x,watched))
  const airing=value.items.find(v=>v.broadcast&&v.date&&v.date<=today&&!v.unavailable)
  return <div className="return14">
- {replay&&<button className="recLine" onClick={()=>play(replay)}><Faces members={replay.members}/><span>{L('이어서 보기','Resume','続きから')} {new Date(resume.sec*1000).toISOString().slice(11,19)}</span><strong>{recordText(replay.title)}</strong></button>}
+ {replay&&<button className="recLine" onClick={()=>play(replay)}><Faces members={replay.members}/><span>{L('이어서 보기','Resume','続きから')} {new Date(resume.sec*1000).toISOString().slice(11,19)}</span><strong>{homeLabel(recordText(replay.title))}</strong></button>}
  {!!fresh.length&&<><button className="recLine" aria-expanded={all} onClick={()=>expand(!all)}><span>{L('지난 방문 이후 올라온 최애 영상','New for your favorites','前回からの推しの新着')} {fresh.length}</span>{all?'−':'＋'}</button>
- {all&&fresh.slice(0,take).map(v=><button className="recLine" key={v.id} onClick={()=>play(v)}><Faces members={v.members}/><strong>{recordText(v.title)}</strong></button>)}{all&&fresh.length>take&&<button className="recButton" onClick={()=>more(take+12)}>{L('영상 더 보기','Show more','もっと見る')} {take}/{fresh.length}</button>}</>}
+ {all&&fresh.slice(0,take).map(v=><button className="recLine" key={v.id} onClick={()=>play(v)}><Faces members={v.members}/><strong>{homeLabel(recordText(v.title))}</strong></button>)}{all&&fresh.length>take&&<button className="recButton" onClick={()=>more(take+12)}>{L('영상 더 보기','Show more','もっと見る')} {take}/{fresh.length}</button>}</>}
  {!known.size&&!replay&&<a className="recLine" href={href('media','tv',{intro:'1'})}>{L('처음이라면 이 영상부터','Start watching here','初めての方はこちら')} <span>WAV TV</span></a>}
- {airing?.broadcast&&<a className="recLine" href={href('media','record',{event:'air-'+airing.date+'-'+airing.broadcast.show})}><span>{L('한 회차 모아보기','Explore a show','放送記録を見る')}</span><strong>{airing.date}　{recordText(airing.broadcast.song)}</strong></a>}
+ {airing?.broadcast&&<a className="recLine" href={href('media','record',{event:'air-'+airing.date+'-'+airing.broadcast.show})}><span>{L('한 회차 모아보기','Explore a show','放送記録を見る')}</span><strong>{airing.date}　{homeLabel(recordText(airing.broadcast.song))}</strong></a>}
  {playing&&<VideoModal video={playing} autoPlay startAt={playing.id===resume?.id?resume.sec:0} onClose={()=>play(undefined)}/>}
  </div>
 }
@@ -87,11 +88,11 @@ export default function Life(){
  const event=events.find(e=>e.members?.length&&e.members.length<24&&e.members.some(m=>favorites.includes(m)))??events[0]
  const days=event?dayDistance(today,event.date):0
  return <section className="life30">
- <header><a href={link('desk',{member})}><img width="50" height="50" alt="" src={portrait(member)}/><span><small>{L('오늘의 멤버','Today’s member','今日のメンバー')}</small>{member} {nameFor(member)}</span></a>
+ <header><a href={link('desk',{member})}><img width="50" height="50" alt="" src={portrait(member)}/><span><small>{L('오늘의 멤버','Today’s member','今日のメンバー')}</small>{member} {homeLabel(nameFor(member))}</span></a>
  <a href={href('objekt','binder')}><span><small>MY OBJEKT　{Object.keys(owned).length}</small>{L('나의 바인더','My binder','マイバインダー')}</span></a></header>
- {event&&<a className="lifeNext" href={href('archive','schedule',{date:event.date,event:event.id})}><small>{days?'D−'+days:'TODAY'}　{event.date}</small>{activityTitle(event)}</a>}
+ {event&&<a className="lifeNext" href={href('archive','schedule',{date:event.date,event:event.id})}><small>{days?'D−'+days:'TODAY'}　{event.date}</small>{homeLabel(activityTitle(event))}</a>}
  <ReturnShelf/>
  <button className="lifeOpen" aria-expanded={expanded} onClick={()=>set(!expanded)}>{expanded?L('추천 접기','Collapse','閉じる'):L('오늘 뭐 볼까?','What to watch today','今日は何を見る？')}</button>
- {expanded&&<><div className="lifeNames">{favorites.length?favorites.map(id=><a key={id} href={link('desk',{member:id})}>{nameFor(id)}</a>):<a href={href('my')}>{L('최애를 고르면 그 멤버가 나온 영상부터 보여드려요','Choose a bias for tailored picks','推しを登録して動画を探す')}</a>}</div><Picks today={today}/></>}
+ {expanded&&<><div className="lifeNames">{favorites.length?favorites.map(id=><a key={id} href={link('desk',{member:id})}>{homeLabel(nameFor(id))}</a>):<a href={href('my')}>{L('최애를 고르면 그 멤버가 나온 영상부터 보여드려요','Choose a bias for tailored picks','推しを登録して動画を探す')}</a>}</div><Picks today={today}/></>}
  </section>
 }

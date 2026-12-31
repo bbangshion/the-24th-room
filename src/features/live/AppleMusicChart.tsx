@@ -1,3 +1,4 @@
+import { homeLabel } from '../home/homeLabel'
 import {lang} from '../pulse15/renders'
 import { useState } from 'react'
 import { kstTimestamp } from '../../app/dates'
@@ -24,11 +25,11 @@ export default function AppleMusicChart({snapshot}:{snapshot:ChartSnapshot|null}
       {chart.tracks.length ? <ol className="apple-track-list">{chart.tracks.map(track=>
         <li key={track.id}><a href={track.url} target="_blank" rel="noopener noreferrer">
           <span className="live-number chart-rank">{track.rank}</span>
-          <span><strong>{recordText(track.name)}</strong><small>{recordText(track.artist)}</small></span>
+          <span><strong>{homeLabel(recordText(track.name))}</strong><small>{homeLabel(recordText(track.artist))}</small></span>
         </a></li>)}</ol> : <span className="live-muted">{t('이번 Top 100에 진입한 tripleS 곡이 없어요')}</span>}
       <time dateTime={chart.publishedAt}>{t('차트 발표')} {kstTimestamp(chart.publishedAt)}</time>
       <time dateTime={chart.checkedAt}>{lang('마지막 확인','Last checked','最終確認')} {kstTimestamp(chart.checkedAt)}
-        {Date.now()-Date.parse(chart.checkedAt)>180000?' · '+lang('갱신 지연','Delayed','更新遅延'):''}
+        {Date.now()-Date.parse(chart.checkedAt)>180000 && <span className="homeChartDelay">{lang('갱신 지연','Delayed','更新遅延')}</span>}
       </time>
     </> : <span className="live-muted">{t('차트 확인 중')}</span>}
   </>

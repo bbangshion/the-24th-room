@@ -1,3 +1,4 @@
+import { homeLabel } from './homeLabel'
 import {useMemo, useState} from 'react'
 import {CalendarDays,Play} from 'lucide-react'
 import {dateText} from '../../app/dates'
@@ -13,14 +14,14 @@ import {programs} from '../archive/programCalendar'
 import {onThisDay186, recent186, type RecentRow} from '../archive/activity186'
 
 function Row({row}:{row:RecentRow}) {
-  if (!('video' in row)) return <ActivityLine item={row}/>
+  if (!('video' in row)) return <ActivityLine item={row} formatLabel={homeLabel}/>
   const signal=row.video.kind==='signal'
   const label=signal?'SIGNAL':L('공식 영상','Official video','公式動画')
   const title=recordText(row.video.title.split(/\s*[|｜]\s*(?:EN\b|SIGNAL\b|tripleS 트리플에스)/i)[0]) || label
   return <article className="activity-line clip186">
     <time dateTime={row.date}>{dateText(row.date)}{row.time && <small>{row.time} KST</small>}</time>
     <div className="activity-body"><span className="meta-label">{label}</span>
-      <h3><a href={href('media','all',{video:row.video.id})}>{title}</a></h3>
+      <h3><a href={href('media','all',{video:row.video.id})}>{homeLabel(title)}</a></h3>
     </div>
     <a className="text-link" href={href('home','day',{date:row.date,view:'official'})}
       aria-label={dateText(row.date)+' '+L('공식 영상 모아보기','Official videos','公式動画一覧')}>

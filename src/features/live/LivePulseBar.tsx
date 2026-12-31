@@ -1,3 +1,4 @@
+import { homeLabel } from '../home/homeLabel'
 import {Faces} from '../../components/Cast'
 import {useScreenCredits} from '../../components/useScreenCredits'
 import './liveCopy'
@@ -10,7 +11,7 @@ import type { Video } from '../../data/model'
 import {recentMV} from '../pulse15/metrics'
 import {useMusic,useMinute} from '../pulse15/feed'
 import {RunningTotal,Broadcasts,lang} from '../pulse15/renders'
-import { Layers, Orbit, Play } from 'lucide-react'
+import { Layers, Orbit } from 'lucide-react'
 import { kstTimestamp, useToday } from '../../app/dates'
 import { href } from '../../app/routes'
 import { observe } from '../../data/archiveLive'
@@ -48,7 +49,7 @@ export default function LivePulseBar() {
     <header className="live-region-header"><div><span className="eyebrow">{t('아카이브 관측')}</span><h2 id="live-pulse-title">LIVE PULSE</h2></div>
       <nav className="pulse-links home-links" aria-label={lang('LIVE PULSE 바로가기','Live Pulse shortcuts','LIVE PULSE ショートカット')}>
         <a href={href('archive','gravity')}><Orbit aria-hidden/>Gravity</a>
-        <a href={href('objekt','live')}><Layers aria-hidden/>{t('발행·민팅')}</a>
+        <a href={href('objekt','live')}><Layers aria-hidden/>{homeLabel(t('발행·민팅'))}</a>
       </nav>
     </header>
     <Broadcasts music={shows} brief/><div className="pulse-readings">
@@ -60,23 +61,26 @@ export default function LivePulseBar() {
         <ul className="pulse-mvs">{videos.map(video=>{
           const reading=measured.get(video.id)
           const stats=speeds.get(video.id)
-          const title=recordText(reading?.title??video.title)
+          const title=homeLabel(recordText(reading?.title??video.title))
+          const hit=featuredMusicVideos.find(item=>item.id===video.id)
+          const track=hit?.title.split('·').at(-1)?.trim() || title
           return <li key={video.id}>
             <button type="button" className="pulse-watch" aria-label={t('동영상 재생')+' '+title} title={title}
               onClick={()=>setPlaying({id:video.id,title,channel:'tripleS official',members:cast[video.id]||[],kind:'official',official:true})}>
-              <VideoThumbnail id={video.id} label="MV"/><Play size={19} fill="currentColor" aria-hidden/>
+              <span className="homeMVStill"><VideoThumbnail id={video.id} label="MV"/></span>
+              <span className="homeMVName">{track}</span>
             </button>
             <div>{reading?<><a className="v15NumberLink" href={href('home','os',{mv:video.id},'pulse')} aria-label={title+' '+lang('조회 속도','view rate','再生ペース')}>{stats?<RunningTotal stats={stats} compact now={now}/>:<strong className="live-number">{format(reading.views)}</strong>}</a>
               <time dateTime={reading.at}>{!recentMV(reading.at,now)?t('최근 확인 값')+' ':''}{kstTimestamp(reading.at)}</time></>
               :<span className="live-muted">{t('수집 확인 중')}</span>}{cast[video.id]&&<Faces members={cast[video.id]} limit={2}/>}</div>
           </li>
         })}</ul>
-        <a className="text-link v15More" href={href('home','os',{},'pulse')}>{lang('전체 MV 조회수와 추이','All MV counts and trends','すべてのMVと推移')+(latest.length?' · '+latest.length:'')}</a>
+        <a className="text-link v15More" href={href('home','os',{},'pulse')}>{lang('전체 MV 조회수와 추이','All MV counts and trends','すべてのMVと推移')+(latest.length?' ('+latest.length+')':'')}</a>
         {playing && <VideoModal key={playing.id} video={playing} autoPlay onClose={()=>setPlaying(null)}/>}
       </article>
       <article><AppleMusicChart snapshot={charts}/>
         {latestTrack?<><a className="pulse-track" href={latestTrack.source} target="_blank" rel="noopener noreferrer">
-          <span>{recordText(latestTrack.title)} {latestTrack.publisher}</span>
+          <span>{homeLabel(recordText(latestTrack.title))} {homeLabel(latestTrack.publisher)}</span>
           <strong className="live-number">{t(latestTrack.unit==='rank'?'순위 {0}위':'재생 {0}회',format(latestTrack.value))}</strong>
         </a><time dateTime={latestTrack.at}>{kstTimestamp(latestTrack.at)}</time></>:null}
       </article>
