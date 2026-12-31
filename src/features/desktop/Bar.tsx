@@ -1,3 +1,4 @@
+import {Guide,Expand} from './Viewing173'
 import {lazy,Suspense,useEffect,useState} from 'react'
 import {L} from '../os/common'
 import {useLocale} from '../../i18n/locale'
@@ -52,12 +53,14 @@ export default function Bar(){
   <a href="#/home/desk">MY WAV DESKTOP</a><a href="#/home/replay">STAGE REPLAY</a><a href="#/home/day">{L('타임라인','Timeline','タイムライン')}</a>
   <button type="button" aria-pressed={open} onClick={toggleSide}>◫　{L('분할 보기','Split view','分割表示')}</button>
  </nav>
+ <Guide/>
  {open&&<aside className="side17" data-mini={mini} aria-label={L('감상 패널','Viewing panel','プレビュー')}>
  {!mini&&<div className="edge17" role="separator" tabIndex={0} aria-label={L('패널 너비','Panel width','パネル幅')} aria-orientation="vertical" aria-valuemin={28} aria-valuemax={52} aria-valuenow={Math.round(width)}
  onKeyDown={e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();change(width+(e.key==='ArrowLeft'?2:-2))}}}
  onPointerDown={e=>e.currentTarget.setPointerCapture(e.pointerId)} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))change(100-e.clientX/innerWidth*100)}}/>}
  <div className="head17"><small>THE 24TH　 /　{mini?'MINI':'VIEWER'}</small>
  {item&&<button onClick={()=>fold(!mini)}>{mini?L('펼치기','Expand','開く'):L('미니','Mini','ミニ')}</button>}
+ {item&&!mini&&<Expand/>}
  <button onClick={()=>show(false)} aria-label={L('패널 닫기','Close panel','パネルを閉じる')}>×</button></div>
  {item?<Suspense fallback={<progress/>}><Preview key={item.item.id+':'+item.at} {...item}/></Suspense>:<div className="idle17">
  <span>◫</span><h2>{L('목록에서 골라 보세요','Pick a record','記録を選択')}</h2>

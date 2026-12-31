@@ -50,3 +50,31 @@
  .hs .touch17{position:absolute;display:block;bottom:8%;left:50%;transform:translateX(-50%);padding:7px 16px;background:#1f1513ce;color:#ffefd9;font-size:12px;white-space:nowrap;border-radius:20px;animation:touch17 4s forwards;pointer-events:none}
 }
 @keyframes touch17{0%,80%{opacity:1}100%{opacity:0;visibility:hidden}}
+
+/* Use the available width for translated room names and frame controls. */
+dialog.hs .rates173{margin:18px 0;border:1px solid var(--hl);border-radius:12px;padding:10px 13px;min-width:0}
+dialog.hs .rates173 legend{font:600 13px/1.55 var(--sans);padding-inline:6px;color:var(--hs)}
+dialog.hs .rates173 .hsRow{margin:0;gap:6px}
+dialog.hs .rates173 button{min-height:41px;flex:1 1 64px;padding:7px 6px;font-variant-numeric:tabular-nums;border-radius:8px;white-space:nowrap}
+dialog.hs .rates173 p{font-size:12px;line-height:1.6;color:#d4cbbd;margin:9px 0 1px}
+dialog.hs .hsLocation small{overflow-wrap:anywhere;min-width:0;line-height:1.35}
+dialog.hs .hsLocation>button{flex:none}
+dialog.hs>header>button{white-space:nowrap}
+dialog.hs>.hsStage .hsPrompt{overflow-wrap:anywhere;max-width:92%}
+@media(max-width:640px){
+ dialog.hs>header{padding-inline:max(8px,env(safe-area-inset-left));column-gap:4px}
+ dialog.hs>header strong{font-size:clamp(14px,4.15vw,18px)}
+ dialog.hs>nav button{font-size:clamp(10.5px,2.86vw,13px);min-height:40px}
+ dialog.hs:not(:lang(ko))>nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+ dialog.hs:not(:lang(ko))>nav button{min-height:34px;max-width:none;font-size:12px}
+ dialog.hs .hsLocation{gap:5px}
+ dialog.hs .hsLocation>button{font-size:11px}
+ dialog.hs .hsLocation small:first-child{font-size:12px}
+ dialog.hs .hsSheet header{gap:12px}
+ dialog.hs .hsSheet header button{white-space:nowrap}
+}
+@media(max-height:500px) and (orientation:landscape){
+ dialog.hs[open]>nav{display:flex;flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;scrollbar-width:thin}
+ dialog.hs>nav button{font-size:11px;min-height:36px;flex:1 0 auto;padding-inline:6px}
+ dialog.hs>header strong{font-size:14px}
+}

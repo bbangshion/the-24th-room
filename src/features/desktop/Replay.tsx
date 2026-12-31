@@ -1,3 +1,5 @@
+import {shortcut,Expand} from './Viewing173'
+import {useLocale} from '../../i18n/locale'
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {useFeed} from '../../data/DataSyncService'
 import {useWav} from '../../app/wavState'
@@ -15,7 +17,12 @@ export default function Replay({params}:{params:URLSearchParams}){
  const [q,type]=useState('')
  const groups=useMemo(()=>stages17(value.items),[value])
  const group=groups.find(g=>g.items.some(v=>v.id===preferred))??groups[0]
- const list=groups.filter(g=>!q.trim()||normalize(g.name+' '+g.items.map(v=>v.title+label(v)).join(' ')).includes(normalize(q)))
+ const locale=useLocale(), needle=normalize(q)
+ const index=useMemo(()=>new Map<typeof groups[number],string>(),[groups,locale])
+ const list=needle?groups.filter(g=>{
+  if(!index.has(g))index.set(g,normalize(g.name+' '+g.items.map(v=>v.title+label(v)).join(' ')))
+  return index.get(g)!.includes(needle)
+ }):groups
  if(!group)return <p role="status">{status==='fallback'?L('무대를 불러오는 중','Loading stages','読み込み中'):L('등록된 무대가 없어요','No stages','公演はありません')}</p>
  return <div className="stage17">
  <aside><small>{L('방송별 무대','Performances','ステージ')}　 /　{list.length}</small>
@@ -85,6 +92,22 @@ function Wall({rows,name,params}:{rows:Video[];name:string;params:URLSearchParam
   if(!next.includes(main))focus(next[0])
   choose(next)
  }
+ useEffect(()=>{
+  function key(e:KeyboardEvent){
+   if(!shortcut(e)||e.shiftKey||document.querySelector('.side17[data-focus173]'))return
+   const camera=ids[Number(e.key)-1]
+   if(camera)focus(camera)
+   else if(e.code==='KeyJ'||e.code==='KeyL')seek(now.current+(e.code==='KeyL'?5:-5))
+   else if(e.code==='KeyK'){
+    if(playing.current){playing.current=false;send('','pauseVideo')}
+    else if(!on){playing.current=true;launch(true)}
+    else seek(now.current,true)
+   }else return
+   e.preventDefault()
+  }
+  window.addEventListener('keydown',key)
+  return ()=>window.removeEventListener('keydown',key)
+ },[on,main,ids,offsets])
  const time=number17(Math.round(at))
  const marks=saved.filter(v=>v.name===name)
  function mark(){
@@ -98,6 +121,7 @@ function Wall({rows,name,params}:{rows:Video[];name:string;params:URLSearchParam
  <h2>{info.broadcast?.song} {info.broadcast?.edition}</h2>
  <div className="cams17">{rows.map(v=><button className="btn17" key={v.id} title={v.title} onClick={()=>change(v.id)}
  disabled={ids.includes(v.id)?ids.length===1:ids.length>=4} aria-pressed={ids.includes(v.id)}>{label(v)}</button>)}</div>
+ <div className="screen173" data-rows={!solo&&ids.length>2?2:1}>
  <div ref={box} className="players17" data-one={solo||ids.length===1}>
  {ids.map(id=>{
   const v=rows.find(v=>v.id===id)!
@@ -119,8 +143,10 @@ function Wall({rows,name,params}:{rows:Video[];name:string;params:URLSearchParam
  {on&&<button className="btn17" onClick={()=>{playing.current=false;send('','pauseVideo')}}>{L('모두 정지','Pause all','一時停止')}</button>}
  <button className="btn17" onClick={()=>one(!solo)} aria-pressed={solo}>{solo?L('여러 화면','Grid','一覧'):L('한 화면','Solo','単画面')}</button>
  <button className="btn17" onClick={()=>seek(at-5)}>−5s</button><strong>{clock17(time)}</strong><button className="btn17" onClick={()=>seek(at+5)}>+5s</button>
+ <Expand/>
  </div>
  {solo&&<div className="line17">{ids.map(id=><button key={id} className="btn17" aria-pressed={main===id} onClick={()=>focus(id)}>{label(rows.find(v=>v.id===id)!)}</button>)}</div>}
+ </div>
  <p>{L('◉ 주 화면과 소리　각 영상의 시작 차이를 초 단위로 보정하세요　광고나 재생 제한이 있으면 재생 후 다시 맞춰 주세요','◉ Main camera and sound　Adjust each offset in seconds and resync after ads or playback restrictions','◉ メイン映像と音声　秒単位で補正し、広告などの後は再度同期してください')}</p>
  <form className="line17" onSubmit={e=>{e.preventDefault();mark()}}><input maxLength={72} className="input17" value={note} onChange={e=>edit(e.target.value)} placeholder={L('기억할 장면','Scene note','シーン名')}/><button className="btn17">{L('장면 저장','Save scene','シーン保存')}</button></form>
  {(failed||err)&&<p role="alert">{storageWarning()}</p>}

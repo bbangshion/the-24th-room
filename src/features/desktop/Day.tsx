@@ -23,10 +23,13 @@ export default function Day({params}:{params:URLSearchParams}){
   return [...set].filter(validDay).sort()
  },[a,v,h,g.value])
  const prev=dates.filter(x=>x<date).at(-1),next=dates.find(x=>x>date)
- const photos=a.photos.filter(p=>p.date===date),videos=v.items.filter(p=>p.date===date),cards=a.objekts.filter(r=>r.date===date)
- const events=h.events.filter(r=>r.date===date),votes=(g.value?.items||[]).filter(r=>r.start.slice(0,10)<=date&&(r.end||r.start).slice(0,10)>=date)
- const tagged=[...photos,...videos,...cards,...events,...votes]
- const ids=new Set(tagged.flatMap(i=>i.members))
+ const {photos,videos,cards,events,votes,ids}=useMemo(()=>{
+  const photos=a.photos.filter(p=>p.date===date),videos=v.items.filter(p=>p.date===date),cards=a.objekts.filter(r=>r.date===date)
+  const events=h.events.filter(r=>r.date===date),votes=(g.value?.items||[]).filter(r=>r.start.slice(0,10)<=date&&(r.end||r.start).slice(0,10)>=date)
+  const tagged=[...photos,...videos,...cards,...events,...votes]
+  const ids=new Set(tagged.flatMap(i=>i.members))
+  return {photos,videos,cards,events,votes,ids}
+ },[a,v,h,g.value,date])
  const roles:Record<string,string>={all:L('전체','All','すべて'),event:L('일정','Schedule','予定'),video:L('영상','Videos','動画'),signal:'SIGNAL',photo:L('사진','Photos','写真'),objekt:'Objekt',vote:'Gravity'}
  const media=(key:string,r:Pick17):Row=>({key,media:r,label:recordText(r.title),url:key==='photo'?href('archive','search',{record:r.id,type:'photo'}):key==='objekt'?href('objekt','catalog',{edition:r.id}):href('media','all',{video:r.id})})
  const rows:Row[]=[

@@ -1,3 +1,4 @@
+import {cadence,FrameClock,intervalForStreet,deviceHints,type Rate} from './power173'
 import { glass as tvGlass, tvFrame, alignTV } from './tvFrame'
 import { deskView } from './roomLayout167'
 import { bedSeat, type Design } from './furnishing'
@@ -13,6 +14,7 @@ import {locator17} from './locator17'
 import { Quality,type Level17 } from './quality'
 import { sound, rainDistance } from './foley'
 export type SceneData = {
+  rate?:Rate
   level?:Level17
   map17?:boolean
   bear?:boolean
@@ -53,6 +55,7 @@ export type SceneData = {
   art: string
 }
 export type Engine = {
+  checkpoint:()=>RoomView
   interact:()=>void
   freeLook:()=>Promise<boolean>
   inspect: (part?: 'desk') => void
@@ -63,6 +66,7 @@ export type Engine = {
 const keyOf = (d: SceneData) => d.theme?.memberId ?? (d.wing ? 'wing-' + d.wing.id : d.room)
 const eyeHeight = 1.6
 type Pose = { x: number; z: number; y: number; yaw: number; pitch: number; fov: number }
+export type RoomView={key:string;pose?:Pose;elapsed:number;scale:number;landscape:boolean}
 const planPose = (p: Pose, q: Pose, f: number): Pose => ({
   x: p.x + (q.x - p.x) * f,
   y: p.y + (q.y - p.y) * f,
@@ -78,21 +82,26 @@ export function mount(
   open: (s: string) => void,
   fail: () => void,
   startedAt: number,
+  saved?:RoomView,
 ): Engine {
-  const mobile = matchMedia('(pointer: coarse)').matches || innerWidth < 850
+  const {mobile,low}=deviceHints()
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   // Size the drawing buffer before getContext. Resizing an existing WebGL canvas
   // immediately after generating the wall atlas can force a blocking GPU flush.
   const q = new Quality()
-  // On constrained devices cap only the moving indoor canvas. Keep a sharp still frame and full-size video.
-  const mem=(navigator as Navigator&{deviceMemory?:number}).deviceMemory
-  const saving=(navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData
-  const limited=mobile&&(saving||(mem??8)<=4||(navigator.hardwareConcurrency||8)<=4)
+  // On constrained devices prioritize a detailed still frame and full-size video.
+  const limited=mobile&&low
+  const clock=new FrameClock()
+  if(saved){q.elapsed=saved.elapsed;q.scale=saved.scale}
+  let lastActivity=performance.now()
+  const rateLimit=()=>cadence(pending.rate||0,mobile,low,!pending.high,q.tier)
+  const dprAt=(still:boolean,tv:boolean)=>!mobile || tv ? devicePixelRatio :
+    Math.min(devicePixelRatio,limited?(still?1.65:1.1):still?2.5:q.tier?1.35:1.6)
   const canvas = document.createElement('canvas')
   const initialRatio = q.profile(
     host.clientWidth,
     host.clientHeight,
-    devicePixelRatio,
+    dprAt(true,initial.effects.tv),
     mobile,
     initial.high,
     initial.effects.tv,true,initial.level,
@@ -101,10 +110,10 @@ export function mount(
   canvas.height = Math.max(1, Math.floor(host.clientHeight * initialRatio))
   const renderer = new T.WebGLRenderer({
     canvas,
-    antialias: !mobile || (initial.high && (devicePixelRatio || 1) < 2.6),
+    antialias: !mobile || (!limited && initial.high && (devicePixelRatio || 1) < 2.6),
     alpha: false,
     stencil: false,
-    powerPreference: 'high-performance',
+    powerPreference: mobile||!initial.high?'low-power':'high-performance',
   })
   const stats = document.createElement('output')
   stats.className = 'hsStats'
@@ -122,7 +131,7 @@ export function mount(
   const fill = new T.HemisphereLight(),
     sun = new T.DirectionalLight()
   scene.add(fill, sun, sun.target)
-  sun.shadow.mapSize.set(mobile && !initial.high ? 512 : 1024, mobile && !initial.high ? 512 : 1024)
+  sun.shadow.mapSize.set(mobile && (!initial.high||limited) ? 512 : 1024, mobile && (!initial.high||limited) ? 512 : 1024)
   Object.assign(sun.shadow.camera, { left: -4.6, right: 4.6, bottom: -4.6, top: 4.6, near: 0.12, far: 15 })
   sun.shadow.camera.updateProjectionMatrix()
   sun.shadow.normalBias = 0.013
@@ -133,8 +142,8 @@ export function mount(
     ray = new T.Raycaster(),
     at = new T.Vector3()
   const memory=(navigator as Navigator & {deviceMemory?:number}).deviceMemory
-  const dense=initial.high && renderer.capabilities.maxTextureSize>=2048 && (!memory||memory>=4)
-  const finishes = new Surfaces(initial.day, redraw,dense?1.5:1,Math.min(initial.high?8:2,renderer.capabilities.getMaxAnisotropy()||1))
+  const dense=initial.high && !limited && renderer.capabilities.maxTextureSize>=2048 && (!memory||memory>=4)
+  const finishes = new Surfaces(initial.day, redraw,dense?1.5:1,Math.min(initial.high&&!limited?8:2,renderer.capabilities.getMaxAnisotropy()||1))
   const seat: Pose = { x: 0, y: tvGlass.y, z: 1.048, yaw: 0, pitch: 0, fov: 60 }
   const pose: Pose = { x: 0, y: eyeHeight, z: 0, yaw: 0, pitch: 0, fov: 65 }
   let active = initial,
@@ -192,6 +201,7 @@ export function mount(
     canvas,
     blocked,
     (keep) => {
+      lastActivity=performance.now()
       if (!keep) path = []
       wake()
     },
@@ -268,8 +278,7 @@ export function mount(
     const lamp=pending.lamp
     finishes.lighting.fixture.value.set((lamp?.power??100)/100,((lamp?.kelvin??3500)-2600)/2800)
     finishes.lighting.grade.value.set(pending.high?1:0,daylight,pending.mood===1?1:0,pending.mood===2?1:0)
-    const dpr=mobile&&!settled&&!pending.effects.tv?
-      Math.min(limited?1.15:q.tier?1.35:1.6,devicePixelRatio):devicePixelRatio
+    const dpr=dprAt(settled,pending.effects.tv)
     const prof = q.profile(width, height, dpr, mobile, pending.high, pending.effects.tv,settled,pending.level)
     if (prof.ratio !== ratio) {
       ratio = prof.ratio
@@ -278,8 +287,8 @@ export function mount(
       }
       needs = true
     }
-    if (world?.b.mirror) world.b.mirror.visible = prof.shadow
-    const shadow = prof.shadow && !world?.hall
+    if (world?.b.mirror) world.b.mirror.visible = prof.shadow && !limited
+    const shadow = prof.shadow && !world?.hall && !limited
     if (sun.castShadow !== shadow) {
       sun.castShadow = renderer.shadowMap.enabled = shadow
       renderer.shadowMap.needsUpdate = shadow
@@ -310,6 +319,7 @@ export function mount(
     const [x, z, yaw, pitch] = dims.eye
     collision = bounds(dims.width, dims.depth, b.obstacles)
     if (!again) {
+      lastActivity=performance.now()
       canvas.style.opacity = '1'
       Object.assign(pose, { x, z, y: eyeHeight, yaw, pitch, fov: width < height ? 67 : 62 })
       if (data.room === 'gallery') Object.assign(pose, galleryPose(data.face))
@@ -460,6 +470,7 @@ export function mount(
   function sync(data: SceneData) {
     if (disposed) return
     pending = data
+    host.dataset.rate=String(rateLimit())
     if (data.effects.blocked || data.effects.tv) {
       if(document.pointerLockElement===canvas)document.exitPointerLock()
       halt()
@@ -715,7 +726,8 @@ export function mount(
       clip.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)
       if (view.setFromProjectionMatrix(clip).intersectsBox(glass.box)) {
         // Ambient street traffic alone never needs the movement frame rate.
-        roadTimer = window.setTimeout(redraw, limited||q.tier>1?160:mobile||q.tier>0||!pending.high?84:36)
+        const delay=intervalForStreet(now-lastActivity,mobile,limited,q.tier,pending.high)
+        if(delay)roadTimer=window.setTimeout(redraw,delay)
       }
     }
     locator.move(pose,!!pending.map17&&!pending.effects.blocked)
@@ -737,6 +749,7 @@ export function mount(
     raf = 0
     if (disposed || !world || !width || !height || document.hidden) return
     try {
+      if(!clock.due(now,rateLimit(),previous!==0)){wake();return}
       const elapsed = previous ? (now - previous) * 0.001 : 1 / 60
       const dt = limit(elapsed, 0, 0.125)
       previous = now
@@ -799,6 +812,7 @@ export function mount(
       }
       if (needs) {
         if (wasWalking || control.looking() || cameraMove || entering || leaving){
+          lastActivity=now
           settled=false
           clearTimeout(settleHandle)
           settleHandle=window.setTimeout(()=>{
@@ -808,7 +822,7 @@ export function mount(
           },320)
         }
         if (lastSample && (wasWalking || control.looking()) && !leaving && !entering)
-          q.sample((now - lastSample) * 0.001)
+          q.sample((now - lastSample) * 0.001,rateLimit())
         lastSample = wasWalking || control.looking() ? now : 0
         applyProfile()
         draw(now)
@@ -840,7 +854,10 @@ export function mount(
       tier = q.tier
     if (foreground) q.elapsed += Math.max(0, now - foreground) / 1000
     foreground = document.hidden ? 0 : now
-    if (q.tier !== tier) redraw()
+    if (q.tier !== tier) {
+      host.dataset.rate=String(rateLimit())
+      redraw()
+    }
   }
   const time = window.setInterval(countTime, 15000)
   function visibility() {
@@ -850,9 +867,13 @@ export function mount(
     q.reset()
     previous = lastSample = 0
     if (document.hidden) {
+      clearTimeout(roadTimer)
+      clearTimeout(idleTimer)
+      clearTimeout(settleHandle)
+      settled=true
       cancelAnimationFrame(raf)
       raf = 0
-    } else redraw()
+    } else {lastActivity=performance.now();redraw()}
   }
   function capture(c: HTMLCanvasElement) {
     if (!world || disposed) throw Error('Room not ready')
@@ -883,6 +904,7 @@ export function mount(
     disposed = true
     delete initial.snapshot.capture
     delete host.dataset.ready
+    delete host.dataset.rate
     host.removeAttribute('data-tv-seated')
     clearTimeout(settleHandle)
     clearInterval(time)
@@ -919,6 +941,12 @@ export function mount(
     resize()
     replace(initial)
     sync(initial)
+    if(saved?.key===keyOf(initial)&&saved.pose&&!initial.sample&&!initial.effects.resting&&!initial.effects.tv){
+      const fov=pose.fov
+      Object.assign(pose,saved.pose)
+      if(saved.landscape!==(width>=height))pose.fov=fov
+      collision!.resolve(pose)
+    }
     // Submit the first full frame before unrelated page hydration can delay the next rAF.
     cancelAnimationFrame(raf)
     raf = 0
@@ -929,5 +957,9 @@ export function mount(
     dispose()
     throw e
   }
-  return { sync, wall, inspect, dispose, interact,freeLook }
+  function checkpoint():RoomView{
+    const last=seated?prior:cameraMove?.to??pose
+    return {key:keyOf(active),pose:last?{...last}:undefined,elapsed:q.elapsed,scale:q.scale,landscape:width>=height}
+  }
+  return { sync, wall, inspect, dispose, interact,freeLook, checkpoint }
 }

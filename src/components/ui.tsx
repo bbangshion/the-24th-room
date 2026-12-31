@@ -1,3 +1,4 @@
+import {retryImage} from './retry173'
 import { t } from '../i18n/locale'
 import { ArrowLeft, ArrowRight, ArrowUpRight, ImageOff, Search, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -76,9 +77,7 @@ export function LazyImage({ src, backup, alt, accent = '#413830', label, classNa
   useEffect(()=>{
     if(!isCard||current)return
     const reset=()=>{bump(n=>n+1);setFailure({})}
-    const timer=retry<2?window.setTimeout(reset,1200*(retry+1)):undefined
-    window.addEventListener('online',reset)
-    return ()=>{window.clearTimeout(timer);window.removeEventListener('online',reset)}
+    return retryImage(reset,retry)
   },[isCard,current,retry])
   const [backdrop,setBackdrop] = useState<{src:string; url:string}>()
   const fill = current && backdrop?.src===current ? backdrop.url : undefined

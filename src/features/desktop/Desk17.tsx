@@ -29,7 +29,15 @@ export default function Desk(){
  const [seen,clear,error]=useLocal<string[]>('read17',[])
  useEffect(()=>{const sync=()=>set(lastMoment());window.addEventListener('wav:resume',sync);return ()=>window.removeEventListener('wav:resume',sync)},[])
  const recent=useMemo(()=>videos.items.filter(v=>v.date&&!v.unavailable&&v.date<=entry.today).sort((a,b)=>b.date!.localeCompare(a.date!)),[videos,entry.today])
- const unviewed=recent.filter(v=>!wav.watched[v.id]&&!seen.includes(v.id)).slice(0,5)
+ const unviewed=useMemo(()=>{
+  const known=new Set(seen)
+  const first:typeof recent=[]
+  for(const video of recent){
+   if(!wav.watched[video.id]&&!known.has(video.id))first.push(video)
+   if(first.length===5)break
+  }
+  return first
+ },[recent,wav.watched,seen])
  const resume=videos.items.find(v=>v.id===last?.id&&!v.unavailable)
  const shortcut=(id:string)=>'#/media/all?video='+id
  const count=Object.keys(wav.owned).length,total=archive.objekts.length

@@ -1,3 +1,7 @@
+import {H} from './copy173'
+import {nameFor} from '../../i18n/records'
+import {deviceHints,releaseAfter,readRate,type Rate} from './power173'
+import type {RoomView} from './scene'
 import { wording } from '../../i18n/wording.js'
 const quickActions = new Set(['cinema', 'entry', 'kitchen', 'balcony', 'lift', 'rest', 'brew', 'fridge'])
 import { Bookmark, ExhibitionGuide, Pocket, exhibitsIndex } from './ExhibitionGuide'
@@ -268,6 +272,11 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     localStorage.setItem('haus.v8.detail',high?'sharp':'eco')
     localStorage.setItem('haus.v8.lighting',String(mood))
   }catch{/* Settings stay in memory when storage is disabled. */}},[mood,high])
+  const [rate,setRate]=useState<Rate>(readRate)
+  function pickRate(n:Rate){
+    setRate(n)
+    try{localStorage.setItem('haus.rate173',String(n))}catch{}
+  }
   const [flat, setFlat] = useState(false)
   const ref = useRef<HTMLDialogElement>(null),
     host = useRef<HTMLDivElement>(null)
@@ -410,7 +419,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     day: weather.day,
     light: weather.light,
     rain: weather.rain,
-    high, mood, lamp, level, map17, bear,
+    high, mood, lamp, level, map17, bear, rate,
     exhibits,selection17,
     snapshot: snapshot.current,
     effects: effects.current,
@@ -430,7 +439,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     day: weather.day,
     light: weather.light,
     rain: weather.rain,
-    high, mood, lamp, level, map17, bear,
+    high, mood, lamp, level, map17, bear, rate,
     exhibits,selection17,
     snapshot: snapshot.current,
     effects: effects.current,
@@ -450,7 +459,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     weather.light,
     weather.rain,
     e.today,
-    high, mood, lamp, level, map17, bear,
+    high, mood, lamp, level, map17, bear, rate,
     art,
     face,
     wing,
@@ -471,27 +480,58 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
       near('')
       return
     }
-    status('loading')
-    const fail = () => {
-      if (!done) {
-        engine.current = null
-        status('2d')
-        near('')
+    const hints=deviceHints()
+    let timer=0, generation=0, loading=false, failed=false
+    let saved:RoomView|undefined
+    // A short switch just pauses the render loop. A long absence releases the
+    // context and textures, retaining only camera coordinates and quality state.
+    function release(){
+      generation++
+      loading=false
+      clearTimeout(timer)
+      if(engine.current){
+        saved=engine.current.checkpoint()
+        engine.current.dispose()
+        engine.current=null
       }
     }
-    const startedAt = performance.now()
-    void import('./scene')
-      .then((m) => {
-        if (done) return
-        engine.current = m.mount(el, latest.current, near, (id) => opener.current(id), fail, startedAt)
+    function resume(){
+      clearTimeout(timer)
+      if(done||failed||document.hidden||engine.current||loading)return
+      const ticket=++generation
+      loading=true
+      status('loading')
+      function fail(){
+        if(done||ticket!==generation)return
+        loading=false
+        engine.current=null
+        if(document.hidden)return
+        failed=true
+        near('')
+        status('2d')
+      }
+      const startedAt=performance.now()
+      void import('./scene').then(m=>{
+        if(done||ticket!==generation)return
+        loading=false
+        if(document.hidden)return
+        engine.current=m.mount(el!,latest.current,near,id=>opener.current(id),fail,startedAt,saved)
         status('3d')
-      })
-      .catch(fail)
-    return () => {
-      done = true
-      engine.current?.dispose()
-      engine.current = null
+      }).catch(fail)
     }
+    function visibility(){
+      clearTimeout(timer)
+      if(!document.hidden){resume();return}
+      timer=window.setTimeout(()=>{if(document.hidden)release()},releaseAfter(hints.mobile,hints.low))
+    }
+    const events=new AbortController(),options={signal:events.signal}
+    document.addEventListener('visibilitychange',visibility,options)
+    document.addEventListener('freeze',release,options)
+    document.addEventListener('resume',resume,options)
+    window.addEventListener('pagehide',release,options)
+    window.addEventListener('pageshow',resume,options)
+    resume()
+    return ()=>{done=true;events.abort();release()}
   }, [flat, inArena, inCinema])
   useEffect(()=>{
     if(mode!=='3d'||panel)return
@@ -538,7 +578,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   }
   const isGallery =
     panel === 'albums' || panel === 'portraits' || panel.startsWith('album-') || panel.startsWith('face-')
-  const title =
+  const title = H(
     (panel.startsWith('foil-') ? '시즌 팩 개봉' : '') ||
     (panel.startsWith('album-')
       ? '음반 정보'
@@ -568,7 +608,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
         hunt: 'Signal Hunt',
       } as Record<string, string>
     )[panel] ||
-    'HAUS'
+    'HAUS')
   return (
     <dialog
       className="hs"
@@ -602,14 +642,14 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
       }}
     >
       {inCinema ? (
-        <Suspense fallback={<div className="hsFlat" role="status">시네마 입장 중…<button onClick={back}>돌아가기</button></div>}>
+        <Suspense fallback={<div className="hsFlat" role="status">{H('시네마 입장 중…')}<button onClick={back}>{H('돌아가기')}</button></div>}>
           <Cinema exit={back} admission={admission} cancelRef={cinemaCancel} />
         </Suspense>
       ) : inArena ? (
         <Suspense
           fallback={
             <div className="hsFlat" role="status">
-              장충체육관으로 입장 중…<button onClick={back}>돌아가기</button>
+              {H('장충체육관으로 입장 중…')}<button onClick={back}>{H('돌아가기')}</button>
             </div>
           }
         >
@@ -618,14 +658,14 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
       ) : (
         <>
           <header inert={editing}>
-            <button onClick={exit}>돌아가기</button>
+            <button onClick={exit}>{H('돌아가기')}</button>
             <strong>
               <img className="hpMark" alt="" src={asset('media/haus/mark.webp')} />
               THE 24TH <i>HAUS</i>
             </strong>
-            <button onClick={() => show('options')}>{mode === '2d' ? '2D' : '3D'} 설정</button>
+            <button onClick={() => show('options')}>{mode === '2d' ? '2D' : '3D'} {H('설정')}</button>
           </header>
-          <nav inert={editing} aria-label="HAUS 공간">
+          <nav inert={editing} aria-label={H('HAUS 공간')}>
             {Object.entries(primary).map(([id, label]) => (
               <button
                 key={id}
@@ -638,13 +678,13 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 }
                 onClick={() => go(id as Room)}
               >
-                {label}
+                {H(label)}
               </button>
             ))}
             <button className="extra17" aria-pressed={isAnnex(room)} onClick={()=>show('annex17')}>{L('별관','Annex','別館')}</button>
-            <button data-cinema-entry onClick={() => open('cinema')}>시네마</button>
+            <button data-cinema-entry onClick={() => open('cinema')}>{H('시네마')}</button>
             <button data-arena-entry onClick={() => open('arena')}>
-              공연장
+              {H('공연장')}
             </button>
           </nav>
           <div className="hsStage" inert={editing}>
@@ -698,7 +738,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             {mode === 'loading' && (
               <div className="hsFlat" aria-busy="true">
                 <img className="hpLoading" src={asset('media/haus/mark.webp')} alt="" />
-                <span>HAUS의 문을 열고 있어요</span> <progress aria-label="공간 불러오는 중" />
+                <span>{H('HAUS의 문을 열고 있어요')}</span> <progress aria-label={H('공간 불러오는 중')} />
               </div>
             )}
             {mode === '2d' && (
@@ -714,22 +754,22 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 )}
                 <b>
                   {theme
-                    ? theme.memberId + ' ' + theme.name + '의 방'
+                    ? theme.memberId+' '+nameFor(theme.memberId)+L('의 방',' · Room','の部屋')
                     : wing
                       ? noOf(wing) + ' ' + wing.name
-                      : isAnnex(room)?annexName(room):spaces[room]}{' '}
- 2D 안내
+                      : isAnnex(room)?annexName(room):H(spaces[room])}{' '}
+                  {H('2D 안내')}
                 </b>
-                {wing && <button onClick={() => show('notes')}>전시 해설</button>}
-                <span>{flat ? '놓고 싶은 소품을 골라주세요' : 'WebGL을 사용할 수 없어 2D로 열었어요'}</span>
+                {wing && <button onClick={() => show('notes')}>{H('전시 해설')}</button>}
+                <span>{flat ? L('놓고 싶은 소품을 골라주세요','Choose an item to place','飾るアイテムを選んでください') : L('WebGL을 사용할 수 없어 2D로 열었어요','WebGL is unavailable　Using the 2D guide','WebGL が使えないため 2D で表示しています')}</span>
               </div>
             )}
             {room === 'lobby' && mode === '2d' && (
               <button className="hsSign" onClick={() => show('news')}>
-                상상을 전부 구현해버리기
+                {H('상상을 전부 구현해버리기')}
                 <br />
                 <small>
-                  {e.birthday ? e.birthday.ko + ' 생일' : e.events[0]?.title || '오늘의 시그널'} {' '}
+                  {e.birthday ? nameFor(e.birthday.id)+L(' 생일',' · Birthday','の誕生日') : e.events[0]?.title || H('오늘의 시그널')} {' '}
                   {e.progress}/3
                 </small>
               </button>
@@ -737,35 +777,35 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             {theme && !panel && mode === '3d' && (
               <div className="hpPlaque" key={theme.memberId}>
                 <span>
-                  {theme.memberId}　{theme.name}
+                  {theme.memberId}　{nameFor(theme.memberId)}
                 </span>
-                <i>{theme.memberId === 'S12' ? '연지야, 졸업 축하해!' : theme.title}</i>
+                <i>{theme.memberId === 'S12' ? L('연지야, 졸업 축하해!','Congratulations on graduating, YeonJi!','ヨンジ、卒業おめでとう！') : theme.title}</i>
               </div>
             )}
             {closeTo && !panel && mode === '3d' && (
               <button
                 className="hsPrompt"
-                aria-label={(closeTo==='monthly'?postTitle:spots.find((s) => s.id === closeTo)?.title) + ' 상호작용'}
+                aria-label={(closeTo==='monthly'?postTitle:H(spots.find(s=>s.id===closeTo)?.title??'')) + L(' 상호작용',' · Interact','・操作')}
                 onClick={() => open(closeTo)}
               >
-                {closeTo==='monthly'?postTitle:wording(spots.find((s) => s.id === closeTo)?.title ?? '')}
-                {room === 'gallery' && closeTo !== 'lobby' ? ' 자세히 보기' : ''}
+                {closeTo==='monthly'?postTitle:wording(H(spots.find((s) => s.id === closeTo)?.title ?? ''))}
+                {room === 'gallery' && closeTo !== 'lobby' ? L(' 자세히 보기',' · Details','・詳細') : ''}
               </button>
             )}
           </div>
           <footer inert={editing}>
-            {home.error && <small>저장 공간이 부족해 이 탭을 닫을 때까지만 남아요</small>}
+            {home.error && <small>{L('저장 공간이 부족해 이 탭을 닫을 때까지만 남아요','Storage is full　Changes last until this tab closes','容量不足のためこのタブを閉じるまでの保存です')}</small>}
             <div className="hsLocation">
               <small>
                 {theme
-                  ? theme.memberId + ' ' + theme.name + '의 방'
+                  ? theme.memberId+' '+nameFor(theme.memberId)+L('의 방',' · Room','の部屋')
                   : wing
                     ? noOf(wing) + ' ' + wing.name
-                    : isAnnex(room)?annexName(room):spaces[room]}
+                    : isAnnex(room)?annexName(room):H(spaces[room])}
               </small>
               {mode === '3d' && hint && (
                 <>
-                  <small className="hsTouch">왼쪽은 이동, 오른쪽은 둘러보기</small>
+                  <small className="hsTouch">{L('왼쪽은 이동, 오른쪽은 둘러보기','Left to move, right to look','左で移動、右で見回す')}</small>
                   <small className="hsKeys">{L('WASD 이동 · E 사용 · F 자유 시점 · M 지도','WASD move · E use · F look · M map','WASD 移動 · E 操作 · F 視点 · M 地図')}</small>
                 </>
               )}
@@ -773,13 +813,13 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
               <button className="more17" aria-expanded={fullList} onClick={()=>toggleList(!fullList)}>{fullList?L('접기','Fold','閉じる'):L('전체 동작','Actions','操作一覧')}</button>
               <button
                 aria-pressed={audio}
-                aria-label="공간 효과음"
+                aria-label={H('공간 효과음')}
                 onClick={() => {
                   soundPreference(!audio)
                   setAudio(!audio)
                 }}
               >
-                효과음 {audio ? 'ON' : 'OFF'}
+                {H('효과음')} {audio ? 'ON' : 'OFF'}
               </button>
             </div>
             <div className="hsRow" data-list={fullList} ref={strip}>
@@ -789,35 +829,35 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
               {(room==='entry'||room==='lounge')&&<button onClick={()=>show('post')}>{resumeDesk?L('읽던 호 이어보기','Resume reading','続きから読む'):mail}</button>}
               {(room==='entry'||room==='lounge'||room==='lobby')&&<button data-testid="monthly-post" onClick={()=>open('monthly')}>{newMonth}</button>}
               {room==='mine'&&<button onClick={()=>show('shelf')}>{L('내 방 책장','My bookshelf','本棚')}</button>}
-              {theme&&<button onClick={()=>show('press')}>{theme.name} {L('화보 읽기','Edition','画報')}</button>}
-              {theme?.memberId === 'S12' && <button className="hrGradOpen" onClick={() => show('graduation')}>졸업 기념 액자</button>}
-              {theme && <button onClick={() => screenHall({member: theme.memberId})}>{theme.name} 상영표</button>}
-              {room === 'lobby' && <button onClick={() => open('S12')}>연지 졸업 기념</button>}
+              {theme&&<button onClick={()=>show('press')}>{nameFor(theme.memberId)} {L('화보 읽기','Edition','画報')}</button>}
+              {theme?.memberId === 'S12' && <button className="hrGradOpen" onClick={() => show('graduation')}>{H('졸업 기념 액자')}</button>}
+              {theme && <button onClick={() => screenHall({member: theme.memberId})}>{nameFor(theme.memberId)} {L('상영표','Showtimes','上映予定')}</button>}
+              {room === 'lobby' && <button onClick={() => open('S12')}>{H('연지 졸업 기념')}</button>}
               {room === 'mine' && (
                 <>
-                  <button onClick={() => open('design')}>방 꾸미기</button>
+                  <button onClick={() => open('design')}>{H('방 꾸미기')}</button>
                   {mode === '3d' && !resting && <button onClick={() => engine.current?.inspect('desk')}>{L('책상 보기','Desk view','机を見る')}</button>}
-                  <button onClick={() => open('goods')}>굿즈 꺼내기</button>
+                  <button onClick={() => open('goods')}>{H('굿즈 꺼내기')}</button>
                 </>
               )}
-              {room === 'gallery' && <button onClick={() => show('museum')}>전시관 지도</button>}
+              {room === 'gallery' && <button onClick={() => show('museum')}>{H('전시관 지도')}</button>}
               {wing && (
                 <>
-                  <button onClick={() => show('notes')}>전시 해설</button>
-                  <button onClick={() => open('wing-' + beside(wing, 1).id)}>다음 관</button>
-                  <button onClick={() => open('wing-' + beside(wing, -1).id)}>이전 관</button>
-                  <button onClick={() => go('gallery')}>본관으로</button>
-                  <button onClick={() => show('capture')}>포토존</button>
-                  {mode === '3d' && <button onClick={() => turn('front')}>입구 시점</button>}
+                  <button onClick={() => show('notes')}>{H('전시 해설')}</button>
+                  <button onClick={() => open('wing-' + beside(wing, 1).id)}>{H('다음 관')}</button>
+                  <button onClick={() => open('wing-' + beside(wing, -1).id)}>{H('이전 관')}</button>
+                  <button onClick={() => go('gallery')}>{H('본관으로')}</button>
+                  <button onClick={() => show('capture')}>{H('포토존')}</button>
+                  {mode === '3d' && <button onClick={() => turn('front')}>{H('입구 시점')}</button>}
                 </>
               )}
               {theme && (
                 <button onClick={() => (wingId ? open('wing-' + wingId) : show('museum'))}>
-                  {wingId ? '전시관으로' : '전시관 지도'}
+                  {H(wingId ? '전시관으로' : '전시관 지도')}
                 </button>
               )}
               {theme && editions[theme.memberId] && (
-                <button onClick={() => show('journal')}>{theme.memberId} 활동 기록</button>
+                <button onClick={() => show('journal')}>{theme.memberId} {H('활동 기록')}</button>
               )}
               {spots
                 .filter((s) => quickActions.has(s.id))
@@ -827,43 +867,43 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                     disabled={(s.id === 'brew' && coffee === 'running') || (s.id === 'rest' && mode !== '3d')}
                     onClick={() => open(s.id)}
                   >
-                    {wording(s.title)}
+                    {wording(H(s.title))}
                   </button>
                 ))}
               {mode === '3d' && !resting && (room === 'mine' || room === 'kitchen') && (
                 <button onClick={() => engine.current?.inspect()}>
-                  {room === 'mine' ? '침대 보기' : '머신 가까이 보기'}
+                  {H(room === 'mine' ? '침대 보기' : '머신 가까이 보기')}
                 </button>
               )}
               {room === 'lobby' && quick && (
-                <button onClick={() => open('arena', quick.m)}>{quick.label}</button>
+                <button onClick={() => open('arena', quick.m)}>{L(quick.label,quick.label.replace(/^남긴 순간 보기|^이어보기/,'Resume'),quick.label.replace(/^남긴 순간 보기|^이어보기/,'続きから'))}</button>
               )}
-              {room === 'lobby' && <button onClick={() => open('arena')}>장충 공연장</button>}
-              {room === 'mine' && <button onClick={() => show('creator')}>휴대폰</button>}
+              {room === 'lobby' && <button onClick={() => open('arena')}>{H('장충 공연장')}</button>}
+              {room === 'mine' && <button onClick={() => show('creator')}>{H('휴대폰')}</button>}
               {room !== 'gallery' && room !== 'balcony' && room !== 'entry' && (
-                <button onClick={() => show('seoul')}>서울 창가</button>
+                <button onClick={() => show('seoul')}>{H('서울 창가')}</button>
               )}
               {room === 'gallery' && !wing && (
                 <>
-                  <button onClick={() => show('guide')}>전시 안내</button>
-                  <button onClick={() => turn('albums')}>음반 벽</button>
-                  <button onClick={() => turn('portraits')}>멤버 벽</button>
-                  <button onClick={() => turn('tours')}>공연 벽</button>
-                  <button onClick={() => turn('front')}>입구 시점</button>
-                  <button onClick={() => show('capture')}>포토존</button>
-                  <button onClick={() => show('seoul')}>서울 창가</button>
+                  <button onClick={() => show('guide')}>{H('전시 안내')}</button>
+                  <button onClick={() => turn('albums')}>{H('음반 벽')}</button>
+                  <button onClick={() => turn('portraits')}>{H('멤버 벽')}</button>
+                  <button onClick={() => turn('tours')}>{H('공연 벽')}</button>
+                  <button onClick={() => turn('front')}>{H('입구 시점')}</button>
+                  <button onClick={() => show('capture')}>{H('포토존')}</button>
+                  <button onClick={() => show('seoul')}>{H('서울 창가')}</button>
                 </>
               )}
-              {room === 'lobby' && <button onClick={() => go('gallery')}>음반과 멤버 전시실</button>}
-              {room === 'hall' && !theme && <button onClick={() => show('portraits')}>24명 보기</button>}
+              {room === 'lobby' && <button onClick={() => go('gallery')}>{H('음반과 멤버 전시실')}</button>}
+              {room === 'hall' && !theme && <button onClick={() => show('portraits')}>{H('24명 보기')}</button>}
               {room !== 'gallery' && !theme && (
-                <button aria-label={'시그널 ' + hunt.progress + '/3'} onClick={() => show('hunt')}>
-                  시그널 {hunt.progress}/3
+                <button aria-label={H('시그널')+' ' + hunt.progress + '/3'} onClick={() => show('hunt')}>
+                  {H('시그널')} {hunt.progress}/3
                 </button>
               )}
-              {room === 'lobby' && <button onClick={() => show('book')}>방명록</button>}
-              {room === 'mine' && <button onClick={() => show('capture')}>포토존</button>}
-              {room === 'lounge' && <button onClick={() => show('creator')}>휴대폰</button>}
+              {room === 'lobby' && <button onClick={() => show('book')}>{H('방명록')}</button>}
+              {room === 'mine' && <button onClick={() => show('capture')}>{H('포토존')}</button>}
+              {room === 'lounge' && <button onClick={() => show('creator')}>{H('휴대폰')}</button>}
               {spots
                 .filter((s) => !quickActions.has(s.id))
                 .filter((s) =>
@@ -878,10 +918,10 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                     onClick={() => open(s.id)}
                     style={{ borderColor: members.find((m) => m.id === s.id)?.color }}
                   >
-                    {s.id === 'delivery' ? s.title + ' ' + e.deliveries : s.title}
+                    {H(s.title)}{s.id==='delivery'?' '+e.deliveries:''}
                   </button>
                 ))}
-              {theme && <button onClick={() => show('portraits')}>다른 멤버의 방</button>}
+              {theme && <button onClick={() => show('portraits')}>{H('다른 멤버의 방')}</button>}
             </div>
           </footer>
           {printView && <Suspense fallback={<div className="hsFlat" role="status">WAV EDITIONS<button onClick={back}>{L('닫기','Close','閉じる')}</button></div>}>
@@ -906,9 +946,9 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 aria-label={editing ? title : undefined}
               >
                 <header>
-                  <b>{panel === 'options' ? '공간 설정' : title}</b>
+                  <b>{panel === 'options' ? H('공간 설정') : title}</b>
                   <button autoFocus onClick={back}>
-                    닫기 ×
+                    {H('닫기')} ×
                   </button>
                 </header>
                 {panel !== 'goods' && panel !== 'design' && panel !== 'guide' && panel !== 'tickets' && (
@@ -925,7 +965,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 </>:panel==='curate17'&&isAnnex(room)?
                  <Suspense fallback={<progress/>}><AnnexPanel room={room} open={open} play={play}/></Suspense>:
                  panel === 'museum' || panel === 'notes' ? (
-                  <Suspense fallback={<p>전시 정보를 펼치고 있어요</p>}>
+                  <Suspense fallback={<p>{H('전시 정보를 펼치고 있어요')}</p>}>
                     <Museum wing={wing} panel={panel} open={open} play={play} />
                   </Suspense>
                 ) : panel.startsWith('foil-') ? (
@@ -934,11 +974,11 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                     leave={() => show(wing?.id === 'objekt' ? 'notes' : 'collection')}
                   />
                 ) : panel === 'goods' && room === 'mine' ? (
-                  <Suspense fallback={<p>굿즈를 꺼내고 있어요</p>}>
+                  <Suspense fallback={<p>{H('굿즈를 꺼내고 있어요')}</p>}>
                     <Goods tab={goodsTab} choose={changeGoods} open={open} play={play} />
                   </Suspense>
                 ) : panel === 'design' && room === 'mine' ? (
-                  <Suspense fallback={<p>방을 준비하고 있어요</p>}>
+                  <Suspense fallback={<p>{H('방을 준비하고 있어요')}</p>}>
                     <DesignRoom initialTab={posterEdit?2:0} onTry={preview} done={() => show('')} webgl={mode === '3d'} />
                   </Suspense>
                 ) : panel === 'lift' ? (
@@ -962,7 +1002,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                           adjust('eco')
                         }}
                       >
-                        3D 절약
+                        {H('3D 절약')}
                       </button>
                       <button className="pc17" aria-pressed={level==='balanced'&&!flat} onClick={()=>adjust('balanced')}>{L('3D 균형','Balanced','バランス')}</button>
                       <button
@@ -971,7 +1011,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                           adjust('sharp')
                         }}
                       >
-                        3D 선명
+                        {H('3D 선명')}
                       </button>
                       <button className="pc17" aria-pressed={level==='ultra'&&!flat} onClick={()=>adjust('ultra')}>{L('3D 최고','Ultra','最高')}</button>
                       <button
@@ -981,9 +1021,16 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                           setFlat(true)
                         }}
                       >
-                        2D 안내
+                        {H('2D 안내')}
                       </button>
                     </div>
+                    {!flat&&mode==='3d'&&<fieldset className="rates173">
+                      <legend>{L('최대 프레임 속도','Frame rate limit','フレームレート上限')}</legend>
+                      <div className="hsRow">{([0,30,60,120] as const).map(n=><button key={n} className={n===120?'pc17':''}
+                        aria-pressed={(rate===120&&deviceHints().mobile?60:rate)===n}
+                        onClick={()=>pickRate(n)}>{n?n+' FPS':L('자동','Auto','自動')}</button>)}</div>
+                      <p>{L('자동은 기기와 사용 시간에 맞춰 상한을 조절해요　영상 재생 속도는 유지돼요','Auto adjusts the limit for your device and session length without changing video speed','自動では端末と使用時間に応じて上限を調整します　動画の速度は変わりません')}</p>
+                    </fieldset>}
                     {!flat&&mode==='3d'&&<div className="hsRow pc17">
                      <button onClick={()=>{void engine.current?.freeLook().then(ok=>{refused(!ok);if(ok)show('')})}}>{L('자유 시점','Free look','自由視点')} · F</button>
                      <span>{L('Esc로 해제','Esc to release','Esc で解除')}</span>
@@ -998,22 +1045,22 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                       {L('3D 선명에서는 시선이 멈추면 사진과 글자를 더 또렷하게 그려요','Sharp restores image and text detail when you stop moving','高精細では停止中に写真や文字が鮮明になります')}
                     </p>
                     {high && !flat && mode==='3d' && <>
-                     <div className="hsRow" role="group" aria-label="실내 조명">
+                     <div className="hsRow" role="group" aria-label={H('실내 조명')}>
                       {(['자연스러운 빛','따뜻한 조명','영화 감상'] as const).map((v,i)=><button key={v}
-                       aria-pressed={i===mood} onClick={()=>setMood(i as 0|1|2)}>{v}</button>)}
+                       aria-pressed={i===mood} onClick={()=>setMood(i as 0|1|2)}>{H(v)}</button>)}
                      </div>
                      <div className="weLamps">
-                      <label>간접조명 밝기 <span>{lamp.power}%</span>
-                      <input aria-label="간접조명 밝기" type="range" min={15} max={135} step={5} value={lamp.power} onChange={ev=>setLamp({...lamp,power:ev.currentTarget.valueAsNumber})}/></label>
-                      <label>색온도 <span>{lamp.kelvin} K</span>
-                      <input aria-label="간접조명 색온도" type="range" min={2600} max={5400} step={100} value={lamp.kelvin} onChange={ev=>setLamp({...lamp,kelvin:ev.currentTarget.valueAsNumber})}/></label>
-                      <button onClick={()=>{setMood(0);setLamp({power:100,kelvin:3500})}}>기본 조명</button>
+                      <label>{H('간접조명 밝기')} <span>{lamp.power}%</span>
+                      <input aria-label={H('간접조명 밝기')} type="range" min={15} max={135} step={5} value={lamp.power} onChange={ev=>setLamp({...lamp,power:ev.currentTarget.valueAsNumber})}/></label>
+                      <label>{H('색온도')} <span>{lamp.kelvin} K</span>
+                      <input aria-label={H('간접조명 색온도')} type="range" min={2600} max={5400} step={100} value={lamp.kelvin} onChange={ev=>setLamp({...lamp,kelvin:ev.currentTarget.valueAsNumber})}/></label>
+                      <button onClick={()=>{setMood(0);setLamp({power:100,kelvin:3500})}}>{H('기본 조명')}</button>
                      </div>
-                     <p>실내 조명만 바뀌어요　영상과 전시 사진의 색은 그대로예요</p>
+                     <p>{H('실내 조명만 바뀌어요　영상과 전시 사진의 색은 그대로예요')}</p>
                     </>}
                     <div className="hsRow">
                       <button aria-pressed={debug} onClick={() => setDebug(!debug)}>
-                        성능 표시 {debug ? 'ON' : 'OFF'}
+                        {H('성능 표시')} {debug ? 'ON' : 'OFF'}
                       </button>
                       <button
                         aria-pressed={audio}
@@ -1022,19 +1069,17 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                           setAudio(!audio)
                         }}
                       >
-                        공간 효과음 {audio ? 'ON' : 'OFF'}
+                        {H('공간 효과음')} {audio ? 'ON' : 'OFF'}
                       </button>
                     </div>
                     <p>
-                      왼쪽을 누른 채 움직여 걷고 오른쪽을 드래그해 둘러보세요 바닥을 탭해도 이동해요
-                      PC에서는 WASD와 방향키로 걷고 Shift로 달릴 수 있어요
+                      {L('왼쪽을 누른 채 움직여 걷고 오른쪽을 드래그해 둘러보세요　바닥을 탭해도 이동해요　PC에서는 WASD와 방향키로 걷고 Shift로 달릴 수 있어요',
+                        'Drag on the left to move and on the right to look around　Tap the floor to walk　On a computer use WASD or the arrows and hold Shift to run',
+                        '左で移動、右で視点を操作します　床のタップでも移動できます　PC では WASD または矢印キーで歩き、Shift で走ります')}
                     </p>
                     {debug && (
                       <p>
-                        이동 중에는 3D FPS와 드로우콜을 표시해요 IDLE은 다시 그릴 필요가 없는 상태예요 MiB는
-                        장면 텍스처 추정량, T0~3은 이용 시간 단계예요 3D 준비 시간은 모듈 요청부터 첫 프레임
-                        제출까지 측정해요 TV의 UI Hz는 브라우저의 화면 갱신 콜백 빈도예요 영상 자체의 FPS는
-                        측정하지 않아요
+                        {L('이동 중에는 3D FPS와 드로우콜을 표시해요 IDLE은 다시 그릴 필요가 없는 상태예요 MiB는 장면 텍스처 추정량, T0~3은 이용 시간 단계예요 3D 준비 시간은 모듈 요청부터 첫 프레임 제출까지 측정해요 TV의 UI Hz는 브라우저의 화면 갱신 콜백 빈도예요 영상 자체의 FPS는 측정하지 않아요','FPS and draw calls are shown during movement　IDLE means no redraw　MiB estimates scene textures　T0–3 tracks usage time　3D measures time to the first submitted frame　UI Hz tracks browser callbacks, not video frames','移動時に FPS と描画回数を表示します　IDLE は描画待機、MiB はテクスチャの推定容量、T0～3 は利用時間の段階です　3D は初回描画までの時間、UI Hz はブラウザの更新頻度です')}
                       </p>
                     )}
                   </>

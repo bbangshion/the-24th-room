@@ -48,7 +48,26 @@ export function useScrollReveal(root: RefObject<HTMLElement | null>) {
         node = node.parentElement?.closest<HTMLElement>('[data-reveal-state="armed"]') ?? null
       }
     }
+    let frame=0, detached=false
+    const batch=new Set<HTMLElement>()
+    function flush(){
+      frame=0
+      if(detached)pending.forEach(node=>{
+        if(!node.isConnected){
+          intersections?.unobserve(node)
+          pending.delete(node)
+          delete node.dataset.revealState
+        }
+      })
+      detached=false
+      if(batch.size)scan([...batch])
+      batch.clear()
+    }
     function stop() {
+      cancelAnimationFrame(frame)
+      frame=0
+      batch.clear()
+      detached=false
       intersections?.disconnect()
       mutations?.disconnect()
       content!.removeEventListener('focusin',onFocus)
@@ -66,17 +85,13 @@ export function useScrollReveal(root: RefObject<HTMLElement | null>) {
       }, { rootMargin:'0px 0px -12px 0px', threshold:0 })
       scan([content!])
       mutations = new MutationObserver(records => {
-        const added:Element[]=[]
-        for (const record of records) {
-          record.addedNodes.forEach(node => { if (node instanceof Element) added.push(node) })
+        for(const record of records){
+          record.addedNodes.forEach(node=>{
+            if(node instanceof HTMLElement && node.tagName!=='IMG')batch.add(node)
+          })
+          if(pending.size&&record.removedNodes.length)detached=true
         }
-        if(added.length)scan(added)
-        pending.forEach(node => {
-          if (!node.isConnected) {
-            intersections?.unobserve(node)
-            pending.delete(node)
-          }
-        })
+        if(!frame&&(batch.size||detached))frame=requestAnimationFrame(flush)
       })
       mutations.observe(content!,{childList:true,subtree:true})
       content!.addEventListener('focusin',onFocus)

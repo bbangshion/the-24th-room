@@ -155,6 +155,6 @@ export default function App() {
       <ViewBoundary key={current.section}><Suspense fallback={<div className="wrap page page-loading" role="status">{t('기록을 불러오는 중')}</div>}><Page route={current}/></Suspense></ViewBoundary>
     </main>
     <Footer/><MobileNavigation section={current.section}/>
-    {inside&&<ViewBoundary key="haus"><Suspense fallback={<div className="hausLoad" role="status">THE 24TH HAUS 입장 중…</div>}><Haus route={locationRoute} exit={()=>background.current?history.back():location.replace('#/home')}/></Suspense></ViewBoundary>}
+    {inside&&<ViewBoundary key="haus"><Suspense fallback={<div className="hausLoad" role="status">THE 24TH HAUS {locale==='en'?'Opening…':locale==='ja'?'入場中…':'입장 중…'}</div>}><Haus route={locationRoute} exit={()=>background.current?history.back():location.replace('#/home')}/></Suspense></ViewBoundary>}
   </EditorialAudioProvider>
 }

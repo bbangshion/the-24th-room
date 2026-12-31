@@ -16,7 +16,7 @@ export class Quality {
   reset() {
     this.frames = this.seconds = this.good = this.slow = this.fps = 0
   }
-  sample(dt: number) {
+  sample(dt: number, target = 60) {
     if (dt <= 0 || dt > 0.45) {
       this.reset()
       return
@@ -27,14 +27,15 @@ export class Quality {
     const fps = this.frames / this.seconds
     this.fps = Math.round(fps)
     this.seconds = this.frames = 0
-    this.good = fps > 56 ? this.good + 1 : 0
-    this.slow = fps < 49 ? this.slow + 1 : 0
+    const hz=fps*60/Math.min(60,Math.max(30,target))
+    this.good = hz > 56 ? this.good + 1 : 0
+    this.slow = hz < 49 ? this.slow + 1 : 0
     if (this.cooldown > 0) {
       this.cooldown--
       return
     }
-    if (fps < 34 || this.slow >= 2) {
-      this.scale = Math.max(0.45, this.scale * (fps < 34 ? 0.78 : 0.9))
+    if (hz < 34 || this.slow >= 2) {
+      this.scale = Math.max(0.45, this.scale * (hz < 34 ? 0.78 : 0.9))
       this.cooldown = 1
       this.slow = 0
     } else if (this.good >= 5) {
