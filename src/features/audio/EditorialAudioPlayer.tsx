@@ -49,6 +49,11 @@ export function EditorialAudioProvider({ currentRoom, children }: {currentRoom?:
   const selected = currentRoom ?? room
   const sound=useRoomSound((memberIndex.get(selected)?.index ?? 1)-1)
   useEffect(()=>{if (currentRoom) setRoom(currentRoom)},[currentRoom])
+  useEffect(()=>{
+    const quiet=()=>{sound.stop();setPanelOpen(false)}
+    window.addEventListener('haus:audio',quiet)
+    return ()=>window.removeEventListener('haus:audio',quiet)
+  },[sound.stop])
   function openPanel(trigger: HTMLElement | null) {
     opener.current = trigger
     setPanelOpen(true)

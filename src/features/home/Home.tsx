@@ -123,7 +123,10 @@ function Overview() {
     </>}
     </details>
     <div className="wrap home-content" id="today24" tabIndex={-1}>
-      <h2 className="today24-title">{t('오늘의 WAV')}</h2>
+      <div className="todayHead181">
+        <h2 className="today24-title">{t('오늘의 WAV')}</h2>
+        <a href="#/home/haus/mine?panel=year18" className="text-link">MY 2026 WITH tripleS <span aria-hidden>↗</span></a>
+      </div>
       <DeferredRegion className="today-slot"><DailyCards/></DeferredRegion>
       <DeferredRegion className="life-slot"><Life/></DeferredRegion>
       <DeferredRegion className="home-pulse-slot"><LivePulseBar/></DeferredRegion>

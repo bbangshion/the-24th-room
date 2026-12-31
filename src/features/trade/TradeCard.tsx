@@ -1,7 +1,7 @@
 import {loadDraft} from '../records/collection'
 import {L} from '../os/common'
 import { Download, Link } from 'lucide-react'
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useToday } from '../../app/dates'
 import { saveFile } from '../../app/export'
 import { useWav } from '../../app/wavState'
@@ -18,7 +18,9 @@ import { drawTrade, tradeFormats } from './tradePrint'
 import type { TradeDraft, TradeFormat, TradeTile } from './tradePrint'
 import type { TradeReply, TradeRequest } from './trade.worker'
 import './trade.css'
+import './ledger181.css'
 
+const Journal181=lazy(()=>import('./Journal181'))
 type Group='owned'|'wish'
 const groups=['wish','owned'] as const
 const labels:Record<Group,string>={wish:'구하는 카드',owned:'보유 카드'}
@@ -48,6 +50,7 @@ export default function TradeCard({fromCatalog=false}:{fromCatalog?:boolean}={})
   const locale=useLocale(), today=useToday()
   const [picked,setPicked]=useState<Record<Group,string[]>>(draft)
   const [group,setGroup]=useState<Group>('wish')
+  const [journal,open]=useState(false)
   const [query,setQuery]=useState('')
   const filter=useDeferredValue(query.trim().toLowerCase())
   const [name,setName]=useState('')
@@ -126,6 +129,10 @@ export default function TradeCard({fromCatalog=false}:{fromCatalog?:boolean}={})
       setPicked({owned:inventory.owned.filter(id=>(copies?.[id]||1)>1).slice(0,maxTradeGroup),wish:inventory.wish.filter(id=>!owned[id]).slice(0,maxTradeGroup)})
       clear();setResult(undefined);setNotice('')
     }}>{locale==='ko'?'중복 카드 + 미보유 위시 자동 선택':locale==='ja'?'重複＋未所持の希望を自動選択':'Select duplicates + missing wishes'} ≤24 / ≤24</button>
+    <details className="fold181" onToggle={e=>open(e.currentTarget.open)}>
+      <summary>{L('전송 확인과 내 교환 기록','Verify transfers & my trade history','転送確認と交換履歴')}</summary>
+      {journal&&<Suspense fallback={<progress/>}><Journal181 give={local.owned} take={local.wish} title={id=>cardLabel(catalog.get(id),id)}/></Suspense>}
+    </details>
     <div className="trade-layout">
       <fieldset disabled={Boolean(job)} className="trade-panel">
         <legend>{t('교환 카드 선택')}</legend>

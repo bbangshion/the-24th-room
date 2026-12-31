@@ -104,7 +104,9 @@ export function parseGravityPage(html, id, roster) {
     ].filter(Boolean)
     const choices = [...new Set(names)].map(name=>{
       const vote = finals.find(row=>clean(row?.votedChoice?.choiceName)===name)
+      const code=list(full?.choices).find(row=>clean(row.title)===name)?.id
       return { title:name, members:candidateMembers(name,roster),
+        ...(typeof code==='string'&&/^[a-z0-9_-]{1,96}$/i.test(code)?{chainId:code}:{}),
         como:isAmount(vote?.votedChoice?.comoUsed) ? vote.votedChoice.comoUsed : null,
         selected:result && normalizedName(result) === normalizedName(name) ? true : undefined }
     })

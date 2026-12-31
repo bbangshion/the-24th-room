@@ -20,6 +20,10 @@ import { OrientationControl } from '../hologram/HolographicObjektCard'
 import type { MemberId, Objekt as Item } from '../../data/model'
 import { searchText,recordIndex,sortedOptions } from '../../data/search'
 
+import '../trade/ledger181.css'
+const Progress181=lazy(()=>import('./Progress181'))
+const Drops181=lazy(()=>import('./Drops181'))
+const Check181=lazy(()=>import('../trade/Check181'))
 const ObjektLiveTracker=lazy(()=>import('../live/ObjektLiveTracker'))
 const views=[['catalog','도감'],['owned','내 소장'],['binder','바인더'],['wish','위시리스트'],['worldcup','Objekt 월드컵'],['live','발행 민팅']] as const
 function MultiPick({label,values,onChange,options}: {label:string;values:string[];onChange:(values:string[])=>void;options:readonly (readonly [string,string])[]}) {
@@ -35,6 +39,9 @@ import {restored,useReturn} from '../desktop/session'
 function Catalogue({mode,param}:{mode:string;param:URLSearchParams}) {
   const prev=restored<{q?:string;filters?:typeof neutral;season?:string[];member?:string[];classes?:string[];sort?:string;onlyNew?:boolean;page?:number}>('catalog',{})
   const [filters,refine]=useState(prev.filters||neutral)
+  const [drops,showDrops]=useState(false)
+  const [stats,showStats]=useState(false),[address,showAddress]=useState(false)
+  const controls=useRef<HTMLDetailsElement>(null)
   const [selecting,enable]=useState(false)
   const [picked,pick]=useState<string[]>([])
   const [warning,warn]=useState('')
@@ -86,6 +93,23 @@ function Catalogue({mode,param}:{mode:string;param:URLSearchParams}) {
   }
   return <section className="catalog17"><div className="controls17">
     <div className="collection-progress"><div className="progress-block"><label htmlFor="owned-progress">{t('내 소장률')+ ' '}<strong>{percent.toLocaleString('ko-KR',{maximumFractionDigits:2})}%</strong></label><progress id="owned-progress" value={owned} max={Math.max(1,objekts.length)}/></div><span>{formatted(owned)} / {formatted(objekts.length)}{t('점')}{feed.status==='fallback'?' '+t(' · 기본 도감'):''}</span></div>
+    {mode==='catalog'&&<details className="fold181" ref={controls} onToggle={e=>showStats(e.currentTarget.open)}>
+     <summary>{L('멤버 · 시즌 · 클래스별 수집률','Progress by member, season & class','メンバー・シーズン・クラス別の収集率')}</summary>
+     {stats&&<Suspense fallback={<progress/>}><Progress181 items={objekts} partial={feed.status==='fallback'} apply={(axis,key,stock)=>{
+       setQ('');setSeason(axis==='season'?[key]:[]);setClasses(axis==='klass'?[key]:[]);setMember(axis==='member'?[key]:[])
+       refine({...neutral,stock});limitToNew(false)
+       const node=controls.current
+       if(node){node.open=false;node.querySelector('summary')?.focus({preventScroll:true});node.scrollIntoView({block:'center'})}
+     }}/></Suspense>}
+    </details>}
+    {mode!=='wish'&&<details className="fold181" onToggle={e=>showAddress(e.currentTarget.open)}>
+     <summary>{L('Base · 공개 잔액과 전송 확인','Base · balances & transfers','Base · 残高と転送の確認')}</summary>
+     {address&&<Suspense fallback={<progress/>}><Check181/></Suspense>}
+    </details>}
+    {mode==='owned'&&<details className="fold181" onToggle={e=>showDrops(e.currentTarget.open)}>
+      <summary>{L('월별 COMO 예상 달력','Monthly COMO estimate','月別COMO予測カレンダー')}</summary>
+      {drops&&<Suspense fallback={<progress/>}><Drops181 items={objekts}/></Suspense>}
+    </details>}
     {edition&&<Arrivals set={edition} active={onlyNew} toggle={()=>limitToNew(!onlyNew)}/>}
     <div className="filters objekt-filter"><TextSearch label={t('Objekt 검색')} value={q} onChange={setQ} placeholder={t('시즌, 멤버, 카드 번호')}/>
       <MultiPick label={t('시즌')} values={season} onChange={setSeason} options={seasons}/><MultiPick label={t('클래스')} values={classes} onChange={setClasses} options={kinds}/>

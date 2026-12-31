@@ -1,3 +1,4 @@
+import {useMeter} from '../issues/meter18'
 import { useEffect, useRef, useState } from 'react'
 import { kstDay } from '../../app/dates'
 import { youtube } from '../vault/Player'
@@ -42,6 +43,7 @@ export function useConcert(seat: number, menuOpen: boolean, view: () => Sight) {
   const [q, select] = useState<Queue | null>(null)
   const [playing, setPlaying] = useState(false),
     [muted, setMute] = useState(false)
+  useMeter('video',playing&&!!q)
   const [volume, changeVolume] = useState(75)
   const [message, banner] = useState(''),
     [unavailable, fail] = useState('')

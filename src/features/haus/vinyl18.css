@@ -1,0 +1,60 @@
+dialog.hs>audio[hidden],.hs .vinyl18 input[hidden]{display:none!important}
+.hs .discEntry18:before{content:"♫";color:var(--hs);margin-right:6px}
+.hs .mini18{flex:none;display:inline-flex;align-items:stretch;border-radius:9px;gap:1px;overflow:hidden;background:#aa906a3b}
+.hs .mini18 button{border-radius:0;min-width:38px;color:#eed3a7}
+.hs .mini18 button:first-child{max-width:min(37vw,230px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hs .dual18{display:flex;flex-wrap:wrap;justify-content:end;gap:5px;max-width:213px}
+.hs .hgTracks span{min-width:0;overflow-wrap:anywhere}
+.hs :is(.hpTracks,.hgTracks) .dual18 button{padding:8px 10px;font-size:12px}
+.hs :is(.hpTracks,.hgTracks) .dual18 button:first-child{color:#efd4a6;border-color:#d5b68e63}
+.hs .vinyl18{padding-top:14px}
+.hs .vinylHero18{display:grid;grid-template-columns:46% 1fr;gap:20px;align-items:center}
+.hs .vinylHero18 .deckMeta176{padding:0;min-width:0;overflow-wrap:anywhere}
+.hs .vinylHero18 .wood176{width:100%;padding:6% 5%;border-radius:10px;background:repeating-linear-gradient(2deg,#572d160e 0px,#d8997524 1px,#5a2b1307 3px,#29160912 4px),linear-gradient(100deg,#663d29,#865337 58%,#4f2f20);box-shadow:inset 0 1px #d7b49088,0 4px 0 #392216,0 8px 16px #10070180}
+.hs .modes18,.hs .transport18>div,.hs .attach18{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.hs .modes18{background:#151413;padding:4px;border:1px solid #fff2;border-radius:10px;gap:4px}
+.hs .modes18 button{flex:1;color:#d6c9b7;border:none;background:none;min-height:42px;font-weight:600}
+.hs .modes18 button[aria-pressed=true]{background:#f0d8b2;color:#302114}
+.hs .vinyl18 .attach18{margin:12px 0}
+.hs .vinyl18 .attach18 :is(button,a,.multi18){min-height:40px;flex:1 1 auto;text-align:center;display:grid;place-items:center;white-space:normal;font-size:13px;overflow-wrap:anywhere}
+.hs .vinyl18 .attach18 .hot{background:#dfc49a;color:#27211c}
+.hs .vinyl18 .multi18{position:relative;padding:8px 10px;border-radius:7px;border:1px solid var(--hl);cursor:pointer;overflow:hidden}
+.hs .multi18:focus-within{outline:2px solid var(--hs);outline-offset:2px}
+.hs .multi18 input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.hs .transport18{background:#131716;border:1px solid #ebd1a938;padding:10px 13px 12px;margin-top:12px;border-radius:11px;color:#eee0c7}
+.hs .transport18>div{justify-content:space-between;font-variant-numeric:tabular-nums;font-size:12px}
+.hs .transport18>div+div{margin-top:6px}
+.hs .transport18 strong{flex:1;font-size:15px;text-align:left;padding:0 6px;overflow-wrap:anywhere}
+.hs .transport18 button{font-size:12px;min-height:36px;padding:5px 10px}
+.hs .transport18 button[aria-pressed=true]{color:#f6cf8b;background:#363027}
+.hs .transport18 input[type=range]{flex:1;min-width:0;width:80px;accent-color:#ebc691;height:24px;padding:0}
+.hs .playerControls18 label{display:flex;align-items:center;gap:6px;flex:1 0 70px}
+.hs .tracks18{border-top:1px solid var(--hl);list-style:none;margin:14px 0 0;padding:6px 0}
+.hs .tracks18 button{width:100%;display:grid;align-items:center;grid-template-columns:22px 1fr auto;gap:9px;min-height:42px;white-space:normal;border:0;color:#eee4da;background:none;font-size:14px;text-align:left}
+.hs .tracks18 span,.hs .vinyl18 small{font-size:12px;color:#c8bda8;line-height:1.58;overflow-wrap:anywhere}
+.hs .tracks18 button[aria-pressed=true]{background:#e3c09c1a;color:#f5d19a}
+.hs .tracks18 strong{font-weight:500;overflow-wrap:anywhere}
+.hs .movie18,.hs .cinema18[open]{display:grid;gap:7px;margin-top:12px;padding-bottom:10px}
+.hs .cinema18 summary{cursor:pointer;padding:12px 6px;color:#efcd9c}
+.hs .movie18 :is(button,a),.hs .cinema18 .queue17 button{min-height:43px;white-space:normal;overflow-wrap:anywhere;text-align:left;padding:11px}
+.hs .cinema18 .hsRow{display:flex;gap:14px;flex-wrap:wrap}
+.hs .cinema18 p{margin-top:5px;color:#d2c7b1;font-size:13px}
+@media(max-width:525px){
+ .hs .vinylHero18{grid-template-columns:1fr;gap:12px}
+ .hs .vinylHero18 .wood176{max-width:298px;justify-self:center}
+ .hs .vinylHero18 .deckMeta176{gap:2px}
+ .hs .dual18{flex-direction:column;max-width:100px}
+ .hs .transport18 .playerControls18{gap:5px}
+ .hs .transport18 button{padding:7px 9px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .hs .vinyl18 .disc176 img{animation:none}
+ .hs .vinyl18[data-playing=true] .disc176 img{animation:spin18 3.8s linear infinite}
+ @keyframes spin18{to{transform:rotate(360deg)}}
+}
+dialog.hs .hsSheet .vinyl18 button.disc176{overflow:hidden;border-radius:50%;aspect-ratio:1;width:45%;padding:0}
+dialog.hs .hsSheet .vinyl18 button.disc176:before{opacity:.8}
+dialog.hs .hsSheet .vinyl18 .wood176 .tone176{pointer-events:none}
+dialog.hs .vinyl18 button:disabled{opacity:.5}
+
+.hs .prLibrary .yearBook18{width:100%;letter-spacing:.07em;justify-content:space-between;background:#332c24;color:var(--hs);border:1px solid #e5d3b63b;padding-inline:16px;min-height:47px;margin-block:10px}

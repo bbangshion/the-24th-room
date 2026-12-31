@@ -26,6 +26,7 @@ export default function InstDeck({track,changeTrack,stopRoomTone}:{
  },[url])
  const reset=()=>{ref.current?.pause();play(false);fail(false);setFile(undefined)}
  return <section className="editorial-instrumentals wavDeck" aria-label="INST" data-active={playing}>
+   <a className="button outline" href="#/home/haus/lounge?panel=deck18">{L('노래만 듣기 · 영상 보기','Audio only · Videos','曲と映像')} ↗</a>
    <Select label={t('INST 곡 선택')} choices={choices} value={track.id} onChange={id=>{reset();changeTrack(instrumentals.find(i=>i.id===id)!)}}/>
    <div className="wavSleeve"><i aria-hidden="true"/><div><small>{file?'LOCAL AUDIO':track.volume?'4study4work4inst Vol.'+track.volume:'WAV ORIGINAL'}</small>
    <strong>{file?.name??track.title}</strong>

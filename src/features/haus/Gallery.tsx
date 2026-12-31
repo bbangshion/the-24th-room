@@ -1,3 +1,4 @@
+import {L} from '../os/common'
 import { wording } from '../../i18n/wording.js'
 import { usePrints } from './prints'
 import { useState, useRef, useEffect, type CSSProperties } from 'react'
@@ -243,15 +244,18 @@ function RecordDetail({ r, play, open }: { r: Release; play: Play; open: Open })
                   </small>
                 ))}
               </div>
+              <div className="dual18">
+              <button onClick={()=>open('listen18/'+r.id+'/'+i)} aria-label={t.title+' '+L('노래만 듣기','Audio only','曲を聴く')}>{L('노래만 듣기','Audio only','曲を聴く')}</button>
               {t.video ? (
                 <button aria-label={t.title + ' TV 재생'} onClick={() => play({ ch: 1, video: t.video })}>
-                  TV ▷
+                  {L('영상 보기','Watch video','映像を見る')} ▷
                 </button>
               ) : t.source ? (
                 <a href={t.source} target="_blank" rel="noreferrer">
                   곡 정보
                 </a>
               ) : null}
+              </div>
             </li>
           )
         })}

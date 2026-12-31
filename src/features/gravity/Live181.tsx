@@ -1,0 +1,171 @@
+import {useState,useEffect,useMemo} from 'react'
+import {href} from '../../app/routes'
+import {asset} from '../../data/DataSyncService'
+import type {GravityRecord,GravityPoll} from '../../data/competitions'
+import {pulseJson} from '../../data/pulseSources'
+import {kstTimestamp} from '../../app/dates'
+import {recordText} from '../../i18n/records'
+import {L,num} from '../os/common'
+import {isSnapshot181,newer181,rank181,record181,round181,same181,slotMs,type Reading181,type Snapshot181,type Window181} from './tally181'
+import {poll181} from './chain181'
+import {gravityAddress} from '../live/base181'
+import './gravity181.css'
+
+type Option={row:GravityRecord;poll:GravityPoll;k:Window181}
+type Display={tick?:Reading181;last?:Reading181;seed?:Snapshot181;busy?:boolean;failed?:boolean;offline?:boolean}
+const format=(n?:number)=>n==null?'—':num(n)
+const timing=(at:number)=>kstTimestamp(new Date(at).toISOString())!.slice(5)
+const minute=60000,day=86400000
+const cache=new Map<number,Display>()
+function useReading({poll,k}:Option){
+ const [state,show]=useState<Display>(()=>cache.get(k.id)||{})
+ const [attempt,reload]=useState(0)
+ useEffect(()=>{
+  let active=true,loading:AbortController|undefined,timer=0,failures=0,sourceAt=0
+  const old=cache.get(k.id)
+  let data:Display=old?.tick&&same181(old.tick,k)?old:{}
+  const update=(patch:Display)=>{
+   if(!active)return
+   data={...data,...patch}
+   if(cache.size>12)cache.delete(cache.keys().next().value!)
+   cache.set(k.id,data);show(data)
+  }
+  const schedule=(ms:number)=>{clearTimeout(timer);timer=window.setTimeout(()=>void check(),ms)}
+  async function check(){
+   if(!active||loading||document.hidden||navigator.onLine===false)return
+   if(Date.now()<k.start){schedule(Math.min(minute,k.start-Date.now()+300));return}
+   if(!attempt&&data.tick?.complete&&data.tick.bars){update({offline:false,busy:false});return}
+   const ctl=loading=new AbortController(),guard=window.setTimeout(()=>ctl.abort(),28000)
+   const ok=()=>active&&ctl===loading&&!ctl.signal.aborted
+   update({busy:true,offline:false})
+   try{
+    if(!sourceAt||data.failed||Date.now()-sourceAt>5*minute){
+     sourceAt=Date.now()
+     try{
+      const payload=await pulseJson(await fetch(asset('data/gravity-live.json'),{signal:ctl.signal,credentials:'omit',cache:'no-cache'}),620000)
+      const seed=record181(payload)&&payload.schema===1&&Array.isArray(payload.items)?payload.items.find(s=>isSnapshot181(s,k,Date.now())):undefined
+      if(ok()&&seed&&(!data.seed||seed.at>=data.seed.at&&seed.votes>=data.seed.votes&&seed.como>=data.seed.como))update({seed})
+     }catch{/* Read directly if the scheduled file isn't available */}
+    }
+    if(!ok())throw Error()
+    const tick=await poll181(k,poll.choices,ctl.signal,data.seed,data.last)
+    if(!ok()||!newer181(tick,data.tick)||data.seed&&tick.at>=data.seed.at&&tick.votes<data.seed.votes)throw Error()
+    failures=0
+    update({tick,failed:false,...(tick.como!=null?{last:tick}:{})})
+   }catch{if(active&&loading===ctl){failures++;update({failed:true})}}
+   finally{
+    clearTimeout(guard)
+    if(active&&loading===ctl){
+     loading=undefined;update({busy:false})
+     if(!data.tick?.complete&&Date.now()<k.end+2*day)schedule(minute*Math.min(5,Math.max(1,failures)))
+    }
+   }
+  }
+  function wake(e?:Event){
+   if(document.hidden||navigator.onLine===false||e?.type==='pagehide'){
+    clearTimeout(timer);loading?.abort();loading=undefined
+    update({busy:false,offline:navigator.onLine===false})
+   }else {clearTimeout(timer);void check()}
+  }
+  wake()
+  const events=['offline','online','pageshow','pagehide']
+  events.forEach(name=>window.addEventListener(name,wake));document.addEventListener('visibilitychange',wake)
+  return ()=>{active=false;clearTimeout(timer);loading?.abort();events.forEach(name=>window.removeEventListener(name,wake));document.removeEventListener('visibilitychange',wake)}
+ },[attempt,k.id,k.start,k.end,poll])
+ return {state,retry:()=>reload(n=>n+1)}
+}
+
+function Trend({data}:{data:Snapshot181|Reading181}){
+ const [metric,setMetric]=useState<'n'|'c'>('c')
+ const [cursor,select]=useState<number>()
+ if(!data.bars?.length)return null
+ const last=Math.min(data.bars.length-1,Math.max(0,Math.floor((data.at-data.start)/slotMs)))
+ const i=Math.min(last,cursor??last),b=data.bars[i],bar=data.bars.map(x=>x[metric])
+ const max=Math.max(1,...bar),fmt=(x:number)=>timing(Math.min(data.end,data.start+x*slotMs)).replace(' KST','')
+ const width=640/(last+1)
+ return <div className="tr181">
+  <div className="line181"><h4>{L('30분별 추이','30-minute trend','30分ごとの推移')}</h4>
+   <div className="switch181">{(['c','n'] as const).map(m=><button type="button" key={m} aria-pressed={metric===m} onClick={()=>setMetric(m)}>{m==='c'?'COMO':L('투표 건수','Votes','投票件数')}</button>)}</div>
+  </div>
+  <div className="plot181">
+   <svg viewBox="0 0 640 85" preserveAspectRatio="none" aria-hidden>
+    {[0,1,2,3].map(j=><path key={j} d={'M0 '+(84-j*26)+'H640'} stroke="currentColor" opacity=".14"/>)}
+    {bar.slice(0,last+1).map((v,j)=>{
+     const h=Math.max(j===i?2:1,82*v/max),size=Math.min(width*.72,68)
+     return <rect key={j} x={(j+.5)*width-size/2} width={size} y={84-h} height={h} fill={i===j?'var(--ink)':'var(--accent)'} opacity={j===i?1:.72}/>
+    })}
+   </svg>
+   <input type="range" aria-label={L('시간대 선택','Select a time interval','時間帯を選択')} aria-valuetext={fmt(i)+' '+num(b.c)+' COMO / '+num(b.n)}
+    value={i} min={0} disabled={!last} max={Math.max(1,last)} onChange={e=>select(Math.min(last,Number(e.target.value)))}/>
+  </div>
+  {last>0&&<div className="ticks181">{bar.slice(0,last+1).map((_,j)=> <span key={j}>{j%Math.max(1,Math.ceil((last+1)/5))===0?fmt(j).slice(-5):''}</span>)}</div>}
+  <div className="line181"><small>{fmt(i)} – {fmt(i+1).slice(-5)} KST</small><strong>{num(b.c)} COMO　·　{num(b.n)} {L('건','votes','件')}</strong></div>
+ </div>
+}
+function Panel({option,detail,now}:{option:Option;detail:boolean;now:number}){
+ const {row,k,poll}=option,{state:s,retry}=useReading(option)
+ const {tick,seed}=s,done=tick?.complete,started=now>=k.start,closed=now>=k.end
+ const stale=!!(s.offline||s.failed||tick&&now-tick.at>5*minute&&!done)
+ const latest=seed&&(!tick||!tick.complete&&seed.at>tick.at&&seed.votes>tick.votes)?seed:tick||seed,ranked=tick?.results&&rank181(tick.results)
+ const visible=ranked?.reduce((n,r)=>n+r.amount,0)??0
+ const [full,expand]=useState(false)
+ const status=!started?L('예정','Upcoming','予定'):done?L('개표 완료','Fully counted','開票完了'):!closed?L('투표 중','Voting','投票中'):tick?.revealed?L('개표 중','Counting','開票中'):L('개표 대기','Awaiting results','開票待ち')
+ const remaining=Math.max(0,Math.ceil(((started?k.end:k.start)-now)/minute))
+ const until=remaining>=60?Math.floor(remaining/60)+'h '+(remaining%60)+'m':remaining+'m'
+ const plot=latest?.bars?latest:seed
+ return <div className="read181">
+  <div className="line181"><span className="tag181">GRAVITY　/　{status}</span>
+   {started&&<button className="retry181" onClick={retry} disabled={!!s.busy||!!s.offline}>{s.busy?L('확인 중','Checking','確認中'):L('다시 확인','Refresh','再確認')} ↻</button>}
+  </div>
+  <h3>{detail?recordText(poll.title):<a href={href('archive','gravity',{},row.id)}>{recordText(poll.title)} ↗</a>}</h3>
+  <p>{timing(started?k.end:k.start)}　{!started?L('시작까지','Opens in','開始まで'):!closed?L('마감까지','Closes in','締切まで'):L('투표 마감','Poll closed','締切')}{!closed?' '+until:''}</p>
+  {started&&<>
+   <dl className="totals181">
+    <div><dt>{L('누적 COMO','Total COMO','累計 COMO')}</dt><dd>{format(latest?.como)}</dd></div>
+    <div><dt>{L('투표 건수','Votes cast','投票件数')}</dt><dd>{format(latest?.votes)}</dd></div>
+    <div><dt>{closed?L('개표 진행률','Revealed','開票率'):L('건당 COMO','COMO per vote','平均 COMO')}</dt>
+    <dd>{latest?.votes?(closed?((100*latest.revealed/latest.votes).toFixed(latest.revealed===latest.votes?0:2)+'%'):latest.como!=null?(latest.como/latest.votes).toFixed(1):'—'):'—'}</dd></div>
+   </dl>
+   <p className="fresh181" role="status">
+    {s.offline?L('오프라인','Offline','オフライン'):stale?L('갱신 지연','Delayed','更新遅延'):tick&&latest===tick?L('Base 확인','Checked on Base','Base 確認'):seed?L('저장된 집계','Saved reading','保存された集計'):s.busy?L('집계 확인 중','Checking totals','集計を確認中'):L('집계 대기','Totals pending','集計待ち')}
+    {latest&&' · '+timing(latest.at)}{!done&&now<k.end+day*2&&!s.offline?' · '+L('1분마다 확인','Checks every minute','1分ごとに確認'):''}
+   </p>
+   {latest&&latest.como==null&&<p>{L('구간 검증 중','Verifying vote history','検証中')}　{(s.last||seed)&&L('직전 집계','Previous','前回')+' '+format((s.last||seed)?.como)+' COMO · '+timing((s.last||seed)!.at)}</p>}
+   {ranked&&visible>0?<div className="ranks181">
+    <div className="line181"><h4>{done?L('공개 득표 순위','Revealed ranking','公開得票順'):L('중간 순위 · 공개분 기준','Provisional · revealed only','暫定順位 · 開票分')}</h4>
+     {ranked.length>3&&<button onClick={()=>expand(!full)} aria-expanded={full}>{full?L('접기','Collapse','閉じる'):L('전체 순위','All ranks','全順位')}</button>}</div>
+    {ranked.filter(r=>full||r.rank<=3).map((r,j)=><div key={j} className="rank181">
+     <em>{r.rank}</em><div>{recordText(r.name)}<span><i style={{width:100*r.amount/visible+'%'}}/></span></div><b>{num(r.amount)} COMO　{(r.amount/visible*100).toFixed(2)}%</b>
+    </div>)}
+    {ranked.length>1&&<small>{L('상위 두 후보의 차이','Top two gap','上位2候補の差')}　{num(ranked[0].amount-ranked[1].amount)} COMO</small>}
+   </div>:<p>{L('후보별 순위는 개표가 시작되면 공개돼요','Rankings appear when counting starts','候補別順位は開票開始後に表示されます')}</p>}
+   {plot&&<><Trend data={plot}/>{plot!==latest&&<p>{L('추이 기준','Chart as of','グラフ基準')}　{timing(plot.at)}</p>}</>}
+  </>}
+  <div className="line181 links181">
+   <a href={poll.source} target="_blank" rel="noopener noreferrer">Apollo ↗</a>
+   <a href={'https://basescan.org/address/'+gravityAddress+'#readProxyContract'} target="_blank" rel="noopener noreferrer">Base · {k.id} ↗</a>
+   {tick&&<a href={'https://basescan.org/block/'+tick.block} target="_blank" rel="noopener noreferrer">#{num(tick.block)} ↗</a>}
+  </div>
+ </div>
+}
+
+export default function Live181({rows,detail=false}:{rows:GravityRecord[];detail?:boolean}){
+ const [choice,pick]=useState(0),[now,clock]=useState(Date.now)
+ useEffect(()=>{
+  const update=()=>{if(!document.hidden)clock(Date.now())}
+  const id=setInterval(update,30000);document.addEventListener('visibilitychange',update)
+  return ()=>{clearInterval(id);document.removeEventListener('visibilitychange',update)}
+ },[])
+ const options=useMemo(()=>rows.flatMap(row=>row.polls.flatMap(poll=>{
+  const k=round181(poll)
+  return k&&(detail||k.end>=now-9*day)&&k.start<now+2*day?[{row,k,poll}]:[]
+ })).sort((a,b)=>b.k.start-a.k.start),[rows,detail,now])
+ const current=options.find(o=>o.k.id===choice)||options.find(o=>o.k.start<=now&&o.k.end>now)||options[0]
+ if(!current)return null
+ return <section className="gravity181" aria-label={L('Gravity 투표 현황','Gravity voting','Gravity 投票状況')}>
+  {options.length>1&&<select value={current.k.id} onChange={e=>pick(Number(e.target.value))} aria-label={L('집계 회차','Poll round','集計対象')}>
+   {options.map(({k,poll})=><option key={k.id} value={k.id}>#{k.id}　{recordText(poll.title)}</option>)}
+  </select>}
+  <Panel key={current.k.id} option={current} detail={detail} now={now}/>
+ </section>
+}

@@ -1,6 +1,6 @@
 import './releases.css'
 import { recordText } from '../i18n/records'
-import { t } from '../i18n/locale'
+import { t,getLocale } from '../i18n/locale'
 import type { ReactNode } from 'react'
 import { External, formatted, LazyImage } from './ui'
 import { dateText } from '../app/dates'
@@ -20,6 +20,7 @@ export function ReleaseList({ list, activeId, activeTrack, related }: {list:Rele
     <summary>{release.id==='love-pop-pt3'&&!release.cover ? <span className="image-frame" style={{display:'grid',placeItems:'center',background:'#32242e',color:'#ffd5df',fontSize:11,lineHeight:1.2,textAlign:'center'}}>LOVE<br/>&amp;POP<br/>pt.3</span> : <LazyImage src={localAlbums.has(release.id)?'media/albums/'+release.id+'.webp':release.cover} backup={release.cover?.includes('.mzstatic.com/')?release.cover:undefined} alt="" label="ALBUM"/>}<div><span>{dateText(release.date)} {recordText(release.artist)}{release.upcoming && t(' · 발표 일정')}</span><strong>{recordText(release.title)}</strong></div></summary>
     <div className="release-tracks">{release.tracks.length>0 && <ol>{release.tracks.map((track,index)=><li key={`${index}-${track.title}`} data-highlighted={release.id===activeId && track.title===activeTrack || undefined}>
       {track.source?<External href={track.source}>{recordText(track.title)}</External>:recordText(track.title)}{track.lead && <small>{t('타이틀')}</small>}
+      {!release.upcoming&&release.date>='2022-10-28'&&<a className="credit" href={'#/home/haus/lounge?panel=deck18&album='+encodeURIComponent(release.id)+'&track='+index}>{getLocale()==='ko'?'노래만 듣기':getLocale()==='ja'?'曲を聴く':'Audio only'}</a>}
       {track.video && <External href={`https://www.youtube.com/watch?v=${track.video}`} className="credit">{t('영상')}</External>}
     </li>)}</ol>}<External href={release.source} className="text-link">{t('발매 출처')}</External>{related?.(release.id)}</div>
   </details>)}</div>

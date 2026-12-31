@@ -51,7 +51,14 @@ export function furnishStudio(b: Batch, data: SceneData, x: number, z: number) {
     b.hit('wall', -0.892, 1.529, 0.071, 1.5, 1.266, 0.03)
     b.box(0.161, 1.603, 0.047, 0.521, 0.715, 0.069, walnut, 'timber')
     b.box(0.161, 1.603, 0.083, 0.475, 0.66, 0.018, cream)
-    b.face(0.161, 1.603, 0.095, 0.424, 0.594, 'photo', '#fff6ed', b.mat.photo(rotation || '', 192, 240))
+    if(data.framed)b.print(.161,1.603,.095,.424,.594,256,360,(ctx,w,h)=>{
+      ctx.fillStyle='#222825';ctx.fillRect(0,0,w,h)
+      ctx.fillStyle='#d4b17f';ctx.font='italic 90px Georgia,serif';ctx.textAlign='center'
+      ctx.fillText('24',w/2,144);ctx.fillRect(34,190,w-68,1)
+      ctx.font='15px sans-serif';ctx.fillText('M Y    M O M E N T',w/2,239)
+      ctx.font='italic 24px Georgia,serif';ctx.fillText('with tripleS',w/2,285)
+    })
+    else b.face(0.161, 1.603, 0.095, 0.424, 0.594, 'photo', '#fff6ed', b.mat.photo(rotation || '', 192, 240))
     b.hit('rotation', 0.161, 1.608, 0.081, 0.54, 0.73, 0.074)
     b.box(0.94, 1.515, 0.048, 0.78, 0.658, 0.078, walnut, 'timber')
     b.box(0.94, 1.515, 0.092, 0.748, 0.62, 0.013, '#645443', 'linen')
@@ -74,6 +81,7 @@ export function furnishStudio(b: Batch, data: SceneData, x: number, z: number) {
       [59, 75],
     ]
     for (let i = 0; i < 4; i++) {
+      const shot=data.selection17?.[i]
       const p = wall[i],
         strip = p?.frameStyle === '인생네컷',
         pola = p ? p.frameStyle === '폴라로이드' : i > 0
@@ -88,7 +96,7 @@ export function furnishStudio(b: Batch, data: SceneData, x: number, z: number) {
       b.at({ x: cx, y: cy, z: 0.117 + i * 0.031, rz: [0.032, -0.071, 0.056, -0.03][i] }, () => {
         b.face(0.008, -0.016, -0.014, w * 1.52, h * 1.37, 'shade', '#402b17')
         b.box(0, 0, 0, w, h, 0.018, strip ? ink : i ? cream : '#e9ddc3')
-        b.hit(p ? 'photo-' + p.memberId : 'wall', 0, 0, 0, w, h, 0.027)
+        b.hit(p ? 'photo-' + p.memberId : shot?'prints18':'wall', 0, 0, 0, w, h, 0.027)
         const imageW = w - 0.026,
           imageH = h - (pola ? 0.055 : 0.035)
         if (p?.url) {
@@ -96,6 +104,9 @@ export function furnishStudio(b: Batch, data: SceneData, x: number, z: number) {
           b.inGroup(p.isPublic ? b.pictures : b.privateLayer, () => {
             b.face(0, pola ? 0.012 : 0, 0.011, imageW, imageH, 'photo', b.mat.day ? '#fffaf2' : '#e8d4ba', uv)
           })
+        } else if (shot) {
+          const uv=b.mat.photo(shot,i?104:224,i?152:300)
+          b.inGroup(b.privateLayer,()=>b.face(0,pola?.012:0,.011,imageW,imageH,'photo','#fffaf2',uv))
         } else if (!i) {
           b.face(
             0,

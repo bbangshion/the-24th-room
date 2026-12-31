@@ -1,3 +1,4 @@
+import {useMeter} from '../issues/meter18'
 import { wording } from '../../i18n/wording.js'
 import { tvFrame } from './tvFrame'
 import {
@@ -179,6 +180,7 @@ export function TV({
     img.src=recordCover(release.id)
     return ()=>{img.onload=null}
   },[id])
+  useMeter('video',playing&&!!id)
   const spill=!power?'#100f10':!playing?'#493731':(jacket.video===id&&jacket.color)||ambient[ch]
   useEffect(()=>{onSpill?.(spill)},[onSpill,spill])
   const start = useMemo(() => Math.floor(history[id]?.lastPositionSec || 0), [id])

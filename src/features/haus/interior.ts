@@ -1,5 +1,3 @@
-import {annexRoom} from './suites17'
-import {isAnnex} from './annex17'
 import { readingCorner } from './libraryFit'
 import { glass } from './tvFrame'
 import { items } from './furnishing'
@@ -102,7 +100,7 @@ export function decorate(data: SceneData, finishes: Surfaces) {
                 [-1.42, 1, -0.54, 0.9],
               ]
             : fixtures
-    if(room!=='roof')shell(
+    shell(
       b,
       x,
       z,
@@ -111,7 +109,7 @@ export function decorate(data: SceneData, finishes: Surfaces) {
       room === 'entry' || room === 'lobby',
       room === 'mine' ? data.decor : undefined,
     )
-    if(!hall && room!=='balcony' && room!=='roof'){
+    if(!hall && room!=='balcony'){
       // Recessed ceiling fittings and twin wall washers, batched with existing materials.
       for (const side of [-1,1]){
         const xx=side*x*0.42, zz=-z+0.32
@@ -121,8 +119,7 @@ export function decorate(data: SceneData, finishes: Surfaces) {
         b.at({x:xx,y:2.547,z:zz,rx:half},()=>b.face(0,0,0,.41,.41,'halo','#ffd6a8'))
       }
     }
-    if (isAnnex(room)) annexRoom(b,room,data,x,z)
-    else if (hall) {
+    if (hall) {
       for (let i = 0; i < 7; i++) {
         const pos = 8.4 - i * 2.8
         b.lathe(0, 2.525, pos, 0.16, 0.09, bronze, 'brass')
@@ -221,16 +218,14 @@ export function decorate(data: SceneData, finishes: Surfaces) {
     } else if (room === 'entry') entry(b, x, z, data)
     else if (room === 'kitchen') kitchen(b, x, z, data)
     else if (room === 'balcony') balcony(b, x, z)
-    else if (room === 'lounge') living(b, x, z)
+    else if (room === 'lounge') living(b, x, z, data)
     else {
       furnishStudio(b, data, x, z)
       daybed(b,data.decor,data.bear!==false&&data.podong!=='follow'&&data.podong!=='stay',data.podong==='sleep')
     }
-    if(!isAnnex(room)){
     readingCorner(b,data,x,z)
     fitOut(b, theme ? 'suite' : room, x, z, day)
     if (!theme) refinements(b, room, x, z)
-    }
     if (room === 'lounge' || room === 'mine' || (room === 'gallery' && !data.wing)) {
       const X = room === 'gallery' ? -2.05 : room === 'mine' ? 1.45 : 1.22,
         Z = -z + 0.3,
@@ -251,10 +246,10 @@ export function decorate(data: SceneData, finishes: Surfaces) {
     throw e
   }
 }
-function living(b: Batch, x: number, z: number) {
+function living(b: Batch, x: number, z: number, data:SceneData) {
   b.at({ x: -x, z: -0.38, ry: half }, () => windowBay(b, 2.58))
   b.at({ z: -z }, () => {
-    listeningWall(b)
+    listeningWall(b,data.vinyl,data.selection17?.filter((v):v is string=>!!v))
     b.box(0.22, 1.254, 0.016, 3.33, 2.48, 0.03, '#916c4f', 'timber')
     for (let i = 0; i < 21; i++) b.box(0.992 + i * 0.042, 1.277, 0.04, 0.032, 2.51, 0.044, walnut, 'timber')
     b.box(-0.18, 1.298, 0.039, 2.293, 2.366, 0.036, '#9a9c8e', 'lime')

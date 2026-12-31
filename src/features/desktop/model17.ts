@@ -1,10 +1,11 @@
 import type {Video} from '../../data/model'
 export const videoId=(id:string)=>/^[\w-]{11}$/.test(id)
-export type Cue17={key:string;name:string;ids:string[];at:number;main:string;title:string}
+export type Cue17={key:string;name:string;ids:string[];at:number;main:string;title:string;offsets?:number[]}
 export const number17=(n:unknown,lo=0,hi=86399)=>Number.isFinite(Number(n))?Math.max(lo,Math.min(hi,Number(n))):lo
 export const clock17=(n:number)=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0')
 export function link17(c:Cue17){
  const q=new URLSearchParams({video:c.main,cams:c.ids.join(','),at:String(c.at)})
+ if(c.offsets?.length===c.ids.length)q.set('sync',c.offsets.map(offset17).join(','))
  return '#/home/replay?'+q
 }
 export function stages17(rows:Video[]){

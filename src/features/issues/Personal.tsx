@@ -1,3 +1,4 @@
+import {Report18} from './Report18'
 import { useEffect, useRef, useState } from 'react'
 import { useToday } from '../../app/dates'
 import { useWav } from '../../app/wavState'
@@ -205,7 +206,7 @@ export default function Personal({initial,sofa}:{initial:string;sofa?:Sofa}){
     finally{working(false)}
   }
   if(sofa)return <Reader164 pages={pages} title={title} accent={accent} page={page} change={move} close={close} sofa bind={saveShelf} bound={copy?.bound}/>
-  return <section className="pv" data-testid="personal-issue" ref={section} aria-label="Personal Editions">
+  return <><section className="pv" data-testid="personal-issue" ref={section} aria-label="Personal Editions">
     <div className="pvPad">
       <div className={'pvLeaf pv'+(photoId&&page===6?'Inside':page)} style={{backgroundColor:accent}}>
         <div className="pvTop"><b>WAV</b><span>{title}</span></div>
@@ -258,5 +259,5 @@ export default function Personal({initial,sofa}:{initial:string;sofa?:Sofa}){
     {reading&&<Reader164 pages={pages} title={title} accent={accent} page={page} change={move} close={close} bind={monthly?saveShelf:undefined} bound={copy?.bound}/>}
     {view==='editor'&&<Editor164 initial={edition.initial} all={edition.all} pages={pages} title={copy?.title} name={tag} close={close}
       save={(name,order)=>{annotate(key,{title:name,order,page:0});turn(0);setView('');mark('')}}/>}
-  </section>
+  </section>{!sofa&&<Report18 key={period} period={period}/>}</>
 }

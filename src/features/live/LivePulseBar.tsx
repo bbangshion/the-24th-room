@@ -54,6 +54,7 @@ export default function LivePulseBar() {
   const latestTrack=music.status==='available'?[...music.value].sort((a,b)=>b.at.localeCompare(a.at))[0]:null
   return <section className="live-pulse" aria-labelledby="live-pulse-title">
     <header className="live-region-header"><div><span className="eyebrow">{t('아카이브 관측')}</span><h2 id="live-pulse-title">LIVE PULSE</h2></div>
+      <a className="text-link" href={href('archive','gravity')}>Gravity ↗</a>
       <a href={href('objekt','live')} className="text-link">{t('발행·민팅')}</a>
     </header>
     <Broadcasts music={shows} brief/><div className="pulse-readings">

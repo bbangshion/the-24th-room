@@ -1,3 +1,4 @@
+import {useMeter} from '../issues/meter18'
 import { wording } from '../../i18n/wording.js'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
@@ -25,12 +26,15 @@ export function Projection({
   end: () => void
 }) {
   const frame = useRef<HTMLIFrameElement>(null)
+  const [watching,watch]=useState(false)
+  useMeter('video',watching)
   const [failed, error] = useState(false)
   const callbacks = useRef({ record, end })
   callbacks.current = { record, end }
   const [offset] = useState(() => Math.max(0, Math.floor(start)))
   const [retry, restart] = useState(0)
   useEffect(() => {
+    watch(false)
     let disposed = false,
       ended = false,
       ready = false,
@@ -46,7 +50,7 @@ export function Projection({
       }
     }
     const fail = () => {
-      if (!disposed) error(true)
+      if (!disposed){watch(false);error(true)}
     }
     const slow = setTimeout(() => {
       if (!ready) fail()
@@ -69,6 +73,7 @@ export function Projection({
             },
             onStateChange({ data }) {
               if (disposed) return
+              watch(data===1)
               if (data === 1) {
                 ready = true
                 ended = false

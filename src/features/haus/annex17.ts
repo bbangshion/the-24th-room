@@ -4,7 +4,7 @@ export const annex={vinyl:'음악 감상실',atelier:'사진 작업실',roof:'�
 export type Annex=keyof typeof annex
 export function isAnnex(room:string):room is Annex{return Object.hasOwn(annex,room)}
 export const annexName=(room:Annex)=>L(annex[room],({vinyl:'Listening room',atelier:'Photo studio',roof:'Rooftop',storage:'Collections',private:'Private cinema'})[room],({vinyl:'音楽室',atelier:'写真室',roof:'屋上',storage:'収蔵庫',private:'上映室'})[room])
-export function destinations(room:Room):Spot[]{
+export function destinations(room:Room|Annex):Spot[]{
  if(!isAnnex(room))return []
  const title={
   vinyl:L('레코드와 트랙','Records and tracks','レコードと曲'),

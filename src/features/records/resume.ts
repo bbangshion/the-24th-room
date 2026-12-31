@@ -1,4 +1,5 @@
-import {useEffect,useRef} from 'react'
+import {useMeter} from '../issues/meter18'
+import {useEffect,useRef,useState} from 'react'
 const host='https://www.youtube-nocookie.com'
 const storage='wav.os.9.life.resume14'
 export function lastMoment(){
@@ -9,9 +10,11 @@ export function lastMoment(){
  return null
 }
 export function useMoment(id:string,active:boolean,start:number){
+ const [watching,meter]=useState(false)
+ useMeter('video',watching&&active)
  const frame=useRef<HTMLIFrameElement>(null)
  useEffect(()=>{
-  if(!active)return
+  meter(false);if(!active)return
   let sec=start,lastWrite=0,ended=false
   const save=()=>{
    try{
@@ -26,6 +29,7 @@ export function useMoment(id:string,active:boolean,start:number){
     const msg=typeof event.data==='string'?JSON.parse(event.data):event.data
     if(msg?.event!=='infoDelivery')return
     const now=msg.info?.currentTime,state=msg.info?.playerState
+    if(typeof state==='number')meter(state===1)
     if(state===0){ended=true;save();return}
     if(state===1)ended=false
     if(!Number.isFinite(now)||now<0||now>=86400||ended||(!now&&start>0&&state!==1))return

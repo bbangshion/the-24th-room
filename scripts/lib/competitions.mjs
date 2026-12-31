@@ -73,7 +73,7 @@ export async function liveGravities(existing, roster, today, read = async href=>
   const known=new Map(existing.items.map(row=>[row.id,row]))
   const pending=keys.filter(id=>{
     const value=known.get(`cosmo-${id}`)
-    return !value || !value.polls.length || value.polls.some(poll=>poll.totalComo===null) && (kstDate(value.start) || value.start)>=today.slice(0,8)+'01'
+    return !value || !value.polls.length || value.polls.some(poll=>poll.totalComo===null) && Date.parse(value.end||value.start)>=Date.parse(today)-9*86400000
   }).slice(0,16)
   const fresh=(await mapLimit(pending,4,async id=>{
     try {

@@ -2,6 +2,7 @@ import type { MemberId } from './model'
 
 export type GravityType = 'grand' | 'event' | 'special'
 export interface GravityChoice {
+  chainId?:string
   title: string
   members: MemberId[]
   como: number | null

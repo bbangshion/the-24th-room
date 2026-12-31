@@ -1,3 +1,4 @@
+import {current18,parse18,keys18,restore18,merge18} from './keeps18'
 import { exportWav, validateBackup, restoreWav, storageKey, wavWriteFailed, rereadWav, type WavState } from '../../app/wavState'
 import { validDay } from '../../app/dates'
 import { pressKey,decodeBooks,type Leaf } from '../haus/press'
@@ -7,7 +8,7 @@ import { logKey,readVolume,validateVolume,mergeVolumes,type Volume } from './per
 
 import {readCabinet,cabinet,shelfKey,mergeShelf,type Cabinet} from './cabinet164'
 
-type Extras={version:1;shelf?:Cabinet;books:Record<number,Leaf>;volume:Volume;moments:Moment[];bookmarks:string[]}
+type Extras={version:1;keeps?:ReturnType<typeof current18>;shelf?:Cabinet;books:Record<number,Leaf>;volume:Volume;moments:Moment[];bookmarks:string[]}
 export type Draft={data:WavState;extras?:Extras}
 const serial=(v:unknown):string=>JSON.stringify(v)
 function parseExtra(x:Extras):Extras {
@@ -27,15 +28,16 @@ function parseExtra(x:Extras):Extras {
     return {list:m.list,video:m.video,seconds:m.seconds,seat:m.seat,title:m.title,date:m.date,pinned:m.pinned===true,
       when:Number.isSafeInteger(m.when)?m.when:undefined,sight:sight(m.sight)}
   })
-  return {version:1,books,shelf:x.shelf===undefined?undefined:readCabinet(x.shelf),volume:validateVolume(x.volume),moments,bookmarks:[...new Set(x.bookmarks)]}
+  return {version:1,keeps:x.keeps===undefined?undefined:parse18(x.keeps),books,shelf:x.shelf===undefined?undefined:readCabinet(x.shelf),volume:validateVolume(x.volume),moments,bookmarks:[...new Set(x.bookmarks)]}
 }
 function extras():Extras{
   const d=loadHome()
   const x=localStorage.getItem(pressKey)
-  return parseExtra({version:1,shelf:cabinet(),books:x?JSON.parse(x):{},volume:readVolume(),moments:slips(d).filter(findSpot),bookmarks:d.bookmarks||[]})
+  return parseExtra({version:1,keeps:current18(d.decor),shelf:cabinet(),books:x?JSON.parse(x):{},volume:readVolume(),moments:slips(d).filter(findSpot),bookmarks:d.bookmarks||[]})
 }
 // Keep private notes out of account snapshots and shared links. Only the explicit file export includes them.
 export function makeLocalCopy(){
+  if(typeof window!=='undefined'&&window.dispatchEvent)window.dispatchEvent(new Event('wav:flush'))
   const text=serial({...JSON.parse(exportWav()),personal:extras()})
   if(new Blob([text]).size>6_000_000)throw Error('Size')
   return text
@@ -53,19 +55,20 @@ export function mergeExtras(existing:Extras,incoming:Extras):Extras{
       bound:local.bound||remote.bound,marks:[...new Set([...local.marks,...remote.marks])],notes:{...remote.notes,...local.notes}}:local
   }
   const moments=[...new Map([...incoming.moments,...existing.moments].map(m=>[momentId(m),m])).values()].sort((a,b)=>b.date.localeCompare(a.date))
-  return parseExtra({version:1,books,moments,shelf:mergeShelf(existing.shelf||{},incoming.shelf||{}),volume:mergeVolumes(existing.volume,incoming.volume),
+  return parseExtra({version:1,keeps:merge18(existing.keeps||{},incoming.keeps||{}),books,moments,shelf:mergeShelf(existing.shelf||{},incoming.shelf||{}),volume:mergeVolumes(existing.volume,incoming.volume),
     bookmarks:[...new Set([...existing.bookmarks,...incoming.bookmarks])]})
 }
 export function applyLocalCopy(draft:Draft,mode:'merge'|'replace'){
   const data=draft.extras&&mode==='merge'?mergeExtras(extras(),draft.extras):draft.extras
-  const keys=[storageKey,'the-24th-room:journey:1',...(data?[homeKey,pressKey,logKey,shelfKey]:[])]
+  const keys=[storageKey,'the-24th-room:journey:1',...(data?[homeKey,pressKey,logKey,shelfKey,...Object.values(keys18)]:[])]
   const before=keys.map(k=>localStorage.getItem(k))
   try {
     if(data){
       localStorage.setItem(pressKey,serial(data.books))
       localStorage.setItem(logKey,serial(data.volume))
       if(data.shelf)localStorage.setItem(shelfKey,serial(data.shelf))
-      if(!commit(()=>({moments:data.moments,bookmarks:data.bookmarks})))throw Error('HAUS')
+      if(data.keeps)restore18(data.keeps)
+      if(!commit(()=>({...(data.keeps?.decor?{decor:data.keeps.decor}:{}),moments:data.moments,bookmarks:data.bookmarks})))throw Error('HAUS')
     }
     restoreWav(draft.data,mode)
     if(wavWriteFailed())throw Error('Storage')
@@ -75,5 +78,5 @@ export function applyLocalCopy(draft:Draft,mode:'merge'|'replace'){
     resetHome();rereadWav()
     throw error
   }
-  if(data)for(const key of [pressKey,logKey,shelfKey])window.dispatchEvent(new StorageEvent('storage',{key}))
+  if(data)for(const key of [pressKey,logKey,shelfKey,...Object.values(keys18)])window.dispatchEvent(new StorageEvent('storage',{key}))
 }

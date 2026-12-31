@@ -24,7 +24,7 @@ import { Suite, suites, type MemberTheme } from './MemberSuite'
 import { useHunt, Book, Hunt, Token } from './Social'
 import { Capture, type Snapshot } from './Capture'
 import { delivery, enqueue } from './rewards'
-import { L,useLocal } from '../os/common'
+import { L,useLocal,read } from '../os/common'
 import { useBindings,useDeskNumber } from './press'
 import { issueMember,issueWeek } from '../issues/model'
 import { useCabinet } from '../issues/cabinet164'
@@ -48,9 +48,15 @@ import { useEntry } from './entryState'
 import { Lift, MagnetBoard } from './HomeControls'
 import { magnets, plan, primary, spaces, type Room } from './plan'
 import './haus.css'
-import {annex,annexName,isAnnex,type Annex} from './annex17'
+import {isAnnex} from './annex17'
+import {usePlayer18,validPick,title18,studio18,type Pick18} from './disc18'
+import {useMeter} from '../issues/meter18'
+import './vinyl18.css'
+const originalRooms={vinyl:'lounge',atelier:'mine',roof:'balcony',private:'lounge',storage:'gallery'} as const
+const originalPanels={vinyl:'deck18',atelier:'prints18',roof:'seoul',private:'cinema',storage:'collection18'} as const
 import type {Level17} from './quality'
 import './annex.css'
+const Year18=lazy(()=>import('../issues/Year18'))
 const AnnexPanel=lazy(()=>import('./AnnexPanel'))
 import Moments from './Moments'
 import {pendingMemory} from '../issues/revisit'
@@ -71,14 +77,15 @@ const Readings = lazy(() => import('./Readings'))
 export default function Haus({ route, exit }: { route: IntranetRoute; exit: () => void }) {
   const e = useEntry(),
     q = route.query
+  const legacy=route.detail&&isAnnex(route.detail)?route.detail:undefined
   const [room, setRoom] = useState<Room>(
-    q.get('panel') === 'tv' ? 'lounge' : route.detail && Object.hasOwn(spaces, route.detail) ? (route.detail as Room) : 'lobby',
+    q.get('panel') === 'tv' ? 'lounge' : legacy?originalRooms[legacy]:route.detail && Object.hasOwn(spaces, route.detail) ? (route.detail as Room) : 'lobby',
   )
   const [wingId, setWing] = useState(() => wingOf(q.get('wing'))?.id)
   const wing = room === 'gallery' ? wingOf(wingId) : undefined
   const [panel, show] = useState(
     route.detail === 'cinema' || (q.get('panel') === 'tv' && q.get('ch') === '3')
-      ? 'cinema' : q.get('panel') || '',
+      ? 'cinema' : legacy&&(legacy!=='vinyl'||q.get('panel')==='curate17')?originalPanels[legacy]:q.get('panel')==='annex17'?'deck18':q.get('panel') || '',
   )
   const [goodsTab, changeGoods] = useState(0)
   const printView = panel === 'press' || panel === 'post' || panel === 'shelf'
@@ -104,7 +111,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   const [admission, admit] = useState<Admission>(() => ({
     video: q.get('video') || undefined,
     member: q.get('member') || undefined,
-    series: q.get('series') || (q.get('ch') === '3' ? 'signal' : undefined),
+    series: legacy==='private'?'saved':q.get('series') || (q.get('ch') === '3' ? 'signal' : undefined),
   }))
   const cinemaCancel = useRef<null | (() => boolean)>(null)
   const inArena = panel === 'arena'
@@ -139,6 +146,19 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   const [beans,chooseBeans]=useLocal('beans176',0)
   const blend=[0,1,2].includes(beans)?beans:0
   const [vinyl,selectVinyl]=useLocal('record176',records176.at(-1)!.id)
+  const [chosen,choose]=useState<Pick18>(()=>validPick(q.get('album')??vinyl,q.get('track')))
+  const player=usePlayer18(inArena||inCinema||panel==='tv')
+  useMeter('haus',true)
+  useEffect(()=>{if(panel==='deck18')player.load(true)},[panel])
+  function pickTrack(p:Pick18){
+    choose(p)
+    if(p.album!==vinyl)selectVinyl(p.album)
+  }
+  useEffect(()=>{
+    if(player.song&&player.song.album!==studio18.album)pickTrack(player.song)
+  },[player.song])
+  const displayVinyl=useRef(vinyl)
+  if(panel!=='deck18')displayVinyl.current=vinyl
   const [coffee, brew] = useState<'empty' | 'running' | 'ready'>('empty')
   useEffect(() => {
     if (coffee !== 'running') return
@@ -209,10 +229,11 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     go('lounge')
     show('tv')
   }
-  const selection17=useSelection17(room,panel==='curate17')
+  const framed=room==='mine'&&!!read('frame18','')
+  const selection17=useSelection17(room,panel==='prints18'||panel==='deck18')
   const exhibits = useExhibits(
     members.find((x) => x.id === q.get('member')) ?? e.rotation,
-    room === 'mine'||room==='storage'||room==='atelier',
+    room === 'mine',
     room === 'gallery',
   )
   const [sample, preview] = useState<Preview>()
@@ -250,8 +271,8 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   const [posterEdit,posterTab]=useState(false)
   useEffect(()=>{try{localStorage.setItem('haus.bear17',bear?'on':'off');localStorage.setItem('haus.map17',map17?'on':'off')}catch{}},[bear,map17])
   const art =
-    room === 'mine'||room==='atelier'||room==='storage'
-      ? JSON.stringify([selection17,exhibits, decor, trial?.view,bindings & 0xffffff,spines,bear,walking,podong==='sleep'])
+    room === 'mine'
+      ? JSON.stringify([framed,selection17,exhibits, decor, trial?.view,bindings & 0xffffff,spines,bear,walking,podong==='sleep'])
       : room === 'gallery'
         ? JSON.stringify([
             home.display,
@@ -265,7 +286,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             ? JSON.stringify([coffee,blend,selectedMagnets])
             : room === 'entry'
               ? String(exhibits.waiting) + '-' + String(bindings >>> 24)+String(!!recent)
-              : room==='lounge'?String(deskNo)+recipient:room==='vinyl'?String(vinyl):''
+              : room==='lounge'?JSON.stringify([deskNo,recipient,displayVinyl.current,selection17]):''
   useEffect(
     () =>
       update((d) => ({
@@ -362,7 +383,18 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     if(id==='poster17'){
       go('mine');posterTab(true);show('design');return
     }
-    if(id==='curate17'&&room==='roof'){show('seoul');return}
+    if(id==='frames'&&room!=='mine'){go('mine');show('frames');return}
+    if(id==='frame18'){if(room!=='mine')go('mine');show('frame18');return}
+    if(id.startsWith('listen18/')){
+      const [,album,index]=id.split('/')
+      pickTrack(validPick(album,index));show('deck18');return
+    }
+    if(isAnnex(id)){
+      go(originalRooms[id])
+      if(id==='private')screenHall({series:'saved'})
+      else show(originalPanels[id])
+      return
+    }
     if(id==='monthly'){if(room==='lobby')go('entry');show('monthly');return}
     if (id === 'cinema') {
       screenHall(wing?.id === 'signal' ? {series: 'signal'} : {})
@@ -438,6 +470,10 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   useLayoutEffect(() => {
     const d = ref.current!,
       old = document.body.style.overflow
+    window.dispatchEvent(new Event('haus:audio'))
+    // An archive player may remain mounted under the modal.
+    for(const frame of document.querySelectorAll<HTMLIFrameElement>('main iframe[src^="https://www.youtube-nocookie.com/embed/"]'))
+      frame.contentWindow?.postMessage(JSON.stringify({event:'command',func:'pauseVideo',args:[]}),'https://www.youtube-nocookie.com')
     d.showModal()
     document.body.style.overflow = 'hidden'
     return () => {
@@ -457,7 +493,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     light: weather.light,
     rain: weather.rain,
     high, mood, lamp, level, map17, bear, rate,podong,waitingElsewhere,pat,lookAtBear,blend,vinyl,
-    exhibits,selection17,
+    exhibits,selection17,framed,
     snapshot: snapshot.current,
     effects: effects.current,
     today: e.today,
@@ -477,7 +513,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     light: weather.light,
     rain: weather.rain,
     high, mood, lamp, level, map17, bear, rate,podong,waitingElsewhere,pat,lookAtBear,blend,vinyl,
-    exhibits,selection17,
+    exhibits,selection17,framed,
     snapshot: snapshot.current,
     effects: effects.current,
     today: e.today,
@@ -631,7 +667,10 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     exhibitsIndex[panel] ||
     (
       {
-        annex17:L('HAUS 별관','HAUS annex','HAUS 別館'),
+        deck18:L('레코드와 트랙','Records and tracks','レコードと曲'),
+        prints18:L('사진 선별','Photo selection','写真を選ぶ'),
+        collection18:L('내 소장품','My collection','コレクション'),
+        year18:'MY 2026 WITH tripleS',frame18:L('내 방 기념 액자','My frame','記念フレーム'),
         tour176:L('24개의 방','24 rooms','24の部屋'),
         cafe176:L('커피 메뉴','Coffee menu','カフェメニュー'),
         bear17:L('포동이','Podong','ポドン'),
@@ -681,9 +720,10 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
         if (ev.target === dialog && ref.current === dialog && dialog.isConnected && !dialog.open) dialog.showModal()
       }}
     >
+      <audio hidden {...player.props}/>
       {inCinema ? (
         <Suspense fallback={<div className="hsFlat" role="status">{H('시네마 입장 중…')}<button onClick={back}>{H('돌아가기')}</button></div>}>
-          <Cinema exit={back} admission={admission} cancelRef={cinemaCancel} />
+          <Cinema play={play} exit={back} admission={admission} cancelRef={cinemaCancel} />
         </Suspense>
       ) : inArena ? (
         <Suspense
@@ -721,7 +761,6 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 {H(label)}
               </button>
             ))}
-            <button className="extra17" aria-pressed={isAnnex(room)} onClick={()=>show('annex17')}>{L('별관','Annex','別館')}</button>
             <button data-cinema-entry onClick={() => open('cinema')}>{H('시네마')}</button>
             <button data-arena-entry onClick={() => open('arena')}>
               {H('공연장')}
@@ -798,7 +837,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                     ? theme.memberId+' '+nameFor(theme.memberId)+L('의 방',' · Room','の部屋')
                     : wing
                       ? noOf(wing) + ' ' + wing.name
-                      : isAnnex(room)?annexName(room):H(spaces[room])}{' '}
+                      : H(spaces[room])}{' '}
                   {H('2D 안내')}
                 </b>
                 {wing && <button onClick={() => show('notes')}>{H('전시 해설')}</button>}
@@ -842,7 +881,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                   ? theme.memberId+' '+nameFor(theme.memberId)+L('의 방',' · Room','の部屋')
                   : wing
                     ? noOf(wing) + ' ' + wing.name
-                    : isAnnex(room)?annexName(room):H(spaces[room])}
+                    : H(spaces[room])}
               </small>
               {mode === '3d' && hint && (
                 <>
@@ -864,7 +903,15 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
               </button>
             </div>
             <div className="hsRow" data-list={fullList} ref={strip}>
-              {isAnnex(room)&&<button onClick={()=>show('annex17')}>{L('별관 이동','Change room','別館移動')}</button>}
+              {player.song&&<span className="mini18">
+                <button onClick={()=>{if(player.song&&player.song.album!==studio18.album)pickTrack(player.song);show('deck18')}}>♫　{title18(player.song)}</button>
+                <button aria-label={player.playing?L('일시정지','Pause','一時停止'):L('재생','Play','再生')} onClick={()=>void player.start(player.song!)}>{player.playing?'Ⅱ':'▶'}</button>
+                <button aria-label={L('재생 종료','Stop','停止')} onClick={player.stop}>×</button>
+              </span>}
+              {(room==='lounge'||room==='mine'||room==='gallery'&&!wing)&&<button className="discEntry18" aria-label={L('레코드와 트랙','Records and tracks','レコードと曲')} onClick={()=>show('deck18')}>{L('레코드와 트랙','Records and tracks','レコードと曲')}</button>}
+              {room==='mine'&&<button onClick={()=>show('prints18')}>{L('사진 선별','Photo selection','写真を選ぶ')}</button>}
+              {room==='gallery'&&!wing&&<button onClick={()=>show('collection18')}>{L('소장품과 티켓','Collection & tickets','コレクションとチケット')}</button>}
+              {(room==='mine'||room==='lobby')&&<button onClick={()=>show('year18')}>MY 2026</button>}
               {(room==='mine'||walking)&&<button onClick={()=>show('bear17')}>{L('포동이','Podong','ポドン')}</button>}
               {room==='lobby'&&<button onClick={()=>{go('entry'); show('post')}}>{mail}</button>}
               {(room==='entry'||room==='lounge')&&<button onClick={()=>show('post')}>{resumeDesk?L('읽던 호 이어보기','Resume reading','続きから読む'):mail}</button>}
@@ -952,7 +999,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
               {(room==='mine'||(mode==='3d'&&room!=='gallery'&&!wing)) && <button onClick={() => show('capture')}>{H('포토존')}</button>}
               {room === 'lounge' && <button onClick={() => show('creator')}>{H('휴대폰')}</button>}
               {spots
-                .filter((s) => !quickActions.has(s.id))
+                .filter((s) => !quickActions.has(s.id)&&s.id!=='deck18')
                 .filter((s) =>
                   room === 'gallery'
                     ? ['albums', 'portraits'].includes(s.id)
@@ -973,7 +1020,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             </div>
           </footer>
           {printView && <Suspense fallback={<div className="hsFlat" role="status">WAV EDITIONS<button onClick={back}>{L('닫기','Close','閉じる')}</button></div>}>
-            <BookRoom monthly={readCopy} today={e.today} panel={panel==='post'&&resumeDesk?'press':panel} member={panel==='post'&&resumeDesk?issueMember(deskNo):theme?.memberId} issue={panel==='post'&&resumeDesk?String(deskNo):q.get('issue')} close={back}/>
+            <BookRoom year={()=>show('year18')} monthly={readCopy} today={e.today} panel={panel==='post'&&resumeDesk?'press':panel} member={panel==='post'&&resumeDesk?issueMember(deskNo):theme?.memberId} issue={panel==='post'&&resumeDesk?String(deskNo):q.get('issue')} close={back}/>
           </Suspense>}
           {(mailView||readView)&&<Suspense fallback={<div className="hsFlat" role="status">{postTitle}<button onClick={back}>{L('닫기','Close','閉じる')}</button></div>}>
             <MonthlyHaus period={readView?monthly.slice(0,7):month} member={readView?monthly.slice(8) as MemberId:recipient}
@@ -1002,14 +1049,10 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 {panel !== 'goods' && panel !== 'design' && panel !== 'guide' && panel !== 'tickets' && (
                   <Bookmark id={panel} />
                 )}
-                {panel==='annex17'?<div className="rooms17">
-                  {(Object.keys(annex) as Annex[]).map((k,index)=><button key={k} aria-pressed={room===k} onClick={()=>go(k)}>
-                    <small>{['B1　 /　 LISTENING','02　 /　 ATELIER','RF　 /　 SEOUL','03　 /　 COLLECTION','04　 /　 PRIVATE'][index]}</small>
-                    <strong>{annexName(k)}　↗</strong>
-                  </button>)}
-                </div>:panel==='tour176'?<Tour176 seen={seen} here={theme?.memberId} open={open}/>:panel==='cafe176'?<CoffeeBar coffee={coffee} blend={blend} pick={chooseBeans} press={()=>open('brew')}/>:panel==='bear17'?<PodongPanel remote={waitingElsewhere} mode={podong} held={bear} pet={pat} change={care}/>: panel==='curate17'&&isAnnex(room)?
-                 <Suspense fallback={<progress/>}><AnnexPanel vinyl={vinyl} selectVinyl={selectVinyl} room={room} open={open} play={play}/></Suspense>:
-                 panel === 'museum' || panel === 'notes' ? (
+                {panel==='rotation'&&<Suspense fallback={null}><Year18 open={open} frameOnly/></Suspense>}
+                {panel==='year18'||panel==='frame18'?<Suspense fallback={<progress/>}><Year18 open={open} chapter={panel==='frame18'?'2':q.get('chapter')}/></Suspense>:panel==='deck18'||panel==='prints18'||panel==='collection18'?
+                  <Suspense fallback={<progress/>}><AnnexPanel panel={panel} player={player} pick={chosen} choose={pickTrack} open={open} play={play}/></Suspense>:
+                 panel==='tour176'?<Tour176 seen={seen} here={theme?.memberId} open={open}/>:panel==='cafe176'?<CoffeeBar coffee={coffee} blend={blend} pick={chooseBeans} press={()=>open('brew')}/>:panel==='bear17'?<PodongPanel remote={waitingElsewhere} mode={podong} held={bear} pet={pat} change={care}/>: panel === 'museum' || panel === 'notes' ? (
                   <Suspense fallback={<p>{H('전시 정보를 펼치고 있어요')}</p>}>
                     <Museum wing={wing} panel={panel} open={open} play={play} />
                   </Suspense>

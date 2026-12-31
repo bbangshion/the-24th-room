@@ -1,5 +1,7 @@
 import { L } from '../os/common'
 import { wording } from '../../i18n/wording.js'
+import {Saved18} from './AnnexPanel'
+import type {Tune} from './Room'
 import { useMemo, useState, useEffect, useRef, type MutableRefObject } from 'react'
 import {
   Bookmark,
@@ -43,8 +45,9 @@ const labels = { ...shelves, members: '멤버별', saved: '보관함' }
 export default function Cinema({
   exit,
   admission,
-  cancelRef,
+  cancelRef,play,
 }: {
+  play:(t:Tune)=>void
   exit: () => void
   admission: Admission
   cancelRef: MutableRefObject<null | (() => boolean)>
@@ -59,7 +62,7 @@ export default function Cinema({
   const memory = useRef(log)
   const [storable, persistent] = useState(true)
   const [category, choose] = useState<Category>(() =>
-    members.some((m) => m.id === admission.member)
+    admission.series==='saved'?'saved':members.some((m) => m.id === admission.member)
       ? 'members'
       : (keys.find((k) => k === admission.series) ?? 'badge'),
   )
@@ -371,6 +374,10 @@ export default function Cinema({
           )}
         </div>
         <div ref={list} className="hcFilms" tabIndex={0}>
+          {category==='saved'&&!query&&<details className="cinema18" open={admission.series==='saved'||!log.saved.length}>
+           <summary>HAUS TV　/　{L('저장한 영상과 장면','Saved videos and scenes','保存した動画とシーン')}</summary>
+           <Saved18 play={play}/>
+          </details>}
           {!storable && <p role="status">이 브라우저에서는 나가면 시청 기록이 사라져요</p>}
           {unmatched && (
             <p>

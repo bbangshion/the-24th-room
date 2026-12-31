@@ -83,6 +83,7 @@ test('17.0 four cameras, correction, primary sound and saved cue',async({page})=
  for(let i=0;i<2;i++)await page.locator('.cams17 button[aria-pressed=false]').first().click()
  await expect(page.locator('.cams17 button[aria-pressed=true]')).toHaveCount(4)
  await expect(page.locator('.players17 iframe')).toHaveCount(0)
+ if(await page.locator('.players17').getAttribute('data-one')==='true')await page.getByText('여러 화면',{exact:true}).click()
  await page.locator('.sync17 input').first().fill('-1.2')
  await page.getByText('+5s',{exact:true}).click()
  await page.locator('.wall17 .gold17').click()
@@ -101,11 +102,12 @@ test('17.0 four cameras, correction, primary sound and saved cue',async({page})=
  await page.locator('.wall17 form button').click()
  await page.locator('.wall17 .row17 a').first().click()
  await expect(page).toHaveURL(/at=5/)
+ if(await page.locator('.players17').getAttribute('data-one')==='true')await page.getByText('여러 화면',{exact:true}).click()
  await expect(page.locator('.players17 article')).toHaveCount(4)
  await expect(page.locator('.players17 article').nth(1)).toHaveAttribute('data-main','true')
  await expect(page.locator('.sync17 input').first()).toHaveValue('-1.2')
 })
-test('17.0 annex on the 2D fallback, local print ordering and Podong', async({page})=>{
+test('18.0 photo wall on the 2D fallback, local print ordering and Podong', async({page})=>{
  await page.addInitScript(()=>{
   HTMLCanvasElement.prototype.getContext=new Proxy(HTMLCanvasElement.prototype.getContext,{
    apply(f,t,a){return a[0].startsWith('webgl')?null:Reflect.apply(f,t,a)}
@@ -114,9 +116,9 @@ test('17.0 annex on the 2D fallback, local print ordering and Podong', async({pa
  await page.goto('/#/home/haus/lobby')
  const h=page.locator('dialog.hs')
  await expect(h.locator('.hsFlat')).toBeVisible()
- await h.locator('.extra17').click()
- await expect(h.locator('.rooms17 button')).toHaveCount(5)
- await h.locator('.rooms17 button').nth(1).click()
+ await expect(h.locator('nav button')).toHaveCount(7)
+ await expect(h.getByRole('button',{name:'별관',exact:true})).toHaveCount(0)
+ await h.getByRole('button',{name:'내 방',exact:true}).first().click()
  await h.locator('footer').getByText('사진 선별',{exact:true}).click()
  const photos=h.locator('.files17>button')
  await photos.first().click()

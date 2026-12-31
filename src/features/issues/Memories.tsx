@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { saveFile } from '../../app/export'
+import {readDiary, saveDiary} from './diary18'
 import { useToday } from '../../app/dates'
 import { useWav } from '../../app/wavState'
 import { useFeed } from '../../data/DataSyncService'
@@ -76,6 +78,21 @@ export default function Memories() {
     [msg, say] = useState(''),
     [focus, zoom] = useState<Blob>()
   const [failed, fail] = useState(false)
+  const [incoming,preview]=useState<Diary>()
+  const [images,include]=useState(false)
+  function download(row:Diary) {
+    try{saveFile('WAV-'+row.date+'.wavdiary',saveDiary(row,images))}
+    catch{say(L('이 일기를 저장하지 못했어요','Could not export entry','書き出せません'))}
+  }
+  async function inspect(file:File){
+    wait(true);say('');preview(undefined)
+    try{
+      const entry=await readDiary(file)
+      if(pages.some(p=>p.key===entry.key))say(L('이미 있는 일기라 그대로 두었어요','Already on this device · No changes','既存の日記を保持しました'))
+      else preview(entry)
+    }catch{say(L('일기 파일을 확인해 주세요','Check the diary file','日記ファイルを確認してください'))}
+    finally{wait(false)}
+  }
   const day = useToday(),
     moments = slips(useHaus()),
     owned = Object.keys(useWav().owned)
@@ -85,6 +102,7 @@ export default function Memories() {
     try {
       const result = await transact(mode, entry)
       list(result)
+      preview(undefined)
       edit(undefined)
       ask('')
       fail(false)
@@ -146,6 +164,17 @@ export default function Memories() {
           'このブラウザだけに保存します　通常のバックアップ対象外でサイトデータを消すと失われます',
         )}
       </p>
+      {!draft&&!failed&&<details className="weSet export18">
+        <summary>{L('일기 한 편 옮기기','Transfer a diary entry','日記を移す')}</summary>
+        <p>{L('좌석과 메모가 들어 있는 개인 파일이에요 · 원본 사진은 선택한 경우만 포함돼요','Private file with seat and notes · Original photos are optional','座席とメモを含む個人ファイルです · 写真は任意です')}</p>
+        {pages.length>0&&<><label><input type="checkbox" checked={images} onChange={e=>include(e.target.checked)}/> {L('원본 사진 포함','Include original photos','元の写真を含める')}</label>
+        {pages.map(p=><div key={p.key} className="weRow"><button disabled={busy} onClick={()=>download(p)}>↓　{p.date}　{p.title}</button></div>)}</>}
+        <label className="button outline upload-input">{L('일기 파일 선택','Choose diary file','日記ファイルを選ぶ')}
+        <input type="file" accept=".wavdiary" disabled={busy} onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void inspect(f)}}/></label>
+        {incoming&&<div className="weRow"><strong>{incoming.date}　{incoming.title}　/　{L('사진','Photos','写真')} {incoming.photos.length}</strong>
+        <button disabled={busy} onClick={()=>void update('write',incoming)}>{L('이 기기에 가져오기','Import on this device','この端末に読み込む')}</button>
+        <button disabled={busy} onClick={()=>preview(undefined)}>{L('취소','Cancel','キャンセル')}</button></div>}
+      </details>}
       {failed && (
         <button className="weBtn" onClick={() => void update('read')}>
           {L('다시 열기', 'Retry', '再試行')}
@@ -345,6 +374,7 @@ export default function Memories() {
           </fieldset>
         </form>
       )}
+      <a className="button outline" href="#/home/haus/mine?panel=frame18">{L('내 방에 장면 걸기','Frame a moment','部屋にシーンを飾る')} ↗</a>
       <p role="status">{msg}</p>
       {!draft && !failed && !busy && !pages.length && (
         <div className="weEmpty">

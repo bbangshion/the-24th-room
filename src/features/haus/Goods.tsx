@@ -15,6 +15,7 @@ import { sleeves, admission, programs } from './goodsIndex'
 import { useHaus, commit, hang } from './store'
 import { sound } from './foley'
 import type { Tune } from './Room'
+import { L } from '../os/common'
 import './goods.css'
 
 type Open = (key: string, m?: Moment) => void
@@ -122,7 +123,7 @@ function Album({ open, play }: { open: Open; play: Play }) {
       </div>
       <p className="hgHelp">
         {spread
-          ? '발매 기록을 보고 만든 가상 앨범이에요 TV를 누르면 연결된 영상이 나와요'
+          ? L('수록곡을 고르고 노래를 듣거나 TV에서 영상을 볼 수 있어요','Choose a track to listen or watch a video on TV','収録曲を選んで聴くか、テレビで映像を見られます')
           : '표지를 옆으로 밀면 안쪽에 수록곡이 보여요'}
       </p>
       {spread && (
@@ -131,11 +132,14 @@ function Album({ open, play }: { open: Open; play: Play }) {
             <li key={i}>
               <small>{num(i + 1)}</small>
               <span>{wording(t.title)}</span>
+              <div className="dual18">
+              <button onClick={()=>open('listen18/'+record.id+'/'+i)} aria-label={t.title+' '+L('노래만 듣기','Audio only','曲を聴く')}>{L('노래만 듣기','Audio only','曲を聴く')}</button>
               {t.video && (
                 <button aria-label={t.title + ' TV 보기'} onClick={() => play({ ch: 1, video: t.video })}>
-                  TV
+                  {L('영상 보기','Watch video','映像を見る')} ▷
                 </button>
               )}
+              </div>
             </li>
           ))}
         </ol>

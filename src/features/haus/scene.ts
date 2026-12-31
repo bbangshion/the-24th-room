@@ -34,6 +34,7 @@ export type SceneData = {
   coffee: string
   blend?:number
   vinyl?:string
+  framed?:boolean
   theme?: import('./MemberSuite').MemberTheme
   snapshot: import('./Capture').Snapshot
   effects: {

@@ -38,7 +38,7 @@ export function foyer(b: Batch) {
   b.box(-0.088, 0.761, 0.403, 0.014, 0.007, 0.014, bronze, 'brass')
 }
 
-export function listeningWall(b: Batch) {
+export function listeningWall(b: Batch, focus?:string, kept:string[]=[]) {
   const oak = '#644632'
   // Jacket ledge above the TV. The album targets share the existing gallery IDs.
   b.box(-0.105, 1.855, 0.105, 2.345, 0.047, 0.198, oak, 'timber', 0.006)
@@ -46,7 +46,8 @@ export function listeningWall(b: Batch) {
   b.face(-0.105, 1.76, 0.06, 2.74, 0.34, 'shade', '#36291f')
   b.box(-0.105, 1.83, 0.162, 2.2, 0.009, 0.017, '#ffe7bc', 'bulb')
   b.face(-0.105, 1.794, 0.071, 2.64, 0.29, 'halo', '#ffcc7e')
-  const albums = records.filter((r) => ['access', 'lit-pop', 'dream-drip'].includes(r.id))
+  const albums = [...new Set([focus,...kept,'access','lit-pop','dream-drip'])].flatMap(id=>records.filter(r=>r.id===id)).slice(0,3)
+  if(albums.length===3)albums.splice(1,0,albums.shift()!)
   for (const [i, r] of albums.entries()) {
     b.at({ x: -0.978 + i * 0.349, y: 2.043, z: 0.129, rx: -0.11, rz: i === 1 ? 0.032 : 0 }, () => {
       b.box(0, 0, 0, 0.324, 0.324, 0.026, ink, 'matte')
@@ -55,6 +56,7 @@ export function listeningWall(b: Batch) {
     })
   }
   books(b, 0.11, 1.879, 0.127, 6, true)
+  b.hit('deck18',.7,1.98,.166,.49,.27,.21)
   // Horizontal radio with woven grille, tuner and two knobs.
   b.box(0.7, 1.98, 0.136, 0.416, 0.203, 0.159, oak, 'timber', 0.021)
   b.box(0.7, 1.98, 0.219, 0.39, 0.168, 0.01, '#c8ae89', 'linen')

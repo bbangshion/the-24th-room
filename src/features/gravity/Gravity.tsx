@@ -1,3 +1,5 @@
+import Live181 from './Live181'
+import {L} from '../os/common'
 import { memberNames, optionsForMembers, recordText } from '../../i18n/records'
 import { t, getLocale } from '../../i18n/locale'
 import { ArrowUpRight } from 'lucide-react'
@@ -41,6 +43,7 @@ function GravityDetail({ row, close }: { row:GravityRecord; close:()=>void }) {
   return <Modal label={recordText(row.title)} onClose={close} className="competition-modal">
     <div className="competition-modal-body">
       <p className="mini-meta">{gravityCategories[row.category]} {period(row.start,row.end)}{row.publishedCategory && row.category === 'special' && row.publishedCategory !== 'special-gravity' ? ' COSMO Event Gravity' : ''}</p>
+      <Live181 rows={[row]} detail/>
       {row.topic && <p>{recordText(row.topic)}</p>}
       {row.members.length > 0 && <div className="competition-block"><h3>{t('확인된 참여 멤버')}</h3><MemberLinks members={row.members}/></div>}
       {outcome && <div className="competition-block"><h3>{t('최종 선정')}</h3><p>{recordText(outcome)}</p></div>}
@@ -58,6 +61,7 @@ function GravityDetail({ row, close }: { row:GravityRecord; close:()=>void }) {
 
 function GravityCard({ row, query }: { row:GravityRecord; query:Record<string,string> }) {
   const result = gravityResult(row)
+  const open=row.polls.some(p=>p.start&&p.end&&Date.parse(p.start)<=Date.now()&&Date.parse(p.end)>Date.now())
   const { count,total } = gravityTotal(row)
   const highlight = [...row.polls].reverse().find(poll => poll.totalComo !== null && poll.choices.some(choice=>choice.como!==null))
   const detail=href('archive','gravity',query,row.id)
@@ -66,8 +70,8 @@ function GravityCard({ row, query }: { row:GravityRecord; query:Record<string,st
     <div className="competition-card-title"><p className="mini-meta">{period(row.start,row.end)}</p><h3><a href={detail}>{recordText(row.title)}</a></h3></div>
     {row.topic && row.topic !== row.title && <p className="competition-description">{recordText(row.topic)}</p>}
     {row.members.length > 0 && <p className="competition-roster" title={memberNames(row.members)}>{memberNames(row.members)}</p>}
-    <div className="competition-result"><span>{result ? t('최종 선정') : t('결과 기록')}</span><strong>{result || (getLocale()==='ko'?'최종 결과 미확인':getLocale()==='ja'?'最終結果は未確認':'Final result unverified')}</strong></div>
-    <div className="competition-card-bottom"><span>{count ? `${formatted(total)} COMO${count !== row.polls.length ? t(' · {0}/{1}개 투표',count,row.polls.length) : ''}` : t('COMO 집계 미확인')}</span>
+    <div className="competition-result"><span>{result ? t('최종 선정') : t('결과 기록')}</span><strong>{open?L('투표 중','Voting','投票中'):result || (getLocale()==='ko'?'최종 결과 미확인':getLocale()==='ja'?'最終結果は未確認':'Final result unverified')}</strong></div>
+    <div className="competition-card-bottom"><span>{count ? `${formatted(total)} COMO${count !== row.polls.length ? t(' · {0}/{1}개 투표',count,row.polls.length) : ''}` : open?L('실시간 집계 보기','Live totals','投票状況'):t('COMO 집계 미확인')}</span>
       <a className="text-link" href={detail} aria-label={t('{0} 상세 기록',recordText(row.title))}>{t('상세 기록')+ ' '}</a></div>
     {row.polls.length > 1 && <p className="mini-meta">{row.polls.length}{t('개 투표')}{highlight ? t(' · {0} 상위 득표',highlight.title) : ''}</p>}
     {highlight && <VoteBars poll={highlight} compact/>}
@@ -98,6 +102,7 @@ export default function Gravity({ params, detail }: { params:URLSearchParams; de
   const reset = () => { setQ(''); setYear('all'); setMember('all'); setCategory('all') }
   return <section aria-label={t('Gravity 결과 아카이브')} className="competition">
     <SectionTitle tag="COSMO VOTING RECORDS" title="Gravity"/>
+    {!selected&&rows.length>0&&<Live181 rows={rows}/>}
     <Tabs label={t('Gravity 유형')} value={category} onChange={setCategory} choices={filters}/>
     <div className="filters competition-filters">
       <TextSearch label={t('Gravity 검색')} value={q} onChange={setQ} placeholder={t('투표 주제, 후보 또는 결과')}/>

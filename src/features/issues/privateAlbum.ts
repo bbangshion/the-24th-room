@@ -24,7 +24,17 @@ export const blankDiary = (): Diary => ({
   cards: [],
 })
 // Blobs, seat numbers and text never pass through the public archive or sync layer.
-export function transact(mode: 'read' | 'write' | 'delete', entry?: Diary): Promise<Diary[]> {
+type ByteImage={bytes:ArrayBuffer;type:string}
+type Stored=Omit<Diary,'photos'>&{photos:(ByteImage|Blob)[]}
+export async function transact(mode: 'read' | 'write' | 'delete', entry?: Diary): Promise<Diary[]> {
+  try{return await transaction(mode,entry)}
+  catch(err){
+    if(mode!=='write'||!entry?.photos.length||!(err instanceof DOMException)||!['UnknownError','DataCloneError','NotSupportedError'].includes(err.name))throw err
+    const photos=await Promise.all(entry.photos.map(async p=>({type:p.type,bytes:await p.arrayBuffer()})))
+    return transaction(mode,{...entry,photos})
+  }
+}
+function transaction(mode:'read'|'write'|'delete',entry?:Stored): Promise<Diary[]> {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open('the24th.privateConcerts', 1)
     req.onupgradeneeded = () => req.result.createObjectStore('pages', { keyPath: 'key' })
@@ -38,7 +48,7 @@ export function transact(mode: 'read' | 'write' | 'delete', entry?: Diary): Prom
         function scan() {
           const all = store.getAll()
           all.onsuccess = () => {
-            records = all.result
+            records = (all.result as Stored[]).map(row=>({...row,photos:row.photos.map(p=>p instanceof Blob?p:new Blob([p.bytes],{type:p.type}))}))
           }
         }
         if (entry && mode !== 'read') {
@@ -57,9 +67,9 @@ export function transact(mode: 'read' | 'write' | 'delete', entry?: Diary): Prom
           db.close()
           resolve(records.sort((a, b) => b.date.localeCompare(a.date) || b.updated - a.updated))
         }
-        tx.onerror = tx.onabort = () => {
+        tx.onabort = () => {
           db.close()
-          reject(Error('storage'))
+          reject(tx.error??Error('storage'))
         }
       } catch (e) {
         db.close()
