@@ -67,6 +67,8 @@ export interface Measurement<T> {
 }
 
 export interface VideoStat {
+  /** A retained reading keeps its original time when another video advances. */
+  readonly at?: IsoInstant
   readonly id: string
   readonly title: string
   readonly views: Count
@@ -244,8 +246,10 @@ export function validObservations(value: unknown): value is Observations {
     return entry === null || object(entry) && instant(entry.at) && instant(entry.until) && entry.at < entry.until
       && Date.parse(entry.until) - Date.parse(entry.at) <= 72 * 3600_000 && check(entry.value)
   }
+  const end = object(value.videos) && instant(value.videos.at) ? Date.parse(value.videos.at) : 0
   return measurement(value.videos, (rows): rows is readonly VideoStat[] => Array.isArray(rows) && rows.length > 0
-    && uniqueList(rows, 12, (row): row is VideoStat => object(row) && videoId(row.id)
+    && uniqueList(rows, 50, (row): row is VideoStat => object(row) && videoId(row.id)
+      && (row.at===undefined || instant(row.at) && Date.parse(row.at)<=end && Date.parse(row.at)>end-72*3600_000)
       && boundedText(row.title, 180) && count(row.views), row => row.id))
     && measurement(value.music, (rows): rows is readonly MusicPoint[] => Array.isArray(rows) && rows.length > 0
       && uniqueList(rows, 12, validMusic, row => [row.source, row.title, row.unit, row.at].join('|')))

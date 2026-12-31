@@ -4,7 +4,7 @@ import { getLocale, useLocale } from '../../i18n/locale'
 import { recordText } from '../../i18n/records'
 import { kstTimestamp } from '../../app/dates'
 import { VideoThumbnail } from '../../components/VideoThumbnail'
-import { minute, projection, type Bulletin, type Pace } from './metrics'
+import { minute, recentMV, projection, type Bulletin, type Pace } from './metrics'
 import { useMinute, useSecond } from './feed'
 import './pulse15.css'
 
@@ -13,14 +13,21 @@ export const lang = (ko: string, en: string, ja: string) =>
 const format = (v: number, n = 0) => v.toLocaleString(getLocale(), { maximumFractionDigits: n })
 const stamp = (t: number) => kstTimestamp(new Date(t).toISOString())
 const smallRate = (n: number) => (n > 0 && n < 0.01 ? '<0.01' : format(n, 2))
-export function RunningTotal({ stats, compact = false }: { stats: Pace; compact?: boolean }) {
+export function RunningTotal({ stats, compact = false, now=Date.now() }: { stats:Pace; compact?:boolean; now?:number }) {
+  const fresh=recentMV(stats.last.at,now)
+  return <span className={'mvCounter'+(compact?' isMini':'')} data-estimate="false">
+    <span className="mvCap">{fresh?lang('확인된 조회수','Confirmed','確認済み'):lang('마지막 확인','Last reading','最終確認')}</span>
+    <strong className={compact?'live-number':'mvCount'}>{format(stats.last.views)}</strong>
+  </span>
+}
+function EstimatedTotal({stats}:{stats:Pace}){
   const now = useSecond()
   const estimate = projection(stats, now)
   const hasEstimate = estimate !== null
   const value = estimate ?? stats.last.views
-  const late = now - stats.end > 18 * minute
+  const late = !recentMV(stats.last.at,now)
   return (
-    <span className={'mvCounter' + (compact ? ' isMini' : '')} data-estimate={hasEstimate}>
+    <span className="mvCounter" data-estimate={hasEstimate}>
       <span className="mvCap">
         {hasEstimate
           ? lang('현재 추정', 'Estimate', '現在の推定')
@@ -28,7 +35,7 @@ export function RunningTotal({ stats, compact = false }: { stats: Pace; compact?
             ? lang('마지막 확인', 'Last reading', '最終確認')
             : lang('확인된 조회수', 'Confirmed', '確認済み')}
       </span>
-      <strong className={compact ? 'live-number' : 'mvCount'} aria-live="off">
+      <strong className="mvCount" aria-live="off">
         {format(value)}
       </strong>
       {hasEstimate && (
@@ -42,7 +49,7 @@ export function RunningTotal({ stats, compact = false }: { stats: Pace; compact?
 export function PacePanel({ stats }: { stats: Pace }) {
   const now = useMinute()
   const locale = useLocale()
-  const [estimate, change] = useState(true)
+  const [estimate, change] = useState(false)
   const { rate, goal, last, comparison, eta, span, achieved } = stats
   const distance = goal - last.views
   const near = stats.end <= now + minute && now < stats.until
@@ -57,7 +64,7 @@ export function PacePanel({ stats }: { stats: Pace }) {
       <div className="v15Top">
         <span className="v15Kicker">MV / PACE</span>
         <div className="v15Choices">
-          {[true, false].map((x) => (
+          {[false, true].map((x) => (
             <button type="button" key={String(x)} aria-pressed={x === estimate} onClick={() => change(x)}>
               {x ? lang('1초 추정', '1s estimate', '1秒推定') : lang('실측만', 'Verified', '実測のみ')}
             </button>
@@ -65,16 +72,10 @@ export function PacePanel({ stats }: { stats: Pace }) {
         </div>
       </div>
       <h2>{recordText(last.title)}</h2>
-      {estimate ? (
-        <RunningTotal stats={stats} />
-      ) : (
-        <div className="mvCounter">
-          <span className="mvCap">YouTube</span>
-          <strong className="mvCount">{format(last.views)}</strong>
-        </div>
-      )}
+      {estimate ? <EstimatedTotal stats={stats}/> : <RunningTotal stats={stats} now={now}/>}
       <time dateTime={last.at}>
         {printed} {lang('확인', 'observed', '確認')}
+        {!recentMV(last.at,now)&&' · '+lang('갱신 지연','Delayed','更新遅延')}
       </time>
       <div className="paceMetrics">
         <div>
@@ -148,7 +149,7 @@ export function PacePanel({ stats }: { stats: Pace }) {
 export function Broadcasts({ music, brief = false }: { music: Bulletin['music']; brief?: boolean }) {
   const now = useMinute()
   const age = music ? now - music.at : Infinity
-  const fresh = age <= 18 * minute
+  const fresh = age <= 2 * minute
   const items =
     music?.shows.filter((s) =>
       s.state === 'ended'

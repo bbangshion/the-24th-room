@@ -1,4 +1,4 @@
-// THE 24TH ARCHIVE v8.0 · Step 10 · Supabase Edge Function "objekt-sync"
+// THE 24TH ARCHIVE v18.8 · Step 10 · Supabase Edge Function "objekt-sync"
 // Read-only ERC-721 observer. No wallet, transaction submission, or user input for RPC destinations.
 type Setting = (key: string) => string | undefined
 type Runtime = { env: {get: Setting}, serve: (handler:(req: Request)=>Promise<Response>)=>unknown }
@@ -275,6 +275,30 @@ function validCheckpoint(v:unknown):v is Checkpoint{
     isObject(v.totals.s)&&Array.isArray(v.last)&&v.last.length<=12
 }
 
+// A newly minted card may precede its metadata. Retry the same token within
+// the current lease. Never step past it or treat a failed lookup as zero.
+export async function fetchCard188(token:string,reader:typeof fetch,until:number,wait=delay){
+  ensure(/^[1-9][0-9]{0,18}$/.test(token),'metadata')
+  let transient=false
+  const network:typeof fetch=async(url,options)=>{
+    transient=true
+    const r=await reader(url,options)
+    transient=r.status===404||r.status===408||r.status>=500
+    return r
+  }
+  for(let attempt=0;;attempt++){
+    try{
+      const value=await json(network,metadataBase+token,{headers:{accept:'application/json'}},
+        48000,Math.max(500,Math.min(8500,until-Date.now()-1500)),'metadata')
+      return parseCard(value,token)
+    }catch(e){
+      const pause=attempt===0?650:1700
+      if(!transient||attempt>=2||code(e,'metadata')==='limit'||Date.now()+pause+3500>=until)throw e
+      await wait(pause)
+    }
+  }
+}
+
 async function getEntries(rows:Event[],db:Db,reader:typeof fetch,until:number,pace:number){
   const ids=[...new Set(rows.filter(r=>r.metric).map(r=>r.token))]
   const cached:unknown=ids.length?await db('cache',{ids}):{}
@@ -298,9 +322,7 @@ async function getEntries(rows:Event[],db:Db,reader:typeof fetch,until:number,pa
       if(when>Date.now())await delay(when-Date.now())
       if(error||Date.now()>=until-12500)return
       try{
-        const value=await json(reader,metadataBase+token,{headers:{accept:'application/json'}},
-          48_000,Math.max(500,Math.min(12000,until-Date.now())),'metadata')
-        const parsed=parseCard(value,token)
+        const parsed=await fetchCard188(token,reader,until)
         additions[token]=parsed
         known.set(token,parsed)
       }catch(e){error=code(e,'metadata');return}
@@ -428,12 +450,16 @@ async function batch(before:unknown,db:Db,reader:typeof fetch,until:number){
   if(!out.done&&doc.at===begin&&(!initial||doc.cursor===0))throw new Issue(error??'delayed')
   const point=out.boundaries.at(-1)
   let reading:Json|null=null
-  if(!error&&point&&point.ms-doc.first>=day&&Date.now()-point.ms<6*hour) {
+  // apply() closes only complete boundaries before the first unverified token.
+  // A later failed lookup must not withhold the already verified window.
+  if(point&&point.ms-doc.first>=day&&Date.now()-point.ms<6*hour) {
     const history=await db('history',{stop_ms:point.ms})
     ensure(isObject(history),'history')
     reading=makeFeed(point.ms,doc.first,point.value,out.lastAtBoundary,history as Record<string,Indexed>)
   }
-  const problem:Problem|null=error??(head-doc.at>2*step?'delayed':null)
+  // A progressing backlog retries on the next normal tick. Persistent stalls
+  // and rate limiting still use the database backoff.
+  const problem:Problem|null=error==='metadata'&&doc.at>begin?'delayed':error??(head-doc.at>2*step?'delayed':null)
   return {next_doc:doc,additions,boundaries:out.boundaries,reading,problem,delta:out.delta}
 }
 
@@ -518,6 +544,19 @@ function recentView(v:unknown) {
   return {schema:1,chain:'base',through:iso(at),cursor:v.cursor,retrying:v.retrying,recent,minute}
 }
 
+export function publicRadar188(x:unknown) {
+  ensure(isObject(x)&&integer(x.since)&&integer(x.through)&&x.through>x.since&&x.through%60000===0&&
+    x.through-x.since<=7*day&&x.through<=Date.now()+60000&&Array.isArray(x.rows)&&x.rows.length<=24,'database')
+  const ids=new Set<string>()
+  const rows=x.rows.map(r=>{
+    ensure(isObject(r)&&typeof r.key==='string'&&/^[a-z0-9-]{1,144}$/.test(r.key)&&!ids.has(r.key)&&
+      integer(r.sent)&&integer(r.prior)&&integer(r.minted)&&integer(r.priorMints)&&integer(r.spun),'database')
+    ids.add(r.key)
+    return {key:r.key,sent:r.sent,prior:r.prior,minted:r.minted,priorMints:r.priorMints,spun:r.spun}
+  })
+  return {since:x.since,through:x.through,rows}
+}
+
 export async function handle(req:Request,get:Setting,reader:typeof fetch=fetch){
   const started=Date.now()
   const headers={'access-control-allow-origin':'*','cache-control':'no-store','x-content-type-options':'nosniff'}
@@ -531,6 +570,12 @@ export async function handle(req:Request,get:Setting,reader:typeof fetch=fetch){
     const chain=get('ARCHIVE_OBJEKT_CHAIN')
     const conflict=Boolean(get('ARCHIVE_OBJEKT_ACTIVITY_URL')?.trim())
     if(req.method==='GET'){
+      if(new URL(req.url).searchParams.get('view')==='radar'){
+        ensure(chain==='base'&&!conflict,'configuration')
+        const raw=await db('radar188',{})
+        const radar=publicRadar188(raw)
+        return Response.json(radar,{headers:{...headers,'cache-control':'public, max-age=10'}})
+      }
       if(new URL(req.url).searchParams.get('view')==='recent'){
         ensure(chain==='base'&&!conflict,'configuration')
         const snapshot=recentView(await db('recent',{}))

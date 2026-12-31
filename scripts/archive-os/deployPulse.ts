@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { mediaBase, publicHttps } from '../../src/data/archiveLive.ts'
-import { parseVideoIds, releaseVideoIds } from '../../src/data/pulseSources.ts'
+import { mvSelection, releaseVideoIds } from '../../src/data/pulseSources.ts'
 import { readJson } from './io.ts'
 
 const env = process.env
@@ -28,7 +28,7 @@ if (!dryRun && (!env.ARCHIVE_PULSE_BASE || !env.CLOUDFLARE_API_TOKEN)) {
   if (Boolean(objektUrl)!==Boolean(objektChain) || objektUrl && !publicHttps(objektUrl)
     || objektChain && (objektChain.length>48 || /[\u0000-\u001f\u007f]/u.test(objektChain))) throw new Error('Invalid Objekt activity provider settings')
 
-  const videoIds = env.ARCHIVE_YOUTUBE_VIDEO_IDS ? parseVideoIds(env.ARCHIVE_YOUTUBE_VIDEO_IDS)
+  const videoIds = env.ARCHIVE_YOUTUBE_VIDEO_IDS ? mvSelection(env.ARCHIVE_YOUTUBE_VIDEO_IDS)
     : releaseVideoIds(await readJson('src/data/core.json'))
   const folder = await mkdtemp(join(env.RUNNER_TEMP??tmpdir(),'archive-pulse-'))
   try {

@@ -6,13 +6,13 @@ import { useLiveArchive } from '../live/useLiveArchive'
 import { useArchivePulse } from '../live/useArchivePulse'
 import { useObjektMinute } from '../live/useObjektMinute'
 import { latestActivity, liveMeasurement } from '../../data/archivePulse'
-import { featuredMusicVideos, isOfficialMusicVideo } from '../../data/pulseSources'
+import { recentMV } from '../pulse15/metrics'
 import { kstTimestamp } from '../../app/dates'
 import type { Tune } from './Room'
 
 // Subscribe only while this panel is open. The two clocks are independent.
 export default function Readings({ play }: { play: (t: Tune) => void }) {
-  const { value, retained } = useLiveArchive('home')
+  const { value } = useLiveArchive('home')
   const home = value?.kind === 'home' ? value : null
   const pulse = useArchivePulse(home?.pulseBase)
   const sample = useObjektMinute(home?.pulseBase)
@@ -29,27 +29,9 @@ export default function Readings({ play }: { play: (t: Tune) => void }) {
     document.addEventListener('visibilitychange',resume)
     return () => {clearInterval(timer);document.removeEventListener('visibilitychange',resume)}
   }, [])
-  const rows = new Map<string, { id: string; title: string; views: number; at: string; late: boolean }>()
   const fast = liveMeasurement(pulse?.videos, now)
   const slow = liveMeasurement(home?.observations?.videos, now)
-  const {speeds}=useMusic(fast,slow)
-  const sources = [fast, slow]
-  for (const source of sources)
-    if (source)
-      for (const row of source.value) {
-        if (!isOfficialMusicVideo(row.title) && !featuredMusicVideos.some((v) => v.id === row.id)) continue
-        if ((rows.get(row.id)?.at || '') >= source.at) continue
-        const age = now - Date.parse(source.at)
-        rows.set(row.id, {
-          ...row,
-          at: source.at,
-          late: source === fast ? age > 150000 : retained || age > 2100000,
-        })
-      }
-  for(const id of new Set([...featuredMusicVideos.map(x=>x.id),...rows.keys()])) {
-    const entry=speeds.get(id)?.last
-    if(entry&&entry.at>(rows.get(id)?.at||'')) rows.set(id,{...entry,late:now-Date.parse(entry.at)>18*60000})
-  }
+  const {speeds,latest}=useMusic(fast,slow)
   const base = sample?.value,
     minute = base?.minute
   const delayed = base && now - Date.parse(base.through) > 150000
@@ -84,14 +66,14 @@ export default function Readings({ play }: { play: (t: Tune) => void }) {
       {sample?.failed && <p>새 기록을 불러오지 못해 마지막으로 확인한 수치를 보여드려요</p>}
       <a href="#/objekt/live">발행 민팅 열기</a>
       <h2>공식 MV 조회수</h2>
-      {!rows.size && <p>확인된 조회수가 아직 없어요</p>}
-      {[...rows.values()].map((row) => (
+      {!latest.length && <p>확인된 조회수가 아직 없어요</p>}
+      {latest.map((row) => (
         <button className="heLine" key={row.id} onClick={() => play({ ch: 1, video: row.id })}>
           <span>{wording(row.title)}</span>
-          {speeds.has(row.id)?<RunningTotal stats={speeds.get(row.id)!} compact/>:<b>{row.views.toLocaleString()} 회</b>}
+          {speeds.has(row.id)?<RunningTotal stats={speeds.get(row.id)!} compact now={now}/>:<b>{row.views.toLocaleString()} 회</b>}
           <small>
             {kstTimestamp(row.at)}
-            {row.late ? ' 이전 기록' : ''}
+            {!recentMV(row.at,now) ? ' 이전 기록' : ''}
           </small>
         </button>
       ))}

@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import {archiveMVIds,matchesMV,officialUpload} from '../../src/data/pulseSources.ts'
 import {parseTime} from '../../src/features/os/cues.ts'
 const read=(path,otherwise)=>{try{return JSON.parse(fs.readFileSync(path,'utf8'))}catch{return otherwise}}
 const path='.sync-work/os/'
@@ -11,18 +12,17 @@ const shows=read('public/data/videos.json',{}).items?.filter(v=>v.kind==='signal
 const videos=read('.sync-work/pages-live.json',{})?.observations?.videos
 const mv=new Map()
 function push(x){
- if(fresh(x)&&/^[\w-]{11}$/.test(x.id)&&Number.isSafeInteger(x.views)&&x.views>=0&&/\bofficial\s+(m\/?v|music\s+video)\b/i.test(x.title)
- &&!/\b(teaser|shorts?|practice|reaction|behind|making|trailer|challenge|performance|preview|clip)\b|비하인드|티저|안무/i.test(x.title))mv.set(x.id+x.at,x)
+ if(fresh(x)&&/^[\w-]{11}$/.test(x.id)&&Number.isSafeInteger(x.views)&&x.views>=0&&matchesMV(x.id,x.title))mv.set(x.id+x.at,x)
 }
 for(const x of [...read('content/os-observations.json',[]),...read(path+'mv.json',[])])push(x)
-for(const x of videos?.value??[])push({...x,at:videos.at})
+for(const x of videos?.value??[])push({...x,at:x.at??videos.at})
 const chapterMap=new Map(read(path+'timings.json',[]).filter(x=>fresh(x)&&shows.includes(x.video)).map(x=>[x.video,x]))
-const ids=Array.from(new Set([...(process.env.ARCHIVE_YOUTUBE_VIDEO_IDS||'').split(',').map(id=>id.trim()),'eznv4iznl_w','uqJ6GDJSyfY','6q8UMVXhXsE',...(core.releases||[]).flatMap(r=>r.tracks.map(t=>t.video))].filter(x=>/^[\w-]{11}$/.test(x)))).slice(0,100)
+const ids=Array.from(new Set([...(process.env.ARCHIVE_YOUTUBE_VIDEO_IDS||'').split(',').map(id=>id.trim()),...archiveMVIds,...(core.releases||[]).flatMap(r=>r.tracks.map(t=>t.video))].filter(x=>/^[\w-]{11}$/.test(x)))).slice(0,100)
 const start=(Math.floor(now/21600000)%Math.max(1,Math.ceil(shows.length/50)))*50
 for(const [batch,charts] of [[ids.slice(0,50),true],[ids.slice(50,100),true],[shows.slice(start,start+50),false]]){
  if(!key||!batch.length)continue
  try{
-  const q=new URLSearchParams({id:batch.join(','),part:charts?'snippet,status,statistics':'snippet',fields:charts?'items(id,snippet(channelId,title),status(privacyStatus),statistics(viewCount))':'items(id,snippet(channelId,description))',key})
+  const q=new URLSearchParams({id:batch.join(','),part:charts?'snippet,status,statistics':'snippet',fields:charts?'items(id,snippet(channelId,title,liveBroadcastContent),status(privacyStatus),statistics(viewCount))':'items(id,snippet(channelId,description))',key})
   const response=await fetch('https://www.googleapis.com/youtube/v3/videos?'+q,{signal:AbortSignal.timeout(15000),redirect:'error'})
   if(!response.ok){
    console.warn('WAV OS YouTube HTTP',response.status,charts?'MV':'chapters')
@@ -32,9 +32,9 @@ for(const [batch,charts] of [[ids.slice(0,50),true],[ids.slice(50,100),true],[sh
   const body=await response.json()
   const at=new Date().toISOString()
   for(const x of body.items){
-   if(!x||!batch.includes(x.id)||x.snippet?.channelId!=='UCJnL-TBcsYrF2SLs7tmiC8Q')continue
+   if(!x||!batch.includes(x.id)||!officialUpload(x.id,x.snippet?.channelId))continue
    if(charts){
-    if(x.status?.privacyStatus!=='public'||typeof x.snippet.title!=='string'||typeof x.statistics?.viewCount!=='string'||!/^\d+$/.test(x.statistics.viewCount))continue
+    if(['upcoming','live'].includes(x.snippet.liveBroadcastContent)||x.status?.privacyStatus!=='public'||typeof x.snippet.title!=='string'||typeof x.statistics?.viewCount!=='string'||!/^\d+$/.test(x.statistics.viewCount))continue
     push({id:x.id,title:x.snippet.title,views:Number(x.statistics?.viewCount),at});continue}
    if(typeof x.snippet.description!=='string')continue
    const cues=[]

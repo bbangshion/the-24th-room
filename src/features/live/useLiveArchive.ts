@@ -53,7 +53,7 @@ export function useLiveArchive(kind: 'home'|'objekt'|'mirrors', partitionKey = '
     const query: LiveQuery=kind==='mirrors'?{kind,months:partitionKey.split(',')}:{kind}
     function refresh(force=false) {
       const cached=entries.get(key)
-      if (document.hidden || navigator.onLine===false || pending || !force && cached && Date.now()-cached.checked<90_000) return
+      if (document.hidden || navigator.onLine===false || pending || !force && cached && Date.now()-cached.checked<50_000) return
       const request=new AbortController()
       pending=request
       const timer=window.setTimeout(()=>request.abort(),9500)
@@ -77,8 +77,8 @@ export function useLiveArchive(kind: 'home'|'objekt'|'mirrors', partitionKey = '
         pending=undefined
         return
       }
-      refresh(e?.type==='online'||entries.get(key)?.retained===true)
-      interval=window.setInterval(()=>refresh(),90_000)
+      refresh(e?.type==='online'||e?.type==='visibilitychange'||entries.get(key)?.retained===true)
+      interval=window.setInterval(()=>refresh(),60_000)
     }
     resume()
     document.addEventListener('visibilitychange',resume)

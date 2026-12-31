@@ -1,8 +1,8 @@
-import { emptyObservations, mediaBase, publicHttps, validObservations } from '../../src/data/archiveLive.ts'
-import { chartRegions, liveMeasurement, pulseLimit, pulsePath, validCharts, validObjektActivity } from '../../src/data/archivePulse.ts'
+import { collectMVMinute } from './youtube188.ts'
+import { mediaBase, publicHttps } from '../../src/data/archiveLive.ts'
+import { chartRegions, validMinuteVideos, liveMeasurement, pulseLimit, pulsePath, validCharts, validObjektActivity } from '../../src/data/archivePulse.ts'
 import type { ActivityCounts, ChartSnapshot, ObjektActivity, PulseSnapshot } from '../../src/data/archivePulse.ts'
-import type { Measurement, VideoStat } from '../../src/data/archiveLive.ts'
-import { fetchAppleChart, fetchOfficialViews, mergeCharts, parseVideoIds, pulseJson } from '../../src/data/pulseSources.ts'
+import { fetchAppleChart, fetchOfficialViews, mergeCharts, mvSelection, archiveMVIds, pulseJson } from '../../src/data/pulseSources.ts'
 
 interface R2Object {
   readonly size: number
@@ -31,10 +31,6 @@ const keys = {
   objekt:'archive-os/pulse/v1/objekt.json',
 } as const
 const jsonHeaders = {httpMetadata:{contentType:'application/json'}}
-
-function validVideos(value: unknown): value is Measurement<readonly VideoStat[]> {
-  return value !== null && validObservations({...emptyObservations,videos:value})
-}
 
 async function saved<T>(bucket: PulseBucket, key: string, valid: (value: unknown) => value is T) {
   const row = await bucket.get(key)
@@ -69,8 +65,14 @@ function projectActivity(value: ObjektActivity): ObjektActivity {
 
 async function updateVideos(env:Env, now: Date, fetcher: typeof fetch) {
   if (!env.YOUTUBE_KEY || !env.VIDEO_IDS) return
-  const views = await fetchOfficialViews(parseVideoIds(env.VIDEO_IDS),env.YOUTUBE_KEY,now,fetcher)
-  await commit(env.PULSE_STORE,keys.videos,validVideos,old=>old && old.at>views.at?old:views)
+  const ids=mvSelection(env.VIDEO_IDS)
+  const catalogue=archiveMVIds.every(id=>ids.includes(id))
+  const previous=await saved(env.PULSE_STORE,keys.videos,validMinuteVideos)
+  if(previous.value && previous.value.at>=now.toISOString())return
+  const views=catalogue
+    ?await collectMVMinute(ids,previous.value,env.YOUTUBE_KEY,now,fetcher)
+    :await fetchOfficialViews(ids,env.YOUTUBE_KEY,now,fetcher)
+  await commit(env.PULSE_STORE,keys.videos,validMinuteVideos,old=>old && old.at>views.at?old:views)
 }
 
 async function updateCharts(env:Env, now:Date, fetcher: typeof fetch) {
@@ -103,10 +105,9 @@ async function updateObjekt(env: Env, now: Date, fetcher: typeof fetch) {
 }
 
 export async function collectPulse(env: Env, now: Date, fetcher: typeof fetch = fetch) {
-  const minute = now.getUTCMinutes()
   const work: [source:string,job:Promise<void>][] = [['YouTube',updateVideos(env,now,fetcher)]]
-  if (minute%15===0) work.push(['Apple Music',updateCharts(env,now,fetcher)])
-  if (minute%5===0) work.push(['Objekt',updateObjekt(env,now,fetcher)])
+  work.push(['Apple Music',updateCharts(env,now,fetcher)])
+  if(env.OBJEKT_ACTIVITY_URL)work.push(['Objekt',updateObjekt(env,now,fetcher)])
   const results = await Promise.allSettled(work.map(([,job])=>job))
   results.forEach((result,index)=>{
     if (result.status==='rejected') console.warn(work[index][0]+' refresh failed; the last verified snapshot is retained')
@@ -115,7 +116,7 @@ export async function collectPulse(env: Env, now: Date, fetcher: typeof fetch = 
 
 export async function readPulse(env: Env, now: number): Promise<PulseSnapshot> {
   const [videos,charts,objekt] = await Promise.all([
-    saved(env.PULSE_STORE,keys.videos,validVideos),
+    saved(env.PULSE_STORE,keys.videos,validMinuteVideos),
     saved(env.PULSE_STORE,keys.charts,validCharts),
     saved(env.PULSE_STORE,keys.objekt,validObjektActivity),
   ])

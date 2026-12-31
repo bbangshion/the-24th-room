@@ -7,6 +7,7 @@ export const targetEdge = new URL('../../supabase/functions/archive-pulse/index.
 // Bundle the shared TypeScript declarations for Supabase Dashboard's single-file editor.
 export async function edgeSource() {
   const inputs=['src/types/archive-os.ts','src/data/archiveLive.ts','src/data/archivePulse.ts','src/data/pulseSources.ts',
+    'src/data/broadcast188.ts','workers/archive-pulse/youtube188.ts','workers/archive-pulse/instagram188.ts',
     'workers/archive-pulse/index.ts','workers/archive-pulse/supabase.ts']
   const declarations=new Map()
   const roots=[]

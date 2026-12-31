@@ -3,7 +3,7 @@ import {
   publicHttps, toCount, validMusic, validObservations,
 } from '../../src/data/archiveLive.ts'
 import type { LedgerSummary, Measurement, MusicPoint, Observations } from '../../src/data/archiveLive.ts'
-import { fetchOfficialViews, parseVideoIds, releaseVideoIds } from '../../src/data/pulseSources.ts'
+import { fetchOfficialViews, mvSelection, retainMVTimes, releaseVideoIds } from '../../src/data/pulseSources.ts'
 import { fetchJson, readJson, serialize } from './io.ts'
 import type { R2Client } from './r2.ts'
 
@@ -101,7 +101,7 @@ export async function collectObservations(
   let selection: string[]|undefined
   const [videos,musicValues,ledger] = await Promise.all([
     collect(Boolean(env.ARCHIVE_YOUTUBE_API_KEY),'YouTube',async () => {
-      selection=env.ARCHIVE_YOUTUBE_VIDEO_IDS ? parseVideoIds(env.ARCHIVE_YOUTUBE_VIDEO_IDS)
+      selection=env.ARCHIVE_YOUTUBE_VIDEO_IDS ? mvSelection(env.ARCHIVE_YOUTUBE_VIDEO_IDS)
         : releaseVideoIds(await readJson('src/data/core.json'))
       const snapshot=await fetchOfficialViews(selection,env.ARCHIVE_YOUTUBE_API_KEY!,now,fetcher,true)
       if(snapshot.value.length!==selection.length) console.info('Verified MV subset',snapshot.value.length,'of',selection.length)
@@ -118,7 +118,7 @@ export async function collectObservations(
   }
   return (previous: Observations): Observations => {
     const scoped = selection && previous.videos?.value.some(row=>!selection!.includes(row.id)) ? null : previous.videos
-    const next: Observations = {schema:1,videos:retained(scoped,videos),
+    const next: Observations = {schema:1,videos:retained(scoped,videos&&selection?retainMVTimes(videos,scoped,selection):videos),
       music:retained(previous.music,musicValues),ledger:retained(previous.ledger,ledger)}
     if (!validObservations(next)) throw new Error('Observation snapshot is invalid')
     return next

@@ -42,7 +42,7 @@ function ActivityDetails({activity,period,metric,choose}:{
   const window = activity.windows.find(row=>row.period===period)
   const through = Date.parse(activity.through)
   const from = through-periodMs(period)
-  const stale = Date.now()-through>20*60_000
+  const stale = Date.now()-through>8*60_000
   if (!window) return <p className="live-muted">{t('이 기간의 집계가 아직 확인되지 않았어요')}</p>
   const selected = window.totals[metric]===null ? activityMetrics.find(id=>window.totals[id]!==null)??metric : metric
   const buckets = window.buckets.map(row=>row[selected]??0)

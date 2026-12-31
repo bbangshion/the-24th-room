@@ -1,4 +1,4 @@
-import { boundedText, count, emptyObservations, instant, object, publicHttps, recordId, validObservations } from './archiveLive.ts'
+import { videoId, boundedText, count, emptyObservations, instant, object, publicHttps, recordId, validObservations } from './archiveLive.ts'
 import type { Measurement, VideoStat, Observations } from './archiveLive'
 import type { HttpsUrl, IsoInstant, MemberId } from '../types/archive-os'
 
@@ -59,9 +59,44 @@ export interface ObjektActivity {
   }[]
 }
 
+export type PulseShow = {
+  id: string
+  title: string
+  state: 'live' | 'upcoming' | 'ended'
+  time: number
+  viewers?: number
+}
+export interface MinuteVideos extends Measurement<readonly VideoStat[]> {
+  readonly onAir?: { at:number; shows:PulseShow[] }
+  readonly trail?: { id:string; points:[number,number][] }[]
+}
+export function validPulseShow(x:unknown): x is PulseShow {
+  return object(x) && videoId(x.id) && boundedText(x.title,180) && count(x.time) && x.time<4102444800000 &&
+    (x.state==='live'||x.state==='upcoming'||x.state==='ended') &&
+    (x.viewers===undefined || count(x.viewers) && x.state==='live')
+}
+export function validMinuteVideos(x:unknown):x is MinuteVideos {
+  if(!object(x)||!validObservations({...emptyObservations,videos:x})||!instant(x.at))return false
+  const end=Date.parse(x.at)
+  if(x.onAir!==undefined&&(!object(x.onAir)||!count(x.onAir.at)||x.onAir.at>end||
+     !unique(x.onAir.shows,12,validPulseShow,s=>s.id)))return false
+  if(x.trail===undefined)return true
+  const last=new Map((x.value as VideoStat[]).map(row=>[row.id,row.at?Date.parse(row.at):end]))
+  return unique(x.trail,50,(series):series is {id:string;points:[number,number][]}=>{
+    if(!object(series)||!videoId(series.id)||!last.has(series.id)||!Array.isArray(series.points)||series.points.length>15)return false
+    let prev=end-70*60000
+    for(const point of series.points){
+      if(!Array.isArray(point)||point.length!==2||!count(point[0])||!count(point[1])||
+         point[0]<=prev||point[0]>=last.get(series.id)!)return false
+      prev=point[0]
+    }
+    return true
+  },series=>series.id)
+}
+
 export interface PulseSnapshot {
   readonly schema: 1
-  readonly videos: Measurement<readonly VideoStat[]> | null
+  readonly videos: MinuteVideos | null
   readonly charts: ChartSnapshot | null
   readonly objekt: ObjektActivity | null
 }
@@ -142,10 +177,10 @@ export function validObjektActivity(value: unknown): value is ObjektActivity {
 export function validPulse(value: unknown): value is PulseSnapshot {
   return object(value) && value.schema === 1 && (value.charts === null || validCharts(value.charts))
     && (value.objekt === null || validObjektActivity(value.objekt))
-    && validObservations({...emptyObservations,videos:value.videos})
+    && (value.videos===null || validMinuteVideos(value.videos))
 }
 
-export function liveMeasurement<T>(entry: Measurement<T> | null | undefined, now: number) {
+export function liveMeasurement<T extends Measurement<unknown>>(entry: T | null | undefined, now: number) {
   return entry && Date.parse(entry.until)>now && Date.parse(entry.at)<=now+60_000 ? entry : null
 }
 

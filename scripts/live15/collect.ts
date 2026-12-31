@@ -1,48 +1,11 @@
-import { officialChannel } from '../../src/data/pulseSources.ts'
+import { broadcast, viewInteger as integer, type BroadcastItem as Item } from '../../src/data/broadcast188.ts'
+import { officialChannel, officialUpload, archiveMVIds } from '../../src/data/pulseSources.ts'
 import { videoId, boundedText } from '../../src/data/archiveLive.ts'
 import { hour, mvTitle } from '../../src/features/pulse15/metrics.ts'
 import type { Bulletin, Series, Show } from '../../src/features/pulse15/metrics.ts'
 
 type Music = NonNullable<Bulletin['music']>
-type Item = {
-  id?: string | { videoId?: string }
-  contentDetails?: { videoId?: string }
-  snippet?: { channelId: string; title: string; liveBroadcastContent?: string }
-  status?: { privacyStatus: string }
-  statistics?: { viewCount?: string }
-  liveStreamingDetails?: {
-    actualStartTime?: string
-    scheduledStartTime?: string
-    actualEndTime?: string
-    concurrentViewers?: string
-  }
-}
 export type Request = (method: string, params: Record<string, string>) => Promise<Item[]>
-const integer = (s?: string) => (s && /^\d+$/.test(s) && Number.isSafeInteger(+s) ? Number(s) : undefined)
-function broadcast(row: Item, now: number): Show | undefined {
-  const { id, snippet: sn, liveStreamingDetails: d } = row
-  if (!d || !sn || !videoId(id) || !boundedText(sn.title, 180)) return
-  const viewers = integer(d.concurrentViewers)
-  const state = d.actualEndTime
-    ? 'ended'
-    : sn.liveBroadcastContent === 'live' && d.actualStartTime
-      ? 'live'
-      : sn.liveBroadcastContent === 'upcoming' && d.scheduledStartTime
-        ? 'upcoming'
-        : null
-  if (!state) return
-  const time = Date.parse(
-    (state === 'ended' ? d.actualEndTime : state === 'upcoming' ? d.scheduledStartTime : d.actualStartTime)!,
-  )
-  if (
-    !Number.isFinite(time) ||
-    (state === 'ended' && (now - time > 6 * hour || time > now + 60000)) ||
-    (state === 'live' && time > now + 60000) ||
-    (state === 'upcoming' && time < now - 3 * hour)
-  )
-    return
-  return { id, title: sn.title, time, state, ...(state === 'live' && viewers !== undefined ? { viewers } : {}) }
-}
 export async function collect(
   previous: Music | undefined,
   list: string[],
@@ -86,7 +49,7 @@ export async function collect(
       }
     }
   }
-  const ids = [...new Set([...candidates, ...list.filter(videoId)])].slice(0, 100)
+  const ids = [...new Set([...list.filter(id=>archiveMVIds.includes(id)), ...candidates, ...list.filter(videoId)])].slice(0, 100)
   const known = new Set(list)
   const series = new Map<string, Series>()
   for (const a of previous?.series ?? []) {
@@ -108,7 +71,7 @@ export async function collect(
       if (
         !videoId(id) ||
         !batch.includes(id) ||
-        sn?.channelId !== officialChannel ||
+        !sn || !officialUpload(id,sn.channelId) ||
         row.status?.privacyStatus !== 'public' ||
         !boundedText(sn.title, 180)
       )

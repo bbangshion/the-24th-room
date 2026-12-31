@@ -88,6 +88,9 @@ test('15.1 · visible seconds, no request per tick, verified graph and broadcast
   const total = panel.locator('.mvCount')
   // Require both sources before sampling the counter, in either arrival order.
   await expect(page.locator('.osPanel input[type=range]')).toHaveAttribute('max', '2')
+  await expect(panel.getByRole('button', { name: '실측만' })).toHaveAttribute('aria-pressed','true')
+  await expect(total).toHaveText('28,803,600')
+  await panel.getByRole('button', { name: '1초 추정' }).click()
   await expect(panel.locator('.mvOfficial span')).toHaveText('28,803,600')
   const value = Number((await total.innerText()).replaceAll(',', ''))
   const calls = state.polls()
@@ -113,6 +116,7 @@ test('15.1 · a downward correction stops estimates but preserves the verified g
   await page.goto('/#/home/os/pulse?mv=uqJ6GDJSyfY')
   const panel = page.locator('.pacePanel')
   await expect(page.locator('.osPanel input[type=range]')).toHaveAttribute('max', '2')
+  await panel.getByRole('button', { name: '1초 추정' }).click()
   await expect(panel.locator('.mvCounter')).toHaveAttribute('data-estimate', 'false')
   await expect(panel.locator('.mvCount')).toHaveText('28,803,600')
   await page.clock.fastForward(3400)

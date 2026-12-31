@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { asset } from '../../data/DataSyncService'
 import { pulseJson } from '../../data/pulseSources'
-import type { Observations } from '../../data/archiveLive'
+import type { MinuteVideos } from '../../data/archivePulse'
 import { combine, pace, validBulletin, minute, type Bulletin, type Entry } from './metrics'
 
 const source = 'https://raw.githubusercontent.com/bbangshion/the-24th-room/wav15-live/snapshot.json'
@@ -86,13 +86,16 @@ function saved() {
     return []
   }
 }
-type Reading = Observations['videos'] | undefined
+type Reading = MinuteVideos | null | undefined
 export function useMusic(fast: Reading, recorded: Reading) {
-  const { music } = useBulletin() ?? {}
+  const { music: archive } = useBulletin() ?? {}
+  const live=fast?.onAir
+  const music=useMemo(()=>live&&(!archive||live.at>=archive.at)
+    ? { ...live, searched:live.at, series:archive?.series??[] } : archive, [archive,live])
   const [disk, setDisk] = useState<unknown[]>([])
   useEffect(() => {
     const c = new AbortController()
-    fetch(asset('data/os/mv.json'), { signal: c.signal, credentials: 'omit' })
+    fetch(asset('data/os/mv.json'), { signal: c.signal, credentials: 'omit', cache:'no-cache' })
       .then((r) => pulseJson(r, 3200000))
       .then((v) => {
         if (!c.signal.aborted && Array.isArray(v)) setDisk(v.slice(-16000))
@@ -101,12 +104,16 @@ export function useMusic(fast: Reading, recorded: Reading) {
     return () => c.abort()
   }, [])
   const current = useMemo(() => {
-    const samples = [recorded, fast].flatMap((s) => (s ? s.value.map((e) => ({ ...e, at: s.at })) : []))
+    const samples = [recorded, fast].flatMap((s) => (s ? s.value.map((e) => ({ ...e, at: e.at ?? s.at })) : []))
     const readings =
       music?.series.flatMap((s) =>
         s.points.map(([at, views]) => ({ id: s.id, title: s.title, at: new Date(at).toISOString(), views })),
       ) ?? []
-    return combine([...saved(), ...memory, ...readings, ...samples])
+    const known=new Map(fast?.value.map(e=>[e.id,e.title]))
+    const trail=fast?.trail?.flatMap(({id,points})=>points.map(([at,views])=>({
+      id,title:known.get(id),at:new Date(at).toISOString(),views
+    })))??[]
+    return combine([...saved(), ...memory, ...readings, ...trail, ...samples])
   }, [fast, recorded, music])
   useEffect(() => {
     memory = current.slice(-600)
@@ -162,7 +169,7 @@ export function useMinute() {
     const update = () => {
       if (!document.hidden) tick(Date.now())
     }
-    const id = setInterval(update, 30000)
+    const id = setInterval(update, 15000)
     document.addEventListener('visibilitychange', update)
     return () => {
       clearInterval(id)

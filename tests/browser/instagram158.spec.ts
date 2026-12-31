@@ -118,3 +118,24 @@ test('Instagram 158 browses originals across post types, in order, using one fra
   await expect(page.locator('iframe[src*="instagram.com/"]')).toHaveCount(0)
   await expect(page.getByRole('combobox',{name:'게시 월'})).toHaveValue('all')
 })
+
+test('18.8 · minute Instagram posts merge with the full archive without exposing Meta credentials',async({page})=>{
+  await setup(page)
+  const {readFile}=await import('node:fs/promises')
+  const root='https://abcdefghijklmnopqrst.supabase.co'
+  const manifest=JSON.parse(await readFile('public/data/archive-os/current.json','utf8'))
+  const now=new Date('2026-12-31T11:00:00.000Z')
+  await page.clock.setFixedTime(now)
+  const syncedAt=now.toISOString()
+  const day=new Date(+now+32400000).toISOString().slice(0,10)
+  const record={...reel('Fresh188',day,'방금 올라온 게시물'),timestamp:syncedAt}
+  const outbound:string[]=[]
+  page.on('request',req=>{if(/graph\.facebook|\/rest\/v1\//.test(req.url()))outbound.push(req.url())})
+  await page.route('**/data/archive-os/current.json',r=>r.fulfill({json:{...manifest,pulseBase:root}}))
+  await page.route(root+'/functions/v1/archive-pulse?view=instagram',r=>r.fulfill({
+    json:{...meta,syncedAt,items:[record]},headers:{'access-control-allow-origin':'*'}}))
+  await page.goto('/#/media/instagram')
+  await expect(page.locator('.instagram-card').filter({hasText:'방금 올라온 게시물'})).toHaveCount(1)
+  await expect(page.locator('.instagram-card').filter({hasText:'채원 새해 기록'})).toHaveCount(1)
+  expect(outbound).toEqual([])
+})

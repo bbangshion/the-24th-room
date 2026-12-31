@@ -9,6 +9,8 @@ type Digit = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
 
 export type MemberId = `S0${Exclude<Digit, 0>}` | `S1${Digit}` | `S2${0 | 1 | 2 | 3 | 4}`
 
+export type IsoDay = Tagged<string, 'iso-day'>
+
 export type IsoInstant = Tagged<string, 'iso-instant'>
 
 export type HttpsUrl = Tagged<`https://${string}`, 'public-https-url'>
@@ -22,6 +24,8 @@ export interface Measurement<T> {
 }
 
 export interface VideoStat {
+  /** A retained reading keeps its original time when another video advances. */
+  readonly at?: IsoInstant
   readonly id: string
   readonly title: string
   readonly views: Count
@@ -72,6 +76,10 @@ export function instant(value: unknown): value is IsoInstant {
   if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(value)) return false
   const time = Date.parse(value)
   return Number.isFinite(time) && new Date(time).toISOString() === value
+}
+
+export function day(value: unknown): value is IsoDay {
+  return typeof value === 'string' && value.length === 10 && instant(value + 'T00:00:00.000Z')
 }
 
 export function publicHttps(value: unknown): value is HttpsUrl {
@@ -127,8 +135,10 @@ export function validObservations(value: unknown): value is Observations {
     return entry === null || object(entry) && instant(entry.at) && instant(entry.until) && entry.at < entry.until
       && Date.parse(entry.until) - Date.parse(entry.at) <= 72 * 3600_000 && check(entry.value)
   }
+  const end = object(value.videos) && instant(value.videos.at) ? Date.parse(value.videos.at) : 0
   return measurement(value.videos, (rows): rows is readonly VideoStat[] => Array.isArray(rows) && rows.length > 0
-    && uniqueList(rows, 12, (row): row is VideoStat => object(row) && videoId(row.id)
+    && uniqueList(rows, 50, (row): row is VideoStat => object(row) && videoId(row.id)
+      && (row.at===undefined || instant(row.at) && Date.parse(row.at)<=end && Date.parse(row.at)>end-72*3600_000)
       && boundedText(row.title, 180) && count(row.views), row => row.id))
     && measurement(value.music, (rows): rows is readonly MusicPoint[] => Array.isArray(rows) && rows.length > 0
       && uniqueList(rows, 12, validMusic, row => [row.source, row.title, row.unit, row.at].join('|')))
@@ -208,9 +218,47 @@ export interface ObjektActivity {
   }[]
 }
 
+export type PulseShow = {
+  id: string
+  title: string
+  state: 'live' | 'upcoming' | 'ended'
+  time: number
+  viewers?: number
+}
+
+export interface MinuteVideos extends Measurement<readonly VideoStat[]> {
+  readonly onAir?: { at:number; shows:PulseShow[] }
+  readonly trail?: { id:string; points:[number,number][] }[]
+}
+
+export function validPulseShow(x:unknown): x is PulseShow {
+  return object(x) && videoId(x.id) && boundedText(x.title,180) && count(x.time) && x.time<4102444800000 &&
+    (x.state==='live'||x.state==='upcoming'||x.state==='ended') &&
+    (x.viewers===undefined || count(x.viewers) && x.state==='live')
+}
+
+export function validMinuteVideos(x:unknown):x is MinuteVideos {
+  if(!object(x)||!validObservations({...emptyObservations,videos:x})||!instant(x.at))return false
+  const end=Date.parse(x.at)
+  if(x.onAir!==undefined&&(!object(x.onAir)||!count(x.onAir.at)||x.onAir.at>end||
+     !unique(x.onAir.shows,12,validPulseShow,s=>s.id)))return false
+  if(x.trail===undefined)return true
+  const last=new Map((x.value as VideoStat[]).map(row=>[row.id,row.at?Date.parse(row.at):end]))
+  return unique(x.trail,50,(series):series is {id:string;points:[number,number][]}=>{
+    if(!object(series)||!videoId(series.id)||!last.has(series.id)||!Array.isArray(series.points)||series.points.length>15)return false
+    let prev=end-70*60000
+    for(const point of series.points){
+      if(!Array.isArray(point)||point.length!==2||!count(point[0])||!count(point[1])||
+         point[0]<=prev||point[0]>=last.get(series.id)!)return false
+      prev=point[0]
+    }
+    return true
+  },series=>series.id)
+}
+
 export interface PulseSnapshot {
   readonly schema: 1
-  readonly videos: Measurement<readonly VideoStat[]> | null
+  readonly videos: MinuteVideos | null
   readonly charts: ChartSnapshot | null
   readonly objekt: ObjektActivity | null
 }
@@ -288,7 +336,7 @@ export function validObjektActivity(value: unknown): value is ObjektActivity {
     && count(row.units) && row.units > 0,row=>row.id)
 }
 
-export function liveMeasurement<T>(entry: Measurement<T> | null | undefined, now: number) {
+export function liveMeasurement<T extends Measurement<unknown>>(entry: T | null | undefined, now: number) {
   return entry && Date.parse(entry.until)>now && Date.parse(entry.at)<=now+60_000 ? entry : null
 }
 
@@ -321,28 +369,84 @@ export async function pulseJson(response: Response, limit: number): Promise<unkn
 
 export function parseVideoIds(ids: string) {
   const rows = [...new Set(ids.split(',').map(value=>value.trim()))]
-  if (!rows.length || rows.length>12 || !rows.every(videoId)) throw new Error('Invalid official MV ID list')
+  if (!rows.length || rows.length>50 || !rows.every(videoId)) throw new Error('Invalid official MV ID list')
   return rows
+}
+
+export const featuredMusicVideos=[
+  {id:'eznv4iznl_w',title:'Aura · Dream Drip'},
+  {id:'uqJ6GDJSyfY',title:'tripleS · Andless'},
+  {id:'6q8UMVXhXsE',title:'tripleS · Baby Flower'},
+] as const
+
+export const japanChannel = 'UCry8pBq7XHRFjsF6ykJpTrQ'
+
+export const regionalMVs = ['2EtFv4apgvo','m25wQkLg1jc','QYJROwbyeHQ']
+
+export const archiveMVIds:string[] = [
+  ...featuredMusicVideos.map(row=>row.id),
+  'vpXtzSpyV_8','With0YDpuWQ','LfS0-022cq8','TvmLPQ7iBLQ',
+  'pTycfmVzdl8','aKyt6Ahxwss','2tda_TCjz8w',
+  'PqKZctzEW1o','KMythzAnNK0','OvtoY0lfYJ8','xYXqVV4biGY',
+  'uE_T_t6s_Go','3TQd2ahq6oU','0cZ7o0Wn_dc',...regionalMVs,
+]
+
+export function officialUpload(id:string,channel:unknown) {
+  if (regionalMVs.includes(id)) return channel===japanChannel
+  return channel===officialChannel || (!archiveMVIds.includes(id)&&channel===japanChannel)
+}
+
+export function mvSelection(setting?:string) {
+  if (!setting?.trim()) return [...archiveMVIds]
+  const ids=parseVideoIds(setting)
+  // Upgrade old auto-selected leads, including the deployed dance/clip/Andless trio.
+  if(ids.some(id=>archiveMVIds.includes(id))){
+    const extra=ids.filter(id=>!['ouFe0tHgnss','WkptjgfQA40'].includes(id))
+    return [...new Set([...archiveMVIds,...extra])].slice(0,50)
+  }
+  return ids
+}
+
+export function isOfficialMusicVideo(title:string) {
+  return /\bofficial\s+(?:m\/?v|music\s+video)\b/i.test(title)
+    && !/\b(?:teaser|shorts?|practice|reaction|behind|making|trailer|challenge|performance|preview|clip)\b|비하인드|티저|안무/i.test(title)
+}
+
+export function matchesMV(id:string,title:string) {
+  return isOfficialMusicVideo(title.normalize('NFC')) ||
+    archiveMVIds.includes(id) && /(?:^|\s)m\/?v\s*$/i.test(title)
 }
 
 export async function fetchOfficialViews(
   ids: readonly string[], key: string, now: Date, fetcher: typeof fetch = fetch, partial=false,
 ): Promise<Measurement<readonly VideoStat[]>> {
-  if (!key || !ids.length || ids.length>12 || !ids.every(videoId)) throw new Error('Official MV source not configured')
-  const url = new URL('https://www.googleapis.com/youtube/v3/videos')
-  url.searchParams.set('part','snippet,status,statistics')
-  url.searchParams.set('id',ids.join(','))
-  url.searchParams.set('key',key)
-  url.searchParams.set('fields','items(id,snippet(title,channelId),status(privacyStatus),statistics(viewCount))')
-  const payload = await pulseJson(await fetcher(url,{redirect:'error',signal:AbortSignal.timeout(12_000)}),96_000)
-  if (!object(payload) || !Array.isArray(payload.items) || (partial ? payload.items.length > ids.length : payload.items.length !== ids.length)) {
+  if (!key || !ids.length || ids.length>50 || !ids.every(videoId)) throw new Error('Official MV source not configured')
+  const payload = await youtubeRows('videos',{
+    part:'snippet,status,statistics',id:ids.join(','),
+    fields:'items(id,snippet(title,channelId,liveBroadcastContent),status(privacyStatus),statistics(viewCount))',
+  },key,fetcher)
+  return verifiedViews(ids,payload,now,partial,ids.every(id=>archiveMVIds.includes(id))||archiveMVIds.every(id=>ids.includes(id)))
+}
+
+export async function youtubeRows(method:'videos'|'search'|'playlistItems',params:Record<string,string>,key:string,fetcher:typeof fetch){
+  const url=new URL('https://www.googleapis.com/youtube/v3/'+method)
+  url.search=new URLSearchParams({...params,key}).toString()
+  const data=await pulseJson(await fetcher(url,{redirect:'error',signal:AbortSignal.timeout(method==='videos'?10500:4800)}),128000)
+  if(!object(data)||!Array.isArray(data.items)||data.items.length>50)throw Error('Invalid YouTube results')
+  return data.items as unknown[]
+}
+
+export function verifiedViews(ids:readonly string[],items:unknown[],now:Date,partial:boolean,onlyMV:boolean):Measurement<readonly VideoStat[]> {
+  if (partial ? items.length > ids.length : items.length !== ids.length) {
     throw new Error('Incomplete YouTube response')
   }
   const rows = new Map<string,VideoStat>()
-  for (const row of payload.items) {
+  for (const row of items) {
     if (!object(row) || !videoId(row.id) || !ids.includes(row.id) || rows.has(row.id)
-      || !object(row.snippet) || row.snippet.channelId !== officialChannel || !object(row.status)
+      || !object(row.snippet) || !officialUpload(row.id,row.snippet.channelId) || !object(row.status)
       || row.status.privacyStatus !== 'public' || !boundedText(row.snippet.title,180)
+      || row.snippet.liveBroadcastContent==='live' || row.snippet.liveBroadcastContent==='upcoming'
+      || (onlyMV&&!matchesMV(row.id,row.snippet.title))
       || !object(row.statistics) || typeof row.statistics.viewCount !== 'string'
       || !/^\d{1,16}$/.test(row.statistics.viewCount) || !Number.isSafeInteger(Number(row.statistics.viewCount))) {
       if(partial)continue
@@ -352,6 +456,16 @@ export async function fetchOfficialViews(
   }
   if(!rows.size)throw new Error('No verified MV readings')
   return {at:iso(now),until:iso(new Date(+now+72*3_600_000)),value:ids.filter(id=>rows.has(id)).map(id=>rows.get(id)!)}
+}
+
+export function retainMVTimes(fresh:Measurement<readonly VideoStat[]>,previous:Measurement<readonly VideoStat[]>|null,ids:readonly string[]){
+  const rows=new Map(fresh.value.map(v=>[v.id,v]))
+  if(previous&&previous.at<=fresh.at)for(const row of previous.value){
+    const at=row.at??previous.at
+    if(!rows.has(row.id)&&ids.includes(row.id)&&matchesMV(row.id,row.title)&&Date.parse(at)>Date.parse(fresh.at)-72*3600000)
+      rows.set(row.id,{id:row.id,title:row.title,views:row.views,at})
+  }
+  return {...fresh,value:ids.flatMap(id=>rows.get(id)??[]).slice(0,50)}
 }
 
 const knownUnits = new Set(['acid angel from asia','+(kr)ystal eyes','acid eyes'])
@@ -397,13 +511,250 @@ export function mergeCharts(previous: ChartSnapshot | null, incoming: readonly A
   const map = new Map(previous?.charts.map(row=>[row.region,row]) ?? [])
   for (const row of incoming) {
     const saved = map.get(row.region)
-    if (!saved || row.publishedAt>saved.publishedAt || row.publishedAt===saved.publishedAt
-      && (JSON.stringify(row.tracks)!==JSON.stringify(saved.tracks) || Date.parse(row.checkedAt)-Date.parse(saved.checkedAt)>=6*3_600_000)) {
+    if (!saved || row.publishedAt>saved.publishedAt || row.publishedAt===saved.publishedAt && row.checkedAt>saved.checkedAt) {
       map.set(row.region,row)
     }
   }
   const charts = [...map.values()].sort((left,right)=>left.region.localeCompare(right.region))
   return charts.length ? {schema:1,charts} as const : null
+}
+
+export type BroadcastItem = {
+  id?: string | { videoId?: string }
+  contentDetails?: { videoId?: string }
+  snippet?: { channelId: string; title: string; liveBroadcastContent?: string }
+  status?: { privacyStatus: string }
+  statistics?: { viewCount?: string }
+  liveStreamingDetails?: {
+    actualStartTime?: string
+    scheduledStartTime?: string
+    actualEndTime?: string
+    concurrentViewers?: string
+  }
+}
+
+export const viewInteger = (s?: string) => (s && /^\d+$/.test(s) && Number.isSafeInteger(+s) ? Number(s) : undefined)
+
+export function broadcast(row: BroadcastItem, now: number): PulseShow | undefined {
+  const { id, snippet: sn, liveStreamingDetails: d } = row
+  if (!d || !sn || !videoId(id) || !boundedText(sn.title, 180)) return
+  const viewers = viewInteger(d.concurrentViewers)
+  const state = d.actualEndTime
+    ? 'ended'
+    : sn.liveBroadcastContent === 'live' && d.actualStartTime
+      ? 'live'
+      : sn.liveBroadcastContent === 'upcoming' && d.scheduledStartTime
+        ? 'upcoming'
+        : null
+  if (!state) return
+  const time = Date.parse(
+    (state === 'ended' ? d.actualEndTime : state === 'upcoming' ? d.scheduledStartTime : d.actualStartTime)!,
+  )
+  if (
+    !Number.isFinite(time) ||
+    (state === 'ended' && (now - time > 6 * 3600000 || time > now + 60000)) ||
+    (state === 'live' && time > now + 60000) ||
+    (state === 'upcoming' && time < now - 3 * 3600000)
+  )
+    return
+  return { id, title: sn.title, time, state, ...(state === 'live' && viewers !== undefined ? { viewers } : {}) }
+}
+
+async function discover188(key:string,now:Date,fetcher:typeof fetch) {
+  const tasks:Promise<unknown[]>[]=[officialChannel,japanChannel].map(channel=>
+    youtubeRows('playlistItems',{playlistId:'UU'+channel.slice(2),part:'contentDetails',
+      fields:'items(contentDetails/videoId)',maxResults:channel===officialChannel?'10':'5'},key,fetcher))
+  // Scheduled streams need not appear among recent uploads.
+  if(now.getUTCHours()%2===0 && now.getUTCMinutes()===7)
+    for(const eventType of ['live','upcoming'])
+      tasks.push(youtubeRows('search',{channelId:officialChannel,part:'snippet',eventType,type:'video',
+        fields:'items(id/videoId)',maxResults:'6'},key,fetcher))
+  const candidates:string[]=[]
+  let available=false
+  for(const item of await Promise.allSettled(tasks)){
+    if(item.status!=='fulfilled')continue
+    for(const v of item.value){
+      if(!object(v))continue
+      const id=object(v.contentDetails)?v.contentDetails.videoId:object(v.id)?v.id.videoId:null
+      if(videoId(id)){candidates.push(id);available=true}
+    }
+  }
+  return {candidates,available}
+}
+
+function recentTrail(old:MinuteVideos|null,latest:MinuteVideos) {
+  const trail:NonNullable<MinuteVideos['trail']>=[]
+  if(!old)return trail
+  const before=new Map(old.value.map(x=>[x.id,x]))
+  const cutoff=Date.parse(latest.at)-70*60000
+  for(const v of latest.value){
+    const last=before.get(v.id)
+    if(!last)continue
+    const t=Date.parse(last.at??old.at),end=Date.parse(v.at??latest.at)
+    const points=(old.trail?.find(s=>s.id===v.id)?.points??[]).filter(p=>p[0]>cutoff&&p[0]<end)
+    // First real sample in each five-minute bucket, plus the preceding minute.
+    const kept=new Map<number,[number,number]>()
+    for(const pair of points){
+      const slot=Math.floor(pair[0]/300000)
+      if(!kept.has(slot))kept.set(slot,pair)
+    }
+    const rows=[...kept.values()]
+    if(t>cutoff&&t<end)rows.push([t,last.views])
+    if(rows.length)trail.push({id:v.id,points:rows.slice(-15)})
+  }
+  return trail
+}
+
+function fullVideo188(row:unknown,known:Set<string>){
+  if(!object(row)||!videoId(row.id))return false
+  if(known.has(row.id))return true
+  if(!object(row.contentDetails)||typeof row.contentDetails.duration!=='string')return false
+  const m=/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(row.contentDetails.duration)
+  return !!m&&Number(m[1]??0)*3600+Number(m[2]??0)*60+Number(m[3]??0)>=75
+}
+
+export async function collectMVMinute(
+  ids:string[],old:MinuteVideos|null,key:string,now:Date,fetcher:typeof fetch,
+):Promise<MinuteVideos>{
+  const discovery=await discover188(key,now,fetcher)
+  const earlier=old?.value.filter(r=>matchesMV(r.id,r.title)).map(x=>x.id)??[]
+  const known=new Set([...ids,...earlier])
+  const prior=old?.onAir?.shows.filter(x=>x.state!=='ended'||x.time>+now-21600000).map(x=>x.id)??[]
+  const videos=[...new Set([...known,...prior,...discovery.candidates])].slice(0,100)
+  const batches:string[][]=[videos.slice(0,50)]
+  if(videos.length>50)batches.push(videos.slice(50))
+  const replies=await Promise.allSettled(batches.map(batch=>youtubeRows('videos',{
+    id:batch.join(','),part:'snippet,status,statistics,liveStreamingDetails,contentDetails',
+    fields:'items(id,snippet(title,channelId,liveBroadcastContent),status(privacyStatus),statistics(viewCount),contentDetails(duration),liveStreamingDetails(actualStartTime,scheduledStartTime,actualEndTime,concurrentViewers))'
+  },key,fetcher)))
+  const publicRows=new Map<string,unknown>()
+  const shows:PulseShow[]=[]
+  const seen=new Set<string>()
+  for(const [i,result] of replies.entries()){
+    if(result.status!=='fulfilled')continue
+    for(const r of result.value){
+      if(!object(r)||!videoId(r.id)||!batches[i].includes(r.id)||publicRows.has(r.id)||!object(r.status)||
+        r.status.privacyStatus!=='public'||!object(r.snippet)||!officialUpload(r.id,r.snippet.channelId)||
+        !boundedText(r.snippet.title,180))continue
+      publicRows.set(r.id,r)
+      const show=broadcast(r as BroadcastItem,+now)
+      if(show)shows.push(show)
+    }
+  }
+  const eligible=videos.flatMap(id=>{
+    const row=publicRows.get(id)
+    if(!fullVideo188(row,known)||!object(row)||!object(row.snippet)||typeof row.snippet.title!=='string')return []
+    const title=row.snippet.title.normalize('NFKC').replace(/\s+/g,' ').trim().toLowerCase()
+    if(!archiveMVIds.includes(id)&&seen.has(title))return []
+    seen.add(title)
+    return [row]
+  })
+  const fresh=verifiedViews(videos,eligible,now,true,true)
+  const next=retainMVTimes(fresh,old,videos)
+  const order={live:0,upcoming:1,ended:2}
+  const onAir=shows.length||(discovery.available&&replies.every(r=>r.status==='fulfilled'))?
+    {at:+now,shows:shows.sort((a,b)=>order[a.state]-order[b.state]||a.time-b.time).slice(0,12)}:old?.onAir
+  return {...next,trail:recentTrail(old,next),...(onAir?{onAir}:{})}
+}
+
+type SocialApi=(route:string,method?:'GET'|'POST'|'PATCH',body?:unknown)=>Promise<Response>
+
+type SocialSetting=(name:string)=>string|undefined
+
+const social188='archive24_social188?id=eq.1'
+
+const account188='triplescosmos'
+
+function socialConfig(get:SocialSetting){
+  const owner=get('ARCHIVE_IG_USER_ID')?.trim(),token=get('ARCHIVE_IG_TOKEN')?.trim()
+  const version=get('ARCHIVE_IG_GRAPH_VERSION')?.trim()||'v27.0'
+  if(owner&&/^\d{5,32}$/.test(owner)&&token&&/^v\d{1,3}\.0$/.test(version))return {owner,token,version}
+}
+
+function socialAsset188(value:unknown){
+  if(typeof value!=='string'||value.length>2200)return
+  try{
+    const u=new URL(value)
+    if(u.protocol!=='https:'||u.username||u.password||u.port||u.hash||!/(?:^|\.)(?:cdninstagram\.com|fbcdn\.net)$/.test(u.hostname))return
+    if([...u.searchParams.keys()].some(k=>/^(?:access_token|token|appsecret_proof)$/i.test(k)))return
+    return u.href
+  }catch{return}
+}
+
+function socialFrame188(row:unknown){
+  if(!object(row)||!['IMAGE','VIDEO'].includes(String(row.media_type)))return
+  const original=socialAsset188(row.media_url),preview=socialAsset188(row.thumbnail_url)
+  if(!original&&!preview)return
+  return {kind:row.media_type==='VIDEO'?'video':'image',original,preview}
+}
+
+export function socialProjection188(raw:unknown,now:Date){
+  const account=object(raw)&&raw.business_discovery
+  if(!object(account)||account.username!==account188||!object(account.media)||!Array.isArray(account.media.data)||
+    !account.media.data.length||account.media.data.length>6)throw Error('Incomplete Instagram response')
+  const ids=new Set<string>()
+  const items=account.media.data.map((row:unknown)=>{
+    if(!object(row)||typeof row.permalink!=='string'||typeof row.timestamp!=='string')throw Error('Invalid post')
+    const u=new URL(row.permalink)
+    const link=/^\/(p|reel)\/([A-Za-z0-9_-]{5,28})\/?$/.exec(u.pathname)
+    const time=Date.parse(row.timestamp)
+    const kind=row.media_type==='VIDEO'?'video':row.media_type==='IMAGE'?'image':row.media_type==='CAROUSEL_ALBUM'?'carousel':null
+    if(!link||!kind||u.protocol!=='https:'||u.port||u.username||u.password||!['instagram.com','www.instagram.com'].includes(u.hostname)||
+      !Number.isFinite(time)||time>+now+60000||ids.has(link[2]))throw Error('Unverified public post')
+    ids.add(link[2])
+    const frames=kind==='carousel'&&object(row.children)&&Array.isArray(row.children.data)?row.children.data:[row]
+    if(!frames.length||frames.length>20)throw Error('Invalid carousel')
+    const assets=frames.map(socialFrame188).filter(Boolean)
+    return {id:link[2],permalink:'https://www.instagram.com/'+link[1]+'/'+link[2]+'/',
+      day:new Date(time+32400000).toISOString().slice(0,10),timestamp:new Date(time).toISOString(),
+      source:'meta',kind,caption:typeof row.caption==='string'?row.caption.slice(0,4000):'',
+      assets:assets.length===frames.length?assets:[]}
+  })
+  return {schema:1,account:account188,items,syncedAt:now.toISOString()}
+}
+
+function highUsage188(headers:Headers) {
+  for(const key of ['x-app-usage','x-business-use-case-usage']){
+    try{
+      const exceeds=(v:unknown,level=0):boolean=>level<4&&!!v&&typeof v==='object'&&
+        Object.entries(v).some(([k,n])=>['call_count','total_cputime','total_time'].includes(k)?
+          typeof n==='number'&&n>=80:exceeds(n,level+1))
+      if(exceeds(JSON.parse(headers.get(key)??'{}')))return true
+    }catch{}
+  }
+  return false
+}
+
+export async function updateSocial188(api:SocialApi,get:SocialSetting,now:Date,fetcher:typeof fetch){
+  const config=socialConfig(get)
+  if(!config)return
+  const state=await pulseJson(await api(social188+'&select=resume_ms'),2048)
+  if(!Array.isArray(state)||!object(state[0])||typeof state[0].resume_ms!=='number'||state[0].resume_ms>+now)return
+  const url=new URL('https://graph.facebook.com/'+config.version+'/'+config.owner)
+  url.searchParams.set('fields','business_discovery.username('+account188+'){username,media.limit(6){caption,media_type,media_url,permalink,timestamp,thumbnail_url,children.limit(20){media_type,media_url,thumbnail_url}}}')
+  let backoff=0
+  let payload:ReturnType<typeof socialProjection188>|undefined
+  try{
+    const r=await fetcher(url,{headers:{authorization:'Bearer '+config.token,accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(9500)})
+    if(r.status===429||highUsage188(r.headers))backoff=30*60000
+    const raw=await pulseJson(r,550000)
+    const next=socialProjection188(raw,now)
+    const serialized=JSON.stringify(next)
+    if(serialized.includes(config.token)||new TextEncoder().encode(serialized).length>380000)throw Error('Invalid projection')
+    payload=next
+  }catch{backoff=Math.max(backoff,5*60000)}
+  const change={resume_ms:backoff?+now+backoff:Math.floor(+now/60000)*60000+60000,...(payload?{payload}:{})}
+  const result=await pulseJson(await api(social188+'&resume_ms=eq.'+state[0].resume_ms+'&select=id','PATCH',change),1024)
+  if(!payload||!Array.isArray(result)||result.length!==1)throw Error('No new public snapshot')
+}
+
+export async function readSocial188(api:SocialApi,get:SocialSetting,now:Date){
+  if(!socialConfig(get))return null
+  const rows=await pulseJson(await api(social188+'&select=payload'),420000)
+  const data=Array.isArray(rows)&&object(rows[0])?rows[0].payload:null
+  if(!object(data)||data.schema!==1||data.account!==account188||!instant(data.syncedAt)||
+     Date.parse(data.syncedAt)>+now+60000||Date.parse(data.syncedAt)<+now-30*60000||!Array.isArray(data.items)||data.items.length>6)return null
+  return {schema:1,account:account188,items:data.items,syncedAt:data.syncedAt}
 }
 
 interface R2Object {
@@ -434,10 +785,6 @@ const keys = {
 } as const
 
 const jsonHeaders = {httpMetadata:{contentType:'application/json'}}
-
-function validVideos(value: unknown): value is Measurement<readonly VideoStat[]> {
-  return value !== null && validObservations({...emptyObservations,videos:value})
-}
 
 async function saved<T>(bucket: PulseBucket, key: string, valid: (value: unknown) => value is T) {
   const row = await bucket.get(key)
@@ -472,8 +819,14 @@ function projectActivity(value: ObjektActivity): ObjektActivity {
 
 async function updateVideos(env:Env, now: Date, fetcher: typeof fetch) {
   if (!env.YOUTUBE_KEY || !env.VIDEO_IDS) return
-  const views = await fetchOfficialViews(parseVideoIds(env.VIDEO_IDS),env.YOUTUBE_KEY,now,fetcher)
-  await commit(env.PULSE_STORE,keys.videos,validVideos,old=>old && old.at>views.at?old:views)
+  const ids=mvSelection(env.VIDEO_IDS)
+  const catalogue=archiveMVIds.every(id=>ids.includes(id))
+  const previous=await saved(env.PULSE_STORE,keys.videos,validMinuteVideos)
+  if(previous.value && previous.value.at>=now.toISOString())return
+  const views=catalogue
+    ?await collectMVMinute(ids,previous.value,env.YOUTUBE_KEY,now,fetcher)
+    :await fetchOfficialViews(ids,env.YOUTUBE_KEY,now,fetcher)
+  await commit(env.PULSE_STORE,keys.videos,validMinuteVideos,old=>old && old.at>views.at?old:views)
 }
 
 async function updateCharts(env:Env, now:Date, fetcher: typeof fetch) {
@@ -506,10 +859,9 @@ async function updateObjekt(env: Env, now: Date, fetcher: typeof fetch) {
 }
 
 export async function collectPulse(env: Env, now: Date, fetcher: typeof fetch = fetch) {
-  const minute = now.getUTCMinutes()
   const work: [source:string,job:Promise<void>][] = [['YouTube',updateVideos(env,now,fetcher)]]
-  if (minute%15===0) work.push(['Apple Music',updateCharts(env,now,fetcher)])
-  if (minute%5===0) work.push(['Objekt',updateObjekt(env,now,fetcher)])
+  work.push(['Apple Music',updateCharts(env,now,fetcher)])
+  if(env.OBJEKT_ACTIVITY_URL)work.push(['Objekt',updateObjekt(env,now,fetcher)])
   const results = await Promise.allSettled(work.map(([,job])=>job))
   results.forEach((result,index)=>{
     if (result.status==='rejected') console.warn(work[index][0]+' refresh failed; the last verified snapshot is retained')
@@ -518,7 +870,7 @@ export async function collectPulse(env: Env, now: Date, fetcher: typeof fetch = 
 
 export async function readPulse(env: Env, now: number): Promise<PulseSnapshot> {
   const [videos,charts,objekt] = await Promise.all([
-    saved(env.PULSE_STORE,keys.videos,validVideos),
+    saved(env.PULSE_STORE,keys.videos,validMinuteVideos),
     saved(env.PULSE_STORE,keys.charts,validCharts),
     saved(env.PULSE_STORE,keys.objekt,validObjektActivity),
   ])
@@ -541,7 +893,7 @@ const runtime = (globalThis as typeof globalThis & {Deno?:Runtime}).Deno
 
 const uuidPattern=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/
 
-const initialIds='eznv4iznl_w,uqJ6GDJSyfY,6q8UMVXhXsE'
+const initialIds=archiveMVIds.join(',')
 
 function projectApi(origin:string,setting:Setting,fetcher:typeof fetch):DataApi {
   let key:string|undefined
@@ -687,17 +1039,30 @@ export async function handleArchive(request:Request,setting:Setting,fetcher:type
     if (request.method==='POST') {
       const accepted=await pulseJson(await api('rpc/archive24_claim','POST',{ticket}),512)
       if (accepted!==true) return error(403)
-      await collectPulse(env,now,fetcher)
+      await Promise.all([
+        collectPulse(env,now,fetcher),
+        updateSocial188(api,setting,now,fetcher).catch(()=>console.warn('Instagram retained its previous snapshot')),
+      ])
       return error(204)
+    }
+    if(new URL(request.url).searchParams.get('view')==='instagram'){
+      const feed=await readSocial188(api,setting,now)
+      return feed?Response.json(feed,{headers}):error(204)
     }
     const snapshot=await readPulse(env,+now)
     const ids=env.VIDEO_IDS?.trim()
     let includeVideos=false
-    try { includeVideos=Boolean(env.YOUTUBE_KEY && ids && snapshot.videos?.value.map(row=>row.id).join(',')===parseVideoIds(ids).join(',')) }
+    try {
+      const selection=mvSelection(ids)
+      const catalogue=archiveMVIds.every(id=>selection.includes(id))
+      includeVideos=Boolean(env.YOUTUBE_KEY && snapshot.videos && (catalogue
+        ? snapshot.videos.value.every(row=>matchesMV(row.id,row.title))
+        : snapshot.videos.value.map(row=>row.id).join(',')===selection.join(',')))
+    }
     catch { includeVideos=false }
     const json=JSON.stringify({...snapshot,videos:includeVideos?snapshot.videos:null})
     if (new TextEncoder().encode(json).byteLength>pulseLimit) return error(503)
-    headers.set('cache-control','public, max-age=20')
+    headers.set('cache-control','no-store')
     headers.set('content-type','application/json; charset=utf-8')
     return new Response(json,{headers})
   } catch {return error(503)}

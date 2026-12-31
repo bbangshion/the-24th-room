@@ -53,7 +53,7 @@ function useReading({poll,k,direct}:Option){
    const ok=()=>active&&ctl===loading&&!ctl.signal.aborted
    update({busy:true,offline:false})
    try{
-    if(!direct&&(!sourceAt||data.failed||Date.now()-sourceAt>5*minute)){
+    if(!direct&&(!sourceAt||data.failed||Date.now()-sourceAt>2*minute)){
      sourceAt=Date.now()
      try{
       const payload=await pulseJson(await fetch(asset('data/gravity-live.json'),{signal:ctl.signal,credentials:'omit',cache:'no-cache'}),620000)
@@ -71,7 +71,7 @@ function useReading({poll,k,direct}:Option){
     clearTimeout(guard)
     if(active&&loading===ctl){
      loading=undefined;update({busy:false})
-     if(!data.tick?.complete&&Date.now()<k.end+2*day)schedule(minute*Math.min(5,Math.max(1,failures)))
+     if(!data.tick?.complete&&Date.now()<k.end+2*day)schedule(minute*Math.min(3,Math.max(1,failures)))
     }
    }
   }
@@ -119,7 +119,7 @@ function Trend({data}:{data:Snapshot181|Reading181}){
 function Panel({option,detail,now,items}:{option:Option;detail:boolean;now:number;items:Direct182[]}){
  const {row,k,poll,direct}=option,{state:s,retry}=useReading(option)
  const {tick,seed}=s,done=tick?.complete,started=now>=k.start,closed=now>=k.end
- const stale=!!(s.offline||s.failed||tick&&now-tick.at>5*minute&&!done)
+ const stale=!!(s.offline||s.failed||tick&&now-tick.at>2*minute&&!done)
  const latest=seed&&(!tick||!tick.complete&&seed.at>tick.at&&seed.votes>tick.votes)?seed:tick||seed,ranked=tick?.results&&rank181(tick.results)
  const visible=ranked?.reduce((n,r)=>n+r.amount,0)??0
  const [full,expand]=useState(false)

@@ -40,7 +40,7 @@ function Rank({rows,kind}:{rows:Market['periods'][number]['members'];kind:'membe
     {!rows.length&&<p>{t('이 구간에 집계된 기록이 없어요')}</p>}
   </div>
 }
-export default function MarketPanel(){
+export default function MarketPanel({origin}:{origin?:string}){
   const locale=useLocale()
   const [index,choose]=useState(0)
   const {value,error,busy,revision,refresh}=useMarket()
@@ -59,7 +59,7 @@ export default function MarketPanel(){
       <dl>{[[t('순증'),signed(period.totals.net)],[t('민팅'),fmt.format(period.totals.minted)],[t('스핀 투입'),fmt.format(period.totals.spun)],[t('전송'),fmt.format(period.totals.sent)],[t('시간당 이동'),fmt.format(period.perHour)]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       <p>{t('순증은 민팅에서 스핀 투입을 뺀 값이에요. 각 줄은 민팅 / 스핀과 순증 순이에요')}</p>
       <MemberGrid period={period}/>
-      <EditionRadar title={editionTitle} Trace={EditionTrace}/>
+      <EditionRadar origin={origin} through={market.through} title={editionTitle} Trace={EditionTrace}/>
       <div className="flow-grid"><Rank kind="member" rows={period.members}/><Rank kind="season" rows={period.seasons}/></div>
       <div className="sweep-title"><span className="eyebrow">Objekt Diary</span>
         <h4>{t('지난 24시간 동안 한 번에 여러 장이 움직인 기록')}</h4></div>

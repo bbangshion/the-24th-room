@@ -79,3 +79,62 @@ for (const mode of ['pages','supabase','outage'] as const) {
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
   })
 }
+
+test('18.8 · all 20 MVs advance together, stale rows stay dated and reconnect accepts a correction',async({page})=>{
+  const {archiveMVIds}=await import('../../src/data/pulseSources')
+  const root='https://abcdefghijklmnopqrst.supabase.co'
+  const manifest=JSON.parse(await readFile('public/data/archive-os/current.json','utf8'))
+  const headers={'access-control-allow-origin':'*'}
+  const now=Math.floor(Date.now()/60000)*60000
+  let n=0,calls=0
+  const escaped:string[]=[]
+  page.on('request',request=>{if(/googleapis\.com\/youtube|\/rest\/v1\//.test(request.url()))escaped.push(request.url())})
+  await page.route('**/data/archive-os/current.json',r=>r.fulfill({json:{...manifest,pulseBase:root,pagesLive:true}}))
+  await page.route('**/data/archive-os/pages-live.json*',r=>r.fulfill({status:503}))
+  await page.route('**/data/os/mv.json*',r=>r.fulfill({json:[]}))
+  await page.route('**/wav15-live/snapshot.json*',r=>r.fulfill({status:503,headers}))
+  await page.route(root+'/functions/v1/archive-pulse',r=>{
+    calls++
+    if(n===2)return r.fulfill({status:503,headers})
+    const time=now+n*60000
+    const value=archiveMVIds.map((id,i)=>({
+      id,title:id==='3TQd2ahq6oU'?'tripleS ‘Rising’ MV':'tripleS '+id+' Official MV',
+      views:1000000+i*1000+(n===3?-1:n===1&&i===1?0:n),
+      ...(n===0||n===1&&i===1?{at:new Date(now-60000).toISOString()}:{})
+    }))
+    const videos={at:new Date(time).toISOString(),until:new Date(time+7200000).toISOString(),value,
+      onAir:{at:time,shows:n===0?[{id:'abcde123456',title:'WAV stream',state:'live',time:time-600000,viewers:184}]:[]}}
+    return r.fulfill({headers,json:{schema:1,videos,charts:null,objekt:null}})
+  })
+  await page.clock.install({time:new Date(now+12000)})
+  await page.goto('/#/home/os/pulse?mv=3TQd2ahq6oU')
+  const panel=page.locator('.pacePanel')
+  const status=page.locator('.mvHealth188')
+  const rank=page.locator('.chartGrid .osList .osLine')
+  await expect(status).toContainText('20 / 20')
+  await expect(rank).toHaveCount(20)
+  await expect(panel.locator('.mvCount')).toHaveText('1,015,000')
+  await expect(page.locator('.v15Show')).toContainText('184명 시청 중')
+  await expect(panel.locator('.mvCounter')).toHaveAttribute('data-estimate','false')
+  const initial=calls
+  await page.clock.fastForward(8000)
+  expect(calls).toBe(initial)
+  n=1
+  await page.clock.fastForward(54000)
+  await expect(panel.locator('.mvCount')).toHaveText('1,015,001')
+  await expect(status).toContainText('19 / 20')
+  await expect(rank.filter({hasText:'지연'})).toHaveCount(1)
+  await expect(page.locator('.v15Show')).toHaveCount(0)
+  n=2
+  await page.clock.fastForward(60000)
+  await expect(panel.locator('.mvCount')).toHaveText('1,015,001')
+  n=3
+  await page.clock.fastForward(59000)
+  await page.evaluate(()=>window.dispatchEvent(new Event('online')))
+  await expect(panel.locator('.mvCount')).toHaveText('1,014,999')
+  await expect(status).toContainText('20 / 20')
+  await expect(page.locator('.osBig')).toHaveText('1,014,999')
+  await expect(rank.filter({hasText:'Rising'})).toContainText('1,014,999')
+  expect(escaped).toEqual([])
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1)
+})

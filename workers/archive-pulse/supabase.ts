@@ -1,8 +1,9 @@
+import {readSocial188,updateSocial188} from './instagram188.ts'
 import { collectPulse, readPulse } from './index.ts'
 import type { Env } from './index.ts'
 import { object, supabaseOrigin } from '../../src/data/archiveLive.ts'
 import { pulseLimit } from '../../src/data/archivePulse.ts'
-import { pulseJson, parseVideoIds } from '../../src/data/pulseSources.ts'
+import { pulseJson, mvSelection, archiveMVIds, matchesMV } from '../../src/data/pulseSources.ts'
 
 type Setting = (name: string)=>string|undefined
 type DataApi = (route:string,method?:'GET'|'POST'|'PATCH',body?:unknown)=>Promise<Response>
@@ -12,7 +13,7 @@ interface Runtime {
 }
 const runtime = (globalThis as typeof globalThis & {Deno?:Runtime}).Deno
 const uuidPattern=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/
-const initialIds='eznv4iznl_w,uqJ6GDJSyfY,6q8UMVXhXsE'
+const initialIds=archiveMVIds.join(',')
 
 function projectApi(origin:string,setting:Setting,fetcher:typeof fetch):DataApi {
   let key:string|undefined
@@ -158,17 +159,30 @@ export async function handleArchive(request:Request,setting:Setting,fetcher:type
     if (request.method==='POST') {
       const accepted=await pulseJson(await api('rpc/archive24_claim','POST',{ticket}),512)
       if (accepted!==true) return error(403)
-      await collectPulse(env,now,fetcher)
+      await Promise.all([
+        collectPulse(env,now,fetcher),
+        updateSocial188(api,setting,now,fetcher).catch(()=>console.warn('Instagram retained its previous snapshot')),
+      ])
       return error(204)
+    }
+    if(new URL(request.url).searchParams.get('view')==='instagram'){
+      const feed=await readSocial188(api,setting,now)
+      return feed?Response.json(feed,{headers}):error(204)
     }
     const snapshot=await readPulse(env,+now)
     const ids=env.VIDEO_IDS?.trim()
     let includeVideos=false
-    try { includeVideos=Boolean(env.YOUTUBE_KEY && ids && snapshot.videos?.value.map(row=>row.id).join(',')===parseVideoIds(ids).join(',')) }
+    try {
+      const selection=mvSelection(ids)
+      const catalogue=archiveMVIds.every(id=>selection.includes(id))
+      includeVideos=Boolean(env.YOUTUBE_KEY && snapshot.videos && (catalogue
+        ? snapshot.videos.value.every(row=>matchesMV(row.id,row.title))
+        : snapshot.videos.value.map(row=>row.id).join(',')===selection.join(',')))
+    }
     catch { includeVideos=false }
     const json=JSON.stringify({...snapshot,videos:includeVideos?snapshot.videos:null})
     if (new TextEncoder().encode(json).byteLength>pulseLimit) return error(503)
-    headers.set('cache-control','public, max-age=20')
+    headers.set('cache-control','no-store')
     headers.set('content-type','application/json; charset=utf-8')
     return new Response(json,{headers})
   } catch {return error(503)}

@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { collect } from './collect.ts'
 import { validBulletin } from '../../src/features/pulse15/metrics.ts'
-import { featuredMusicVideos } from '../../src/data/pulseSources.ts'
+import { archiveMVIds } from '../../src/data/pulseSources.ts'
 const [previousFile, nextFile] = process.argv.slice(2)
 const previous = JSON.parse(readFileSync(previousFile, 'utf8'))
 if (previous !== null && !validBulletin(previous)) throw Error('Invalid previous live snapshot')
@@ -21,7 +21,7 @@ async function youtube(method, args) {
 if (key) {
   const core = JSON.parse(readFileSync('src/data/core.json'))
   const ids = [
-    ...featuredMusicVideos.map((x) => x.id),
+    ...archiveMVIds,
     ...(previous?.music?.series ?? []).map((x) => x.id),
     ...core.releases.flatMap((r) => r.tracks.map((t) => t.video)),
   ]

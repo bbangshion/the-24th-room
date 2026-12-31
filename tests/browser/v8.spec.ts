@@ -138,7 +138,15 @@ test('Base • 7d, partial failure, BaseScan and a keyboard-driven edition chart
   await expect(market).toContainText('마지막 확인 기록')
   await expect(market.locator('dd').first()).toHaveText('+168')
   await page.goto('/#/objekt/catalog')
-  await page.locator('.objekt-card .media-hit').first().click()
+  // The arrivals strip sits above the grid. Wait for the catalogue to
+  // replace its fallback before targeting a card on touch WebKit.
+  await expect(page.getByTestId('objekt-arrivals')).toBeVisible()
+  const firstCard=page.locator('.objekt-card .media-hit').first()
+  await firstCard.scrollIntoViewIfNeeded()
+  await expect(firstCard).toBeInViewport()
+  if (info.project.use.hasTouch) await firstCard.tap()
+  else await firstCard.click()
+  await expect(page.getByRole('dialog')).toBeVisible()
   const chart=page.locator('.trace')
   await expect(chart.locator('output')).toContainText('+1')
   await chart.getByRole('slider').press('Home')

@@ -1,6 +1,7 @@
 import {useState,useEffect,useMemo} from 'react'
 import {useLiveArchive} from '../live/useLiveArchive'
-import {useArchivePulse} from '../live/useArchivePulse'
+import {archiveMVIds} from '../../data/pulseSources'
+import {recheckPulse,useArchivePulse} from '../live/useArchivePulse'
 import {useObjektMinute} from '../live/useObjektMinute'
 import {useFeed} from '../../data/DataSyncService'
 import {VideoModal} from '../../components/Cards'
@@ -10,18 +11,19 @@ import {memberNames,recordText} from '../../i18n/records'
 import {L,MemberSelect,link,num,empty} from './common'
 import type {MemberId,Video} from '../../data/model'
 import {Tape} from './Live'
-import {useMusic} from '../pulse15/feed'
+import {useMusic,useMinute} from '../pulse15/feed'
 import {Broadcasts,PacePanel} from '../pulse15/renders'
-import type {Entry} from '../pulse15/metrics'
+import {recentMV,type Entry} from '../pulse15/metrics'
 function Graph({points:all}:{points:Entry[]}){
  const [days,setDays]=useState(29)
  const points=all.filter(x=>Date.parse(x.at)>=Date.parse(all.at(-1)!.at)-days*86400000)
  const diff=points.at(-1)!.views-points[0].views
- const [pick,set]=useState<number>()
+ const [pick,set]=useState<string>()
  const values=points.map(v=>v.views)
  const high=Math.max(...values),low=Math.min(...values)
  const start=Date.parse(points[0].at),end=Date.parse(points.at(-1)!.at)
- const row=points[pick??points.length-1]??points.at(-1)!
+ const position=pick?points.findIndex(p=>p.at===pick):-1
+ const row=points[position]??points.at(-1)!
  const xy=(e:Entry)=>[12+566*(Date.parse(e.at)-start)/Math.max(1,end-start),155-(high===low?65:(e.views-low)*130/(high-low))]
  const [x,y]=xy(row)
  return <article className="osPanel">
@@ -34,7 +36,7 @@ function Graph({points:all}:{points:Entry[]}){
     <polyline points={points.map(e=>xy(e).join(',')).join(' ')} fill="none" stroke="currentColor" strokeWidth="3"/>
     <circle cx={x} cy={y} r="7" fill="currentColor"/>
     </svg>
-    <input type="range" min={0} max={points.length-1} aria-valuetext={kstTimestamp(row.at)+' '+num(row.views)} value={Math.min(pick??points.length-1,points.length-1)} onChange={e=>set(+e.target.value)} aria-label={L('관측 시각','Reading','観測時刻')}/>
+    <input type="range" min={0} max={points.length-1} aria-valuetext={kstTimestamp(row.at)+' '+num(row.views)} value={position===-1?points.length-1:position} onChange={e=>{const i=Number(e.target.value);set(i===points.length-1?undefined:points[i]?.at)}} aria-label={L('관측 시각','Reading','観測時刻')}/>
     <div className="osBetween"><small>{kstTimestamp(points[0].at)}</small><small>{kstTimestamp(points.at(-1)!.at)}</small></div></>:
    <p>{L('이 기간의 관측값이 한 건이에요','Only one reading in this window','この期間の観測は1回です')}</p>}
  </article>
@@ -48,6 +50,13 @@ function Charts({base,recorded}:{base?:string;recorded?:import('../../data/archi
  const fast=useArchivePulse(base)?.videos
  const {music,latest,speeds,groups}=useMusic(fast,recorded)
  const [query,search]=useState('')
+ const now=useMinute()
+ const [locked,setLocked]=useState(false)
+ useEffect(()=>{if(locked){const id=setTimeout(()=>setLocked(false),8000);return ()=>clearTimeout(id)}},[locked])
+ const expected=new Set([...archiveMVIds,...latest.map(x=>x.id)]).size
+ const hot=latest.filter(x=>recentMV(x.at,now)).length
+ const delayed=latest.length-hot
+ const missing=expected-latest.length
  const [selected,choose]=useState(()=>new URLSearchParams(location.hash.split('?')[1]).get('mv')||'')
  const [playing,play]=useState<Video>()
  const [index,advance]=useState(0)
@@ -61,9 +70,18 @@ function Charts({base,recorded}:{base?:string;recorded?:import('../../data/archi
  const prev=groups.get(ticker?.id)?.at(-2)
  const terms=query.normalize('NFKC').trim().toLowerCase().split(/\s+/)
  const visible=latest.filter(e=>terms.every(t=>(e.title+' '+recordText(e.title)).normalize('NFKC').toLowerCase().includes(t)))
- const picked=visible.find(x=>x.id===selected)??visible.find(x=>speeds.get(x.id)?.canEstimate&&speeds.get(x.id)!.until>Date.now())??visible.find(x=>(groups.get(x.id)?.length??0)>1)??visible[0]
+ const picked=visible.find(x=>x.id===selected)??visible.find(x=>recentMV(x.at,now))??visible[0]
  const films=useFeed('videos').value.items
  return <>
+ <section className="mvHealth188" aria-label={L('뮤비 조회수 갱신 상태','MV update status','MV更新状況')}>
+   <div>
+    <span className="v15Kicker">YouTube　/　MV</span>
+    <strong>{L('최근 2분 내 실측','Verified in the last 2 min','直近2分の実測')}　{hot} / {expected}</strong>
+    <small>{delayed>0&&L('갱신 지연 ','Delayed ','更新遅延 ')+delayed+'　'}{missing>0&&L('집계 대기 ','Pending ','確認中 ')+missing+'　'}
+      {L('조회수는 YouTube 집계에 따라 달라져요','Counts follow YouTube updates','再生数はYouTubeの集計に基づきます')}</small>
+   </div>
+   {base&&<button type="button" className="osBtn" disabled={locked} onClick={()=>{setLocked(true);recheckPulse(base)}}>{L('다시 확인','Refresh','再確認')}</button>}
+ </section>
  {picked&&<PacePanel stats={speeds.get(picked.id)!}/>}
  <Broadcasts music={music}/>
  {ticker&&<div className="osTicker"><button onClick={()=>{search('');choose(ticker.id)}}><b>MV {index%latest.length+1}</b><span>{recordText(ticker.title)}</span><strong>{num(ticker.views)}</strong>
@@ -72,7 +90,7 @@ function Charts({base,recorded}:{base?:string;recorded?:import('../../data/archi
  <p className="osHint">{L('조회수가 확인된 공식 MV만 누적 조회수순으로 표시해요 관측 시각은 곡마다 다를 수 있어요','Official MVs ranked by last observed view count Reading times may differ','確認済みの公式MVを累計再生数順に表示。観測時刻は曲ごとに異なります')}</p>
  {!!latest.length&&<div className="osBetween chartSearch"><input type="search" aria-label={L('뮤비 검색','Search MVs','MV検索')} placeholder={L('곡명으로 검색','Find a song','曲名で検索')} value={query} onChange={e=>search(e.target.value)}/><small role="status">{visible.length} / {latest.length}</small></div>}
  {picked?<div className="osDuo chartGrid"><div className="osList">
-  {visible.map(e=><button className="osLine" key={e.id} aria-pressed={picked===e} onClick={()=>choose(e.id)}><b>{latest.indexOf(e)+1}</b><span>{recordText(e.title)}<small>{kstTimestamp(e.at)}</small></span><strong>{num(e.views)}</strong></button>)}
+  {visible.map(e=><button className="osLine" key={e.id} aria-pressed={picked===e} onClick={()=>choose(e.id)}><b>{latest.indexOf(e)+1}</b><span>{recordText(e.title)}<small>{kstTimestamp(e.at)}{!recentMV(e.at,now)&&' · '+L('지연','Delayed','遅延')}</small></span><strong>{num(e.views)}</strong></button>)}
  </div><div><Graph key={picked.id} points={groups.get(picked.id)!}/>
  <button className="osBtn" onClick={()=>play(films.find(x=>x.id===picked.id)??{id:picked.id,title:picked.title,members:[],kind:'official',official:true})}>▶ YouTube</button><a className="osBtn" href={"#/home/haus/lounge?panel=tv&ch=1&video="+picked.id}>Haus TV로 보기</a></div></div>:
  <p>{latest.length?empty():L('확인된 조회수 없음','No available measurements','確認できる再生数がありません')}</p>}

@@ -1,16 +1,12 @@
-import { featuredMusicVideos, isOfficialMusicVideo } from '../../data/pulseSources.ts'
+import { validPulseShow as validShow } from '../../data/archivePulse.ts'
+import type { PulseShow } from '../../data/archivePulse.ts'
+import { matchesMV } from '../../data/pulseSources.ts'
 import { boundedText, object, count, videoId, instant } from '../../data/archiveLive.ts'
 
 export const minute = 60000,
   hour = 60 * minute
 export type Entry = { id: string; title: string; at: string; views: number }
-export type Show = {
-  id: string
-  title: string
-  state: 'live' | 'upcoming' | 'ended'
-  time: number
-  viewers?: number
-}
+export type Show = PulseShow
 export type Series = { id: string; title: string; points: [number, number][] }
 export type EditionRow = {
   key: string
@@ -26,20 +22,8 @@ export type Bulletin = {
   music?: { at: number; series: Series[]; shows: Show[]; searched: number }
   radar?: Radar
 }
-export const mvTitle = (id: string, title: string) =>
-  isOfficialMusicVideo(title.normalize('NFC')) || featuredMusicVideos.some((x) => x.id === id)
+export const mvTitle = matchesMV
 const validTitle = (t: unknown) => boundedText(t, 180)
-function validShow(x: unknown) {
-  return (
-    object(x) &&
-    videoId(x.id) &&
-    validTitle(x.title) &&
-    count(x.time) &&
-    x.time < 4102444800000 &&
-    (x.state === 'live' || x.state === 'upcoming' || x.state === 'ended') &&
-    (x.viewers === undefined || (count(x.viewers) && x.state === 'live'))
-  )
-}
 export function validBulletin(x: unknown, now = Date.now()): x is Bulletin {
   if (!object(x) || x.schema !== 1 || (!x.music && !x.radar)) return false
   if (x.music !== undefined) {
@@ -116,6 +100,7 @@ export function validBulletin(x: unknown, now = Date.now()): x is Bulletin {
   }
   return true
 }
+export const recentMV = (at:string,now:number) => Date.parse(at)<=now+60000 && now-Date.parse(at)<2*minute
 export function combine(rows: unknown[], now = Date.now()) {
   const map = new Map<string, Entry>()
   for (const r of rows) {
@@ -139,7 +124,7 @@ function around(points: Point[], t: number, margin: number) {
   }
   return result
 }
-export function pace(entries: Entry[], fastAt?: string) {
+export function pace(entries: Entry[], _fastAt?: string) {
   const last = entries.at(-1)!
   const end = Date.parse(last.at)
   const points = entries
@@ -162,9 +147,8 @@ export function pace(entries: Entry[], fastAt?: string) {
   // Compute the clock from actual readings only. A restatement or a flat recent window stops it.
   const recent = around(points, end - 10 * minute, 6 * minute)
   const flat = recent && recent.v === last.views
-  const freshFor = fastAt === last.at ? 3 * minute : 18 * minute
   const canEstimate = rate !== null && rate > 0 && !flat && span >= minute
-  const until = end + Math.min(span, freshFor)
+  const until = end + Math.min(span, 2 * minute)
   const eta =
     canEstimate && target && rate !== null ? end + Math.ceil(((goal - last.views) * hour) / rate) : null
   const achieved = milestone > 0 && points.some((p) => p.t >= end - 24 * hour && p.v < milestone)

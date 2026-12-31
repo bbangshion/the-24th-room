@@ -32,7 +32,7 @@ export async function pulseJson(response: Response, limit: number): Promise<unkn
 
 export function parseVideoIds(ids: string) {
   const rows = [...new Set(ids.split(',').map(value=>value.trim()))]
-  if (!rows.length || rows.length>12 || !rows.every(videoId)) throw new Error('Invalid official MV ID list')
+  if (!rows.length || rows.length>50 || !rows.every(videoId)) throw new Error('Invalid official MV ID list')
   return rows
 }
 
@@ -43,9 +43,34 @@ export const featuredMusicVideos=[
   {id:'6q8UMVXhXsE',title:'tripleS · Baby Flower'},
 ] as const
 
+// Canonical full videos. Keep regional uploads distinct and use the original
+// release ID for older titles ending in “MV” without the word “Official”.
+export const japanChannel = 'UCry8pBq7XHRFjsF6ykJpTrQ'
+export const regionalMVs = ['2EtFv4apgvo','m25wQkLg1jc','QYJROwbyeHQ']
+export const archiveMVIds:string[] = [
+  ...featuredMusicVideos.map(row=>row.id),
+  'vpXtzSpyV_8','With0YDpuWQ','LfS0-022cq8','TvmLPQ7iBLQ',
+  'pTycfmVzdl8','aKyt6Ahxwss','2tda_TCjz8w',
+  'PqKZctzEW1o','KMythzAnNK0','OvtoY0lfYJ8','xYXqVV4biGY',
+  'uE_T_t6s_Go','3TQd2ahq6oU','0cZ7o0Wn_dc',...regionalMVs,
+]
+export function officialUpload(id:string,channel:unknown) {
+  if (regionalMVs.includes(id)) return channel===japanChannel
+  return channel===officialChannel || (!archiveMVIds.includes(id)&&channel===japanChannel)
+}
+export function mvSelection(setting?:string) {
+  if (!setting?.trim()) return [...archiveMVIds]
+  const ids=parseVideoIds(setting)
+  // Upgrade old auto-selected leads, including the deployed dance/clip/Andless trio.
+  if(ids.some(id=>archiveMVIds.includes(id))){
+    const extra=ids.filter(id=>!['ouFe0tHgnss','WkptjgfQA40'].includes(id))
+    return [...new Set([...archiveMVIds,...extra])].slice(0,50)
+  }
+  return ids
+}
 export function releaseVideoIds(core: unknown) {
   if (!object(core) || !Array.isArray(core.releases)) throw new Error('Official release index is invalid')
-  return featuredMusicVideos.map(row=>row.id)
+  return [...archiveMVIds]
 }
 
 export function isOfficialMusicVideo(title:string) {
@@ -53,24 +78,40 @@ export function isOfficialMusicVideo(title:string) {
     && !/\b(?:teaser|shorts?|practice|reaction|behind|making|trailer|challenge|performance|preview|clip)\b|비하인드|티저|안무/i.test(title)
 }
 
+export function matchesMV(id:string,title:string) {
+  return isOfficialMusicVideo(title.normalize('NFC')) ||
+    archiveMVIds.includes(id) && /(?:^|\s)m\/?v\s*$/i.test(title)
+}
 export async function fetchOfficialViews(
   ids: readonly string[], key: string, now: Date, fetcher: typeof fetch = fetch, partial=false,
 ): Promise<Measurement<readonly VideoStat[]>> {
-  if (!key || !ids.length || ids.length>12 || !ids.every(videoId)) throw new Error('Official MV source not configured')
-  const url = new URL('https://www.googleapis.com/youtube/v3/videos')
-  url.searchParams.set('part','snippet,status,statistics')
-  url.searchParams.set('id',ids.join(','))
-  url.searchParams.set('key',key)
-  url.searchParams.set('fields','items(id,snippet(title,channelId),status(privacyStatus),statistics(viewCount))')
-  const payload = await pulseJson(await fetcher(url,{redirect:'error',signal:AbortSignal.timeout(12_000)}),96_000)
-  if (!object(payload) || !Array.isArray(payload.items) || (partial ? payload.items.length > ids.length : payload.items.length !== ids.length)) {
+  if (!key || !ids.length || ids.length>50 || !ids.every(videoId)) throw new Error('Official MV source not configured')
+  const payload = await youtubeRows('videos',{
+    part:'snippet,status,statistics',id:ids.join(','),
+    fields:'items(id,snippet(title,channelId,liveBroadcastContent),status(privacyStatus),statistics(viewCount))',
+  },key,fetcher)
+  return verifiedViews(ids,payload,now,partial,ids.every(id=>archiveMVIds.includes(id))||archiveMVIds.every(id=>ids.includes(id)))
+}
+
+export async function youtubeRows(method:'videos'|'search'|'playlistItems',params:Record<string,string>,key:string,fetcher:typeof fetch){
+  const url=new URL('https://www.googleapis.com/youtube/v3/'+method)
+  url.search=new URLSearchParams({...params,key}).toString()
+  const data=await pulseJson(await fetcher(url,{redirect:'error',signal:AbortSignal.timeout(method==='videos'?10500:4800)}),128000)
+  if(!object(data)||!Array.isArray(data.items)||data.items.length>50)throw Error('Invalid YouTube results')
+  return data.items as unknown[]
+}
+
+export function verifiedViews(ids:readonly string[],items:unknown[],now:Date,partial:boolean,onlyMV:boolean):Measurement<readonly VideoStat[]> {
+  if (partial ? items.length > ids.length : items.length !== ids.length) {
     throw new Error('Incomplete YouTube response')
   }
   const rows = new Map<string,VideoStat>()
-  for (const row of payload.items) {
+  for (const row of items) {
     if (!object(row) || !videoId(row.id) || !ids.includes(row.id) || rows.has(row.id)
-      || !object(row.snippet) || row.snippet.channelId !== officialChannel || !object(row.status)
+      || !object(row.snippet) || !officialUpload(row.id,row.snippet.channelId) || !object(row.status)
       || row.status.privacyStatus !== 'public' || !boundedText(row.snippet.title,180)
+      || row.snippet.liveBroadcastContent==='live' || row.snippet.liveBroadcastContent==='upcoming'
+      || (onlyMV&&!matchesMV(row.id,row.snippet.title))
       || !object(row.statistics) || typeof row.statistics.viewCount !== 'string'
       || !/^\d{1,16}$/.test(row.statistics.viewCount) || !Number.isSafeInteger(Number(row.statistics.viewCount))) {
       if(partial)continue
@@ -80,6 +121,16 @@ export async function fetchOfficialViews(
   }
   if(!rows.size)throw new Error('No verified MV readings')
   return {at:iso(now),until:iso(new Date(+now+72*3_600_000)),value:ids.filter(id=>rows.has(id)).map(id=>rows.get(id)!)}
+}
+
+export function retainMVTimes(fresh:Measurement<readonly VideoStat[]>,previous:Measurement<readonly VideoStat[]>|null,ids:readonly string[]){
+  const rows=new Map(fresh.value.map(v=>[v.id,v]))
+  if(previous&&previous.at<=fresh.at)for(const row of previous.value){
+    const at=row.at??previous.at
+    if(!rows.has(row.id)&&ids.includes(row.id)&&matchesMV(row.id,row.title)&&Date.parse(at)>Date.parse(fresh.at)-72*3600000)
+      rows.set(row.id,{id:row.id,title:row.title,views:row.views,at})
+  }
+  return {...fresh,value:ids.flatMap(id=>rows.get(id)??[]).slice(0,50)}
 }
 
 const knownUnits = new Set(['acid angel from asia','+(kr)ystal eyes','acid eyes'])
@@ -125,8 +176,7 @@ export function mergeCharts(previous: ChartSnapshot | null, incoming: readonly A
   const map = new Map(previous?.charts.map(row=>[row.region,row]) ?? [])
   for (const row of incoming) {
     const saved = map.get(row.region)
-    if (!saved || row.publishedAt>saved.publishedAt || row.publishedAt===saved.publishedAt
-      && (JSON.stringify(row.tracks)!==JSON.stringify(saved.tracks) || Date.parse(row.checkedAt)-Date.parse(saved.checkedAt)>=6*3_600_000)) {
+    if (!saved || row.publishedAt>saved.publishedAt || row.publishedAt===saved.publishedAt && row.checkedAt>saved.checkedAt) {
       map.set(row.region,row)
     }
   }

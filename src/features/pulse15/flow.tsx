@@ -1,11 +1,13 @@
-import { useState, type ComponentType } from 'react'
+import {supabaseOrigin} from '../../data/archiveLive'
+import {pulseJson} from '../../data/pulseSources'
+import { useEffect, useState, type ComponentType } from 'react'
 import { members } from '../../data/catalog'
 import { kstTimestamp } from '../../app/dates'
 import { href } from '../../app/routes'
 import { nameFor } from '../../i18n/records'
 import { getLocale } from '../../i18n/locale'
 import type { Market, Edition } from '../market/rolling'
-import { beginnings, hour, spikes, type EditionRow } from './metrics'
+import { beginnings, hour, spikes, validBulletin, type Radar, type EditionRow } from './metrics'
 import { useBulletin, useMinute } from './feed'
 import { lang as l } from './renders'
 
@@ -148,21 +150,52 @@ export function EditionNet({ data }: { data: Edition }) {
     </div>
   )
 }
+function useClosedMinutes(origin?:string,through?:number) {
+  const [current,set]=useState<{origin:string;data:Radar}>()
+  useEffect(()=>{
+    if(!supabaseOrigin(origin)||!through)return
+    const base=origin
+    let active:AbortController|undefined
+    function check(){
+      if(document.hidden||navigator.onLine===false){active?.abort();active=undefined;return}
+      if(active)return
+      const task=active=new AbortController()
+      const guard=setTimeout(()=>task.abort(),6500)
+      fetch(new URL('/functions/v1/objekt-sync?view=radar',base),{cache:'no-store',redirect:'error',credentials:'omit',signal:task.signal})
+        .then(r=>pulseJson(r,20000)).then(raw=>{
+          const msg:unknown={schema:1,radar:raw}
+          if(active!==task||task.signal.aborted||!validBulletin(msg)||!msg.radar)return
+          const data=msg.radar
+          set(old=>old?.origin===base&&old.data.through>=data.through?old:{origin:base,data})
+        }).catch(()=>{}).finally(()=>{clearTimeout(guard);if(active===task)active=undefined})
+    }
+    check()
+    document.addEventListener('visibilitychange',check)
+    window.addEventListener('online',check)
+    return ()=>{active?.abort();active=undefined;document.removeEventListener('visibilitychange',check);window.removeEventListener('online',check)}
+  },[origin,through])
+  return current?.origin===origin?current?.data:undefined
+}
 export function EditionRadar({
+  origin, through,
   title,
   Trace,
 }: {
+  origin?: string
+  through?: number
   title: (id: string) => string
   Trace: ComponentType<{ id: string }>
 }) {
-  const { radar } = useBulletin() ?? {}
+  const { radar:fallback } = useBulletin() ?? {}
+  const current=useClosedMinutes(origin,through)
+  const radar=current&&(!fallback||current.through>=fallback.through)?current:fallback
   const [mode, set] = useState<'sent' | 'minted'>('sent')
   const [chosen, select] = useState('')
   const now = useMinute()
   const mint = mode === 'minted'
   const rows = radar ? (mint ? beginnings(radar) : spikes(radar)) : []
   const partial = radar && radar.through - radar.since < (mint ? 168 : 24) * hour
-  const late = radar && now - radar.through > 20 * 60000
+  const late = radar && now - radar.through > 3 * 60000
   function stat(row: EditionRow) {
     if (mint) return l('민팅 ', 'Mints ', '発行 ') + n(row.minted)
     if (!row.prior) return l('직전 23시간 전송 없음', 'None in prior 23h', '直前23時間は転送なし')
