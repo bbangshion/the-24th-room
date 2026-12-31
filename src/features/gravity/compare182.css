@@ -1,0 +1,8 @@
+.gravity181 .compare182{min-width:0;grid-column:1/-1;border-top:1px solid var(--line);margin-top:14px}
+.compare182 summary{padding:13px 0;cursor:pointer;font-weight:550}
+.compare182 summary::marker,.compare182 .line181 b{color:var(--accent)}
+.compare182 svg{display:block;width:100%;height:clamp(88px,15vw,142px);margin:8px auto}
+.legend182{display:grid;gap:4px 14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr))}
+.legend182>div{display:flex;gap:3px 12px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;padding-top:9px;border-top:2px dashed var(--ink);font-size:12px;font-variant-numeric:tabular-nums}
+.legend182>div:first-child{border-top:2px solid var(--accent);color:var(--accent)}
+.legend182 small{flex-basis:100%}

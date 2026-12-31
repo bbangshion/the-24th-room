@@ -1,8 +1,9 @@
-import {useRef,useEffect,useState} from 'react'
+import {lazy,Suspense,useRef,useEffect,useState} from 'react'
 import {kstTimestamp} from '../../app/dates'
 import {L,num} from '../os/common'
 import {checkProof181,validHash,validOwner,type Account181,type Proof181} from './proof181'
 import './ledger181.css'
+const Wallet182=lazy(()=>import('./Wallet182'))
 const short=(v:string)=>v.slice(0,7)+'…'+v.slice(-5)
 
 export default function Check181({attach}:{attach?:(value:string)=>void}){
@@ -41,5 +42,6 @@ export default function Check181({attach}:{attach?:(value:string)=>void}){
    {attach&&<button type="button" onClick={()=>attach(value.hash)}>{L('기록에 해시 첨부','Attach transaction','取引を添付')}</button>}</div>
   </div>)}
   {value&&<small>Base #{num(value.block)}　{kstTimestamp(new Date(value.at).toISOString())}</small>}
+  {value&&'owner' in value&&<Suspense fallback={<progress/>}><Wallet182 key={value.owner+value.block} account={value}/></Suspense>}
  </div>
 }

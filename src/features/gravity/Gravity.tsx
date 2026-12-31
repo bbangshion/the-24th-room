@@ -102,7 +102,7 @@ export default function Gravity({ params, detail }: { params:URLSearchParams; de
   const reset = () => { setQ(''); setYear('all'); setMember('all'); setCategory('all') }
   return <section aria-label={t('Gravity 결과 아카이브')} className="competition">
     <SectionTitle tag="COSMO VOTING RECORDS" title="Gravity"/>
-    {!selected&&rows.length>0&&<Live181 rows={rows}/>}
+    {!selected&&<Live181 rows={rows} includeNew={category==='all'&&year==='all'&&member==='all'&&!q.trim()}/>}
     <Tabs label={t('Gravity 유형')} value={category} onChange={setCategory} choices={filters}/>
     <div className="filters competition-filters">
       <TextSearch label={t('Gravity 검색')} value={q} onChange={setQ} placeholder={t('투표 주제, 후보 또는 결과')}/>

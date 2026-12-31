@@ -21,6 +21,7 @@ import type { MemberId, Objekt as Item } from '../../data/model'
 import { searchText,recordIndex,sortedOptions } from '../../data/search'
 
 import '../trade/ledger181.css'
+const Planner182=lazy(()=>import('./Planner182'))
 const Progress181=lazy(()=>import('./Progress181'))
 const Drops181=lazy(()=>import('./Drops181'))
 const Check181=lazy(()=>import('../trade/Check181'))
@@ -39,6 +40,7 @@ import {restored,useReturn} from '../desktop/session'
 function Catalogue({mode,param}:{mode:string;param:URLSearchParams}) {
   const prev=restored<{q?:string;filters?:typeof neutral;season?:string[];member?:string[];classes?:string[];sort?:string;onlyNew?:boolean;page?:number}>('catalog',{})
   const [filters,refine]=useState(prev.filters||neutral)
+  const [goal,plan]=useState(false)
   const [drops,showDrops]=useState(false)
   const [stats,showStats]=useState(false),[address,showAddress]=useState(false)
   const controls=useRef<HTMLDetailsElement>(null)
@@ -109,6 +111,10 @@ function Catalogue({mode,param}:{mode:string;param:URLSearchParams}) {
     {mode==='owned'&&<details className="fold181" onToggle={e=>showDrops(e.currentTarget.open)}>
       <summary>{L('월별 COMO 예상 달력','Monthly COMO estimate','月別COMO予測カレンダー')}</summary>
       {drops&&<Suspense fallback={<progress/>}><Drops181 items={objekts}/></Suspense>}
+    </details>}
+    {mode!=='wish'&&<details className="fold181" onToggle={e=>plan(e.currentTarget.open)}>
+      <summary>{L('세트 완성 도우미','Complete a set','セット完成ガイド')}</summary>
+      {goal&&(feed.status==='fallback'?<FeedNote fallback/>:<Suspense fallback={<progress/>}><Planner182 items={objekts} open={setFocus}/></Suspense>)}
     </details>}
     {edition&&<Arrivals set={edition} active={onlyNew} toggle={()=>limitToNew(!onlyNew)}/>}
     <div className="filters objekt-filter"><TextSearch label={t('Objekt 검색')} value={q} onChange={setQ} placeholder={t('시즌, 멤버, 카드 번호')}/>

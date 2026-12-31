@@ -6,29 +6,42 @@ import {pulseJson} from '../../data/pulseSources'
 import {kstTimestamp} from '../../app/dates'
 import {recordText} from '../../i18n/records'
 import {L,num} from '../os/common'
-import {isSnapshot181,newer181,rank181,record181,round181,same181,slotMs,type Reading181,type Snapshot181,type Window181} from './tally181'
+import {labels181,isSnapshot181,newer181,rank181,record181,round181,same181,slotMs,type Reading181,type Snapshot181,type Window181} from './tally181'
 import {poll181} from './chain181'
 import {gravityAddress} from '../live/base181'
+import {Compare182,useDirect182} from './Compare182'
+import type {BaseReading,Direct182} from './direct182'
 import './gravity181.css'
 
-type Option={row:GravityRecord;poll:GravityPoll;k:Window181}
+type Option={row?:GravityRecord;poll:GravityPoll;k:Window181;direct?:Direct182}
 type Display={tick?:Reading181;last?:Reading181;seed?:Snapshot181;busy?:boolean;failed?:boolean;offline?:boolean}
 const format=(n?:number)=>n==null?'—':num(n)
 const timing=(at:number)=>kstTimestamp(new Date(at).toISOString())!.slice(5)
 const minute=60000,day=86400000
 const cache=new Map<number,Display>()
-function useReading({poll,k}:Option){
- const [state,show]=useState<Display>(()=>cache.get(k.id)||{})
+function useReading({poll,k,direct}:Option){
+ // Direct reads and legacy seeds never contribute to the same running total.
+ const key=direct?-k.id:k.id
+ const initial=()=>{
+  const old=cache.get(key)
+  const r=direct?.reading
+  if(r&&(!old?.tick||!same181(old.tick,k)||r.at>=old.tick.at&&newer181(r,old.tick))){
+   const names=r.results&&labels181(r.results.map(x=>x.name),poll.choices)
+   const tick={...r,results:r.results?.map((x,i)=>({...x,name:names![i]}))}
+   return {tick,last:tick}
+  }
+  return old?.tick&&same181(old.tick,k)?old:{}
+ }
+ const [state,show]=useState<Display>(initial)
  const [attempt,reload]=useState(0)
  useEffect(()=>{
   let active=true,loading:AbortController|undefined,timer=0,failures=0,sourceAt=0
-  const old=cache.get(k.id)
-  let data:Display=old?.tick&&same181(old.tick,k)?old:{}
+  let data:Display=initial()
   const update=(patch:Display)=>{
    if(!active)return
    data={...data,...patch}
    if(cache.size>12)cache.delete(cache.keys().next().value!)
-   cache.set(k.id,data);show(data)
+   cache.set(key,data);show(data)
   }
   const schedule=(ms:number)=>{clearTimeout(timer);timer=window.setTimeout(()=>void check(),ms)}
   async function check(){
@@ -39,7 +52,7 @@ function useReading({poll,k}:Option){
    const ok=()=>active&&ctl===loading&&!ctl.signal.aborted
    update({busy:true,offline:false})
    try{
-    if(!sourceAt||data.failed||Date.now()-sourceAt>5*minute){
+    if(!direct&&(!sourceAt||data.failed||Date.now()-sourceAt>5*minute)){
      sourceAt=Date.now()
      try{
       const payload=await pulseJson(await fetch(asset('data/gravity-live.json'),{signal:ctl.signal,credentials:'omit',cache:'no-cache'}),620000)
@@ -71,7 +84,7 @@ function useReading({poll,k}:Option){
   const events=['offline','online','pageshow','pagehide']
   events.forEach(name=>window.addEventListener(name,wake));document.addEventListener('visibilitychange',wake)
   return ()=>{active=false;clearTimeout(timer);loading?.abort();events.forEach(name=>window.removeEventListener(name,wake));document.removeEventListener('visibilitychange',wake)}
- },[attempt,k.id,k.start,k.end,poll])
+ },[attempt,k.id,k.start,k.end,poll,direct])
  return {state,retry:()=>reload(n=>n+1)}
 }
 
@@ -102,8 +115,8 @@ function Trend({data}:{data:Snapshot181|Reading181}){
   <div className="line181"><small>{fmt(i)} – {fmt(i+1).slice(-5)} KST</small><strong>{num(b.c)} COMO　·　{num(b.n)} {L('건','votes','件')}</strong></div>
  </div>
 }
-function Panel({option,detail,now}:{option:Option;detail:boolean;now:number}){
- const {row,k,poll}=option,{state:s,retry}=useReading(option)
+function Panel({option,detail,now,items}:{option:Option;detail:boolean;now:number;items:Direct182[]}){
+ const {row,k,poll,direct}=option,{state:s,retry}=useReading(option)
  const {tick,seed}=s,done=tick?.complete,started=now>=k.start,closed=now>=k.end
  const stale=!!(s.offline||s.failed||tick&&now-tick.at>5*minute&&!done)
  const latest=seed&&(!tick||!tick.complete&&seed.at>tick.at&&seed.votes>tick.votes)?seed:tick||seed,ranked=tick?.results&&rank181(tick.results)
@@ -117,7 +130,7 @@ function Panel({option,detail,now}:{option:Option;detail:boolean;now:number}){
   <div className="line181"><span className="tag181">GRAVITY　/　{status}</span>
    {started&&<button className="retry181" onClick={retry} disabled={!!s.busy||!!s.offline}>{s.busy?L('확인 중','Checking','確認中'):L('다시 확인','Refresh','再確認')} ↻</button>}
   </div>
-  <h3>{detail?recordText(poll.title):<a href={href('archive','gravity',{},row.id)}>{recordText(poll.title)} ↗</a>}</h3>
+  <h3>{detail||!row?recordText(poll.title):<a href={href('archive','gravity',{},row.id)}>{recordText(poll.title)} ↗</a>}</h3>
   <p>{timing(started?k.end:k.start)}　{!started?L('시작까지','Opens in','開始まで'):!closed?L('마감까지','Closes in','締切まで'):L('투표 마감','Poll closed','締切')}{!closed?' '+until:''}</p>
   {started&&<>
    <dl className="totals181">
@@ -141,31 +154,48 @@ function Panel({option,detail,now}:{option:Option;detail:boolean;now:number}){
    </div>:<p>{L('후보별 순위는 개표가 시작되면 공개돼요','Rankings appear when counting starts','候補別順位は開票開始後に表示されます')}</p>}
    {plot&&<><Trend data={plot}/>{plot!==latest&&<p>{L('추이 기준','Chart as of','グラフ基準')}　{timing(plot.at)}</p>}</>}
   </>}
+  {direct?.reading&&<Compare182 items={items} data={tick?.bars&&tick.como!=null?tick as BaseReading:direct.reading}/>}
   <div className="line181 links181">
-   <a href={poll.source} target="_blank" rel="noopener noreferrer">Apollo ↗</a>
+   {row&&<a href={poll.source} target="_blank" rel="noopener noreferrer">Apollo ↗</a>}
+   {direct&&<a href={'https://basescan.org/block/'+direct.created} target="_blank" rel="noopener noreferrer">{L('직접 집계 · 생성 블록','Direct tally · creation block','直接集計 · 作成ブロック')} ↗</a>}
    <a href={'https://basescan.org/address/'+gravityAddress+'#readProxyContract'} target="_blank" rel="noopener noreferrer">Base · {k.id} ↗</a>
    {tick&&<a href={'https://basescan.org/block/'+tick.block} target="_blank" rel="noopener noreferrer">#{num(tick.block)} ↗</a>}
   </div>
  </div>
 }
 
-export default function Live181({rows,detail=false}:{rows:GravityRecord[];detail?:boolean}){
+export default function Live181({rows,detail=false,includeNew=false}:{rows:GravityRecord[];detail?:boolean;includeNew?:boolean}){
+ const direct=useDirect182()
  const [choice,pick]=useState(0),[now,clock]=useState(Date.now)
  useEffect(()=>{
   const update=()=>{if(!document.hidden)clock(Date.now())}
   const id=setInterval(update,30000);document.addEventListener('visibilitychange',update)
   return ()=>{clearInterval(id);document.removeEventListener('visibilitychange',update)}
  },[])
- const options=useMemo(()=>rows.flatMap(row=>row.polls.flatMap(poll=>{
-  const k=round181(poll)
-  return k&&(detail||k.end>=now-9*day)&&k.start<now+2*day?[{row,k,poll}]:[]
- })).sort((a,b)=>b.k.start-a.k.start),[rows,detail,now])
+ const available=useMemo(()=>{
+  const known=new Set<string>()
+  const list:Option[]=rows.flatMap(row=>row.polls.flatMap(poll=>{
+   known.add(poll.id)
+   const k=round181(poll)
+   return k?[{row,k,poll,direct:direct.find(v=>same181(k,v))}]:[]
+  }))
+  if(includeNew)for(const item of direct){
+   const id='cosmo-poll-'+item.id
+   if(known.has(id))continue
+   const {start,end,title}=item
+   const poll={id,title,start:new Date(start).toISOString(),end:new Date(end).toISOString(),
+      choices:[],source:'https://basescan.org/block/'+item.created,totalComo:null}
+   list.push({poll,k:{id:item.id,start,end},direct:item})
+  }
+  return list.sort((a,b)=>b.k.start-a.k.start)
+ },[rows,direct,includeNew])
+ const options=available.filter(({k})=>(detail||k.end>=now-9*day)&&k.start<now+2*day)
  const current=options.find(o=>o.k.id===choice)||options.find(o=>o.k.start<=now&&o.k.end>now)||options[0]
  if(!current)return null
  return <section className="gravity181" aria-label={L('Gravity 투표 현황','Gravity voting','Gravity 投票状況')}>
   {options.length>1&&<select value={current.k.id} onChange={e=>pick(Number(e.target.value))} aria-label={L('집계 회차','Poll round','集計対象')}>
    {options.map(({k,poll})=><option key={k.id} value={k.id}>#{k.id}　{recordText(poll.title)}</option>)}
   </select>}
-  <Panel key={current.k.id} option={current} detail={detail} now={now}/>
+  <Panel key={current.direct?-current.k.id:current.k.id} option={current} detail={detail} now={now} items={direct}/>
  </section>
 }

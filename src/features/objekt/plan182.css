@@ -1,0 +1,13 @@
+.plan182 .goal182{display:block;width:100%;min-width:0;accent-color:var(--accent)}
+.plan182 progress.goal182{height:6px;margin:0 0 14px}
+.plan182 select{text-overflow:ellipsis}
+.plan182 .count182{gap:6px}
+.plan182 .count182 button{font-size:12px;padding-inline:8px}
+.plan182 .pool182{display:grid;margin:18px auto;gap:3px}
+.plan182 .pool182>strong{color:var(--accent);font-size:13px}
+.pool182>div{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-block:3px}
+.pool182 label{display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;font-size:13px;min-width:0}
+.ledger181 .pool182 input[type=checkbox]{flex:0 0 17px;width:17px;height:17px;min-height:17px;padding:0;accent-color:var(--accent)}
+.pool182 label:has(:checked){color:var(--accent)}
+.pool182 button{min-width:40px}
+@container (min-width:540px){.pool182{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px!important}.pool182>strong,.pool182>button{grid-column:1/-1}}
