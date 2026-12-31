@@ -20,7 +20,7 @@
 .edition-date{font:400 34px/1 var(--serif);color:var(--accent)}
 .home-feed-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 .home-feed-grid .image-frame{aspect-ratio:16/10}
-.home-feed-grid .photo-card .image-frame img{object-fit:cover;object-position:50% 24%}
+.home-feed-grid .photo-card .image-frame img{object-fit:contain;object-position:center}
 @media(max-width:700px){
   .home-content{padding-bottom:70px}
   .home-feed-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}

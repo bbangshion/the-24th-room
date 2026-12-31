@@ -13,8 +13,8 @@
 .hsJCover img {
   width: 35%;
   aspect-ratio: 0.69;
-  object-fit: cover;
-  object-position: 50% 30%;
+  object-fit: contain;
+  object-position: center;
   border: 4px solid #fffdf7;
   box-shadow: 0 3px 7px #3a1b1033;
   transform: rotate(-2deg);

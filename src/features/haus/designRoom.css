@@ -206,7 +206,7 @@
 .hs .hrPoster img {
   position: absolute;
   aspect-ratio: 0.724;
-  object-fit: cover;
+  object-fit: contain;
   padding: 4px;
   background: #fffaea;
   border: 4px solid;

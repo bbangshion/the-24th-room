@@ -1,5 +1,5 @@
 import type { Photo } from '../../data/model.ts'
-export type PhotoGroup='all'|'concept'|'editorial'|'behind'|'stage'|'social'|'fan'|'post'|'other'|'polaroid'|'blog'
+export type PhotoGroup='all'|'officialX'|'concept'|'editorial'|'behind'|'stage'|'social'|'fan'|'post'|'other'|'polaroid'|'blog'
 export function photoGroups(p:Photo):PhotoGroup[] {
   const isPost=/^https:\/\/(?:www\.)?(?:x|twitter)\.com\/[a-z0-9_]+\/status\/\d+/i.test(p.source)
   let group:PhotoGroup
@@ -11,6 +11,7 @@ export function photoGroups(p:Photo):PhotoGroup[] {
   }
   const groups:PhotoGroup[]=[group]
   if(isPost)groups.push('post')
+  if(isPost&&/^https:\/\/(?:www\.)?(?:x|twitter)\.com\/triplescosmos\/status\//i.test(p.source))groups.push('officialX')
   if(p.collection==='polaroid')groups.push('polaroid')
   if(p.origin==='official-blog')groups.push('blog')
   return groups

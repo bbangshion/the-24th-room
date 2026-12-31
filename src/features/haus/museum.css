@@ -48,7 +48,7 @@
 .hmPeople img,
 .hmPoster {
   width: 100%;
-  object-fit: cover;
+  object-fit: contain;
   aspect-ratio: 2.03;
   display: block;
 }
@@ -198,7 +198,7 @@
 .hmProfile img {
   width: 20%;
   aspect-ratio: 1;
-  object-fit: cover;
+  object-fit: contain;
   border-radius: 3px;
 }
 .hmProfile img {

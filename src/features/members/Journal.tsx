@@ -36,7 +36,14 @@ export default function Journal({member:m}:{member:Member}){
  const days=dayDistance(today,birthday)
  const options=[L('새 영상','Latest','新着'),L('안 본 영상','Unwatched','未視聴'),'SIGNAL',L('직캠','Fancams','チッケム'),L('생일 영상','Birthdays','誕生日')]
  const rows=clips.filter(v=>[true,!inHistory(v,watched),v.kind==='signal',v.kind==='fancam',/생일|誕生日|birthday|hbd/i.test(v.title)][which])
- const gallery=photos.filter(v=>v.members.length===1).slice(0,4)
+ const seen=new Set<string>()
+ const gallery=photos.filter(v=>{
+   if(v.members.length!==1||v.unavailable||v.sameAs||v.date&&v.date>today)return false
+   if(v.origin!=='official-x')return true
+   if(seen.has(v.source))return false
+   seen.add(v.source)
+   return true
+ }).slice(0,4)
  const picks=gallery.length?gallery:photos.slice(0,4)
  return <section className="journal40" data-member={id}>
  <header><div><small>{id}　/　MEMBER JOURNAL</small><h2>{memberName(m)}{L('의 기록',' journal','の記録')}</h2></div>

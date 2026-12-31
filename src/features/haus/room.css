@@ -12,7 +12,7 @@
 .hsStrip img {
   width: 70px;
   height: 92px;
-  object-fit: cover;
+  object-fit: contain;
 }
 .hsWall {
   margin: 14px 0;
@@ -43,7 +43,7 @@
 .hsFrame img {
   height: 100%;
   width: 100%;
-  object-fit: cover;
+  object-fit: contain;
   pointer-events: none;
 }
 .hs .hsFrame:first-child {

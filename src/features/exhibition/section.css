@@ -18,7 +18,7 @@
 .room-stage{width:100%;aspect-ratio:1.33;background:var(--room-ground,var(--panel-top));border:1px solid var(--line-strong);position:relative;overflow:hidden;isolation:isolate;touch-action:pan-y}
 .room-stage canvas{position:absolute;inset:0;width:100%;height:100%}
 .stage-picture{position:absolute;z-index:1;inset:11% 33% 10%;display:grid;place-items:stretch;pointer-events:none;transform:translate3d(var(--picture-x,0px),var(--picture-y,0px),0);box-shadow:0 10px 25px #0e0a0b80;border:1px solid #e9dcc37f}
-.stage-picture .image-frame img{object-fit:cover;object-position:center 26%}
+.stage-picture .image-frame img{object-fit:contain;object-position:center}
 .stage-handle{position:absolute;z-index:2;width:42px;height:42px;top:0;left:0;touch-action:none}
 .stage-handle span{display:block;margin:auto;width:20px;height:20px;border:1px solid #fff2cf;border-radius:50%;box-shadow:0 0 0 4px #3325277a;background:#fff2cf20}
 .stage-handle:hover span{background:#fff2cf66}
@@ -113,7 +113,7 @@
 .exhibition-index .plan-room small{line-height:1.45}
 .epCard{min-width:0}
 .epCard .photo-card{height:100%}
-.exhibition-room .room-gallery[data-portraits=true] .epCard[data-series="ANDLESS"] .image-frame img{object-fit:cover;object-position:50% 35%}
+.exhibition-room .room-gallery[data-portraits=true] .epCard[data-series="ANDLESS"] .image-frame img{object-fit:contain;object-position:center}
 .exhibition-room .photo-references{display:flex;gap:5px 16px;flex-wrap:wrap}
 .exhibition-room .photo-references a{min-height:42px;display:inline-flex;align-items:center}
 .exhibition-index .member-card .epCosmo{aspect-ratio:1942/3000}

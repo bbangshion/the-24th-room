@@ -47,7 +47,7 @@
 .album13>p{color:var(--muted);line-height:1.6;font-size:13px;margin:6px 0 14px}
 .albumShelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .albumShelf button{border:1px solid var(--line);background:var(--panel);border-radius:14px;display:flex;align-items:center;gap:14px;text-align:start;overflow:hidden;padding:10px;font:500 14px/1.55 var(--sans)}
-.albumShelf button img{object-fit:cover;object-position:center 33%;border-radius:8px;width:76px;aspect-ratio:1}
+.albumShelf button img{object-fit:contain;object-position:center;border-radius:8px;width:76px;aspect-ratio:1}
 .albumShelf button span{overflow-wrap:anywhere}
 .albumShelf button small{display:block;margin-bottom:5px;color:var(--accent)}
 @container(max-width:870px){.albumShelf{grid-template-columns:1fr}.albumShelf button img{width:62px}}

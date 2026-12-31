@@ -308,8 +308,8 @@
 .weIndex img,
 .wePrints img {
   aspect-ratio: 4/5;
-  object-fit: cover;
-  object-position: 50% 30%;
+  object-fit: contain;
+  object-position: center;
 }
 .weShelfList a {
   display: flex;
@@ -319,7 +319,7 @@
 .weShelfList img {
   width: 58px;
   aspect-ratio: 3/4;
-  object-fit: cover;
+  object-fit: contain;
 }
 .weShelfList small {
   display: block;

@@ -61,7 +61,7 @@
 .osLine:is([aria-pressed=true],:hover),.osLauncher a[aria-current]{color:var(--accent);background:var(--panel-top)}
 .osList{max-height:min(55vh,460px);overflow:auto;scrollbar-width:thin}
 .osThumbs,.osStamp{grid-template-columns:repeat(6,minmax(0,1fr))}
-.osThumbs img,.osStamp img,.osMatch img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:center 25%;border-radius:9px}
+.osThumbs img,.osStamp img,.osMatch img{width:100%;aspect-ratio:3/4;object-fit:contain;object-position:center;border-radius:9px}
 .osMatch img{aspect-ratio:1;object-fit:contain;background:var(--panel);margin-bottom:6px}
 .osStamp a,.osThumbs button{border:1px solid var(--line);padding:7px;border-radius:12px;display:grid;justify-items:center;gap:6px;font-size:13px;text-align:center}
 .osStamp img{width:68%;border-radius:50%;aspect-ratio:1}

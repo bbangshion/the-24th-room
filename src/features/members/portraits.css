@@ -8,7 +8,31 @@
 .portrait-attribution summary{cursor:pointer;padding-block:10px;min-height:40px}
 .portrait-attribution>div,.photo-references{display:flex;flex-wrap:wrap;gap:9px 18px;align-items:center}
 .portrait-attribution a,.photo-references a{display:inline-flex;align-items:center;min-height:40px;overflow-wrap:anywhere}
-.member-portraits .portrait-grid .image-frame{background:#0a0a0c}
+.member-portraits .portrait-grid .image-frame{aspect-ratio:3/4;background:var(--panel-top)}
+.member-portraits .portrait-grid .media-hit{flex-shrink:0}
+.member-portraits .portrait-grid .media-card{height:100%}
+.member-portraits .portrait-grid .mini-meta{font-variant-numeric:tabular-nums}
+.member-portraits .portrait-sources{border-color:var(--line);column-gap:clamp(12px,1.8vw,22px)}
+.member-portraits .portrait-sources span{font:inherit;font-size:.9em}
+.member-portraits .portrait-sources [aria-pressed=true] span{color:inherit}
+.member-portraits .x189-heading{display:grid;justify-items:start;gap:2px;line-height:1.4}
+.member-portraits .x189-heading strong{font-size:clamp(1.13rem,2.7vw,1.55rem);font-weight:600;letter-spacing:-.025em}
+.member-portraits .x189-heading a{display:inline-flex;align-items:center;min-height:27px;color:var(--muted);font-size:.8rem}
+.member-portraits .filters[data-social=true]{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;margin:0 0 18px}
+.member-portraits .filters[data-social=true] .field{display:flex;gap:8px;align-items:center;width:auto;max-width:100%}
+.member-portraits .filters[data-social=true] select{max-width:100%;width:auto}
+@media(max-width:540px){
+  .member-portraits .filters[data-social=true] .field{display:grid;gap:2px;justify-items:end}
+  .member-portraits .filters[data-social=true] select{min-width:0;font-size:.8rem;max-width:43vw}
+}
+@media(min-width:641px) and (max-width:930px){.member-portraits .portrait-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
+@media(max-width:640px){
+ .member-portraits .portrait-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .member-portraits .portrait-sources{display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;padding-bottom:4px;margin-bottom:12px}
+ .member-portraits .portrait-sources button{flex-shrink:0}
+ :root .member-portraits .portrait-grid .photo-card .media-info{padding:9px}
+ :root .member-portraits .portrait-grid .photo-card .x189-info{padding-bottom:4px}
+}
 .member-portraits .portrait-grid .image-frame img{object-fit:contain;object-position:center}
 .member-portraits .portrait-grid{scroll-margin-top:90px}
 .member-portraits .photo-card .mini-meta{overflow-wrap:anywhere;gap:4px;flex-wrap:wrap}

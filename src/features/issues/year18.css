@@ -38,7 +38,7 @@
 .hs .feature18 small{color:#725134;font-size:11px;letter-spacing:.1em}
 .hs .prints18,.hs .cast18{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(26%,110px),1fr));gap:8px}
 .hs .prints18 a{padding:0;max-width:190px;overflow:hidden;background:#181617}
-.hs .prints18 :is(.image-frame,img){display:block;aspect-ratio:3/4;width:100%;height:auto;object-fit:cover}
+.hs .prints18 :is(.image-frame,img){display:block;aspect-ratio:3/4;width:100%;height:auto;object-fit:contain}
 .hs .proof18{padding:24px 16px;margin:12px auto;max-width:270px;aspect-ratio:9/16}
 .hs .proof18 em{display:block;font:italic 36px/1.2 var(--serif);margin-bottom:28px}
 .hs .proof18>div{display:grid;grid-template-columns:repeat(3,1fr);font-size:11px;gap:13px 6px}

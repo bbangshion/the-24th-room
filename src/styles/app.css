@@ -141,7 +141,7 @@ input[type='checkbox'],input[type='range']{accent-color:var(--accent)}
 .pagination button{color:var(--ink)}
 
 .image-frame{display:grid;place-items:stretch;min-width:0;min-height:0;overflow:hidden;background:var(--panel);position:relative;isolation:isolate}
-.image-frame img{width:100%;height:100%;display:block;object-fit:cover}
+.image-frame img{width:100%;height:100%;min-width:0;min-height:0;display:block;object-fit:contain;object-position:center}
 .image-fallback{width:100%;height:100%;min-height:44px;display:grid;justify-content:center;align-content:center;justify-items:center;gap:9px;color:#fff4e7;background:#382d2a;background:linear-gradient(140deg,#201a1e,color-mix(in srgb,var(--image-accent) 53%,#282023));text-align:center;letter-spacing:.12em;text-transform:uppercase;font-size:.69rem;overflow:hidden}
 .image-fallback svg{opacity:.83}
 .activity-list{border-top:1px solid var(--line)}
@@ -170,7 +170,7 @@ input[type='checkbox'],input[type='range']{accent-color:var(--accent)}
 .objekt-card .image-frame{aspect-ratio:3/4;background:var(--panel-top)}
 .objekt-card .image-frame img{object-fit:contain}
 .media-hit img,.member-card img{transition:transform .24s ease}
-.media-hit:hover img,.member-card:hover img{transform:scale(1.027)}
+.objekt-card .media-hit:hover img{transform:scale(1.027)}
 .image-frame.video-thumbnail img{position:absolute;inset:0;object-fit:contain;transform:none}
 .media-hit:hover .video-thumbnail img{transform:none}
 .video-thumbnail[data-image-backdrop]::before{content:'';position:absolute;z-index:-1;inset:-18px;background:var(--image-backdrop) center / cover no-repeat;filter:blur(13px) brightness(.55)}
@@ -235,8 +235,21 @@ progress::-moz-progress-bar{background:var(--accent)}
 
 .member-card{border:1px solid var(--line);background:var(--panel);min-width:0;display:block}
 .member-card:hover{border-color:var(--line-strong)}
-.member-card .image-frame{aspect-ratio:4/5}
-.member-card img,.feature-archives img{object-position:50% 18%}
+.member-card .image-frame{aspect-ratio:583/900}
+.member-card img,.feature-archives img{object-position:center}
+:root :is(.member-card,.profile-print,.photos40,.photo-card,.photo-modal) .image-frame{padding:6px;background:var(--panel-top)}
+:root .media-card.photo-card .x189-info .mini-meta{flex-flow:row wrap;align-items:center;justify-content:space-between;font-variant-numeric:tabular-nums;gap:2px 6px}
+:root .media-card.photo-card .x189-info h3{margin:3px 0;display:block;overflow:visible;line-height:1.45}
+:root .media-card.photo-card .x189-info h3 button{min-height:30px;align-items:center}
+:root .media-card.photo-card .x189-info a{display:flex;align-items:center;min-height:34px;margin-top:auto;color:var(--accent);font-size:.79rem;font-weight:540;overflow-wrap:anywhere}
+:root .media-card.photo-card .x189-info a:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:560px){
+ :root .media-card.photo-card .x189-info a{font-size:clamp(.625rem,2.85vw,.76rem)}
+ :root .media-card.photo-card .x189-info h3{font-size:clamp(.73rem,3.3vw,.84rem)}
+ :root .media-card.photo-card .media-info.x189-info{padding:9px 9px 4px}
+ :root .photos40 .image-frame{padding:4px}
+ :root .photo-card .image-frame{padding:6px}
+}
 .member-card-info{display:grid;gap:3px;padding:10px;border-top:1px solid var(--line)}
 .member-card-info strong{font-weight:700;line-height:1.36;overflow-wrap:anywhere}
 .member-card-info>span:last-child{color:var(--muted);font-size:.74rem}

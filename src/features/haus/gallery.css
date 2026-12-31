@@ -42,7 +42,7 @@
 .hpTiles img {
   width: 100%;
   aspect-ratio: 1/1;
-  object-fit: cover;
+  object-fit: contain;
   border-radius: 2px;
   box-shadow: 0 4px 9px #16120777;
   transition: transform 0.2s;
@@ -369,7 +369,7 @@
   display: block;
   height: 44px;
   width: 40px;
-  object-fit: cover;
+  object-fit: contain;
   flex: none;
   text-align: center;
   font: italic 24px/44px var(--serif);
@@ -427,7 +427,7 @@
     0 0 0 8px #ad905d,
     3px 6px 13px #0007;
   aspect-ratio: 0.644;
-  object-fit: cover;
+  object-fit: contain;
 }
 .heRange {
   display: flex;

@@ -80,12 +80,12 @@ function History({member}:{member:Member}) {
 const MemberVideos=lazy(()=>import('./MemberVideos'))
 const PhotoAlbums=lazy(()=>import('./PhotoAlbums'))
 const MemberPosts=lazy(()=>import('./MemberPosts'))
-function Gallery({member,fan}:{member:Member;fan:boolean}) {
+function Gallery({member,fan,official}:{member:Member;fan:boolean;official:boolean}) {
   const [mode,setMode]=useState<'photos'|'videos'|'instagram'|'albums'>(fan?'videos':'photos')
   return <div className="member-tab-body">
     <Tabs label={t('갤러리 자료')} value={mode} onChange={setMode} choices={[['photos',t('사진')],['albums',t('공식 포토앨범')],['videos',t('영상')],['instagram',t('공식 인스타그램')]]}/>
     <Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}>
-      {mode==='albums'?<PhotoAlbums member={member}/>:mode==='photos'?<MemberPhotos member={member}/>:mode==='videos'?<MemberVideos member={member} fan={fan}/>:<MemberPosts member={member}/>}
+      {mode==='albums'?<PhotoAlbums member={member}/>:mode==='photos'?<MemberPhotos member={member} official={official}/>:mode==='videos'?<MemberVideos member={member} fan={fan}/>:<MemberPosts member={member}/>}
     </Suspense>
   </div>
 }
@@ -115,28 +115,28 @@ function MemberDna({member}:{member:Member}) {
   </div>
 }
 
-function MemberPage({member,tab,fan}:{member:Member;tab:string;fan:boolean}) {
+function MemberPage({member,tab,fan,official}:{member:Member;tab:string;fan:boolean;official:boolean}) {
   const wav=useWav()
   const starred=wav.favorites.includes(member.id)
   return <div className="wrap page member-detail" style={{"--signature":member.color} as React.CSSProperties}>
-    <div className="member-top"><a href={href('members')} className="text-link">{t('멤버 목록')}</a><Select label={t('멤버 변경')} value={member.id} onChange={id=>{window.location.hash=href('members',id,fan?{source:'fan'}:undefined,tab)}} choices={optionsForMembers()}/></div>
+    <div className="member-top"><a href={href('members')} className="text-link">{t('멤버 목록')}</a><Select label={t('멤버 변경')} value={member.id} onChange={id=>{window.location.hash=href('members',id,fan?{source:'fan'}:official?{source:'x'}:undefined,tab)}} choices={optionsForMembers()}/></div>
     <div className="member-masthead" style={{borderColor:member.room.accent}}>
       <div className="profile-print"><MemberPortrait member={member} high/><PortraitCredit member={member}/></div>
       <div className="member-identity"><Eyebrow>{member.id} {member.feature?.label || 'MEMBER ARCHIVE'}</Eyebrow><h1 tabIndex={-1}>{getLocale()==='ja'?member.ja:member.en}</h1><p>{memberFullName(member)}{getLocale()==='ko'&&<span>{member.ja}</span>}</p><div className="inline-actions">
         <button type="button" className="button outline" aria-pressed={starred} onClick={()=>toggleFavorite(member.id)}><Heart size={17} aria-hidden fill={starred?'currentColor':'none'}/>{starred?t('최애 등록됨'):t('최애 등록')}</button>
         <a href={href('exhibition',member.id)} className="button primary">{wording(member.room.title)}</a></div>
-        <div className="inline-actions"><TextLink href={href('home','os',{member:member.id},'desk')}>WAV OS</TextLink><TextLink href={href('members',member.id,{source:'fan'},'gallery')}>{t('팬 직캠')}</TextLink>
+        <div className="inline-actions"><TextLink href={href('home','os',{member:member.id},'desk')}>WAV OS</TextLink><TextLink href={href('members',member.id,{source:'x'},'gallery')}>{t('공식 X')}</TextLink><TextLink href={href('members',member.id,{source:'fan'},'gallery')}>{t('팬 직캠')}</TextLink>
         {member.feature && <TextLink href={member.feature.url} external>{t('기존 아카이브 원문')}</TextLink>}</div>
       </div>
     </div>
     <nav className="tabs route-tabs" aria-label={t('멤버 상세 페이지')}>{memberTabs.map(([id,label])=><a key={id} aria-current={id===tab?'page':undefined} href={href('members',member.id,undefined,id)}>{t(label)}</a>)}</nav>
-    {tab==='profile'?<><Journal member={member}/><Profile member={member}/></>:tab==='history'?<History member={member}/>:tab==='gallery'?<Gallery key={String(fan)} member={member} fan={fan}/>:tab==='objekt'?<MemberCollection member={member}/>:<MemberDna member={member}/>}
+    {tab==='profile'?<><Journal member={member}/><Profile member={member}/></>:tab==='history'?<History member={member}/>:tab==='gallery'?<Gallery key={official?'official':String(fan)} member={member} fan={fan} official={official}/>:tab==='objekt'?<MemberCollection member={member}/>:<MemberDna member={member}/>}
   </div>
 }
 export default function Members({route}:{route:IntranetRoute}) {
   const member=memberIndex.get(route.part?.toUpperCase() as MemberId)
   const tab=memberTabs.some(([id])=>id===route.detail)?route.detail!:'profile'
-  return member?<MemberPage key={member.id} member={member} tab={tab} fan={tab==='gallery'&&route.query.get('source')==='fan'}/>:<Directory/>
+  return member?<MemberPage key={member.id} member={member} tab={tab} official={tab==='gallery'&&route.query.get('source')==='x'} fan={tab==='gallery'&&route.query.get('source')==='fan'}/>:<Directory/>
 }
 
 addCaptions({

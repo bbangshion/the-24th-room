@@ -3,6 +3,7 @@ import {cacheWeekly} from './lib/weekly1641.mjs'
 import {monthly164} from './lib/monthly164.mjs'
 import {connectPrints,corroborate,audit162,cachePrints} from './lib/complete162.mjs'
 import {growMedia} from './lib/mediaGrowth.mjs'
+import {officialPhotos} from './lib/xPortraits189.mjs'
 import {mediaDiscovery} from './lib/mediaDiscovery.mjs'
 import {validRoster,blocked} from './lib/castRules.mjs'
 import {highlights186,offline186} from './lib/home186.mjs'
@@ -357,6 +358,7 @@ if (verifyOnly) {
   console.log('Chemi Explorer',applyExplorer(archive,videos,day,blog.posts,await creditsForSync(!fixture&&!pinned&&process.env.ARCHIVE_CHEMI_REFRESH!=='off')))
   console.log('Reviewed photos & credits',review(archive,videos,core,day))
   console.log('Media v16',growMedia(archive,videos,core,day,{oldPhotos:oldArchive.photos,fresh:additionalPictures}))
+  archive.photos=officialPhotos(archive.photos,core.members,day)
   const castReport=await refreshDescriptions(videos.items,core.members,day,{old:oldVideo.items,rss:descriptions,key:youtubeKey})
   const linked=connectPrints(archive.photos)
   if(!fixture)await cachePrints()

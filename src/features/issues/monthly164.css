@@ -32,7 +32,7 @@ body:has(dialog.mf164[open]){overflow:hidden}
 .mfMast span,.mfHeadline small{text-align:right;font:600 2.35cqw/1.6 var(--sans);letter-spacing:.15em;white-space:nowrap}
 .mf164 button.mfPhoto,.mfNote{display:grid;grid-template-rows:minmax(0,1fr);place-items:center;width:100%;height:70%;margin:3% 0 0;padding:0;min-height:0;border:0;border-radius:0;color:inherit;background:transparent;cursor:zoom-in}
 .mfPhoto img{width:100%;height:100%;object-fit:contain;min-height:0}
-.mfCover .mfPhoto img{object-fit:cover;object-position:50% 26%}
+.mfCover .mfPhoto img{object-fit:contain;object-position:center}
 .mfNote{white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;font:400 5cqw/1.7 var(--sans)}
 .mfAbsent{font-size:3.75cqw}
 .mfHeadline{height:9%;gap:5%;border-bottom:1px solid}
@@ -55,7 +55,7 @@ body:has(dialog.mf164[open]){overflow:hidden}
 .mf164 .mfCaption input{flex:1;min-width:105px;text-align:left;font-size:16px}
 .mfGrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(5px,1vw,10px)}
 .mf164 .mfGrid button{aspect-ratio:4/5;position:relative;overflow:hidden;width:100%;padding:0;border:0;display:block;background:#111}
-.mfGrid img{object-fit:cover;object-position:center 26%;width:100%;height:100%;display:block}
+.mfGrid img{object-fit:contain;object-position:center;width:100%;height:100%;display:block}
 .mfGrid b{position:absolute;bottom:0;left:0;color:#fff;font-size:.72rem;line-height:1.75;padding:0 7px;border-radius:0 6px 0 0;background:#171512db}
 .mfGrid [aria-pressed=true]{outline:3px solid #ffce83;outline-offset:2px}
 .mfCommands{margin:22px 0 16px}.mfEdit p{opacity:.85;font-size:.9rem;margin:0 0 10px}

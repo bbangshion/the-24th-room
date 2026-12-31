@@ -17,6 +17,7 @@ import photography from '../../data/photoSources.json'
 import './portraits.css'
 
 registerCopy({
+ '공식 X':['Official X','公式X'],
  '공식 포토앨범':['Official albums','公式フォトアルバム'],
  '공식 블로그 사진':['Official blog photos','公式ブログ写真'],
  '날짜 확인됨':['Dated only','日付あり'],
@@ -26,7 +27,7 @@ registerCopy({
 })
 type State = { id:MemberId, photos:Photo[] } | { id:MemberId, failed:true }
 const cached = new Map<MemberId, {time:number, rows:Photo[]}>()
-function Portraits({member,photos:catalogue,fallback=false}:{member:Member;photos:Photo[];fallback?:boolean}) {
+function Portraits({member,photos:catalogue,fallback=false,official}:{member:Member;photos:Photo[];fallback?:boolean;official:boolean}) {
   const today=useToday()
   const [dateMode,dates]=useState('all')
   const decode=useMemo(()=>(value:unknown)=>value&&typeof value==='object'&&'member' in value&&value.member===member.id?parseInstagram(value,2400):null,[member.id])
@@ -49,7 +50,7 @@ function Portraits({member,photos:catalogue,fallback=false}:{member:Member;photo
   },[catalogue,social,member.id])
   const photos=useMemo(()=>combined.filter(p=>!p.unavailable && (p.image||p.original||p.high)&&
     (p.date?p.date>=member.reveal&&p.date<=today:(!p.year||p.year>=member.reveal.slice(0,4)&&p.year<=today.slice(0,4)))),[combined,member.reveal,today])
-  const [group,changeGroup]=useState<PhotoGroup>('all')
+  const [group,changeGroup]=useState<PhotoGroup>(official?'officialX':'all')
   const [era,setEra]=useState('all')
   const [year,setYear]=useState('all')
   const [sort,setSort]=useState('newest')
@@ -90,7 +91,12 @@ function Portraits({member,photos:catalogue,fallback=false}:{member:Member;photo
     if(!!a.date!==!!b.date)return a.date?-1:1
     const x=a.date||a.year,y=b.date||b.year
     if(!x||!y)return x?-1:y?1:a.title.localeCompare(b.title,'en',{numeric:true})
-    return (sort==='oldest'?-1:1)*y.localeCompare(x) || a.title.localeCompare(b.title,'en',{numeric:true})
+    const direction=sort==='oldest'?-1:1
+    if(x!==y)return direction*y.localeCompare(x)
+    const officialA=a.origin==='official-x',officialB=b.origin==='official-x'
+    if(officialA!==officialB)return officialA?-1:1
+    if(officialA)return direction*b.source.localeCompare(a.source)||a.id.localeCompare(b.id)
+    return a.title.localeCompare(b.title,'en',{numeric:true})
   }),[photos,filters,group,era,year,scope,sort,dateMode])
   const distinct=useMemo(()=>{
     const present=new Set(items.map(p=>p.id))
@@ -98,28 +104,37 @@ function Portraits({member,photos:catalogue,fallback=false}:{member:Member;photo
   },[items])
   const pages=usePagination(distinct,[member.id,group,era,year,scope,sort,dateMode].join(':'),18)
   const handles:string[] = photography.sources[member.id as keyof typeof photography.sources] ?? []
-  const labels:Record<PhotoGroup,string>={all:t('전체'),concept:t('프로모션'),editorial:t('화보'),behind:t('비하인드'),stage:t('무대'),social:'SNS',polaroid:t('폴라로이드'),blog:t('공식 블로그 사진'),fan:t('팬 아카이브'),post:t('X 원문'),other:t('기타')}
+  const labels:Record<PhotoGroup,string>={all:t('전체'),officialX:t('공식 X'),concept:t('프로모션'),editorial:t('화보'),behind:t('비하인드'),stage:t('무대'),social:'SNS',polaroid:t('폴라로이드'),blog:t('공식 블로그 사진'),fan:t('팬 아카이브'),post:t('X 원문'),other:t('기타')}
   const reset=()=>{dates('all');setSort('newest');changeGroup('all');setScope('all');setYear('all');setEra('all')}
   return <section className="member-portraits" aria-label={t('{0} 사진',memberName(member))}>
-    {member.officialPost&&<p className="feed-note"><TextLink href={member.officialPost} external>LOVE&amp;POP pt.2 AndlessX</TextLink></p>}
+    {group!=='officialX'&&member.officialPost&&<p className="feed-note"><TextLink href={member.officialPost} external>LOVE&amp;POP pt.2 AndlessX</TextLink></p>}
     <div className="portrait-sources" role="group" aria-label={t('사진 유형')}>
       {(Object.keys(labels) as PhotoGroup[]).map(key=>{
         const count=key==='all'?filters.total:filters.groups.get(key)
-        return <button disabled={!count} type="button" key={key} aria-pressed={group===key} onClick={()=>changeGroup(key)}>{labels[key]} <span>{formatted(count||0)}</span></button>
+        if(!count)return null
+        return <button type="button" key={key} aria-pressed={group===key} onClick={()=>{
+          if(key==='officialX'){if(sort==='portraits')setSort('newest');setScope('all');dates('all');setYear('all');setEra('all')}
+          changeGroup(key)
+        }}>{labels[key]} <span>{formatted(count||0)}</span></button>
       })}
     </div>
-    <p className="feed-note">{member.reveal} — {today} {t('기록일 기준 · 날짜 미상은 마지막에 표시')}</p>
-    <div className="filters">
+    {group!=='officialX'&&<p className="feed-note">{member.reveal} — {today} {t('기록일 기준 · 날짜 미상은 마지막에 표시')}</p>}
+    <div className="filters" data-social={group==='officialX'}>
+      {group==='officialX'?<div className="x189-heading">
+        <strong>#{member.en}</strong>
+        <a href="https://x.com/triplescosmos" target="_blank" rel="noopener noreferrer">@triplescosmos</a>
+      </div>:<>
       <Select label={t('날짜 범위')} value={dateMode} onChange={dates} choices={[['all',t('전체')],['known',t('날짜 확인됨')],['unknown',t('날짜 미상')]]}/>
       <Select label={t('연도')} value={year} onChange={setYear} choices={[['all',t('전체')],...filters.years.map(v=>[v,v]as const)]}/>
       <Select label={t('활동기')} value={era} onChange={setEra} choices={[['all',t('전체')],...filters.eras]}/>
       <Select label={t('멤버 태그')} value={scope} onChange={setScope} choices={[['all',t('전체')],['solo',t('한 명')],['group',t('두 명 이상')]]}/>
-      <Select label={t('정렬')} value={sort} onChange={setSort} choices={[['portraits',t('개인 사진 먼저')],['newest',t('최신순')],['oldest',t('오래된 순')]]}/>
+      </>}
+      <Select label={t('정렬')} value={sort} onChange={setSort} choices={group==='officialX'?[['newest',t('최신순')],['oldest',t('오래된 순')]]:[['portraits',t('개인 사진 먼저')],['newest',t('최신순')],['oldest',t('오래된 순')]]}/>
     </div>
     <FeedNote fallback={fallback}/>
-    <div className="portrait-line"><p className="result-count" aria-live="polite">{formatted(distinct.length)}{t('점')}</p>
-      {(sort!=='newest'||dateMode!=='all'||group!=='all'||scope!=='all'||year!=='all'||era!=='all')&&<button type="button" className="text-link" onClick={reset}>{t('필터 초기화')}</button>}</div>
-    {!!handles.length&&<details className="portrait-attribution"><summary>{t('팬사이트 사진 더 보기')} X</summary>
+    {group!=='officialX'&&<div className="portrait-line"><p className="result-count" aria-live="polite">{formatted(distinct.length)}{t('점')}</p>
+      {(sort!=='newest'||dateMode!=='all'||group!=='all'||scope!=='all'||year!=='all'||era!=='all')&&<button type="button" className="text-link" onClick={reset}>{t('필터 초기화')}</button>}</div>}
+    {group!=='officialX'&&!!handles.length&&<details className="portrait-attribution"><summary>{t('팬사이트 사진 더 보기')} X</summary>
       <div>{handles.map(handle=><a key={handle} target="_blank" rel="noopener noreferrer" href={'https://x.com/'+handle+'/media'}>@{handle}</a>)}
       <Source183 url={photography.source} label={t('목록 출처')} group={member.id}/></div>
     </details>}
@@ -132,12 +147,12 @@ function Portraits({member,photos:catalogue,fallback=false}:{member:Member;photo
   </section>
 }
 
-function FullIndex({member}:{member:Member}) {
+function FullIndex({member,official}:{member:Member;official:boolean}) {
   const feed=useFeed('archive')
   const photos=useMemo(()=>feed.value.photos.filter(p=>p.members.includes(member.id)),[feed.value,member.id])
-  return <Portraits member={member} photos={photos} fallback={feed.status==='fallback'}/>
+  return <Portraits member={member} official={official} photos={photos} fallback={feed.status==='fallback'}/>
 }
-export function MemberPhotos({member}:{member:Member}){
+export function MemberPhotos({member,official=false}:{member:Member;official?:boolean}){
   const id=member.id
   const [state,set]=useState<State>()
   useEffect(()=>{
@@ -167,5 +182,5 @@ export function MemberPhotos({member}:{member:Member}){
     return ()=>{active=false;window.clearTimeout(timer);controller.abort()}
   },[id])
   if(state?.id!==id)return <p role="status" className="feed-note">{t('사진을 불러오는 중')}</p>
-  return 'failed' in state ? <FullIndex member={member}/> : <Portraits member={member} photos={state.photos}/>
+  return 'failed' in state ? <FullIndex member={member} official={official}/> : <Portraits member={member} official={official} photos={state.photos}/>
 }

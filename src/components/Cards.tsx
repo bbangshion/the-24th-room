@@ -48,12 +48,18 @@ export function PhotoCard({ photo, open:show }: {photo:Photo;open:()=>void}) {
   const open=()=>{if(!side(photo))show()}
   const first=memberIndex.get(photo.members[0])
   const thumb=photo.image
+  const [tag,position]=photo.title.split('　')
+  const official=photo.origin==='official-x'||/^https:\/\/(?:www\.)?(?:x|twitter)\.com\/triplescosmos\/status\/\d+/i.test(photo.source)
   const srcSet=thumb?.startsWith('https://static.wikia.nocookie.net/')&&thumb.includes('/scale-to-width-down/420?')?
     [240,420,720].map(w=>thumb.replace('/420?','/'+w+'?')+' '+w+'w').join(', '):undefined
   return <article className="media-card photo-card">
     <button type="button" className="media-hit" onClick={open} aria-label={t('{0} 열기',recordText(photo.title))}><LazyImage srcSet={srcSet} sizes="(max-width:640px) 44vw, (max-width:1000px) 32vw, 390px" src={photo.image} backup={photo.original} alt={recordText(photo.title)} accent={first?.room.accent} label={t('원문 보기')}/></button>
-    <div className="media-info"><div className="mini-meta">{recordText(photo.era) || (photo.reference?t('원문 아카이브'):t('PHOTO'))}<span>{photo.date&&(photo.dateBasis==='blog'||photo.origin==='official-blog'||photo.origin==='chemi-album')?t('게시일')+' ':''}{photo.date?<time>{dateText(photo.date)}</time>:photo.year?t('{0}년',photo.year):''}</span></div>
-      <h3><button type="button" onClick={open}><span>{recordText(photo.title)}</span></button></h3></div>
+    {official?<div className="media-info x189-info">
+      <div className="mini-meta"><time>{photo.date}</time>{position&&<span>{position}</span>}</div>
+      <h3><button type="button" onClick={open}>{recordText(tag)}</button></h3>
+      <External href={photo.source}>X　@triplescosmos</External>
+    </div>:<div className="media-info"><div className="mini-meta">{recordText(photo.era) || (photo.reference?t('원문 아카이브'):t('PHOTO'))}<span>{photo.date&&(photo.dateBasis==='blog'||photo.origin==='official-blog'||photo.origin==='chemi-album')?t('게시일')+' ':''}{photo.date?<time>{dateText(photo.date)}</time>:photo.year?t('{0}년',photo.year):''}</span></div>
+      <h3><button type="button" onClick={open}><span>{recordText(photo.title)}</span></button></h3></div>}
   </article>
 }
 const PhotoView=lazy(()=>import('../features/records/PhotoView'))

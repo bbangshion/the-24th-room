@@ -216,7 +216,7 @@
 .hsFace .hsCardPrint {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 .hsPack[data-step='4'] .hsFace {
   animation: hsFlip 0.46s cubic-bezier(0.16, 0.68, 0.18, 1);
