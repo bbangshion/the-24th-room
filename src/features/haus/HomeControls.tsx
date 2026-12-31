@@ -1,3 +1,4 @@
+import {MagnetTools} from './Daily176'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUp, ArrowDown } from 'lucide-react'
 import { members } from '../../data/catalog'
@@ -19,6 +20,7 @@ export function MagnetBoard({ open }: { open: (id: string) => void }) {
           </button>
         ))}
       </div>
+      <MagnetTools open={open}/>
       <details className="hsSwap">
         <summary>사진 바꾸기</summary>
         {ids.map((id, i) => (

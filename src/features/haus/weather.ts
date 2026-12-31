@@ -1,16 +1,15 @@
+import {seoulSun} from './solar176'
 import { useEffect, useState } from 'react'
 import { forecast,parseSky,type Sky } from './seoulSky'
 import { rainBed } from './foley'
 
 export const times = { auto: '서울 현재', dawn: '아침', day: '낮', dusk: '노을', night: '밤' }
 export type Light = Exclude<keyof typeof times, 'auto'>
-function seoulTime(): Light {
-  const hour = new Date(Date.now() + 9 * 3600000).getUTCHours()
-  return hour < 6 || hour >= 19 ? 'night' : hour < 9 ? 'dawn' : hour < 17 ? 'day' : 'dusk'
-}
+function seoulTime(){return seoulSun(Date.now())}
 // Manual scenes last for this visit only. Never override the calendar or daily claims.
 export function useWeather(sound: boolean, panel: string, room: string) {
-  const [clock, tick] = useState(seoulTime)
+  const [sunlight, tick] = useState(seoulTime)
+  const clock=sunlight.light
   const [mode, choose] = useState<keyof typeof times>('auto')
   const [manual,setManual]=useState(false)
   const [linked,toggle]=useState(()=>{try{return localStorage.getItem('wav16.weather')==='seoul'}catch{return false}})
@@ -51,7 +50,11 @@ export function useWeather(sound: boolean, panel: string, room: string) {
   const light = mode === 'auto' ? local : mode
   const day = light === 'dawn' || light === 'day'
   useEffect(() => {
-    const refresh = () => tick(seoulTime())
+    const refresh = () => {
+      if(document.hidden)return
+      const next=seoulTime()
+      tick(before=>before.minute===next.minute&&before.rise===next.rise&&before.set===next.set?before:next)
+    }
     const id = window.setInterval(refresh, 30000)
     document.addEventListener('visibilitychange', refresh)
     return () => {
@@ -69,5 +72,5 @@ export function useWeather(sound: boolean, panel: string, room: string) {
       rainBed(0)
     }
   }, [sound, panel, room, rain])
-  return { mode, choose, rain, setRain, light, day,linked,follow,sky,failed }
+  return { sunlight,mode, choose, rain, setRain, light, day,linked,follow,sky,failed }
 }

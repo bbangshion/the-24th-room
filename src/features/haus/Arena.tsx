@@ -1,3 +1,6 @@
+import {L,useLocal} from '../os/common'
+import {tones176,tone176,type Tone176} from './arenaSeats'
+import type {Sight} from './moments'
 import {pairAt} from '../issues/angles'
 import {Cameras} from '../issues/Cameras'
 import { wording } from '../../i18n/wording.js'
@@ -351,6 +354,10 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
       {pos && resume < 0 && <p>저장한 영상이 목록에 없어요 다른 무대를 골라주세요</p>}
     </>
   )
+  const [look,light]=useLocal<Tone176>('stageLook176','show')
+  const tone=tone176(look)
+  const [favorite,remember,failed]=useLocal<(Sight&{name:string;tone:Tone176;dim:boolean})|null>('sight176',null)
+  const savedSeat=seats.findIndex(s=>s.name===favorite?.name)
   const [dim, lower] = useState(last?.dim ?? false)
   const [mood, setMood] = useState(0),
     [free, walk] = useState(false)
@@ -370,6 +377,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
     ripple,
     pan: pan.current,
     day,
+    tone,
     dim,
     clarity,
     zoom,
@@ -448,6 +456,16 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
     walk(false)
     recenter((n) => n + 1)
     open('')
+  }
+  function restoreSeat(){
+    if(!favorite||savedSeat<0)return
+    const v=sight(favorite)
+    sit(savedSeat)
+    setZoom(Math.min(max,v.zoom))
+    pan.current={x:v.x,y:v.y}
+    lower(favorite.dim===true)
+    light(tone176(favorite.tone))
+    setLarge(v.cinema&&media)
   }
   function finishWalk() {
     enter(null)
@@ -591,6 +609,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
         className={
           'arScene' + (media ? ' active' : '') + (large && media ? ' cinema' : '') + (two ? ' flat' : '')
         }
+        data-tone={tone} data-seat={seat} data-zoom={zoom}
         ref={host}
         inert={!!sheet}
         aria-hidden={sheet ? true : undefined}
@@ -1014,6 +1033,19 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
               </>
             ) : sheet === 'seat' ? (
               <>
+                {!two&&<section className="sight176">
+                  <h3 className="arOptionTitle">{L('좌석 시야','Seat view','座席の視界')}　·　{wording(seats[seat].name)}</h3>
+                  <div className="arBar">
+                    {[.8,1,1.35].map((v,i)=><button key={v} aria-pressed={!free&&zoom===v} disabled={!ready||v>max} onClick={()=>{sit(seat);setZoom(v)}}>
+                      {[L('전체 무대','Wide','ステージ全体'),L('정면','Center','正面'),L('가까이','Close','近く')][i]}　{v}×
+                    </button>)}
+                  </div>
+                  <div className="arBar">
+                    <button disabled={free||!!trip||!ready} onClick={()=>remember({...sight({...pan.current,zoom,cinema:large}),name:seats[seat].name,tone,dim})}>{L('이 시야 저장','Save view','視界を保存')}</button>
+                    {favorite&&savedSeat>=0&&<button disabled={!ready} onClick={restoreSeat}>{L('불러오기','Restore','呼び出す')} · {wording(seats[savedSeat].name)}　{sight(favorite).zoom}×</button>}
+                  </div>
+                  <p role="status">{failed?L('이 기기에 저장할 수 없어요','Storage unavailable','端末に保存できません'):L('좌석에서 바라본 방향과 배율, 조명을 이 기기에 한 자리만 저장해요','One seat, angle, zoom and lighting preset on this device','この端末に座席と向き、倍率、照明を1つ保存できます')}</p>
+                </section>}
                 {!media && !two && (
                   <div className="arWalkList">
                     <strong>걷기 시작 위치</strong>
@@ -1131,6 +1163,14 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
                 </div>
                 {!two && (
                   <>
+                    <h3 className="arOptionTitle">{L('무대 조명','Stage lights','ステージ照明')}</h3>
+                    <div className="arBar lights176">
+                      {tones176.map((t,i)=><button key={t} onClick={()=>light(t)} aria-pressed={tone===t}>
+                        <i aria-hidden style={{background:['#768fde','#ffab63','#b090ff','#91b5df'][i]}}/>
+                        {[L('공연 연출','Show','公演'),L('노을빛','Amber','夕焼け'),L('보랏빛','Violet','紫'),L('고요하게','Calm','穏やか')][i]}
+                      </button>)}
+                    </div>
+                    <p>{L('고요하게를 선택하면 가상 조명 번쩍임과 객석 움직임이 줄어들어요  원본 영상은 그대로 재생돼요','Calm reduces simulated flashes and crowd movement  The original video is unchanged','穏やかで仮想照明の点滅と客席の動きを抑えます  動画はそのまま再生します')}</p>
                     <h3 className="arOptionTitle">공연장 화질</h3>
                     <div className="arBar">
                       {(['ultra', 'auto', 'eco'] as const).map((x, i) => (

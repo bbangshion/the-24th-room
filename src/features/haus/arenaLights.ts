@@ -65,7 +65,7 @@ const planeVertex = `
 `
 const lightFragment = `
  varying vec2 coord;
- uniform float base, live, flash, time, beat, energy;
+ uniform float base, live, flash, time, beat, energy, wash;
  uniform vec3 hue;
  uniform sampler2D card;
  uniform float wing;
@@ -78,6 +78,7 @@ const lightFragment = `
   float fold=pow(.5+.5*cos(33.*strand+time*.48),3.);
   vec3 blue=mix(vec3(.005,.026,.32),vec3(.0,.19,1.),smoothstep(-.25,.7,-p.x+.43*p.y+cloud*.27));
   blue+=vec3(.005,.28,.63)*smoothstep(.27,.65,r)*(cloud*.7+fold*.35);
+  blue=mix(blue,hue*(.32+.61*cloud+.19*fold),wash);
   float logo=texture2D(card,coord).a;
   vec3 c=mix(blue,vec3(1.),logo)*base;
   if (wing>.5) {
@@ -99,6 +100,7 @@ export function arenaLights(scene: T.Scene, localVideo: () => HTMLVideoElement |
   const hue = new T.Color(0.025, 0.21, 1)
   const uniforms = {
     base: { value: 1 },
+    wash: {value:0},
     live: { value: 0 },
     flash: { value: 0 },
     time: { value: 0 },
@@ -222,6 +224,8 @@ export function arenaLights(scene: T.Scene, localVideo: () => HTMLVideoElement |
     return m
   })
   quad.dispose()
+  const tints={amber:new T.Color('#ffab63'),violet:new T.Color('#b090ff'),calm:new T.Color('#91b5df')}
+  const ambient=new T.Color()
   const target = new T.Color(),
     sample = document.createElement('canvas')
   sample.width = 8
@@ -302,8 +306,13 @@ export function arenaLights(scene: T.Scene, localVideo: () => HTMLVideoElement |
       level = o.playing ? 0.78 + 0.14 * Math.sin(t * 1.06) + 0.08 * c.pulse : 0.48
     }
     const f = reduced ? 1 : 1 - Math.exp(-dt * 7.1)
-    hue.lerp(target, f)
-    uniforms.energy.value += (level - uniforms.energy.value) * f
+    const tone=o.tone||'show'
+    uniforms.wash.value=tone==='show'?0:.86
+    ambient.copy(target)
+    if(tone!=='show')ambient.lerp(tints[tone],tone==='calm'?1:.81)
+    hue.lerp(ambient, f)
+    const energy=tone==='calm'?.56:level
+    uniforms.energy.value += (energy - uniforms.energy.value) * f
     uniforms.base.value = c.wait
     uniforms.flash.value = c.rise
     uniforms.live.value = c.ignite

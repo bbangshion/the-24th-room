@@ -1,3 +1,4 @@
+import {Deck} from './Daily176'
 import {uniquePhotos} from './Selection17'
 import {useMemo,useState} from 'react'
 import type {Annex} from './annex17'
@@ -111,6 +112,6 @@ function Private({play}:{play:(t:Tune)=>void}){
  <div className="queue17">{rows.slice(0,cap).map(v=><button key={v.id} aria-pressed={selected===v.id} onClick={e=>{select(v.id);e.currentTarget.closest('.hsSheet')?.scrollTo(0,0)}}>▶　{recordText(v.title)}</button>)}</div>
  {rows.length>cap&&<button onClick={()=>more(cap+20)}>{L('더 보기','Show more','もっと見る')}</button>}</>
 }
-export default function AnnexPanel({room,open,play}:{room:Annex;open:Open;play:(t:Tune)=>void}){
- return room==='vinyl'?<Music open={open}/>:room==='atelier'?<Prints open={open}/>:room==='storage'?<Store open={open}/>:<Private play={play}/>
+export default function AnnexPanel({room,open,play,vinyl,selectVinyl}:{vinyl:string;selectVinyl:(v:string)=>void;room:Annex;open:Open;play:(t:Tune)=>void}){
+ return room==='vinyl'?<><Deck open={open} selected={vinyl} choose={selectVinyl}/><Music open={open}/></>:room==='atelier'?<Prints open={open}/>:room==='storage'?<Store open={open}/>:<Private play={play}/>
 }

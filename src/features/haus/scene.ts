@@ -1,3 +1,5 @@
+import { fitPhoto, type PhotoSettings } from './camera176'
+import {makePodong,type Companion} from './podong176'
 import {cadence,FrameClock,intervalForStreet,deviceHints,type Rate} from './power173'
 import { glass as tvGlass, tvFrame, alignTV } from './tvFrame'
 import { deskView } from './roomLayout167'
@@ -11,13 +13,17 @@ import { decorate } from './interior'
 import { Surfaces } from './surfaces'
 import { bounds, damp, ease, input, limit, walkSpeed, type Point } from './motion'
 import {locator17} from './locator17'
-import { Quality,type Level17 } from './quality'
+import { Quality,cpuRatio,softwareRasterizer,type Level17 } from './quality'
 import { sound, rainDistance } from './foley'
 export type SceneData = {
   rate?:Rate
   level?:Level17
   map17?:boolean
   bear?:boolean
+  podong?:Companion
+  waitingElsewhere?:boolean
+  pat?:number
+  lookAtBear?:number
   selection17?:(string|undefined)[]
   bindings?: number
   postal?:{recipient:import('../../data/model').MemberId;spines:string[];received:boolean}
@@ -26,6 +32,8 @@ export type SceneData = {
   sample?: 'front' | 'bed' | 'poster' | 'desk'
   magnets: import('../../data/model').MemberId[]
   coffee: string
+  blend?:number
+  vinyl?:string
   theme?: import('./MemberSuite').MemberTheme
   snapshot: import('./Capture').Snapshot
   effects: {
@@ -58,7 +66,7 @@ export type Engine = {
   checkpoint:()=>RoomView
   interact:()=>void
   freeLook:()=>Promise<boolean>
-  inspect: (part?: 'desk') => void
+  inspect: (part?: 'desk'|'signature'|'origin') => void
   wall: (side: SceneData['face']) => void
   sync: (data: SceneData) => void
   dispose: () => void
@@ -110,11 +118,12 @@ export function mount(
   canvas.height = Math.max(1, Math.floor(host.clientHeight * initialRatio))
   const renderer = new T.WebGLRenderer({
     canvas,
-    antialias: !mobile || (!limited && initial.high && (devicePixelRatio || 1) < 2.6),
+    antialias: initial.high && (!mobile || (!limited && (devicePixelRatio || 1) < 2.6)),
     alpha: false,
     stencil: false,
     powerPreference: mobile||!initial.high?'low-power':'high-performance',
   })
+  const software=softwareRasterizer(renderer.getContext())
   const stats = document.createElement('output')
   stats.className = 'hsStats'
   stats.hidden = true
@@ -142,7 +151,7 @@ export function mount(
     ray = new T.Raycaster(),
     at = new T.Vector3()
   const memory=(navigator as Navigator & {deviceMemory?:number}).deviceMemory
-  const dense=initial.high && !limited && renderer.capabilities.maxTextureSize>=2048 && (!memory||memory>=4)
+  const dense=initial.high && (!software||initial.level==='ultra') && !limited && renderer.capabilities.maxTextureSize>=2048 && (!memory||memory>=4)
   const finishes = new Surfaces(initial.day, redraw,dense?1.5:1,Math.min(initial.high&&!limited?8:2,renderer.capabilities.getMaxAnisotropy()||1))
   const seat: Pose = { x: 0, y: tvGlass.y, z: 1.048, yaw: 0, pitch: 0, fov: 60 }
   const pose: Pose = { x: 0, y: eyeHeight, z: 0, yaw: 0, pitch: 0, fov: 65 }
@@ -150,6 +159,13 @@ export function mount(
     pending = initial,
     world: ReturnType<typeof decorate> | undefined,
     collision: ReturnType<typeof bounds>
+  let companion:ReturnType<typeof makePodong>|undefined
+  let lastPat=initial.pat,looked=initial.lookAtBear,previousKey=''
+  function dropCompanion(){
+    companion?.dispose()
+    companion=undefined
+    delete host.dataset.companion
+  }
   let travel = 0,
     leaving = false,
     entering = false,
@@ -250,6 +266,7 @@ export function mount(
         id = h.id
       }
     }
+    if(companion&&ray.ray.intersectBox(companion.box,at)&&at.distanceToSquared(cam.position)<nearest)id='bear17'
     if(center&&!id)return
     if (id) {
       open(id)
@@ -280,6 +297,10 @@ export function mount(
     finishes.lighting.grade.value.set(pending.high?1:0,daylight,pending.mood===1?1:0,pending.mood===2?1:0)
     const dpr=dprAt(settled,pending.effects.tv)
     const prof = q.profile(width, height, dpr, mobile, pending.high, pending.effects.tv,settled,pending.level)
+    if(software&&pending.level!=='ultra'){
+      prof.ratio=cpuRatio(prof.ratio,width,height,pending.level,settled)
+      prof.shadow=false
+    }
     if (prof.ratio !== ratio) {
       ratio = prof.ratio
       if (canvas.width !== Math.floor(width * ratio) || canvas.height !== Math.floor(height * ratio)) {
@@ -420,8 +441,18 @@ export function mount(
     cameraMove = { from: { ...pose }, to, t: 0, cut: true }
     redraw()
   }
-  function inspect(part?: 'desk') {
+  function inspect(part?: 'desk'|'signature'|'origin') {
     if (!world || leaving || seated || cameraMove) return
+    if(active.theme && (part==='signature'||part==='origin')){
+      halt()
+      const back=part==='signature'
+      const to={x:0,z:back?Math.min(.32,2.21-1.95/Math.min(1.25,width/height)):1.89,
+        yaw:back?Math.PI:0,pitch:back?.012:-.162,y:eyeHeight,fov:width<height?67:61}
+      collision.resolve(to)
+      cameraMove={from:{...pose},to,t:0,cut:true}
+      redraw()
+      return
+    }
     if (active.room !== 'mine' && active.room !== 'kitchen') return
     const target =
       active.room === 'mine' && part === 'desk'
@@ -801,6 +832,27 @@ export function mount(
           needs = run = true
         } else run = updateMovement(dt) || run
       }
+      const walkingBear=pending.bear&&!pending.waitingElsewhere&&!pending.sample&&(pending.podong==='follow'||pending.podong==='stay')
+      const here=keyOf(active)
+      if(companion&&(!walkingBear||previousKey!==here)){dropCompanion();needs=true}
+      if(walkingBear&&world){
+        previousKey=here
+        if(!companion){companion=makePodong(scene);needs=true}
+        const following=pending.podong==='follow'
+        if(lastPat!==pending.pat){companion.pet();lastPat=pending.pat}
+        if(looked!==pending.lookAtBear&&following)companion.call()
+        const moving=companion.draw(pose,collision,following,dt,reduced.matches,blocked()||seated||entering)
+        if(looked!==pending.lookAtBear&&!blocked()&&!seated&&!entering){
+          looked=pending.lookAtBear
+          const dx=pose.x-companion.point.x,dz=pose.z-companion.point.z
+          halt()
+          cameraMove={from:{...pose},to:{...pose,yaw:Math.atan2(dx,dz),pitch:-Math.atan2(1.21,Math.max(.5,Math.hypot(dx,dz)))},t:0}
+          needs=run=true
+        }
+        const state=moving?'moving':following?'follow':'stay'
+        if(host.dataset.companion!==state)host.dataset.companion=state
+        if(moving)needs=run=true
+      }
       target.set(pending.effects.tv && seated ? pending.effects.ambient : '#211b13')
       if(seated&&pending.effects.tv)target.multiplyScalar(pending.day?0.9:1.24)
       if (
@@ -875,7 +927,8 @@ export function mount(
       raf = 0
     } else {lastActivity=performance.now();redraw()}
   }
-  function capture(c: HTMLCanvasElement) {
+  const photoLimit=Math.min(limited?1600:mobile?2560:3840,renderer.capabilities.maxTextureSize,renderer.getContext().getParameter(renderer.getContext().MAX_RENDERBUFFER_SIZE) as number)
+  function capture(c: HTMLCanvasElement, settings: PhotoSettings) {
     if (!world || disposed) throw Error('Room not ready')
     // A quick tap on the photo zone may overtake a door transition.
     if (leaving) {
@@ -887,15 +940,27 @@ export function mount(
       applyProfile()
       draw(performance.now())
     }
-    const layer = world.b.privateLayer
+    const {privateLayer:layer,mirror}=world.b
+    const visible=layer.visible, reflected=mirror?.visible
+    const size=renderer.getSize(new T.Vector2()), dpr=renderer.getPixelRatio()
+    const {w,h,fullW,fullH,left,top}=fitPhoto(canvas.width,canvas.height,settings,photoLimit)
+    const shot=cam.clone()
+    shot.setViewOffset(fullW,fullH,left,top,w,h)
     try {
-      layer.visible = false
-      renderer.render(scene, cam)
-      c.width = canvas.width
-      c.height = canvas.height
-      c.getContext('2d')!.drawImage(canvas, 0, 0)
+      layer.visible=false
+      if(mirror)mirror.visible=false
+      renderer.setDrawingBufferSize(w,h,1)
+      renderer.render(scene,shot)
+      const gl=renderer.getContext()
+      if(gl.isContextLost()||gl.drawingBufferWidth!==w||gl.drawingBufferHeight!==h)throw Error('Insufficient photo buffer')
+      c.width=w
+      c.height=h
+      c.getContext('2d')!.drawImage(canvas,0,0)
     } finally {
-      layer.visible = true
+      layer.visible=visible
+      if(mirror)mirror.visible=!!reflected
+      renderer.setDrawingBufferSize(size.x,size.y,dpr)
+      renderer.render(scene,cam)
       redraw()
     }
   }
@@ -903,6 +968,7 @@ export function mount(
     if (disposed) return
     disposed = true
     delete initial.snapshot.capture
+    delete initial.snapshot.limit
     delete host.dataset.ready
     delete host.dataset.rate
     host.removeAttribute('data-tv-seated')
@@ -913,6 +979,7 @@ export function mount(
     cancelAnimationFrame(raf)
     cancelAnimationFrame(probe)
     observer.disconnect()
+    dropCompanion()
     locator.dispose()
     if(document.pointerLockElement===canvas)document.exitPointerLock()
     control.dispose()
@@ -935,6 +1002,7 @@ export function mount(
   }
   try {
     initial.snapshot.capture = capture
+    initial.snapshot.limit = photoLimit
     canvas.addEventListener('webglcontextlost', error)
     document.addEventListener('visibilitychange', visibility)
     observer.observe(host)

@@ -879,8 +879,9 @@ export function bowl(scene: T.Scene, localVideo: () => HTMLVideoElement | null) 
       energy.value = c.tip
       galaxy.value = c.glow
       const live = lights.uniforms
-      hemi.color.copy(roofTint).lerp(live.hue.value, 0.77 * c.ignite)
-      key.color.copy(cool).lerp(live.hue.value, 0.32 * c.ignite)
+      const tint=live.wash.value*c.wait
+      hemi.color.copy(roofTint).lerp(live.hue.value, 0.77 * c.ignite+.48*tint)
+      key.color.copy(cool).lerp(live.hue.value, 0.32 * c.ignite+.36*tint)
       hemi.intensity = 1.67 * c.wait + 0.045 * c.sweep + 1.35 * c.ignite * live.energy.value
       key.intensity = 2.3 * c.wait + 0.012 * c.sweep + 0.63 * c.ignite * live.energy.value
       luminous.color.setScalar(c.wait + 0.26 * c.ignite + 0.006 * c.sweep)

@@ -1,4 +1,10 @@
+import {Tour176} from './Tour176'
+import {CoffeeBar} from './Daily176'
+import {records as records176} from './collection'
+import type {Companion} from './podong176'
+import {PodongPanel} from './PodongPanel'
 import {H} from './copy173'
+import './haus176.css'
 import {nameFor} from '../../i18n/records'
 import {deviceHints,releaseAfter,readRate,type Rate} from './power173'
 import type {RoomView} from './scene'
@@ -18,7 +24,7 @@ import { Suite, suites, type MemberTheme } from './MemberSuite'
 import { useHunt, Book, Hunt, Token } from './Social'
 import { Capture, type Snapshot } from './Capture'
 import { delivery, enqueue } from './rewards'
-import { L } from '../os/common'
+import { L,useLocal } from '../os/common'
 import { useBindings,useDeskNumber } from './press'
 import { issueMember,issueWeek } from '../issues/model'
 import { useCabinet } from '../issues/cabinet164'
@@ -130,15 +136,18 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   })
   const playback = useRef({ playing: false, time: 0, id: '' })
   const [resting, sit] = useState(false)
+  const [beans,chooseBeans]=useLocal('beans176',0)
+  const blend=[0,1,2].includes(beans)?beans:0
+  const [vinyl,selectVinyl]=useLocal('record176',records176.at(-1)!.id)
   const [coffee, brew] = useState<'empty' | 'running' | 'ready'>('empty')
   useEffect(() => {
     if (coffee !== 'running') return
     const id = window.setTimeout(() => {
       brew('ready')
       sound('switch')
-    }, 2450)
+    }, [2450,3270,3640][blend])
     return () => clearTimeout(id)
-  }, [coffee])
+  }, [coffee,blend])
   const [debug, setDebug] = useState(false)
   const [powered, setPowered] = useState(true)
   const [spill,setSpill]=useState('')
@@ -214,6 +223,27 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   }, [panel])
   const selectedMagnets = magnets(home.magnets)
   const [bear,placeBear]=useState(()=>{try{return localStorage.getItem('haus.bear17')!=='off'}catch{return true}})
+  const [podong,command]=useState<Companion>(()=>{
+    try{
+      const state=localStorage.getItem('haus.podong176')
+      if(bear&&(state==='sleep'||state==='follow'||state==='stay'))return state
+    }catch{}
+    return 'bed'
+  })
+  const [parked,park]=useLocal('podongRoom176','')
+  const [pat,pet]=useState(0),[showPat,petNote]=useState(false),[lookAtBear,look]=useState(0)
+  const walking=bear&&(podong==='follow'||podong==='stay')
+  function care(v:Companion|'away'|'pet'|'look'){
+    const next=v==='pet'||v==='look'?walking?podong:'follow':v==='away'?'bed':v
+    placeBear(v!=='away')
+    if(next==='stay')park(here)
+    command(next)
+    if(v==='pet'){pet(x=>x+1);petNote(true);sound('rustle')}
+    if(v==='follow'||v==='pet'||v==='look'){sit(false);look(x=>x+1)}
+    if((v==='sleep'||v==='bed')&&room!=='mine')go('mine')
+    show('')
+    try{localStorage.setItem('haus.podong176',next)}catch{}
+  }
   const [map17,toggleMap]=useState(()=>{try{return localStorage.getItem('haus.map17')==='on'}catch{return false}})
   const [fullList,toggleList]=useState(false)
   const [lookError,refused]=useState(false)
@@ -221,7 +251,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   useEffect(()=>{try{localStorage.setItem('haus.bear17',bear?'on':'off');localStorage.setItem('haus.map17',map17?'on':'off')}catch{}},[bear,map17])
   const art =
     room === 'mine'||room==='atelier'||room==='storage'
-      ? JSON.stringify([selection17,exhibits, decor, trial?.view,bindings & 0xffffff,spines,bear])
+      ? JSON.stringify([selection17,exhibits, decor, trial?.view,bindings & 0xffffff,spines,bear,walking,podong==='sleep'])
       : room === 'gallery'
         ? JSON.stringify([
             home.display,
@@ -232,10 +262,10 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
         : room === 'hall'
           ? JSON.stringify(exhibits.portraits)
           : room === 'kitchen'
-            ? JSON.stringify([coffee, selectedMagnets])
+            ? JSON.stringify([coffee,blend,selectedMagnets])
             : room === 'entry'
               ? String(exhibits.waiting) + '-' + String(bindings >>> 24)+String(!!recent)
-              : room==='lounge'?String(deskNo)+recipient:''
+              : room==='lounge'?String(deskNo)+recipient:room==='vinyl'?String(vinyl):''
   useEffect(
     () =>
       update((d) => ({
@@ -283,6 +313,13 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
   const [theme, visit] = useState<MemberTheme | undefined>(() =>
     room === 'hall' ? suites.get(q.get('member') || '') : undefined,
   )
+  const here=theme?.memberId??(wing?'wing-'+wing.id:room)
+  const waitingElsewhere=podong==='stay'&&!!parked&&parked!==here
+  const [stamps,saveStamps]=useLocal<string[]>('tour176',[])
+  const seen=Array.from(new Set(Array.isArray(stamps)?stamps.filter(id=>suites.has(id)):[]))
+  useEffect(()=>{
+    if(theme&&!seen.includes(theme.memberId))saveStamps([...seen,theme.memberId])
+  },[theme,stamps])
   const [face, setFace] = useState<SceneData['face']>(() => {
     const side = q.get('wall')
     return side === 'albums' || side === 'portraits' || side === 'tours' ? side : 'front'
@@ -419,7 +456,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     day: weather.day,
     light: weather.light,
     rain: weather.rain,
-    high, mood, lamp, level, map17, bear, rate,
+    high, mood, lamp, level, map17, bear, rate,podong,waitingElsewhere,pat,lookAtBear,blend,vinyl,
     exhibits,selection17,
     snapshot: snapshot.current,
     effects: effects.current,
@@ -439,7 +476,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     day: weather.day,
     light: weather.light,
     rain: weather.rain,
-    high, mood, lamp, level, map17, bear, rate,
+    high, mood, lamp, level, map17, bear, rate,podong,waitingElsewhere,pat,lookAtBear,blend,vinyl,
     exhibits,selection17,
     snapshot: snapshot.current,
     effects: effects.current,
@@ -459,7 +496,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     weather.light,
     weather.rain,
     e.today,
-    high, mood, lamp, level, map17, bear, rate,
+    high, mood, lamp, level, map17, bear, rate,podong,waitingElsewhere,pat,lookAtBear,blend,vinyl,
     art,
     face,
     wing,
@@ -595,6 +632,8 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     (
       {
         annex17:L('HAUS 별관','HAUS annex','HAUS 別館'),
+        tour176:L('24개의 방','24 rooms','24の部屋'),
+        cafe176:L('커피 메뉴','Coffee menu','カフェメニュー'),
         bear17:L('포동이','Podong','ポドン'),
         museum: '전시관 지도',
         notes: '전시 해설',
@@ -620,6 +659,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
       data-room={room}
       data-wing={wing?.id}
       data-level={level}
+      data-podong={bear?podong:'away'}
       data-suite={theme?.memberId}
       onKeyDown={(ev) => {
         if (ev.key !== 'Escape' || ev.defaultPrevented || ev.nativeEvent.isComposing) return
@@ -706,6 +746,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                   : undefined
               }
             />
+            {!panel&&showPat&&walking&&<span onAnimationEnd={()=>petNote(false)} className="pat176" key={pat} role="status">{L('포동이가 기뻐해요','Podong is happy','ポドンが喜んでいます')} ♡</span>}
             {!panel&&mode==='3d'&&hint&&<span className="touch17">{L('왼쪽은 이동 · 오른쪽은 둘러보기','Left to move · Right to look','左で移動 · 右で見回す')}</span>}
             {!panel && mode !== 'loading' && <Token room={room} hunt={hunt} done={() => show('hunt')} />}
             <Stick
@@ -824,10 +865,16 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             </div>
             <div className="hsRow" data-list={fullList} ref={strip}>
               {isAnnex(room)&&<button onClick={()=>show('annex17')}>{L('별관 이동','Change room','別館移動')}</button>}
-              {room==='mine'&&<button onClick={()=>show('bear17')}>{L('포동이','Podong','ポドン')}</button>}
+              {(room==='mine'||walking)&&<button onClick={()=>show('bear17')}>{L('포동이','Podong','ポドン')}</button>}
               {room==='lobby'&&<button onClick={()=>{go('entry'); show('post')}}>{mail}</button>}
               {(room==='entry'||room==='lounge')&&<button onClick={()=>show('post')}>{resumeDesk?L('읽던 호 이어보기','Resume reading','続きから読む'):mail}</button>}
               {(room==='entry'||room==='lounge'||room==='lobby')&&<button data-testid="monthly-post" onClick={()=>open('monthly')}>{newMonth}</button>}
+              {(room==='hall'||room==='lobby')&&<button onClick={()=>show('tour176')}>{L('24개의 방','24 rooms','24の部屋')}</button>}
+              {theme&&mode==='3d'&&<>
+                <button onClick={()=>engine.current?.inspect('signature')}>{L('작품 벽 보기','Art wall','作品の壁')}</button>
+                <button onClick={()=>engine.current?.inspect('origin')}>{L('처음 시점','Original view','最初の視点')}</button>
+              </>}
+              {room==='kitchen'&&<button onClick={()=>show('cafe176')}>{L('커피 메뉴','Coffee menu','カフェメニュー')}</button>}
               {room==='mine'&&<button onClick={()=>show('shelf')}>{L('내 방 책장','My bookshelf','本棚')}</button>}
               {theme&&<button onClick={()=>show('press')}>{nameFor(theme.memberId)} {L('화보 읽기','Edition','画報')}</button>}
               {theme?.memberId === 'S12' && <button className="hrGradOpen" onClick={() => show('graduation')}>{H('졸업 기념 액자')}</button>}
@@ -902,7 +949,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 </button>
               )}
               {room === 'lobby' && <button onClick={() => show('book')}>{H('방명록')}</button>}
-              {room === 'mine' && <button onClick={() => show('capture')}>{H('포토존')}</button>}
+              {(room==='mine'||(mode==='3d'&&room!=='gallery'&&!wing)) && <button onClick={() => show('capture')}>{H('포토존')}</button>}
               {room === 'lounge' && <button onClick={() => show('creator')}>{H('휴대폰')}</button>}
               {spots
                 .filter((s) => !quickActions.has(s.id))
@@ -921,6 +968,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                     {H(s.title)}{s.id==='delivery'?' '+e.deliveries:''}
                   </button>
                 ))}
+              {room!=='mine'&&!walking&&<button onClick={()=>show('bear17')}>{L('포동이','Podong','ポドン')}</button>}
               {theme && <button onClick={() => show('portraits')}>{H('다른 멤버의 방')}</button>}
             </div>
           </footer>
@@ -959,11 +1007,8 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                     <small>{['B1　 /　 LISTENING','02　 /　 ATELIER','RF　 /　 SEOUL','03　 /　 COLLECTION','04　 /　 PRIVATE'][index]}</small>
                     <strong>{annexName(k)}　↗</strong>
                   </button>)}
-                </div>:panel==='bear17'?<>
-                  <p>{bear?L('포동이가 침대에서 쉬고 있어요','Podong is resting on the bed','ポドンはベッドで休んでいます'):L('포동이를 침대에 앉힐까요?','Put Podong on the bed?','ベッドに置きますか？')}</p>
-                  <div className="hsRow"><button onClick={()=>{placeBear(!bear);show('')}}>{bear?L('보관함에 넣기','Put away','しまう'):L('침대에 놓기','Place on bed','ベッドに置く')}</button></div>
-                </>:panel==='curate17'&&isAnnex(room)?
-                 <Suspense fallback={<progress/>}><AnnexPanel room={room} open={open} play={play}/></Suspense>:
+                </div>:panel==='tour176'?<Tour176 seen={seen} here={theme?.memberId} open={open}/>:panel==='cafe176'?<CoffeeBar coffee={coffee} blend={blend} pick={chooseBeans} press={()=>open('brew')}/>:panel==='bear17'?<PodongPanel remote={waitingElsewhere} mode={podong} held={bear} pet={pat} change={care}/>: panel==='curate17'&&isAnnex(room)?
+                 <Suspense fallback={<progress/>}><AnnexPanel vinyl={vinyl} selectVinyl={selectVinyl} room={room} open={open} play={play}/></Suspense>:
                  panel === 'museum' || panel === 'notes' ? (
                   <Suspense fallback={<p>{H('전시 정보를 펼치고 있어요')}</p>}>
                     <Museum wing={wing} panel={panel} open={open} play={play} />
@@ -990,7 +1035,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 ) : panel === 'book' ? (
                   <Book owner={q.get('owner')} />
                 ) : panel === 'capture' ? (
-                  <Capture source={snapshot.current} gallery={room === 'gallery'} />
+                  <Capture mine={room==='mine'} source={snapshot.current} gallery={room === 'gallery'} />
                 ) : panel === 'stick' ? (
                   <Controls />
                 ) : panel === 'options' ? (
@@ -1084,7 +1129,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                     )}
                   </>
                 ) : panel === 'seoul' ? (
-                  <SeoulView {...weather} />
+                  <SeoulView {...weather} ambience={v=>{setLamp({power:v?.power??100,kelvin:v?.kelvin??3500});setMood(v?.mood??0)}}/>
                 ) : panel === 'creator' ? (
                   <>
                     <CreatorPhone />

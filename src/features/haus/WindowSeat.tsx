@@ -1,3 +1,4 @@
+import {hm,moods176} from './solar176'
 import { useEffect, useRef, useState } from 'react'
 import { asset } from '../../data/DataSyncService'
 import { L } from '../os/common'
@@ -5,7 +6,7 @@ import { times, type useWeather } from './weather'
 import { droplets, W, H, panorama, traffic, deck, lanePosition } from './skyline'
 import './window.css'
 
-export function SeoulView({ day: sun, mode, choose, light, rain, setRain, linked, follow, sky, failed }: ReturnType<typeof useWeather>) {
+export function SeoulView({ ambience,sunlight,day: sun, mode, choose, light, rain, setRain, linked, follow, sky, failed }: ReturnType<typeof useWeather>&{ambience:(scene:typeof moods176[number]|null)=>void}) {
   const [moving, move] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches)
   const time = useRef(0),
     ref = useRef<HTMLCanvasElement>(null)
@@ -64,22 +65,33 @@ export function SeoulView({ day: sun, mode, choose, light, rain, setRain, linked
         <span>한강</span>
         <span>롯데월드타워</span>
       </div>
+      <div className="sun176" data-testid="seoul-sun">
+        <div><span>↗ {L('일출','Sunrise','日の出')} {hm(sunlight.rise)}</span><b>{hm(sunlight.minute)} KST</b><span>{L('일몰','Sunset','日の入り')} {hm(sunlight.set)} ↘</span></div>
+        <div className="day176" aria-hidden><i style={{left:(sunlight.rise/14.4)+'%',width:((sunlight.set-sunlight.rise)/14.4)+'%'}}/><b style={{left:(sunlight.minute/14.4)+'%'}}/></div>
+        <small>{L('서울 기준 예상 시각','Estimated for Seoul','ソウルの推定時刻')}</small>
+      </div>
       <div className="hsHours" role="group" aria-label="서울 조명">
         {(Object.keys(times) as (keyof typeof times)[]).map((k) => (
           <button key={k} aria-pressed={mode === k} onClick={() => choose(k)}>
-            {times[k]}
+            {L(times[k],({auto:'Seoul',dawn:'Dawn',day:'Day',dusk:'Dusk',night:'Night'})[k],({auto:'ソウル',dawn:'朝',day:'昼',dusk:'夕暮れ',night:'夜'})[k])}
           </button>
         ))}
       </div>
       <div className="hsRow">
         <button aria-pressed={rain} onClick={() => setRain(!rain)}>
-          창가에 비
+          {L('창가에 비','Window rain','窓の雨')}
         </button>
-        <button onClick={() => move(!moving)}>{moving ? '차량 멈추기' : '차량 움직이기'}</button>
+        <button onClick={() => move(!moving)}>{moving ? L('차량 멈추기','Pause traffic','車を停止') : L('차량 움직이기','Start traffic','車を動かす')}</button>
       </div>
+      <div className="moods176">
+        {moods176.map((v,i)=><button key={i} onClick={()=>{choose(v.hour);setRain(v.wet);ambience(v)}}>
+        <i aria-hidden="true"/><span>{[L('여명','First light','夜明け'),L('빗속의 오후','Rainy afternoon','雨の午後'),L('한강 노을','Han River sunset','漢江の夕焼け'),L('심야 영화','Late show','深夜映画')][i]}</span><small>{v.kelvin} K</small>
+        </button>)}
+      </div>
+      <div className="hsRow"><button onClick={()=>{choose('auto');setRain(false);ambience(null)}}>{L('서울 시각과 기본 조명으로','Reset time and lighting','時刻と照明を戻す')}</button></div>
+      {linked&&<small>{L('장면을 직접 고르면 날씨 연동이 꺼져요','Selecting a scene turns off weather sync','シーンを選ぶと天気連動がオフになります')}</small>}
       <p aria-live="polite">
-        {mode === 'auto' ? '서울 시각' : '직접 선택'} {times[light]}
-        {rain ? ' 비' : ''}　방 안의 조명도 함께 바뀌어요
+        {L((mode==='auto'?'서울 시각':'직접 선택')+' '+times[light]+(rain?' 비':'')+'　방 안의 조명도 함께 바뀌어요','The room lights follow your choice','選んだ時間に合わせて室内の光も変わります')}
       </p>
       <div className="hsRow">
         <button aria-pressed={linked} data-testid="seoul-weather" onClick={()=>follow(!linked)}>{L('서울 날씨 연동','Seoul weather','ソウルの天気')}</button>

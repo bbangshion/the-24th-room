@@ -1,3 +1,4 @@
+import {L} from '../os/common'
 import { useRef, useState, type PointerEvent } from 'react'
 import { RotateCw, Undo2, Redo2, ArrowDown, ArrowLeft, ArrowUp, ArrowRight, Check, Eye } from 'lucide-react'
 import { members } from '../../data/catalog'
@@ -54,6 +55,9 @@ export default function DesignRoom({
   const [name, rename] = useState(''),
     [msg, say] = useState(''),
     [sample, view] = useState(-1)
+  const [unit,step]=useState(5)
+  const [compare,toggle]=useState(false)
+  const [snap,enableSnap]=useState(false)
   const [ghost, drag] = useState<Design>()
   const [suggestion, offer] = useState<Design>()
   const gesture = useRef<
@@ -102,7 +106,7 @@ export default function DesignRoom({
   }
   function candidate(i: Item, p: Placement) {
     const r = box(i, p)
-    const clamp = (x: number, n: number) => Math.max(-n, Math.min(n, Math.round(x * 100) / 100))
+    const clamp = (x: number, n: number) => Math.max(-n, Math.min(n, Math.round(x * 1000) / 1000))
     return {
       ...d,
       layout: { ...d.layout, [i]: { q: p.q, x: clamp(p.x, 2.05 - r.w / 2), z: clamp(p.z, 2.67 - r.d / 2) } },
@@ -117,8 +121,9 @@ export default function DesignRoom({
     if (!g || g.key !== e.pointerId) return
     const a = (e.clientX - g.x) * g.unit,
       b = (e.clientY - g.y) * g.unit
+    const snapAxis=(x:number)=>snap?Math.round(x*100/unit)*unit/100:x
     const next =
-      Math.hypot(a, b) < 0.02 ? d : candidate(g.id, { x: g.start.x + a, z: g.start.z + b, q: g.start.q })
+      Math.hypot(a, b) < Math.min(.02,unit/200) ? d : candidate(g.id, { x: snapAxis(g.start.x + a), z: snapAxis(g.start.z + b), q: g.start.q })
     if (end) {
       gesture.current = undefined
       drag(undefined)
@@ -192,6 +197,7 @@ export default function DesignRoom({
       {tab === 0 && (
         <div className="hrPlan">
           <div className="hrMap">
+            {compare&&items.map(k=><span aria-hidden key={k} data-original={k} className="ghost176" style={rect(box(k,initial.layout[k]))}/>)}
             {wallFittings.map(r => (
               <i key={r.name} title={r.name} aria-hidden="true" data-contact={contact.includes(r.name)} style={rect(r)} />
             ))}
@@ -263,8 +269,8 @@ export default function DesignRoom({
               {[ArrowUp, ArrowLeft, ArrowRight, ArrowDown].map((Icon, i) => (
                 <button
                   key={i}
-                  aria-label={['위', '왼쪽', '오른쪽', '아래'][i] + ' 5cm'}
-                  onClick={() => move([0, -0.05, 0.05, 0][i], [-0.05, 0, 0, 0.05][i])}
+                  aria-label={['위', '왼쪽', '오른쪽', '아래'][i] +' '+unit+'cm'}
+                  onClick={() => move([0,-1,1,0][i]*unit/100,[-1,0,0,1][i]*unit/100)}
                 >
                   <Icon size={17} />
                 </button>
@@ -273,11 +279,17 @@ export default function DesignRoom({
             <small>
               끌어서 이동
               <br />
-              화살표로 5cm씩
+              화살표로 {unit}cm씩
             </small>
           </div>
         </div>
       )}
+      {tab===0&&<section className="steps176">
+       <div className="hsRow">{[1,5,10].map(n=><button key={n} aria-pressed={unit===n} onClick={()=>step(n)}>{n} cm</button>)}
+       <button aria-pressed={snap} onClick={()=>enableSnap(!snap)}>{L('눈금 맞춤','Snap','グリッド')}</button>
+       <button aria-pressed={compare} onClick={()=>toggle(!compare)}>{L('원래 위치','Original positions','元の位置')}</button></div>
+       <small>{L('중심 기준','From room center','部屋の中心から')}　X {Math.round(show.layout[id].x*1000)/10}　Z {Math.round(show.layout[id].z*1000)/10} cm　/　{show.layout[id].q*90}°</small>
+      </section>}
       {tab === 1 && (
         <>
           <div className="hrThemes">

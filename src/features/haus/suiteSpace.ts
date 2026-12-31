@@ -1,3 +1,4 @@
+import {plate176} from './signature176'
 import { editions } from './folio'
 import { surround, journalTable } from './studios'
 import { Color } from 'three'
@@ -242,6 +243,13 @@ export function furnishSuite(b: Batch, t: MemberTheme, x: number, z: number, por
     b.hit('', -0.08, 0.553, 0.306, 0.465, 1.13, 0.44, true)
   })
   b.at({ z, ry: Math.PI }, () => {
+    for(const side of [-1,1]){
+      const cx=side*.83-.05,cy=1.58
+      b.box(cx,cy,.048,.563,.861,.052,wood,'timber')
+      b.box(cx,cy,.078,.533,.831,.012,bronze,'brass')
+      b.print(cx,cy,.085,.512,.806,144,226,plate176(t,side))
+      b.hit('tour176',cx,cy,.089,.57,.87,.041)
+    }
     b.box(-0.05, 1.58, 0.059, 0.525, 0.774, 0.067, ink, 'timber')
     b.face(
       -0.05,

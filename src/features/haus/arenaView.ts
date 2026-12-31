@@ -7,7 +7,7 @@ import * as T from 'three'
 import { neighbours } from './neighbours'
 import { bowl } from './amphitheatre'
 import { cueAt, seats, type StageOptions } from './arenaSeats'
-import { Quality } from './quality'
+import { Quality,cpuRatio,softwareRasterizer } from './quality'
 import { damp, limit } from './motion'
 
 export function mountArena(
@@ -21,12 +21,13 @@ export function mountArena(
 ) {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(60, 1, 0.035, 110)
-  const r = new T.WebGLRenderer({ alpha: false, antialias: true, powerPreference: 'low-power' })
+  const r = new T.WebGLRenderer({ alpha: false, antialias: opts.current.clarity!=='eco', powerPreference: 'low-power' })
   const cv = r.domElement,
     quality = new Quality()
   // Keep the GPU command stream bounded. On a saturated GPU the browser may
   // accept RAFs much faster than it can finish drawing a full audience.
   const gpu = r.getContext() as WebGL2RenderingContext
+  const software=softwareRasterizer(gpu)
   let fence: WebGLSync | null = null,
     pendingDraw = false
   function frameBusy() {
@@ -329,8 +330,8 @@ export function mountArena(
       if (key !== lastReset) {
         cv.tabIndex = o.focus ? -1 : 0
         lastReset = key
-        ax = o.media ? (o.pan?.x ?? 0) : 0
-        ay = o.media ? (o.pan?.y ?? 0) : 0
+        ax = !o.free && !o.trip ? (o.pan?.x ?? 0) : 0
+        ay = !o.free && !o.trip ? (o.pan?.y ?? 0) : 0
         dx = dz = 0
         points.clear()
         resetPad()
@@ -343,6 +344,7 @@ export function mountArena(
         o.day,
         o.mood,
         o.dim,
+        o.tone,
         o.media,
         o.held,
         o.zoom,
@@ -398,6 +400,7 @@ export function mountArena(
           [2.3, 2.2, 2.0, 1.8][quality.tier],
         )
       if (low) profile.ratio = Math.min(profile.ratio, 1)
+      if (software&&!high) profile.ratio=cpuRatio(profile.ratio,w,h,low?'eco':'balanced',!o.playing&&!o.free)
       changed = false
       const yawKey = Number(keys.has('ArrowLeft')) - Number(keys.has('ArrowRight')),
         pitchKey = Number(keys.has('ArrowUp')) - Number(keys.has('ArrowDown'))
@@ -425,7 +428,7 @@ export function mountArena(
       }
       ay = limit(ay, -0.64, 0.71)
       ax = limit(ax, -1.7, 1.7)
-      if (o.media && !o.focus && o.pan) {
+      if (!o.free && !o.trip && !walking && !o.focus && o.pan) {
         o.pan.x = ax
         o.pan.y = ay
       }
@@ -533,17 +536,18 @@ export function mountArena(
         r.setDrawingBufferSize(w, h, dpr)
       }
       const cue = cueAt(o, ms, reduced.matches)
-      hand.frame(o, w, h, bottom, right, t, reduced.matches, cue)
+      const still=reduced.matches||o.tone==='calm'
+      hand.frame(o, w, h, bottom, right, t, still, cue)
       house.frame(
         o,
         t,
-        reduced.matches,
+        still,
         low || (!high && (quality.scale < 0.7 || quality.tier >= 2)),
         cue,
         dt,
         camera.position,
       )
-      fans.frame(o, t, reduced.matches, baseEye.fromArray(seat.eye), yaw, cue)
+      fans.frame(o, t, still, baseEye.fromArray(seat.eye), yaw, cue)
       r.info.reset()
       if (walking && journey <= 12.8) {
         tunnel ??= concourse(scene, o.day)

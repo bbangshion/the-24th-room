@@ -9,7 +9,11 @@ export const seats = [
   { name: 'SSS', text: 'SSS 앞줄', eye: [4.9, 1.65, -5.4], look: [0, 4.85, -15] },
 ] as const
 export const moods = ['잔잔하게', '점프', '손하트', '앙코르'] as const
+export const tones176=['show','amber','violet','calm'] as const
+export type Tone176=typeof tones176[number]
+export const tone176=(s:unknown):Tone176=>tones176.find(t=>t===s)??'show'
 export type StageOptions = {
+  tone?:Tone176
   trip?: WalkStart
   frozen?: boolean
   audio?: boolean
@@ -48,6 +52,7 @@ export function cueAt(o: StageOptions, now: number, reduced = false) {
     const n = Math.min(1, Math.max(0, (t - start) / (end - start)))
     return n * n * (3 - 2 * n)
   }
+  if(o.tone==='calm')reduced=true
   const intro = o.opened != null && !o.media && !reduced
   const ms = intro ? Math.max(0, now - o.opened!) : 0
   const wait = o.media ? 0 : 1 - fade(0, 1200, ms)

@@ -224,7 +224,7 @@ export function decorate(data: SceneData, finishes: Surfaces) {
     else if (room === 'lounge') living(b, x, z)
     else {
       furnishStudio(b, data, x, z)
-      daybed(b, data.decor, data.bear!==false)
+      daybed(b,data.decor,data.bear!==false&&data.podong!=='follow'&&data.podong!=='stay',data.podong==='sleep')
     }
     if(!isAnnex(room)){
     readingCorner(b,data,x,z)

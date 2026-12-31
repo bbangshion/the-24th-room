@@ -77,3 +77,18 @@ export class Quality {
     return { ratio: limit(ratio, 0.1, 2.5), shadow: high && !tv && (desktop!=='balanced'||settled) && tier === 0 && this.scale > 0.82 }
   }
 }
+
+// A browser can expose WebGL through a CPU rasterizer when acceleration is
+// disabled. Keep the device string local and discard it immediately.
+export function softwareRasterizer(gl:WebGLRenderingContext|WebGL2RenderingContext){
+  try{
+    const ext=gl.getExtension('WEBGL_debug_renderer_info')
+    return /swiftshader|llvmpipe|softpipe|software rasterizer|basic render driver/i.test(
+      gl.getParameter(ext?.UNMASKED_RENDERER_WEBGL??gl.RENDERER)||'')
+  }catch{return false}
+}
+export function cpuRatio(ratio:number,w:number,h:number,level:Level17|undefined,still:boolean){
+  if(level==='ultra')return ratio
+  const pixels=level==='eco'?300000:still?(level==='balanced'?480000:700000):365000
+  return Math.min(ratio,Math.sqrt(pixels/Math.max(1,w*h)))
+}

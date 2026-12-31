@@ -66,7 +66,7 @@ function seat(b: Batch, x: number, z: number, yaw: number, wide = false) {
     })
   })
 }
-function brewer(b: Batch, coffee: string) {
+function brewer(b: Batch, coffee: string, blend=0) {
   b.at({ x: 0.83, y: 0.91, z: 0.329 }, () => {
     b.hit('brew', 0, 0.22, 0.035, 0.51, 0.49, 0.42)
     b.contact(0, 0, 0.59, 0.54, 0.002)
@@ -95,6 +95,11 @@ function brewer(b: Batch, coffee: string) {
       'brass',
     )
     mug(b, 0, 0.051, 0.09, coffee === 'ready')
+    if (coffee==='ready'&&blend){
+      b.lathe(0,.136,.09,.034,.002,blend===1?'#d89d66':'#894425')
+      for(const d of [-1,1])b.oval(.007*d,.138,.087,.019,.002,.022,'#f7e6c5')
+      b.oval(0,.138,.095,.017,.002,.022,'#f7e6c5')
+    }
     if (coffee === 'running') b.lathe(0, 0.159, 0.09, 0.003, 0.062, '#66341c')
     b.oval(0.141, 0.371, 0.145, 0.011, 0.011, 0.011, coffee === 'running' ? '#f09a47' : '#a6c692', 'bulb')
   })
@@ -174,7 +179,7 @@ export function kitchen(b: Batch, x: number, z: number, data: SceneData) {
       b.lathe(cx, 0.996, 0.159, 0.066, 0.172, i === 0 ? forest : chalk)
       b.lathe(cx, 1.09, 0.159, 0.069, 0.023, walnut, 'timber')
     }
-    brewer(b, data.coffee)
+    brewer(b, data.coffee,data.blend)
     b.box(1.604, 0.916, 0.362, 0.663, 0.013, 0.52, black, 'matte', 0.006)
     for (const s of [-1, 1]) b.lathe(1.604 + s * 0.148, 0.924, 0.343, 0.112, 0.003, '#454743', 'matte', 1, 30)
     b.lathe(1.48, 1.015, 0.347, 0.102, 0.182, forest, 'matte', 1.02)
@@ -381,12 +386,13 @@ export function entry(b: Batch, x: number, z: number, data: SceneData) {
   pendant(b, -0.33, 0.16, 2.218, 0.88)
 }
 import {friend} from './suites17'
-export function daybed(b: Batch, decor: Design, bear=true) {
+export function daybed(b: Batch, decor: Design, bear=true, asleep=false) {
   placed(b, 'bed', decor, () => {
     b.at({ x: -0.515, z: 1.972 }, () => {
       if(bear){
-        b.at({x:-.194,y:.59,z:.21,ry:2.74},()=>friend(b))
-        b.hit('bear17',-.194,.814,.21,.343,.36,.327)
+        if(asleep)b.at({x:-.38,y:.754,z:.12,ry:2.52,rz:1.42},()=>friend(b,true))
+        else b.at({x:-.194,y:.59,z:.21,ry:2.74},()=>friend(b))
+        b.hit('bear17',asleep?-.255:-.194,.814,.21,asleep?.57:.343,.36,.327)
       }
       b.hit('rest', 0, 0.314, 0, 2.092, 0.628, 1.085, true)
       b.contact(0, 0, 2.83, 1.67, 0.024)

@@ -5,7 +5,7 @@ import {ink,cream,bronze,walnut,oak,half,label,plant,books,door,rug,pendant,side
 import {records,recordCover} from './collection'
 import type {Annex} from './annex17'
 const pine='#284039',plum='#623740'
-export function friend(b:Batch){
+export function friend(b:Batch,asleep=false){
  const fur='#b57949',belly='#efd3a7',black='#32201d'
  b.oval(0,.124,0,.211,.243,.175,fur,'linen')
  b.oval(0,.118,.039,.153,.187,.124,belly,'linen')
@@ -18,8 +18,8 @@ export function friend(b:Batch){
  }
  b.oval(0,.282,.006,.292,.241,.225,fur,'linen')
  for(const d of [-1,1]){
-  b.oval(d*.056,.296,.106,.022,.026,.017,black)
-  b.oval(d*.056+.003,.3,.113,.005,.006,.005,cream,'bulb')
+  b.oval(d*.056,.296,.106,asleep?.034:.022,asleep?.006:.026,.017,black)
+  if(!asleep)b.oval(d*.056+.003,.3,.113,.005,.006,.005,cream,'bulb')
   b.oval(d*.087,.27,.093,.038,.018,.013,'#d29481','linen')
   b.oval(d*.034,.19,.086,.065,.04,.03,'#914439','linen')
  }
@@ -97,7 +97,10 @@ export function annexRoom(b:Batch,room:Annex,data:SceneData,x:number,z:number){
   if(room==='vinyl'){
    sideboard(b,0,.388,2.47,.725,'curate17')
    b.print(0,2.09,.128,1.55,.146,325,32,label('THE 24TH   /   LISTENING ROOM',pine))
-   records.slice(-5).forEach((r,i)=>{
+   const current=records.find(r=>r.id===data.vinyl)??records.at(-1)!
+   const rack=records.filter(r=>r!==current).slice(-4)
+   rack.splice(2,0,current)
+   rack.forEach((r,i)=>{
     const u=(i-2)*.575
     frame(u,1.583,.141,.469,.469,recordCover(r.id))
     b.hit('album-'+r.id,u,1.583,.19,.521,.521,.079)
@@ -112,7 +115,10 @@ export function annexRoom(b:Batch,room:Annex,data:SceneData,x:number,z:number){
    }
    b.box(0,.767,.404,.796,.084,.417,ink,'matte',.023)
    b.lathe(-.098,.824,.406,.195,.032,'#131316')
-   b.lathe(-.098,.843,.406,.059,.008,'#c99261','brass')
+   for(let i=0;i<9;i++)b.lathe(-.098,.841+i*.00035,.406,.187-i*.012,.0006,i%2?'#26252a':'#17171a')
+   b.lathe(-.098,.849,.406,.059,.008,'#c99261','brass')
+   b.lathe(-.098,.856,.406,.008,.017,cream,'brass')
+   b.print(0,.755,.615,.468,.044,260,26,label(current.title,ink,cream))
    b.line([[.26,.82,.27],[.26,.868,.27],[.154,.86,.42],[.047,.847,.46]],.012,bronze,'brass')
    b.hit('curate17',0,1,.405,2.34,.51,.438)
   }else if(room==='atelier'){

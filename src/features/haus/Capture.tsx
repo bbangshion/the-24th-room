@@ -1,16 +1,20 @@
+import {L} from '../os/common'
+import {formats,type PhotoSettings} from './camera176'
 import { useState, useEffect } from 'react'
 import { useHaus } from './store'
 import { usePictures } from './photos'
 import { asset } from '../../data/DataSyncService'
 import { kstDay } from '../../app/dates'
 
-export type Snapshot = { capture?: (canvas: HTMLCanvasElement) => void }
-export function Capture({ source, gallery = false }: { source: Snapshot; gallery?: boolean }) {
+export type Snapshot = { limit?:number; capture?: (canvas: HTMLCanvasElement,settings:PhotoSettings) => void }
+export function Capture({ source, gallery = false, mine = true }: { source: Snapshot; gallery?: boolean; mine?:boolean }) {
   const { wall } = useHaus(),
-    pictures = usePictures(gallery ? [] : wall.slots)
-  const [shot, set] = useState<{ file: File; url: string }>(),
+    pictures = usePictures(mine && !gallery ? wall.slots : [])
+  const [shot, set] = useState<{ file: File; url: string; size:string; personal:boolean }>(),
     [message, tell] = useState('')
-  const personal = !gallery && wall.slots.some((s) => s.isPublic && s.imageUrl.startsWith('private:'))
+  const [format,crop]=useState<PhotoSettings['format']>('native'),[edge,quality]=useState(0),
+    [frame,border]=useState(true),[busy,wait]=useState(false)
+  const personal = mine && !gallery && wall.slots.some((s) => s.isPublic && s.imageUrl.startsWith('private:'))
   useEffect(
     () => () => {
       if (shot) URL.revokeObjectURL(shot.url)
@@ -18,10 +22,12 @@ export function Capture({ source, gallery = false }: { source: Snapshot; gallery
     [shot],
   )
   async function take() {
+    if(busy)return
+    wait(true)
     tell('')
     const canvas = document.createElement('canvas')
     try {
-      if (source.capture) source.capture(canvas)
+      if (source.capture) source.capture(canvas,{format,edge})
       else if (gallery) {
         const img = new Image()
         img.src = asset('media/hero-1024.webp')
@@ -30,6 +36,7 @@ export function Capture({ source, gallery = false }: { source: Snapshot; gallery
         canvas.height = img.naturalHeight
         canvas.getContext('2d')!.drawImage(img, 0, 0)
       } else {
+        if(!mine)throw Error('Room not ready')
         canvas.width = 960
         canvas.height = 800
         const c = canvas.getContext('2d')!
@@ -54,7 +61,8 @@ export function Capture({ source, gallery = false }: { source: Snapshot; gallery
           c.drawImage(img, x, y, w, h)
         }
       }
-      const framed = document.createElement('canvas')
+      const framed = frame?document.createElement('canvas'):canvas
+      if(frame){
       framed.width = canvas.width + 56
       framed.height = canvas.height + 108
       const ctx = framed.getContext('2d')!
@@ -70,17 +78,20 @@ export function Capture({ source, gallery = false }: { source: Snapshot; gallery
         framed.height - 32,
         framed.width - 56,
       )
+      }
       const blob = await new Promise<Blob>((ok, no) => framed.toBlob((b) => (b ? ok(b) : no()), 'image/png'))
       const file = new File([blob], 'HAUS-' + kstDay() + '.png', { type: 'image/png' })
-      set({ file, url: URL.createObjectURL(file) })
+      set({ file, url: URL.createObjectURL(file),size:framed.width+' × '+framed.height+' px',personal })
     } catch {
-      tell('이미지 접근이 제한되었어요 2D 화면에서 다시 시도하세요')
+      tell(L('촬영할 수 없어요  화면을 확인하고 해상도를 낮춰 보세요','Check the view and try a lower resolution','画面を確認し、解像度を下げてください'))
+    } finally {
+      wait(false)
     }
   }
   function share(download = false) {
     if (
       !shot ||
-      (personal && !window.confirm('공유를 허용한 내 사진이 담길 수 있어요 미리보기를 확인했나요?'))
+      (shot.personal && !window.confirm('공유를 허용한 내 사진이 담길 수 있어요 미리보기를 확인했나요?'))
     )
       return
     const files = [shot.file]
@@ -95,18 +106,23 @@ export function Capture({ source, gallery = false }: { source: Snapshot; gallery
   }
   return (
     <>
-      <p>
-        {gallery
-          ? source.capture
-            ? '지금 둘러보는 전시실과 다녀간 날을 담아요'
-            : '대표 전시 사진과 방문일을 담아요'
-          : '포토월에서 공유를 허용한 사진만 담아요 ' +
-            (source.capture ? '지금 보이는 모습 그대로 찍어요' : '2D 포토월을 촬영합니다')}
-      </p>
-      <button onClick={take}>사진 찍기</button>
+      <p>{source.capture
+          ? L('화면 중앙을 기준으로 촬영해요  비공개 사진과 메뉴는 보이지 않아요','Capture the center without menus or private photos','画面の中央を撮影します  非公開の写真とメニューは写りません')
+          : gallery?'대표 전시 사진을 담아요':'공유를 허용한 2D 포토월 사진을 담아요'}</p>
+      <fieldset className="photo176" disabled={busy}>
+        {source.capture&&<>
+          <legend>{L('사진 비율','Photo format','写真比率')}</legend>
+          <div className="hsRow">{formats.map(f=><button key={f} aria-pressed={format===f} onClick={()=>crop(f)}>{f==='native'?L('화면 그대로','Screen','画面と同じ'):f}</button>)}</div>
+          <p>{L('긴 변 기준  ·  기기와 비율에 따라 조절돼요','Long edge · adjusted for this device and aspect ratio','長辺の目安 · 端末と比率に合わせて調整')}</p>
+          <div className="hsRow">{[0,1600,2560,3840].filter(n=>n<=(source.limit||0)).map(n=><button key={n} aria-pressed={edge===n} onClick={()=>quality(n)}>{n?n+' px':L('기본','Default','標準')}</button>)}</div>
+        </>}
+        <div className="hsRow"><button aria-pressed={frame} onClick={()=>border(!frame)}>{L('날짜 프레임','Dated frame','日付フレーム')} {frame?'ON':'OFF'}</button>
+          <button className="shoot176" onClick={take}>{busy?'…':L('사진 찍기','Take photo','撮影する')}</button></div>
+      </fieldset>
       {shot && (
         <>
-          <img alt="공유 전 미리보기" src={shot.url} style={{ maxHeight: '41dvh', margin: '10px auto' }} />
+          <output data-pixels={shot.size}>{shot.size} · PNG</output>
+          <img alt="공유 전 미리보기" src={shot.url} style={{ maxWidth:'100%',display:'block',maxHeight: '35dvh', margin: '10px auto' }} />
           <div className="hsRow">
             <button onClick={() => share()}>공유하기</button>
             <button onClick={() => share(true)}>PNG 저장</button>
