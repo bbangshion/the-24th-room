@@ -1,3 +1,4 @@
+import {Source183} from '../../components/Sources183'
 import { wording } from '../../i18n/wording.js'
 import { useState, useMemo } from 'react'
 import { members, dimensions, thumbOf, memberIndex, namesOf } from '../../data/catalog'
@@ -14,12 +15,8 @@ import type { Wing } from './museum'
 type Open = (id: string) => void
 type Props = { open: Open; wing: Wing; play: (t: Tune) => void }
 
-function Source({ url }: { url?: string }) {
-  return url && /^https?:\/\//i.test(url) ? (
-    <a href={url} target="_blank" rel="noreferrer">
-      출처
-    </a>
-  ) : null
+function Source({ url,label }: { url?:string;label:string }) {
+  return <Source183 group="HAUS" url={url} label={wording(label)}/>
 }
 
 function MemberSelect({ value, set }: { value: string; set: (s: MemberId | '') => void }) {
@@ -94,7 +91,7 @@ function Gravity() {
               ))}
             </div>
           ))}
-          <Source url={r.source} />
+          <Source url={r.source} label={r.title} />
         </details>
       ))}
       {n < list.length && <button onClick={() => more(n + 15)}>투표 더 보기</button>}
@@ -170,7 +167,7 @@ function History({ wing }: Props) {
           </summary>
           {e.detail && <p>{e.detail}</p>}
           <p>{namesOf(e.members)}</p>
-          <Source url={e.source} />
+          <Source url={e.source} label={e.title} />
         </details>
       ))}
     </>
@@ -219,7 +216,7 @@ function Releases({ wing, open }: Props) {
                     {wording(r.title)}
                   </button>
                 ))}
-              <Source url={d.source} />
+              <Source url={d.source} label={d.title} />
             </details>
           ))
         : list.map((r) => (
@@ -266,7 +263,7 @@ function People({ wing, open, play }: Props) {
               {m.revealVideo && (
                 <button onClick={() => play({ ch: 3, video: m.revealVideo })}>첫 공개 영상</button>
               )}
-              <Source url={m.revealSource} />
+              <Source url={m.revealSource} label={m.ko} />
             </div>
           </details>
         ))}

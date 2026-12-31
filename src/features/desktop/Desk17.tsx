@@ -11,7 +11,7 @@ import {VideoThumbnail} from '../../components/VideoThumbnail'
 const initial=['resume','members','fresh','haus','pins','collection','queries','scenes']
 function Kept({slot,empty,url}:{slot:string;empty:string;url:string}){
  const [saved,save,err]=useLocal<SavedQuery[]>(slot,[])
- return <>{saved.length===0?<a href={url}>{empty} ↗</a>:saved.map(r=><div className="row17" key={r.url}><a href={r.url.startsWith('#/')?r.url:'#/archive/search'}>{r.label}</a>
+ return <>{saved.length===0?<a href={url}>{empty}</a>:saved.map(r=><div className="row17" key={r.url}><a href={r.url.startsWith('#/')?r.url:'#/archive/search'}>{r.label}</a>
  <button onClick={()=>{
    const next=saved.filter(s=>s.url!==r.url)
    save(next)
@@ -62,17 +62,17 @@ export default function Desk(){
  {editing&&<div><button aria-label={L('앞으로','Earlier','前へ')} disabled={!i} onClick={()=>move(i,i-1)}>←</button><button aria-label={L('뒤로','Later','後へ')} disabled={i===order.length-1} onClick={()=>move(i,i+1)}>→</button>
  <button aria-pressed={cfg.wide.includes(key)} onClick={()=>save({...cfg,wide:cfg.wide.includes(key)?cfg.wide.filter(s=>s!==key):[...cfg.wide,key]})}>{L('넓게','Wide','拡大')}</button></div>}</header>
  <div className="tileBody17">
- {key==='resume'&&(feature?<a className="continue17" href={shortcut(feature.id)+(resume?'&at='+last!.sec:'')}><VideoThumbnail id={feature.id} large/><span>{resume?clock17(last!.sec):L('최근 공개','Latest','最新')}　/　{feature.date}</span><b>▶　{recordText(feature.title)}</b></a>:<a href="#/media">{L('영상 찾기','Browse videos','動画一覧')} ↗</a>)}
+ {key==='resume'&&(feature?<a className="continue17" href={shortcut(feature.id)+(resume?'&at='+last!.sec:'')}><VideoThumbnail id={feature.id} large/><span>{resume?clock17(last!.sec):L('최근 공개','Latest','最新')}　/　{feature.date}</span><b>▶　{recordText(feature.title)}</b></a>:<a href="#/media">{L('영상 찾기','Browse videos','動画一覧')}</a>)}
  {key==='members'&&<>{!wav.favorites.length&&<p>{L('멤버 페이지에서 최애를 선택하면 최신 영상이 여기에 모여요','Choose favorites to see their latest videos','推しを選ぶと最新動画がここに並びます')}</p>}
- {wav.favorites.map(id=>{const v=recent.find(r=>r.members.includes(id));return <div className="row17" key={id}><a className="who17" href={'#/members/'+id}><img src={portrait(id)} alt=""/>{nameFor(id)}</a>{v&&<a href={shortcut(v.id)}>{recordText(v.title)}</a>}</div>})}<a href="#/members">{L('멤버 선택','Choose members','メンバー選択')} ↗</a></>}
+ {wav.favorites.map(id=>{const v=recent.find(r=>r.members.includes(id));return <div className="row17" key={id}><a className="who17" href={'#/members/'+id}><img src={portrait(id)} alt=""/>{nameFor(id)}</a>{v&&<a href={shortcut(v.id)}>{recordText(v.title)}</a>}</div>})}<a href="#/members">{L('멤버 선택','Choose members','メンバー選択')}</a></>}
  {key==='fresh'&&<>{unviewed.map(v=><div className="row17" key={v.id}><a href={shortcut(v.id)}><small>{v.date}</small>　{recordText(v.title)}</a></div>)}
  {unviewed.length>0?<button className="btn17" onClick={()=>clear([...unviewed.map(v=>v.id),...seen].slice(0,1200))}>{L('이 목록 확인함','Dismiss this list','確認済み')}</button>:<p>{L('새 영상이 없어요','No new videos','新着なし')}</p>}</>}
  {key==='haus'&&<><a className="suite17" href="#/home/haus/lobby"><em>{entry.day?'Daylight':'After Hours'}</em>Signal {entry.progress}/3　 /　{L('택배','Mail','郵便')} {entry.deliveries}</a>
  <div className="line17"><a href="#/home/haus/mine">{L('내 방','My room','マイルーム')}</a><a href="#/home/haus/roof">{L('옥상','Rooftop','屋上')}</a><a href="#/home/haus/private">{L('개인 상영관','Screening room','上映室')}</a></div></>}
  {key==='collection'&&<><strong className="number17">{count.toLocaleString()} <small>/ {total.toLocaleString()}</small></strong>
- <progress value={count} max={Math.max(1,count,total)}/><div className="line17"><a href="#/objekt/owned">{L('내 소장','Owned','所持')} ↗</a><a href="#/objekt/wish">{L('위시','Wish','ほしいもの')} {Object.keys(wav.wish).length}</a></div></>}
+ <progress value={count} max={Math.max(1,count,total)}/><div className="line17"><a href="#/objekt/owned">{L('내 소장','Owned','所持')}</a><a href="#/objekt/wish">{L('위시','Wish','ほしいもの')} {Object.keys(wav.wish).length}</a></div></>}
  {key==='queries'&&<Kept slot="queries17" url="#/archive/search" empty={L('검색 조건 저장하기','Save a search','検索を保存')}/>}
  {key==='pins'&&<Kept key={version} slot="pins17" url="#/archive/search" empty={L('분할 보기에서 자료 고정하기','Pin from split view','分割表示で固定')}/>}
- {key==='scenes'&&<>{cues.map(c=><div className="row17" key={c.key}><a href={link17(c)}><small>{c.name}</small><br/>{clock17(c.at)}　{c.title}</a></div>)}<a href="#/home/replay">STAGE REPLAY ↗</a></>}
+ {key==='scenes'&&<>{cues.map(c=><div className="row17" key={c.key}><a href={link17(c)}><small>{c.name}</small><br/>{clock17(c.at)}　{c.title}</a></div>)}<a href="#/home/replay">STAGE REPLAY</a></>}
  </div></section>)}</div></>
 }

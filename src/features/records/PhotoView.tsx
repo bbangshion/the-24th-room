@@ -1,3 +1,4 @@
+import {Source183} from '../../components/Sources183'
 import {useZoom} from '../desktop/Zoom'
 import {useEffect,useRef} from 'react'
 import {Bookmark,ChevronLeft,ChevronRight} from 'lucide-react'
@@ -63,8 +64,8 @@ export default function PhotoView({photo:p,photos,select}:PhotoProps){
    {p.original&&p.original!==p.source&&<TextLink href={p.original} external>{t('큰 사진 보기')}</TextLink>}
    <TextLink href={p.source} external>{t('원문 보기')}</TextLink>
    {p.gallery&&p.gallery!==p.source&&<TextLink href={p.gallery} external>{t('보관처')}</TextLink>}
-   {p.publishedSource&&<TextLink href={p.publishedSource} external>{L('게시일 출처','Date source','公開日の出典')}</TextLink>}
-   {p.evidence&&<TextLink href={p.evidence} external>{L('태그 출처','Tag source','タグの出典')}</TextLink>}
+   {p.publishedSource&&<Source183 url={p.publishedSource} label={L('게시일','Date','公開日')} group={recordText(p.title)}/>}
+   {p.evidence&&<Source183 url={p.evidence} label={L('멤버 정보','Credits','メンバー')} group={recordText(p.title)}/>}
   </div>
  </div>
  <div className="rollContext">

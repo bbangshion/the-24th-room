@@ -36,9 +36,9 @@ export default function Preview({item,at}:{item:Pick17;at:number}){
  {item.kind==='photo'&&<button aria-pressed={ids.includes(item.sameAs||item.id)} onClick={()=>keepPhoto(item)}>{L('사진첩','Photos','アルバム')}</button>}
  {video&&<button aria-pressed={!!wav.saved[item.id]} onClick={()=>toggleItem('saved',item.id,video.alternateIds)}>{L('보관함','Saved','保存')}</button>}
  {err&&<p>{storageWarning()}</p>}
- <div>{item.members.length>0&&item.members.length<=6&&item.members.map(id=><a href={'#/members/'+id} key={id}>{id} ↗</a>)}</div>
- <div>{item.date&&<a href={'#/home/day?date='+item.date}>{L('이날의 기록','On this day','この日の記録')} ↗</a>}
- {video?.broadcast&&<a href={replayLink(item.id)}>STAGE REPLAY ↗</a>}
- <a href={video?'https://www.youtube.com/watch?v='+video.id:'source' in item?item.source:undefined} target="_blank" rel="noreferrer">{L('원문','Source','出典')} ↗</a></div>
+ <div>{item.members.length>0&&item.members.length<=6&&item.members.map(id=><a href={'#/members/'+id} key={id}>{id}</a>)}</div>
+ <div>{item.date&&<a href={'#/home/day?date='+item.date}>{L('이날의 기록','On this day','この日の記録')}</a>}
+ {video?.broadcast&&<a href={replayLink(item.id)}>STAGE REPLAY</a>}
+ <a href={video?'https://www.youtube.com/watch?v='+video.id:'source' in item?item.source:undefined} target="_blank" rel="noreferrer">{L('원문','Source','出典')}</a></div>
  </section></div>
 }

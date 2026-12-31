@@ -1,3 +1,4 @@
+import {Source183} from '../../components/Sources183'
 import {Cast} from '../../components/Cast'
 import {useScreenCredits} from '../../components/useScreenCredits'
 import { memberNames, nameFor, recordText } from '../../i18n/records'
@@ -54,7 +55,7 @@ function SeasonResults({ season }: { season:BadgeSeason }) {
     <summary>{t('시즌 결과 보기')}</summary>
     <div className="badge-season-result-body">
       <div className="badge-winner"><Eyebrow>FINAL RESULT</Eyebrow><h3>{recordText(season.result) || t('시즌 우승')}</h3><MemberLinks members={season.winners}/>
-        {leaders.length > 0 && <p>{t('게임 배지 최다 보유 · {0} · {1}개',memberNames(leaders),best)}</p>}
+        {leaders.length > 0 && <p>{t('게임 배지 최다 보유 · {0} {1}개',memberNames(leaders),best)}</p>}
         {season.scoring && <p className="feed-note">{recordText(season.scoring)}</p>}
       </div>
       {season.players.length > 0 && <Bars label={t('시즌 종료 게임 배지')} data={[...season.players].sort((a,b)=>b.badges-a.badges).map(item=>({
@@ -103,7 +104,7 @@ export default function BadgeWar({ params }: { params:URLSearchParams }) {
       <div className="badge-season" data-reveal>
         <div><Eyebrow>{season.number ? `SEASON ${String(season.number).padStart(2,'0')}` : 'SIDE STORIES'}</Eyebrow><h3>{recordText(season.title)}</h3>
           <p>{recordText(season.theme)}</p>
-          <div className="competition-links">{season.gravity && <TextLink href={href('archive','gravity',undefined,season.gravity)}>{t('연결된 Gravity')}</TextLink>}<TextLink href={season.source} external>{t('자료 출처')}</TextLink></div>
+          <div className="competition-links">{season.gravity && <TextLink href={href('archive','gravity',undefined,season.gravity)}>{t('연결된 Gravity')}</TextLink>}<Source183 url={season.source} label={recordText(season.title)} group="BADGE WAR"/></div>
         </div>
         <dl><div><dt>{t('공개 회차')}</dt><dd>{t('{0}편',season.episodes.length)}</dd></div>
           {season.members.length > 0 && <div><dt>{t('촬영 참여')}</dt><dd>{t('{0}인',season.members.length)}</dd></div>}

@@ -88,7 +88,7 @@ export default function Memories() {
     wait(true);say('');preview(undefined)
     try{
       const entry=await readDiary(file)
-      if(pages.some(p=>p.key===entry.key))say(L('이미 있는 일기라 그대로 두었어요','Already on this device · No changes','既存の日記を保持しました'))
+      if(pages.some(p=>p.key===entry.key))say(L('이미 있는 일기라 그대로 두었어요','Already on this device No changes','既存の日記を保持しました'))
       else preview(entry)
     }catch{say(L('일기 파일을 확인해 주세요','Check the diary file','日記ファイルを確認してください'))}
     finally{wait(false)}
@@ -166,7 +166,7 @@ export default function Memories() {
       </p>
       {!draft&&!failed&&<details className="weSet export18">
         <summary>{L('일기 한 편 옮기기','Transfer a diary entry','日記を移す')}</summary>
-        <p>{L('좌석과 메모가 들어 있는 개인 파일이에요 · 원본 사진은 선택한 경우만 포함돼요','Private file with seat and notes · Original photos are optional','座席とメモを含む個人ファイルです · 写真は任意です')}</p>
+        <p>{L('이 파일에는 내 자리와 메모가 담겨요', 'This file includes your seat and notes','座席とメモが保存されます')}</p><p>{L('직접 찍은 사진은 아래에서 고르면 함께 담을 수 있어요','Choose below to include your original photos','写真の追加は任意です')}</p>
         {pages.length>0&&<><label><input type="checkbox" checked={images} onChange={e=>include(e.target.checked)}/> {L('원본 사진 포함','Include original photos','元の写真を含める')}</label>
         {pages.map(p=><div key={p.key} className="weRow"><button disabled={busy} onClick={()=>download(p)}>↓　{p.date}　{p.title}</button></div>)}</>}
         <label className="button outline upload-input">{L('일기 파일 선택','Choose diary file','日記ファイルを選ぶ')}
@@ -248,7 +248,7 @@ export default function Memories() {
             </label>
             <SetList day={draft.day} />
             <label>
-              {L('기억하고 싶은 순간', 'Memories', '思い出')}
+              {L('오래 기억하고 싶은 순간', 'Memories', '思い出')}
               <textarea
                 rows={5}
                 maxLength={5000}
@@ -300,7 +300,7 @@ export default function Memories() {
               ))}
             </div>
             <label>
-              {L('함께 간직한 소장 카드', 'Owned cards', '所持カード')}　{draft.cards.length} / 6
+              {L('이날 함께한 옵젝', 'Owned cards', '所持カード')}　{draft.cards.length} / 6
               <select
                 value=""
                 disabled={draft.cards.length >= 6}
@@ -374,7 +374,7 @@ export default function Memories() {
           </fieldset>
         </form>
       )}
-      <a className="button outline" href="#/home/haus/mine?panel=frame18">{L('내 방에 장면 걸기','Frame a moment','部屋にシーンを飾る')} ↗</a>
+      <a className="button outline" href="#/home/haus/mine?panel=frame18">{L('내 방에 장면 걸기','Frame a moment','部屋にシーンを飾る')}</a>
       <p role="status">{msg}</p>
       {!draft && !failed && !busy && !pages.length && (
         <div className="weEmpty">

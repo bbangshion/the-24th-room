@@ -1,3 +1,4 @@
+import {wording} from '../../i18n/wording.js'
 import {getLocale,t} from '../../i18n/locale'
 import {nameFor} from '../../i18n/records'
 
@@ -48,12 +49,12 @@ const labels: Record<string,[string,string]> = {
 }
 export function H(text:string):string{
  const lang=getLocale()
- if(lang==='ko')return text
+ if(lang==='ko')return wording(text)
  const room=/^(S\d\d) .+ (입장|준비 중)$/.exec(text)
  if(room){
   const state=room[2]==='입장'?['Enter','入室']:['Coming soon','準備中']
-  return room[1]+' '+nameFor(room[1] as `S${string}`)+' · '+state[lang==='en'?0:1]
+  return room[1]+' '+nameFor(room[1] as `S${string}`)+' '+state[lang==='en'?0:1]
  }
  if(text==='멤버 사진 S01 – S24')return H('멤버 사진')+' S01 – S24'
- return labels[text]?.[lang==='en'?0:1]??t(text)
+ return wording(labels[text]?.[lang==='en'?0:1]??t(text))
 }

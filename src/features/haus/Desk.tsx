@@ -109,7 +109,7 @@ export function Desk() {
           </div>
         </section>
       ))}
-      {!filtered.length && <p>일치하는 화면이 없어요</p>}
+      {!filtered.length && <p>이 이름으로는 찾지 못했어요</p>}
     </>
   )
 }

@@ -1,3 +1,4 @@
+import {Source183} from '../../components/Sources183'
 import { wording } from '../../i18n/wording.js'
 import { useEffect, useMemo, useState } from 'react'
 import { members, memberIndex, releases, dimensions } from '../../data/catalog'
@@ -293,9 +294,7 @@ export function Calendar({ events }: { events: Entry[] }) {
           </button>
         )}
         {e.source.startsWith('https://') && (
-          <a href={e.source} target="_blank" rel="noreferrer">
-            출처
-          </a>
+          <Source183 group="CALENDAR" url={e.source} label={e.title}/>
         )}
       </div>
     )

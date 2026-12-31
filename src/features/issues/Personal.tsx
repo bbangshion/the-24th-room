@@ -1,3 +1,4 @@
+import {Source183} from '../../components/Sources183'
 import {Report18} from './Report18'
 import { useEffect, useRef, useState } from 'react'
 import { useToday } from '../../app/dates'
@@ -232,7 +233,7 @@ export default function Personal({initial,sofa}:{initial:string;sofa?:Sofa}){
       </div>
       <div className="pvTitle" aria-live="polite">{index===0&&person&&<Favorite id={person.id} decorative/>} {p.title}</div>
       <p>{p.caption}</p>
-      {photoId&&p.source&&p.source.startsWith('https://')&&<a className="mfRef" href={p.source} target="_blank" rel="noreferrer">{L('사진 출처','Source','出典')}</a>}
+      {photoId&&p.source&&p.source.startsWith('https://')&&<Source183 group="WAV EDITIONS" url={p.source} label={p.title}/>}
       <div className="mfActions">
         <button disabled={busy} onClick={()=>{
           if(monthly)annotate(key,{page:explicit?page:copy?.page??page,opened:true})

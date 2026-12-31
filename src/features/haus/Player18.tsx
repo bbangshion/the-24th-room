@@ -42,11 +42,11 @@ function Videos({pick,play}:{pick:Pick18;play:Turntable['play']}){
  const [more,increase]=useState(6)
  const main=track.video&&!songs.some(v=>v.id===track.video&&v.unavailable)
  return <div className="movie18">
- {main&&<button className="hot" onClick={()=>play({ch:1,video:track.video})}>▷　{wording(track.title)}　/　HAUS TV</button>}
+ {main&&<button className="hot" onClick={()=>play({ch:1,video:track.video})}>{wording(track.title)}　/　HAUS TV</button>}
  {related.slice(0,more).map(v=><button key={v.id} onClick={()=>play({ch:1,video:v.id})}>{v.date}　{recordText(v.title)}</button>)}
  {related.length>more&&<button onClick={()=>increase(more+12)}>{L('더 보기','More','もっと見る')}</button>}
  {!main&&!related.length&&<p>{L('연결된 영상이 없어요','No linked videos','関連動画はありません')}</p>}
- <a href={'#/home/replay?q='+encodeURIComponent(track.title)}>STAGE REPLAY ↗</a>
+ <a href={'#/home/replay?q='+encodeURIComponent(track.title)}>STAGE REPLAY</a>
  </div>
 }
 export default function Player18({player:p,pick,choose,open,play}:Turntable){
@@ -73,40 +73,40 @@ export default function Player18({player:p,pick,choose,open,play}:Turntable){
    <div className="sleeve176"><img src={recordCover(album.id)} alt=""/></div>
   </div>
   <div className="deckMeta176" aria-live="polite">
-   <small>{album.date}　 /　{String(pick.index+1).padStart(2,'0')} — {String(album.tracks.length).padStart(2,'0')}</small>
-   <strong>{wording(track.title)}</strong><span>{wording(album.title)}　·　{album.artist}</span>
+   <small>{album.date} <span>{String(pick.index+1).padStart(2,'0')} / {String(album.tracks.length).padStart(2,'0')}</span></small>
+   <strong>{wording(track.title)}</strong><span>{track.title!==album.title&&wording(album.title)} <em>{wording(album.artist)}</em></span>
   </div>
  </div>
- <div className="hsRow">
-  <button aria-label={L('이전 음반','Previous album','前の作品')} onClick={()=>turn(-1)}>←</button>
+ <div className="hsRow pick183">
+  <button aria-label={L('이전 음반','Previous album','前の作品')} onClick={()=>turn(-1)}>{L('이전','Prev','前へ')}</button>
   <select aria-label={L('턴테이블 음반','Turntable album','レコード')} value={album.id} onChange={e=>chooseTrack({album:e.target.value,index:0})}>
    {records.map(v=><option key={v.id} value={v.id}>{wording(v.title)}</option>)}
   </select>
-  <button aria-label={L('다음 음반','Next album','次の作品')} onClick={()=>turn(1)}>→</button>
+  <button aria-label={L('다음 음반','Next album','次の作品')} onClick={()=>turn(1)}>{L('다음','Next','次へ')}</button>
  </div>
  <div className="modes18">
-  <button aria-pressed={!video} onClick={()=>watch(false)}>♫　{L('노래만 듣기','Audio only','曲を聴く')}</button>
-  <button aria-pressed={video} onClick={()=>{p.pause();watch(true)}}>▷　{L('영상 보기','Watch video','映像を見る')}</button>
+  <button aria-pressed={!video} onClick={()=>watch(false)}>{L('노래만 듣기','Audio only','曲を聴く')}</button>
+  <button aria-pressed={video} onClick={()=>{p.pause();watch(true)}}>{L('영상 보기','Watch video','映像を見る')}</button>
  </div>
  {video?<Videos key={id} pick={pick} play={play}/>:<>
  {p.song&&<Transport player={p}/>}
  <input hidden ref={file} type="file" accept="audio/*,.flac,.m4a,.mp3,.wav,.ogg,.opus" aria-label={L('곡 파일 선택','Choose audio','音源ファイル')} onChange={e=>{void p.connect(pick,Array.from(e.target.files||[]));e.target.value=''}}/>
  <div className="attach18">
- {(!linked||!active)&&<button className="hot" disabled={p.busy} onClick={listen}>{linked?'▶　'+wording(track.title):L('내 음원 연결 후 재생','Choose file & play','音源を選んで再生')}</button>}
+ {(!linked||!active)&&<button className="hot" disabled={p.busy} onClick={listen}>{linked?'▶　'+wording(track.title):L('내 음원으로 듣기','Choose file & play','音源を選んで再生')}</button>}
  {linked&&<><button disabled={p.busy} onClick={pickFile}>{L('파일 교체','Replace','音源を変更')}</button>
  <button disabled={p.busy} onClick={()=>{if(confirm===id){void p.remove(pick);ask('')}else ask(id)}}>{confirm===id?L('저장한 사본 삭제','Delete saved copy','保存した音源を削除'):L('연결 해제','Unlink','解除')}</button></>}
  <label className="multi18">{L('앨범 일괄 연결','Match album','一括登録')}<input type="file" multiple accept="audio/*" disabled={p.busy} onChange={e=>{void p.connect(pick,Array.from(e.target.files||[]),true);e.target.value=''}}/></label>
  </div>
  {p.notice&&<p role="status">{p.notice}</p>}
- {p.stale&&<p role="alert">{L('저장 공간에 접근할 수 없어 새 음원은 이번 방문에만 재생돼요','Storage unavailable · New files last this visit','音源は今回のみ再生できます')}</p>}
- <small>{L('음원은 이 브라우저에만 저장돼요 · 일괄 연결은 파일명과 곡명이 같은 빈 곡만 채우고 앨범 순서로 이어서 재생해요','Device only · Batch matches empty tracks by file name and plays them in album order','このブラウザにのみ保存 · ファイル名が曲名と一致する空き枠に登録し、曲順に再生')}</small>
- <div className="attach18"><button onClick={()=>void p.start(studio18)}>{p.playing&&p.song?.album===studio18.album?'Ⅱ':'▶'}　Room 24　/　{L('기본 연주곡','House instrumental','内蔵曲')}</button>
- <a href={'https://music.youtube.com/search?q='+encodeURIComponent('tripleS '+track.title)} target="_blank" rel="noreferrer">YouTube Music ↗</a></div>
+ {p.stale&&<p role="alert">{L('음원을 저장할 수 없어 이 창을 닫기 전까지만 들을 수 있어요','New audio is available only for this visit','音源は今回のみ再生できます')}</p>}
+ <small>{L('음원은 이 브라우저에만 저장돼요','Audio stays in this browser','音源はこのブラウザにのみ保存されます')}</small><small>{L('여러 곡을 고르면 파일 이름과 곡명이 같은 자리에만 넣고 앨범 순서대로 재생해요','Match file names to empty tracks for playback in album order','ファイル名が曲名と一致する空き枠に登録し、曲順に再生')}</small>
+ <div className="attach18"><button onClick={()=>void p.start(studio18)}>{p.playing&&p.song?.album===studio18.album?'Ⅱ':'▶'}　Room 24  {L('기본 연주곡','House instrumental','内蔵曲')}</button>
+ <a href={'https://music.youtube.com/search?q='+encodeURIComponent('tripleS '+track.title)} target="_blank" rel="noreferrer">YouTube Music</a></div>
  </>}
  <ol className="tracks18">{album.tracks.map((t,index)=>{
  const target={album:album.id,index},has=p.linked.includes(key18(target))
  return <li key={index}><button aria-pressed={index===pick.index} onClick={()=>chooseTrack(target)}>
- <span>{String(index+1).padStart(2,'0')}</span><strong>{wording(t.title)}</strong><small>{has?'♫　':''}{t.video?'▷':''}</small></button></li>
+ <span>{String(index+1).padStart(2,'0')}</span><strong>{wording(t.title)}</strong><small>{has&&<span>{L('음원','Audio','音源')}</span>}{t.video&&<span>{L('영상','Video','映像')}</span>}</small></button></li>
  })}</ol>
  <div className="hsRow"><button onClick={()=>open('album-'+album.id)}>{L('수록곡과 영상 보기','Tracks and videos','収録曲と映像')}</button>
  <button onClick={advance}>{L('다음 곡 정보','Next track info','次の曲の情報')}</button></div>

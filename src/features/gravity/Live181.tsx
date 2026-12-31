@@ -1,3 +1,4 @@
+import {Source183} from '../../components/Sources183'
 import {useState,useEffect,useMemo} from 'react'
 import {href} from '../../app/routes'
 import {asset} from '../../data/DataSyncService'
@@ -97,7 +98,7 @@ function Trend({data}:{data:Snapshot181|Reading181}){
  const max=Math.max(1,...bar),fmt=(x:number)=>timing(Math.min(data.end,data.start+x*slotMs)).replace(' KST','')
  const width=640/(last+1)
  return <div className="tr181">
-  <div className="line181"><h4>{L('30분별 추이','30-minute trend','30分ごとの推移')}</h4>
+  <div className="line181"><h4>{L('30분마다 모인 표','30-minute trend','30分ごとの推移')}</h4>
    <div className="switch181">{(['c','n'] as const).map(m=><button type="button" key={m} aria-pressed={metric===m} onClick={()=>setMetric(m)}>{m==='c'?'COMO':L('투표 건수','Votes','投票件数')}</button>)}</div>
   </div>
   <div className="plot181">
@@ -112,7 +113,7 @@ function Trend({data}:{data:Snapshot181|Reading181}){
     value={i} min={0} disabled={!last} max={Math.max(1,last)} onChange={e=>select(Math.min(last,Number(e.target.value)))}/>
   </div>
   {last>0&&<div className="ticks181">{bar.slice(0,last+1).map((_,j)=> <span key={j}>{j%Math.max(1,Math.ceil((last+1)/5))===0?fmt(j).slice(-5):''}</span>)}</div>}
-  <div className="line181"><small>{fmt(i)} – {fmt(i+1).slice(-5)} KST</small><strong>{num(b.c)} COMO　·　{num(b.n)} {L('건','votes','件')}</strong></div>
+  <div className="line181"><small>{fmt(i)} – {fmt(i+1).slice(-5)} KST</small><strong className="numbers183"><span>{num(b.c)} COMO</span><span>{num(b.n)} {L('건','votes','件')}</span></strong></div>
  </div>
 }
 function Panel({option,detail,now,items}:{option:Option;detail:boolean;now:number;items:Direct182[]}){
@@ -127,10 +128,10 @@ function Panel({option,detail,now,items}:{option:Option;detail:boolean;now:numbe
  const until=remaining>=60?Math.floor(remaining/60)+'h '+(remaining%60)+'m':remaining+'m'
  const plot=latest?.bars?latest:seed
  return <div className="read181">
-  <div className="line181"><span className="tag181">GRAVITY　/　{status}</span>
+  <div className="line181"><span className="tag181">GRAVITY <span>{status}</span></span>
    {started&&<button className="retry181" onClick={retry} disabled={!!s.busy||!!s.offline}>{s.busy?L('확인 중','Checking','確認中'):L('다시 확인','Refresh','再確認')} ↻</button>}
   </div>
-  <h3>{detail||!row?recordText(poll.title):<a href={href('archive','gravity',{},row.id)}>{recordText(poll.title)} ↗</a>}</h3>
+  <h3>{detail||!row?recordText(poll.title):<a href={href('archive','gravity',{},row.id)}>{recordText(poll.title)}</a>}</h3>
   <p>{timing(started?k.end:k.start)}　{!started?L('시작까지','Opens in','開始まで'):!closed?L('마감까지','Closes in','締切まで'):L('투표 마감','Poll closed','締切')}{!closed?' '+until:''}</p>
   {started&&<>
    <dl className="totals181">
@@ -141,26 +142,24 @@ function Panel({option,detail,now,items}:{option:Option;detail:boolean;now:numbe
    </dl>
    <p className="fresh181" role="status">
     {s.offline?L('오프라인','Offline','オフライン'):stale?L('갱신 지연','Delayed','更新遅延'):tick&&latest===tick?L('Base 확인','Checked on Base','Base 確認'):seed?L('저장된 집계','Saved reading','保存された集計'):s.busy?L('집계 확인 중','Checking totals','集計を確認中'):L('집계 대기','Totals pending','集計待ち')}
-    {latest&&' · '+timing(latest.at)}{!done&&now<k.end+day*2&&!s.offline?' · '+L('1분마다 확인','Checks every minute','1分ごとに確認'):''}
+    {latest&&<time>{timing(latest.at)}</time>}{!done&&now<k.end+day*2&&!s.offline?<span>{L('1분마다 확인','Checks every minute','1分ごとに確認')}</span>:null}
    </p>
-   {latest&&latest.como==null&&<p>{L('구간 검증 중','Verifying vote history','検証中')}　{(s.last||seed)&&L('직전 집계','Previous','前回')+' '+format((s.last||seed)?.como)+' COMO · '+timing((s.last||seed)!.at)}</p>}
+   {latest&&latest.como==null&&<p>{L('투표 기록을 확인하고 있어요','Verifying vote history','検証中')}　{(s.last||seed)&&L('직전 집계','Previous','前回')+' '+format((s.last||seed)?.como)+' COMO ('+timing((s.last||seed)!.at)+')'}</p>}
    {ranked&&visible>0?<div className="ranks181">
-    <div className="line181"><h4>{done?L('공개 득표 순위','Revealed ranking','公開得票順'):L('중간 순위 · 공개분 기준','Provisional · revealed only','暫定順位 · 開票分')}</h4>
+    <div className="line181"><h4>{done?L('최종 순위','Revealed ranking','公開得票順'):L('지금까지 공개된 순위','Votes revealed so far','暫定順位 開票分')}</h4>
      {ranked.length>3&&<button onClick={()=>expand(!full)} aria-expanded={full}>{full?L('접기','Collapse','閉じる'):L('전체 순위','All ranks','全順位')}</button>}</div>
     {ranked.filter(r=>full||r.rank<=3).map((r,j)=><div key={j} className="rank181">
      <em>{r.rank}</em><div>{recordText(r.name)}<span><i style={{width:100*r.amount/visible+'%'}}/></span></div><b>{num(r.amount)} COMO　{(r.amount/visible*100).toFixed(2)}%</b>
     </div>)}
-    {ranked.length>1&&<small>{L('상위 두 후보의 차이','Top two gap','上位2候補の差')}　{num(ranked[0].amount-ranked[1].amount)} COMO</small>}
+    {ranked.length>1&&<small>{L('1위와 2위 차이','Top two gap','上位2候補の差')}　{num(ranked[0].amount-ranked[1].amount)} COMO</small>}
    </div>:<p>{L('후보별 순위는 개표가 시작되면 공개돼요','Rankings appear when counting starts','候補別順位は開票開始後に表示されます')}</p>}
    {plot&&<><Trend data={plot}/>{plot!==latest&&<p>{L('추이 기준','Chart as of','グラフ基準')}　{timing(plot.at)}</p>}</>}
   </>}
   {direct?.reading&&<Compare182 items={items} data={tick?.bars&&tick.como!=null?tick as BaseReading:direct.reading}/>}
-  <div className="line181 links181">
-   {row&&<a href={poll.source} target="_blank" rel="noopener noreferrer">Apollo ↗</a>}
-   {direct&&<a href={'https://basescan.org/block/'+direct.created} target="_blank" rel="noopener noreferrer">{L('직접 집계 · 생성 블록','Direct tally · creation block','直接集計 · 作成ブロック')} ↗</a>}
-   <a href={'https://basescan.org/address/'+gravityAddress+'#readProxyContract'} target="_blank" rel="noopener noreferrer">Base · {k.id} ↗</a>
-   {tick&&<a href={'https://basescan.org/block/'+tick.block} target="_blank" rel="noopener noreferrer">#{num(tick.block)} ↗</a>}
-  </div>
+  {row&&<Source183 url={poll.source} label={recordText(poll.title)} group="Gravity"/>}
+  {direct&&<Source183 url={'https://basescan.org/block/'+direct.created} label={L('투표 생성 기록','Poll creation','投票の作成記録')+' #'+k.id} group="Gravity"/>}
+  <Source183 url={'https://basescan.org/address/'+gravityAddress+'#readProxyContract'} label="Gravity" group="Base"/>
+  {tick&&<Source183 url={'https://basescan.org/block/'+tick.block} label={L('집계 블록','Tally block','集計ブロック')+' #'+num(tick.block)} group="Base"/>}
  </div>
 }
 

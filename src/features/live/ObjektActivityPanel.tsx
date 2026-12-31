@@ -1,3 +1,4 @@
+import {Source183} from '../../components/Sources183'
 import ObjektMinute from './ObjektMinute'
 import { useState } from 'react'
 import { kstTimestamp } from '../../app/dates'
@@ -21,7 +22,7 @@ export default function ObjektActivityPanel({origin,backup}:{origin?:string;back
     <section className="objekt-activity" aria-labelledby="objekt-activity-title">
     <header className="objekt-activity-heading">
       <h3 id="objekt-activity-title">{t('Objekt 활동 통계')}</h3>
-      {activity&&<a href={activity.source} target="_blank" rel="noopener noreferrer">{t('원장 출처')} {activity.chain}</a>}
+      {activity&&<Source183 url={activity.source} label={t('원장 출처')+' '+activity.chain} group="Objekt"/>}
     </header>
     <div className="pulse-choice" role="group" aria-label={t('활동 집계 기간')}>
       {activityPeriods.map(id=><button type="button" key={id} onClick={()=>setPeriod(id)} aria-pressed={period===id}>{t(intervals[id])}</button>)}

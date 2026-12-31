@@ -375,7 +375,7 @@ export default function Cinema({
         </div>
         <div ref={list} className="hcFilms" tabIndex={0}>
           {category==='saved'&&!query&&<details className="cinema18" open={admission.series==='saved'||!log.saved.length}>
-           <summary>HAUS TV　/　{L('저장한 영상과 장면','Saved videos and scenes','保存した動画とシーン')}</summary>
+           <summary>{L('저장한 영상과 장면','Saved videos and scenes','保存した動画とシーン')}</summary>
            <Saved18 play={play}/>
           </details>}
           {!storable && <p role="status">이 브라우저에서는 나가면 시청 기록이 사라져요</p>}

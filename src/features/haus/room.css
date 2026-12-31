@@ -228,3 +228,13 @@
   min-width: 0;
   margin-bottom: 10px;
 }
+
+.hs .hsSheet .hsFrames{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:15px 10px;margin:17px 0}
+.hs .hsFrames>div{min-width:0;display:flex;flex-direction:column;gap:7px}
+.hs .hsFrames>div:first-child{width:min(55%,200px)}
+.hs .hsFrames>div>button:first-child{flex:1;min-height:92px;line-height:1.45;background:#201c16;padding:11px 5px}
+.hs .hsFrames>div>button:first-child:not(:disabled):hover{background:#44362c;color:#ffe5c1}
+.hs .hsFrames>div>button+button{min-height:40px;border-radius:7px}
+.hs .hsFrames img{height:clamp(100px,22vw,156px);margin:5px 0;object-fit:contain}
+.hs .hsStrip:has(+.frameNote183){padding:4px 0;scroll-snap-type:x proximity}
+.hs .hsStrip:has(+.frameNote183)>*{scroll-snap-align:start}

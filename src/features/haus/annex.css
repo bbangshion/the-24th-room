@@ -65,3 +65,47 @@ dialog.hs>.hsStage .hsPrompt{overflow-wrap:anywhere;max-width:92%}
  dialog.hs>nav button{font-size:11px;min-height:36px;flex:1 0 auto;padding-inline:6px}
  dialog.hs>header strong{font-size:14px}
 }
+
+.hs .hsSheet :is(p,small){word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty;line-height:1.65}
+.hs .hsSheet small+small{display:block;margin-top:4px}
+.hs .hsSheet .files17{gap:15px 12px;margin-block:18px;align-items:stretch}
+.hs .hsSheet .files17>div{min-width:0;display:flex;flex-direction:column;gap:7px}
+.hs .hsSheet .files17>div>button:first-child{flex:1;align-content:start}
+.hs .hsSheet .files17>div>button+button{margin:0}
+.hs .hsSheet .files17 :is(button,a){white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.5;font-size:13px;min-height:42px;text-wrap:balance}
+.hs .hsSheet .queue17 button{white-space:normal;overflow-wrap:anywhere;line-height:1.5;min-height:44px}
+.hs .hsKeys span+span{margin-left:13px}
+.hs .hsKeys span{white-space:nowrap}
+
+.hs .hsSheet .storeHead183,.hs .hsSheet .frameNote183{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px 13px;margin-block:16px}
+.hs .hsSheet .storeHead183 h3{margin:0}
+.hs .hsSheet h3>span{font:500 14px var(--sans);color:var(--hs);margin-left:6px}
+.hs .hsSheet :is(.storeHead183,.frameNote183) a{flex:none;min-height:42px;color:#eacba1;border-radius:8px}
+.hs .hsSheet .frameNote183 small{flex:1 1 142px}
+.hs .hsSheet .cards183 :is(.image-frame,img){aspect-ratio:5/7;object-fit:contain}
+.hs .hsSheet .prints183{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+.hs .hsSheet .prints183>*{min-width:0;min-height:44px}
+.hs .hsSheet .prints183 select{width:100%}
+.hs .spread17 .hsRow button{padding:4px 7px;min-height:41px;border-radius:6px}
+.hs .spread17 .hsRow{gap:6px;font-variant-numeric:tabular-nums}
+.hs .hsSheet :is(.queue17,.files17) a{font-weight:500}
+@media(max-width:480px){
+ .hs .hsSheet .prints183{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hs .hsSheet .prints183 select{grid-column:1/-1}
+ .hs .hsSheet .spread17 .hsRow{gap:4px;font-size:12px}
+ .hs .hsSheet .spread17 .hsRow button{font-size:12px}
+ .hs .hsSheet .files17{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:900px) and (min-height:680px){
+ .hs .hsSheet:has(.vinyl18,.files17,.hsFrames,.year18){padding-inline:26px;max-height:88dvh;width:min(760px,88vw)}
+}
+
+.hs .hsSheet .store183>.files17:empty{display:none}
+.hs .hsSheet .store183>.storeHead183{margin:0;padding-block:15px;border-top:1px solid var(--hl)}
+.hs .hsSheet .store183>.storeHead183:first-child{border-top:0}
+.hs .hsSheet .store183>.storeHead183 :is(button,a){border-radius:8px;font-size:13px;min-width:100px;min-height:42px;color:#f3d5ad}
+.hs .hsSheet .store183>.storeHead183 :is(button,a):hover{color:#26221d}
+.hs .store183>a{margin:0 0 19px;display:flex;background:transparent}
+.hs .store183 :is(h3,h3>span){font-size:15px;font-weight:550}
+.hs .artifacts18 .row18 b span{color:var(--hs);margin-left:9px}
+.hs .hsSheet .frameNote183{padding-top:14px;border-top:1px solid var(--hl)}

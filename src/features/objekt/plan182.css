@@ -11,3 +11,18 @@
 .pool182 label:has(:checked){color:var(--accent)}
 .pool182 button{min-width:40px}
 @container (min-width:540px){.pool182{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px!important}.pool182>strong,.pool182>button{grid-column:1/-1}}
+
+.plan182 .pool182>strong{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 5px;font-size:14px}
+.pool182>strong span{font-weight:500;font-variant-numeric:tabular-nums}
+.ledger181 .pool182>div{gap:10px;padding-block:5px}
+.ledger181 .pool182 label{min-height:44px;line-height:1.55}
+.ledger181 .pool182>div>button{min-width:48px;flex:none;padding-inline:8px;border-color:transparent;background:none;color:var(--accent)}
+.ledger181 .pool182>div>button:is(:hover,:focus-visible){border-color:var(--accent)}
+.plan182 .tools181 strong+span{color:var(--muted);font-size:13px}
+.plan182 .tools181 strong+span+button{margin-left:auto}
+@container(max-width:445px){
+ .ledger181.plan182 .tools181:first-of-type,.ledger181.plan182 .count182{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .ledger181.plan182 .tools181 select{width:100%}
+ .ledger181.plan182 .tools181>button{padding-inline:6px}
+ .ledger181.plan182 .tools181:has(strong) button{width:100%}
+}

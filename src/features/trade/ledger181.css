@@ -26,3 +26,34 @@
 .calendar181 time{color:var(--accent);font-weight:600}
 .calendar181 small{display:block}
 .ledger181 label{min-width:0}
+
+.controls17 :is(.fold181,.cosmo183){color:var(--ink);border:0;border-bottom:1px solid var(--line);margin:0;padding:0}
+.controls17 .collection-progress+details{margin-top:12px}
+.controls17 details:has(+.objekt-filter){margin-bottom:18px}
+.controls17 :is(.fold181,.cosmo183)>summary{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:51px;padding:13px 2px;list-style:none;cursor:pointer;font:550 14px/1.55 var(--sans);letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere}
+.controls17 :is(.fold181,.cosmo183)>summary::-webkit-details-marker{display:none}
+.controls17 :is(.fold181,.cosmo183)>summary::after{content:'+';color:var(--accent);font:400 19px/1 var(--sans);flex:none;text-align:center;width:22px}
+.controls17 :is(.fold181,.cosmo183)[open]>summary::after{content:'−'}
+.controls17 :is(.fold181,.cosmo183)[open]>summary{color:var(--accent)}
+.ledger181{word-break:keep-all;overflow-wrap:anywhere;padding:0 2px 16px;font-variant-numeric:tabular-nums}
+.ledger181 :is(p,small){line-height:1.68;text-wrap:pretty}
+.ledger181>small{display:block;margin-block:3px}
+.ledger181 p+p{margin-top:-4px}
+.ledger181 .tools181{margin:14px 0;gap:9px}
+.ledger181 .tools181>*{min-width:0}
+.ledger181 :is(button,select){min-height:44px;line-height:1.45}
+.ledger181 select{text-overflow:ellipsis}
+.ledger181 .rows181 button{gap:7px 12px;padding:12px}
+.ledger181 .tools181 a{display:inline-flex;align-items:center;min-height:40px}
+.ledger181 .tools181 a+a{margin-left:auto}
+.ledger181 .fig181{margin-top:2px;gap:15px 10px}
+.ledger181 .fig181 dd{font-variant-numeric:tabular-nums}
+@container(max-width:410px){
+ .ledger181 .tools181 select{flex:1 1 44%;min-width:0}
+ .ledger181 .tools181:has(input:not([type=checkbox])) input{flex:1 1 100%}
+ .ledger181 .tools181:has(input:not([type=checkbox])) button{flex:auto}
+ .ledger181 .rows181 button{padding-inline:10px;column-gap:7px}
+}
+.ledger181 .mov181>div{display:flex;gap:5px 12px;align-items:center;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--line)}
+.ledger181 .mov181 span{font-size:12px;color:var(--muted)}
+@container(min-width:640px){.wallet183 form{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:12px 18px}.wallet183 form>small,.wallet183 .submit183{grid-column:1/-1}.wallet183 .saved183{min-height:45px}}

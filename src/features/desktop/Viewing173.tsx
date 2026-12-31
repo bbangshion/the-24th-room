@@ -41,12 +41,12 @@ export function Guide(){
   ['Shift + D','MY WAV DESKTOP'],['Shift + R','STAGE REPLAY'],
   ['Shift + T',L('타임라인','Timeline','タイムライン')],
   ['Shift + V',L('분할 보기','Split view','分割表示')],
-  ['Shift + F',L('감상 패널 · 무대 전체화면','Full screen for viewer or stage','プレビュー・ステージを全画面表示')],
-  ['Esc',L('전체화면 해제 · 닫기','Exit full screen or close','全画面を終了・閉じる')],
+  ['Shift + F',L('무대와 감상 패널을 전체 화면으로 보기','Full screen for viewer or stage','プレビュー・ステージを全画面表示')],
+  ['Esc',L('전체 화면 나가기 또는 닫기','Exit full screen or close','全画面を終了・閉じる')],
   ['?',title]
  ].map(([key,text])=><div key={key}><dt>{text}</dt><dd><kbd>{key}</kbd></dd></div>)}</dl>
  <h3>STAGE REPLAY</h3>
- <dl><div><dt>{L('이전 · 재생 또는 정지 · 다음','Back · Play or pause · Forward','戻る・再生と停止・進む')} (5s)</dt><dd><kbd>J　K　L</kbd></dd></div>
+ <dl><div><dt>{L('이전, 재생과 정지, 다음','Back Play or pause Forward','戻る・再生と停止・進む')} (5s)</dt><dd><kbd>J　K　L</kbd></dd></div>
  <div><dt>{L('주 화면 선택','Main camera','メイン映像を選択')}</dt><dd><kbd>1 – 4</kbd></dd></div></dl>
  <p>{L('단축키는 입력창이나 영상 밖을 클릭하면 사용할 수 있어요','Click outside inputs and embedded videos to use shortcuts','入力欄や動画の外をクリックすると使えます')}</p>
  </Modal>,document.body)}</>

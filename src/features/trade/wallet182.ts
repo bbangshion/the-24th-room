@@ -66,9 +66,9 @@ export function known182(data:History182){
  if(held.size>data.after)throw Error('Excess')
  return held
 }
-export async function history182(account:Account181,prior:History182|undefined,signal:AbortSignal){
- const {owner,block,total}=account,last=prior?prior.first-1:block,first=last-recent+1
- if(!validOwner(owner)||first<67373256||block-first>=recent*12)throw Error('Invalid window')
+export async function history182(account:Account181,prior:History182|undefined,signal:AbortSignal,older=false){
+ const {owner,block,total}=account,last=prior?prior.first-1:block,first=Math.max(67373256,last-recent+1)
+ if(!validOwner(owner)||first>last||prior&&(prior.owner!==owner||prior.last!==block||prior.after!==total)||!older&&block-first>=recent*12)throw Error('Invalid window')
  const w=owner.slice(2).padStart(64,'0')
  const logs=(topics:(string|null)[])=>rpc181('eth_getLogs',[{address:objektAddress,fromBlock:hex181(first),toBlock:hex181(last),topics}],signal,4800000)
  const [start,inc,out]=await Promise.all([read181(objektAddress,'0x70a08231'+w,first-1,signal),logs([event,null,'0x'+w]),logs([event,'0x'+w])])

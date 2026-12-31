@@ -61,7 +61,11 @@ test('HAUS 2D fallback, one-time unboxing, capture and guestbook', async ({ page
   await click('연출 건너뛰기')
   await click('뒤집기')
   await click('바인더에 보관')
-  await expect(hs.locator('.hsSheet')).toContainText('택배를 다 열었어요')
+  // Check the pending state independently of the exact wording of the empty message.
+  const empty = hs.locator('.hsSheet [data-parcel-state="empty"]')
+  await expect(empty).toBeVisible()
+  await expect(empty).toContainText('비밀 서랍')
+  await expect(hs.locator('.hsSheet').getByRole('button', { name: /가상 카드 팩 열기/ })).toHaveCount(0)
   await page.reload()
   await click('비밀 서랍')
   await expect(hs.locator('.hsSheet')).toContainText('바인더 1')

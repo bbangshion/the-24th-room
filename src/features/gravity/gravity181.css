@@ -36,3 +36,24 @@
 .links181 a{font-size:12px}
 :root .gravity181 .totals181 dd{font-family:var(--sans);font-size:clamp(21px,5.6cqw,32px);font-weight:550;letter-spacing:-.035em}
 @container (max-width:350px){.rank181 b{font-size:11px}.rank181{gap:4px 6px}}
+
+.gravity181 :is(h3,h4,p,summary,select,.rank181,.legend182){word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}
+.gravity181 .line181{gap:8px 15px}
+.gravity181 h3{line-height:1.4;margin:9px 0 7px}
+.gravity181 .tag181 span{margin-inline-start:10px;letter-spacing:0}
+.gravity181 :is(.fresh181,.numbers183){display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;font-variant-numeric:tabular-nums}
+.gravity181 .fresh181{margin-block:10px 5px}
+.gravity181 .fresh181 :is(span,time){color:var(--muted)}
+.gravity181 .numbers183 span{white-space:nowrap}
+.gravity181 .links181{gap:2px 19px;padding-top:8px;border-top:1px solid var(--line)}
+.gravity181 .links181 a,.gravity181 button{min-height:42px}
+.gravity181 .rank181{margin:15px 0;column-gap:13px}
+.gravity181 .compare182 select{width:100%;min-height:44px}
+.gravity181 .compare182 p{line-height:1.7}
+.gravity181 .legend182 small{line-height:1.6}
+@container(max-width:415px){
+ .gravity181 .line181>.numbers183{flex-basis:100%;justify-content:space-between;gap:6px}
+ .gravity181 .switch181{gap:10px}
+ .gravity181 .rank181 b{justify-self:start}
+ .gravity181 .totals181 dt{word-break:keep-all;line-height:1.4}
+}

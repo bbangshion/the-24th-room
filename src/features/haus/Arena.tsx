@@ -1034,7 +1034,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
             ) : sheet === 'seat' ? (
               <>
                 {!two&&<section className="sight176">
-                  <h3 className="arOptionTitle">{L('좌석 시야','Seat view','座席の視界')}　·　{wording(seats[seat].name)}</h3>
+                  <h3 className="arOptionTitle">{L('좌석 시야','Seat view','座席の視界')} {wording(seats[seat].name)}</h3>
                   <div className="arBar">
                     {[.8,1,1.35].map((v,i)=><button key={v} aria-pressed={!free&&zoom===v} disabled={!ready||v>max} onClick={()=>{sit(seat);setZoom(v)}}>
                       {[L('전체 무대','Wide','ステージ全体'),L('정면','Center','正面'),L('가까이','Close','近く')][i]}　{v}×
@@ -1042,7 +1042,7 @@ export default function Arena({ cancelRef, moment, exit, high, flat, debug }: Pr
                   </div>
                   <div className="arBar">
                     <button disabled={free||!!trip||!ready} onClick={()=>remember({...sight({...pan.current,zoom,cinema:large}),name:seats[seat].name,tone,dim})}>{L('이 시야 저장','Save view','視界を保存')}</button>
-                    {favorite&&savedSeat>=0&&<button disabled={!ready} onClick={restoreSeat}>{L('불러오기','Restore','呼び出す')} · {wording(seats[savedSeat].name)}　{sight(favorite).zoom}×</button>}
+                    {favorite&&savedSeat>=0&&<button disabled={!ready} onClick={restoreSeat}>{L('불러오기','Restore','呼び出す')} {wording(seats[savedSeat].name)}　{sight(favorite).zoom}×</button>}
                   </div>
                   <p role="status">{failed?L('이 기기에 저장할 수 없어요','Storage unavailable','端末に保存できません'):L('좌석에서 바라본 방향과 배율, 조명을 이 기기에 한 자리만 저장해요','One seat, angle, zoom and lighting preset on this device','この端末に座席と向き、倍率、照明を1つ保存できます')}</p>
                 </section>}

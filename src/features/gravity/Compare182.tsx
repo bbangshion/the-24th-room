@@ -53,13 +53,13 @@ export function Compare182({data,items}:{data:BaseReading;items:Direct182[]}){
  const value=other?.reading&&comparison182(data,other.reading)
  if(!other)return null
  return <details className="compare182">
-  <summary>{L('같은 시간 동안의 투표 비교','Compare votes at equal elapsed time','同じ経過時間で比較')}</summary>
+  <summary>{L('다른 회차와 비교하기','Compare votes at equal elapsed time','同じ経過時間で比較')}</summary>
   <select aria-label={L('비교 회차','Compare with','比較対象')} value={other.id} onChange={e=>select(Number(e.target.value))}>
    {others.map(r=><option key={r.id} value={r.id}>#{r.id}　{recordText(r.title)}</option>)}
   </select>
   {value?<><div className="line181">
    <strong>{L('시작 후','First','開始から')} {elapsed(value.length)}</strong>
-   <b>{sign(value.a.como-value.b.como)} COMO　·　{sign(value.a.votes-value.b.votes)} {L('건','votes','件')}</b>
+   <b className="numbers183"><span>{sign(value.a.como-value.b.como)} COMO</span><span>{sign(value.a.votes-value.b.votes)} {L('건','votes','件')}</span></b>
   </div>
   <Chart a={value.a.values} b={value.b.values}/>
   <div className="legend182">
@@ -67,10 +67,10 @@ export function Compare182({data,items}:{data:BaseReading;items:Direct182[]}){
     <div key={n}>
      <b>#{n}</b>
      <span>{num(v.como)} COMO</span><span>{num(v.votes)} {L('건','votes','件')}</span>
-     <small>{L('최다 COMO','Peak COMO','最多COMO')}　{v.como?elapsed(v.peak)+' – '+elapsed(v.peak+1):'—'}</small>
+     <small>{L('COMO가 가장 많이 모인 시간','Peak COMO','最多COMO')}　{v.como?elapsed(v.peak)+' – '+elapsed(v.peak+1):'—'}</small>
     </div>)}
   </div>
-  <p>{L('누적 COMO · 양쪽에서 끝난 첫 30분부터 같은 길이로 비교해요','Cumulative COMO · matches completed 30-minute intervals from each opening','累計COMO · 開始から両方で完了した30分単位を比較')}</p>
-  </>:<p>{L('두 회차 모두 30분 이상 지난 뒤 표시해요','Available after both polls have run for 30 minutes','両方とも30分経過後に表示')}</p>}
+  <p>{L('두 투표가 시작한 시각을 맞춰 30분 단위로 모인 COMO를 비교해요','Compare cumulative COMO at matching half-hour intervals from the start of each vote','累計COMO 開始から両方で完了した30分単位を比較')}</p>
+  </>:<p>{L('두 투표 모두 시작한 지 30분이 지나면 비교할 수 있어요','Available after both polls have run for 30 minutes','両方とも30分経過後に表示')}</p>}
  </details>
 }

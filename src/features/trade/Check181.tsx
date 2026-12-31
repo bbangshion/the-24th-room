@@ -1,3 +1,4 @@
+import {Source183} from '../../components/Sources183'
 import {lazy,Suspense,useRef,useEffect,useState} from 'react'
 import {kstTimestamp} from '../../app/dates'
 import {L,num} from '../os/common'
@@ -23,25 +24,25 @@ export default function Check181({attach}:{attach?:(value:string)=>void}){
   finally{clearTimeout(timer);if(ctl===pending.current){pending.current=null;wait(false)}}
  }
  return <div className="ledger181">
-  <p>{L('공개 주소 또는 전송 해시를 입력하면 Base PublicNode에서 조회해요　시드 문구와 개인키는 입력하지 마세요','Public addresses or transaction hashes only · sent to Base PublicNode · never enter secrets','公開アドレスまたは取引ハッシュのみ Base PublicNodeで照会 · 秘密鍵は入力しないでください')}</p>
+  <p>{L('공개 주소나 거래 해시만 Base PublicNode로 보내요','Only public addresses or transaction hashes are sent to Base PublicNode','公開アドレスまたは取引ハッシュのみをBase PublicNodeに送信します')}</p><p>{L('시드 문구나 개인키는 절대 입력하지 마세요','Never enter a private key or seed phrase','秘密鍵やシードフレーズは入力しないでください')}</p>
   <form className="tools181" onSubmit={e=>{e.preventDefault();void lookup()}}>
    <input autoComplete="off" spellCheck={false} maxLength={72} aria-label={L('공개 주소 또는 거래 해시','Public address or transaction hash','公開アドレスまたは取引ハッシュ')} disabled={busy} value={q} placeholder="0x…" onChange={e=>{type(e.target.value);fail(false);set(undefined)}}/>
    <button disabled={!valid||busy}>{busy?L('확인 중','Checking','確認中'):hash?L('전송 확인','Check transfer','転送確認'):L('잔액 조회','Check balance','残高照会')}</button>
   </form>
   {q&&!valid&&<small>{L('0x로 시작하는 주소 42자 또는 거래 해시 66자를 확인해 주세요','Use a 42-character address or 66-character transaction hash starting with 0x','0xから始まる42文字のアドレス、または66文字の取引ハッシュ')}</small>}
-  {failure&&<p role="status">{hash?L('확정된 일반 Objekt 전송을 확인할 수 없어요　민팅·스핀·실패 거래는 제외해요','No confirmed Objekt transfer available · mints, spins and failed transfers excluded','確定した通常の転送を確認できません　発行・スピン・失敗は対象外'):L('잔액을 확인하지 못했어요　잠시 후 다시 시도해 주세요','Could not read balance · please retry','残高を確認できませんでした')}</p>}
+  {failure&&<p role="status">{hash?L('발행이나 스핀, 실패한 거래를 제외하면 확인된 전송이 없어요','No confirmed Objekt transfer available mints, spins and failed transfers excluded','確定した通常の転送を確認できません　発行・スピン・失敗は対象外'):L('잔액을 불러오지 못했어요','Could not read balance please retry','残高を確認できませんでした')}</p>}
   {value&&('owner' in value?<div>
    <dl className="fig181"><div><dt>tripleS COMO</dt><dd>{num(value.como)}</dd></div>
-    <div><dt>{L('계약 전체 Objekt','All contract Objekts','契約内の全Objekt')}</dt><dd>{num(value.total)}</dd></div></dl>
-   <small>{L('Objekt 수량은 같은 계약의 다른 아티스트와 중복을 포함하며 내 도감에 반영되지 않아요','Includes duplicates and other artists in the same contract · catalogue unchanged','同じコントラクトの他アーティスト・重複を含みます　図鑑の変更なし')}</small>
+    <div><dt>{L('전체 아티스트의 옵젝','All contract Objekts','契約内の全Objekt')}</dt><dd>{num(value.total)}</dd></div></dl>
+   <small>{L('같은 카드도 한 장씩 세었어요','Duplicate copies count individually','重複も1枚ずつ数えます')}</small><small>{L('도감에 직접 적어 둔 수량은 그대로예요','Your catalogue stays unchanged','図鑑の枚数は変わりません')}</small>
   </div>:<div>
    <h4>{L('확정된 전송','Confirmed transfers','確認済み転送')}　{num(value.moves.length)}</h4>
-   <div className="mov181">{value.moves.map((m,i)=><div key={i}><b>#{m.token}</b>　<span title={m.from}>{short(m.from)}</span> → <span title={m.to}>{short(m.to)}</span></div>)}</div>
-   <p>{L('공개 전송 기록만 확인해요　카드 일치나 상대방의 이행은 직접 확인해 주세요','Transfer events only · verify cards and both sides separately','転送記録のみ　カードや相手の履行は別途確認してください')}</p>
-   <div className="tools181"><a target="_blank" rel="noopener noreferrer" href={'https://basescan.org/tx/'+value.hash}>BaseScan ↗</a>
+   <div className="mov181">{value.moves.map((m,i)=><div key={i}><b>#{m.token}</b>　<span title={m.from}>{L('보낸 곳','From','送信元')} {short(m.from)}</span> <span title={m.to}>{L('받은 곳','To','宛先')} {short(m.to)}</span></div>)}</div>
+   <p>{L('약속한 카드가 맞는지 상대방과 한 번 더 확인해 주세요','Transfer events only verify cards and both sides separately','転送記録のみ　カードや相手の履行は別途確認してください')}</p>
+   <div className="tools181"><Source183 group="Base" label={L('전송 기록','Transfer','転送')+' '+short(value.hash)} url={'https://basescan.org/tx/'+value.hash}/>
    {attach&&<button type="button" onClick={()=>attach(value.hash)}>{L('기록에 해시 첨부','Attach transaction','取引を添付')}</button>}</div>
   </div>)}
-  {value&&<small>Base #{num(value.block)}　{kstTimestamp(new Date(value.at).toISOString())}</small>}
+  {value&&<small><Source183 group="Base" url={'https://basescan.org/block/'+value.block} label={'#'+num(value.block)}/>{kstTimestamp(new Date(value.at).toISOString())}</small>}
   {value&&'owner' in value&&<Suspense fallback={<progress/>}><Wallet182 key={value.owner+value.block} account={value}/></Suspense>}
  </div>
 }

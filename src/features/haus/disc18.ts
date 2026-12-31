@@ -61,7 +61,7 @@ async function library(op:'keys'|'put'|'get'|'delete',key='',file?:File){
  return result
 }
 const absent=()=>L('이 곡에 연결할 내 음원을 선택해 주세요','Choose your audio file for this track','この曲の音源を選んでください')
-const failed=()=>L('재생할 수 없어요 · 다른 음원 파일을 선택해 주세요','Cannot play this file · Choose another','再生できません · 別の音源を選んでください')
+const failed=()=>L('이 곡을 재생할 수 없어 다른 음원 파일이 필요해요','Please choose another audio file','再生できないため、別の音源を選んでください')
 const validAudio=(file:File)=>file.size>0&&file.size<=150*1024*1024&&(file.type.startsWith('audio/')||!file.type&&/\.(mp3|m4a|flac|ogg|opus|wav|aac)$/i.test(file.name))
 export function usePlayer18(blocked:boolean){
  const audio=useRef<HTMLAudioElement>(null),token=useRef(0),url=useRef(''),active=useRef<Pick18|undefined>(undefined)

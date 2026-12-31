@@ -37,6 +37,6 @@ export function MagnetTools({open}:{open:(id:string)=>void}){
    {undo&&<button onClick={()=>{update(()=>({magnets:undo}));remember(undefined)}}>{L('순서 복원','Undo order','順番を戻す')}</button>}
   </div>
   <small>{L('사진 속 멤버의 방으로','Visit their rooms','メンバーの部屋へ')}</small>
-  <div className="hsRow">{ids.map(id=><button key={id} onClick={()=>open(id)}>{nameFor(id)} ↗</button>)}</div>
+  <div className="hsRow">{ids.map(id=><button key={id} onClick={()=>open(id)}>{nameFor(id)}</button>)}</div>
  </>
 }

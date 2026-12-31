@@ -1,0 +1,21 @@
+.credits183{--rule183:var(--line);--fg183:var(--ink);--dim183:var(--muted);--gold183:var(--accent);border-top:1px solid var(--rule183);padding:4px 0;margin-top:18px;min-width:0;color:var(--fg183);font:400 13px/1.55 var(--sans);word-break:keep-all;overflow-wrap:anywhere}
+.credits183>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:16px;color:var(--dim183);font-size:13px}
+.credits183>summary::-webkit-details-marker{display:none}
+.credits183>summary::after{content:'+';font-size:18px;line-height:1.1;color:var(--gold183)}
+.credits183[open]>summary::after{content:'−'}
+.credits183[open]>summary,.credits183>summary:hover{color:var(--fg183)}
+.credits183 .sourceGroups183{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:20px clamp(18px,3vw,46px);padding:5px 0 18px;max-height:min(45dvh,420px);overflow:auto;scrollbar-width:thin}
+.credits183 section{min-width:0}
+.credits183 section h4{margin:0 0 8px;padding:0;font:600 12px/1.5 var(--sans);color:var(--gold183);letter-spacing:.035em}
+.credits183 .sourceGroups183 a{font:500 13px/1.55 var(--sans);color:var(--fg183);background:transparent;display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px 12px;text-align:left;border:0;border-top:1px solid var(--rule183);border-radius:0;padding:11px 0;min-height:44px;white-space:normal}
+.credits183 a span{font:400 11px/1.6 var(--sans);color:var(--dim183);overflow-wrap:anywhere}
+.credits183 .sourceGroups183 a:hover{color:var(--gold183)}
+.hs .credits183{--rule183:var(--hl);--fg183:#f4ebdf;--dim183:#c6b9a7;--gold183:var(--hs)}
+.site-footer .siteSources183{border-top:0;border-bottom:1px solid var(--line);margin-block:0;padding-block:5px}
+.modal-content>.credits183{margin:14px clamp(14px,3vw,30px) 10px}
+@media(max-width:650px){
+ .credits183 .sourceGroups183{gap:14px}
+}
+.siteSources183 .sourceGroups183{max-height:min(60dvh,390px)}
+.siteSources183 .sourceGroups183>section:only-child{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,328px),1fr));align-content:start;column-gap:clamp(24px,3.7vw,54px)}
+.siteSources183 .sourceGroups183>section:only-child h4{grid-column:1/-1}

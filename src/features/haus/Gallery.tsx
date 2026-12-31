@@ -1,3 +1,4 @@
+import {Source183} from '../../components/Sources183'
 import {L} from '../os/common'
 import { wording } from '../../i18n/wording.js'
 import { usePrints } from './prints'
@@ -144,9 +145,7 @@ export function PortraitPrint({ m, open, inside = false }: { m: Member; open: Op
               {m.ko}의 방 입장
             </button>
           )}
-          <a href={pick.source} target="_blank" rel="noreferrer">
-            출처
-          </a>
+          <Source183 group="HAUS" url={pick.source} label={L('전시 사진','Exhibit photo','展示写真')}/>
           {pick.high && (
             <a href={pick.high} target="_blank" rel="noreferrer">
               큰 사진
@@ -196,9 +195,7 @@ function RecordDetail({ r, play, open }: { r: Release; play: Play; open: Open })
                 HAUS TV로 보기
               </button>
             )}
-            <a href={r.source} target="_blank" rel="noreferrer">
-              발매 정보
-            </a>
+            <Source183 group="HAUS" url={r.source} label={wording(r.title)}/>
           </div>
         </div>
       </div>
@@ -248,7 +245,7 @@ function RecordDetail({ r, play, open }: { r: Release; play: Play; open: Open })
               <button onClick={()=>open('listen18/'+r.id+'/'+i)} aria-label={t.title+' '+L('노래만 듣기','Audio only','曲を聴く')}>{L('노래만 듣기','Audio only','曲を聴く')}</button>
               {t.video ? (
                 <button aria-label={t.title + ' TV 재생'} onClick={() => play({ ch: 1, video: t.video })}>
-                  {L('영상 보기','Watch video','映像を見る')} ▷
+                  {L('영상 보기','Watch video','映像を見る')}
                 </button>
               ) : t.source ? (
                 <a href={t.source} target="_blank" rel="noreferrer">

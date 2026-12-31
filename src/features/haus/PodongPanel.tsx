@@ -24,7 +24,7 @@ export function PodongPanel({mode,change,held,pet,remote}:{
     {asleep&&<text x="116" y="29" fill="#f7e6bc" fontSize="16">z Z</text>}
    </svg>
    <div><small>PODONG　/　24</small><strong>{action}</strong>
-   <span>{pet>0?L('쓰다듬은 횟수','Pats','なでた回数')+'　'+pet:L('포근한 작은 친구','Little companion','小さな仲間')}</span></div>
+   <span>{pet>0?L('쓰다듬은 횟수','Pats','なでた回数')+'　'+pet:L('내 방의 곰돌이','Little companion','小さな仲間')}</span></div>
   </div>
   <div className="hsRow">
    <button aria-pressed={held&&mode==='follow'} onClick={()=>change(mode==='follow'&&held?'stay':'follow')}>{held&&mode==='follow'?L('기다려','Stay','待って'):L('따라오기','Follow me','ついてきて')}</button>
@@ -34,6 +34,6 @@ export function PodongPanel({mode,change,held,pet,remote}:{
    {(!held||mode!=='bed')&&<button onClick={()=>change('bed')}>{asleep&&held?L('깨우기','Wake up','起こす'):L('침대에 놓기','Place on bed','ベッドに置く')}</button>}
    {held&&<button onClick={()=>change('away')}>{L('보관함에 넣기','Put away','しまう')}</button>}
   </div>
-  <p>{L('따라오기를 누르면 3D 공간에서 함께 걸어요　재우면 내 방 침대로 돌아가요','Podong walks with you in 3D and returns to your bed to sleep','3D 空間を一緒に歩き、眠るときは自室のベッドに戻ります')}</p>
+  <p>{L('포동이랑 같이 걷다가 재우면 내 방 침대로 돌아가요','Podong walks with you in 3D and returns to your bed to sleep','3D 空間を一緒に歩き、眠るときは自室のベッドに戻ります')}</p>
  </section>
 }

@@ -1,3 +1,4 @@
+import {wording} from '../../i18n/wording.js'
 import { members, releases, dimensionIndex } from '../../data/catalog'
 import type { MemberId, Release } from '../../data/model'
 import { asset } from '../../data/DataSyncService'
@@ -41,7 +42,7 @@ export const recordCover = (id: string) =>
 export const highJacket = (id: string) => (jackets as Record<string, string>)[id]
 export function artist(r: Release) {
   const unit = r.dimension && dimensionIndex.get(r.dimension)
-  return unit && r.artist === 'tripleS' && !r.dimension?.startsWith('assemble') ? unit.title : r.artist
+  return wording(unit && r.artist === 'tripleS' && !r.dimension?.startsWith('assemble') ? unit.title : r.artist)
 }
 export const selectedPrint = (id: MemberId) => {
   const c = selection[id as keyof typeof selection]

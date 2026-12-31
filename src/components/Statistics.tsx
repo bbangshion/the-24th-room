@@ -1,3 +1,4 @@
+import {Source183} from './Sources183'
 import './releases.css'
 import { recordText } from '../i18n/records'
 import { t,getLocale } from '../i18n/locale'
@@ -22,6 +23,6 @@ export function ReleaseList({ list, activeId, activeTrack, related }: {list:Rele
       {track.source?<External href={track.source}>{recordText(track.title)}</External>:recordText(track.title)}{track.lead && <small>{t('타이틀')}</small>}
       {!release.upcoming&&release.date>='2022-10-28'&&<a className="credit" href={'#/home/haus/lounge?panel=deck18&album='+encodeURIComponent(release.id)+'&track='+index}>{getLocale()==='ko'?'노래만 듣기':getLocale()==='ja'?'曲を聴く':'Audio only'}</a>}
       {track.video && <External href={`https://www.youtube.com/watch?v=${track.video}`} className="credit">{t('영상')}</External>}
-    </li>)}</ol>}<External href={release.source} className="text-link">{t('발매 출처')}</External>{related?.(release.id)}</div>
+    </li>)}</ol>}<Source183 url={release.source} label={recordText(release.title)} group={t('디스코그래피')}/>{related?.(release.id)}</div>
   </details>)}</div>
 }

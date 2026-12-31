@@ -136,7 +136,7 @@ function Album({ open, play }: { open: Open; play: Play }) {
               <button onClick={()=>open('listen18/'+record.id+'/'+i)} aria-label={t.title+' '+L('노래만 듣기','Audio only','曲を聴く')}>{L('노래만 듣기','Audio only','曲を聴く')}</button>
               {t.video && (
                 <button aria-label={t.title + ' TV 보기'} onClick={() => play({ ch: 1, video: t.video })}>
-                  {L('영상 보기','Watch video','映像を見る')} ▷
+                  {L('영상 보기','Watch video','映像を見る')}
                 </button>
               )}
               </div>

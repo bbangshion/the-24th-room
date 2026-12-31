@@ -1,3 +1,4 @@
+import {Source183} from '../../components/Sources183'
 import { wording } from '../../i18n/wording.js'
 import './liveCopy'
 import MarketPanel from '../market/Market'
@@ -39,7 +40,7 @@ export default function ObjektLiveTracker() {
     {ledger&&observed.status==='available'?<div className="live-ledger">
       <p className="live-source">{retained||Date.now()>Date.parse(observed.freshUntil)?t('최근 확인 값')+' ':''}
         <time dateTime={ledger.from}>{kstTimestamp(ledger.from)}</time> – <time dateTime={ledger.to}>{kstTimestamp(ledger.to)}</time>
-        <a href={ledger.source} target="_blank" rel="noopener noreferrer">{t('원장 출처')}</a></p>
+        <Source183 url={ledger.source} label={t('원장 출처')} group="Objekt"/></p>
       <div className="tracker-columns">
         {!!ledger.latestMints.length&&<section><h3>{t('최근 확정 민팅')}</h3><ul>{ledger.latestMints.map(row=><li key={row.id+row.at}>
           <a href={href('objekt','catalog',{q:row.title})}>{wording(row.title)}</a><span className="live-number">{number.format(row.units)}</span>

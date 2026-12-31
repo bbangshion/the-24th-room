@@ -103,3 +103,10 @@
  .edition17 .btn17{padding:8px 9px}
  .stage17>aside>div{max-height:116px}
 }
+
+.edition17 :is(.row17,.line17,.tileBody17,.days17){word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}
+.edition17 .row17{gap:8px 14px;padding-block:11px;line-height:1.6}
+.edition17 .row17 a{min-width:0}
+.edition17 .row17 button{min-height:40px;flex:none}
+.edition17 .tileBody17>a:not(.continue17),.edition17 .tileBody17 .line17 a{display:inline-flex;align-items:center;padding-block:7px;min-height:40px}
+.edition17 .sync17 a{min-width:max-content;font-size:12px;min-height:38px;display:inline-flex;align-items:center}

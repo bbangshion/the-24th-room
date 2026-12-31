@@ -113,7 +113,7 @@ export function Capture({ source, gallery = false, mine = true }: { source: Snap
         {source.capture&&<>
           <legend>{L('사진 비율','Photo format','写真比率')}</legend>
           <div className="hsRow">{formats.map(f=><button key={f} aria-pressed={format===f} onClick={()=>crop(f)}>{f==='native'?L('화면 그대로','Screen','画面と同じ'):f}</button>)}</div>
-          <p>{L('긴 변 기준  ·  기기와 비율에 따라 조절돼요','Long edge · adjusted for this device and aspect ratio','長辺の目安 · 端末と比率に合わせて調整')}</p>
+          <p>{L('사진의 긴 쪽 길이예요', 'Long edge in pixels','長辺の長さです')}</p><p>{L('기기와 화면 비율에 따라 조금 달라질 수 있어요','Long edge adjusted for this device and aspect ratio','長辺の目安 端末と比率に合わせて調整')}</p>
           <div className="hsRow">{[0,1600,2560,3840].filter(n=>n<=(source.limit||0)).map(n=><button key={n} aria-pressed={edge===n} onClick={()=>quality(n)}>{n?n+' px':L('기본','Default','標準')}</button>)}</div>
         </>}
         <div className="hsRow"><button aria-pressed={frame} onClick={()=>border(!frame)}>{L('날짜 프레임','Dated frame','日付フレーム')} {frame?'ON':'OFF'}</button>
@@ -121,7 +121,7 @@ export function Capture({ source, gallery = false, mine = true }: { source: Snap
       </fieldset>
       {shot && (
         <>
-          <output data-pixels={shot.size}>{shot.size} · PNG</output>
+          <output data-pixels={shot.size}>{shot.size} PNG</output>
           <img alt="공유 전 미리보기" src={shot.url} style={{ maxWidth:'100%',display:'block',maxHeight: '35dvh', margin: '10px auto' }} />
           <div className="hsRow">
             <button onClick={() => share()}>공유하기</button>

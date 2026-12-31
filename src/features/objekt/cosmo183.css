@@ -1,0 +1,25 @@
+.wallet183{font-size:13px}
+.wallet183 form{display:grid;gap:10px;margin:14px 0}
+.wallet183 :is(label,h4){font-size:13px;font-weight:550;color:var(--ink)}
+.wallet183 label{display:grid;gap:6px}
+.wallet183 input{font-size:16px;width:100%;max-width:100%;min-height:45px}
+.wallet183 .submit183{color:var(--ground);background:var(--accent);border-color:transparent;font-size:14px;font-weight:620}
+.wallet183 .submit183:disabled{background:var(--panel-top);color:var(--muted);border-color:var(--line);opacity:.9}
+.wallet183 .saved183,.wallet183 .aliases183,.wallet183 .numbersList183{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.wallet183 .saved183{justify-content:space-between;gap:3px 9px}
+.wallet183 .saved183 button{font-size:12px;border:0;background:transparent;padding:4px 0;color:var(--muted)}
+.wallet183 .info183{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:15px 0 10px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.wallet183 .info183 strong{display:block;color:var(--accent);font:530 clamp(23px,6cqw,32px)/1.4 var(--sans);letter-spacing:-.035em}
+.wallet183 .info183 span,.wallet183 time{font-size:12px;color:var(--muted)}
+.wallet183 h4{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:18px 0 5px;font-size:14px}
+.wallet183 h4 span{color:var(--accent)}
+.wallet183 .numbersList183{margin:10px 0;max-height:175px;overflow:auto;gap:6px 14px}
+.wallet183 .numbersList183 span{font-variant-numeric:tabular-nums;color:var(--ink)}
+.wallet183 .shelf183{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(125px,44%),1fr));gap:16px 12px;margin-block:17px}
+.wallet183 .shelf183 button{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;text-align:left;border:none;background:transparent;padding:0;font-size:12px}
+.wallet183 .shelf183 .image-frame{display:block;width:100%;aspect-ratio:5/7;border-radius:7px;overflow:hidden;margin-bottom:4px}
+.wallet183 .shelf183 img{width:100%;height:100%;object-fit:contain}
+.wallet183 .shelf183 small{margin:0;font-size:11px}
+.wallet183 .shelf183 b{font-weight:600;line-height:1.55}
+.wallet183>button{margin-block:7px;width:100%}
+.wallet183 [role=status],.wallet183 [role=alert]{color:var(--accent)}

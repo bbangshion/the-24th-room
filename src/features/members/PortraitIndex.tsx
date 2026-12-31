@@ -1,3 +1,4 @@
+import {Source183} from '../../components/Sources183'
 import {parseInstagram,availableInstagramAsset} from '../../data/instagramSchema.mjs'
 import {useHistoryFile} from '../instagram/useInstagramHistory'
 import {useToday} from '../../app/dates'
@@ -120,7 +121,7 @@ function Portraits({member,photos:catalogue,fallback=false}:{member:Member;photo
       {(sort!=='newest'||dateMode!=='all'||group!=='all'||scope!=='all'||year!=='all'||era!=='all')&&<button type="button" className="text-link" onClick={reset}>{t('필터 초기화')}</button>}</div>
     {!!handles.length&&<details className="portrait-attribution"><summary>{t('팬사이트 사진 더 보기')} X</summary>
       <div>{handles.map(handle=><a key={handle} target="_blank" rel="noopener noreferrer" href={'https://x.com/'+handle+'/media'}>@{handle}</a>)}
-      <TextLink href={photography.source} external>{t('목록 출처')}</TextLink></div>
+      <Source183 url={photography.source} label={t('목록 출처')} group={member.id}/></div>
     </details>}
     <div className="media-grid portrait-grid" ref={pages.section}>
       {pages.rows.map(photo=><PhotoCard key={photo.id} photo={photo} open={()=>setSelected(photo)}/>)}

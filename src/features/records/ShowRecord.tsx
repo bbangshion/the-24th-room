@@ -78,7 +78,7 @@ function Page({event,all,videos}:{event:Show;all:Show[];videos:Video[]}){
  const liked=keep.includes(id)
  const full=new URL(urlFor(id),location.origin+location.pathname).href
  return <article className="recordPage">
- <div className="recTools"><a href={'#/home/replay?video='+main.id}>STAGE REPLAY ↗</a><a href={href('media','stage' ,{show:event.show,q:date.replaceAll('-','')})}>{L('방송 목록','Broadcasts','放送一覧')}</a>
+ <div className="recTools"><a href={'#/home/replay?video='+main.id}>STAGE REPLAY</a><a href={href('media','stage' ,{show:event.show,q:date.replaceAll('-','')})}>{L('방송 목록','Broadcasts','放送一覧')}</a>
  <a href={href('archive','schedule',{date,event:id})}>{L('캘린더','Calendar','カレンダー')}</a>
  <CopyLink url={full}/></div>
  <div className="recordLead">

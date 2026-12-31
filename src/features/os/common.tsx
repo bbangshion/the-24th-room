@@ -6,7 +6,8 @@ import {members} from '../../data/catalog'
 import type {MemberId} from '../../data/model'
 import {href} from '../../app/routes'
 import {asset} from '../../data/DataSyncService'
-export const L=(ko:string,en:string,ja:string)=>getLocale()==='ko'?ko:getLocale()==='en'?en:ja
+import {L} from '../../i18n/inline183'
+export {L}
 export const link=(part:string,query?:Record<string,string>)=>href('home','os',query,part)
 export const portrait=(id:string)=>asset(currentPortrait(id).image)
 export const num=(n:number)=>n.toLocaleString(getLocale())

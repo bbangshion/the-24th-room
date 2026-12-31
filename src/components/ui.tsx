@@ -1,3 +1,4 @@
+import {SourceArea183} from './Sources183'
 import {retryImage} from './retry173'
 import { t } from '../i18n/locale'
 import { ArrowLeft, ArrowRight, ArrowUpRight, ImageOff, Search, X } from 'lucide-react'
@@ -111,6 +112,6 @@ export function Modal({ label, onClose, children, className = '' }: {label:strin
   },[])
   return <dialog ref={dialog} className={`modal ${className}`} aria-label={label} onCancel={event=>{event.preventDefault();close.current()}}
     onClick={event=>{if (event.target===event.currentTarget) close.current()}} onKeyDown={event=>{if(event.key==='Escape') { event.preventDefault(); close.current() }}}>
-    <div className="modal-content"><header><h2>{label}</h2><button type="button" className="icon-button" aria-label={t('닫기')} onClick={onClose}><X aria-hidden size={20}/></button></header>{children}</div>
+    <div className="modal-content"><header><h2>{label}</h2><button type="button" className="icon-button" aria-label={t('닫기')} onClick={onClose}><X aria-hidden size={20}/></button></header><SourceArea183>{children}</SourceArea183></div>
   </dialog>
 }

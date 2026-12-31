@@ -1,3 +1,4 @@
+import {Source183} from '../../components/Sources183'
 import { wording } from '../../i18n/wording.js'
 import {Cast} from '../../components/Cast'
 import {useScreenCredits} from '../../components/useScreenCredits'
@@ -81,13 +82,13 @@ function EvidenceLinks({entry}:{entry:EraRecord}) {
         <span>{kstTimestamp(vote.start)} – {kstTimestamp(vote.end)}</span>
       </div>}
       <TextLink href={href('archive','gravity',undefined,entry.ref)}>{t('투표 아카이브')}</TextLink>
-      {vote && <TextLink href={vote.source} external>{t('출처 보기')}</TextLink>}
+      {vote && <Source183 group="ERA REPLAY" url={vote.source} label={recordText(vote.title)}/>}
     </>
   }
   if (entry.kind==='release') {
     const release=releases.find(row=>row.id===entry.ref)
     return <><TextLink href={href('archive','discography',{release:entry.ref})}>{t('디스코그래피')}</TextLink>
-      {release && <TextLink href={release.source} external>{t('출처 보기')}</TextLink>}</>
+      {release && <Source183 group="ERA REPLAY" url={release.source} label={recordText(release.title)}/>}</>
   }
   if (isEvent) {
     const event=latest.events.find(row=>row.id===entry.ref)

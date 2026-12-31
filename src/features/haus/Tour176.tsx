@@ -11,9 +11,9 @@ export function Tour176({seen,here,open}:{seen:string[];here?:string;open:(id:st
    <div className="tourHead176"><small>{L('다녀온 방','Rooms visited','訪れた部屋')}</small><strong>{seen.length} / {rooms.length}</strong></div>
    <progress value={seen.length} max={rooms.length}/>
    <div className="hsRow">
-    {index>=0&&<><button onClick={()=>open(next(-1))}>← {L('이전 방','Previous','前の部屋')}</button>
-     <button onClick={()=>open(next(1))}>{L('다음 방','Next','次の部屋')} →</button></>}
-    {first?<button onClick={()=>open(first)}>{L('아직 안 간 방','Unvisited','未訪問')} · {first}</button>:<span>{L('모든 방을 둘러봤어요','Tour complete','全室を訪問しました')}</span>}
+    {index>=0&&<><button onClick={()=>open(next(-1))}>{L('이전 방','Previous','前の部屋')}</button>
+     <button onClick={()=>open(next(1))}>{L('다음 방','Next','次の部屋')}</button></>}
+    {first?<button onClick={()=>open(first)}>{L('아직 안 간 방','Unvisited','未訪問')} {first}</button>:<span>{L('모든 방을 둘러봤어요','Tour complete','全室を訪問しました')}</span>}
    </div>
    <div className="rooms176">{rooms.map(t=><button key={t.memberId} data-suite-id={t.memberId} aria-current={here===t.memberId?'location':undefined}
      onClick={()=>open(t.memberId)} title={L(t.prop,t.object,t.object)}>

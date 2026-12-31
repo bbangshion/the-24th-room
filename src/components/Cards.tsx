@@ -1,3 +1,4 @@
+import {Source183} from './Sources183'
 import {side,replayLink} from '../features/desktop/session'
 import {L} from '../features/os/common'
 import {asset} from '../data/DataSyncService'
@@ -120,11 +121,11 @@ export function VideoModal({ video,onClose,children,startAt,autoPlay=false }: {a
     <div className="photo-caption"><div><p>{video.channel || t(videoLabels[video.kind])}{video.date?` ${videoDate(video)}`:''}</p>
       {!video.members.length && !!video.tagged?.length && <small>{t('출연 확인 전 ·')+ ' '}{memberNames(video.tagged)}</small>}</div>
       <a className="text-link" href={'#/home/haus/lounge?panel=tv&ch='+(video.kind==='fancam'?2:video.kind==='stage'||video.kind==='signal'?3:1)+'&video='+video.id}>Haus TV로 보기</a><TextLink href={watchAt(video.id)+(start?'&t='+start+'s':'')} external>{t('YouTube 원문')}</TextLink></div>
-    <div className="rollContext">{video.broadcast&&<a href={replayLink(video.id)} onClick={onClose}>STAGE REPLAY ↗</a>}
-    <button className="text-link send17" onClick={()=>{if(side(video,start,true))onClose()}}>{L('분할 화면에서 보기','Open in split view','分割表示で見る')} ↗</button></div>
+    <div className="rollContext">{video.broadcast&&<a href={replayLink(video.id)} onClick={onClose}>STAGE REPLAY</a>}
+    <button className="text-link send17" onClick={()=>{if(side(video,start,true))onClose()}}>{L('분할 화면에서 보기','Open in split view','分割表示で見る')}</button></div>
     <Cast key={video.id} full video={video}/>
     <div className="rollContext">
-      {video.evidence&&video.memberBasis!=='description'&&<TextLink href={video.evidence} external>{t('태그 출처')}</TextLink>}
+      {video.evidence&&video.memberBasis!=='description'&&<Source183 url={video.evidence} label={t('태그 출처')} group={recordText(video.title)}/>}
       {video.date&&<a href={href('archive','photos',{date:video.date})}>{t('같은 날의 사진과 영상')}</a>}
     </div>
     <Suspense fallback={null}><Correction key={video.id} row={video}/></Suspense>

@@ -66,7 +66,7 @@ export function SeoulView({ ambience,sunlight,day: sun, mode, choose, light, rai
         <span>롯데월드타워</span>
       </div>
       <div className="sun176" data-testid="seoul-sun">
-        <div><span>↗ {L('일출','Sunrise','日の出')} {hm(sunlight.rise)}</span><b>{hm(sunlight.minute)} KST</b><span>{L('일몰','Sunset','日の入り')} {hm(sunlight.set)} ↘</span></div>
+        <div><span>{L('일출','Sunrise','日の出')} {hm(sunlight.rise)}</span><b>{hm(sunlight.minute)} KST</b><span>{L('일몰','Sunset','日の入り')} {hm(sunlight.set)}</span></div>
         <div className="day176" aria-hidden><i style={{left:(sunlight.rise/14.4)+'%',width:((sunlight.set-sunlight.rise)/14.4)+'%'}}/><b style={{left:(sunlight.minute/14.4)+'%'}}/></div>
         <small>{L('서울 기준 예상 시각','Estimated for Seoul','ソウルの推定時刻')}</small>
       </div>

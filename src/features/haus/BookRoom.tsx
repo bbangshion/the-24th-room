@@ -104,7 +104,7 @@ function Page({no, index,zoom}: {no:number;index:number;zoom:Zoom}) {
     <div className="prCap"><span>CONTACT SHEET</span><span>06</span></div>
     <div className="prContact">{[0,1,2].map(i=><div key={i}><button className="prEnlarge" aria-label={enlarge(i)} onClick={()=>zoom(i,3)}><Print id={id} pos={i}/></button><small>{pad(i+1)}</small></div>)}</div>
     <div className="prCredit"><i>{member.en}</i><span>{nameFor(id)}</span></div>
-    <a href={editionUrl(id)}>{L('화보와 출처 보기','Photo credits & archive','画報と出典を見る')}</a>
+    <a href={editionUrl(id)}>{L('화보 모아 보기','Browse the photo archive','写真集を見る')}</a>
   </div>
   if(index===lastPage) return <div className="prEnd">
     <div className="prCap"><span>THE 24TH HAUS</span><span>{issueDate(no)}</span></div>
@@ -142,7 +142,7 @@ function Shelf({now,file,read,monthly,year}: {year:()=>void;monthly:Props['month
       </select>}
       <span>{L('이 기기에 저장','On this device','この端末に保存')}</span>
     </div>
-    <button className="yearBook18" onClick={year}>MY 2026 WITH tripleS　↗</button>
+    <button className="yearBook18" onClick={year}>MY 2026 WITH tripleS</button>
     <YearShelf read={monthly}/>
     <OnShelf/>
     <div className="prGrid">
@@ -219,7 +219,7 @@ export default function BookRoom({today,panel,member,issue,close,monthly,year}:P
     sound('switch')
   }
   const heads = [L('표지','Cover','表紙'), L('여는 글','Introduction','はじめに'),'01','02',
-    L('부록','Insert','付録'),'03', L('사진 출처','Credits','出典'),L('뒤표지','Back cover','裏表紙')]
+    L('부록','Insert','付録'),'03', L('사진 모아 보기','Photo index','写真一覧'),L('뒤표지','Back cover','裏表紙')]
   const save=L('책장에 꽂기','Add to shelf','本棚に入れる')
   return <dialog className="prDesk" ref={surface} aria-label="WAV EDITIONS" style={ink(id)}
     data-testid="print-studio" data-member={id} data-mode={library?'shelf':parcel?'delivery':'read'}

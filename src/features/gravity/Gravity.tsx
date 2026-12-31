@@ -1,3 +1,4 @@
+import {Source183} from '../../components/Sources183'
 import Live181 from './Live181'
 import {L} from '../os/common'
 import { memberNames, optionsForMembers, recordText } from '../../i18n/records'
@@ -7,7 +8,7 @@ import { useMemo, useState } from 'react'
 import { dateText, kstDay } from '../../app/dates'
 import { href } from '../../app/routes'
 import { CompetitionLoading, CompetitionTargets, MemberLinks } from '../../components/Competition'
-import { Empty, Eyebrow, FeedNote, Modal, Pagination, SectionTitle, Select, Tabs, TextLink, TextSearch, formatted, usePagination } from '../../components/ui'
+import { Empty, Eyebrow, FeedNote, Modal, Pagination, SectionTitle, Select, Tabs, TextSearch, formatted, usePagination } from '../../components/ui'
 import { useGravityFeed } from '../../data/CompetitionFeeds'
 import { gravityCategories, gravityResult, gravityTotal, isMemberId } from '../../data/competitions'
 import type { GravityPoll, GravityRecord, GravityType } from '../../data/competitions'
@@ -51,10 +52,11 @@ function GravityDetail({ row, close }: { row:GravityRecord; close:()=>void }) {
         <div className="poll-heading"><div><h3>{recordText(poll.title)}</h3>{poll.start && <span className="mini-meta">{period(poll.start,poll.end)}</span>}</div>
           <span className="mini-meta">{poll.totalComo === null ? t('총 COMO 미확인') : `${formatted(poll.totalComo)} COMO`}</span></div>
         <VoteBars poll={poll}/>
-        {poll.source !== row.source && <TextLink href={poll.source} external>{t('집계 출처')}</TextLink>}
+        {poll.source !== row.source && <Source183 url={poll.source} label={recordText(poll.title)} group="Gravity"/>}
       </section>)}</div> : <p className="feed-note">{t('회차별 후보와 COMO 세부 집계는 공개 자료에서 확인되지 않았어요')}</p>}
       <CompetitionTargets gravityId={row.id} targets={row.targets}/>
-      <div className="competition-links"><TextLink href={row.source} external>{t('투표 원문')}</TextLink>{row.references?.filter(url=>url!==row.source).map((url,i)=><TextLink key={url} href={url} external>{t('대조 자료')+ ' '}{i+1}</TextLink>)}</div>
+      <Source183 url={row.source} label={t('투표 원문')} group="Gravity"/>
+      {row.references?.filter(url=>url!==row.source).map((url,i)=><Source183 key={url} url={url} label={t('대조 자료')+' '+(i+1)} group="Gravity"/>)}
     </div>
   </Modal>
 }

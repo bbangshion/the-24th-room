@@ -145,7 +145,7 @@ test('18.0 album matching, manual skip, automatic advance, removal and TV use on
  await deck.getByText('연결 해제',{exact:true}).click()
  await deck.getByText('저장한 사본 삭제',{exact:true}).click()
  await expect(sound).not.toHaveAttribute('src',/.+/)
- await expect(deck.getByText('내 음원 연결 후 재생',{exact:true})).toBeEnabled()
+ await expect(deck.getByText('내 음원으로 듣기',{exact:true})).toBeEnabled()
  await deck.locator('.tracks18 button').nth(1).click()
  await deck.locator('.attach18 button.hot').click()
  await expect(sound).toHaveJSProperty('paused',false)

@@ -1,3 +1,4 @@
+import {L} from '../os/common'
 import { wording } from '../../i18n/wording.js'
 import { SignedPair } from './SignedPair'
 import { selectedPrint } from './collection'
@@ -87,7 +88,7 @@ export function PhotoWall({ play }: { play: Play }) {
       {!!favorites.length && (
         <>
           <div className="hsWall">
-            {!slots.length && <span>아래 사진을 골라 대표 액자를 걸어보세요</span>}
+            {!slots.length && <span>내 방에 걸고 싶은 사진을 골라 보세요</span>}
             {slots.map((s, i) => (
               <button
                 key={i}
@@ -281,7 +282,7 @@ export function RoomPanel({ panel, q, play }: { panel: string; q: URLSearchParam
           value={query}
           onChange={(ev) => search(ev.target.value)}
         />
-        <p>{objekts.find((x) => x.id === pick)?.title || '카드를 고른 뒤 원하는 자리를 누르세요'}</p>
+        <p>{objekts.find((x) => x.id === pick)?.title || '카드를 고른 뒤 걸어 둘 자리를 눌러 주세요'}</p>
         <div className="hsStrip">
           {objekts
             .filter((o) =>
@@ -297,7 +298,7 @@ export function RoomPanel({ panel, q, play }: { panel: string; q: URLSearchParam
             ))}
           <a href="#/objekt/catalog">도감 열기</a>
         </div>
-        <small>소장 여부와 별개인 전시 전용 액자입니다</small>
+        <div className="frameNote183"><small>{L('없는 카드도 걸 수 있어요','Display any card in your room','持っていないカードも飾れます')}</small><a href="#/objekt/owned?wallet=1">{L('내 지갑 보기','My wallet','ウォレットを見る')}</a></div>
         <div className="hsFrames">
           {ids.map((id, i) => {
             const obj =
@@ -312,7 +313,7 @@ export function RoomPanel({ panel, q, play }: { panel: string; q: URLSearchParam
                   onClick={() => hang(pick, i)}
                   data-grade={obj?.klass}
                 >
-                  {i ? '슬롯 ' + i : '대표'}
+                  {i ? '액자 ' + i : '대표'}
                   {obj && (
                     <>
                       <img alt={wording(obj.title)} loading="lazy" src={media(obj.image)} />
@@ -379,11 +380,11 @@ export function RoomPanel({ panel, q, play }: { panel: string; q: URLSearchParam
     return (
       <>
         <h2>HAUS 배지 {d.stick.badgeCharms?.length || 0}개</h2>
-        <p>{d.stick.badgeCharms?.[0] ? '★ 대표 ' + d.stick.badgeCharms[0] : '탐험 배지를 모아보세요'}</p>
+        <p>{d.stick.badgeCharms?.[0] ? '대표 배지 ' + d.stick.badgeCharms[0] : '방을 둘러보며 모은 배지가 여기에 걸려요'}</p>
         <h2>전시 도장 {Object.keys(wav.stamps).length}개</h2>
         {Object.keys(wav.stamps).map((x, i) => (
           <p key={x}>
-            {i ? '' : '★ 대표 '}
+            {i ? '' : '대표 배지 '}
             {x}　{wav.stamps[x]}
           </p>
         ))}
@@ -403,5 +404,5 @@ export function RoomPanel({ panel, q, play }: { panel: string; q: URLSearchParam
       </>
     )
   if (panel === 'desk') return <Desk />
-  return <p>보관한 한정 보상이 없어요</p>
+  return <p>아직 보관한 한정 보상이 없어요</p>
 }

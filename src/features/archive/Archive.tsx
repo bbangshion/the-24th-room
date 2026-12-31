@@ -1,3 +1,4 @@
+import {Source183} from '../../components/Sources183'
 import SectionArt from '../../components/SectionArt'
 import './section.css'
 import {L,useLocal,storageWarning} from '../os/common'
@@ -48,7 +49,7 @@ function Search({params}:{params:URLSearchParams}) {
   useReturn('search',{query,filters},!!response&&!response.partial)
   const url=href('archive','search',{q:query,type:filters.kind,member:filters.member,dimension:filters.dimension,era:filters.era,year:filters.year})
   const pinned=saved.some(r=>r.url===url)
-  const label=[query,...[filters.member,filters.kind,filters.dimension,filters.era,filters.year].filter(x=>x!=='all')].filter(Boolean).join(' · ')
+  const label=[query,...[filters.member,filters.kind,filters.dimension,filters.era,filters.year].filter(x=>x!=='all')].filter(Boolean).join(', ')
   const rows=response?.results??[]
   const [selected,setSelected]=useState<Photo|Objekt|Video>()
   const [focus,highlight]=useState(-1)
@@ -154,7 +155,7 @@ function Dimensions({ initial, gravity }: {initial:string|null;gravity:string|nu
     {!filtered.length&&<Empty>{t('해당하는 디멘션이 없어요')}</Empty>}<div className="dimension-list">{filtered.map(row=><article key={row.id}>
       <div className="dimension-title"><Eyebrow>{labels[row.kind] || row.kind} {dateText(row.date)}</Eyebrow><h2>{recordText(row.title)}</h2>{row.highlight&&<p>{recordText(row.highlight)}</p>}</div>
       <div className="dimension-roster">{row.members.map(id=><a key={id} className="small-link" href={href('members',id)}>{nameFor(id)}</a>)}</div>
-      <TextLink href={row.source} external>{t('출처 보기')}</TextLink>
+      <Source183 group="DIMENSION" url={row.source} label={recordText(row.title)}/>
       <GravityBacklinks items={backlinks.get(`dimension:${row.id}`)} selected={selected===row.id ? gravity : undefined}/>
     </article>)}</div></section>
 }
@@ -172,14 +173,27 @@ function Discography({ release, track, gravity }: {release:string|null;track?:st
 function Sources() {
   const data=useFeed('latest')
   const coverage=data.value.coverage
-  const links=[[t('tripleS 공식 채널'),'https://www.youtube.com/channel/UCJnL-TBcsYrF2SLs7tmiC8Q'],[t('tripleS Japan 공식 프로필'),core.officialProfile],
-    ['Sony Music Japan','https://www.sonymusic.co.jp/artist/tripleS/'],[t('WAV ARCHIVE 공개 저장소'),'https://github.com/bbangshion/wav-archive'],['Apollo COSMO Gravity','https://apollo.cafe/gravity'],
-    [t('Objekt 공개 카탈로그'),'https://objekt.top/'],[t('멤버 대표 컬러 자료'),core.colorSource]]
-  return <section className="sources-page"><SectionTitle tag="SOURCE INDEX" title={t('자료 출처')}/><p className="feed-note">{t('등록일·공개일·공연일은 항목별 출처를 기준으로 표기')}</p>
-    <div className="dimension-links">{links.map(([label,url])=><TextLink key={label} href={url} external>{label}</TextLink>)}</div>
+  const groups=[
+    [L('공식 소식과 음악','Official channels','公式情報と音楽'),[
+      [t('tripleS 공식 채널'),'https://www.youtube.com/channel/UCJnL-TBcsYrF2SLs7tmiC8Q'],
+      [t('tripleS Japan 공식 프로필'),core.officialProfile],['Sony Music Japan','https://www.sonymusic.co.jp/artist/tripleS/']]],
+    ['Objekt & Gravity',[
+      [t('Objekt 공개 카탈로그'),'https://objekt.top/'],['Apollo COSMO Gravity','https://apollo.cafe/gravity'],
+      ['Objekt on Base','https://basescan.org/token/0xfff1b07ea8439d571c35dd36e942c66e3f63f56c'],
+      ['Gravity on Base','https://basescan.org/address/0x06e4f92d6284d12848ff4fa2e9394236bdf2ec12#readProxyContract']]],
+    [L('WAV가 모은 기록','WAV archives','WAVの記録'),[
+      [t('멤버 대표 컬러 자료'),core.colorSource],[t('WAV ARCHIVE 공개 저장소'),'https://github.com/bbangshion/wav-archive'],
+      ['THE 24TH PLATFORM','https://github.com/bbangshion/the-24th-room']]]
+  ] as const
+  return <section className="sources-page"><SectionTitle tag="SOURCE INDEX" title={t('자료 출처')}/>
+    <div className="index183">{groups.map(([name,rows])=><section key={name}>
+      <h3>{name}</h3>{rows.map(([label,url])=><TextLink key={label} href={url} external>{label}</TextLink>)}
+    </section>)}</div>
+    <p className="feed-note">{L('자료마다 공개일과 실제 활동일이 다를 수 있어요','Publication dates may differ from event dates','公開日と活動日が異なる場合があります')}</p>
+    <div className="coverage183">
     <div className="sources-state"><h3>{t('동기화 상태')}</h3><p>{t('데이터 기준일')+ ' '}{dateText(data.value.asOf)}</p>{data.value.sources.map(item=><div key={item.label}><span>{recordText(item.label)}</span><span>{item.status==='ok'?t('수신{0}',typeof item.count==='number'?' '+t(' · {0}건',formatted(item.count)):''):t('이전 자료 유지')}</span></div>)}</div>
     {coverage && <div className="sources-state"><h3>{t('S01–S24 연결 검증')}</h3><p>{t('프로필 · 디멘션 · 사진 · 영상 연결 누락')+ ' '}{formatted(coverage.issues.length)}{t('건')}</p>{coverage.members.map(row=><div key={row.id}><span>{row.id} {nameFor(row.id)}</span><span>{t('디멘션')+ ' '}{row.dimensions} {t('· 사진')+ ' '}{row.photos} {t('· 영상')+ ' '}{row.videos}</span></div>)}</div>}
-  </section>
+  </div></section>
 }
 
 export default function Archive({route}:{route:IntranetRoute}) {

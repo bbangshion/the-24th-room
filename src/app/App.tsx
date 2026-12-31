@@ -1,3 +1,4 @@
+import {Credits183} from '../components/Sources183'
 import {readRoute} from './routes'
 import { Menu, Moon, Music2, Search, Sun } from 'lucide-react'
 import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react'
@@ -92,7 +93,7 @@ function Header({ section }: {section:Section}) {
 }
 function Footer() {
   const audio=useEditorialAudio()
-  return <footer className="site-footer"><div className="wrap footer-inner"><Wordmark/><div className="footer-text"><p>{t('한 명의 WAV가 만든 비공식 팬사이트')}</p><LastUpdated/></div><div className="footer-links">
+  return <footer className="site-footer"><Credits183 bottom/><div className="wrap footer-inner"><Wordmark/><div className="footer-text"><p>{t('한 명의 WAV가 만든 비공식 팬사이트')}</p><LastUpdated/></div><div className="footer-links">
     <External className="text-link" href="https://www.instagram.com/bbangshion/">CREATED BY @bbangshion</External><a className="text-link" href={href('archive','sources')}>{t('자료 출처')}</a>
     <button type="button" className="text-link" aria-expanded={audio.panelOpen}
       onClick={event=>audio.panelOpen?audio.hidePanel():audio.openPanel(event.currentTarget)}><Music2 size={15} aria-hidden/>{t('음악')}</button>
@@ -128,6 +129,12 @@ export default function App() {
       const url=new URL(badge.href)
       url.searchParams.set('lang',locale)
       badge.href=url.href
+      const img=badge.querySelector('img')
+      if(img){
+        const fallback=()=>{badge.textContent=img.alt}
+        img.onerror=fallback
+        if(img.complete&&!img.naturalWidth)fallback()
+      }
     }
   },[locale])
   useEffect(()=>{
@@ -155,6 +162,6 @@ export default function App() {
       <ViewBoundary key={current.section}><Suspense fallback={<div className="wrap page page-loading" role="status">{t('기록을 불러오는 중')}</div>}><Page route={current}/></Suspense></ViewBoundary>
     </main>
     <Footer/><MobileNavigation section={current.section}/>
-    {inside&&<ViewBoundary key="haus"><Suspense fallback={<div className="hausLoad" role="status">THE 24TH HAUS {locale==='en'?'Opening…':locale==='ja'?'入場中…':'입장 중…'}</div>}><Haus route={locationRoute} exit={()=>background.current?history.back():location.replace('#/home')}/></Suspense></ViewBoundary>}
+    {inside&&<ViewBoundary key="haus"><Suspense fallback={<div className="hausLoad" role="status">THE 24TH HAUS {locale==='en'?'Opening…':locale==='ja'?'入場中…':'입장 중…'}</div>}><Haus key={locationRoute.detail+"?"+locationRoute.query.toString()} route={locationRoute} exit={()=>background.current?history.back():location.replace('#/home')}/></Suspense></ViewBoundary>}
   </EditorialAudioProvider>
 }

@@ -66,7 +66,7 @@ function Backup() {
   const today=useToday()
   return <section className="backup-section"><SectionTitle tag="LOCAL BACKUP" title={t('개인 기록 백업')}/><p>{t('내 기록을 JSON으로 내려받거나 다른 기기에서 복원할 수 있어요')}</p>
     <p>{L('이 파일에는 책갈피와 메모, 월간 화보 기록, 공연 순간과 전시 즐겨찾기가 들어가요  개인 사진과 공연 일기는 이 기기에 남아요','Includes shelf notes, personal issues, concert moments and exhibition bookmarks. Private uploads and diary entries stay on this device.','本棚のメモ、月刊誌、ライブの瞬間、展示のお気に入りを含みます　個人写真と日記は端末に残ります')}</p>
-    <p>{L('방 배치와 조명, 방문 도장, 무대 시점, 소장품과 편지도 포함돼요 · 음원과 사진 원본은 제외돼요','Includes layout, lighting, stamps, replay settings, keepsakes and your letter · Audio and original photos stay on this device','配置、照明、スタンプ、視点、グッズ、手紙を含みます · 音源と写真原本は除きます')}</p>
+    <p>{L('방 배치와 조명, 방문 도장, 무대 시점, 소장품과 편지도 담겨요','Room settings, stamps, views, keepsakes and letters are included','部屋の設定、スタンプ、視点、グッズや手紙も含まれます')}</p><p>{L('음원과 사진 원본은 이 기기에 남아요','Audio and original photos stay on this device','音源と写真原本は端末に残ります')}</p>
     <div className="inline-actions"><button type="button" className="button outline" onClick={async()=>{
       try{const {makeLocalCopy}=await import('../issues/portable')
       saveFile(`MY-WAV-${today}.json`,new Blob([makeLocalCopy()],{type:'application/json'}));setNotice('백업 파일을 만들었어요');setError('')}

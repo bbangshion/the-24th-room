@@ -147,7 +147,7 @@ function Wall({rows,name,params,q,remember}:{rows:Video[];name:string;params:URL
  const info=rows[0]
  return <section className="wall17">
  <div className="line17"><a href={'#/home/day?date='+info.date}>{info.date}</a><span>{info.broadcast?.show}</span>
- <a href={'#/media/record?event='+encodeURIComponent(showId(info.date!,info.broadcast!.show))}>{L('회차 기록','Show page','番組の記録')} ↗</a></div>
+ <a href={'#/media/record?event='+encodeURIComponent(showId(info.date!,info.broadcast!.show))}>{L('회차 기록','Show page','番組の記録')}</a></div>
  <h2>{info.broadcast?.song} {info.broadcast?.edition}</h2>
  <div className="cams17">{rows.map(v=><button className="btn17" key={v.id} title={v.title} onClick={()=>change(v.id)}
  disabled={ids.includes(v.id)?ids.length===1:ids.length>=4} aria-pressed={ids.includes(v.id)}>{label(v)}</button>)}</div>
@@ -165,7 +165,7 @@ function Wall({rows,name,params,q,remember}:{rows:Video[];name:string;params:URL
    if(!e.currentTarget.value)return
    const n=offset17(e.currentTarget.value);adjust({...offsets,[id]:n});tune({...defaults,[id]:n});send(id,'seekTo',[playAt(now.current,n),1]);if(!playing.current)send(id,'pauseVideo')
   }}/> s</label>
-  <a aria-label={recordText(v.title)+' YouTube'} href={'https://www.youtube.com/watch?v='+id+'&t='+Math.floor(playAt(at,offset(id)))} target="_blank" rel="noreferrer">↗</a></div></article>
+  <a aria-label={recordText(v.title)+' YouTube'} href={'https://www.youtube.com/watch?v='+id+'&t='+Math.floor(playAt(at,offset(id)))} target="_blank" rel="noreferrer">YouTube</a></div></article>
  })}
  </div>
  <div className="line17">
@@ -180,7 +180,7 @@ function Wall({rows,name,params,q,remember}:{rows:Video[];name:string;params:URL
  <p>{L('◉ 주 화면과 소리　각 영상의 시작 차이를 초 단위로 보정하세요　광고나 재생 제한이 있으면 재생 후 다시 맞춰 주세요','◉ Main camera and sound　Adjust each offset in seconds and resync after ads or playback restrictions','◉ メイン映像と音声　秒単位で補正し、広告などの後は再度同期してください')}</p>
  <form className="line17" onSubmit={e=>{e.preventDefault();mark()}}><input maxLength={72} className="input17" value={note} onChange={e=>edit(e.target.value)} placeholder={L('기억할 장면','Scene note','シーン名')}/><button className="btn17">{L('장면 저장','Save scene','シーン保存')}</button></form>
  {(failed||err)&&<p role="alert">{storageWarning()}</p>}
- {marks.length>0&&<a className="btn17" href="#/home/haus/mine?panel=year18&chapter=2">{L('내 방에서 장면 보기','Scenes in my room','部屋でシーンを見る')} ↗</a>}
+ {marks.length>0&&<a className="btn17" href="#/home/haus/mine?panel=year18&chapter=2">{L('내 방에서 장면 보기','Scenes in my room','部屋でシーンを見る')}</a>}
  {marks.map(m=><div className="row17" key={m.key}><a onClick={remember} href={link17(m)+(q?'&q='+encodeURIComponent(q):'')}>{clock17(m.at)}　{m.title}　/　{m.ids.length} CAM</a>
  <button onClick={()=>save(saved.filter(s=>s.key!==m.key))}>{L('삭제','Delete','削除')}</button></div>)}
  </section>

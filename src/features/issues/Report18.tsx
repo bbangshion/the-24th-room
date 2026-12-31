@@ -34,7 +34,7 @@ export function Durations({period}:{period:string}){
   {([['song',L('음악 감상','Audio','音楽')],['video',L('영상 감상','Video','動画')],['haus','HAUS']] as const).map(([k,v])=><div key={k}><small>{v}</small><strong>{times?duration18(times[k]):L('기록 없음','No data','記録なし')}</strong></div>)}
   </div>
   <div><button aria-pressed={active} onClick={()=>warn(!toggleTime(!active))}>{L('시간 기록','Track time','時間を記録')}　{active?'ON':'OFF'}</button>
-  <small>{L('설정한 뒤 화면이 보이는 동안만 측정해요 · 네 시점도 한 번만 집계해요','Counts visible playback after opt-in · Four angles count once','設定後の表示時間のみ · 4画面でも重複なし')}</small></div>
+  <small>{L('기록을 켠 뒤 화면을 열어 둔 시간만 세어요','Counts visible playback after opt-in','設定後に画面を開いていた時間のみ記録します')}</small><small>{L('같은 무대를 네 화면으로 봐도 한 번으로 쳐요','Playing four angles together counts once','4画面でも1回として記録します')}</small></div>
   {error&&<p role="alert">{L('저장 공간을 확인해 주세요','Check device storage','空き容量を確認してください')}</p>}
  </section>
 }
@@ -64,7 +64,7 @@ export function Report18({period}:{period:string}){
  },[])
  const fav=history.filter(e=>kstDay(new Date(e.occurred_at)).startsWith(period))
  return <section className="report18">
-  <div className="row18"><strong>{period}　/　MY WAV REPORT</strong><a href="#/home/haus/mine?panel=year18">MY 2026 ↗</a></div>
+  <div className="row18"><strong>{period}　/　MY WAV REPORT</strong><a href="#/home/haus/mine?panel=year18">MY 2026</a></div>
   <Durations period={period}/>
   <details><summary>{L('자주 본 기록','Most opened','よく開いた記録')}　/　TOP 100</summary>
   <div className="row18">{cats.map(k=><button key={k} aria-pressed={k===filter} onClick={()=>{set(k);more(10)}}>{labels[k]}</button>)}</div>
@@ -72,14 +72,14 @@ export function Report18({period}:{period:string}){
     const media=filter==='photo'?pool.get(key):movies.get(key)
     const url=filter==='photo'?'#/archive/search?type=photo&record='+encodeURIComponent(key):'#/media/all?video='+encodeURIComponent(key)
     return <div key={key} className="rank18"><span>{String(i+1).padStart(2,'0')}</span>
-     {media&&!media.unavailable?<a href={url}>{recordText(media.title)} ↗</a>:<span>{L('원본 확인 중','Source pending','確認中')}</span>}<b>× {n}</b></div>
+     {media&&!media.unavailable?<a href={url}>{recordText(media.title)}</a>:<span>{L('원본 확인 중','Source pending','確認中')}</span>}<b>× {n}</b></div>
   })}
-  {!rows.length&&<small>{L('이 기간에 남은 열람 기록이 없어요','No recorded views this period','この期間には記録がありません')}</small>}
+  {!rows.length&&<small>{L('이 기간에 다시 본 기록은 아직 없어요','No recorded views this period','この期間には記録がありません')}</small>}
   {rows.length>cap&&<button onClick={()=>more(cap+20)}>{L('더 보기','More','もっと見る')}</button>}
   </details>
-  <details><summary>{L('최애 선택 이력','Favorite history','推しの履歴')}　/　{fav.length}</summary>
+  <details><summary>{L('내가 고른 최애','Favorite history','推しの履歴')}　/　{fav.length}</summary>
   {fav.map(e=><p key={e.event_id}>{kstDay(new Date(e.occurred_at))}　{e.action==='favorite'?'＋':'－'}　{nameFor(e.member as MemberId)}</p>)}
-  {!fav.length&&<small>{L('이 기기에서 선택한 날짜가 있는 기록만 보여요','Only dated changes on this device','この端末での日付のある変更のみ')}</small>}
+  {!fav.length&&<small>{L('이 기기에 날짜가 남아 있는 기록만 보여요','Only dated changes on this device','この端末での日付のある変更のみ')}</small>}
   </details>
  </section>
 }

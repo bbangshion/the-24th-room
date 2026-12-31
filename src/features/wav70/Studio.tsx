@@ -46,7 +46,7 @@ function Wall({rows}:{rows:Video[]}){
    pick(next);set(false);if(!next.includes(sound))listen(next[0]||'')
   }}>{label} {label?.startsWith('S')&&label!=='STAGE'?v.title.split(' · ')[1]:''}</button>
  })}</div>
- <div className="picks120"><a className="text-link" href={'#/home/replay?video='+(sound||ids[0]||rows[0].id)+'&cams='+ids.join(',')}>STAGE REPLAY ↗</a><button className="launch120" disabled={ids.length<2} onClick={()=>set(!active)}>{active?L('닫기','Close','閉じる'):L('멀티뷰 시작','Open players','再生画面へ')} {ids.length}/4</button>
+ <div className="picks120"><a className="text-link" href={'#/home/replay?video='+(sound||ids[0]||rows[0].id)+'&cams='+ids.join(',')}>STAGE REPLAY</a><button className="launch120" disabled={ids.length<2} onClick={()=>set(!active)}>{active?L('닫기','Close','閉じる'):L('멀티뷰 시작','Open players','再生画面へ')} {ids.length}/4</button>
  {active&&<><button onClick={()=>{audio(sound);send('playVideo')}}>{L('모두 재생','Play all','全再生')}</button><button onClick={()=>send('pauseVideo')}>{L('모두 정지','Pause all','一時停止')}</button><button onClick={()=>send('seekTo',undefined,[0,1])}>{L('처음으로','Rewind','最初から')}</button></>}</div>
  <div ref={wall} className="wall120">{ids.map(id=>{
   const v=rows.find(x=>x.id===id)!

@@ -1,3 +1,19 @@
+.dimension-list{border-top:1px solid var(--line)}
+.dimension-list article{display:grid;grid-template-columns: minmax(205px,.48fr) minmax(0,1fr);align-items:center;gap:15px;padding:19px 0;border-bottom:1px solid var(--line)}
+.dimension-title h2{font:400 2.5rem/.98 var(--serif);letter-spacing:-.015em;margin:6px 0;overflow-wrap:anywhere}
+.dimension-title p{margin:0;color:var(--muted);font-size:.83rem}
+.dimension-roster{display:flex;flex-wrap:wrap;gap:5px}
+.dimension-list article>.text-link{align-self:center;white-space:nowrap}
+@media(max-width:700px){
+  .dimension-list article{grid-template-columns:minmax(0,1fr);gap:12px}
+  .dimension-title h2{font-size:2rem}
+  .dimension-roster{grid-row:2;grid-column:1/-1}
+}
+.sources-state{max-width:680px;padding:17px;border:1px solid var(--line);background:var(--panel)}
+.sources-state h3{font-size:1.08rem;margin:0}
+.sources-state>p{font-size:.8rem;color:var(--muted)}
+.sources-state>div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:7px 0;font-size:.81rem;color:var(--muted)}
+
 
 .gravity-list details,.release-list details{border-bottom:1px solid var(--line)}
 .gravity-list details:first-child,.release-list details:first-child{border-top:1px solid var(--line)}
@@ -97,3 +113,15 @@
 @media(max-width:700px){
   .calendar-export{padding:9px 5px}
 }
+.index183,.coverage183{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:24px clamp(22px,4vw,54px);margin:24px 0;align-items:start}
+.index183 h3{font:550 16px/1.6 var(--sans);color:var(--accent);margin:0 0 10px}
+.index183 .text-link{width:100%;min-height:45px;border-top:1px solid var(--line);display:flex;align-items:center;padding:11px 0;color:var(--ink);font:450 14px/1.55 var(--sans);overflow-wrap:anywhere;word-break:keep-all}
+.index183 .text-link:hover{color:var(--accent)}
+.coverage183 .sources-state{max-width:none;border:0;border-top:1px solid var(--line-strong);padding:17px 0;background:none;overflow-wrap:anywhere;word-break:keep-all}
+.coverage183 .sources-state>div{flex-wrap:wrap;gap:5px 13px}
+.coverage183 .sources-state>div span:last-child{font-variant-numeric:tabular-nums}
+
+.related-gravities>summary{display:flex;align-items:center;min-height:40px;justify-content:space-between;gap:16px;list-style:none}
+.related-gravities>summary::-webkit-details-marker{display:none}
+.related-gravities>summary:after{content:'+';font-size:16px}
+.related-gravities[open]>summary:after{content:'−'}

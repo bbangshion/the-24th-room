@@ -218,7 +218,7 @@ export function Parcel({
             ))}
         </div>
         {!d.deliveries.some((x) => x.status === 'pending') && (
-          <p>택배를 다 열었어요 이제 비밀 서랍을 열어보세요</p>
+          <p role="status" data-parcel-state="empty">택배를 다 열었으니 비밀 서랍도 살펴보세요</p>
         )}
         <section className="hsSample">
           <button
@@ -235,7 +235,7 @@ export function Parcel({
           </button>
           <div>
             <h2>시즌 팩 체험</h2>
-            <small>전시 연출 전용 지급과 저장 없음</small>
+            <small>여기서 열어 본 카드는 소장 목록에 남지 않아요</small>
             <div className="hsRow">
               <SeasonSelect value={season} onChange={edition} />
               <select
@@ -307,7 +307,7 @@ export function Parcel({
       data-saving={saving}
     >
       <small>
-        {preview ? '시즌 팩 체험 실제 Objekt 지급 및 저장 없음' : owned ? '내 소장 카드 연출 전용' : odds}
+        {preview ? '이 팩은 열어 봐도 실제 옵젝이 지급되거나 저장되지 않아요' : owned ? '내가 모은 카드를 다시 열어 봐요' : odds}
       </small>
       <div className="hsEd">
         {!step && !owned ? <SeasonSelect value={series} onChange={edition} /> : series}　/　
@@ -327,7 +327,7 @@ export function Parcel({
             ))}
           </select>
           {absent && (
-            <span role="status">이 시즌 도감에 {member?.ko} 이 멤버의 카드가 없어요 다른 멤버를 골라주세요</span>
+            <span role="status">이번 시즌 도감엔 {member?.ko} 카드가 없어요</span>
           )}
         </div>
       )}

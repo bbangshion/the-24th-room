@@ -230,3 +230,9 @@ dialog.prDesk {
   .prGlassFoot output { position:absolute; top:15px; right:25%; pointer-events:none }
 }
 
+
+.prDesk .prGrid button{grid-template-columns:40px minmax(0,1fr) auto;gap:10px 13px;align-items:center;padding:14px;line-height:1.55}
+.prDesk .prGrid b,.prDesk .prGrid small{display:block;overflow-wrap:anywhere}
+.prDesk .prGrid small{margin-top:4px;font-variant-numeric:tabular-nums}
+.prDesk .prGrid button>span:last-child{text-align:end;max-width:12ch;word-break:keep-all;overflow-wrap:anywhere}
+@media(max-width:390px){.prDesk .prGrid button{grid-template-columns:34px minmax(0,1fr) auto;padding:11px;gap:9px}}

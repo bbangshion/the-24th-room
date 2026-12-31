@@ -65,7 +65,7 @@ export default function Bar(){
  {item?<Suspense fallback={<progress/>}><Preview key={item.item.id+':'+item.at} {...item}/></Suspense>:<div className="idle17">
  <span>◫</span><h2>{L('목록에서 골라 보세요','Pick a record','記録を選択')}</h2>
  <p>{L('검색 결과나 카드에서 영상이나 사진을 선택하면 이곳에 열려요','Choose a photo or video from the results to open it here','一覧から写真や動画を選ぶとここに表示されます')}</p>
- <a href="#/archive/search">{L('통합 검색','Search','検索')}　↗</a><a href="#/media/fancam">{L('직캠','Focus cams','チッケム')}　↗</a></div>}
+ <a href="#/archive/search">{L('통합 검색','Search','検索')}</a><a href="#/media/fancam">{L('직캠','Focus cams','チッケム')}</a></div>}
  </aside>}
  </>
 }

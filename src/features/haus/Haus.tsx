@@ -1,3 +1,4 @@
+import {SourceArea183} from '../../components/Sources183'
 import {Tour176} from './Tour176'
 import {CoffeeBar} from './Daily176'
 import {records as records176} from './collection'
@@ -786,7 +787,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
               }
             />
             {!panel&&showPat&&walking&&<span onAnimationEnd={()=>petNote(false)} className="pat176" key={pat} role="status">{L('포동이가 기뻐해요','Podong is happy','ポドンが喜んでいます')} ♡</span>}
-            {!panel&&mode==='3d'&&hint&&<span className="touch17">{L('왼쪽은 이동 · 오른쪽은 둘러보기','Left to move · Right to look','左で移動 · 右で見回す')}</span>}
+            {!panel&&mode==='3d'&&hint&&<span className="touch17">{L('왼쪽으로 걷고 오른쪽으로 둘러봐요','Move on the left, look on the right','左で移動 右で見回す')}</span>}
             {!panel && mode !== 'loading' && <Token room={room} hunt={hunt} done={() => show('hunt')} />}
             <Stick
               ch={tune.ch}
@@ -834,7 +835,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 )}
                 <b>
                   {theme
-                    ? theme.memberId+' '+nameFor(theme.memberId)+L('의 방',' · Room','の部屋')
+                    ? theme.memberId+' '+nameFor(theme.memberId)+L('의 방',' Room','の部屋')
                     : wing
                       ? noOf(wing) + ' ' + wing.name
                       : H(spaces[room])}{' '}
@@ -849,7 +850,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 {H('상상을 전부 구현해버리기')}
                 <br />
                 <small>
-                  {e.birthday ? nameFor(e.birthday.id)+L(' 생일',' · Birthday','の誕生日') : e.events[0]?.title || H('오늘의 시그널')} {' '}
+                  {e.birthday ? nameFor(e.birthday.id)+L(' 생일',' Birthday','の誕生日') : e.events[0]?.title || H('오늘의 시그널')} {' '}
                   {e.progress}/3
                 </small>
               </button>
@@ -865,11 +866,11 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             {closeTo && !panel && mode === '3d' && (
               <button
                 className="hsPrompt"
-                aria-label={(closeTo==='monthly'?postTitle:H(spots.find(s=>s.id===closeTo)?.title??'')) + L(' 상호작용',' · Interact','・操作')}
+                aria-label={(closeTo==='monthly'?postTitle:H(spots.find(s=>s.id===closeTo)?.title??'')) + L(' 상호작용',' Interact','・操作')}
                 onClick={() => open(closeTo)}
               >
                 {closeTo==='monthly'?postTitle:wording(H(spots.find((s) => s.id === closeTo)?.title ?? ''))}
-                {room === 'gallery' && closeTo !== 'lobby' ? L(' 자세히 보기',' · Details','・詳細') : ''}
+                {room === 'gallery' && closeTo !== 'lobby' ? L(' 자세히 보기',' Details','・詳細') : ''}
               </button>
             )}
           </div>
@@ -878,7 +879,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
             <div className="hsLocation">
               <small>
                 {theme
-                  ? theme.memberId+' '+nameFor(theme.memberId)+L('의 방',' · Room','の部屋')
+                  ? theme.memberId+' '+nameFor(theme.memberId)+L('의 방',' Room','の部屋')
                   : wing
                     ? noOf(wing) + ' ' + wing.name
                     : H(spaces[room])}
@@ -886,7 +887,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
               {mode === '3d' && hint && (
                 <>
                   <small className="hsTouch">{L('왼쪽은 이동, 오른쪽은 둘러보기','Left to move, right to look','左で移動、右で見回す')}</small>
-                  <small className="hsKeys">{L('WASD 이동 · E 사용 · F 자유 시점 · M 지도','WASD move · E use · F look · M map','WASD 移動 · E 操作 · F 視点 · M 地図')}</small>
+                  <small className="hsKeys"><span>WASD {L('이동','Move','移動')}</span><span>E {L('사용','Use','操作')}</span><span>F {L('자유 시점','Look','視点')}</span><span>M {L('지도','Map','地図')}</span></small>
                 </>
               )}
               {mode==='3d'&&<button className="map17" aria-pressed={map17} onClick={()=>toggleMap(!map17)}>{L('미니맵','Map','マップ')}</button>}
@@ -1049,6 +1050,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 {panel !== 'goods' && panel !== 'design' && panel !== 'guide' && panel !== 'tickets' && (
                   <Bookmark id={panel} />
                 )}
+                <SourceArea183 always={panel==='options'}>
                 {panel==='rotation'&&<Suspense fallback={null}><Year18 open={open} frameOnly/></Suspense>}
                 {panel==='year18'||panel==='frame18'?<Suspense fallback={<progress/>}><Year18 open={open} chapter={panel==='frame18'?'2':q.get('chapter')}/></Suspense>:panel==='deck18'||panel==='prints18'||panel==='collection18'?
                   <Suspense fallback={<progress/>}><AnnexPanel panel={panel} player={player} pick={chosen} choose={pickTrack} open={open} play={play}/></Suspense>:
@@ -1120,7 +1122,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                       <p>{L('자동은 기기와 사용 시간에 맞춰 상한을 조절해요　영상 재생 속도는 유지돼요','Auto adjusts the limit for your device and session length without changing video speed','自動では端末と使用時間に応じて上限を調整します　動画の速度は変わりません')}</p>
                     </fieldset>}
                     {!flat&&mode==='3d'&&<div className="hsRow pc17">
-                     <button onClick={()=>{void engine.current?.freeLook().then(ok=>{refused(!ok);if(ok)show('')})}}>{L('자유 시점','Free look','自由視点')} · F</button>
+                     <button onClick={()=>{void engine.current?.freeLook().then(ok=>{refused(!ok);if(ok)show('')})}}>{L('자유 시점','Free look','自由視点')}  F</button>
                      <span>{L('Esc로 해제','Esc to release','Esc で解除')}</span>
                      {lookError&&<p>{L('이 브라우저에서는 드래그로 둘러보세요','Drag to look around in this browser','ドラッグで見回してください')}</p>}
                     </div>}
@@ -1220,6 +1222,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 ) : (
                   <p>{title.includes('준비 중') ? title : title + ' 준비 중'}</p>
                 )}
+                </SourceArea183>
               </section>
             </div>
           )}
