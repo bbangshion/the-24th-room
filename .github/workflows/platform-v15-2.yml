@@ -1,4 +1,4 @@
-name: THE 24TH PLATFORM · 15.1 + 15.2 LIVE
+name: THE 24TH PLATFORM · Live backup 18.8
 
 on:
   schedule:
@@ -6,10 +6,10 @@ on:
   workflow_dispatch:
     inputs:
       apply:
-        description: '15.1 + 15.2 통합 설치, 기존 배포 요청 및 자동 수집 시작'
+        description: '구버전 15.1 + 15.2 초기 설치 전용 옵션으로 18.8에서는 꺼두세요'
         type: boolean
         required: true
-        default: true
+        default: false
 
 permissions:
   contents: read
@@ -24,7 +24,7 @@ jobs:
     permissions:
       contents: write
       actions: write
-    if: github.event_name == 'workflow_dispatch' && github.repository == 'bbangshion/the-24th-room' && github.ref == 'refs/heads/main' && github.event.repository.default_branch == 'main'
+    if: github.event_name == 'workflow_dispatch' && inputs.apply && github.repository == 'bbangshion/the-24th-room' && github.ref == 'refs/heads/main' && github.event.repository.default_branch == 'main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -102,7 +102,7 @@ jobs:
               print('tree='+tree,file=f)
               print('count='+str(len(edits)),file=f)
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
-              print('### THE 24TH PLATFORM · 15.1 + 15.2 LIVE',file=f)
+              print('### THE 24TH PLATFORM · Live backup 18.8',file=f)
               print('설치 대상 '+str(len(edits))+'개' if edits else '동일한 버전이 이미 설치되어 있습니다.',file=f)
           PY
 
@@ -173,7 +173,7 @@ jobs:
       always() && !cancelled() && github.repository == 'bbangshion/the-24th-room' &&
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'schedule' ||
-        (github.event_name == 'workflow_dispatch' && inputs.apply && needs.install.result == 'success'))
+        (github.event_name == 'workflow_dispatch' && (!inputs.apply || needs.install.result == 'success')))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -191,6 +191,7 @@ jobs:
             /package.json
             /src/data/core.json
             /src/data/pulseSources.ts
+            /src/data/broadcast188.ts
             /src/data/archiveLive.ts
             /src/data/archivePulse.ts
             /src/features/pulse15/metrics.ts
@@ -205,6 +206,20 @@ jobs:
             echo "설치 대기 중입니다. main에서 apply를 켜고 한 번 실행하세요." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
+          if [[ -f src/data/broadcast188.ts ]]; then
+          sha256sum --check --strict - <<'LIVE188'
+          1c7b22fe1dd15b9c1b3367b4047a5a09b23b99fa7bbfb9b764572694b84ee830  scripts/live15/branch.mjs
+          90ed026ff4040d1e18b2776c160328002c557705e9565bd82f1054c1553e0f8f  scripts/live15/collect.ts
+          7d5f4b49b02914b5ae4855c00343267978aa15fdeed42272fd73a7e725792158  scripts/live15/radar.sql
+          dbed96e2360a9524607ddb99833f4a9f49052d68024ff2f296c7bd5dd7d69427  scripts/live15/read.py
+          1ec2e4a8af3fcb81bdf92602894fc0c95f71f198e7160b6981c854f75385863a  scripts/live15/refresh.mjs
+          6ef8cffae1df334f054bd7b5a1b5cbe358de0c0fce5e0ad1a39cd6208c400e60  src/data/archiveLive.ts
+          41265a76af5e233f607f1e0d280a45a81ddf7ae2c2f67638de323c3b10c26798  src/data/archivePulse.ts
+          a27a10ab553baa3fa6b63274c5b3e06b259739cfe1484c94487508e50ef3ab1f  src/data/pulseSources.ts
+          b5656008a57445c221338b3486ac446fb5d0091dd589b9f00275399970e382d5  src/features/pulse15/metrics.ts
+          a22acba564e003554764e93cc771883cebb987cc78c68066b69b1e192c4a22ac  src/data/broadcast188.ts
+          LIVE188
+          else
           sha256sum --check --strict - <<'SHA'
           1c7b22fe1dd15b9c1b3367b4047a5a09b23b99fa7bbfb9b764572694b84ee830  scripts/live15/branch.mjs
           e9f1bc61a957e8504fac5a31ae0bd6e871b07cbbfda103baf8e48194057857df  scripts/live15/collect.ts
@@ -216,6 +231,7 @@ jobs:
           4ae0866e1e7281995dbe82e8784275ceacb20a848156e5744e4a64fdbb13db30  src/data/pulseSources.ts
           cff735b27be4f9b66b18ab2e8627637536dea6587e5f0443b06e37241f6326e2  src/features/pulse15/metrics.ts
           SHA
+          fi
           echo "ok=yes" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-node@v6
