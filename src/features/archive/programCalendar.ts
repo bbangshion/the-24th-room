@@ -3,6 +3,12 @@ import shows from '../../data/airings.json'
 import {fansigns} from './fansigns'
 import type {Activity} from '../../data/model'
 import {href} from '../../app/routes'
+import {registerCopy} from '../../i18n/locale'
+
+registerCopy({
+  "tripleS Aura 케이팝업 차트쇼 27회":["tripleS Aura on K-Pop Up Chart Show, Ep. 27","tripleS Aura ケイポップアップチャートショー 第27回"],
+  "2026 MBC 가요대제전 : 샤라웃":["2026 MBC Gayo Daejejeon Shout Out","2026 MBC 歌謡大祭典 シャラウト"]
+})
 
 export function programs(locale:'ko'|'en'|'ja',existing:Activity[]){
  const l=(ko:string,en:string,ja:string)=>({ko,en,ja})[locale]

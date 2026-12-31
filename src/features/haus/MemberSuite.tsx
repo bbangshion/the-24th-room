@@ -2,7 +2,7 @@ import { wording } from '../../i18n/wording.js'
 import { members, memberIndex, thumbOf } from '../../data/catalog'
 import { useFeed } from '../../data/DataSyncService'
 import type { MemberId } from '../../data/model'
-import { useToday } from '../../app/dates'
+import { useKstMinute, upcoming186 } from '../archive/activity186'
 import type { Tune } from './Room'
 import { AlbumTiles, PortraitPrint } from './Gallery'
 import { memberAlbums, recordMap } from './collection'
@@ -87,13 +87,8 @@ export function Suite({
   open: (id: string) => void
 }) {
   const m = memberIndex.get(t.memberId)!
-  const today = useToday()
-  const events = useFeed('latest')
-    .value.events.filter(
-      (e) =>
-        e.members.includes(m.id) && e.status !== 'cancelled' && e.status !== 'postponed' && e.date >= today,
-    )
-    .sort((a, b) => a.date.localeCompare(b.date))
+  const stamp = useKstMinute()
+  const events = upcoming186(useFeed('latest').value.events, stamp).filter(e => e.members.includes(m.id))
   if (panel === 'portrait') return <PortraitPrint m={m} open={open} inside />
   return (
     <article className="hpSuite">

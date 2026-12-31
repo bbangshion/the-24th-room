@@ -1,5 +1,6 @@
 import { wording } from '../../i18n/wording.js'
 import './profile71.css'
+import {useKstMinute,upcoming186} from '../archive/activity186'
 import Journal from './Journal'
 import SectionArt from '../../components/SectionArt'
 import {registerCopy as addCaptions} from '../../i18n/locale'
@@ -43,8 +44,8 @@ function Directory() {
 }
 
 function Profile({member}:{member:Member}) {
-  const today=useToday()
-  const next=useFeed('latest').value.events.filter(e=>e.date>=today&&e.members.includes(member.id)&&!['postponed','cancelled'].includes(e.status)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4)
+  const stamp=useKstMinute()
+  const next=upcoming186(useFeed('latest').value.events,stamp).filter(e=>e.members.includes(member.id)).slice(0,4)
   const memberDims=dimensions.filter(dim=>dim.members.includes(member.id))
   const rep=dimensionIndex.get(member.representative)
   return <div className="member-tab-body">

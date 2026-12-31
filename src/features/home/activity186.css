@@ -1,0 +1,98 @@
+.home{
+ --home-section-space:clamp(44px,5.2vw,68px);
+ --home-group-space:clamp(28px,3vw,40px);
+}
+.home-content{padding-bottom:108px;scroll-margin-block-start:clamp(18px,2vw,32px)}
+.home .inside24{margin-block-end:clamp(36px,4vw,54px)}
+.home-content .todayCards,.home-content .life30{margin-block-end:var(--home-group-space)}
+.home-content .live-pulse{margin-block-end:var(--home-section-space)}
+.home-content .home-overview{row-gap:var(--home-group-space)}
+.home-overview{display:grid;grid-template-columns:minmax(0,1fr) minmax(325px,.43fr);gap:36px;align-items:start}
+.home-aside{display:grid;gap:0;padding-top:12px}
+.count-card{border:1px solid var(--line-strong);padding:23px 24px 20px;background:var(--panel);position:relative}
+.count-label{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--accent)}
+.count-days{font:400 clamp(60px,6vw,99px)/.95 var(--serif);letter-spacing:-.05em;color:var(--ink);margin:.18em 0 .14em}
+.count-card h3{font-size:1.15rem;font-weight:690;margin:8px 0 10px}
+.count-date{border-top:1px solid var(--line);padding-top:10px;display:flex;align-items:center;gap:9px;color:var(--muted);font-size:.78rem}
+.count-date a{margin-inline-start:auto}
+.home-aside>.text-link{margin-top:15px;justify-self:end}
+.home-day,.home-additions{margin-top:var(--home-section-space)}
+.edition-date{font:400 34px/1 var(--serif);color:var(--accent)}
+.home-feed-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.home-feed-grid .image-frame{aspect-ratio:16/10}
+.home-feed-grid .photo-card .image-frame img{object-fit:cover;object-position:50% 24%}
+@media(max-width:700px){
+  .home-content{padding-bottom:70px}
+  .home-feed-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+}
+
+/* Give short actions one visual scale without stretching them across the column. */
+:root .home .home-content .section-heading{align-items:center;column-gap:10px;row-gap:8px}
+:root .home .home-content .section-heading>div{flex:1 1 min-content}
+:root .home .section-heading>.text-link{flex-shrink:0}
+:root .home .todayHead181{gap:6px 10px}
+:root .home .todayHead181 .text-link{font-size:clamp(10px,1vw,12px);padding-inline:10px;align-self:center}
+:root .home .live-pulse .v15More{margin-top:10px;justify-self:end}
+:root .home .homeCastLink a.text-link{min-height:34px}
+:root .home .count-date{flex-wrap:wrap;gap:6px 10px;align-items:center}
+:root .home .count-date a.text-link{align-self:center;white-space:normal}
+:root .home .home-overview{grid-template-columns:minmax(0,1fr) clamp(280px,34%,415px);column-gap:clamp(28px,4vw,66px)}
+:root .home .home-aside{min-width:0;padding:0}
+:root .home .home-aside>.text-link{justify-self:end;align-self:center;margin-top:15px}
+:root .home .home-aside .minor-date{padding:15px 3px;min-width:0}
+:root .home .home-aside .next121{display:grid;grid-template-columns:minmax(0,1fr)}
+:root .home .home-aside .next121>div{gap:6px}
+:root .home .count-card{border-radius:var(--frame);padding:clamp(16px,2vw,24px)}
+.recent186{min-width:0}
+:root .recent186 .section-heading{margin:0 0 13px}
+:root .home .activity-list{border-top:1px solid var(--line-strong)}
+:root .home-content .activity-list .activity-line{
+  grid-template-columns:clamp(90px,9.8vw,133px) minmax(0,1fr);
+  padding:17px 0;gap:0 12px;align-items:start
+}
+:root .home .activity-line time{font-size:clamp(12px,.97vw,14px);padding-top:2px;color:var(--muted);line-height:1.45}
+:root .home .activity-line time small{font-size:.74rem;color:var(--soft);line-height:1.45;margin-top:4px}
+:root .home .activity-body{min-width:0;display:grid;gap:5px}
+:root .home .activity-body .meta-label{font-size:.75rem;color:var(--accent);line-height:1.5;font-weight:580}
+:root .home .activity-line .activity-body h3{margin:0;font-size:clamp(16px,1.28vw,19px);line-height:1.48;font-weight:630;letter-spacing:-.025em}
+:root .home .activity-body h3 a{display:block;width:fit-content;max-width:100%;color:var(--ink);overflow-wrap:anywhere}
+:root .home .activity-body h3 a:is(:hover,:focus-visible){color:var(--accent)}
+:root .home .activity-line .activity-body p{margin:0;line-height:1.5;font-size:.825rem;color:var(--muted)}
+:root .home-content .activity-list .activity-line.clip186{grid-template-columns:var(--date186,clamp(90px,9.8vw,133px)) minmax(0,1fr) auto}
+:root .home .clip186>.text-link{align-self:center;padding-inline:9px;font-size:12px}
+@media(max-width:820px){.clip186{--date186:82px}}
+@media(max-width:369px){.clip186{--date186:75px}}
+@media(max-width:520px){
+  :root .home .clip186>.text-link{min-width:36px;min-height:36px}
+  .home .clip186>.text-link span{display:none}
+}
+.more186{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}
+.annals186{min-height:92px}
+.annals186:empty{border-top:1px solid var(--line)}
+:root .home .instagram-feed .section-heading>div{flex:1 0 min(100%,12em)}
+:root .home .instagram-feed .section-heading>.button{min-height:34px;font-size:.8rem;padding:6px 11px;gap:6px}
+:root .home .instagram-feed .section-heading>.text-link{margin-left:0}
+@media(max-width:820px){
+  :root .home .home-overview{grid-template-columns:minmax(0,1fr);row-gap:28px}
+  :root .home-content .activity-list .activity-line{padding:14px 0;grid-template-columns:82px minmax(0,1fr);column-gap:11px}
+  :root .home .activity-line .activity-body h3{font-size:16px}
+  :root .home .activity-line .activity-body p{font-size:13px}
+  :root .home .home-aside .minor-date{padding-block:13px}
+  :root .home .home-content .section-heading h2{font-size:20px}
+}
+@media(max-width:500px){
+  :root .home .home-content .section-heading>.text-link{font-size:12px;padding-inline:10px;max-width:46%}
+  :root .home .home-content .section-heading>div{flex:1 1 43%}
+  :root .home .home-content .instagram-feed .section-heading>div{flex:1 0 100%}
+  :root .home .instagram-feed .section-heading>.button{min-height:38px}
+  :root .home .home-content .section-heading{gap:8px}
+  :root .home .todayHead181 .text-link{font-size:10px;padding-inline:8px}
+}
+@media(max-width:369px){
+  :root .home .home-content .section-heading h2{font-size:18px}
+  :root .home .todayHead181 .today24-title{font-size:18px;gap:6px}
+  :root .home-content .activity-list .activity-line{grid-template-columns:75px minmax(0,1fr);gap:9px}
+  :root .home .activity-line time{font-size:11px}
+  :root .home .activity-line .activity-body h3{font-size:15px}
+  :root .home .weLinks a{font-size:12px;padding-inline:9px}
+}

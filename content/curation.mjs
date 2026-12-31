@@ -70,6 +70,9 @@ export const featuredArchives = {
 }
 
 export const featuredVideos = [
+  // Publication times from the official channel feed, retained if the short RSS window rolls over.
+  {id:'qyDSwAdCwDY',date:'2026-12-31',published:'2026-12-31T09:00:01.000Z',title:'OOTD 찍으려는데 내가 너무 내향인일 때',kind:'official'},
+  {id:'0TKB15o_LDs',date:'2026-12-31',published:'2026-12-31T08:00:35.000Z',title:'새해에도 바라는 건 WAV 말고 없어요',kind:'official'},
   { id:'y4Tq5gU44zc', date:'2026-09-24', title:'ANDLESS 서울 오프닝 의상 콘셉트 투표', dimension:'assemble26', era:'ANDLESS', kind:'official' },
   { id:'swRnA365whY', date:'2026-10-23', title:'Andless · Official Performance Stage @ ANDLESS in Seoul', dimension:'assemble26', era:'ANDLESS', kind:'stage' },
   { id:'hR_p621QYcw', date:'2026-10-20', title:'Andless · Official Dance Ver', dimension:'assemble26', era:'Andless', kind:'stage' },

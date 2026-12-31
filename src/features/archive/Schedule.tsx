@@ -1,13 +1,14 @@
 import { wording } from '../../i18n/wording.js'
 import {href} from '../../app/routes'
 import './agenda121.css'
+import {useKstMinute,upcoming186} from './activity186'
 import {Planner,EventTools,usePlans} from '../wav70/Calendar'
 import { programs } from './programCalendar'
 import { fanMatch } from './fansigns'
 import { t, useLocale } from '../../i18n/locale'
 import { ChevronLeft, ChevronRight, Download } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { calendarMonth, dateText, shiftMonth, useToday, validDay } from '../../app/dates'
+import { calendarMonth, dateText, shiftMonth, validDay } from '../../app/dates'
 import { ActivityLine } from '../../components/Cards'
 import { Empty, FeedNote, SectionTitle, Select } from '../../components/ui'
 import { eventLabels, members } from '../../data/catalog'
@@ -19,7 +20,8 @@ import { activityTitle } from '../../i18n/records'
 const weekdays=['일','월','화','수','목','금','토']
 function fields(day:string) {return {year:Number(day.slice(0,4)),month:Number(day.slice(5,7))}}
 export default function Schedule({initial,activeEvent}:{initial:string|null;activeEvent?:string|null}) {
-  const today=useToday()
+  const stamp=useKstMinute()
+  const today=stamp.slice(0,10)
   const plans=usePlans()
   const starting=validDay(initial)?initial:today
   const [view,setView]=useState(()=>fields(starting))
@@ -49,7 +51,7 @@ export default function Schedule({initial,activeEvent}:{initial:string|null;acti
   return <section className="schedule" aria-label={t('공식 일정 캘린더')}>
     <details className="agenda121" open={initial==null}>
       <summary>{l('다가오는 일정','Coming up','今後の予定')}</summary>
-      {[...feed.value.events,...live,...fans,...air].filter(e=>e.date>=today&&!['cancelled','postponed'].includes(e.status)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).slice(0,16).map(e=>
+      {upcoming186([...feed.value.events,...live,...fans,...air],stamp).slice(0,16).map(e=>
        <button key={e.id} aria-pressed={day===e.date} onClick={()=>{setView(fields(e.date));setDay(e.date);setFilter('all');document.querySelector('.calendar-toolbar')?.scrollIntoView({block:'start'})}}>
         <small>{e.date} {e.time?e.time+(e.localDate?'':' KST'):''}</small>{activityTitle(e)}</button>)}
     </details>
@@ -92,9 +94,17 @@ export default function Schedule({initial,activeEvent}:{initial:string|null;acti
         <button type="button" className="button outline" disabled={!active.length} onClick={()=>downloadCalendar(active,day||monthKey)}><Download size={16} aria-hidden/>{t('선택 일정 .ics')}</button>
       </div></SectionTitle>
       {active.length?<div className="activity-list">{active.map(item=><div className="calendar-result" key={item.id} data-current={item.id===activeEvent||undefined}>
-        <a className="text-link" href={'#/home/haus/mine?panel=rotation&member='+(item.members[0]??'')+'&date='+item.date}>HAUS 기념 액자</a>
-        {links.has(item.id)?<div style={{minWidth:0}}><ActivityLine item={item}/><a className="text-link" href={links.get(item.id)}>{l('무대 직캠 모아보기','Stage & cams','ステージ・チッケム')} – </a><a className="text-link" href={href('media','record',{event:item.id})}>{l('회차 기록','Show record','放送記録')}</a></div>:<ActivityLine item={item}/>}<button className="text-link calendar-export" type="button" aria-label={t('{0} .ics 내려받기',activityTitle(item))}
-          onClick={()=>downloadCalendar([item],item.date)}><Download size={14} aria-hidden/>.ics</button><EventTools plans={plans} item={item}/>
+        <ActivityLine item={item}/>
+        <div className="eventActions186">
+          {links.has(item.id)&&<>
+            <a className="text-link" href={links.get(item.id)}>{l('무대 직캠 모아보기','Stage & cams','ステージ・チッケム')}</a>
+            <a className="text-link" href={href('media','record',{event:item.id})}>{l('회차 기록','Show record','放送記録')}</a>
+          </>}
+          <a className="text-link" href={'#/home/haus/mine?panel=rotation&member='+(item.members[0]??'')+'&date='+item.date}>{l('HAUS 기념 액자','HAUS frame','HAUS 記念フレーム')}</a>
+          <button className="text-link calendar-export" type="button" aria-label={t('{0} .ics 내려받기',activityTitle(item))}
+            onClick={()=>downloadCalendar([item],item.date)}><Download size={14} aria-hidden/>.ics</button>
+          <EventTools plans={plans} item={item}/>
+        </div>
       </div>)}</div>:<Empty>{t('이 기간에 수록된 일정이 없어요')}</Empty>}
     </div>
   </section>

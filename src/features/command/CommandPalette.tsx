@@ -1,3 +1,4 @@
+import './search186.css'
 import { ArrowDown, ArrowRight, ArrowUp, Search } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { href } from '../../app/routes'

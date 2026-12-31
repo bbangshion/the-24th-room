@@ -1,3 +1,55 @@
+/* 18.6 Load member layouts with their route. */
+.feature-archives{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:23px}
+.feature-archives>a{display:grid;min-width:0;grid-template-columns:60px minmax(0,1fr) 17px;gap:10px;align-items:center;border:1px solid var(--line);background:var(--panel);padding:8px}
+.feature-archives>a:hover{border-color:var(--accent)}
+.feature-archives .image-frame{height:71px}
+.feature-archives> a > div:nth-child(2){display:grid;gap:3px;min-width:0}
+.feature-archives .eyebrow{font-size:.57rem;letter-spacing:.065em}
+.feature-archives strong{font-size:1rem;font-weight:700;line-height:1.25}
+.feature-archives strong+span{font-size:.7rem;color:var(--muted)}
+.feature-archives svg{color:var(--accent)}
+.member-top{display:flex;align-items:center;justify-content:space-between;gap:13px;margin-bottom:16px}
+.member-masthead{display:grid;grid-template-columns:minmax(160px,285px) 1fr;gap:clamp(22px,5vw,74px);align-items:center;padding:20px 20px 12px;border:1px solid;margin-bottom:21px;background:var(--panel)}
+.profile-print .image-frame{aspect-ratio:4/4.65}
+.profile-print .image-frame img{object-position:50% 17%}
+.profile-print .credit{margin-top:5px}
+.member-identity h1{font:400 clamp(64px,9.5vw,136px)/.9 var(--serif);margin:8px 0 10px;overflow-wrap:anywhere}
+.member-identity>p{font-weight:700;font-size:1.25rem;line-height:1.35;margin:11px 0 19px}
+.member-identity>p span{color:var(--soft);font-size:.84rem;margin-left:5px;font-weight:460}
+.member-identity>.text-link{margin-top:14px}
+.profile-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 31px;border-left:1px solid var(--line);border-top:1px solid var(--line)}
+.profile-details>div{padding:14px;min-width:0;min-height:87px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.profile-details dt{font-size:.76rem;color:var(--muted)}
+.profile-details dd{font-size:.94rem;font-weight:660;margin:4px 0 0;overflow-wrap:anywhere}
+.profile-details dd small{display:block;color:var(--soft);font-size:.72rem;font-weight:520}
+.profile-details dd a{display:inline-flex;align-items:center;gap:6px}
+@media(max-width:1150px){
+  .feature-archives>a{grid-template-columns:50px minmax(0,1fr) 14px;gap:6px}
+  .feature-archives .image-frame{height:58px}
+}
+@media(max-width:920px){
+  .feature-archives{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+  .feature-archives{gap:7px}
+  .feature-archives>a{grid-template-columns:40px minmax(0,1fr) 12px;padding:6px}
+  .feature-archives .image-frame{height:51px}
+  .feature-archives strong{font-size:.85rem}
+  .feature-archives .eyebrow{font-size:.51rem}
+  .feature-archives svg{width:13px}
+  .member-top{gap:10px}
+  .member-masthead{grid-template-columns:minmax(97px,.64fr) minmax(0,1fr);padding:9px;gap:12px;align-items:start}
+  .member-identity h1{font-size:clamp(42px,10vw,73px);margin-top:6px}
+  .member-identity>p{font-size:.95rem;margin:4px 0 11px}
+  .member-identity .eyebrow{font-size:.6rem}
+  .member-identity .inline-actions{gap:4px}
+  .member-identity .inline-actions .button{display:flex;font-size:.71rem;gap:4px;padding:6px;min-height:35px}
+  .member-identity>.text-link{font-size:.7rem;margin-top:6px}
+  .profile-details{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .profile-details>div{padding:9px;min-height:71px}
+  .profile-print .image-frame{aspect-ratio:4/5.2}
+}
+.member-masthead{padding-block:14px}
 .member-detail .member-masthead .member-identity,.member-detail .profile-print{min-width:0}
 .member-detail .member-identity h1{font-size:clamp(2rem,8vw,6rem);line-height:1.05}
 .member-detail .member-identity .inline-actions{display:flex;flex-wrap:wrap;gap:8px}

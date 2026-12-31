@@ -83,9 +83,11 @@ export async function buildCore(root) {
   const map = new Map(dimensions.map(row=>[row.id,row]))
   const albums = (await Promise.all(folders.filter(path=>path.endsWith('.json')).map(x=>json(file(`museum/src/content/albums/${x}`)))))
   for (const extra of [
+    {id:'lit-pop',title:'Lit Pop',artist:'tripleS',date:'2026-12-25',dimension:'assemble26',kind:'single',
+      source:'https://www.sonymusic.co.jp/artist/tripleS/info/589737',tracks:[{title:'Lit Pop',titleTrack:true,video:'MltgzCQ00CI'}]},
     {id:'dream-drip', title:'Dream Drip', artist:'tripleS Aura', date:'2026-12-11', dimension:'aura', kind:'single', source:dreamSource, tracks:[{title:'Dream Drip',titleTrack:true}]},
     {id:'love-pop-pt3', title:'<LOVE&POP> pt.3', artist:'tripleS', date:'2027-01-27', dimension:'assemble26', kind:'album', source:sonyPart3, upcoming:true, tracks:[]},
-  ]) albums.push(extra)
+  ]) if (!albums.some(a=>a.id===extra.id)) albums.push(extra)
   const releases = albums.map(album=>{
     const dimension = album.dimension==='triples'?album.id==='assemble24'?'assemble24':album.id==='assemble25'?'assemble25':album.date.startsWith('2026')?'assemble26':undefined:album.dimension || (album.id==='world-wild-women'?'assemble26':undefined)
     const lineup = map.get(dimension)?.members || (album.dimension==='triples'?group:[])
@@ -228,7 +230,7 @@ export function parseRss(text, expectedChannel, resolve, eras, members, descript
     if(typeof description==='string'&&description.trim())descriptions?.set(id,{id,channelId:expectedChannel,description})
     const named=titleMembers(title,members,published,true)
     const kind=classifyVideo(title,undefined,undefined,true)
-    return [{id,title,date:published,members:named,...(named.length?{memberBasis:'title'}:{}),kind,official:true,channel:'tripleS official',rss:true,...eras(title),
+    return [{id,title,date:published,published:new Date(r.published).toISOString(),members:named,...(named.length?{memberBasis:'title'}:{}),kind,official:true,channel:'tripleS official',rss:true,...eras(title),
       signalKind:kind==='signal' && /\bLIVE\b/i.test(title)?'LIVE':undefined}]
   })
 }

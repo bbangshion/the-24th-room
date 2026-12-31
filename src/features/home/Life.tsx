@@ -2,7 +2,8 @@ import {lastMoment} from '../records/resume'
 import '../records/records.css'
 import {Faces} from '../../components/Cast'
 import {useEffect,useMemo,useState} from 'react'
-import {useToday,dayDistance,upcomingOn} from '../../app/dates'
+import {dayDistance,useToday} from '../../app/dates'
+import {useKstMinute,upcoming186} from '../archive/activity186'
 import {useWav} from '../../app/wavState'
 import {href} from '../../app/routes'
 import {useFeed} from '../../data/DataSyncService'
@@ -79,10 +80,10 @@ function ReturnShelf(){
  </div>
 }
 export default function Life(){
- const today=useToday(),{favorites,owned}=useWav(),{value}=useFeed('latest')
+ const stamp=useKstMinute(),today=stamp.slice(0,10),{favorites,owned}=useWav(),{value}=useFeed('latest')
  const [expanded,set]=useState(false)
  const member=turn(today).member
- const events=upcomingOn(value.events,today)
+ const events=upcoming186(value.events,stamp)
  const event=events.find(e=>e.members?.length&&e.members.length<24&&e.members.some(m=>favorites.includes(m)))??events[0]
  const days=event?dayDistance(today,event.date):0
  return <section className="life30">

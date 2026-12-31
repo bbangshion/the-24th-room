@@ -67,3 +67,51 @@ test('Home shortcuts stay under the five doors and Live Pulse links stay togethe
   await expect(page).toHaveURL(/#\/archive\/gravity/)
   if(!isMobile)await expect(page.locator('.bar17 a:visible')).toHaveCount(3)
 })
+
+test('18.6 compact activity controls and KST changeover',async({page,isMobile})=>{
+  await page.addInitScript(()=>localStorage.setItem('24th.opened.4','1'))
+  await page.clock.setFixedTime(new Date('2026-12-31T09:52:15Z'))
+  await page.emulateMedia({reducedMotion:'reduce'})
+  // Pin the small rolling feed so future uploads cannot change the test day.
+  await page.route('**/data/latest.json',async route=>{
+    const response=await route.fetch()
+    const feed=await response.json()
+    feed.videos=[{date:'2026-12-31',published:'2026-12-31T09:00:01Z',title:'OOTD',id:'qyDSwAdCwDY',kind:'official',members:[],official:true,channel:'tripleS official'}]
+    await route.fulfill({json:feed})
+  })
+  await page.goto('/?lang=ko#/home')
+  const rows=page.locator('.recent186 .activity-line')
+  const all=page.locator('.recent186 .section-heading a')
+  const next=page.locator('.home-aside')
+  await expect(all).toHaveAttribute('href','#/archive/schedule')
+  await expect(rows).toHaveCount(5)
+  await expect(rows.first().locator('h3')).toHaveText('OOTD')
+  await expect(rows.first().locator('time')).toContainText('18:00 KST')
+  await expect(next).toContainText('20:50 KST')
+  await expect(page.locator('.recent186')).not.toContainText('가요대제전')
+  for(const width of isMobile?[320,390]:[980,1440]){
+    await page.setViewportSize({width,height:950})
+    await expect.poll(()=>page.evaluate(async()=>{
+      await document.fonts.ready
+      const errors:string[]=[]
+      for(const link of document.querySelectorAll<HTMLElement>('.home-overview .text-link,.home-additions .section-heading a')){
+        const box=link.getBoundingClientRect(),s=getComputedStyle(link)
+        if(box.height<30 || box.left<0 || box.right>innerWidth+1 || link.scrollWidth>link.clientWidth+1 ||
+          parseFloat(s.borderTopWidth)<1 || parseFloat(s.borderRadius)<4 || s.textDecorationLine.includes('underline'))errors.push(link.innerText)
+      }
+      return errors
+    })).toEqual([])
+  }
+  await page.locator('.more186 button').last().click()
+  await expect(rows).toHaveCount(15)
+  await page.locator('.more186 button').first().click()
+  await expect(rows).toHaveCount(5)
+  await page.clock.setFixedTime(new Date('2026-12-31T11:50:00Z'))
+  await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
+  await expect(rows.first()).toContainText('가요대제전')
+  await expect(next).not.toContainText('가요대제전')
+  await page.locator('.recent186 .clip186 > a').first().click()
+  await expect(page).toHaveURL(/#\/home\/day\?date=2026-12-31&view=official/)
+  await expect(page.locator('.line17 button[aria-pressed=true]')).toContainText('공식 영상')
+  await expect(page.locator('.days17 a[href*="qyDSwAdCwDY"]')).toHaveCount(1)
+})

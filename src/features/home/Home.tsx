@@ -1,19 +1,23 @@
 import {Portal} from '../haus/Entry'
+import Cover from '../issues/Cover'
 import './entrance.css'
+import './activity186.css'
+import {Recent186, OnThisDay186} from './Activity186'
+import {useKstMinute, upcoming186, visibleVideo} from '../archive/activity186'
 import {registerCopy as addCaptions} from '../../i18n/locale'
 import '../../i18n/v7-nav'
 import { activityTitle } from '../../i18n/records'
 import { t, getLocale } from '../../i18n/locale'
 import { L } from '../../i18n/inline183'
-import { Aperture,Archive,Boxes,ScanLine, BookOpen, CalendarDays, CircleDot, Swords, Monitor, Clapperboard, History } from 'lucide-react'
+import { Aperture,Archive,Boxes,ScanLine, BookOpen, CalendarDays, Play, CircleDot, Swords, Monitor, Clapperboard, History } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { dateText, ddi, upcomingOn, useToday } from '../../app/dates'
+import { dateText, ddi } from '../../app/dates'
 import { navigation } from '../../app/navigation'
 import { href } from '../../app/routes'
 import type { IntranetRoute } from '../../app/routes'
-import { ActivityLine, PhotoCard, PhotoModal, VideoCard, VideoModal } from '../../components/Cards'
-import { Empty, Eyebrow, formatted, LazyImage, SectionTitle, TextLink } from '../../components/ui'
+import { PhotoCard, PhotoModal, VideoCard, VideoModal } from '../../components/Cards'
+import { Eyebrow, formatted, LazyImage, SectionTitle, TextLink } from '../../components/ui'
 import { members } from '../../data/catalog'
 import { asset, useFeed } from '../../data/DataSyncService'
 import type { Activity, Photo, Video } from '../../data/model'
@@ -45,7 +49,7 @@ function Countdown({ event,today }: {event?:Activity;today:string}) {
   return <article className="count-card">
     <div className="count-label"><Eyebrow>NEXT RELEASE</Eyebrow><CalendarDays aria-hidden size={19}/></div>
     {event ? <><p className="count-days">{ddi(today,event.date)}</p><h3>{activityTitle(event)}</h3><div className="count-date"><time dateTime={event.date}>{dateText(event.date)}</time>{event.time && <span>{event.time} KST</span>}
-      <a href={event.source} target="_blank" rel="noopener noreferrer" aria-label={t('{0} 공식 공지',activityTitle(event))}><span className="notice-label">{t("공식 공지")}</span></a></div></> : <><h3>{t('공개된 다음 발매 일정이 없어요')}</h3><p>{t('예정 일정은 캘린더에 기록돼요')}</p></>}
+      <a className="text-link" href={event.source} target="_blank" rel="noopener noreferrer" aria-label={t('{0} 공식 공지',activityTitle(event))}><span className="notice-label">{t("공식 공지")}</span></a></div></> : <><h3>{t('공개된 다음 발매 일정이 없어요')}</h3><p>{t('예정 일정은 캘린더에 기록돼요')}</p></>}
   </article>
 }
 export default function Home({route}: {route:IntranetRoute}) {
@@ -65,7 +69,6 @@ function Sections({os=false,blog=false}){return <nav className="wrap home-sectio
       <a href={href('home','blog')} aria-current={blog?'page':undefined}><BookOpen aria-hidden size={16}/>{t('공식 블로그')}</a>
       <a href={href('home','os')} aria-current={os?'page':undefined}>WAV OS</a>
     </nav>}
-const Cover=lazy(()=>import('../issues/Cover'))
 const Edition=lazy(()=>import('../issues/Edition'))
 const Collection=lazy(()=>import('../issues/Collection'))
 const Life=lazy(()=>import('./Life'))
@@ -75,15 +78,15 @@ const Hub=lazy(()=>import('./Hub'))
 function Overview() {
   const latest = useFeed('latest')
   const {value:data}=latest
-  const today=useToday()
+  const stamp=useKstMinute()
+  const today=stamp.slice(0,10)
   const [preview,setPreview]=useState<Photo|Video|null>(null)
   const [backToPair]=useState(()=>history.state?.pair14?.hash===location.hash)
   const [expanded,expand]=useState(backToPair)
-  const planned=upcomingOn(data.events,today).filter(item=>item.countdown)
-  const upcoming=upcomingOn(data.events,today)
+  const upcoming=upcoming186(data.events,stamp)
+  const planned=upcoming.filter(item=>item.countdown && item.type==='release')
+  const appearances=upcoming.filter(x=>['tour','broadcast'].includes(x.type)).slice(0,4)
   const anniversary=anniversariesAt(today.slice(0,4),members).concat(anniversariesAt(String(Number(today.slice(0,4))+1),members)).find(item=>item.date>=today)
-  const recent=data.events.filter(item=>item.date<=today && (item.featured || item.type==='award') && item.status!=='cancelled').slice(0,5)
-  const once=data.events.filter(item=>item.date<today && item.date.slice(5)===today.slice(5) && item.status!=='cancelled'&&item.status!=='postponed')
   return <div className="home"><Portal/>
     <section className="wrap hero" aria-labelledby="platform-title">
       <div className="hero-copy">
@@ -108,7 +111,7 @@ function Overview() {
       <a href={href('home','replay')}><Clapperboard aria-hidden/>STAGE REPLAY</a>
       <a href={href('home','day')}><History aria-hidden/>TIMELINE</a>
     </nav>
-    <Suspense fallback={null}><Cover/></Suspense>
+    <Cover/>
     <details className="inside24" open={expanded} onToggle={e=>expand(e.currentTarget.open)}>
       <summary className="wrap">{t('전체 메뉴')}</summary>
       <Sections/>
@@ -136,24 +139,22 @@ function Overview() {
       <DeferredRegion className="life-slot"><Life/></DeferredRegion>
       <DeferredRegion className="home-pulse-slot"><LivePulseBar/></DeferredRegion>
       <section className="home-overview" aria-label={t('최근 활동 및 다음 일정')}>
-        <div><SectionTitle tag="TIMELINE" title={t('최근 활동')}><TextLink href={href('archive','schedule')}>{t('전체 일정')}</TextLink></SectionTitle>
-          {recent.length ? <div className="activity-list">{recent.map(item=><ActivityLine key={item.id} item={item}/>)}</div>:<Empty>{t('이 날짜까지 확인된 활동이 없어요')}</Empty>}
-        </div>
+        <Recent186 events={data.events} videos={data.videos} stamp={stamp}/>
         <aside className="home-aside"><Countdown event={planned[0]} today={today}/>
           {planned[1] && <a className="minor-date" href={planned[1].source} target="_blank" rel="noopener noreferrer"><div><span className="mini-meta">{dateText(planned[1].date)}</span><strong>{activityTitle(planned[1])}</strong></div><span>{ddi(today,planned[1].date)}</span></a>}
           {anniversary && <a className="minor-date" href={href('archive','schedule',{date:anniversary.date})}><div><span className="mini-meta">{t('다음 멤버 기념일')}</span><strong>{activityTitle(anniversary)}</strong></div><span>{ddi(today,anniversary.date)}</span></a>}
-          {upcoming.filter(x=>['tour','broadcast'].includes(x.type)&&!planned.slice(0,2).includes(x)).slice(0,4).map(x=><a key={x.id} className="minor-date next121" href={href('archive','schedule',{date:x.date})}><div><time dateTime={x.date}>
+          {appearances.map(x=><a key={x.id} className="minor-date next121" href={href('archive','schedule',{date:x.date})}><div><time dateTime={x.date}>
             <span>{dateText(x.date)} ({new Intl.DateTimeFormat(getLocale(),{weekday:'short',timeZone:'UTC'}).format(Date.parse(x.date))})</span>
             {x.time&&!x.localDate&&<span>{x.time} KST</span>}
           </time><strong>{activityTitle(x)}</strong></div></a>)}
-          {upcoming.find(item=>item.type!=='release') && <TextLink href={href('archive','schedule')}>{t('공연 및 방송 일정')}</TextLink>}
+          {appearances.length>0 && <TextLink href={href('archive','schedule',{date:appearances[0].date})}>{t('공연 및 방송 일정')}</TextLink>}
         </aside>
       </section>
       <section className="home-day"><SectionTitle tag="ON THIS DAY" title={t('그해 오늘, 트리플에스는')}><span className="edition-date">{dateText(today).slice(5)}</span></SectionTitle>
-        {once.length ? <div className="activity-list">{once.slice(0,8).map(event=><ActivityLine key={event.id} item={event}/>)}</div>:<Empty>{t('이날의 기록은 아직 찾고 있어요')}</Empty>}
+        <DeferredRegion className="annals186"><OnThisDay186 events={data.events} stamp={stamp}/></DeferredRegion>
       </section>
       <section className="home-additions" aria-label={t('최근 추가된 사진과 영상')}>
-        <SectionTitle tag="LATEST ADDITIONS" title={t('새로 담은 사진과 영상')}><TextLink href={href('media','latest')}>{t('공식 영상 피드')}</TextLink></SectionTitle>
+        <SectionTitle tag="LATEST ADDITIONS" title={t('새로 담은 사진과 영상')}><TextLink href={href('media','latest')}><Play size={13} aria-hidden/>{t('공식 영상 피드')}</TextLink></SectionTitle>
         <div className="figures-strip" aria-label={t('현재 카탈로그 규모')}>
           {([
             [t('사진 기록'),data.totals.photos,href('archive','photos',{mode:'photo'})],
@@ -162,8 +163,8 @@ function Overview() {
             ['SIGNAL',data.totals.signal,href('media','signal')]
           ] as const).map(([label,num,to])=><div key={to}><a href={to}><span>{label}</span><strong>{formatted(Number(num))}</strong></a></div>)}
         </div>
-        <div className="home-feed-grid">{data.photos.slice(0,2).map(photo=><PhotoCard key={photo.id} photo={photo} open={()=>setPreview(photo)}/>)}
-          {data.videos.slice(0,2).map(video=><VideoCard key={video.id} video={video} interactive={false} open={()=>setPreview(video)}/>)}</div>
+        <div className="home-feed-grid">{data.photos.filter(p=>p.date && p.date<=today && !p.unavailable).slice(0,2).map(photo=><PhotoCard key={photo.id} photo={photo} open={()=>setPreview(photo)}/>)}
+          {data.videos.filter(v=>visibleVideo(v,stamp)).slice(0,2).map(video=><VideoCard key={video.id} video={video} interactive={false} open={()=>setPreview(video)}/>)}</div>
         <div className="homeCastLink"><TextLink href={href('media','all',{cast:'description'})}>{t('설명란에 멤버가 태그된 영상')}</TextLink></div>
       </section>
       <DeferredRegion className="home-social-slot"><InstagramPosts compact/></DeferredRegion>
@@ -173,6 +174,9 @@ function Overview() {
 }
 
 addCaptions({
+  "공식 공지":["Official notice","公式案内"],
+  "OOTD 찍으려는데 내가 너무 내향인일 때":["When you’re too shy to film your OOTD","内向的すぎてOOTDが撮れないとき"],
+  "새해에도 바라는 건 WAV 말고 없어요":["All we wish for in the new year is WAV","新年の願いもWAVだけ"],
   "설명란에 멤버가 태그된 영상":["Videos with members tagged in the description","概要欄にメンバータグのある動画"],
   "오늘의 WAV":["WAV Today","今日のWAV"],
   "전시":["Exhibition","展示"],

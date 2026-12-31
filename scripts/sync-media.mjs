@@ -5,6 +5,7 @@ import {connectPrints,corroborate,audit162,cachePrints} from './lib/complete162.
 import {growMedia} from './lib/mediaGrowth.mjs'
 import {mediaDiscovery} from './lib/mediaDiscovery.mjs'
 import {validRoster,blocked} from './lib/castRules.mjs'
+import {highlights186,offline186} from './lib/home186.mjs'
 import {schedule121} from './lib/schedule121.mjs'
 import {additions} from './lib/video-expansion.mjs'
 import {expandPhotos,isExtension} from './lib/photoExpansion.mjs'
@@ -291,8 +292,9 @@ if (verifyOnly) {
     ?await mediaDiscovery(oldArchive,oldVideo,core.members,day,youtubeKey):[[],[]]
   const secretIndex=await uploads(youtubeKey,fetch,officialIndex)
   const extra=await additions(oldVideo.items,core.members,day,process.env.ARCHIVE_VIDEO_EXPANSION==="on"?youtubeKey:null,officialIndex)
+  const uploadTitles=new Map(oldVideo.items.filter(v=>v.rss && v.title).map(v=>[v.id,v.title]))
   const baseVideos=mergeVideos([...corrections.videos,...badgeVideos(badgeWar), ...normalizeSignal(signalRaw,eras), ...(rss || []),
-    ...core.releases.flatMap(release=>release.tracks.filter(t=>t.video).map(track=>({id:track.video,title:track.title,kind:'official',official:true,
+    ...core.releases.flatMap(release=>release.tracks.filter(t=>t.video).map(track=>({id:track.video,title:uploadTitles.get(track.video)||track.title,kind:'official',official:true,
       date:release.date,members:track.members.length?track.members:release.members,era:release.title,dimension:release.dimension,channel:'tripleS official'}))),
     ...featuredVideos.map(v=>({...v,members:[],official:true,channel:'tripleS official'})),...privateArchives.flatMap(r=>r.videos),...oldVideo.items.map(detachDescription),...extra,...additionalClips]
     .filter(r=>!r.date || r.date<=day))
@@ -381,9 +383,8 @@ if (verifyOnly) {
   const received=sources.some(source=>source.status==='ok')
   const syncedAt=received && !fixture && !pinned ? new Date().toISOString() : oldLatest.syncedAt
   const latest={schema:1,editorialDate:baseline,asOf:received?day:oldLatest.asOf || baseline,syncedAt,coverage,events,gravity,
-    photos:archive.photos.filter(r=>r.image && r.date && !r.reference).slice(0,12),
+    ...highlights186(archive,videos,day,new Date().toISOString()),
     officialPortraits:Object.fromEntries(archive.photos.filter(r=>r.origin==='official-profile' && r.image).map(r=>[r.members[0],r])),
-    videos:videos.items.filter(r=>r.official && r.date && !r.unavailable).slice(0,20),
     totals:{photos:archive.photos.length,objekts:archive.objekts.length,videos:videos.items.length,signal:videos.items.filter(r=>r.kind==='signal').length},
     sources:sources.sort((a,b)=>a.label.localeCompare(b.label,'ko')),
   }
@@ -409,7 +410,7 @@ if (verifyOnly) {
   const offlineIds=new Set([...badgeIds,...gravities.items.flatMap(row=>row.targets.filter(target=>target.type==='video').map(target=>target.id))])
   const mergedFallback={
     ...fallback,
-    latest:{...fallback.latest,events:schedule121(uniqueShows(fallback.latest.events).map(x=>events.find(y=>y.id===x.id)??x)),syncedAt,coverage,totals:latest.totals},
+    latest:offline186(fallback.latest,latest),
     videos:{schema:1,items:mergeVideos([...videos.items.filter(row=>offlineIds.has(row.id)),...fallback.videos.items.map(withReviewedTags)])},
   }
   updateFallback(mergedFallback,videos.items)
