@@ -1,18 +1,18 @@
 import {test,expect,type Page} from '@playwright/test'
 
 const id='eznv4iznl_w',other='6q8UMVXhXsE',origin='https://www.youtube-nocookie.com'
-const sample=()=>({version:1,checked:{singers:true,times:true,breaks:true},duration:199000,id,
+const sample=()=>({version:1,checked:{singers:true,times:true,breaks:true},duration:255916,id,
   spans:Array.from({length:32},(_,i)=>[4000+i*5000,7500+i*5000,[[1],[18],[20,23],[0]][i%4]])})
 const report=(page:Page,currentTime:number,extra:Record<string,unknown>={})=>page.evaluate(({currentTime,id,extra,origin})=>{
  const frame=document.querySelector<HTMLIFrameElement>('.p200 iframe')!
- const info={currentTime,playerState:1,duration:199,videoData:{video_id:id},...extra}
+ const info={currentTime,playerState:1,duration:255.916,videoData:{video_id:id},...extra}
  window.dispatchEvent(new MessageEvent('message',{origin,source:frame.contentWindow,data:{event:'infoDelivery',info}}))
 },{currentTime,id,extra,origin})
 test.beforeEach(async({page})=>{
   // Empty, offline player. No YouTube media is fetched.
   await page.route(/^https:\/\//,r=>r.request().url().startsWith(origin+'/embed/')?
     r.fulfill({contentType:'text/html',body:'<body></body>'}):r.abort())
-  await page.route('**/mvLengths199.json',r=>r.fulfill({json:{[id]:199000}}))
+  await page.route('**/mvLengths199.json',r=>r.fulfill({json:{[id]:255916}}))
   await page.route('**/mvReviews200.json',r=>r.fulfill({json:{}}))
 })
 test('20.0 analysis tab has an independent list of 20 editions and preserves the MV tab',async({page})=>{
@@ -26,16 +26,16 @@ test('20.0 analysis tab has an independent list of 20 editions and preserves the
   const desk=page.locator('.p200'),rows=desk.locator('[data-part-film]')
   await expect(rows).toHaveCount(20)
   expect(await rows.evaluateAll(r=>r.map(x=>x.getAttribute('data-part-film')))).toEqual(films)
-  await expect(desk.locator('[data-quality=preview]')).toHaveCount(18)
+  await expect(desk.locator('[data-quality=preview]')).toHaveCount(19)
   await expect(desk.locator('[data-quality=reviewed]')).toHaveCount(0)
-  await expect(desk.locator('[data-quality=pending]')).toHaveCount(2)
+  await expect(desk.locator('[data-quality=pending]')).toHaveCount(1)
   await expect(desk.locator('iframe')).toHaveCount(0)
   await desk.locator('[data-filter=reviewed]').click()
   await expect(rows).toHaveCount(0)
   await expect(desk.locator('.p200-empty')).toBeVisible()
   await expect(desk.locator('.mv196-open')).toHaveCount(0)
   await desk.locator('[data-filter=preview]').click()
-  await expect(rows).toHaveCount(18)
+  await expect(rows).toHaveCount(19)
   await desk.locator('input').fill('김채원')
   await expect(desk.locator('[data-part-film="6q8UMVXhXsE"]')).toBeVisible()
   await expect(desk.locator('[data-part-film="With0YDpuWQ"]')).toHaveCount(0)
@@ -64,11 +64,11 @@ test('20.0 unconfirmed versions have no automatic guesses and switching stops th
   await expect(panel.locator('.mp197-meter').first()).toBeVisible()
   await page.locator('[data-filter=pending]').click()
   await expect(page.locator('.p200 iframe')).toHaveCount(0)
-  for(const pending of ['QYJROwbyeHQ','xYXqVV4biGY']){
+  for(const pending of ['QYJROwbyeHQ']){
     await page.locator('[data-part-film="'+pending+'"]').click()
     await page.locator('.p200 .mv196-open').click()
     await expect(panel).toHaveAttribute('data-film',pending)
-    await report(page,72,{videoData:{video_id:pending}})
+    await report(page,72,{duration:190.856,videoData:{video_id:pending}})
     await expect(panel).toHaveAttribute('data-clock','playing')
     await expect(panel).toHaveAttribute('data-timing','none')
     await expect(panel.locator('[data-lead],.mp197-meter')).toHaveCount(0)
@@ -152,7 +152,7 @@ test('20.0 catalogue keeps unrelated saved credits intact and the mobile list sh
   await page.locator('.mv196-open').click()
   const panel=page.locator('.mp197')
   await expect(panel).toHaveAttribute('data-clock','waiting')
-  await report(page,1)
+  await report(page,3.5)
   await expect(panel).toHaveAttribute('data-timing','estimate')
   await expect(panel).toContainText('적용하지 않았어요')
   await expect(panel.locator('[data-lead]')).toHaveAttribute('data-lead','18')

@@ -1,12 +1,15 @@
+import {mvCues201} from '../../src/data/mvCues201.ts'
+const runtimes=Object.fromEntries(Object.entries(mvCues201).map(([id,row])=>[id,row.duration/1000]))
 import {test,expect,type Page} from '@playwright/test'
 const channel='https://www.youtube-nocookie.com'
 const film='pTycfmVzdl8'
 async function position(page:Page,currentTime:number,origin=channel,playerState=2,other=false){
-  await page.evaluate(({currentTime,origin,playerState,other})=>{
+  await page.evaluate(({currentTime,origin,playerState,other,runtimes})=>{
     const el=document.querySelector<HTMLIFrameElement>('.mv196 iframe')!
-    const data=JSON.stringify({event:'infoDelivery',info:{currentTime,duration:200,playerState,videoData:{video_id:el.src.split('/embed/')[1].split('?')[0]}}})
+    const id=el.src.split('/embed/')[1].split('?')[0]
+    const data=JSON.stringify({event:'infoDelivery',info:{currentTime,duration:runtimes[id]??190.856,playerState,videoData:{video_id:id}}})
     window.dispatchEvent(new MessageEvent('message',{source:other?window:el.contentWindow,origin,data}))
-  },{currentTime,origin,playerState,other})
+  },{currentTime,origin,playerState,other,runtimes})
 }
 test.beforeEach(async({page})=>{
   await page.route(/^https:\/\//,route=>route.abort())
@@ -24,7 +27,7 @@ test('19.7 all official editions get one companion and never play a second strea
     await expect(panel).toHaveAttribute('data-film',id)
     await expect(mv.locator('iframe')).toHaveCount(1)
     await expect(mv.locator('iframe')).toHaveAttribute('src',new RegExp('/embed/'+id+'\\?'))
-    const known=!['QYJROwbyeHQ','xYXqVV4biGY'].includes(id)
+    const known=id!=='QYJROwbyeHQ'
     await expect(panel.locator('a')).toHaveCount(0)
     await position(page,30)
     await expect(panel).toHaveAttribute('data-timing',known?'estimate':'none')
@@ -73,6 +76,8 @@ test('19.7 first credits, marking, gaps, undo, isolation, persistence and seekin
   await page.locator('[data-mv="6q8UMVXhXsE"]').click()
   await expect(lead).toHaveCount(0)
   await position(page,0,channel,1)
+  await expect(lead).toHaveCount(0)
+  await position(page,.965,channel,1)
   await expect(lead).toHaveAttribute('data-lead','21')
   await page.reload()
   await page.locator('.mv196-open').click()
@@ -173,6 +178,9 @@ test('19.8 automatic transitions follow playback, rewind and end without creatin
   await expect(panel).toBeVisible()
   await position(page,0,channel,1)
   await expect(panel).toHaveAttribute('data-timing','estimate')
+  await expect(lead).toHaveCount(0)
+  await expect(panel.locator('.mp197-now')).toContainText('전주')
+  await position(page,2.885,channel,1)
   await expect(lead).toHaveAttribute('data-lead','11')
   await expect(panel.locator('.mp198-note')).toBeVisible()
   await position(page,6,channel,1)
@@ -180,12 +188,12 @@ test('19.8 automatic transitions follow playback, rewind and end without creatin
   const paused=await panel.locator('.mp197-rank').innerText()
   await position(page,6)
   expect(await panel.locator('.mp197-rank').innerText()).toBe(paused)
-  await position(page,0.5)
+  await position(page,3.5)
   await expect(lead).toHaveAttribute('data-lead','11')
   await position(page,200,channel,0)
   await expect(lead).toHaveCount(0)
   await position(page,0,channel,1)
-  await expect(lead).toHaveAttribute('data-lead','11')
+  await expect(lead).toHaveCount(0)
   expect(await page.evaluate(id=>localStorage.getItem('wav.os.9.mvparts.'+id),film)).toBe(null)
   await expect(panel.locator('a')).toHaveCount(0)
 })

@@ -120,10 +120,10 @@ export function PartReview(props:ReviewProps){
     </div>
     {loop.active&&<p role="status">{precise(loop.start)}　{L('부터','to','から')}　{precise(loop.end)}</p>}
     {!readonly&&<div className="mp199-adjust">
-      <button onClick={()=>update(index,at-100)}>{L('0.1초 앞당김','0.1 s earlier','0.1秒早く')}</button>
+      <button onClick={()=>update(index,at-50)}>{L('0.05초 앞당김','0.05 s earlier','0.05秒早く')}</button>
       <button className="mp199-pin" disabled={ended&&index!==source.length-1} onClick={livePin}>
         {L('지금 맞추기','Set now','今に合わせる')}</button>
-      <button onClick={()=>update(index,at+100)}>{L('0.1초 늦춤','0.1 s later','0.1秒遅く')}</button>
+      <button onClick={()=>update(index,at+50)}>{L('0.05초 늦춤','0.05 s later','0.05秒遅く')}</button>
     </div>}
     <div className="mp199-actions">
       {auto&&missing>=0&&<button onClick={()=>select(missing)}>{L('다음 미확인','Next unmarked','次の未確認')}</button>}

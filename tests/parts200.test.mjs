@@ -13,17 +13,17 @@ import {publicReviews200} from '../scripts/os/partReviews200.mjs'
 
 const all=Array.from({length:24},(_,i)=>'S'+String(i+1).padStart(2,'0'))
 const film={id:'eznv4iznl_w',members:['S01','S18','S20','S23'],official:true}
-const waiting={id:'xYXqVV4biGY',members:['S01','S03','S04','S06','S14'],official:true}
+const waiting={id:'QYJROwbyeHQ',members:all,official:true}
 function sample(){
   // Deliberately synthetic times and rotating voices, never shipment data.
-  return {version:1,checked:{singers:true,times:true,breaks:true},duration:199000,id:film.id,
+  return {version:1,checked:{singers:true,times:true,breaks:true},duration:255916,id:film.id,
     spans:Array.from({length:32},(_,i)=>[4000+i*5000,7500+i*5000,[[1],[18],[20,23],[0]][i%4]])}
 }
 
 test('20.0 isolate 20 MV editions without counting unverified time',()=>{
   assert.equal(new Set(archiveMVIds).size,20)
-  assert.deepEqual(archiveMVIds.filter(id=>stage200(id)==='pending').sort(),['QYJROwbyeHQ','xYXqVV4biGY'])
-  assert.equal(archiveMVIds.filter(id=>stage200(id)==='preview').length,18)
+  assert.deepEqual(archiveMVIds.filter(id=>stage200(id)==='pending').sort(),['QYJROwbyeHQ'])
+  assert.equal(archiveMVIds.filter(id=>stage200(id)==='preview').length,19)
   assert.equal(archiveMVIds.filter(id=>stage200(id)==='reviewed').length,0)
   assert.deepEqual(partsRoster({id:'With0YDpuWQ',members:all}),[9,14,17,20,22,24])
   assert.deepEqual(partsRoster({id:'uE_T_t6s_Go',members:all}),[1,3,4,6])
@@ -57,8 +57,9 @@ test('20.0 simulated boundaries match an independent interval sum across all 763
 })
 test('20.0 reject stale editions, estimated rows, missing evidence and conflicting lengths',()=>{
   const x=sample()
-  assert(check200(film,x,198900))
+  assert(check200(film,x,256000))
   assert(!check200(film,x,189000))
+  assert(!check200(film,{...x,duration:199000}))
   assert(!check200(film,{...x,id:waiting.id}))
   assert(!check200(film,{...x,spans:x.spans.slice(2)}))
   for(const attr of ['times','breaks','singers'])assert(!check200(film,{...x,checked:{...x.checked,[attr]:false}}))
@@ -68,7 +69,7 @@ test('20.0 reject stale editions, estimated rows, missing evidence and conflicti
   assert.equal(stage200(film.id,check200(film,x)),'reviewed')
 })
 test('20.0 reject an overlap, bad boundaries, duplicate, absent or off-unit singers',()=>{
-  for(const row of [[7000,14000,[18]],[9100,9100,[18]],[9000,200000,[18]],[-1,0,[1]],[9000,12500,[7]],
+  for(const row of [[7000,14000,[18]],[9100,9100,[18]],[9000,256000,[18]],[-1,0,[1]],[9000,12500,[7]],
       [9100.2,12000,[18]],[9000,9100,[18,18]],[9000,9900,[]],[9300,12000,[25]],null]){
     const sheet=sample()
     sheet.spans[1]=row
@@ -93,13 +94,13 @@ test('20.0 actual cut logic keeps silences, duets, chorus, inclusive starts and 
 })
 test('20.0 incomplete timing cannot be exported as a full review',()=>{
   const {cuts,sheet}=check200(film,sample())
-  assert.deepEqual(reviewDraft(film,cuts,199000,33),sheet)
-  assert(!reviewDraft(film,cuts,199000,32))
-  assert(!reviewDraft(film,cuts.slice(0,-1),199000,33))
-  assert(!reviewDraft(film,[[0,0,1],...cuts],199000,33))
-  assert(!reviewDraft(waiting,[[200,2,0],[700,0,0]],199000,0))
-  const manual=waiting.members.map((id,i)=>[15000+i*29000,1<<Number(id.slice(1)),0])
-  assert(reviewDraft(waiting,[...manual,[172000,0,0]],199000,0))
+  assert.deepEqual(reviewDraft(film,cuts,255916,33),sheet)
+  assert(!reviewDraft(film,cuts,255916,32))
+  assert(!reviewDraft(film,cuts.slice(0,-1),255916,33))
+  assert(!reviewDraft(film,[[0,0,1],...cuts],255916,33))
+  assert(!reviewDraft(waiting,[[200,2,0],[700,0,0]],190856,0))
+  const manual=waiting.members.map((id,i)=>[15000+i*6000,1<<Number(id.slice(1)),0])
+  assert(reviewDraft(waiting,[...manual,[172000,0,0]],190856,0))
 })
 test('20.0 publishing ignores the wrong edit, incomplete record, and non-whitelisted data',()=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'part-check-'))

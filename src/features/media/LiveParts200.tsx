@@ -3,7 +3,7 @@ import {Search} from 'lucide-react'
 import {VideoModal} from '../../components/Cards'
 import {asset} from '../../data/DataSyncService'
 import {members} from '../../data/catalog'
-import {partOrder197} from '../../data/partOrder197'
+import {guide201} from './sync201'
 import {useLocale} from '../../i18n/locale'
 import {memberName} from '../../i18n/records'
 import {L,portrait} from '../os/common'
@@ -18,11 +18,11 @@ type Filter='all'|Stage200
 const keys:Filter[]=['all','reviewed','preview','pending']
 const label=(kind:Filter)=>kind==='all'?L('전체','All','すべて'):
   kind==='reviewed'?L('검수 완료','Reviewed','確認済み'):
-  kind==='preview'?L('시간 추정','Estimates','推定'):L('준비 중','Pending','準備中')
+  kind==='preview'?L('싱크 보정','Timed previews','タイミング補正'):L('준비 중','Pending','準備中')
 const wording=(kind:Stage200)=>kind==='reviewed'?
   L('가창 멤버와 시작 및 종료 시각을 확인한 영상이에요','The singers and vocal intervals have been reviewed','歌唱者と歌唱の開始と終了を確認済みです'):
-  kind==='preview'?L('파트 순서로 추정한 시간이라 실제 가창 시점과 다를 수 있어요',
-    'Timing is estimated from the vocal order and may differ from the video','歌唱順からの推定で実際の切り替えとずれることがあります'):
+  kind==='preview'?L('참고 자료의 전환 시각을 뮤비에 맞췄어요  실제 가창 시점과 다를 수 있어요',
+    'Reference cues are aligned to the video and may differ from the actual vocals','資料の時刻を映像に合わせた推定で実際の歌唱とずれることがあります'):
     L('이 버전은 가창 순서가 확인되지 않아 직접 기록만 가능해요','No confirmed order for this edition yet. Automatic timing is off.',
        'この版の歌唱順は未確認のため自動集計は保留中です')
 const conflicts=new Set(['2tda_TCjz8w','vpXtzSpyV_8'])
@@ -42,7 +42,7 @@ async function data200(signal:AbortSignal){
   const entries=films.map(f=>{
     const proof=online?check200(f,records[f.id],lengths?.[f.id]):undefined
     const stage=stage200(f.id,proof)
-    const order=proof?proof.sheet.spans.map(r=>r[2]):partOrder197(f.id)?.order??[]
+    const order=proof?proof.sheet.spans.map(r=>r[2]):guide201(f.id)?.order??[]
     const totals=proof?distribution(proof.cuts,proof.sheet.duration).total:creditCounts(order)
     const ranking=totals.map((n,i)=>({v:n,m:cast[i-1]})).slice(1).filter(x=>x.v).sort((a,b)=>b.v-a.v||a.m.id.localeCompare(b.m.id))
     const text=keyOf([headline(f),f.artist,f.date,f.album,...(f.title.includes('Japanese')?['일본어판','日本語版']:[]),...ranking.flatMap(({m})=>[m.id,m.ko,m.en,m.ja])].join('|'))
@@ -80,7 +80,7 @@ function Listening({item,goToList}:{item:Row200;goToList:()=>void}){
   const screen=useRef<HTMLDivElement>(null)
   const [playing,play]=useState(false)
   const act=stage==='reviewed'?L('분석 시작','Start analysis','分析開始'):stage==='preview'?
-    L('추정으로 미리보기','Preview estimates','推定で再生'):L('영상 보며 기록하기','Mark parts manually','見ながら記録')
+    L('보정본 미리보기','Preview timing','タイミングを確認'):L('영상 보며 기록하기','Mark parts manually','見ながら記録')
   return <article className="mv196-focus p200-focus" data-selected={f.id} data-kind={stage}>
     <div className="p200-meta"><span>{f.artist}</span><span data-status={stage}>{label(stage)}</span></div>
     <div className="p200-title"><h2>{headline(f)}</h2>
@@ -97,6 +97,8 @@ function Listening({item,goToList}:{item:Row200;goToList:()=>void}){
     </div>
     {playing&&<MVCompanion id={f.id} player={screen} desk={f} reviewed={proof}/>}
     {!playing&&<p className="p200-note">{wording(stage)}</p>}
+    {stage==='preview'&&f.id==='LfS0-022cq8'&&<p className="p200-note">{L('자료마다 시차가 커서 첫 파트에 맞췄어요',
+      'The references drift apart so timing follows the first entry','資料の時差が大きいため最初のパートを基準にしました')}</p>}
     {stage==='preview'&&conflicts.has(f.id)&&<p className="p200-note">{L('도입부의 단체 가창 표기가 자료마다 달라요',
        'Sources differ on group vocals in the intro','冒頭の全員パートの表記が資料ごとに異なります')}</p>}
     {!playing&&<Summary item={item}/>}

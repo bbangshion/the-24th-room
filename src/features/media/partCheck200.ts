@@ -1,4 +1,4 @@
-import {partOrder197} from '../../data/partOrder197.ts'
+import {guide201,duration201} from './sync201.ts'
 import {bits,voices,limit,validCut,type Cut} from './mvParts197.ts'
 import {fullLength} from './partClock199.ts'
 
@@ -18,13 +18,13 @@ const all=(ids:number[])=>ids.filter(n=>n!==0)
 export function partsRoster(f:Edition){
   // Some videos tag guest appearances. Use the credited voices in this
   // specific edition when an edition-specific order is available.
-  const order=partOrder197(f.id)?.order
+  const order=guide201(f.id)?.order
   const cast=f.members.filter(x=>/^S(0[1-9]|1\d|2[0-4])$/.test(x)).map(x=>Number(x.slice(1)))
   const ids=order?all(order.flat()):cast
   return [...new Set(ids)].sort((a,b)=>a-b)
 }
 export function stage200(id:string,record?:Review200):Stage200{
-  return record?.sheet.id===id?'reviewed':partOrder197(id)?'preview':'pending'
+  return record?.sheet.id===id?'reviewed':guide201(id)?'preview':'pending'
 }
 // Only records explicitly reviewed against the full official edit and added
 // to the repository are candidates. Never auto-promote a cue, local storage,
@@ -35,8 +35,10 @@ export function check200(f:Edition,input:unknown,reference=0):Review200|undefine
   if(x.version!==1||x.id!==f.id||!fullLength(x.duration)||!x.checked||
      x.checked.breaks!==true||x.checked.times!==true||x.checked.singers!==true||
      !Array.isArray(x.spans)||!x.spans.length||x.spans.length>=limit)return
+  const runtime=duration201(f.id)
+  if(runtime&&Math.abs(runtime-x.duration)>1100)return
   if(reference&&(!fullLength(reference)||Math.abs(reference-x.duration)>1100))return
-  const guide=partOrder197(f.id)
+  const guide=guide201(f.id)
   if(guide&&guide.order.length!==x.spans.length)return
   const cast=partsRoster(f)
   if(!cast.length||cast.some(n=>!f.members.includes('S'+String(n).padStart(2,'0'))))return
@@ -62,7 +64,7 @@ export function check200(f:Edition,input:unknown,reference=0):Review200|undefine
 // Convert an entirely measured edit to closed intervals. The caller must also
 // collect the human review of the singers, boundaries and silent intervals.
 export function reviewDraft(f:Edition,rows:Cut[],duration:number,marked:number){
-  const guide=partOrder197(f.id)
+  const guide=guide201(f.id)
   if(guide&&marked!==guide.order.length+1)return
   if(rows.length<2||rows.at(-1)?.[1]!==0||!rows[0][1]||rows.length>limit)return
   const spans:Span[]=[]

@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react'
 import type {PlayerProps} from './MVCompanion'
 import {cap} from './mvParts197'
+import {duration201} from './sync201'
 
 import {asset} from '../../data/DataSyncService'
 import {partClock199,fullLength,type Pulse199} from './partClock199'
@@ -38,7 +39,17 @@ export function useMVClock({player,id,reviewed,desk}:PlayerProps){
   const [pulse,set]=useState<Pulse199>({time:null,hold:false})
   useEffect(()=>{
     let mounted=true,fresh=false
-    const ready=filmLengths().then(all=>partClock199(id,reviewed?.sheet.duration??(fullLength(all[id])?all[id]:0),!!desk))
+    // Registered edits do not wait on a fetch before processing the first packet.
+    const known=reviewed?.sheet.duration??duration201(id)
+    const ready=known?Promise.resolve(partClock199(id,known,true)):
+      filmLengths().then(all=>partClock199(id,fullLength(all[id])?all[id]:0,!!desk))
+    let recovery:number|undefined
+    const recover=()=>{
+      recovery=undefined
+      if(!mounted||fresh)return
+      if(!document.hidden)refresh()
+      recovery=window.setTimeout(recover,1800)
+    }
     const listen=(e:MessageEvent)=>{
       if(e.origin!==origin||!e.source||filmFrame({player,id})!==e.source)return
       try{
@@ -48,6 +59,9 @@ export function useMVClock({player,id,reviewed,desk}:PlayerProps){
           if(!mounted)return
           const state=read(msg)
           fresh=!!state.time&&!state.hold
+          // Re-request identity even when a midroll ends after the initial retries.
+          if(state.hold&&recovery===undefined)recovery=window.setTimeout(recover,650)
+          if(fresh&&recovery!==undefined){window.clearTimeout(recovery);recovery=undefined}
           set(state)
         })
       }catch{/* Other messages don't affect playback. */}
@@ -60,6 +74,7 @@ export function useMVClock({player,id,reviewed,desk}:PlayerProps){
     document.addEventListener('visibilitychange',visible)
     return ()=>{
       mounted=false
+      window.clearTimeout(recovery)
       timers.forEach(t=>window.clearTimeout(t))
       document.removeEventListener('visibilitychange',visible)
       window.removeEventListener('message',listen)
