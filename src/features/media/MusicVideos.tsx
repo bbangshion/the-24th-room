@@ -1,3 +1,4 @@
+import {filmArtwork} from '../../data/albumArtwork'
 import {useEffect,useRef,useState} from 'react'
 import {Bookmark,Search} from 'lucide-react'
 import {useWav,toggleItem} from '../../app/wavState'
@@ -15,7 +16,7 @@ import './music196.css'
 export const keyOf=(s:string)=>s.normalize('NFKC').toLocaleLowerCase().replace(/[\s’'\-()]/g,'')
 const two=(n:number)=>String(n).padStart(2,'0')
 const stamp=(n:number)=>two(Math.floor(n/60))+':'+two(n%60)
-export const cover=(film:Film196)=>asset(film.album?'media/albums/'+film.album+'.webp':'media/hero-640.webp')
+export const cover=(film:Film196)=>asset(filmArtwork(film))
 export const headline=(film:Film196)=>film.title.replace(/-Japanese Ver\.-$/,'Japanese Version')
 export function loadList(raw:unknown){
   if(!Array.isArray(raw))throw Error('Invalid film index')

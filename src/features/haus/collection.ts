@@ -1,3 +1,4 @@
+import { albumArtwork } from '../../data/albumArtwork'
 import {wording} from '../../i18n/wording.js'
 import { members, releases, dimensionIndex } from '../../data/catalog'
 import type { MemberId, Release } from '../../data/model'
@@ -38,7 +39,7 @@ export const records = catalog
   .sort((a, b) => a.date.localeCompare(b.date))
 export const recordMap = new Map(records.map((r) => [r.id, r]))
 export const recordCover = (id: string) =>
-  asset((['lit-pop', 'dream-drip'].includes(id) ? 'media/haus/' : 'media/albums/') + id + '.webp')
+  asset(['lit-pop', 'dream-drip'].includes(id) ? 'media/haus/' + id + '.webp' : albumArtwork(id))
 export const highJacket = (id: string) => (jackets as Record<string, string>)[id]
 export function artist(r: Release) {
   const unit = r.dimension && dimensionIndex.get(r.dimension)
