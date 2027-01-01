@@ -1,3 +1,5 @@
+import {archiveMVIds} from '../../src/data/pulseSources.ts'
+import {fullLength} from '../../src/features/media/partClock199.ts'
 import {phonePlates} from '../lib/phone166.mjs'
 import {publishWorker} from '../shell166.mjs'
 import {measure} from '../lib/review145.mjs'
@@ -10,6 +12,11 @@ fs.mkdirSync(output,{recursive:true})
 const fresh=x=>Date.parse(x.at)>Date.now()-29*86400000&&Date.parse(x.at)<=Date.now()+120000
 const mv=read('.sync-work/os/mv.json',read('content/os-observations.json',[])).filter(fresh)
 fs.writeFileSync(output+'mv.json',JSON.stringify(mv))
+const lengths199=read('.sync-work/os/mvLengths199.json',[])
+fs.writeFileSync(output+'mvLengths199.json',JSON.stringify(Object.fromEntries(
+  (Array.isArray(lengths199)?lengths199:[]).filter(x=>x&&archiveMVIds.includes(x.id)&&fresh(x)&&fullLength(x.ms))
+    .map(x=>[x.id,x.ms])
+)))
 // Count only actual observations in the rolling cache. No observations is not zero coverage.
 const videos14=read('public/data/videos.json',{items:[]}).items
 const official14=new Set(videos14.filter(v=>v.kind==='signal'&&v.official).map(v=>v.id))

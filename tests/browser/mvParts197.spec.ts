@@ -4,12 +4,13 @@ const film='pTycfmVzdl8'
 async function position(page:Page,currentTime:number,origin=channel,playerState=2,other=false){
   await page.evaluate(({currentTime,origin,playerState,other})=>{
     const el=document.querySelector<HTMLIFrameElement>('.mv196 iframe')!
-    const data=JSON.stringify({event:'infoDelivery',info:{currentTime,duration:200,playerState}})
+    const data=JSON.stringify({event:'infoDelivery',info:{currentTime,duration:200,playerState,videoData:{video_id:el.src.split('/embed/')[1].split('?')[0]}}})
     window.dispatchEvent(new MessageEvent('message',{source:other?window:el.contentWindow,origin,data}))
   },{currentTime,origin,playerState,other})
 }
 test.beforeEach(async({page})=>{
   await page.route(/^https:\/\//,route=>route.abort())
+  await page.route('**/mvLengths199.json',route=>route.fulfill({json:{}}))
   await page.goto('/#/media/mv?video='+film)
   await expect(page.locator('.mv196 h2')).toContainText('Are You Alive')
 })
@@ -39,7 +40,8 @@ test('19.7 first credits, marking, gaps, undo, isolation, persistence and seekin
   const panel=page.locator('.mv196 .mp197'),lead=panel.locator('[data-lead]')
   await page.locator('.mv196-open').click()
   await expect(panel.locator('a')).toHaveCount(0)
-  await expect(lead).toHaveAttribute('data-lead','11')
+  await expect(panel).toHaveAttribute('data-clock','waiting')
+  await expect(lead).toHaveCount(0)
   await panel.locator('.mp197-edit').click()
   const hit=panel.locator('.mp197-hit')
   await position(page,3,'https://example.invalid')
@@ -69,6 +71,8 @@ test('19.7 first credits, marking, gaps, undo, isolation, persistence and seekin
   await expect(lead).toHaveAttribute('data-lead','11')
   await expect(panel.locator('[data-member=S11] b')).toContainText('1.5')
   await page.locator('[data-mv="6q8UMVXhXsE"]').click()
+  await expect(lead).toHaveCount(0)
+  await position(page,0,channel,1)
   await expect(lead).toHaveAttribute('data-lead','21')
   await page.reload()
   await page.locator('.mv196-open').click()

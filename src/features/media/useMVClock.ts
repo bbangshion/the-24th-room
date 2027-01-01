@@ -1,50 +1,69 @@
 import {useEffect,useState} from 'react'
 import type {PlayerProps} from './MVCompanion'
 import {cap} from './mvParts197'
+
+import {asset} from '../../data/DataSyncService'
+import {partClock199,fullLength,type Pulse199} from './partClock199'
 const origin='https://www.youtube-nocookie.com'
-type Clock={now:number;duration:number;ended:boolean}
+
+let cached:Promise<Record<string,unknown>>|undefined
+function filmLengths(){
+  if(!cached){
+    const ctrl=new AbortController()
+    const timer=window.setTimeout(()=>ctrl.abort(),1400)
+    cached=fetch(asset('data/os/mvLengths199.json'),{signal:ctrl.signal,cache:'no-cache'})
+      .then(r=>r.ok?r.json():{}).then(x=>x&&typeof x==='object'?x as Record<string,unknown>:{})
+      .catch(()=>({})).finally(()=>window.clearTimeout(timer))
+  }
+  return cached
+}
+
+function filmFrame({player,id}:PlayerProps){
+  const node=player.current
+  const iframe=node instanceof HTMLIFrameElement?node:node?.querySelector('iframe')
+  if(!iframe?.contentWindow||!iframe.src.startsWith(origin+'/embed/'+id+'?'))return
+  return iframe.contentWindow
+}
+
+export function seekFilm(props:PlayerProps,ms:number,play=false){
+  const frame=filmFrame(props)
+  if(!frame||!Number.isSafeInteger(ms)||ms<0||ms>=cap)return false
+  const send=(func:string,args:unknown[])=>frame.postMessage(JSON.stringify({event:'command',func,args}),origin)
+  send('seekTo',[ms/1000,true])
+  if(play)send('playVideo',[])
+  return true
+}
 
 export function useMVClock({player,id}:PlayerProps){
-  const [time,set]=useState<Clock|null>(null)
+  const [pulse,set]=useState<Pulse199>({time:null,hold:false})
   useEffect(()=>{
-    let duration=0,active=false,ended=false
-    const getFrame=()=>{
-      const node=player.current
-      return node instanceof HTMLIFrameElement?node:node?.querySelector('iframe')
-    }
+    let mounted=true,fresh=false
+    const ready=filmLengths().then(all=>partClock199(id,fullLength(all[id])?all[id]:0))
     const listen=(e:MessageEvent)=>{
-      if(e.origin!==origin)return
-      const iframe=getFrame()
-      if(!iframe?.contentWindow||iframe.contentWindow!==e.source||!iframe.src.includes('/embed/'+id+'?'))return
+      if(e.origin!==origin||!e.source||filmFrame({player,id})!==e.source)return
       try{
         const msg=typeof e.data==='string'?JSON.parse(e.data):e.data
         if(!['initialDelivery','infoDelivery','onStateChange'].includes(msg?.event))return
-        const info=msg.info
-        const state=msg.event==='onStateChange'?info:info?.playerState
-        if(info?.videoData?.video_id&&info.videoData.video_id!==id)return
-        if(Number.isFinite(info?.duration)&&info.duration>=1&&info.duration*1000<cap)duration=Math.round(info.duration*1000)
-        const sec=info?.currentTime
-        if(state===1||state===2||(!active&&state===undefined&&Number.isFinite(sec)&&sec>0)){active=true;ended=false}
-        if(state===0&&active){
-          ended=true
-          set(old=>old||duration?{now:duration||old!.now,duration,ended:true}:null)
-          return
-        }
-        if(!active||ended)return
-        if(!Number.isFinite(sec)||sec<0||sec*1000>=cap){
-          if(duration)set(old=>old&&old.duration!==duration?{...old,duration}:old)
-          return
-        }
-        const now=Math.min(Math.round(sec*1000),duration||cap-1)
-        set(old=>old?.now===now&&old.duration===duration&&!old.ended?old:{now,duration,ended:false})
-      }catch{/* Ignore unrelated messages. */}
+        void ready.then(read=>{
+          if(!mounted)return
+          const state=read(msg)
+          fresh=!!state.time&&!state.hold
+          set(state)
+        })
+      }catch{/* Other messages don't affect playback. */}
     }
     window.addEventListener('message',listen)
-    // The panel is lazy. Ask for a fresh snapshot if the initial one was missed.
-    const refresh=window.setTimeout(()=>{
-      if(!duration)getFrame()?.contentWindow?.postMessage(JSON.stringify({event:'listening'}),origin)
-    },1100)
-    return ()=>{window.clearTimeout(refresh);window.removeEventListener('message',listen)}
+    const refresh=()=>filmFrame({player,id})?.postMessage(JSON.stringify({event:'listening'}),origin)
+    const retry=()=>{if(!fresh&&!document.hidden)refresh()}
+    const visible=()=>{if(!document.hidden)refresh()}
+    const timers=[450,1500,4000,9500,18000,35000,65000].map(t=>window.setTimeout(retry,t))
+    document.addEventListener('visibilitychange',visible)
+    return ()=>{
+      mounted=false
+      timers.forEach(t=>window.clearTimeout(t))
+      document.removeEventListener('visibilitychange',visible)
+      window.removeEventListener('message',listen)
+    }
   },[player,id])
-  return time
+  return pulse
 }
