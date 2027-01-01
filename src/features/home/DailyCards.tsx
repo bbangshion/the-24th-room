@@ -51,7 +51,8 @@ export default function DailyCards(){
    return ()=>{clearTimeout(timeout);abort.abort();window.removeEventListener('online',again)}
  },[date,member,cycle,attempt])
  const cards=result?.date===date?result.cards:undefined
- return <section className="todayCards" aria-labelledby="todays-title">
+ return <>
+ <section className="todayCards" aria-labelledby="todays-title">
   <header><div><time dateTime={date}>{dateText(date)} KST</time><h2 id="todays-title">{label}</h2></div>
   <a href={href('objekt','catalog',{member})}><i style={{background:person.color}} aria-hidden/>{member} {homeLabel(memberName(person,lang))}</a></header>
   <div className="todayRow" aria-busy={!cards}>
@@ -64,4 +65,10 @@ export default function DailyCards(){
   </div>
   {open&&<Suspense fallback={<progress/>}><Detail item={open} onClose={()=>show(undefined)}/></Suspense>}
  </section>
+ <a className="yearDoor195" href="#/archive/2026">
+   <span>{lang==='ko'?'2026 돌아보기':lang==='ja'?'2026年を振り返る':'2026 in review'}</span>
+   <small>01.01 — 12.31</small>
+   <b aria-hidden>›</b>
+ </a>
+ </>
 }

@@ -37,6 +37,10 @@ test('19.1 only verified clips get links, unavailable and impersonated videos ar
  const clips=[{id:'H3-JWriM7vg',kind:'fan',date:events[0].date,channel:'KBS Kpop'}]
  stages191(events,clips,v)
  stages191(events,clips,v)
+ const saved=[{id:v.id,date:'2027-01-01',dateBasis:'published'}]
+ stages191(events,saved,v)
+ assert.equal(saved[0].date,'2026-12-31')
+ assert.equal(saved[0].published,v.published)
  assert.equal(clips.length,2)
  assert.equal(clips[1].kind,'stage')
  assert.equal(events[1].stageVideo,v.id)

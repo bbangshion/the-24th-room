@@ -20,3 +20,8 @@
 .todayRow button small{position:absolute;top:6px;left:5px;color:#fff;background:#191819e6;border-radius:10px;font:600 11px/1.65 sans-serif;padding-inline:7px;z-index:1}
 .todayRow .retry23{grid-column:1/-1;display:flex;gap:16px;align-items:center;justify-content:center;font-size:14px}
 .todayRow .retry23 button{min-height:44px;justify-content:center;color:var(--accent)}
+.yearDoor195{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;margin:15px 0 0;padding:17px 18px;min-height:74px;border-radius:14px;background:linear-gradient(90deg,#181817 8%,#191816c9 60%,#15130fee),url('/media/entrance-group-640.jpg') center 43%/cover;color:#fff5dd;text-decoration:none}
+.yearDoor195 span{font-size:clamp(15px,2.2vw,22px);font-weight:650;letter-spacing:-.04em}
+.yearDoor195 small{font:italic 15px Georgia,serif;color:#e7c797}
+.yearDoor195 b{font:normal 25px Georgia,serif}
+@media(max-width:430px){.yearDoor195{gap:7px;padding:13px}.yearDoor195 small{font-size:12px}}

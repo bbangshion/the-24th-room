@@ -42,7 +42,10 @@ export function stages191(events,items,fresh){
  if(!mbc)return
  if(fresh){
   const old=byId.get(fresh.id)
-  if(old)Object.assign(old,{official:true,kind:'stage',channel:fresh.channel,date:stageDay,dateBasis:'title'})
+  if(old){
+   Object.assign(old,{official:true,kind:'stage',channel:fresh.channel,date:stageDay,dateBasis:'title'})
+   if(fresh.published)old.published=fresh.published
+  }
   else {items.unshift(fresh);byId.set(fresh.id,fresh)}
   mbc.stageVideo=fresh.id
  }
