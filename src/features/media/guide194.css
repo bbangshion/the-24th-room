@@ -1,0 +1,14 @@
+.guide194{border-block:1px solid color-mix(in srgb,currentColor 16%,transparent);margin:12px 0 20px;min-width:0}
+.guide194 summary{padding:14px 2px;font-weight:600;cursor:pointer;color:var(--accent)}
+.guide194-tools{display:grid;grid-template-columns:minmax(0,2fr) minmax(68px,1fr) auto;align-items:end;gap:12px;max-width:615px}
+.guide194 .field{min-width:0}
+.guide194 .field :is(input,select){width:100%;min-width:0;font-size:16px;height:46px}
+.guide194-step{display:flex;gap:6px}
+.guide194-step button{min-width:54px;min-height:46px;border-radius:10px;border:1px solid color-mix(in srgb,currentColor 24%,transparent);padding-inline:10px}
+.guide194-step button:disabled{opacity:.4}
+.guide194-hit{display:grid;gap:4px;margin:16px 0;overflow-wrap:anywhere}
+.guide194-hit>span{font:12px/1.55 ui-monospace,monospace;color:var(--muted)}
+.guide194-hit>button{min-height:44px;text-align:left;font-size:1.05rem;line-height:1.55;font-weight:600}
+.guide194-hit a{min-height:38px;justify-self:start;max-width:100%}
+.guide194-hit a:last-child{font-size:.8rem;color:var(--muted)}
+@media(max-width:500px){.guide194-tools{grid-template-columns:minmax(0,1fr) 75px}.guide194-step{grid-column:1/-1}.guide194-step button{flex:1}}

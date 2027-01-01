@@ -1,6 +1,7 @@
 import type { Photo } from '../../data/model.ts'
-export type PhotoGroup='all'|'officialX'|'cosmoRoom'|'concept'|'editorial'|'behind'|'stage'|'social'|'fan'|'post'|'other'|'polaroid'|'blog'
+export type PhotoGroup='all'|'officialX'|'cosmoRoom'|'concept'|'editorial'|'behind'|'stage'|'social'|'fan'|'post'|'other'|'polaroid'|'blog'|'press'
 export function photoGroups(p:Photo):PhotoGroup[] {
+  if(p.origin==='imbc-press')return ['press']
   const isPost=/^https:\/\/(?:www\.)?(?:x|twitter)\.com\/[a-z0-9_]+\/status\/\d+/i.test(p.source)
   let group:PhotoGroup
   switch(p.collection){

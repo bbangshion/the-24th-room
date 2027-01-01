@@ -84,6 +84,8 @@ export interface Video extends Linkable {
   series?:'hayeon'|'chaeyeon'|'naseojiyu'
   fanFocus?:boolean
   focusBatch?:'19.3'
+  signalGuide?:{series:'SIGNAL'|'WEEKLY'|'SSSIGNAL';no:number}
+  programmeBatch?:'19.4'
   alternateIds?:string[]
   dateBasis?:'title'|'published'
   published?:string

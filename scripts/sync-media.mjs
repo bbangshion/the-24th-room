@@ -1,3 +1,4 @@
+import {pressPhotos194,programmes194} from './lib/archive194.mjs'
 import {markEditions} from './objekt166.mjs'
 import {cacheWeekly} from './lib/weekly1641.mjs'
 import {monthly164} from './lib/monthly164.mjs'
@@ -379,6 +380,8 @@ if (verifyOnly) {
     await monthly164({archive,day,root:resolve(disk,'public'),seconds:210})
   }catch{console.warn('Monthly photo edition deferred. Keeping the previous issue.')}
   const credits=corroborate(videos.items,core.members,day)
+  archive.photos=pressPhotos194(archive.photos,core.members,day)
+  videos.items=programmes194(videos.items,day)
   await audit162({archive,videos,previous:oldArchive.objekts,current:objektRaw,linked,credits,broken:audit.broken})
   console.log('Description credits',castReport)
   if(process.env.GITHUB_STEP_SUMMARY){
@@ -414,8 +417,8 @@ if (verifyOnly) {
       photos:latest.photos.slice(0,6),videos:latest.videos.slice(0,12),sources:[]}
     const fallbackArchive={schema:1, photos:mergePhotos([...latest.photos,...basePhotos()]),objekts:
       [...new Map(core.members.flatMap(m=>objectRecords.filter(o=>o.members.includes(m.id)).slice(0,4)).map(o=>[o.id,o])).values()]}
-    const fallbackVideos={schema:1,items:mergeVideos([...seeds.videos,...videoRecords.filter(r=>r.kind==='signal').slice(0,32),
-      ...videoRecords.filter(r=>r.official && r.dimension).slice(0,20)])}
+    const fallbackVideos={schema:1,items:mergeVideos([...seeds.videos,...videos.items.filter(r=>r.kind==='signal').slice(0,32),
+      ...videos.items.filter(r=>r.official && r.dimension).slice(0,20)])}
     await atomically(resolve(disk,'src','data','fallback.json'),jsonText({latest:seeds,archive:fallbackArchive,videos:fallbackVideos}))
   }
   const seedPath=resolve(disk,'src','data','fallback.json')

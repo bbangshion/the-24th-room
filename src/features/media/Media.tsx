@@ -1,3 +1,4 @@
+import {EpisodeGuide} from './EpisodeGuide'
 import {hasEvidence,useSegments} from '../records/segments'
 import {L} from '../os/common'
 import {useTextIndex} from '../../data/useTextIndex'
@@ -105,6 +106,8 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
     if(!pending&&!retained)previous.current=query?{signature,rows:matching}:null
   },[pending,retained,signature,matching,query])
   const items=useMemo(()=>{
+    if(mode==='all'&&sort==='batch194')return matching.filter(v=>v.programmeBatch==='19.4')
+    if(mode==='signal'&&sort==='oldest')return [...matching].reverse()
     if(mode!=='fancam')return matching
     const filtered=origin==='all'?matching:matching.filter(v=>matchesSource(v,origin))
     return sort==='members'&&member==='all'?balanced(filtered):filtered
@@ -112,6 +115,8 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
   const page=usePagination(items,[mode,q,member,scope,year,kind,sort,origin,partner,genre,duets].join('|'),mode==='fancam'?24:18,prev.page)
   useReturn('video',{q,member,partner,duets,genre,year,kind,scope,origin,sort,page:page.page},!pending&&feed.status!=='fallback'&&!!items.length)
   return <section className="films17" aria-label={t('영상 목록')}>
+    {mode==='signal'&&<EpisodeGuide videos={feed.value.items} open={setFocus} params={params}/>}
+    {mode==='all'&&feed.value.items.some(v=>v.programmeBatch==='19.4')&&<div className="focus-lead"><button type="button" className="button" aria-pressed={sort==='batch194'} onClick={()=>setSort(sort==='batch194'?'latest':'batch194')}>{L('새로 추가한 콘텐츠','New additions','今回の追加映像')}</button></div>}
     {mode==='personal'&&<div className="inline-actions" style={{flexWrap:'wrap'}}>
       <TextLink href={href('media','personal',{member:'S19'})}>마법소녀 정하연</TextLink>
       <TextLink href={href('media','personal',{member:'S04'})}>13년 차 신인 김채연</TextLink>
@@ -131,6 +136,7 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
       {mode==='all'&&<Select label={t('영상 유형')} value={genre} onChange={filterGenre} choices={[all,...Object.entries(genreNames)]}/>}<Select label={t('연도')} value={year} onChange={setYear} choices={[all,...years]}/>
       {mode==='fancam'&&member==='all'&&<Select label={t('직캠 정렬')} value={sort} onChange={setSort} choices={[['members','멤버별 한 편씩'],['latest','최신순']]}/>}
       {mode==='signal'&&<Select label={t('SIGNAL 유형')} value={kind} onChange={setKind} choices={[all,...sortedOptions(source.map(row=>row.signalKind))]}/>}</div>
+    {mode==='signal'&&<div className="camera-options"><button type="button" aria-pressed={sort!=='oldest'} onClick={()=>setSort('latest')}>{L('최신순','Newest','新しい順')}</button><button type="button" aria-pressed={sort==='oldest'} onClick={()=>setSort('oldest')}>{L('오래된 순','Oldest','古い順')}</button></div>}
     <details className="recordFold" onToggle={e=>expand(e.currentTarget.open)}><summary>{L('출연 정보와 자막으로 찾기','Find by credits and captions','出演情報と字幕で探す')}{scope!=='all'?' ✓':''}</summary>
     {expanded&&<Suspense fallback={<progress/>}><Coverage segments={index} videos={source} current={scope} change={value=>{chooseScope(value);if(['mentioned','title'].includes(value)||value.startsWith('missing')){pick('all');onlyTwo(false)}if(value.startsWith('missing'))setMember('all')}} partial={feed.status==='fallback'}/></Suspense>}</details>
     {scope!=='all'&&!expanded&&<button className="recButton" onClick={()=>chooseScope('all')}>{scope==='description'?L('설명란 태그','Description tags','概要欄タグ'):L('출연 자막 조건 해제','Clear credit filter','条件解除')} ×</button>}

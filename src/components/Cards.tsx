@@ -104,7 +104,7 @@ export function VideoCard({ video, open:show, interactive = true, pinned, format
       <VideoThumbnail id={video.id} unavailable={video.unavailable}/>
       <span className="video-play"><Play aria-hidden size={17} fill="currentColor"/></span>
     </button>
-    <div className="media-info"><div className="mini-meta">{video.series?({hayeon:'마법소녀 정하연',chaeyeon:'13년 차 신인 김채연',naseojiyu:'나서지유'})[video.series]:video.fanFocus?t('팬 직캠'):video.broadcast?.cut==='focus'?t('방송사 직캠'):video.catalogGenre&&genreNames[video.catalogGenre]||t(videoLabels[video.kind])}<span>{videoDate(video)}</span></div>
+    <div className="media-info"><div className="mini-meta">{video.signalGuide?video.signalGuide.series+" #"+video.signalGuide.no:video.series?({hayeon:'마법소녀 정하연',chaeyeon:'13년 차 신인 김채연',naseojiyu:'나서지유'})[video.series]:video.fanFocus?t('팬 직캠'):video.broadcast?.cut==='focus'?t('방송사 직캠'):video.catalogGenre&&genreNames[video.catalogGenre]||t(videoLabels[video.kind])}<span>{videoDate(video)}</span></div>
       {video.kind==='fancam'&&video.channel&&<p className="focus-channel">{video.channel}</p>}<h3><button type="button" onClick={open}><span>{formatLabel(recordText(video.title))}</span></button></h3>
       <Cast video={video} pinned={pinned}/>
       {interactive && <div className="card-actions">

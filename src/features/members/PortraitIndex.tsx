@@ -110,7 +110,7 @@ function Portraits({member,photos:catalogue,fallback=false,channel}:{member:Memb
   },[items])
   const pages=usePagination(distinct,[member.id,group,era,year,scope,sort,dateMode].join(':'),18)
   const handles:string[] = photography.sources[member.id as keyof typeof photography.sources] ?? []
-  const labels:Record<PhotoGroup,string>={all:t('전체'),officialX:t('공식 X'),cosmoRoom:'COSMO Room',concept:t('프로모션'),editorial:t('화보'),behind:t('비하인드'),stage:t('무대'),social:'SNS',polaroid:t('폴라로이드'),blog:t('공식 블로그 사진'),fan:t('팬 아카이브'),post:t('X 원문'),other:t('기타')}
+  const labels:Record<PhotoGroup,string>={all:t('전체'),officialX:t('공식 X'),cosmoRoom:'COSMO Room',press:L('현장 포토','Press photos','現場フォト'),concept:t('프로모션'),editorial:t('화보'),behind:t('비하인드'),stage:t('무대'),social:'SNS',polaroid:t('폴라로이드'),blog:t('공식 블로그 사진'),fan:t('팬 아카이브'),post:t('X 원문'),other:t('기타')}
   const reset=()=>{dates('all');setSort('newest');changeGroup('all');setScope('all');setYear('all');setEra('all')}
   return <section className="member-portraits" aria-label={t('{0} 사진',memberName(member))}>
     {!focused&&member.officialPost&&<p className="feed-note"><TextLink href={member.officialPost} external>LOVE&amp;POP pt.2 AndlessX</TextLink></p>}
@@ -121,6 +121,7 @@ function Portraits({member,photos:catalogue,fallback=false,channel}:{member:Memb
         return <button type="button" key={key} aria-pressed={group===key} onClick={()=>changeGroup(key)}>{labels[key]} <span>{formatted(count)}</span></button>
       })}
     </div>}
+    {!focused&&group==='press'&&<p className="feed-note">{L('iMBC 연예 기사 게시일 기준','iMBC article publication dates','iMBC 記事の掲載日順')}</p>}
     {!focused&&<p className="feed-note">{member.reveal} — {today} {t('기록일 기준 · 날짜 미상은 마지막에 표시')}</p>}
     <div className="filters" data-social={focused}>
       {focused?<div className="x189-heading">

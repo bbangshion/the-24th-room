@@ -29,6 +29,9 @@ const broadcast = (row:Unknown) => {
 }
 const video = (row: unknown) => record(row) && /^[a-zA-Z\d_-]{11}$/.test(String(row.id)) &&
   ['signal','stage','fancam','official','fan'].includes(String(row.kind)) && typeof row.official === 'boolean' &&
+  (row.signalGuide===undefined||object(row.signalGuide)&&row.official===true&&row.channel==='tripleS official'&&
+   ['SIGNAL','WEEKLY','SSSIGNAL'].includes(String(row.signalGuide.series))&&Number.isInteger(row.signalGuide.no)&&Number(row.signalGuide.no)>0&&Number(row.signalGuide.no)<10000)&&
+  (row.programmeBatch===undefined||row.programmeBatch==='19.4'&&row.official===true)&&
   (row.focusBatch===undefined||row.focusBatch==='19.3'&&row.fanFocus===true) &&
   (row.fanFocus===undefined||row.fanFocus===true&&row.kind==='fancam'&&!row.broadcast&&!row.official&&text(row.channel)&&Array.isArray(row.members)&&row.members.length===1) &&
   (row.alternateIds===undefined||row.fanFocus===true&&Array.isArray(row.alternateIds)&&
