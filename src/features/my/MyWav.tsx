@@ -92,7 +92,12 @@ export default function MyWav({route}:{route:IntranetRoute}) {
   const owned=Object.keys(wav.owned).length
   const watched=Object.keys(wav.watched).length
   return <div className="wrap page my-page"><Heading art={<SectionArt kind="my"/>} tag="PERSONAL ARCHIVE" title="My WAV" description={t('내가 WAV가 된 날부터 차곡차곡. 이 브라우저에 남긴 기록이에요')}/>
-    <div className="inline-actions"><a className="button primary" href="#/home/haus/mine">HAUS 내 방</a><a className="button outline" href="#/home/haus/mine?panel=wall">포토월 설정</a></div>
+    <div className="inline-actions"><a className="button outline" href="./My-Four.html" onClick={()=>{
+        try {
+          const picks = wav.favorites.length===4 ? wav.favorites : []
+          sessionStorage.setItem('the24th.myfour.fromWav',JSON.stringify(picks))
+        } catch { /* MY FOUR also works with manual selection */ }
+      }}>MY FOUR</a><a className="button primary" href="#/home/haus/mine">HAUS 내 방</a><a className="button outline" href="#/home/haus/mine?panel=wall">포토월 설정</a></div>
     <nav className="tabs route-tabs" aria-label={t('MY WAV 메뉴')}><a href={href('my')} aria-current={!route.part?'page':undefined}>{t('내 기록')}</a>
       <a href="#/my/memories" aria-current={route.part==='memories'?'page':undefined}>{L('공연 일기','Concert diary','公演日記')}</a>
       <a href="#/home/collection">{L('소장 앨범','Collection','コレクション')}</a>
