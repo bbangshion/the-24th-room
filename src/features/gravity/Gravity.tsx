@@ -51,6 +51,11 @@ function GravityDetail({ row, close }: { row:GravityRecord; close:()=>void }) {
       {row.polls.length ? <div className="poll-list">{row.polls.map(poll => <section className="poll" key={poll.id} aria-label={recordText(poll.title)}>
         <div className="poll-heading"><div><h3>{recordText(poll.title)}</h3>{poll.start && <span className="mini-meta">{period(poll.start,poll.end)}</span>}</div>
           <span className="mini-meta">{poll.totalComo === null ? t('총 COMO 미확인') : `${formatted(poll.totalComo)} COMO`}</span></div>
+        {poll.tallyBlock&&<p className="mini-meta">
+          <a href={'https://basescan.org/block/'+poll.tallyBlock} target="_blank" rel="noreferrer">Base #{poll.tallyBlock}</a>
+          {' · '}{formatted(poll.tallyVotes??0)} {L('건 개표','votes revealed','件開票')}
+          {!outcome&&' · '+L('공식 선정 발표 대기','Awaiting official selection','公式結果待ち')}
+        </p>}
         <VoteBars poll={poll}/>
         {poll.source !== row.source && <Source183 url={poll.source} label={recordText(poll.title)} group="Gravity"/>}
       </section>)}</div> : <p className="feed-note">{t('회차별 후보와 COMO 세부 집계는 공개 자료에서 확인되지 않았어요')}</p>}
@@ -66,13 +71,15 @@ function GravityCard({ row, query }: { row:GravityRecord; query:Record<string,st
   const open=row.polls.some(p=>p.start&&p.end&&Date.parse(p.start)<=Date.now()&&Date.parse(p.end)>Date.now())
   const { count,total } = gravityTotal(row)
   const highlight = [...row.polls].reverse().find(poll => poll.totalComo !== null && poll.choices.some(choice=>choice.como!==null))
+  const high=highlight?.tallyBlock&&!result&&!open&&highlight.end&&Date.parse(highlight.end)<=Date.now()?Math.max(...highlight.choices.map(c=>c.como??0)):0
+  const leaders=high?highlight?.choices.filter(c=>c.como===high).map(c=>recordText(c.title)).join(' · '):undefined
   const detail=href('archive','gravity',query,row.id)
   return <article className="gravity-card" data-reveal>
     <div className="competition-card-top"><Eyebrow>ARCHIVE {String(row.number).padStart(3,'0')}</Eyebrow><span className="competition-tag">{gravityCategories[row.category]}</span></div>
     <div className="competition-card-title"><p className="mini-meta">{period(row.start,row.end)}</p><h3><a href={detail}>{recordText(row.title)}</a></h3></div>
     {row.topic && row.topic !== row.title && <p className="competition-description">{recordText(row.topic)}</p>}
     {row.members.length > 0 && <p className="competition-roster" title={memberNames(row.members)}>{memberNames(row.members)}</p>}
-    <div className="competition-result"><span>{result ? t('최종 선정') : t('결과 기록')}</span><strong>{open?L('투표 중','Voting','投票中'):result || (getLocale()==='ko'?'최종 결과 미확인':getLocale()==='ja'?'最終結果は未確認':'Final result unverified')}</strong></div>
+    <div className="competition-result"><span>{result ? t('최종 선정') : leaders ? L('개표 1위','Most COMO','開票1位') : t('결과 기록')}</span><strong>{open?L('투표 중','Voting','投票中'):result || leaders || (getLocale()==='ko'?'최종 결과 미확인':getLocale()==='ja'?'最終結果は未確認':'Final result unverified')}</strong></div>
     <div className="competition-card-bottom"><span>{count ? `${formatted(total)} COMO${count !== row.polls.length ? t(' · {0}/{1}개 투표',count,row.polls.length) : ''}` : open?L('실시간 집계 보기','Live totals','投票状況'):t('COMO 집계 미확인')}</span>
       <a className="text-link" href={detail} aria-label={t('{0} 상세 기록',recordText(row.title))}>{t('상세 기록')+ ' '}</a></div>
     {row.polls.length > 1 && <p className="mini-meta">{row.polls.length}{t('개 투표')}{highlight ? t(' · {0} 상위 득표',highlight.title) : ''}</p>}

@@ -166,9 +166,9 @@ async function local(group: Group, signal: AbortSignal): Promise<Store[Group]> {
   if (group === 'events') {
     await feeds.latest.refresh()
     const events = feeds.latest.get().value.events
-    const { fans, applications, live, air } = programs('ko', events)
+    const { base, fans, applications, live, air } = programs('ko', events)
     return [
-      ...events,
+      ...base,
       ...fans.map((x) => ({ ...x, type: 'fansign' })),
       ...applications.map((x) => ({ ...x, type: x.id.endsWith('1') ? 'deadline' : 'opening' })),
       ...live,

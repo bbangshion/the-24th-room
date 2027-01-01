@@ -9,6 +9,8 @@ export interface GravityChoice {
   selected?: boolean
 }
 export interface GravityPoll {
+  tallyBlock?: number
+  tallyVotes?: number
   id: string
   title: string
   start?: string

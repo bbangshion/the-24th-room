@@ -34,12 +34,12 @@ export function Recent186({events,videos,stamp}:{events:Activity[];videos:Video[
   const locale=useLocale()
   const [take,setTake]=useState(5)
   const rows=useMemo(()=>{
-    const {live,air,fans}=programs(locale,events)
+    const {base,featured,live,air,fans}=programs(locale,events)
     const verified=fans.filter(row=>/^https:\/\/(?:hellolive\.tv|jumpupent\.com|www\.sonymusic\.co\.jp|link\.withmuu\.com)\//.test(row.source))
       .map(row=>({...row,
         title:row.title.replace(/대면 영상통화(?: 팬사인회)?/,'대면 및 영상통화 팬사인회').replace(/ 영상통화$/,' 영상통화 팬사인회'),
         detail:row.detail?.split(/(?:^| \/ )(?:응모|Entry|応募) \d+/)[0] || undefined}))
-    return recent186([...events,...live,...air,...verified],videos,stamp)
+    return recent186([...base,...featured,...live,...air,...verified],videos,stamp)
   },[events,videos,stamp,locale])
   return <div className="recent186">
     <SectionTitle tag="TIMELINE" title={t('최근 활동')}>

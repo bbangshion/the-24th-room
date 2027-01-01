@@ -73,6 +73,7 @@ function isGravityIndex(data: unknown): data is GravityIndex {
     ['grand','event','special'].includes(String(item.category)) && (item.references === undefined ||
       Array.isArray(item.references) && item.references.every(publicUrl)) && records(item.polls) && item.polls.every(poll =>
       fields(poll,['id','title']) && publicUrl(poll.source) && (poll.totalComo===null || amount(poll.totalComo)) &&
+      (poll.tallyBlock===undefined||(amount(poll.tallyBlock)&&amount(poll.tallyVotes)&&amount(poll.totalComo))) &&
       records(poll.choices) && poll.choices.every(choice=>fields(choice,['title']) && members(choice.members) &&
         (choice.como===null || amount(choice.como)))) &&
     records(item.targets) && item.targets.every(target=>fields(target,['type','id','label']) &&

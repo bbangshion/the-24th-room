@@ -27,7 +27,8 @@ if(process.argv.includes('--probe')){
   const high=Math.max(0,...existing.items.map(x=>Number(/^cosmo-(\d+)$/.exec(x.id)?.[1])||0))
   newer=[...text.matchAll(/href=["']\/gravity\/triples\/(\d{1,8})(?=[?"'\/])/ig)].some(m=>Number(m[1])>high)
  }catch{console.log('Calendar unavailable, keeping the last published schedule')}
- await output('needed',newer||needs(existing))
+ const pending=existing.items.some(row=>!row.result&&row.polls.some(p=>p.tallyBlock&&now>=Date.parse(p.end)&&now-Date.parse(p.end)<36*hour))
+ await output('needed',newer||pending||needs(existing))
  process.exit(0)
 }
 let index=existing,changed=false

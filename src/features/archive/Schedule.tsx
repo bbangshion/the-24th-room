@@ -15,7 +15,8 @@ import { eventLabels, members } from '../../data/catalog'
 import { useFeed } from '../../data/DataSyncService'
 import { anniversariesAt } from './scheduleModel'
 import { downloadCalendar } from './calendarExport'
-import { activityTitle } from '../../i18n/records'
+import { special191,units191 } from './tokyo191'
+import { optionsForMembers, activityTitle } from '../../i18n/records'
 
 const weekdays=['일','월','화','수','목','금','토']
 function fields(day:string) {return {year:Number(day.slice(0,4)),month:Number(day.slice(5,7))}}
@@ -25,13 +26,15 @@ export default function Schedule({initial,activeEvent}:{initial:string|null;acti
   const plans=usePlans()
   const starting=validDay(initial)?initial:today
   const [view,setView]=useState(()=>fields(starting))
-  const [day,setDay]=useState(starting)
+  const [day,selectDate]=useState(starting)
+  const [member,selectMember]=useState('')
+  const setDay=(date:string)=>{selectDate(date);selectMember('')}
   const [filter,setFilter]=useState('all')
   const locale=useLocale()
   const l=(ko:string,en:string,ja:string)=>({ko,en,ja})[locale]
   const feed=useFeed('latest')
-  const {fans,live,air,applications,links}=useMemo(()=>programs(locale,feed.value.events),[locale,feed.value.events])
-  const extra=filter==='application'?applications:filter==='music-show'?[...feed.value.events.filter(x=>x.id==='ena-27-aura'||x.id==='mbc-gayo-2026'),...air]:null
+  const {base,featured,fans,live,air,applications,links}=useMemo(()=>programs(locale,feed.value.events),[locale,feed.value.events])
+  const extra=filter==='application'?applications:filter==='music-show'?[...base.filter(x=>x.id==='kbs-festival'||x.id==='ena-27-aura'||x.id==='mbc-gayo-2026'),...air]:null
   const fanOnly=['fans','meet','call','film'].includes(filter)
   const dates=[...new Set(fans.filter(row=>!fanOnly||fanMatch(row.id,filter)).map(row=>row.date))]
   const upcoming=dates.filter(d=>d>=today)
@@ -44,18 +47,20 @@ export default function Schedule({initial,activeEvent}:{initial:string|null;acti
   }
 
   const monthKey=`${view.year}-${String(view.month).padStart(2,'0')}`
-  const rows=useMemo(()=>(extra??[...feed.value.events,...live,...air,...fans,...anniversariesAt(String(view.year),members)])
-    .filter(item=>item.date.startsWith(monthKey)&&(extra||filter==='all'||filter===item.type||fanMatch(item.id,filter))).sort((a,b)=>a.date.localeCompare(b.date)),[extra,air,live,fans,feed.value.events,view.year,monthKey,filter])
-  const active=day?rows.filter(item=>item.date===day):rows
+  const rows=useMemo(()=>(extra??[...base,...featured,...live,...air,...fans,...anniversariesAt(String(view.year),members)])
+    .filter(item=>item.date.startsWith(monthKey)&&(extra||filter==='all'||filter===item.type||fanMatch(item.id,filter))).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'99').localeCompare(b.time||'99')),[extra,air,live,fans,base,featured,view.year,monthKey,filter])
+  const selected=day?rows.filter(item=>item.date===day):rows
+  const sessions=day?selected.filter(e=>e.type==='event'&&(e.source===special191||e.source===units191)):[]
+  const active=member&&sessions.length?sessions.filter(e=>e.members.some(id=>id===member)):selected
   const shift=(amount:number)=>{setView(shiftMonth(view.year,view.month,amount));setDay('')}
   return <section className="schedule" aria-label={t('공식 일정 캘린더')}>
     <details className="agenda121" open={initial==null}>
       <summary>{l('다가오는 일정','Coming up','今後の予定')}</summary>
-      {upcoming186([...feed.value.events,...live,...fans,...air],stamp).slice(0,16).map(e=>
+      {upcoming186([...base,...featured,...live,...fans,...air],stamp).slice(0,16).map(e=>
        <button key={e.id} aria-pressed={day===e.date} onClick={()=>{setView(fields(e.date));setDay(e.date);setFilter('all');document.querySelector('.calendar-toolbar')?.scrollIntoView({block:'start'})}}>
         <small>{e.date} {e.time?e.time+(e.localDate?'':' KST'):''}</small>{activityTitle(e)}</button>)}
     </details>
-    <Planner plans={plans} all={[...feed.value.events,...live,...fans,...applications,...air,...anniversariesAt(String(view.year),members),...anniversariesAt(today.slice(0,4),members)]}/>
+    <Planner plans={plans} all={[...base,...live,...fans,...applications,...air,...anniversariesAt(String(view.year),members),...anniversariesAt(today.slice(0,4),members)]}/>
     <div className="calendar-toolbar"><div className="inline-actions">
       <button type="button" className="icon-button" onClick={()=>shift(-1)} aria-label={t('이전 달')}><ChevronLeft size={19} aria-hidden/></button>
       <h2 aria-live="polite">{monthKey.replace('-',' / ')}</h2>
@@ -93,9 +98,20 @@ export default function Schedule({initial,activeEvent}:{initial:string|null;acti
       <div className="inline-actions">{day&&<button type="button" className="button outline" onClick={()=>setDay('')}>{t('이달 일정 모두 보기')}</button>}
         <button type="button" className="button outline" disabled={!active.length} onClick={()=>downloadCalendar(active,day||monthKey)}><Download size={16} aria-hidden/>{t('선택 일정 .ics')}</button>
       </div></SectionTitle>
+      {sessions.length>0&&<div className="tokyo191">
+        <Select label={l('특전회 멤버','Event member','特典会のメンバー')} value={member} onChange={selectMember}
+          choices={[[ '',l('전체 멤버','All members','全メンバー') ],...optionsForMembers(locale)]}/>
+        <small aria-live="polite">{l('해당 회차','Sessions','対象の回')} {member?active.length:sessions.length} / {sessions.length}</small>
+        {fanOnly&&day==='2027-02-13'&&<button type="button" className="button outline" onClick={()=>setFilter('all')}>
+          {l('투샷·배웅회 함께 보기','Include photos & send-off','撮影会・お見送り会も表示')}</button>}
+      </div>}
       {active.length?<div className="activity-list">{active.map(item=><div className="calendar-result" key={item.id} data-current={item.id===activeEvent||undefined}>
         <ActivityLine item={item}/>
         <div className="eventActions186">
+          {item.stageVideo&&<a className="text-link" href={href('media','all',{video:item.stageVideo})}>{l('공식 무대','Official stage','公式ステージ')}</a>}
+          {item.camVideo&&<a className="text-link" href={href('media','all',{video:item.camVideo})}>{l('단체 직캠','Group fancam','グループ直カメラ')}</a>}
+          {item.id==='mbc-gayo-2026'&&!item.stageVideo&&<a className="text-link" href="https://program.imbc.com/2026gayo" target="_blank" rel="noreferrer">{l('MBC 프로그램','MBC show page','MBC番組ページ')}</a>}
+          {item.id==='wa-2026-12-06-25'&&<a className="text-link" href="https://www.sonymusic.co.jp/artist/tripleS/info/589212" target="_blank" rel="noreferrer">{l('수상 공지','Award notice','受賞のお知らせ')}</a>}
           {links.has(item.id)&&<>
             <a className="text-link" href={links.get(item.id)}>{l('무대 직캠 모아보기','Stage & cams','ステージ・チッケム')}</a>
             <a className="text-link" href={href('media','record',{event:item.id})}>{l('회차 기록','Show record','放送記録')}</a>

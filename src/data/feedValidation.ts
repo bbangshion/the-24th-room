@@ -42,6 +42,8 @@ const video = (row: unknown) => record(row) && /^[a-zA-Z\d_-]{11}$/.test(String(
 const event = (row: unknown) => record(row) && publicUrl(row.source) && validDay(row.date) &&
   ['release','tour','broadcast','award','event','milestone','objekt','photo','birthday','notice'].includes(String(row.type)) &&
   ['confirmed','announced','cancelled','postponed'].includes(String(row.status)) &&
+  (row.endTime===undefined||typeof row.time==='string'&&typeof row.endTime==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(row.endTime)&&row.endTime>row.time) &&
+  [row.camVideo,row.stageVideo].every(id=>id===undefined||typeof id==='string'&&/^[a-zA-Z0-9_-]{11}$/.test(id)) &&
   (row.chemistryEvidence===undefined || (row.status==='confirmed' && row.type==='milestone' && Array.isArray(row.members) &&
     (row.chemistryEvidence==='first-meeting' && row.members.length===2 || row.chemistryEvidence==='house-entry' && row.members.length>=2)))
 const gravity = (row: unknown) => object(row) && text(row.id) && text(row.title) && text(row.topic) && text(row.result) &&

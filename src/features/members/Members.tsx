@@ -1,3 +1,4 @@
+import '../archive/seasonCopy191'
 import { wording } from '../../i18n/wording.js'
 import './profile71.css'
 import {useKstMinute,upcoming186} from '../archive/activity186'
@@ -45,11 +46,11 @@ function Directory() {
 
 function Profile({member}:{member:Member}) {
   const stamp=useKstMinute()
-  const next=upcoming186(useFeed('latest').value.events,stamp).filter(e=>e.members.includes(member.id)).slice(0,4)
+  const next=upcoming186(useFeed('latest').value.events,stamp).filter(e=>e.members.includes(member.id)).slice(0,7)
   const memberDims=dimensions.filter(dim=>dim.members.includes(member.id))
   const rep=dimensionIndex.get(member.representative)
   return <div className="member-tab-body">
-    {next.length>0&&<div className="nextMember121"><small>UP NEXT {member.id}</small>{next.map(x=><a key={x.id} className="minor-date" href={href('archive','schedule',{date:x.date})}><span>{x.date} {x.time&&!x.localDate?x.time+' KST':''}</span><strong>{activityTitle(x)}</strong></a>)}</div>}
+    {next.length>0&&<div className="nextMember121"><small>UP NEXT {member.id}</small>{next.map(x=><a key={x.id} className="minor-date" href={href('archive','schedule',{date:x.date,event:x.id})}><span>{x.date} {x.time&&!x.localDate?x.time+' KST':''}</span><strong>{activityTitle(x)}</strong></a>)}</div>}
     <dl className="profile-details">
       <div><dt>{t('S넘버 · 합류 순서')}</dt><dd>{member.id} {member.index}{t('번째')}</dd></div>
       <div><dt>{t('본명')}</dt><dd>{memberFullName(member)}{memberFullName(member)!==member.fullNameEn && <small>{member.fullNameEn}</small>}</dd></div>

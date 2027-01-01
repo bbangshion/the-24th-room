@@ -105,6 +105,9 @@ export interface Activity extends Linkable {
   featured?: boolean
   countdown?: boolean
   time?: string
+  endTime?: string
+  stageVideo?: string
+  camVideo?: string
   localDate?: boolean
   chemistryEvidence?: 'first-meeting' | 'house-entry'
 }

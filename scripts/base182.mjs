@@ -1,4 +1,5 @@
 // Standalone tripleS public ledger. No user profile, wallet, vote choices or API keys in the file.
+import {syncFinals191} from './lib/finals191.mjs'
 import { readFile, rename, writeFile, appendFile } from 'node:fs/promises'
 import { gravityAddress, hex181, word181, time181, unit181, safe181, rpc181, read181 } from '../src/features/live/base181.ts'
 import { pulseJson } from '../src/data/pulseSources.ts'
@@ -141,6 +142,7 @@ async function refresh(){
  await rename(path+'.next',path)
  return true
 }
-const changed=await refresh().catch(()=>{console.warn('Base unavailable · retaining previous file');return false})
+const refreshed=await refresh().catch(()=>{console.warn('Base unavailable · retaining previous file');return false})
+const changed=await syncFinals191()||refreshed
 console.log('changed='+changed)
 if(process.env.GITHUB_OUTPUT)await appendFile(process.env.GITHUB_OUTPUT,'changed='+changed+'\n')

@@ -34,7 +34,8 @@ export function serializeCalendar(rows:Activity[],now=new Date(),alarm=0) {
     const parts=[recordText(item.detail),item.localDate ? t('원문에 기록된 현지 일정') : ''].filter(Boolean)
     if(item.status==='postponed')parts.push(t('연기'))
     lines.push('BEGIN:VEVENT',`UID:${encodeURIComponent(item.id)}@24th-archive.bbangshion.github.io`,`DTSTAMP:${utc(now)}`,
-      startFor(item),`SUMMARY:${clean(activityTitle(item))}`,
+      startFor(item),...(item.time&&item.endTime&&item.endTime>item.time&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(item.endTime)?
+        [startFor({...item,time:item.endTime}).replace('DTSTART','DTEND')]:[]),`SUMMARY:${clean(activityTitle(item))}`,
       `STATUS:${item.status==='cancelled'?'CANCELLED':item.status==='announced'||item.status==='postponed'?'TENTATIVE':'CONFIRMED'}`)
     if([15,60,1440].includes(alarm)&&item.status!=='cancelled'&&item.status!=='postponed'){
       lines.push('BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-PT'+alarm+'M','DESCRIPTION:'+clean(activityTitle(item)),'END:VALARM')

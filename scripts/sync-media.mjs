@@ -8,6 +8,7 @@ import {officialPhotos} from './lib/xPortraits189.mjs'
 import {mediaDiscovery} from './lib/mediaDiscovery.mjs'
 import {validRoster,blocked} from './lib/castRules.mjs'
 import {highlights186,offline186} from './lib/home186.mjs'
+import {findStage191,stages191} from './lib/stages191.mjs'
 import {schedule121} from './lib/schedule121.mjs'
 import {additions} from './lib/video-expansion.mjs'
 import {expandPhotos,isExtension} from './lib/photoExpansion.mjs'
@@ -362,6 +363,7 @@ if (verifyOnly) {
   archive.photos=officialPhotos(archive.photos,core.members,day)
   archive.photos=roomPhotos(archive.photos,core.members,day)
   console.log('COSMO Room public references',archive.photos.filter(p=>p.origin==='cosmo-room').length)
+  stages191(events,videos.items,pinned||fixture?undefined:await findStage191(events,day))
   const castReport=await refreshDescriptions(videos.items,core.members,day,{old:oldVideo.items,rss:descriptions,key:youtubeKey})
   const linked=connectPrints(archive.photos)
   if(!fixture)await cachePrints()

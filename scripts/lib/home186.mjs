@@ -1,3 +1,4 @@
+import {special191,units191} from '../../src/features/archive/tokyo191.ts'
 // Keep the home feed small. A stable sort preserves manual choices on ties.
 export function highlights186(archive, videos, day, asOf) {
   const now = Date.parse(asOf)
@@ -20,9 +21,11 @@ export function highlights186(archive, videos, day, asOf) {
 // Rebuild the small offline shelf from the same verified snapshot, without accumulating old releases.
 export function offline186(previous, latest) {
   const existing=new Set(previous.events.map(e=>e.id))
+  // The calendar chunk supplies all Tokyo sessions even on a cold offline visit.
   const day=latest.asOf
+  const rows=latest.events.filter(e=>e.source!==special191&&e.source!==units191||['cancelled','postponed'].includes(e.status))
   const keep=new Set([...latest.events.filter(e=>existing.has(e.id) && (e.featured || e.id.endsWith('-reveal') || e.countdown)),
-    ...latest.events.filter(e=>e.date<day).slice(0,9),...latest.events.filter(e=>e.date>=day).reverse().slice(0,10),
+    ...rows.filter(e=>e.date<day).slice(0,9),...rows.filter(e=>e.date>=day).reverse().slice(0,10),
     ...latest.events.filter(e=>e.countdown)].map(e=>e.id))
   return {...previous, asOf:day, syncedAt:latest.syncedAt,coverage:latest.coverage,totals:latest.totals,
     events:latest.events.filter(e=>keep.has(e.id)), videos:latest.videos.slice(0,4),

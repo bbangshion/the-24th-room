@@ -1,7 +1,7 @@
 import {useState,useEffect} from 'react'
 import {L,read,write} from '../os/common'
 import type {Activity} from '../../data/model'
-import {activityTitle} from '../../i18n/records'
+import {activityTitle, recordText} from '../../i18n/records'
 import {downloadCalendar} from '../archive/calendarExport'
 import './style.css'
 const time=(a:Activity)=>a.time&&!a.localDate&&/^\d\d:\d\d$/.test(a.time)?Date.parse(a.date+'T'+a.time+':00+09:00'):NaN
@@ -9,8 +9,9 @@ const stamp=(n:number)=>new Date(n).toISOString().replace(/[-:]/g,'').slice(0,15
 function google(a:Activity){
  const start=time(a),day=Date.parse(a.date)
  const local=a.localDate&&a.time&&/^\d\d:\d\d$/.test(a.time)?Date.parse(a.date+'T'+a.time+':00Z'):NaN
- const dates=Number.isFinite(start)?stamp(start)+'/'+stamp(start+3600000):Number.isFinite(local)?stamp(local).slice(0,15)+'/'+stamp(local+3600000).slice(0,15):stamp(day).slice(0,8)+'/'+stamp(day+86400000).slice(0,8)
- return 'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:activityTitle(a),dates,details:[a.detail,a.source].filter(Boolean).join('\n')})
+ const finish=time({...a,time:a.endTime})
+ const dates=Number.isFinite(start)?stamp(start)+'/'+stamp(finish>start?finish:start+3600000):Number.isFinite(local)?stamp(local).slice(0,15)+'/'+stamp(local+3600000).slice(0,15):stamp(day).slice(0,8)+'/'+stamp(day+86400000).slice(0,8)
+ return 'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:activityTitle(a),dates,details:[recordText(a.detail),a.source].filter(Boolean).join('\n')})
 }
 export function usePlans(){
  const [ids,set]=useState(()=>{const x=read<unknown>('plans70',[]);return Array.isArray(x)?x.filter(v=>typeof v==='string') as string[]:[]})

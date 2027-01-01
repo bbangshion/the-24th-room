@@ -71,9 +71,11 @@ export function verifyCompetitions(gravity,badge,core,videos) {
 export async function liveGravities(existing, roster, today, read = async href=>(await fetchBody(href,{limit:3_000_000,timeout:5500})).toString('utf8')) {
   const keys=parseGravityIndex(await read(gravityUrl))
   const known=new Map(existing.items.map(row=>[row.id,row]))
-  const pending=keys.filter(id=>{
+  const retry=existing.items.filter(row=>!row.result&&row.polls.some(p=>p.tallyBlock))
+    .map(x=>Number(/^cosmo-(\d+)$/.exec(x.id)?.[1])).filter(Boolean)
+  const pending=[...new Set([...keys,...retry])].filter(id=>{
     const value=known.get(`cosmo-${id}`)
-    return !value || !value.polls.length || value.polls.some(poll=>poll.totalComo===null) && Date.parse(value.end||value.start)>=Date.parse(today)-9*86400000
+    return !value || !value.polls.length || value.polls.some(poll=>poll.totalComo===null||poll.tallyBlock&&!value.result) && Date.parse(value.end||value.start)>=Date.parse(today)-9*86400000
   }).slice(0,16)
   const fresh=(await mapLimit(pending,4,async id=>{
     try {
@@ -90,7 +92,22 @@ export function mergeGravities(seed, previous, fresh, core) {
   for (const row of fresh) {
     const prior=combined.get(row.id)
     // Keep any final count already recorded if an upstream detail temporarily loses it.
-    if (prior?.polls.some(poll=>poll.totalComo!==null) && !row.polls.some(poll=>poll.totalComo!==null)) continue
+    if (prior?.polls.some(poll=>poll.totalComo!==null) && !row.polls.some(poll=>poll.totalComo!==null)) {
+      if(row.result&&!prior.result&&prior.polls.some(p=>p.tallyBlock)&&prior.end===row.end&&
+        prior.polls.every(p=>row.polls.some(q=>q.id===p.id&&q.start===p.start&&q.end===p.end)))
+        combined.set(row.id,{...prior,result:row.result})
+      continue
+    }
+    if(prior?.polls.some(p=>p.tallyBlock)){
+      // An early result may contain a title and only the top choice. Keep verified vote bars.
+      for(const [i,p] of row.polls.entries()){
+        const old=prior.polls.find(o=>o.id===p.id&&o.start===p.start&&o.end===p.end&&o.tallyBlock)
+        if(!old)continue
+        const full=p.choices.length>=old.choices.length&&p.choices.every(c=>c.como!==null)&&
+          p.choices.reduce((n,c)=>n+c.como,0)===p.totalComo
+        if(!full)row.polls[i]=old
+      }
+    }
     const releaseMatches=(core?.releases ?? []).flatMap(release=>release.tracks.flatMap(track=>row.result && track.title.toLowerCase()===row.result.toLowerCase() ?
       [{type:'release',id:release.id,label:track.title,track:track.title}] : [])).slice(0,2)
     combined.set(row.id, {...row,targets:prior?.targets?.length ? prior.targets : releaseMatches})
