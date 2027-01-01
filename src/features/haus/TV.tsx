@@ -35,7 +35,8 @@ import { useWav } from '../../app/wavState'
 import type { Tune } from './Room'
 import { useEntry } from './entryState'
 import './tv.css'
-import { isOfficialMusicVideo } from '../../data/pulseSources'
+import {MVCompanion} from '../media/MVCompanion'
+import { archiveMVIds } from '../../data/pulseSources'
 export const channels = ['편성표', '공식 뮤비', '직캠', '시네마', '내 플레이리스트']
 export const ambient = ['#c3a576', '#c19070', '#92a598', '#cfaa77', '#aca081']
 type Player = {
@@ -144,7 +145,7 @@ export function TV({
     const all = videos.filter((v) => valid(v.id) && !v.unavailable)
     const selected = all.filter((v) =>
       ch === 1
-        ? v.official && isOfficialMusicVideo(v.title)
+        ? v.official && archiveMVIds.includes(v.id)
         : ch === 2
           ? v.kind === 'fancam' &&
             (!member || v.members.some((x) => x === member) || v.tagged?.some((x) => x === member))
@@ -157,7 +158,7 @@ export function TV({
       const removed = new Set(videos.filter((v) => v.unavailable || !v.official || v.catalogGenre !== 'mv').map((v) => v.id))
       for (const r of [...releases].reverse())
         for (const t of r.tracks)
-          if (t.video && valid(t.video) && !map.has(t.video) && !removed.has(t.video))
+          if (t.video && valid(t.video) && archiveMVIds.includes(t.video) && !map.has(t.video) && !removed.has(t.video))
             map.set(t.video, { id: t.video, title: r.artist + ' ' + t.title })
     }
     if (ch === 4) for (const id of playlist) if (valid(id) && !map.has(id)) map.set(id, { id, title: id })
@@ -501,6 +502,7 @@ export function TV({
               TV 종료
             </button>
           </div>
+          {id && !guide && !stick && <MVCompanion id={id} player={frame} compact/>}
           {guide && (
             <div className="htGuide">
               {ch === 0 ? (

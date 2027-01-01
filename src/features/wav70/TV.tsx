@@ -11,7 +11,8 @@ import {useEffect,useMemo,useRef,useState} from 'react'
 import {useFeed} from '../../data/DataSyncService'
 import {members} from '../../data/catalog'
 import {kstDay} from '../../app/dates'
-import {isOfficialMusicVideo} from '../../data/pulseSources'
+import {MVCompanion} from '../media/MVCompanion'
+import {archiveMVIds} from '../../data/pulseSources'
 import {memberName,recordText} from '../../i18n/records'
 import {read,write,L} from '../os/common'
 import './style.css'
@@ -77,7 +78,7 @@ export default function TV({query=new URLSearchParams()}:{query?:URLSearchParams
  const presetsByFeed=useMemo(()=>{
   const v=feed.value.items.filter(x=>!x.unavailable&&/^[\w-]{11}$/.test(x.id))
   const official=v.filter(x=>x.official),signals=v.filter(x=>x.kind==='signal')
-  return [signals,official.filter(x=>isOfficialMusicVideo(x.title)),v.filter(x=>x.kind==='stage'||x.broadcast?.cut==='stage'),official.filter(x=>x.kind==='official'&&!isOfficialMusicVideo(x.title)),v.filter(x=>x.kind==='fancam'),v.filter(x=>/badge\s*war|배지\s*전쟁/i.test(x.title)),[...official].reverse().filter(x=>x.kind==='signal'||isOfficialMusicVideo(x.title)),[...signals].reverse(),...members.map(m=>v.filter(x=>x.members.includes(m.id))),v.filter(secretBase)]
+  return [signals,official.filter(x=>archiveMVIds.includes(x.id)),v.filter(x=>x.kind==='stage'||x.broadcast?.cut==='stage'),official.filter(x=>x.kind==='official'&&!archiveMVIds.includes(x.id)),v.filter(x=>x.kind==='fancam'),v.filter(x=>/badge\s*war|배지\s*전쟁/i.test(x.title)),[...official].reverse().filter(x=>x.kind==='signal'||archiveMVIds.includes(x.id)),[...signals].reverse(),...members.map(m=>v.filter(x=>x.members.includes(m.id))),v.filter(secretBase)]
  },[feed.value])
  const channels=useMemo(()=>[...presetsByFeed.slice(0,-1),custom,presetsByFeed[presetsByFeed.length-1]],[custom,presetsByFeed])
  const names=['SIGNAL','MV','STAGE',L('공식 콘텐츠','Official','公式'),L('직캠','Fancam','チッケム'),'BADGE WAR',L('입덕 첫걸음','First steps','入門'),L('그때 그 SIGNAL','Rewind','思い出'),...members.map(m=>memberName(m)),'MY WAV TV','SecretBase']
@@ -172,6 +173,7 @@ export default function TV({query=new URLSearchParams()}:{query?:URLSearchParams
  const w=frame.current?.contentWindow
  for(const msg of [{event:'listening',id:'wavtv'},...['onStateChange','onError'].map(x=>({event:'command',func:'addEventListener',args:[x]}))])w?.postMessage(JSON.stringify(msg),host)
  }} src={host+'/embed/'+video.id+'?enablejsapi=1&autoplay=1&playsinline=1&start='+startAt+'&origin='+encodeURIComponent(location.origin)}/>:<div className="screen70"><small>CH {String(ch+1).padStart(2,'0')}</small><h2>{names[ch]}</h2></div>}
+ {on&&<MVCompanion key={startAt} id={video.id} player={frame}/>}
  <h3>{recordText(video.title)}</h3><Cast key={video.id} video={video}/>
  <div className="line70"><button onClick={()=>{seek(0);jump((pos+list.length-1)%list.length);warn(false)}}>{L('이전 영상','Previous','前へ')}</button><button onClick={()=>{seek(0);jump(index+1);warn(false)}}>{L('다음 영상','Next','次へ')}</button><a href={'https://www.youtube.com/watch?v='+video.id} target="_blank" rel="noreferrer">YouTube</a></div>
  {warning&&<p role="status">{L('재생 또는 기록 저장을 확인해 주세요','Check playback or storage','再生や保存を確認してください')}</p>}

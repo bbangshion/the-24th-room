@@ -57,7 +57,7 @@ export default function LivePulseBar() {
         {additions?.day===today?<><strong className="live-number">{format(additions.total)}</strong>
           <time dateTime={additions.day}>{additions.day} KST</time></>:<span className="live-muted">{t('수집 확인 중')}</span>}
       </article>
-      <article><h3>{t('공식 MV 조회수')}</h3>
+      <article><h3>{t('공식 MV 조회수')} <a style={{float:'right',fontSize:'.82rem',fontWeight:500,color:'var(--accent)'}} href={href('media','mv')}>{lang('뮤직비디오','Music videos','ミュージックビデオ')}</a></h3>
         <ul className="pulse-mvs">{videos.map(video=>{
           const reading=measured.get(video.id)
           const stats=speeds.get(video.id)

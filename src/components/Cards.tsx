@@ -1,3 +1,4 @@
+import {MVCompanion} from '../features/media/MVCompanion'
 import {Source183} from './Sources183'
 import {side,replayLink} from '../features/desktop/session'
 import {L} from '../features/os/common'
@@ -114,7 +115,8 @@ export function VideoCard({ video, open:show, interactive = true, pinned, format
     </div>
   </article>
 }
-export function VideoModal({ video,onClose,children,startAt,autoPlay=false }: {autoPlay?:boolean;video:Video;onClose:()=>void;children?:ReactNode;startAt?:number}) {
+function InlineFilm({children}:{children:ReactNode}){return <>{children}</>}
+export function VideoModal({ video,onClose,children,startAt,autoPlay=false,inline=false }: {inline?:boolean;autoPlay?:boolean;video:Video;onClose:()=>void;children?:ReactNode;startAt?:number}) {
   useEffect(()=>{void import('../app/activity').then(m=>m.openMedia('video')).catch(()=>{})},[video.id])
   const [loaded,setLoaded]=useState(autoPlay)
   useEffect(()=>{
@@ -124,10 +126,12 @@ export function VideoModal({ video,onClose,children,startAt,autoPlay=false }: {a
   const wav=useWav()
   const start=Number.isSafeInteger(startAt) && startAt!>0 ? startAt! : 0
   const frame=useMoment(video.id,loaded,start)
-  return <Modal label={recordText(video.title)} onClose={onClose} className="video-modal">
+  const Frame=inline?InlineFilm:Modal
+  return <Frame label={recordText(video.title)} onClose={onClose} className="video-modal">
     {loaded?<iframe {...frame} className="video-embed" title={recordText(video.title)} src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}${start?'&start='+start:''}`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>:
       <button type="button" className="video-preview" onClick={()=>setLoaded(true)}><VideoThumbnail large id={video.id} unavailable={video.unavailable}/><span className="button primary"><Play size={16} aria-hidden/>{t('YouTube 영상 불러오기')}</span></button>}
-    <div className="photo-caption"><div><p>{video.channel || t(videoLabels[video.kind])}{video.date?` ${videoDate(video)}`:''}</p>
+    {!inline&&loaded&&<MVCompanion id={video.id} player={frame.ref}/>}
+    {!inline&&<><div className="photo-caption"><div><p>{video.channel || t(videoLabels[video.kind])}{video.date?` ${videoDate(video)}`:''}</p>
       {!video.members.length && !!video.tagged?.length && <small>{t('출연 확인 전 ·')+ ' '}{memberNames(video.tagged)}</small>}</div>
       <a className="text-link" href={'#/home/haus/lounge?panel=tv&ch='+(video.kind==='fancam'?2:video.kind==='stage'||video.kind==='signal'?3:1)+'&video='+video.id}>Haus TV로 보기</a><TextLink href={watchAt(video.id)+(start?'&t='+start+'s':'')} external>{t('YouTube 원문')}</TextLink></div>
     <div className="rollContext">{video.broadcast&&<a href={replayLink(video.id)} onClick={onClose}>STAGE REPLAY</a>}
@@ -146,6 +150,7 @@ export function VideoModal({ video,onClose,children,startAt,autoPlay=false }: {a
       <div className="inline-actions">{video.alternateIds.map((id,i)=><TextLink key={id} href={watchAt(id)} external>YouTube {i+2}</TextLink>)}</div></details>}
     <div className="card-actions"><button type="button" aria-pressed={inHistory(video,wav.watched)} onClick={()=>toggleItem('watched',video.id,video.alternateIds)}><Check size={16} aria-hidden/>{t('시청 완료 체크')}</button>
       <button type="button" aria-pressed={inHistory(video,wav.saved)} onClick={()=>toggleItem('saved',video.id,video.alternateIds)}><Bookmark size={16} aria-hidden/>{t('즐겨찾기')}</button></div>
+    </>}
     {children}
-  </Modal>
+  </Frame>
 }

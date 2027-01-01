@@ -364,7 +364,7 @@ export function Calendar({ events }: { events: Entry[] }) {
   )
 }
 export function parseTrack(s: string) {
-  const result: { ms: number; text: string }[] = []
+  const result: { ms: number; endMs: number; text: string }[] = []
   const ms = (t: string) =>
     Math.round(
       t
@@ -381,7 +381,7 @@ export function parseTrack(s: string) {
       .replace(/<[^>]*>/g, '')
       .trim()
       .slice(0, 500)
-    if (text && ms(m[1]) < ms(m[2]) && ms(m[1]) < 86400000) result.push({ ms: ms(m[1]), text })
+    if (text && ms(m[1]) < ms(m[2]) && ms(m[1]) < 86400000) result.push({ ms: ms(m[1]), endMs: ms(m[2]), text })
   }
   if (!result.length || result.length > 10000) throw Error('파일의 시각이나 구간 수를 확인해 주세요')
   return result

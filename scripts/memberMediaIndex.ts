@@ -1,3 +1,4 @@
+import {musicIndex196} from '../src/data/musicIndex196.ts'
 import {gzipSync} from 'node:zlib'
 import {readFileSync, readdirSync, statSync} from 'node:fs'
 import type {Plugin} from 'vite'
@@ -16,7 +17,8 @@ export function memberMediaIndex(): Plugin {
     const files=readdirSync(folder).filter(name=>/^\d{4}-\d\d\.json$/.test(name)).map(name=>folder+'/'+name).sort()
     const now=['src/data/core.json','public/data/videos.json','public/data/badge-war.json','content/era-replay.json','public/data/instagram.json',...files].map(f=>f+statSync(f).mtimeMs).join('|')
     if(stamp===now)return
-    const members:Member[]=json('src/data/core.json').members
+    const core=json('src/data/core.json')
+    const members:Member[]=core.members
     const videos=fromFeed('videos',json('public/data/videos.json')).items
     const feed=parseInstagram(json('public/data/instagram.json'))
     const posts=files.flatMap(name=>{
@@ -29,6 +31,7 @@ export function memberMediaIndex(): Plugin {
     const groups=taggedPosts(allPosts,members)
     const reels=taggedPosts(allPosts,members,'reel')
     const next=new Map<string,string>()
+    next.set('data/music-videos.json',JSON.stringify(musicIndex196(videos,core.releases)))
     const refs=new Set((readFileSync('content/era-replay.json','utf8')+readFileSync('public/data/badge-war.json','utf8')).match(/(?<=")[\w-]{11}(?=")/g)??[])
     const featured=videos.filter(v=>v.members.length&&(refs.has(v.id)||v.catalogGenre==='mv'||v.official&&/MV|Music Video/i.test(v.title)))
     next.set('data/screen-credits.json',JSON.stringify(Object.fromEntries(featured.map(v=>[v.id,v.members]))))
@@ -65,7 +68,7 @@ export function memberMediaIndex(): Plugin {
     configureServer(server){
       server.middlewares.use((req,res,next)=>{
         const name=req.url?.split('?')[0].slice(1)
-        if(!name||name!=='data/screen-credits.json'&&!/^data\/member-(?:videos|posts|reels)\/S(?:0[1-9]|1\d|2[0-4])\.json$/.test(name))return next()
+        if(!name||name!=='data/music-videos.json'&&name!=='data/screen-credits.json'&&!/^data\/member-(?:videos|posts|reels)\/S(?:0[1-9]|1\d|2[0-4])\.json$/.test(name))return next()
         refresh()
         const body=shards.get(name)
         if(!body)return next()

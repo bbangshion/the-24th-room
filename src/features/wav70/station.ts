@@ -1,6 +1,6 @@
 import {validDay} from '../../app/dates'
 import {secretBase} from '../../data/secretBase'
-import {isOfficialMusicVideo} from '../../data/pulseSources'
+import {archiveMVIds} from '../../data/pulseSources'
 import type {Video,MemberId} from '../../data/model'
 import type {WavState} from '../../app/wavState'
 export const units:Record<string,RegExp>={
@@ -45,7 +45,7 @@ export function queue(videos:Video[],s:Station,w:WavState){
    case 'Saved':return marked(w.saved)
    case 'SIGNAL':return v.kind==='signal'
    case 'SecretBase':return secretBase(v)
-   case 'MV':return v.official&&isOfficialMusicVideo(v.title)
+   case 'MV':return v.official&&archiveMVIds.includes(v.id)
    case 'Stage':return v.kind==='stage'||v.broadcast?.cut==='stage'
    case 'Fancam':return v.kind==='fancam'
    case 'Official':return v.official
