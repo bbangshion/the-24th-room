@@ -1,3 +1,4 @@
+import {mergeInstagram192} from '../../data/socialTags192'
 import { homeLabel } from '../home/homeLabel'
 import {L} from '../os/common'
 import {Clip,clips} from './Clip'
@@ -143,8 +144,9 @@ export default function InstagramPosts({compact=false}:{compact?:boolean}) {
   const current=reader?.posts[reader.at]
   const [reels,setReels]=useState<{posts:readonly InstagramPost[];startAt?:number;mirror?:string}|null>(null)
   const recent=month==='recent'
-  const {feed,status}=useInstagramFeed(recent)
-  const archive=useInstagramHistory(!compact,month)
+  const {feed,status}=useInstagramFeed()
+  const freshMonths=useMemo(()=>new Set(feed.items.filter(p=>p.source==='meta').map(p=>p.day.slice(0,7))),[feed])
+  const archive=useInstagramHistory(!compact,month,false,freshMonths)
   const all=!compact && month==='all'
   const history=useAllInstagram(archive.index,all)
   const combined=useMemo(()=>{
@@ -157,7 +159,12 @@ export default function InstagramPosts({compact=false}:{compact?:boolean}) {
     }
     return Array.from(unique.values())
   },[history.periods,archive.index])
-  const posts=recent?feed.items:all?combined:archive.period?.items??noPosts
+  const posts=useMemo(()=>{
+    if(recent)return feed.items
+    const stored=all?combined:archive.period?.items??noPosts
+    const updates=feed.items.filter(p=>p.source==='meta'&&(all||p.day.slice(0,7)===month))
+    return updates.length?mergeInstagram192(stored,updates):stored
+  },[recent,feed,all,combined,archive.period,month])
   const text=searchText(useDeferredValue(query))
   const searching=!!text && !compact
   const index=useMemo(()=>searching?posts.map(p=>bySearch(p,locale!=='ko'&&!all)):[],[posts,searching,locale,all])
@@ -174,10 +181,11 @@ export default function InstagramPosts({compact=false}:{compact?:boolean}) {
   const choices=useMemo(()=>{
     const formatter=new Intl.DateTimeFormat(locale,{year:'numeric',month:'long',timeZone:'Asia/Seoul'})
     const range=archive.index?.months.length?[['all',locale==='ko'?'전체 기간':locale==='ja'?'全期間':'All dates'] as const]:[]
-    return [['recent','최신 게시물'] as const,...range,...(archive.index?.months ?? []).map(({month})=>
+    const periods=[...new Set([...(archive.index?.months??[]).map(m=>m.month),...freshMonths])].sort().reverse()
+    return [['recent','최신 게시물'] as const,...range,...periods.map(month=>
       [month,formatter.format(new Date(`${month}-01T00:00:00Z`))] as const)]
-  },[archive.index,locale])
-  const updatedAt=recent?feed.syncedAt:all?archive.index?.completedAt:archive.period?.syncedAt
+  },[archive.index,locale,freshMonths])
+  const updatedAt=recent?feed.syncedAt:all?archive.index?.completedAt:archive.period?.syncedAt??(freshMonths.has(month)?feed.syncedAt:null)
   const archivedCount=archive.index?.months.reduce((sum,entry)=>sum+entry.count,0) ?? 0
   const loading=all?history.loading:recent?status==='idle':archive.loading
   const emptyMessage=archive.unavailable?t('이 달의 게시물을 불러오지 못했어요'):t(loading?'업데이트된 게시물을 불러오는 중':'일치하는 게시물이 없어요')

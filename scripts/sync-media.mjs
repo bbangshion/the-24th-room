@@ -3,10 +3,12 @@ import {cacheWeekly} from './lib/weekly1641.mjs'
 import {monthly164} from './lib/monthly164.mjs'
 import {connectPrints,corroborate,audit162,cachePrints} from './lib/complete162.mjs'
 import {growMedia} from './lib/mediaGrowth.mjs'
+import {newYear192} from './lib/social192.mjs'
 import {roomPhotos} from './lib/cosmoRoom190.mjs'
 import {officialPhotos} from './lib/xPortraits189.mjs'
 import {mediaDiscovery} from './lib/mediaDiscovery.mjs'
-import {validRoster,blocked} from './lib/castRules.mjs'
+import {validRoster} from './lib/castRules.mjs'
+import {verifiedCameras193,newFocus193,cameraGuard193} from './lib/camera193.mjs'
 import {highlights186,offline186} from './lib/home186.mjs'
 import {findStage191,stages191} from './lib/stages191.mjs'
 import {schedule121} from './lib/schedule121.mjs'
@@ -296,10 +298,13 @@ if (verifyOnly) {
   const secretIndex=await uploads(youtubeKey,fetch,officialIndex)
   const extra=await additions(oldVideo.items,core.members,day,process.env.ARCHIVE_VIDEO_EXPANSION==="on"?youtubeKey:null,officialIndex)
   const uploadTitles=new Map(oldVideo.items.filter(v=>v.rss && v.title).map(v=>[v.id,v.title]))
+  const added193=verifiedCameras193([...oldVideo.items,...corrections.videos],core.members,day)
+  const accept193=cameraGuard193([...oldVideo.items,...corrections.videos,...added193])
+  const filtered193=[...extra,...additionalClips].filter(v=>v.kind!=='fancam'||accept193(v))
   const baseVideos=mergeVideos([...corrections.videos,...badgeVideos(badgeWar), ...normalizeSignal(signalRaw,eras), ...(rss || []),
     ...core.releases.flatMap(release=>release.tracks.filter(t=>t.video).map(track=>({id:track.video,title:uploadTitles.get(track.video)||track.title,kind:'official',official:true,
       date:release.date,members:track.members.length?track.members:release.members,era:release.title,dimension:release.dimension,channel:'tripleS official'}))),
-    ...featuredVideos.map(v=>({...v,members:[],official:true,channel:'tripleS official'})),...privateArchives.flatMap(r=>r.videos),...oldVideo.items.map(detachDescription),...extra,...additionalClips]
+    ...featuredVideos.map(v=>({...v,members:[],official:true,channel:'tripleS official'})),...privateArchives.flatMap(r=>r.videos),...oldVideo.items.map(detachDescription),...added193,...filtered193]
     .filter(r=>!r.date || r.date<=day))
 
   const broadcastVideos=await withBroadcasts(baseVideos,day,core.members,
@@ -310,10 +315,11 @@ if (verifyOnly) {
     upload:v.published??(v.dateBasis==='published'?v.date:undefined)
   }))
   const key=!fixture&&!pinned&&process.env.ARCHIVE_FOCUS_DISCOVERY!=='off'&&process.env.ARCHIVE_YOUTUBE_API_KEY
-  const discovered=key?await discoverFanFocus(core.members,Date.now(),key,fetch,!saved.length):[]
+  const discovered=key?await discoverFanFocus(core.members,Date.now(),key,fetch,!saved.length,baseVideos):[]
   const {combine}=await import('./programs.mjs')
   const {default:programs}=await import('../src/data/programs.json',{with:{type:'json'}})
-  const sourceVideos=combine(consolidateVideos(broadcastVideos,[...saved,...registry,...discovered.filter(x=>!blocked.test(x.title))],core.members,day),programs.clips.filter(clip=>!corrections.videos.some(edit=>edit.id===clip.id)),day)
+  const sourceVideos=combine(consolidateVideos(broadcastVideos,[...saved,...registry,...newFocus193([...broadcastVideos,...registry],discovered)],core.members,day),programs.clips.filter(clip=>!corrections.videos.some(edit=>edit.id===clip.id)),day)
+  console.log('Verified member cameras added',added193.length)
   console.log('Fan camera · '+sourceVideos.filter(v=>v.fanFocus).length+' titles · '+discovered.length+' API matches')
   const known=new Set([...oldArchive.photos,...oldArchive.objekts].flatMap(r=>[r.original,r.image,r.source,r.back]))
   oldVideo.items.forEach(r=>known.add(`https://i.ytimg.com/vi/${r.id}/hqdefault.jpg`))
@@ -361,7 +367,7 @@ if (verifyOnly) {
   console.log('Reviewed photos & credits',review(archive,videos,core,day))
   console.log('Media v16',growMedia(archive,videos,core,day,{oldPhotos:oldArchive.photos,fresh:additionalPictures}))
   archive.photos=officialPhotos(archive.photos,core.members,day)
-  archive.photos=roomPhotos(archive.photos,core.members,day)
+  archive.photos=newYear192(roomPhotos(archive.photos,core.members,day),day)
   console.log('COSMO Room public references',archive.photos.filter(p=>p.origin==='cosmo-room').length)
   stages191(events,videos.items,pinned||fixture?undefined:await findStage191(events,day))
   const castReport=await refreshDescriptions(videos.items,core.members,day,{old:oldVideo.items,rss:descriptions,key:youtubeKey})

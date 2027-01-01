@@ -2,7 +2,8 @@ import { appendFile, readFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { availableInstagramAsset, instagramAccount, instagramAsset, instagramDay, instagramPermalink, parseInstagram } from '../src/data/instagramSchema.mjs'
-import { keepInstagramAssets, syncInstagramHistory, writeInstagramJSON } from './lib/instagram-history.mjs'
+import {mergeInstagram192} from '../src/data/socialTags192.ts'
+import { syncInstagramHistory, writeInstagramJSON } from './lib/instagram-history.mjs'
 
 const defaultOutput = new URL('../public/data/instagram.json',import.meta.url)
 const curatedInput = new URL('../content/instagram-posts.json',import.meta.url)
@@ -172,8 +173,8 @@ export async function syncInstagram({
       nearLimit=current.nearLimit
       if (!fetched.items.length && posts.length) throw new Error('EMPTY_DISCOVERY')
       const last=parseInstagram({schema:1,account:instagramAccount,syncedAt,items:posts})
-      const prior=new Map(posts.map(p=>[p.id,p]))
-      fetched.items=fetched.items.map(post=>keepInstagramAssets(prior.get(post.id),post,now))
+      // A short discovery page can be a partial response. Keep the previous tail up to the normal page size.
+      fetched.items=mergeInstagram192(posts,fetched.items,+now).slice(0,maxPosts)
       if (!last || renew(last,fetched,now)){
         posts=fetched.items
         syncedAt=fetched.syncedAt

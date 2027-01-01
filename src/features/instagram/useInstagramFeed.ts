@@ -4,6 +4,7 @@ import { pulseJson } from '../../data/pulseSources'
 import { asset } from '../../data/DataSyncService'
 import { instagramAccount, parseInstagram } from '../../data/instagramSchema.mjs'
 import type { InstagramSnapshot } from '../../data/instagramSchema.mjs'
+import {mergeInstagram192} from '../../data/socialTags192'
 import archived from '../../../content/instagram-posts.json'
 
 const base=asset('data/instagram.json')
@@ -53,12 +54,7 @@ function refresh(force=false) {
     else pages188=feed
     const main=recent188&&(recent188.syncedAt??'')>(pages188?.syncedAt??'')?recent188:pages188
     if(!main)return
-    const rows=new Map(pages188?.items.map(row=>[row.id,row]))
-    for(const row of main.items){
-      const before=rows.get(row.id)
-      rows.set(row.id,before&&row.kind===before.kind&&before.assets.length>row.assets.length?{...row,assets:before.assets}:row)
-    }
-    const items=Array.from(rows.values()).sort((a,b)=>(b.timestamp??b.day).localeCompare(a.timestamp??a.day)).slice(0,48)
+    const items=mergeInstagram192(pages188?.items??[],main.items).slice(0,48)
     received=received||feed===main
     value={feed:{...main,items},status:received?'ready':'retained'}
     listeners.forEach(listener=>listener())

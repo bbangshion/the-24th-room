@@ -20,3 +20,6 @@
 .focus-more[open] summary{color:var(--accent)}
 .focus-more .filters{margin-top:4px}
 @media(min-width:760px){.focus-query{grid-template-columns:minmax(0,1fr)}}
+.focus-query .focus193{min-height:44px;white-space:normal;line-height:1.4;font-variant-numeric:tabular-nums}
+.focus-query .focus193[aria-pressed=true]{color:var(--accent);border-color:currentColor;background:var(--panel-top)}
+@media(max-width:550px){.focus-query .focus193{width:100%}}

@@ -83,6 +83,7 @@ export interface Video extends Linkable {
   shortForm?:boolean
   series?:'hayeon'|'chaeyeon'|'naseojiyu'
   fanFocus?:boolean
+  focusBatch?:'19.3'
   alternateIds?:string[]
   dateBasis?:'title'|'published'
   published?:string

@@ -33,9 +33,11 @@ function List({member,rows,fan,fallback=false}:Props&{rows:Video[];fallback?:boo
   const base=useMemo(()=>rows.filter(v=>v.members.includes(member.id)||references&&v.tagged?.includes(member.id)),[member.id,rows,references])
   const indexed=useMemo(()=>base.map(v=>({v,key:videoSearchKey(v,recordIndex(v))})),[base])
   const cams=useMemo(()=>base.filter(v=>v.kind==='fancam'),[base])
-  const fits=(v:Video,id:string)=>id==='official'?v.official:id==='external'?v.kind==='official'&&!v.official:id==='secret'?secretBase(v):v.kind===id
+  const added=useMemo(()=>cams.filter(v=>v.focusBatch==='19.3'&&!v.unavailable),[cams])
+  const label193=L('이번에 추가한 직캠','Newly added fancams','今回追加したチッケム')
+  const fits=(v:Video,id:string)=>id==='batch193'?v.focusBatch==='19.3'&&!v.unavailable:id==='official'?v.official:id==='external'?v.kind==='official'&&!v.official:id==='secret'?secretBase(v):v.kind===id
   const choices=[
-    ['all',t('전체')],['signal','SIGNAL'],['secret','SecretBase'],['stage',t('무대')],['fancam',t('직캠')],['official',t('공식 콘텐츠')],['fan',t('팬 콘텐츠')],['external',L('외부 개인 채널','Other channels','外部・個人チャンネル')],
+    ['all',t('전체')],...(added.length?[['batch193',label193]]:[]),['signal','SIGNAL'],['secret','SecretBase'],['stage',t('무대')],['fancam',t('직캠')],['official',t('공식 콘텐츠')],['fan',t('팬 콘텐츠')],['external',L('외부 개인 채널','Other channels','外部・個人チャンネル')],
   ].map(([id,label])=>[id,label+' '+formatted(id==='all'?base.length:base.filter(v=>fits(v,id)).length)] as const)
   const matching=useMemo(()=>{
     const words=query.split(' ').filter(Boolean)
@@ -64,6 +66,10 @@ function List({member,rows,fan,fallback=false}:Props&{rows:Video[];fallback?:boo
     </div>
     {kind==='fancam'&&<CameraFilter items={matching} value={origin} change={setOrigin}/>}
     <div className="filters focus-query">
+      {!!added.length&&<button className="button outline focus193" type="button" aria-pressed={kind==='batch193'}
+        onClick={()=>{change(kind==='batch193'?'all':'batch193');setQ('')}}>
+        {kind==='batch193'?'✓ ':''}{label193} {formatted(added.length)}
+      </button>}
       <TextSearch label={t('영상 검색')} value={q} onChange={setQ} placeholder={t('제목, 활동기, 채널')}/>
     </div>
     <details key={kind==='fancam'?'cam':'other'} className="focus-more" open={kind!=='fancam'}>

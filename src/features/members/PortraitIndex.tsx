@@ -1,3 +1,5 @@
+import {href} from '../../app/routes'
+import {roomVideo192} from '../../data/roomVideo192'
 import {L} from '../os/common'
 import {Source183} from '../../components/Sources183'
 import {parseInstagram,availableInstagramAsset} from '../../data/instagramSchema.mjs'
@@ -133,6 +135,13 @@ function Portraits({member,photos:catalogue,fallback=false,channel}:{member:Memb
       <Select label={t('정렬')} value={sort} onChange={setSort} choices={focused?[['newest',t('최신순')],['oldest',t('오래된 순')]]:[['portraits',t('개인 사진 먼저')],['newest',t('최신순')],['oldest',t('오래된 순')]]}/>
     </div>
     {room&&<p className="room190-note">{L('팬 계정이 X에 공개한 사진으로 날짜와 멤버는 게시물 표기를 따릅니다','Dates and member tags follow fans’ public posts on X','日付とメンバーはファンがXで公開した投稿の表記に基づきます')}</p>}
+    {focused&&<div className="socialLinks192">
+      <TextLink href={href('archive','social',{member:member.id})}>{L('SNS 모아보기','Social posts','SNSまとめ')}</TextLink>
+      {room&&roomVideo192.filter(v=>v.member===member.id&&v.day<=today).map(v=>
+        <TextLink key={v.post} href={'https://x.com/gapyeonghaus/status/'+v.post} external>
+          {v.day}　{L('영상 '+v.count+'개 원문','Video post ('+v.count+')','動画 '+v.count+'本の投稿')}
+        </TextLink>)}
+    </div>}
     <FeedNote fallback={fallback}/>
     {!focused&&<div className="portrait-line"><p className="result-count" aria-live="polite">{formatted(distinct.length)}{t('점')}</p>
       {(sort!=='newest'||dateMode!=='all'||group!=='all'||scope!=='all'||year!=='all'||era!=='all')&&<button type="button" className="text-link" onClick={reset}>{t('필터 초기화')}</button>}</div>}

@@ -1,7 +1,9 @@
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { availableInstagramAsset, instagramAccount, parseInstagramHistory, parseInstagramMonth } from '../../src/data/instagramSchema.mjs'
+import {keepInstagramAssets} from '../../src/data/socialTags192.ts'
+export {keepInstagramAssets}
+import { instagramAccount, parseInstagramHistory, parseInstagramMonth } from '../../src/data/instagramSchema.mjs'
 
 const defaultFolder = fileURLToPath(new URL('../../public/data/instagram-history/',import.meta.url))
 const refreshInterval = 12*3600_000
@@ -14,21 +16,6 @@ export async function writeInstagramJSON(path,contents) {
   const temporary=path+'.new'
   await writeFile(temporary,contents,{mode:0o644})
   await rename(temporary,path)
-}
-
-// A query with missing children is a reduced projection, not a deletion.
-export function keepInstagramAssets(existing,post,now) {
-  if (!existing || existing.source!==post.source || existing.kind!==post.kind) return post
-  if (!post.assets.length) return {...post,assets:existing.assets}
-  if (post.kind==='carousel' && post.assets.length<existing.assets.length && post.assets.length!==1) return {...post,assets:existing.assets}
-  const assets=post.assets.map((next,i)=>{
-    const old=existing.assets[i]
-    if (!old || old.kind!==next.kind) return next
-    const prefer=(fresh,last)=>availableInstagramAsset(fresh,+now) ?? availableInstagramAsset(last,+now) ?? fresh ?? last
-    return {kind:next.kind,preview:prefer(next.preview,old.preview),original:prefer(next.original,old.original)}
-  })
-  if (post.kind==='carousel' && assets.length===1) assets.push(...existing.assets.slice(1))
-  return {...post,assets}
 }
 
 async function collect(readPage,maxPages,start) {

@@ -91,7 +91,7 @@ function Gallery({member,mode}:{member:Member;mode:GalleryMode}) {
     <Tabs label={t('갤러리 자료')} value={mode==='fan'?'videos':mode} onChange={select}
       choices={[['photos',t('사진')],['x',t('공식 X')],['room','COSMO Room'],['instagram',t('공식 인스타그램')],['albums',t('공식 포토앨범')],['videos',t('영상')]]}/>
     <Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}>
-      {mode==='albums'?<PhotoAlbums member={member}/>:mode==='instagram'?<MemberPosts member={member}/>:
+      {mode==='albums'?<PhotoAlbums member={member}/>:mode==='instagram'?<MemberPosts key={member.id} member={member}/>:
         mode==='videos'||mode==='fan'?<MemberVideos key={mode} member={member} fan={mode==='fan'}/>:
         <MemberPhotos key={mode} member={member} channel={mode}/>}
     </Suspense>

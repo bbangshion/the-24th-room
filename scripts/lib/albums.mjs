@@ -1,3 +1,4 @@
+import {makeTagReader192,memberKind192,instagramOrder192} from '../../src/data/socialTags192.ts'
 import {listIds,sortNewest} from './records.mjs'
 
 function fileName(p){
@@ -47,24 +48,16 @@ export function reconcilePhotos(photos,members,links={}){
  }
  return [...found.values()].sort(sortNewest)
 }
-export function taggedPosts(posts,members){
- const aliases=new Map()
- for(const m of members)for(const n of [m.ko,m.en,m.ja,m.ko.length===3&&!['카에데','코토네'].includes(m.ko)?m.ko.slice(1):null]){
-   if(n)aliases.set(n.normalize('NFKC').toLowerCase(),m.id)
- }
+export function taggedPosts(posts,members,kind='photo'){
+ const read=makeTagReader192(members)
  const byId=new Map(members.map(m=>[m.id,[]])),seen=new Set()
  for(const row of posts){
-   if(seen.has(row.id)||row.kind==='video'||row.assets[0]?.kind!=='image'||!row.permalink.startsWith('https://www.instagram.com/p/'))continue
-   const text=row.caption.normalize('NFKC').toLowerCase()
-   const names=new Set([...text.matchAll(/#([\p{L}\p{N}_]+)/gu)].map(x=>aliases.get(x[1])).filter(Boolean))
-   for(const tag of text.matchAll(/(?:^|\s)s(0?[1-9]|1\d|2[0-4])\s+([a-z]+)/g)){
-     const m=members[Number(tag[1])-1]
-     if(m?.en.toLowerCase()===tag[2])names.add(m.id)
-   }
-   if(!names.size)continue
-   seen.add(row.id)
-   for(const id of names)byId.get(id).push(row)
+  if(seen.has(row.id)||memberKind192(row)!==kind)continue
+  const names=read(row.caption)
+  if(!names.length)continue
+  seen.add(row.id)
+  for(const id of names)byId.get(id).push(row)
  }
- for(const items of byId.values())items.sort((a,b)=>b.day.localeCompare(a.day)||b.id.localeCompare(a.id))
+ for(const items of byId.values())items.sort(instagramOrder192)
  return {byId,unique:seen.size}
 }

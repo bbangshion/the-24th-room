@@ -97,7 +97,23 @@ export function consolidateVideos(base,registry,members,until){
  }
  return out
 }
-export async function discoverFanFocus(members,at,key,fetcher=fetch,initial=false){
+// Spend one of the two existing searches on a rotating, underrepresented member.
+// The other slot still covers the entire roster every 24 scheduled runs.
+export function focusPair193(members,items,slot){
+ const count=new Map(members.map(m=>[m.id,0]))
+ const seen=new Set(items.flatMap(v=>v.alternateIds||[]))
+ for(const v of items){
+  const id=v.members?.[0]
+  if(v.kind!=='fancam'||v.unavailable||v.members.length!==1||!count.has(id)||!videoId(v.id)||seen.has(v.id))continue
+  seen.add(v.id)
+  count.set(id,count.get(id)+1)
+ }
+ const first=members[slot%members.length]
+ const pool=members.slice().sort((a,b)=>count.get(a.id)-count.get(b.id)||a.id.localeCompare(b.id)).slice(0,8)
+ const next=pool[slot%pool.length]
+ return [first,next===first?pool[(slot+1)%pool.length]:next]
+}
+export async function discoverFanFocus(members,at,key,fetcher=fetch,initial=false,items){
  if(!key)return []
  async function read(action,params){
    const link=new URL('https://www.googleapis.com/youtube/v3/'+action)
@@ -110,9 +126,11 @@ export async function discoverFanFocus(members,at,key,fetcher=fetch,initial=fals
  }
  const idx=Math.floor(at/21600000), until=kstDate(new Date(at).toISOString())
  const found=[]
+ const pair=!initial&&items?.length?focusPair193(members,items,idx):null
  for(let n=0;n<(initial?24:2);n++){
-   const m=members[(2*idx+n)%members.length]
-   const q=!initial&&Math.floor(idx/12)%2?'tripleS '+m.en+' fancam':'트리플에스 '+m.ko+' 직캠'
+   const m=pair?.[n]??members[(2*idx+n)%members.length]
+   const english=pair?Math.floor(idx/(n?8:24))%2:Math.floor(idx/12)%2
+   const q=!initial&&english?'tripleS '+m.en+' fancam':'트리플에스 '+m.ko+' 직캠'
    try{
      const ids=[...new Set((await read('search',{type:'video',part:'snippet',q,videoEmbeddable:'true',maxResults:'50',order:initial?'relevance':'date',fields:'items(id(videoId))'})).map(x=>videoId(x.id?.videoId)).filter(Boolean))]
      if(!ids.length)continue

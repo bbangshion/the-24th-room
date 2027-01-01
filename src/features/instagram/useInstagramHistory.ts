@@ -42,12 +42,13 @@ export function useHistoryFile<T>(path:string|undefined, parse:(record:unknown)=
   return result?.path===path?result:undefined
 }
 
-export function useInstagramHistory(enabled:boolean, requested:string, latest=false) {
+export function useInstagramHistory(enabled:boolean, requested:string, latest=false, recentMonths?:ReadonlySet<string>) {
   const index=useHistoryFile(enabled?'data/instagram-history/index.json':undefined,parseInstagramHistory,64_000)
   const month=latest&&!requested?(index?.value?.months[0]?.month??''):requested
-  const period=useHistoryFile(enabled && validInstagramMonth(month)?`data/instagram-history/${month}.json`:undefined,parseInstagramMonth,8_000_000)
+  const archived=enabled && validInstagramMonth(month) && (!recentMonths?.has(month)||!!index?.value?.months.some(m=>m.month===month))
+  const period=useHistoryFile(archived?`data/instagram-history/${month}.json`:undefined,parseInstagramMonth,8_000_000)
   const snapshot=period?.value?.month===month?period.value:null
-  return {index:index?.value,period:snapshot,loading:enabled && validInstagramMonth(month) && !period,unavailable:!!period && !snapshot}
+  return {index:index?.value,period:snapshot,loading:archived && !period,unavailable:!!period && !snapshot}
 }
 
 type HistoryIndex=NonNullable<ReturnType<typeof parseInstagramHistory>>

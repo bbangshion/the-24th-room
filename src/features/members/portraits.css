@@ -66,3 +66,5 @@
  :root .member-gallery190 .filters[data-social=true]{display:flex;gap:8px}
  .member-gallery190 .x189-heading small{font-size:.735rem}
 }
+
+.socialLinks192{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin:4px 0 12px}.socialLinks192 a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
