@@ -1,3 +1,4 @@
+import {publicReviews200} from './partReviews200.mjs'
 import {archiveMVIds} from '../../src/data/pulseSources.ts'
 import {fullLength} from '../../src/features/media/partClock199.ts'
 import {phonePlates} from '../lib/phone166.mjs'
@@ -17,6 +18,8 @@ fs.writeFileSync(output+'mvLengths199.json',JSON.stringify(Object.fromEntries(
   (Array.isArray(lengths199)?lengths199:[]).filter(x=>x&&archiveMVIds.includes(x.id)&&fresh(x)&&fullLength(x.ms))
     .map(x=>[x.id,x.ms])
 )))
+const reviewed200=publicReviews200(read('dist/data/music-videos.json',[]),read(output+'mvLengths199.json',{}))
+fs.writeFileSync(output+'mvReviews200.json',JSON.stringify(reviewed200))
 // Count only actual observations in the rolling cache. No observations is not zero coverage.
 const videos14=read('public/data/videos.json',{items:[]}).items
 const official14=new Set(videos14.filter(v=>v.kind==='signal'&&v.official).map(v=>v.id))

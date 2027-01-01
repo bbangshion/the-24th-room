@@ -25,7 +25,7 @@ type Details={
   adPlaying?:boolean;isAd?:boolean;isPlayingAd?:boolean
 }
 type Delivery={event?:string;info?:Details|number}
-export function partClock199(id:string,expected=0){
+export function partClock199(id:string,expected=0,strict=false){
   let current:Pulse199={time:null,hold:false}
   let length=0,state=-1,identified=false
   const known=fullLength(expected)?expected:0
@@ -48,7 +48,7 @@ export function partClock199(id:string,expected=0){
     // Some embeds expose an ad flag, others only change the video identity
     // or clock. Never assume a flag is available. Reject alternate editions.
     if(info.adPlaying||info.isAd||info.isPlayingAd||info.videoData?.isAd||
-       ids.some(v=>v!==id)||(ms&&(!fullLength(ms)||(reference&&Math.abs(ms-reference)>2200))))return hold()
+       ids.some(v=>v!==id)||(ms&&(!fullLength(ms)||(reference&&Math.abs(ms-reference)>(strict?1100:2200)))))return hold()
     if(ids.includes(id))identified=true
     if(ms)length=ms
     if(typeof next==='number')state=next
@@ -66,7 +66,7 @@ export function partClock199(id:string,expected=0){
       return current
     }
     // After an interruption require a new match, not merely a play event.
-    if(!identified&&!reference)return current
+    if(!identified&&(strict||!reference))return current
     if(!prev&&state===2&&sec===0)return current
     const now=Math.min(Math.round(sec*1000),length)
     if(prev&&!prev.ended&&!current.hold&&prev.now===now&&prev.duration===length&&prev.playing===(state===1))return current

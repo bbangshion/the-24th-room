@@ -12,12 +12,12 @@ import {lastMoment} from '../records/resume'
 import {MVCompanion} from './MVCompanion'
 import './music196.css'
 
-const keyOf=(s:string)=>s.normalize('NFKC').toLocaleLowerCase().replace(/[\s’'\-()]/g,'')
+export const keyOf=(s:string)=>s.normalize('NFKC').toLocaleLowerCase().replace(/[\s’'\-()]/g,'')
 const two=(n:number)=>String(n).padStart(2,'0')
 const stamp=(n:number)=>two(Math.floor(n/60))+':'+two(n%60)
-const cover=(film:Film196)=>asset(film.album?'media/albums/'+film.album+'.webp':'media/hero-640.webp')
-const headline=(film:Film196)=>film.title.replace(/-Japanese Ver\.-$/,'Japanese Version')
-function loadList(raw:unknown){
+export const cover=(film:Film196)=>asset(film.album?'media/albums/'+film.album+'.webp':'media/hero-640.webp')
+export const headline=(film:Film196)=>film.title.replace(/-Japanese Ver\.-$/,'Japanese Version')
+export function loadList(raw:unknown){
   if(!Array.isArray(raw))throw Error('Invalid film index')
   const rows=new Map<string,Film196>()
   for(const r of raw){
@@ -27,7 +27,7 @@ function loadList(raw:unknown){
   }
   return [...rows.values()]
 }
-function Poster({film}:{film:Film196}){
+export function Poster({film}:{film:Film196}){
   const [fallback,useCover]=useState(false)
   const saveData=(navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData
   if(fallback)return <span className="mv196-sleeve">

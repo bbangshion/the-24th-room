@@ -34,11 +34,11 @@ export function seekFilm(props:PlayerProps,ms:number,play=false){
   return true
 }
 
-export function useMVClock({player,id}:PlayerProps){
+export function useMVClock({player,id,reviewed,desk}:PlayerProps){
   const [pulse,set]=useState<Pulse199>({time:null,hold:false})
   useEffect(()=>{
     let mounted=true,fresh=false
-    const ready=filmLengths().then(all=>partClock199(id,fullLength(all[id])?all[id]:0))
+    const ready=filmLengths().then(all=>partClock199(id,reviewed?.sheet.duration??(fullLength(all[id])?all[id]:0),!!desk))
     const listen=(e:MessageEvent)=>{
       if(e.origin!==origin||!e.source||filmFrame({player,id})!==e.source)return
       try{
@@ -64,6 +64,6 @@ export function useMVClock({player,id}:PlayerProps){
       document.removeEventListener('visibilitychange',visible)
       window.removeEventListener('message',listen)
     }
-  },[player,id])
+  },[player,id,desk,reviewed])
   return pulse
 }

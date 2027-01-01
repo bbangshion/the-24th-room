@@ -12,6 +12,8 @@ import {bits,voices,closeDraft,distribution,creditCounts,mark,packParts,unpackPa
 import {pinPart,previewParts,readAnchors,type Anchor} from './partTiming198'
 import {following,readBreaks,withBreaks,moveCut,personalOrder,creditEdits,type CreditEdit,type Break} from './partAnalysis199'
 import {PartReview} from './PartReview199'
+import {ReviewExport} from './ReviewExport200'
+import {partsRoster} from './partCheck200'
 import {PartAnalysis} from './PartLive199'
 import './mvParts197.css'
 import './parts199.css'
@@ -45,10 +47,11 @@ function shared(id:string){
 
 export default function MVParts(props:PlayerProps){
   useLocale()
-  const {id,compact}=props
+  const {id,compact,reviewed,desk}=props
   const key='wav.os.9.mvparts.'+id
   const {time,hold}=useMVClock(props)
-  const original=useMemo(()=>partOrder197(id),[id])
+  const unit=useMemo(()=>desk?new Set(partsRoster(desk)):null,[desk])
+  const original=useMemo(()=>reviewed?undefined:partOrder197(id),[id,reviewed])
   const creditKey='wav.os.9.mvSpeakers.'+id
   const [corrections,correct]=useState<CreditEdit[]>(()=>{
     try{return creditEdits(JSON.parse(localStorage.getItem(creditKey)??'[]'),original?.order??[])}catch{return []}
@@ -56,14 +59,15 @@ export default function MVParts(props:PlayerProps){
   const guide=useMemo(()=>original&&{...original,order:personalOrder(original.order,corrections)},[original,corrections])
   const order=guide?.order
   const count=useMemo(()=>creditCounts(order?.filter((group,i)=>!i||bits(group)!==bits(order[i-1]))??[]),[order])
-  const [track,save]=useState<Cut[]>(()=>stored(key,id))
-  const [link,open]=useState(()=>props.share?shared(id):null)
+  const [track,save]=useState<Cut[]>(()=>reviewed?[]:stored(key,id))
+  const [link,open]=useState(()=>props.share&&!desk?shared(id):null)
   const [captions,importCues]=useState<Cut[]>([])
   const [undo,stash]=useState<Cut[][]>([])
   const [edit,editing]=useState(false),[duo,combine]=useState(false)
   const [expand,showAll]=useState(false),[view,setView]=useState<'counts'|'time'|'order'|'analysis'|'review'|null>(null)
   const [failed,warn]=useState(false),[copy,say]=useState('')
   useEffect(()=>{
+    if(reviewed)return
     let ticket=0
     const read=()=>{
       const req=++ticket
@@ -72,8 +76,10 @@ export default function MVParts(props:PlayerProps){
     read()
     window.addEventListener('wav:segments',read)
     return ()=>{ticket++;window.removeEventListener('wav:segments',read)}
-  },[id])
-  const rows=link??(track.length?track:captions)
+  },[id,reviewed])
+  const local=track.length?track:captions
+  const allowed=useMemo(()=>unit===null||local.every(r=>voices(r[1]).every(n=>!n||unit.has(n))),[unit,local])
+  const rows=reviewed?.cuts??link??(allowed?local:[])
   const now=time?.now??0,duration=time?.duration??0
   const anchorKey='wav.os.9.mvSync.'+id
   const [savedAnchors,storeAnchors]=useState<Anchor[]>(()=>{
@@ -216,12 +222,12 @@ export default function MVParts(props:PlayerProps){
     L('첫 파트','First part','最初のパート')
   const lead=active?current:[]
   const silence=time?.ended?L('최종 분량','Final totals','最終結果'):!time?L('재생 대기','Ready','再生待機'):
-    auto?step===0?L('전주','Intro','イントロ'):later?L('간주','Break','間奏'):L('마무리','Outro','アウトロ'):
+    auto||reviewed?step===0?L('전주','Intro','イントロ'):later?L('간주','Break','間奏'):L('마무리','Outro','アウトロ'):
     L('기록 없음','No entry','記録なし')
-  const timing=link?'shared':track.length?'local':captions.length?'captions':auto?'estimate':'none'
-  const badge=auto?corrections.length?L('내 멤버 지정','Edited singers','歌唱者を編集済み'):L('자동 전환','Auto','自動切替'):link?L('공유 기록','Shared track','共有記録'):
-    track.length?L('내 기록','My timing','自分の記録'):captions.length?L('이름 자막','Timed captions','名前付き字幕'):''
-  const label=L('파트 분배','Line distribution','パート分け')
+  const timing=reviewed?'reviewed':link?'shared':allowed&&track.length?'local':allowed&&captions.length?'captions':auto?'estimate':'none'
+  const badge=reviewed?L('검수 완료','Reviewed','確認済み'):auto?corrections.length?L('내 멤버 지정','Edited singers','歌唱者を編集済み'):L('자동 전환','Auto','自動切替'):link?L('공유 기록','Shared track','共有記録'):
+    allowed&&track.length?L('내 기록','My timing','自分の記録'):allowed&&captions.length?L('이름 자막','Timed captions','名前付き字幕'):''
+  const label=desk?L('실시간 파트 분석','Live part analysis','リアルタイムパート分析'):L('파트 분배','Line distribution','パート分け')
   const skip=()=>{
     if(edit&&draft.current)put(closeDraft(draft.current.items,draft.current.end))
     editing(!edit);combine(false);tune(false);setPinError('');setView(null)
@@ -245,6 +251,9 @@ export default function MVParts(props:PlayerProps){
       {!waiting&&upcoming?<div className="mp197-next"><small>{L('다음 파트','Following','次のパート')}</small><strong>{names(upcoming)}</strong></div>:
         !auto&&active!==0&&current.length===1&&<b>{seconds(total[current[0]])}</b>}
     </div>
+    {!allowed&&!reviewed&&<p className="mp198-note">{L('내 기록에 이 곡의 가창 명단과 다른 이름이 있어 적용하지 않았어요',
+      'A personal record names someone outside this song’s cast and was ignored.',
+      '歌唱者の一覧と異なる名前を含む記録は反映していません')}</p>}
     {hold?null:<>
     {!!live.length&&!!time&&!edit&&<div className="mp199-tabs">
       <button aria-pressed={mode==='analysis'} onClick={()=>{setView(mode==='analysis'?'time':'analysis');tune(false);setPinError('')}}>
@@ -253,7 +262,7 @@ export default function MVParts(props:PlayerProps){
         {L('싱크 검수','Review sync','タイミング確認')}</button>
       {auto&&<span>{anchors.length} / {estimated.length}　{L('확인','marked','確認')}</span>}
     </div>}
-    {link?<div className="mp197-tools">
+    {reviewed?null:link?<div className="mp197-tools">
       <span>{L('공유 기록 미리보기','Previewing shared timing','共有記録を表示中')}</span>
       <button onClick={()=>{open(null);setView(null)}}>{L('내 기록 보기','My track','自分の記録')}</button>
       <button onClick={()=>{
@@ -264,7 +273,7 @@ export default function MVParts(props:PlayerProps){
       {time&&order&&<button aria-pressed={mode==='counts'} onClick={()=>setView('counts')}>{L('파트 횟수','Counts','回数')}</button>}
       {time&&order&&<button aria-pressed={mode==='order'} onClick={()=>setView('order')}>{L('순서','Order','順番')}</button>}
       {!!time&&!!live.length&&<button aria-pressed={mode==='time'} onClick={()=>setView('time')}>{auto?L('예상 분량','Estimate','推定時間'):L('누적 시간','Duration','累計時間')}</button>}
-      <button className="mp197-edit" onClick={skip} aria-pressed={edit}>{edit?L('기록 닫기','Hide controls','閉じる'):L('시간 기록','Mark timing','時間を記録')}</button>
+      {allowed&&<button className="mp197-edit" onClick={skip} aria-pressed={edit}>{edit?L('기록 닫기','Hide controls','閉じる'):L('시간 기록','Mark timing','時間を記録')}</button>}
     </div>}
     {edit&&!link&&<div className="mp197-editor">
       {next&&<button className="mp197-hit" data-step={step} disabled={!enabled} onClick={()=>hit(bits(next),step+1)}>
@@ -275,7 +284,7 @@ export default function MVParts(props:PlayerProps){
         <button aria-pressed={duo} onClick={()=>combine(!duo)}>{L('함께 부름','Duet','複数人')}</button>
         <button disabled={!undo.length} onClick={()=>{put(undo.at(-1)!);stash(undo.slice(0,-1));setView(null)}}>{L('되돌리기','Undo','元に戻す')}</button>
       </div>
-      <div className="mp197-pick">{roster.map((m,i)=><button key={m.id} disabled={!enabled} data-s={m.id}
+      <div className="mp197-pick">{roster.map((m,i)=>unit&&!unit.has(i+1)?null:<button key={m.id} disabled={!enabled} data-s={m.id}
         aria-pressed={!!(active&(1<<(i+1)))} onClick={()=>hit(duo?active^(1<<(i+1)):1<<(i+1))}>{title(i+1)}</button>)}</div>
       <div className="mp197-tools">
         <button disabled={!enabled} onClick={()=>hit(1)}>{title(0)}</button>
@@ -289,6 +298,8 @@ export default function MVParts(props:PlayerProps){
       <PartReview key={timing} {...info} source={auto?estimated:live} initial={initial} anchors={anchors} gaps={gaps}
         playing={!!time?.playing} ended={!!time?.ended} readonly={!auto&&(!track.length||!!link)}
         original={original?.order} changeMember={changeMember} update={adjust} gap={gap} undo={auto?(history.length?restore:undefined):!link&&undo.length?undoTrack:undefined}/>
+      {desk&&!reviewed&&!link&&(auto||(!order&&track.length>0))&&
+        <ReviewExport film={desk} rows={live} duration={duration} marked={auto?anchors.length:0}/>}
       {pinError&&<p role="status">{pinError}</p>}
     </>:mode==='order'&&order?<>
       {auto&&enabled&&<div className="mp197-tools mp198-adjust">
@@ -318,7 +329,7 @@ export default function MVParts(props:PlayerProps){
         <p>{L('함께 부른 시간은 각각 반영하고 단체 파트는 비율에서 제외해요','Shared vocals count for each singer and group parts are separate','複数人は各自に加算し全員パートは比率から除外')}</p>}
     </>}
     {auto&&anchors.length===estimated.length?<p className="mp198-note">{L('모든 전환점을 이 기기에서 지정했어요  간주와 실제 가창 시각을 확인해 주세요','All boundaries set locally. Check breaks and vocal timing.','すべての位置をこの端末で設定しました　間奏と歌唱位置をご確認ください')}</p>:auto&&<p className="mp198-note">{L('가창 순서와 구간 길이로 추정해 실제 전환과 차이가 날 수 있어요','Estimates use the singing order and relative part lengths and may differ from the video','歌唱順と各パートの長さから推定しているため実際の切替とずれる場合があります')}</p>}
-    {!!time&&!!rows.length&&!link&&!rows.at(-1)?.[1]&&<div className="mp197-tools">
+    {!reviewed&&!!time&&!!rows.length&&!link&&!rows.at(-1)?.[1]&&<div className="mp197-tools">
       <button onClick={share}>{copy==='ok'?L('복사 완료','Copied','コピー済み'):L('파트 링크 복사','Copy timing link','記録リンクをコピー')}</button>
       {copy.startsWith('http')&&<input aria-label="URL" readOnly value={copy} onFocus={e=>e.currentTarget.select()}/>}
     </div>}
