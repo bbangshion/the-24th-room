@@ -1,6 +1,8 @@
 import {href} from '../../app/routes'
 import {showId} from '../records/shows'
-import {L} from '../os/common'
+import {L,storageWarning,useLocal} from '../os/common'
+import {useWav} from '../../app/wavState'
+import {acknowledge203,groupClips203,readFollows203,stageKey,stageUpdates203,type Clip203 as Clip,type Follow203} from './stage203'
 import '../records/records.css'
 import {Cast,Face,Faces} from '../../components/Cast'
 import { useDeferredValue, useMemo, useState } from 'react'
@@ -10,7 +12,7 @@ import { Empty, FeedNote, Pagination, Select, TextSearch, formatted, usePaginati
 import { VideoThumbnail } from '../../components/VideoThumbnail'
 import { nameFor, optionsForMembers, recordText } from '../../i18n/records'
 import { registerCopy, t, useLocale } from '../../i18n/locale'
-import type { BroadcastCut, Video } from '../../data/model'
+import type { Video } from '../../data/model'
 import { recordIndex, searchText, sortedOptions } from '../../data/search'
 import './broadcast.css'
 
@@ -41,16 +43,16 @@ registerCopy({
   'KBS 가요대축제':['KBS Song Festival','KBS 歌謡祭'],
 })
 
-type Clip=Video & {date:string;broadcast:BroadcastCut}
 type Song={show:string;song:string;clips:Clip[]}
 const all=['all','전체'] as const
 const priority={stage:0,group:1,focus:2}
 const isClip=(video:Video):video is Clip=>!!video.broadcast && !!video.date
 const cutLabel=(video:Clip)=>video.broadcast.edition?t(video.broadcast.edition==='full'?'전체 방송':'앙코르'):video.broadcast.cut==='focus'?nameFor(video.members[0]):t(video.broadcast.cut==='group'?'단체캠':'본무대')
-function Program({group,open}:{group:Song;open:(video:Video)=>void}) {
+type WatchButton={following:boolean;toggle:()=>void;disabled:boolean}
+function Program({group,open,follow}:{group:Song;open:(video:Video)=>void;follow:WatchButton}) {
   const {song,show,clips}=group
-  const [main,...others]=clips
-  const cams=others.filter(v=>v.broadcast.cut==='focus')
+  const [main]=clips
+  const cams=clips.filter(v=>v.broadcast.cut==='focus')
   return <article className="show-performance">
     <button type="button" className="show-screen" aria-label={t('{0} 재생',t(show)+' '+recordText(main.title))} onClick={()=>open(main)}>
       <VideoThumbnail id={main.id} label={cutLabel(main)} unavailable={main.unavailable}/>
@@ -59,8 +61,11 @@ function Program({group,open}:{group:Song;open:(video:Video)=>void}) {
     <div className="show-titles"><span className="eyebrow">{t(show)}</span><h3>{recordText(song)}</h3>
       <a className="recordLink" href={href('media','record',{event:showId(main.date,show)})}>{L('회차 기록','Show record','放送記録')}</a>
       <Cast video={main}/><div className="show-actions">
-        {[main,...others.filter(v=>v.broadcast.cut!=='focus')].map(v=>
+        {clips.filter(v=>v.broadcast.cut!=='focus').map(v=>
           <button key={v.id} title={recordText(v.title)} type="button" onClick={()=>open(v)}>{v!==main&&<Faces members={v.members} limit={2}/>}<Play size={12} aria-hidden/>{cutLabel(v)}</button>)}
+        <button className="watch203" type="button" disabled={follow.disabled} aria-pressed={follow.following} onClick={follow.toggle}>
+          {follow.following?L('팔로우 중','Following','フォロー中'):L('이 무대 팔로우','Follow stage','このステージをフォロー')}
+        </button>
       </div>
     </div>
     {!!cams.length&&<details className="show-cams">
@@ -69,6 +74,50 @@ function Program({group,open}:{group:Song;open:(video:Video)=>void}) {
         <Face id={v.members[0]}/><span>{v.members[0]}</span> {cutLabel(v)}</button>)}</div>
     </details>}
   </article>
+}
+
+function useStageWatch(rows:Clip[],fallback:boolean) {
+  const {favorites}=useWav()
+  const [raw,save,failed]=useLocal<unknown>('stage203',[])
+  const follows=useMemo(()=>readFollows203(raw),[raw])
+  const groups=useMemo(()=>groupClips203(rows),[rows])
+  const updates=useMemo(()=>stageUpdates203(follows,groups,favorites),[follows,groups,favorites])
+  const remove=(k:string)=>save(follows.filter(f=>stageKey(f)!==k))
+  const button=(group:Song)=>{
+    const entry:Follow203={show:group.show,song:group.song,date:group.clips[0].date,seen:[]}
+    const k=stageKey(entry),clips=groups.get(k)??[]
+    const following=follows.some(f=>stageKey(f)===k)
+    return {following,disabled:!following&&(fallback||!clips.length),toggle:()=>following?remove(k):save([acknowledge203(entry,clips),...follows])}
+  }
+  const read=(k:string)=>save(follows.map(f=>stageKey(f)===k?acknowledge203(f,groups.get(k)??[]):f))
+  const total=updates.reduce((n,u)=>n+u.fresh.length,0)
+  return {favorites,updates,button,remove,read,failed,total}
+}
+
+function FollowShelf({watch,open,fallback}:{watch:ReturnType<typeof useStageWatch>;open:(video:Video)=>void;fallback:boolean}){
+  const {updates,favorites,read,remove,total}=watch
+  if(!updates.length)return null
+  return <details className="stage203">
+    <summary>{L('팔로우한 무대','Followed stages','フォロー中のステージ')} {formatted(updates.length)}
+      <strong aria-live="polite">{fallback?L('목록 확인 중','Checking archive','一覧を確認中'):L('새 영상 ','New clips ','新着動画 ')+formatted(total)}</strong>
+    </summary>
+    <p>{L('이 기기에서 팔로우한 뒤로 추가된 영상을 모아요. 최애 직캠이 먼저 보여요','New clips since you followed on this device, with favorite member cams first','この端末でフォローした後に追加された動画です。推しの個人映像を先に表示します')}</p>
+    {updates.map(({entry,k,clips,fresh})=><div key={k} className="stage203-row">
+      <div className="stage203-head">
+        <div><small>{dateText(entry.date)}　{t(entry.show)}</small><b>{recordText(entry.song)}</b></div>
+        <button type="button" onClick={()=>remove(k)}>{L('팔로우 해제','Unfollow','フォロー解除')}</button>
+      </div>
+      {!fallback&&(!clips.length?<small>{L('저장한 무대의 영상 목록을 확인 중이에요','Waiting for this stage to return to the feed','保存したステージの動画一覧を確認中です')}</small>
+        :!fresh.length?<a className="recordLink" href={href('media','record',{event:showId(entry.date,entry.show)})}>{L('회차 기록','Show record','放送記録')}</a>
+        :<div className="show-actions">
+          {fresh.map(v=><button key={v.id} type="button" title={recordText(v.title)} onClick={()=>open(v)}>
+            <Play size={12} aria-hidden/>{cutLabel(v)}
+            {v.broadcast.cut==='focus'&&favorites.includes(v.members[0])&&<strong>{L('최애','Favorite','推し')}</strong>}
+          </button>)}
+          <button type="button" className="watch203" onClick={()=>read(k)}>{L('이 무대 읽음 표시','Mark stage as read','このステージを既読にする')}</button>
+        </div>)}
+    </div>)}
+  </details>
 }
 
 type Props={source:Video[];params:URLSearchParams;open:(video:Video)=>void;fallback:boolean}
@@ -83,6 +132,7 @@ export default function BroadcastArchive({source,params,open,fallback}:Props) {
   const text=searchText(useDeferredValue(query))
   const locale=useLocale()
   const rows=useMemo(()=>source.filter(isClip),[source])
+  const watch=useStageWatch(rows,fallback)
   const options=useMemo(()=>({
     years:sortedOptions(rows.map(v=>v.date.slice(0,4)),'desc'),
     songs:sortedOptions(rows.map(v=>v.broadcast.song)),
@@ -116,6 +166,8 @@ export default function BroadcastArchive({source,params,open,fallback}:Props) {
   const page=usePagination(days,[year,month,song,show,member,text,order].join('|'),10)
   const reset=()=>{setQuery('');setMember('all');setYear('all');setMonth('all');setSong('all');setShow('all');setOrder('desc')}
   return <>
+    {watch.failed&&<p role="alert">{storageWarning()}</p>}
+    <FollowShelf watch={watch} open={open} fallback={fallback}/>
     <div className="filters show-filters">
       <TextSearch value={query} onChange={setQuery} label={t('영상 검색')} placeholder={t('방송일, 곡명, 멤버')}/>
       <Select label={t('연도')} value={year} onChange={value=>{setYear(value);setMonth('all')}} choices={[all,...options.years]}/>
@@ -131,7 +183,7 @@ export default function BroadcastArchive({source,params,open,fallback}:Props) {
     <div ref={page.section} className="show-days">{page.rows.map(day=>
       <section key={day.date} aria-label={t('방송일')+' '+day.date}>
         <h2><time dateTime={day.date}>{dateText(day.date)}</time><span>{String(day.count).padStart(2,'0')} {t(day.count===1?'VIDEO':'VIDEOS')}</span></h2>
-        <div>{day.groups.map(group=><Program key={group.show+'|'+group.song} group={group} open={open}/>)}</div>
+        <div>{day.groups.map(group=><Program key={group.show+'|'+group.song} group={group} open={open} follow={watch.button(group)}/>)}</div>
       </section>)}
     </div>
     {!days.length&&<Empty>{t('조건에 맞는 영상이 없어요')}</Empty>}

@@ -1,10 +1,13 @@
+import { href } from '../../app/routes'
+import { useFeed } from '../../data/DataSyncService'
+import { lastMoment } from '../records/resume'
 import { wording } from '../../i18n/wording.js'
 import { useState } from 'react'
 import { getLocale, useLocale } from '../../i18n/locale'
 import { recordText } from '../../i18n/records'
 import { kstTimestamp } from '../../app/dates'
 import { VideoThumbnail } from '../../components/VideoThumbnail'
-import { minute, recentMV, projection, type Bulletin, type Pace } from './metrics'
+import { minute, recentMV, projection, type Bulletin, type Pace, type Show } from './metrics'
 import { useMinute, useSecond } from './feed'
 import './pulse15.css'
 
@@ -146,19 +149,39 @@ export function PacePanel({ stats }: { stats: Pace }) {
     </section>
   )
 }
+// An ended stream can still be processing. Only open the archive for the
+// exact public-channel ID, and leave verification to the player.
+function Replay203({show}:{show:Show}){
+  const feed=useFeed('videos')
+  const linked=feed.status==='live'&&feed.value.items.some(v=>v.id===show.id&&v.official&&!v.unavailable)
+  const moment=linked?lastMoment():null
+  const sec=moment?.id===show.id?moment.sec:0
+  const link=linked?href('media','all',{video:show.id,...(sec?{at:String(sec)}:{})}):'https://www.youtube.com/watch?v='+show.id
+  return <a className="v15Show" href={link} target={linked?undefined:'_blank'} rel="noreferrer">
+    <VideoThumbnail id={show.id} label="YouTube"/>
+    <div>
+      <b>{lang('방송 종료','Ended','終了')}</b>
+      <strong>{wording(show.title)}</strong>
+      <time>{stamp(show.time)}</time>
+      <small>{sec?lang('이어보기','Resume','続きから')+'　'+new Date(sec*1000).toISOString().slice(11,19)
+        :linked?lang('보관 영상에서 다시보기 확인','Check replay in archive','アーカイブで再生を確認')
+        :lang('YouTube에서 다시보기 공개 여부 확인','Check replay availability on YouTube','YouTubeでアーカイブの公開状況を確認')}</small>
+    </div>
+  </a>
+}
 export function Broadcasts({ music, brief = false }: { music: Bulletin['music']; brief?: boolean }) {
   const now = useMinute()
   const age = music ? now - music.at : Infinity
   const fresh = age <= 2 * minute
-  const items =
-    music?.shows.filter((s) =>
+  const priority={live:0,upcoming:1,ended:2}
+  const items = (music?.shows.filter((s) =>
       s.state === 'ended'
-        ? s.time > now - 6 * 60 * minute
+        ? s.time<=now && s.time > now - (brief?30:360)*minute && (!brief||fresh)
         : s.state === 'upcoming'
           ? s.time >= now - 30 * minute && age < 3 * 60 * minute
           : fresh,
-    ) ?? []
-  if (brief && !items.some((x) => x.state !== 'ended')) return null
+    ) ?? []).sort((a,b)=>priority[a.state]-priority[b.state]||(a.state==='ended'?b.time-a.time:a.time-b.time))
+  if (brief && !items.length) return null
   return (
     <section className="v15Broadcast" aria-label={lang('공식 라이브', 'Official broadcasts', '公式ライブ')}>
       <div className="v15Top">
@@ -172,7 +195,7 @@ export function Broadcasts({ music, brief = false }: { music: Bulletin['music'];
           {lang('공식 채널', 'Channel', '公式チャンネル')}
         </a>
       </div>
-      {items.slice(0, brief ? 1 : 4).map((s) => (
+      {items.slice(0, brief ? 1 : 4).map((s) => s.state==='ended'?<Replay203 key={s.id} show={s}/>:(
         <a
           className="v15Show"
           href={'https://www.youtube.com/watch?v=' + s.id}
@@ -185,9 +208,7 @@ export function Broadcasts({ music, brief = false }: { music: Bulletin['music'];
             <b>
               {s.state === 'live'
                 ? lang('방송 중', 'Live', '配信中')
-                : s.state === 'ended'
-                  ? lang('방송 종료', 'Ended', '終了')
-                  : lang('방송 예정', 'Upcoming', '配信予定')}
+                : lang('방송 예정', 'Upcoming', '配信予定')}
               {s.state === 'live' && s.viewers !== undefined
                 ? '　' + format(s.viewers) + lang('명 시청 중', ' watching', '人視聴中')
                 : ''}

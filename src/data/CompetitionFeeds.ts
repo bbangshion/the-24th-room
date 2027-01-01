@@ -35,6 +35,7 @@ function createFeed<T>(name: string, valid: (data: unknown) => data is T, seed: 
       }
     })()
   }
+  const retry = () => refresh(true)
   const subscribe = (listener: () => void) => {
     listeners.add(listener)
     return () => { listeners.delete(listener) }
@@ -56,7 +57,7 @@ function createFeed<T>(name: string, valid: (data: unknown) => data is T, seed: 
         window.removeEventListener('online', online)
       }
     }, [enabled])
-    return { ...current, retry:() => refresh(true) }
+    return { ...current, retry }
   }
 }
 

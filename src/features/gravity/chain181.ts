@@ -45,6 +45,7 @@ export function casts181(input:unknown,k:Window181,lo:number,hi:number){
 type Anchor=Pick<Reading181,'votes'|'bars'|'como'|'at'|'start'|'end'|'id'>
 function empty(k:Window181):Anchor{return {...k,at:k.start,votes:0,como:0,bars:Array.from({length:Math.ceil((k.end-k.start)/slotMs)},()=>({n:0,c:0}))}}
 export function extend181(anchor:Anchor,events:Cast181[],votes:number){
+ if('clockStart' in anchor)throw Error('Clock-aligned bins cannot anchor a relative series')
  if(!anchor.bars||anchor.como==null||!count181(votes)||votes<anchor.votes||votes-anchor.votes>events.length)throw Error('Missing votes')
  const bars:Slot181[]=anchor.bars.map(x=>({...x}))
  let como=anchor.como
@@ -80,14 +81,14 @@ async function totals(k:Window181,votes:number,at:number,signal:AbortSignal,anch
  }
  throw Error('Snapshot too old')
 }
-export async function poll181(k:Window181,options:Round['choices'],signal:AbortSignal,seed?:Snapshot181,previous?:Reading181,now=Date.now()){
- const {at,block}=await safe181(signal,now)
+export async function poll181(k:Window181,options:Round['choices'],signal:AbortSignal,seed?:Snapshot181,previous?:Reading181,now=Date.now(),head?:{at:number;block:number}){
+ const {at,block}=head??await safe181(signal,now)
  if(at<k.start)throw Error('Safe block predates start')
  const [n,left]=await Promise.all([query(total,k.id,block,signal),at>=k.end?query(remaining,k.id,block,signal):undefined])
  const votes=unit181(n),revealed=left===undefined?0:votes-unit181(left)
  if(!count181(revealed))throw Error('Bad count')
  const response:Reading181={...k,at,block,votes,revealed,complete:false}
- const anchor=[previous,seed].filter((x):x is Reading181|Snapshot181=>!!x&&same181(x,k)&&x.votes<=votes&&x.como!=null&&!!x.bars).sort((a,b)=>b.votes-a.votes)[0]||empty(k)
+ const anchor=[previous,seed].filter((x):x is Reading181|Snapshot181=>!!x&&!('clockStart' in x)&&same181(x,k)&&x.votes<=votes&&x.como!=null&&!!x.bars).sort((a,b)=>b.votes-a.votes)[0]||empty(k)
  if(revealed>0){
   const [a,b]=await Promise.all([query(candidates,k.id,block,signal),query(amounts,k.id,block,signal)])
   const results=result181(a,b,options),visible=results.reduce((acc,x)=>acc+x.amount,0)

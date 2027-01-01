@@ -187,3 +187,8 @@
  .pulse-readings{grid-template-columns:minmax(0,.78fr) minmax(0,1.5fr) minmax(282px,1.08fr)}
  .pulse-readings article:last-child{padding-inline:clamp(14px,1.7vw,26px)}
 }
+
+.pulse203{min-width:0;padding:12px 0 4px;font:400 13px/1.65 var(--sans);color:var(--muted);border-top:1px solid var(--line-strong);overflow-wrap:anywhere}
+.pulse203 summary{cursor:pointer;color:var(--accent);list-style:none;min-height:32px;display:flex;align-items:center}
+.pulse203 p{margin:4px 0 10px}
+.pulse203>div{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;border-top:1px solid var(--line);padding:7px 0;color:var(--ink)}

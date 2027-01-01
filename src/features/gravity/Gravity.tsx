@@ -1,4 +1,5 @@
 import {Source183} from '../../components/Sources183'
+import {Coverage203} from './News203'
 import Live181 from './Live181'
 import {L} from '../os/common'
 import { memberNames, optionsForMembers, recordText } from '../../i18n/records'
@@ -39,12 +40,12 @@ function VoteBars({ poll, compact = false }: { poll:GravityPoll; compact?:boolea
   })}</div>
 }
 
-function GravityDetail({ row, close }: { row:GravityRecord; close:()=>void }) {
+function GravityDetail({ row, close, all, focus, live }: { row:GravityRecord; close:()=>void; all:GravityRecord[];focus:string;live:boolean }) {
   const outcome = gravityResult(row)
   return <Modal label={recordText(row.title)} onClose={close} className="competition-modal">
     <div className="competition-modal-body">
       <p className="mini-meta">{gravityCategories[row.category]} {period(row.start,row.end)}{row.publishedCategory && row.category === 'special' && row.publishedCategory !== 'special-gravity' ? ' COSMO Event Gravity' : ''}</p>
-      <Live181 rows={[row]} detail/>
+      <Live181 rows={[row]} detail all={all} focus={focus} live={live}/>
       {row.topic && <p>{recordText(row.topic)}</p>}
       {row.members.length > 0 && <div className="competition-block"><h3>{t('확인된 참여 멤버')}</h3><MemberLinks members={row.members}/></div>}
       {outcome && <div className="competition-block"><h3>{t('최종 선정')}</h3><p>{recordText(outcome)}</p></div>}
@@ -96,7 +97,7 @@ export default function Gravity({ params, detail }: { params:URLSearchParams; de
   const [order,setOrder] = useState('latest')
   const items = feed.value?.items
   const indexed = useMemo(() => items?.map(row => ({
-    row, index:searchText([row.title,row.topic,gravityResult(row),memberNames(row.members),...row.members,...row.polls.flatMap(poll=>poll.choices.map(choice=>choice.title))].filter(Boolean).join(' ')),
+    row, index:searchText([row.title,row.topic,...row.polls.map(p=>p.id.replace('cosmo-poll-','#')),gravityResult(row),memberNames(row.members),...row.members,...row.polls.flatMap(poll=>poll.choices.map(choice=>choice.title))].filter(Boolean).join(' ')),
   })) ?? [],[items])
   const rows = useMemo(() => {
     const filtered = indexed.filter(({row,index}) => (category === 'all' || row.category === category) &&
@@ -111,7 +112,7 @@ export default function Gravity({ params, detail }: { params:URLSearchParams; de
   const reset = () => { setQ(''); setYear('all'); setMember('all'); setCategory('all') }
   return <section aria-label={t('Gravity 결과 아카이브')} className="competition">
     <SectionTitle tag="COSMO VOTING RECORDS" title="Gravity"/>
-    {!selected&&<Live181 rows={rows} includeNew={category==='all'&&year==='all'&&member==='all'&&!q.trim()}/>}
+    {!selected&&<Live181 rows={rows} all={items||[]} focus={member} live={feed.status==='live'} retry={feed.retry} includeNew={category==='all'&&year==='all'&&member==='all'&&!q.trim()}/>}
     <Tabs label={t('Gravity 유형')} value={category} onChange={setCategory} choices={filters}/>
     <div className="filters competition-filters">
       <TextSearch label={t('Gravity 검색')} value={q} onChange={setQ} placeholder={t('투표 주제, 후보 또는 결과')}/>
@@ -121,13 +122,15 @@ export default function Gravity({ params, detail }: { params:URLSearchParams; de
     </div>
     {!items ? <CompetitionLoading failed={feed.status==='unavailable'} retry={feed.retry}/> : <>
       <FeedNote fallback={feed.status==='fallback'}/>
+      {feed.status==='retained'&&<p className="feed-note">{L('목록 갱신이 지연돼 마지막으로 확인한 기록을 표시해요','Showing the last available list','更新遅延のため前回の一覧を表示中')}</p>}
       <p className="result-count" aria-live="polite">{t('{0}건 · 전체 기록 {1}건',formatted(rows.length),formatted(items.length))}</p>
       {category === 'special' && <p className="feed-note">{t('Special은 방송·캠페인 관련 투표를 묶은 아카이브 분류')}</p>}
       <div className="gravity-cards" ref={page.section}>{page.rows.map(row => <GravityCard key={row.id} row={row} query={filterQuery}/>)}</div>
       {!rows.length && <Empty action={<button className="button outline" type="button" onClick={reset}>{t('필터 초기화')}</button>}>{t('조건에 맞는 Gravity 기록이 없어요')}</Empty>}
       <Pagination page={page.page} size={page.size} total={rows.length} change={page.move}/>
+      <Coverage203 all={items}/>
     </>}
-    {selected && <GravityDetail key={selected.id} row={selected} close={close}/>}
+    {selected && <GravityDetail key={selected.id} all={items||[]} focus={member} live={feed.status==='live'} row={selected} close={close}/>}
     {detail && items && !selected && <Empty action={<a href={href('archive','gravity')} className="text-link">{t('Gravity 목록')}</a>}>{t('요청한 투표 기록을 찾을 수 없어요')}</Empty>}
   </section>
 }

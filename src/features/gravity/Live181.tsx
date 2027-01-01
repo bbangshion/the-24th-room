@@ -13,6 +13,7 @@ import {gravityAddress} from '../live/base181'
 import {Compare182,useDirect182} from './Compare182'
 import type {BaseReading,Direct182} from './direct182'
 import './gravity181.css'
+import {News203} from './News203'
 
 type Option={row?:GravityRecord;poll:GravityPoll;k:Window181;direct?:Direct182}
 type Display={tick?:Reading181;last?:Reading181;seed?:Snapshot181;busy?:boolean;failed?:boolean;offline?:boolean}
@@ -126,7 +127,8 @@ function Panel({option,detail,now,items}:{option:Option;detail:boolean;now:numbe
  const status=!started?L('예정','Upcoming','予定'):done?L('개표 완료','Fully counted','開票完了'):!closed?L('투표 중','Voting','投票中'):tick?.revealed?L('개표 중','Counting','開票中'):L('개표 대기','Awaiting results','開票待ち')
  const remaining=Math.max(0,Math.ceil(((started?k.end:k.start)-now)/minute))
  const until=remaining>=60?Math.floor(remaining/60)+'h '+(remaining%60)+'m':remaining+'m'
- const plot=latest?.bars?latest:seed
+ // Only elapsed-time bins belong on this plot. A wall-clock series still supplies totals.
+ const plot=tick?.bars?tick:seed?.clockStart===undefined?seed:undefined
  return <div className="read181">
   <div className="line181"><span className="tag181">GRAVITY <span>{status}</span></span>
    {started&&<button className="retry181" onClick={retry} disabled={!!s.busy||!!s.offline}>{s.busy?L('확인 중','Checking','確認中'):L('다시 확인','Refresh','再確認')} ↻</button>}
@@ -163,7 +165,7 @@ function Panel({option,detail,now,items}:{option:Option;detail:boolean;now:numbe
  </div>
 }
 
-export default function Live181({rows,detail=false,includeNew=false}:{rows:GravityRecord[];detail?:boolean;includeNew?:boolean}){
+export default function Live181({rows,detail=false,includeNew=false,all=rows,retry,focus='',live=false}:{rows:GravityRecord[];detail?:boolean;includeNew?:boolean;all?:GravityRecord[];retry?:()=>void;focus?:string;live?:boolean}){
  const direct=useDirect182()
  const [choice,pick]=useState(0),[now,clock]=useState(Date.now)
  useEffect(()=>{
@@ -190,11 +192,12 @@ export default function Live181({rows,detail=false,includeNew=false}:{rows:Gravi
  },[rows,direct,includeNew])
  const options=available.filter(({k})=>(detail||k.end>=now-9*day)&&k.start<now+2*day)
  const current=options.find(o=>o.k.id===choice)||options.find(o=>o.k.start<=now&&o.k.end>now)||options[0]
- if(!current)return null
- return <section className="gravity181" aria-label={L('Gravity 투표 현황','Gravity voting','Gravity 投票状況')}>
+ const news=<News203 all={all} rows={rows} detail={detail} now={now} focus={focus} live={live} retry={retry} direct={direct.flatMap(r=>r.reading?[r.reading]:[])}/>
+ if(!current)return news
+ return <>{news}<section className="gravity181" aria-label={L('Gravity 투표 현황','Gravity voting','Gravity 投票状況')}>
   {options.length>1&&<select value={current.k.id} onChange={e=>pick(Number(e.target.value))} aria-label={L('집계 회차','Poll round','集計対象')}>
-   {options.map(({k,poll})=><option key={k.id} value={k.id}>#{k.id}　{recordText(poll.title)}</option>)}
+   {options.map(({k,poll})=><option key={k.id} value={k.id}>#{k.id}　{recordText(poll.title).replace(/^20[0-9]{2} tripleS Awards\s+/i,'')}</option>)}
   </select>}
   <Panel key={current.direct?-current.k.id:current.k.id} option={current} detail={detail} now={now} items={direct}/>
- </section>
+ </section></>
 }

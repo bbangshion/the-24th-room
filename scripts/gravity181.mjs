@@ -24,11 +24,14 @@ if(process.argv.includes('--probe')){
   const r=await fetch('https://apollo.cafe/gravity',{...opts(),headers:{Accept:'text/html'}})
   if(!r.ok||Number(r.headers.get('content-length'))>3000000)throw Error()
   const text=(await r.text()).slice(0,3000000)
-  const high=Math.max(0,...existing.items.map(x=>Number(/^cosmo-(\d+)$/.exec(x.id)?.[1])||0))
-  newer=[...text.matchAll(/href=["']\/gravity\/triples\/(\d{1,8})(?=[?"'\/])/ig)].some(m=>Number(m[1])>high)
+  const known=new Set(existing.items.map(x=>x.id))
+  newer=[...text.matchAll(/href=["']\/gravity\/triples\/(\d{1,8})(?=[?"'\/])/ig)].some(m=>!known.has('cosmo-'+Number(m[1])))
  }catch{console.log('Calendar unavailable, keeping the last published schedule')}
  const pending=existing.items.some(row=>!row.result&&row.polls.some(p=>p.tallyBlock&&now>=Date.parse(p.end)&&now-Date.parse(p.end)<36*hour))
- await output('needed',newer||pending||needs(existing))
+ // A correction to an existing round may leave both the highest ID and vote totals unchanged.
+ // Probe runs before npm ci. No scraper dependencies may be loaded in this branch.
+ const active=existing.items.some(row=>row.polls.some(p=>Date.parse(p.start)<=now+hour&&Date.parse(p.end)>=now-hour))
+ await output('needed',newer||active||pending||needs(existing))
  process.exit(0)
 }
 let index=existing,changed=false

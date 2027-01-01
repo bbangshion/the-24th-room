@@ -3,7 +3,8 @@ import { pulseLimit, pulsePath, validPulse, type PulseSnapshot } from '../../dat
 import { supabaseOrigin } from '../../data/archiveLive'
 import { mergeCharts, pulseJson } from '../../data/pulseSources'
 
-const idle = {subscribe:()=>()=>{}, get:()=>null, refresh:()=>{}}
+const never203={at:0,success:0,failed:false}
+const idle = {health:()=>never203,subscribe:()=>()=>{}, get:()=>null, refresh:()=>{}}
 const events = ['pagehide','pageshow','offline','online','focus']
 const feeds = new Map<string,ReturnType<typeof createPulse>>()
 
@@ -14,6 +15,7 @@ function createPulse(origin:string) {
   const url=new URL(supabase?'/functions/v1/archive-pulse':pulsePath,origin)
   const listeners=new Set<()=>void>()
   const offset=8000+Math.floor(Math.random()*2000)
+  let health=never203
   let data:PulseSnapshot|null=null, task:AbortController|undefined
   let timer=0, last=0, errors=0
   function pause(){
@@ -50,13 +52,14 @@ function createPulse(origin:string) {
       const objekt=data?.objekt&&(!next||next.chain===data.objekt.chain&&data.objekt.through>next.through)?data.objekt:next
       const charts=mergeCharts(data?.charts??null,(raw.charts?.charts??[]).filter(c=>Date.parse(c.checkedAt)<=now+300000))
       const result={schema:1 as const,videos,charts,objekt}
+      health={at:now,success:now,failed:false}
       errors=0
       last=now
       if(JSON.stringify(result)!==JSON.stringify(data)){
         data=result
-        listeners.forEach(fn=>fn())
       }
-    }catch{if(task===ctrl)errors=Math.min(4,errors+1)}
+      listeners.forEach(fn=>fn())
+    }catch{if(task===ctrl){errors=Math.min(4,errors+1);health={at:Date.now(),success:health.success,failed:true};listeners.forEach(fn=>fn())}}
     finally{
       window.clearTimeout(guard)
       if(task===ctrl){task=undefined;schedule()}
@@ -84,7 +87,7 @@ function createPulse(origin:string) {
       }
     }
   }
-  return {subscribe,get:()=>data,refresh:()=>void poll(),active:()=>listeners.size>0}
+  return {subscribe,health:()=>health,get:()=>data,refresh:()=>void poll(),active:()=>listeners.size>0}
 }
 
 function feed188(origin:string|undefined){
@@ -102,3 +105,8 @@ export function useArchivePulse(origin:string|undefined) {
   return useSyncExternalStore(store.subscribe,store.get)
 }
 export const recheckPulse=(origin:string|undefined)=>feed188(origin).refresh()
+
+export function usePulseHealth203(origin:string|undefined){
+  const store=feed188(origin)
+  return useSyncExternalStore(store.subscribe,store.health)
+}
