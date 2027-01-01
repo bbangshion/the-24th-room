@@ -1,4 +1,4 @@
-name: THE 24TH PLATFORM 20.1 - MV Sync
+name: THE 24TH PLATFORM 20.2 - MV Artwork
 
 on:
   push:
@@ -57,7 +57,7 @@ jobs:
         with:
           ref: ${{ github.event.repository.default_branch }}
 
-      - name: Apply verified 20.1 sources once
+      - name: Apply verified 20.2 sources once
         id: patch
         shell: bash
         run: |
@@ -248,11 +248,53 @@ jobs:
               if staged!=allowed or not installed():
                   stop('20.1 적용 파일 확인에 실패했어요')
               changed=len(staged)
+          # 20.2 changes artwork only. Keep release IDs, playback IDs and the timing tables.
+          art_files = {
+              'src/components/Statistics.tsx': 'albumArtwork(release.id)',
+              'src/data/albumArtwork.ts': 'export function filmArtwork(',
+              'src/features/haus/collection.ts': 'albumArtwork(id)',
+              'src/features/media/MusicVideos.tsx': 'asset(filmArtwork(film))',
+              'tests/albumArtwork202.test.mjs': 'WAV_VERIFY_MV_BUILD',
+              'tests/browser/albumArtwork202.spec.ts': '20.2 MV and Live Parts',
+              'tests/data/albumArtwork202.json': '6q8UMVXhXsE'
+          }
+          ep=Path('public/media/albums/love-pop-pt1.webp')
+          single=ep.with_name('baby-flower.webp')
+          for path in [ep,single,*map(Path,art_files)]:
+              if any(p.is_symlink() for p in (path,*path.parents)):
+                  stop('표지 파일 경로를 확인해 주세요 '+str(path))
+          if not ep.is_file() or sha(ep.read_bytes())!='1ffe902bfa19b97747cf42fe96b18909fcd749ca796f41a005b8a7a0f119f6a8':
+              stop('LOVE&POP pt.1 원본 표지를 확인해 주세요')
+          if not single.is_file() or sha(single.read_bytes()) not in ('64c5bfe8fd9a4deb03a2129bcd3c53f631688b975e4be87d5a4e91018871cc9b',sha(ep.read_bytes())):
+              stop('기존 Baby Flower 표지가 바뀌어 덮어쓰지 않았어요')
+          def has_artwork():
+              return all(Path(k).is_file() and v in Path(k).read_text() for k,v in art_files.items())
+          before=set(filter(None,git('diff','--cached','--name-only','-z').decode().split('\0')))
+          if not has_artwork():
+              tag='# WAV202 '
+              packed=base64.b64decode(''.join(line[len(tag):] for line in location.read_text().splitlines() if line.startswith(tag)),validate=True)
+              if sha(packed)!='c2e5d00a2fda48c55abac9b2a4751b15d3d7eddd70871d1e7af8b928607d4d65':
+                  stop('20.2 표지 설치 파일이 손상됐어요')
+              artwork=lzma.decompress(packed,format=lzma.FORMAT_XZ,memlimit=64*1024*1024)
+              if {row.split('\t')[-1] for row in git('apply','--numstat','-',data=artwork).decode().splitlines()}!=set(art_files):
+                  stop('20.2 수정 대상이 일치하지 않아요')
+              try:
+                  git('apply','--check','--index','-',data=artwork)
+              except subprocess.CalledProcessError:
+                  stop('20.1 기준 파일과 충돌해 적용을 중단했어요')
+              git('apply','--index','-',data=artwork)
+          if single.read_bytes()!=ep.read_bytes():
+              single.write_bytes(ep.read_bytes())
+              git('add','--',str(single))
+          staged=set(filter(None,git('diff','--cached','--name-only','-z').decode().split('\0')))
+          if not has_artwork() or not installed() or staged-before-set(art_files)-{str(single)} or single.read_bytes()!=ep.read_bytes():
+              stop('20.2 적용 결과를 확인하지 못했어요')
+          changed=len(staged)
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               print('count='+str(changed),file=f)
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
-              print('### THE 24TH PLATFORM 20.1',file=f)
-              print('뮤비 19편의 전환 시각 보정을 포함해 '+str(changed)+'개 파일을 준비했어요' if changed else '이미 20.1 버전이라 기존 변경 사항을 유지했어요',file=f)
+              print('### THE 24TH PLATFORM 20.2',file=f)
+              print('Baby Flower 한국어판과 일본어판 표지를 구분했어요' if changed else '20.2 표지 설정을 유지했어요',file=f)
           PY
 
       - name: Select installation or existing refresh
@@ -413,9 +455,9 @@ jobs:
               if cmp:parts.append('실제 '+cmp[2]+' / 기대 '+cmp[1])
           if not files:parts.append('해당 단계의 첫 오류를 확인해 주세요')
           summary=' | '.join(parts)
-          print('::error title=WAV 20.1::'+summary.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+          print('::error title=WAV 20.2::'+summary.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf8') as out:
-              print('### WAV 20.1 · 검사 중단\n\n'+summary.replace(' | ',' · ')+'\n',file=out)
+              print('### WAV 20.2 검사 중단\n\n'+summary.replace(' | ',' · ')+'\n',file=out)
           PY
             exit "$status"
           fi
@@ -621,6 +663,12 @@ jobs:
           SITE_URL: https://${{ steps.pages.outputs.host }}${{ steps.pages.outputs.base_path }}/
         run: npm run build
 
+      - name: Check all 20 MV covers in the built site
+        if: steps.build_plan.outputs.publish == 'true'
+        env:
+          WAV_VERIFY_MV_BUILD: 'true'
+        run: node --test tests/albumArtwork202.test.mjs
+
       - name: Check shell size and deferred engines
         if: steps.build_plan.outputs.publish == 'true'
         run: |
@@ -811,7 +859,7 @@ jobs:
             exit 1
           fi
           if ! git diff --cached --quiet; then
-            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'WAV 20.1 MV Sync'
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'WAV 20.2 MV Artwork'
             test "$(git rev-parse 'HEAD^{tree}')" = "$EXPECTED_TREE"
             git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
           fi
@@ -2186,3 +2234,39 @@ jobs:
 # WAV201 FL9NMD5wifMgpMFv8R5wLLcr9HK1eNWDEUAkmW0PeFtT2MJEd+g+OiubpNoqUrGcNhwM3aBlsFbaXrDRSABoy/Qbin1Gd6A7/XpZtSYd0Ewd/KmrrFb0yr/rflHw+ws/RbwQloPgyCe8gDkH3Kf7TqgwDRASIoCmx/jZp4iBQfLjvPhK23PTHmqUM740rhaV5jTP0Y0YRTdDOCPaoVT3wEnYqKe+1crZ
 # WAV201 GmmIcfUAlQIqPTiKvGz0VbM95LEeU/DrzCZE1bU6uTvroubm8+9alrTfQkl2zaNVdKUzQs0/3EGcyycjVlYU69MYCJjhi99xnP4ThcJxpBUIy8AToqEdOC/rSzmtTi26yL0qwskZ9FWlNlpYunwWEVuLqQEf/+vynI/ViT17/q+GLVJo+t2PnPTghBxMgiLIzE6dqpnBqbGfuvnxtHJ7PrOIAAARSVYh
 # WAV201 nmeMxQAB7/4M46KbAgAAAPGQah8UFzswAwAAAAAEWVo=
+
+# WAV 20.2 artwork paths and verification tests for the 20.1 source tree
+# WAV202 /Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj4DQsFF9dADIaSQnC/BF9UN4KT0fZJMXh0M7tpro7fe7kIDtpJBQFRLm7W0dMzWR6a+2ZluCb2oAxw/2u/Vpn2lfU2QIXh7rHTDXbe+yPZiPDAj1oGzyFv+jD46LJGj/bsxjGg0fQHyjn1tQkQzQCWJ3EIKWoOif/sVsC0u5yb8uvmqp/
+# WAV202 nAaA93vUVwNQPjWOMlxTSjExDYMgUnpM4TBu5fKbpa0a4KRzzKso4txNNWzEfFkZ/cBzMvc1UgSGJs08x2EtviMe2A6Yy5jQ233eMvl84H8arjsH8UfKjmLMDFKcbVQhTfFFERabRambOMAwW/7TW/5EO6FNPFeKsgOfzdB6lnHlKKKSljHrJvExCWoUKSxje3qIzHHIkhiEr/VB
+# WAV202 y5X/hfYuqAavQN80CliGcx1CdOB6q4RYWpMm83lAXooB4aIt2zxb8rAJv4m8NVmwgqFmd2TkkrdaYWXhuOjORIVEHxScFU3rEnjB4cSwMEv8R/kCylXXbRCj+gEgXWJawR6RcsX9gzoKEfk7vLPEzR41NI31oH7FUqrl0oy2fpkJ3sRPUsZrsl3WEHzfzVm8pXu77pmd7ff2cQQM
+# WAV202 lWNzFANnr4tTKtZzO4AJlVYLYWFyH7IVyHc85PtavZfSS8skKmE6ms6uuT3VLETQTYzFM9Y7+iVepEIvkdxR5yq+OiZ50db4umCglSb3bnHwDdpA4hdju1octyKcwsQcrMAtL3XL6jouw94H1nCo72J69mpX6+TS8LHLToLSA6dD3GxcEixyn2N5FvFAZu5onaVssrNlgZ18a/pi
+# WAV202 PVU88tm3mAby8+f/lFqKWNSnOTFs4J2Px5+gspXEjPo41JY3tzmd4442PPz8XGRV8wnGEA/4Lk8lBDqrX9ieI6YqRx0WGv+YTvGShdxPd+N2cnao0Le0z30eRW48OnUiateJKdmNMumhTPEuatEQEu6tQ0oWeZc5T3wGJh+RkvVHV0Pdoi8YSYZV1N06a6kK3OZrx8NwerB9em+I
+# WAV202 L1+oe9Hdi+fjnNN+5N7s5gAazkh+BmnLE5I3UwiT/1hOkHffCIMRNCXfgaTip/PDtnj2vQ7yT7Zn8sp2T71z6PS3R/aMbr35Sn3hfniJAsRjtbVnEuDroKC5U07/xKX5mH14pn/dU7og0sfSQnkDlNrXobWGss1PJlibQ5LElAgUjkkZTNg+g9VnKhXRlHb72xAJ5hKv07JWN0G7
+# WAV202 6uQK8MHkSerOliHtrWGObCskgXqihTB8781MRpFK1BKh0OcpIeBlF/WzmBl8FV/vFCHDONjhJjivhdCSEfLNpHbDEJ3NQ/1g6ndsrqWHhDqrvqVzH1hHayJjSL0i+nRARfZ9A4UfAwXRG5NdYpDAVd90pSOX18JrCyiV6sxjioFXqJNkYycsmUw6MEjGmPGcUPm01cd1+AhMq9od
+# WAV202 Q6f8IqqrKCb54WCx4WeHJSgBgFSUg4elGQhPysJ+sprCAUEhMJuJSX5IanUneBzkNfnLF+6A5afkOxWsi2/OHaJn66tnmkuBnRR6ECsffh/XWrxqCdWgRIpXy+9su5YI8y6PgiG7c3cKGrEsOLTZCH6oOY1LZygoVwWvQyru6mW4OTx1XEAKtmubo+jn6t0qEeZWsJPkPNFcB9UJ
+# WAV202 culnDPJrMPq8N4rMXt/thhCRSCAMTObGMpsGUc45I7iTKvkd62M7rKzWRfR7Mpf1r18n3kBAZWtYFlcLhzPLqChX2mI+zcjwY9X6Io6Ujm9fCkx9vikooeUJ7C4qMQ9+OnaNfd799kM8A9ka2G0dsnZ27d4c+LNIz4P4el2Mk8yqRngoQtnJfv6ykc2BgejV+fKBBCSvum58UJK/
+# WAV202 16mVZJr27PFDVCYytemx759WyC9URr9bZgeXK/5SfTJINTUsQdAM/UfQ8u5eDXsL0ekZvIR6kEWaAwIqy5MHpTQKF7G0216dP2iHJIrWAyaxqm67p8Tdz1OQlH4TvxOE/fdXUSS/6q7bT7y7nY0Nxw47j7Zt+eIF15e8WgJQCS40BSqTBJv3Tp0TF2n3BUgxiyLqSZiuUclVBGY8
+# WAV202 CJOVokj9t4fNj9+obO1EIJ//SwchY209hdctk1If/uO8DdgYFdHAWcuBNuKvxJfR5puEYQ2emDK9einNU5H0deN0vtO3sMaH3zwYP2kzJqa82izl8UnUFkQhHC1hVRGN3ezD06AaHp8J33cVTWGZ8IgQrJeRh6Kj3lgudASl6plQ5YlFCLh4fGeR5JPAibpYK1F1mKNvLiUc4qM1
+# WAV202 mgxwP27xByzzkpFLhQMjCk2oxntUSgbe9Jj3MNOrPiombyJ+QgznZbDP7HZvCr/z0f6zvD+klURQKo0Z1YFfdPNWzP4jTZZJTBX63DufbSmUSckDBfAk3oDJ6qf1CACMEhkurkJq49OOPdDJEztWH5S6Dg4CIs2I+HYgHE/ZJTsxWqvV5+IZv/LdW1B0r5LK7aJpmIoAel3rW5wO
+# WAV202 rBtnoSFYE1iN+B+uxmQoKL24mP7BejC14dgPh6qSuHF8+QgKDxtXnkmXsY4jfJzwIvprzcv5AUpMweKkUFycSgehIT42EMW3ogNXrf5POceYfmdFNr0UO2Zvh7SpulcpyypeCkoRcbF1B97+cu7eaT8JoaJkGajAF9+o8HgpQImf0CEqt6DSwDH9UbrX2aoTxVwrWRacP7D8oSRl
+# WAV202 vJT9S/PtdN/TL3u36J5VD+lD+Ed58mMk+cC0TAc4/+Z6FaxfG6/+yHdkio4RVLxhSt392FerAkYrElMs6rmW+BY+VUYssvTrM2vhAgJfjZrU2MAHuKyVlQ2a4NpXl9ifnrzR1fBbe7X/UfDnFnE4oPxRkKe2Tclf5U8YvxIQ5Qfld2wM/QjDhsDhb6prwVaiN5jEAVDp1Hnuov8R
+# WAV202 ZF1+ZAP0oIR/NKbmtv5f5toc8Z6lEG1ChYOKKuNe2y9RkjDSkbI+XhhrvD11s0F4bwyMf09DMveC7BsFppSyP68ap2lkHWkt1x6lQQpQx5pm0we5MsAAwsTXN/YBylBkVDpXp5U/QTd7soi3VCmEYwpotaXkcx7tYTsS8C+UIaX2yLpF299/S8nbMYa6tjPLPZ3mMd5kxbGTFCiL
+# WAV202 X1ZqEpCd7zuvJixsut1NImVxzYQTI/FeBa1v1w74abBm8wJtYsiWK3al5sHSQ8zJ9PkosVcQpPDAlX/eWyzCNhcvmYt3qnTSQEriM8b6TRW3/KJUHw35AMrYXzhX5i99P1hqRQXa0N7/C6YlxcNNPVYZcOgHnzrsAmZaX0Ft8SMEp68PvRbkkEpt2epGwFRzbTBJkilOOpoHMEeh
+# WAV202 LHQn9mDASlu9YkNmecany3/eyRy5zXJ+QE7X/LW7+e8teI4uUJIhZAcgbX9tVfeVYmBg5OEVLXVt5AVeuoQvQ0NpfDR0AXBhbkj+IUdxpjO43peVmj+wHQBuxBdHhEuxpN2UHiipDebQ2knvpenFr5zq9DkLPUA6GMeLKiAKfl+LwBLeF9Gpahob/N9Rqhnqg1VFhe+XjOggwNUP
+# WAV202 yLO5YmgKHWlKi7PuZE2bYHXPamZU1zg5ulL/nsTRn7vXHTAPw+UuNB+GDoEqpv78WEP4Loj3mz7FmzG0uT6YX4XOzt+Bvn5SaxNtXT8rw7Fdg9I2LqKM3t+Jj6MgyOAfL6KTHYf2P35fWquiUn+ji1Hn32gOc7umpbmxusBlgXtbDGHHtCqliSMWwdp63BVbCsG/I4Y3oTaWBrko
+# WAV202 7dJQMA7fXYFujTk25kJhpM4V6AuPzW9iBLQB2JjZ6Cp+h+f6+nz3YADgNEWd8PU5IpOllly5L5gPYUMb9taOEibH8PpjFfLImObgvd6XGt0NOI26ZJ+O/PtssX+mZVmV09qDej+6q7BBONHvKsJ7WBPvl42A6aD0o+uTUbIaXW+yQMtMB6WR3Q1qUaUX61ZwYo4mrGJXIHLT5eeV
+# WAV202 T4bwx58q8+aJAakyyRnbZxL9GAabyBDQ81Oyhcpo0cj7n7qtVKC5PIOUs11/kcZPJeBk405Hx+4azTjK0r39SELlIcXmhS7Qk1ILGCc5tbS4qCzE4wY57uFv0f2VwP9PkxYS8q628AzmlCcSacdpWa+bPg1LkcUr/D9MmtbJRy2reWTLg/fL1OwiXf60xJrJZg3NuEhgsL8Hmu0Z
+# WAV202 +F3Q7J21d5Zr4omd2M89z6XmhIf/hU7qTFtf9XHr8gTPA/1MEkUpBYlZSuqoaWru9OWdqmxYwoEoQMQW01DmDmB4SU7z31Gv0JXXr9BTOYWBZs/y6yC4BbbIT1/xB4bthj9Nnx89TORulALeWWI0jXkI8XUpfaZu4JhPA5zLIfqQAwaLsu8TwSQs8EI57H9eFR6Kyf1YkzUuRIxg
+# WAV202 ZLJxBEsGssP9+E9+M+rLbK79fJeY8twh0PSswzdaPFSw9osDVFK8f5JhNsbE746RW1VWNWrKfBf9n/4TseVmqs2YTdJVgb0WMM4ZL6iHA7JciQnmK5OVbbuZqdbUBryfOokEFHePbCMlxxnWKghwzQV0onchj4mEfKmgMbf7mqtj+WwUuu1njMlPOh53JUeYXgzDHjdGPeLHwAA4
+# WAV202 fowDzxygqhKmnyeRzJC8kY+EBQPwLeJvmd0jvKop63MDXJ0fU214oKtRONQM3E1Tjhg5NoycsLygpU2apYA8zIRb/yv6J/fiZFcgwfwwpZtMUgbZwor+n6JJslPnITkbvbp3CtJCTT5WnbrH8FEBZtGs8iPG3Dt9y2q3oT1eB10P+bFap+eTQrD6Kris+VlJ/biUzJa88PnGK8Zl
+# WAV202 KmwgJ6p/abEnmgnHIQPMJ7QYAKWPeNJdd7i46cSnttDuENJV1YBSkDlx3vtbGectUncRnFzTLRPJeyvu/yI2D+J5RjBjfygRsJ/uj+vefhOMiuX+UVoL8uVt1Ur6eBEfGd1mPNDPelod/1IFIMKbQtN9JPlirYS0y6tP9F0UgM1FUGur1RaiL7eov2DaIeNY38ojg+qzt/Q7n/BK
+# WAV202 xUBaOwyP+RJzOIoMdWTypSbjnaZdop5Des2wxSdLHF2woWqJZA3YrH+jVvS1wKE2sUwD4ynQLkXUawAQO6qTU+GHTvndhKnFuKGGkg9xneq3YqVqxrBfo/Fq1IBIjre4jEXDgq0Gfxu9kJtPxQ187BAgk7ucnB5GSmgs3f0bJmTCH7n8Y/8lE1MUzjgvDJzQ+i0lYCD14/Im7yJg
+# WAV202 9590b82nuYddQZiFrVnQDEkht2/5GYb/DWv49YuYU4+HEsk8+C0/ti5wLi7NysyACHupBmzqah6ZBqfweUMHBVA4UXobCGij/4WSnindC2vqc+2JLIJRfYFDaEndEfgfFYQkVxEQIHEZvSABv8JRJwtsDEw0Is6rOVCwdWWEnLuq8/02Zy0uAtqVDnZteOWDTLJUbOybpUt/krtA
+# WAV202 AN9zvFsQn8p9e/rELWG4kphIWVJ8zo/4w2U2YXVvW84rwPm73Izih4Yo6//tg4VVdnrGAzMnHmb72drxBjTILxjTp8Hl3UWqVmx6vqmaJd0SG5ylbrd/x0BvkfEkzGurnbHCYV90wZ7XHWT1R+UTpXc/uONC2O9tN8DZrsWLmLhSXEe+8L7TaWgdJN2J730Xhk0d9OYs97EBBI6h
+# WAV202 SRkiB7DXra7NcstaLhMlzDNM0OiXG8SOiaPK5wLzKfAyCsxzo3J3Gm9KgeGiU+4tB45Ivd/thgd5dT4LzCdu2/Q5PYpr2LS/FxFOvq9fkLMZf7FlCOt9DJv/p+k7oJjcsRoHql36OFCA6Ki/ViKkDo2VbH03eE5jGBvczu6DcqFkM7asj1uqtemmKZwBtp95izVA75mAytSThVtN
+# WAV202 AxYUF1iGCVZM5wtdyOSLLdAdoOqjB4j+QuAGMsxuPcwxS0tvGG3Qmp5WJB4noBQgcWou8qAGX/9ttMOE0iTtXlAQAaICytpStXE58NlQMxpFpwPhmyysNuJALzevIUbtisixZGnYA4sBhye11AdNduJvTWp+cy8ER7nJgcTWpbucXzwl6Spe5vUavawYVh+P94cA7ZrPUBm11KFb
+# WAV202 iKyP1Hs9+Eo6QAJJWp64FvVX7Au3JWex66w4NqgF3qjY7CwnF+47kJJHue9nMOikyLnpiwwtlvVlpOLMa6fToNwiyuAJqGtARImQfK2DiYyOT6uExRI02JAB3uoyt1a55EkQw8jvl/giLV+NinTZXvH/ROCtPuUOsBiIy/hRkTx4VIt7T52iP5X1yWWBfSCXHgkdxfH2i6w3G6gC
+# WAV202 d8Y1e6F8IxDzIa+OPs+L1lqMEaMan50nGaUjR9vHIrkntvOrSCOcWMTQyDBIm9S5Z8mY7YhjJsk8NP+XZG/71DBSwra1VjAz0HXCYCOPY3SqVHC3C4XY0pJYFC0ia/r6xse3UY9OYK2cVys0207m5Qq0/h+yKoyRhcN7c8iGGin4h7GyALA0gtYHcF7BsJzUEDMDC7Sb8CZ/j7qH
+# WAV202 QTjsNWotcPhjq0oGaxB69dKXT/uFgUe8QvQfrCJU1Pdj+X8yNxxSUi15S/n0oFV0aG8seBFTjW3AAP3KNPU+PtAWmx45pSLc+EqcVyMaJngPCXpbddTtWAO8zmn6pjSH1I69OmUQU8SnparSlNHAP7T88CC9z/mrhzh5iSnjO+9cFh+x5v2nJxqzx20Acnav7feCCLkHISykx4FU
+# WAV202 zNve8jfSwdTO37/bPb7TeutXR8+fSSW33OlWXcM72XxcgCv0+B3tS84431feAdIRNcDg4ziqGpAyGGkBgLdYBcEJoHpIzzrvKStZ1PmH39cqs9ObN8XK3PENZ1CqB530l966UB8XEgTGQtkr81Lu6M7WADgDb24yaw2KXG0HjPPNkMdtX4EcK82+eRIoa1dwxphKsyyFzpcC4Mnr
+# WAV202 ZKTDi/2U+ZrgGSZXt+1hxmle7sp0UtGPddXQw0uMTGE8/UCeEpUZnrJmQ+BDSu20YXTsf4qb5h8C8RIyj2h2Ldo4Z0XjJXElDqJoj6+cgY5KwUtwQVNxMq1Us1BrkEeWGgAAALs2xQxiQKYHAAH7KK1oAACCAnS0scRn+wIAAAAABFla
