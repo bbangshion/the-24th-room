@@ -1,7 +1,7 @@
 import type {GravityRecord,GravityPoll} from '../../data/competitions.ts'
 import type {MemberId} from '../../data/model.ts'
 import {count181,key181,record181,round181,same181,rank181,type Reading181} from './tally181.ts'
-import {gravityAddress,unit181,uint181} from '../live/base181.ts'
+import {gravityAddress,time181,unit181,uint181} from '../live/base181.ts'
 
 // Editorial links require a published statement. A similar title never authorizes a merge.
 export const award203={
@@ -31,40 +31,94 @@ export function awardPolls203(rows:GravityRecord[]){
  return pairs
 }
 export type AwardTotal203={total:number;parts:number[];at?:number;rank?:ReturnType<typeof rank181>}
-export function awardTotal203(rows:GravityRecord[],reads:Reading181[],now:number):AwardTotal203|undefined{
- const polls=awardPolls203(rows)
- if(!polls)return
- const windows=polls.map(p=>round181(p)!)
- const ended=windows.every(w=>now>=w.end)
- const checked=ended&&polls.every(p=>count181(p.tallyBlock)&&p.tallyBlock>0&&count181(p.tallyVotes)&&p.tallyVotes>0&&count181(p.totalComo))
- if(!checked&&windows.some(w=>now<w.start||reads.filter(r=>same181(r,w)).length!==1))return
- const selected=windows.map(w=>reads.find(r=>same181(r,w)))
- const amounts=new Map<MemberId,number>()
- const parts:number[]=[]
- let at:number|undefined
- for(const [i,p]of polls.entries()){
-  const data=selected[i],w=windows[i]
-  if(!checked&&(!data||!data.block||!count181(data.como)||data.at>now+15000||data.at<w.start||data.block!==selected[0]?.block||data.at!==selected[0]?.at))return
-  const total=checked?p.totalComo!:data!.como!
-  if(!checked)at=data!.at
-  parts.push(total)
-  if(!ended||!checked&&(!data?.complete||data.at<w.end||!data.votes||data.revealed!==data.votes))continue
-  const result=data?.results||[]
-  const byKey=new Map(result.map(x=>[key181(x.name),x.amount]))
-  if(!checked&&(result.length!==p.choices.length||byKey.size!==result.length))return
-  let sum=0
-  for(const c of p.choices){
-   const n=checked?c.como:byKey.get(key181(c.chainId!))
-   if(!count181(n)||c.como!=null&&c.como!==n)return
-   const id=c.members[0]
-   amounts.set(id,(amounts.get(id)||0)+n);sum+=n
-  }
-  if(sum!==total||p.totalComo!=null&&p.totalComo!==total)return
+export type Hold204='notStarted'|'missing'|'duplicate'|'window'|'invalid'|'identity'|'sum'|'asOf'|'roster'
+export interface Round204 {
+ id:number
+ listed:Set<MemberId>
+ block?:number
+ at?:number
+ total?:number
+ votes?:number
+ revealed?:number
+ amounts?:Map<MemberId,number>
+ hold?:Hold204
+}
+export interface Check204 {
+ rounds:Round204[]
+ hold?:Hold204
+ record?:AwardTotal203
+}
+function inspect204(p:GravityPoll,reads:Reading181[],archived:boolean,now:number):Round204{
+ const w=round181(p)!
+ const row:Round204={id:w.id,listed:new Set(p.choices.map(c=>c.members[0]))}
+ const fail=(hold:Hold204)=>({...row,hold})
+ if(now<w.start)return fail('notStarted')
+ let result:Reading181['results']
+ if(archived){
+  // Historical final proofs are independent. Never substitute the close time for the reading.
+  row.block=p.tallyBlock!
+  const at=time181(row.block)
+  if(at>=w.end&&at<=now+15000)row.at=at
+  row.total=p.totalComo!
+  row.votes=row.revealed=p.tallyVotes!
+  if(row.total<row.votes)return fail('sum')
+ }else{
+  const entries=reads.filter(r=>r.id===w.id)
+  if(!entries.length)return fail('missing')
+  if(entries.length>1)return fail('duplicate')
+  const r=entries[0]
+  if(!same181(r,w))return fail('window')
+  if(!count181(r.at)||r.at<w.start||r.at>now+15000||!count181(r.block)||r.block===0||
+    !count181(r.votes)||!count181(r.revealed)||r.revealed>r.votes||!count181(r.como)||r.como<r.votes||(!r.votes&&r.como!==0)||
+    (r.at<w.end&&r.revealed!==0)||typeof r.complete!=='boolean'||
+    r.complete&&(!r.votes||r.revealed!==r.votes||r.at<w.end))return fail('invalid')
+  row.at=r.at;row.block=r.block;row.total=r.como;row.votes=r.votes;row.revealed=r.revealed
+  if(now<w.end||!r.complete)return row
+  result=r.results
+  if(!Array.isArray(result)||result.length!==p.choices.length||result.some(x=>!x||typeof x.name!=='string'))return fail('identity')
  }
- const total=parts[0]+parts[1]
- if(!count181(total))return
- const reveal=ended&&(checked||selected.every((r,i)=>r?.complete&&r.at>=windows[i].end&&r.votes>0&&r.revealed===r.votes))
- return {parts,total,at,rank:reveal?rank181([...amounts].map(([name,amount])=>({name,amount}))):undefined}
+ const byKey=new Map(result?.map(x=>[key181(x.name),x.amount]))
+ if(!archived&&byKey.size!==p.choices.length)return fail('identity')
+ const amounts=new Map<MemberId,number>()
+ let sum=0
+ for(const c of p.choices){
+  const key=key181(c.chainId!)
+  if(!archived&&!byKey.has(key))return fail('identity')
+  const n=archived?c.como:byKey.get(key)
+  if(!count181(n)||c.como!=null&&c.como!==n)return fail('sum')
+  amounts.set(c.members[0],n);sum+=n
+ }
+ if(sum!==row.total||p.totalComo!=null&&p.totalComo!==row.total)return fail('sum')
+ row.amounts=amounts
+ return row
+}
+export function audit204(rows:GravityRecord[],reads:Reading181[],now:number):Check204{
+ const polls=awardPolls203(rows)
+ if(!polls||!count181(now))return {rounds:[],hold:'roster'}
+ const archived=polls.every(p=>now>=Date.parse(p.end!)&&count181(p.tallyBlock)&&p.tallyBlock>0&&count181(p.tallyVotes)&&p.tallyVotes>0&&count181(p.totalComo))
+ const rounds=polls.map(p=>inspect204(p,reads,archived,now))
+ const hold=rounds.find(r=>r.hold)?.hold
+ if(hold)return {rounds,hold}
+ if(!archived&&(rounds[0].at!==rounds[1].at||rounds[0].block!==rounds[1].block))return {rounds,hold:'asOf'}
+ const parts=rounds.map(r=>r.total!),total=parts[0]+parts[1]
+ if(!count181(total))return {rounds,hold:'sum'}
+ const amounts=new Map<MemberId,number>()
+ for(const r of rounds)for(const [m,value]of r.amounts??[])amounts.set(m,(amounts.get(m)??0)+value)
+ const rank=rounds.every(r=>r.amounts)?rank181([...amounts].map(([name,amount])=>({name,amount}))):undefined
+ return {rounds,record:{parts,total,at:archived?undefined:rounds[0].at,rank}}
+}
+export function awardTotal203(rows:GravityRecord[],reads:Reading181[],now:number):AwardTotal203|undefined{
+ return audit204(rows,reads,now).record
+}
+export function memberAmount204(r:Round204,id:MemberId){
+ return !r.listed.has(id)?'unlisted':r.amounts?.get(id)??'pending'
+}
+// A new, conflicting observation must not silently fall back to an older valid pair.
+// Never combine individual rounds across two separate requests.
+export function select204(rows:GravityRecord[],saved:Reading181[],fresh:Reading181[],now:number):Check204{
+ const latest=(xs:Reading181[])=>Math.max(0,...xs.filter(x=>x.id===306||x.id===307).map(x=>count181(x.at)?x.at:0))
+ const live=latest(fresh),cached=latest(saved)
+ return audit204(rows,live&&live>=cached?fresh:saved,now)
 }
 
 export type Tag203={title:string;members:MemberId[]}

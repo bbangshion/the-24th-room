@@ -36,9 +36,10 @@ export function seekFilm(props:PlayerProps,ms:number,play=false){
 }
 
 export function useMVClock({player,id,reviewed,desk}:PlayerProps){
-  const [pulse,set]=useState<Pulse199>({time:null,hold:false})
+  const [pulse,set]=useState<{film:string;clock:Pulse199}>(()=>({film:id,clock:{time:null,hold:false}}))
   useEffect(()=>{
     let mounted=true,fresh=false
+    let previous:Pulse199|undefined
     // Registered edits do not wait on a fetch before processing the first packet.
     const known=reviewed?.sheet.duration??duration201(id)
     const ready=known?Promise.resolve(partClock199(id,known,true)):
@@ -47,11 +48,12 @@ export function useMVClock({player,id,reviewed,desk}:PlayerProps){
     const recover=()=>{
       recovery=undefined
       if(!mounted||fresh)return
-      if(!document.hidden)refresh()
+      if(document.hidden)return
+      refresh()
       recovery=window.setTimeout(recover,1800)
     }
     const listen=(e:MessageEvent)=>{
-      if(e.origin!==origin||!e.source||filmFrame({player,id})!==e.source)return
+      if(document.hidden||e.origin!==origin||!e.source||filmFrame({player,id})!==e.source)return
       try{
         const msg=typeof e.data==='string'?JSON.parse(e.data):e.data
         if(!['initialDelivery','infoDelivery','onStateChange'].includes(msg?.event))return
@@ -62,14 +64,23 @@ export function useMVClock({player,id,reviewed,desk}:PlayerProps){
           // Re-request identity even when a midroll ends after the initial retries.
           if(state.hold&&recovery===undefined)recovery=window.setTimeout(recover,650)
           if(fresh&&recovery!==undefined){window.clearTimeout(recovery);recovery=undefined}
-          set(state)
+          if(previous!==state){
+            previous=state
+            set({film:id,clock:state})
+          }
         })
       }catch{/* Other messages don't affect playback. */}
     }
     window.addEventListener('message',listen)
     const refresh=()=>filmFrame({player,id})?.postMessage(JSON.stringify({event:'listening'}),origin)
     const retry=()=>{if(!fresh&&!document.hidden)refresh()}
-    const visible=()=>{if(!document.hidden)refresh()}
+    const visible=()=>{
+      window.clearTimeout(recovery)
+      recovery=undefined
+      if(document.hidden){fresh=false;return}
+      refresh()
+      if(!fresh)recovery=window.setTimeout(recover,1800)
+    }
     const timers=[450,1500,4000,9500,18000,35000,65000].map(t=>window.setTimeout(retry,t))
     document.addEventListener('visibilitychange',visible)
     return ()=>{
@@ -80,5 +91,5 @@ export function useMVClock({player,id,reviewed,desk}:PlayerProps){
       window.removeEventListener('message',listen)
     }
   },[player,id,desk,reviewed])
-  return pulse
+  return pulse.film===id?pulse.clock:{time:null,hold:false}
 }

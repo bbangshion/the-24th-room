@@ -1,6 +1,8 @@
 import {L} from '../os/common'
 import {useRoll} from '../records/roll'
 import BackupDiff from '../records/BackupDiff'
+import {prepare204,scope204,type Scope204} from './backup204'
+import {FileCounts204,ScopeGuide204} from './BackupGuide204'
 import SectionArt from '../../components/SectionArt'
 import "../exhibition/section.css"
 import './section.css'
@@ -53,6 +55,22 @@ const Personal=lazy(()=>import('../issues/Personal'))
 function Backup() {
   const [copy,setDraft]=useState<import('../issues/portable').Draft|null>(null)
   const draft=copy?.data
+  const [busy,wait]=useState(false)
+  const [report,show]=useState<{scope:Scope204;size:number;saved:boolean}|null>(null)
+  async function inspect(save:boolean){
+    if(busy)return
+    wait(true);show(null);setNotice('');setError('')
+    try{
+      const {scope,file}=prepare204(await import('../issues/portable'))
+      if(save){
+        saveFile(`MY-WAV-${today}.json`,file)
+        setNotice('백업 파일을 만들었어요')
+      }
+      show({scope,size:file.size,saved:save})
+    }catch{
+      setError(L('백업을 확인하지 못했어요. 파일 용량과 기기 저장 공간을 확인해 주세요','Could not check this backup. Check file size and device storage.','バックアップを確認できません。ファイルのサイズと空き容量を確認してください'))
+    }finally{wait(false)}
+  }
   async function restore(mode:'merge'|'replace'){
     try{
       if(!copy)return
@@ -65,20 +83,31 @@ function Backup() {
   const [notice,setNotice]=useState('')
   const today=useToday()
   return <section className="backup-section"><SectionTitle tag="LOCAL BACKUP" title={t('개인 기록 백업')}/><p>{t('내 기록을 JSON으로 내려받거나 다른 기기에서 복원할 수 있어요')}</p>
-    <p>{L('이 파일에는 책갈피와 메모, 월간 화보 기록, 공연 순간과 전시 즐겨찾기가 들어가요  개인 사진과 공연 일기는 이 기기에 남아요','Includes shelf notes, personal issues, concert moments and exhibition bookmarks. Private uploads and diary entries stay on this device.','本棚のメモ、月刊誌、ライブの瞬間、展示のお気に入りを含みます　個人写真と日記は端末に残ります')}</p>
-    <p>{L('방 배치와 조명, 방문 도장, 무대 시점, 소장품과 편지도 담겨요','Room settings, stamps, views, keepsakes and letters are included','部屋の設定、スタンプ、視点、グッズや手紙も含まれます')}</p><p>{L('음원과 사진 원본은 이 기기에 남아요','Audio and original photos stay on this device','音源と写真原本は端末に残ります')}</p>
-    <div className="inline-actions"><button type="button" className="button outline" onClick={async()=>{
-      try{const {makeLocalCopy}=await import('../issues/portable')
-      saveFile(`MY-WAV-${today}.json`,new Blob([makeLocalCopy()],{type:'application/json'}));setNotice('백업 파일을 만들었어요');setError('')}
-      catch{setNotice('');setError(L('파일 용량과 저장 공간을 확인해 주세요','Check backup size and free space','空き容量をご確認ください'))}
-    }}><Download aria-hidden size={17}/>{t('JSON 백업')}</button><label className="button outline upload-input"><Upload aria-hidden size={17}/>{t('JSON 가져오기')}<input type="file" accept=".json,application/json" aria-label={t('JSON 가져오기')} onChange={async event=>{
+    <p>{L('개인 사진과 공연 일기는 따로 옮겨 주세요. 편지와 메모가 담긴 JSON은 암호화되지 않아요',
+      'Transfer private photos and concert diaries separately. JSON files can include unencrypted letters and notes.',
+      '個人写真と公演日記は別に移してください。手紙やメモを含むJSONは暗号化されません')}</p>
+    <ScopeGuide204/>
+    <div className="inline-actions">
+      <button type="button" className="button outline" disabled={busy} onClick={()=>void inspect(true)}><Download aria-hidden size={17}/>{t('JSON 백업')}</button>
+      <button type="button" className="button outline" disabled={busy} onClick={()=>void inspect(false)}>
+        {L('백업 범위 확인','Check backup contents','バックアップの範囲を確認')}
+      </button>
+      <label className="button outline upload-input"><Upload aria-hidden size={17}/>{t('JSON 가져오기')}<input type="file" accept=".json,application/json" disabled={busy} aria-label={t('JSON 가져오기')} onChange={async event=>{
       const file=event.target.files?.[0];event.target.value='';if(!file)return
-      setError('');setNotice('')
+      setError('');setNotice('');show(null)
       if(file.size>6_000_000){setError('6MB 이하의 MY WAV 백업 파일을 선택해 주세요');return}
       try{const {readLocalCopy}=await import('../issues/portable');setDraft(readLocalCopy(await file.text()))}catch{setError('MY WAV에서 내보낸 올바른 JSON 파일을 선택해 주세요')}
     }}/></label></div>
     {notice&&<p className="feed-note" role="status">{t(notice)}</p>}{error&&<p className="feed-note" role="alert">{t(error)}</p>}
-    {draft&&<Modal label={t('MY WAV 기록 복원')} onClose={()=>setDraft(null)}><p>{t('최애')+ ' '}{draft.favorites.length}{t('명 · 소장')+ ' '}{Object.keys(draft.owned).length}{t('점 · 관람')+ ' '}{Object.keys(draft.stamps).length}{t('실 · 시청')+ ' '}{Object.keys(draft.watched).length}{t('개')}</p>
+    {busy&&<progress aria-label={L('확인 중','Checking backup','確認中')}/>}
+    {report&&<div className="report204">
+      <strong role="status">{report.saved?L('내보낸 JSON 기준','Exported JSON','書き出したJSONの内容'):L('마지막 미리보기','Latest preview','直近のプレビュー')}　{formatted(report.size)} B</strong>
+      <FileCounts204 scope={report.scope}/>
+    </div>}
+    {draft&&copy&&<Modal label={t('MY WAV 기록 복원')} onClose={()=>setDraft(null)}><p>{t('최애')+ ' '}{draft.favorites.length}{t('명 · 소장')+ ' '}{Object.keys(draft.owned).length}{t('점 · 관람')+ ' '}{Object.keys(draft.stamps).length}{t('실 · 시청')+ ' '}{Object.keys(draft.watched).length}{t('개')}</p>
+      <details className="importScope204"><summary>{L('가져온 파일의 항목별 수량','Contents of selected file','選択したファイルの内訳')}</summary>
+        <FileCounts204 scope={scope204(copy)}/>
+      </details>
       {copy?.extras&&<p>HAUS　{Object.keys(copy.extras.books).length}　/　{L('월간 기록','Months','月別記録')}　{Object.keys(copy.extras.volume.months).length}</p>}<BackupDiff other={draft}/><p>{t('백업으로 교체를 선택하면 이 기기에 있는 기록을 파일의 내용으로 바꿔요')}</p>
       <div className="inline-actions"><button type="button" className="button primary" onClick={()=>void restore('merge')}>{t('현재 기록에 합치기')}</button>
         <button type="button" className="button outline" onClick={()=>void restore('replace')}>{t('백업으로 교체')}</button></div>

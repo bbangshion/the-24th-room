@@ -18,7 +18,7 @@ fs.writeFileSync(output+'mvLengths199.json',JSON.stringify(Object.fromEntries(
   (Array.isArray(lengths199)?lengths199:[]).filter(x=>x&&archiveMVIds.includes(x.id)&&fresh(x)&&fullLength(x.ms))
     .map(x=>[x.id,x.ms])
 )))
-const reviewed200=publicReviews200(read('dist/data/music-videos.json',[]),read(output+'mvLengths199.json',{}))
+const reviewed200=publicReviews200(read('dist/data/music-videos.json',[]),read(output+'mvLengths199.json',{}),'content/mv-reviews',{markRejected:true})
 fs.writeFileSync(output+'mvReviews200.json',JSON.stringify(reviewed200))
 // Count only actual observations in the rolling cache. No observations is not zero coverage.
 const videos14=read('public/data/videos.json',{items:[]}).items

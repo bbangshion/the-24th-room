@@ -32,3 +32,16 @@
 .audit203 a span{color:var(--muted);flex:none}
 @container(max-width:440px){.pair203{gap:6px}.pair203 a{padding:11px 8px}.pair203 b{font-size:14px}.pair203 :is(small,span){font-size:11px}.news203 button{font-size:12px;padding:5px 9px}.line203>span{font-size:12px}.result203{font-size:13px}.result203 strong{min-width:52px}}
 section.gravity181 select{white-space:nowrap;text-wrap:nowrap;overflow:hidden;text-overflow:ellipsis}
+.proof204{border-block:1px solid var(--line-strong);margin:12px 0}
+.proof204 summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:44px;gap:10px;color:var(--accent);font-weight:600}
+.proof204 summary span{font-size:12px;color:var(--muted)}
+.proof204[open] summary{box-shadow:inset 0 -1px var(--accent)}
+.round204{margin-top:10px;padding:10px 0;border-top:1px solid var(--line)}
+.round204 p{font-variant-numeric:tabular-nums;margin:3px 0}
+.round204 a{display:inline-flex;align-items:center;min-height:34px}
+.award203 :is(.result203,.resultHead204){display:grid;grid-template-columns:minmax(0,1.12fr) repeat(2,minmax(0,1fr));gap:5px;text-align:right;font-variant-numeric:tabular-nums}
+.award203 .expanded203:has(.result203 strong) :is(.result203,.resultHead204){grid-template-columns:minmax(0,1.14fr) repeat(3,minmax(0,1fr))}
+.award203 :is(.result203,.resultHead204) b{text-align:left}
+.award203 .result203 strong{min-width:0}
+.resultHead204{color:var(--muted);font-size:13px;padding:6px 0}
+@container(max-width:370px){.award203 :is(.result203,.resultHead204,.result203 span,.resultHead204 span){font-size:12px}}

@@ -9,7 +9,7 @@ import {L,num,read,write} from '../os/common'
 import {gravityAddress,hex181,rpc181,safe181,word181} from '../live/base181'
 import {poll181} from './chain181'
 import {round181,same181,type Reading181} from './tally181'
-import {activeIds203,award203,awardPolls203,awardTotal203,changes203,eventTopic203,quality203,related203,type Event203,type Tag203} from './relation203'
+import {activeIds203,award203,awardPolls203,select204,memberAmount204,type Check204,type Hold204,changes203,eventTopic203,quality203,related203,type Event203,type Tag203} from './relation203'
 import './news203.css'
 
 const url=(id:string)=>href('archive','gravity',{},id)
@@ -62,6 +62,43 @@ export function Updates203({all,selected,now,live}:{all:GravityRecord[];selected
  </details>
 }
 
+function reason204(key:Hold204){
+ return ({
+  roster:L('회차와 후보 명단 또는 일정이 일치하지 않아요','Check the poll IDs, rosters and schedule','投票番号、候補、日程を確認してください'),
+  notStarted:L('두 회차가 모두 시작되어야 해요','Both polls must have opened','両投票の開始を待っています'),
+  missing:L('한쪽 이상의 집계가 없어요','A poll reading is missing','集計が揃っていません'),
+  duplicate:L('같은 회차의 집계가 중복됐어요','Duplicate poll readings','集計が重複しています'),
+  window:L('집계 대상 시간이 다릅니다','Poll window mismatch','対象期間が一致しません'),
+  invalid:L('집계 시각이나 투표 건수를 확인해야 해요','Check the timestamp and vote count','集計時刻または投票数を再確認してください'),
+  identity:L('개표 결과의 후보 ID가 명단과 달라요','Candidate IDs do not match the ballot','開票結果の候補 ID が一致しません'),
+  sum:L('후보별 수치와 총계를 다시 확인해야 해요','Check the candidate amounts and total','候補別の数値と総計を再確認してください'),
+  asOf:L('두 회차의 기준 시각 또는 블록이 달라요','Different timestamps or blocks','集計時刻またはブロックが異なります')
+ })[key]
+}
+
+function Proof204({check}:{check:Check204}){
+ const {rounds,record,hold}=check
+ return <details className="proof204">
+  <summary>{L('합산 검증 내역','Check the totals','合算の確認')}<span>{record?.rank?L('개표 검증','Counts checked','開票確認済み'):record?L('총계만 확인','Totals only','総計のみ'):L('합산 보류','On hold','合算保留')}</span></summary>
+  <p>{L('공지에 따라 #306과 #307을 더해요. 시온은 #307만 반영해요','The notice combines #306 and #307. Only #307 counts for ShiOn.','告知に基づき #306 と #307 を合算します。シオンは #307 のみです')}</p>
+  {rounds.length>0&&<p>{record?.rank&&record.at===undefined?
+   L('마감 후 검증된 회차별 블록을 사용해요','Uses separately verified final blocks','締切後に検証した各投票のブロックを使用します'):
+   L('진행 중에는 같은 시각의 동일 블록만 합산해요','Live totals require the same block and timestamp','進行中は同じ時刻とブロックの集計のみ合算します')}</p>}
+  {rounds.map(r=>{
+   const error=r.hold
+   const verified=!!r.amounts
+   return <div key={r.id} className="round204">
+    <div className="line203"><b>#{r.id}</b><span>{error?reason204(error):verified?L('개표 검증 완료','Count verified','開票確認済み'):L('개표 미확정','Count pending','開票未確定')}</span></div>
+    <p>{r.at?new Date(r.at+32400000).toISOString().slice(0,23).replace('T',' ')+' KST':L('기준 시각 미확인','Time unconfirmed','集計時刻未確認')}</p>
+    {r.block!==undefined&&<a href={'https://basescan.org/block/'+r.block} target="_blank" rel="noreferrer">Base #{r.block}</a>}
+    {!error&&r.total!==undefined&&<p>{num(r.total)} COMO　{L('개표','Revealed','開票')} {num(r.revealed!)} / {num(r.votes!)}</p>}
+    <small>{L('명단','Roster','候補')} {r.listed.size}　{L('개표 ID','Result IDs','開票 ID')} {error==='identity'?L('불일치','Mismatch','不一致'):verified?L('일치','Matched','一致'):L('검증 대기','Pending','確認待ち')}</small>
+   </div>
+  })}
+  {hold&&<p>{L('공식 공지와 각 회차를 확인한 뒤 다시 비교해 주세요','Review the notice and both polls, then compare again','告知と両投票を確認してから再度比較してください')}</p>}
+ </details>
+}
+
 function Relation({all,direct,now,selected,focus}:{all:GravityRecord[];direct:Reading181[];now:number;selected?:GravityRecord;focus:string}){
  const [open,expand]=useState(false),[fresh,set]=useState<Reading181[]>([]),[failed,warn]=useState(false)
  const polls=useMemo(()=>awardPolls203(all),[all])
@@ -96,14 +133,14 @@ function Relation({all,direct,now,selected,focus}:{all:GravityRecord[];direct:Re
   document.addEventListener('visibilitychange',wake);window.addEventListener('online',wake);window.addEventListener('offline',wake);wake()
   return ()=>{active=false;pause();document.removeEventListener('visibilitychange',wake);window.removeEventListener('online',wake);window.removeEventListener('offline',wake)}
  },[open,canRead,times])
- const candidates=[awardTotal203(all,direct,now),awardTotal203(all,fresh,now)].filter(v=>v!=null).sort((a,b)=>(b.at??Infinity)-(a.at??Infinity))
- const record=candidates[0]
+ const check=select204(all,direct,fresh,now)
+ const record=check.record
  const pivot=polls&&polls[1].choices.some(c=>c.members.some(m=>m===focus))?focus:'S20'
  return <div className="award203">
   <div className="head203"><span>2026 AWARDS &nbsp; / &nbsp; DAY 3</span><a href={award203.notice} target="_blank" rel="noreferrer">{L('공식 공지','Notice','お知らせ')}</a></div>
   <h3>{award203.title}</h3>
   <p>{L('시온이 추가된 두 번째 투표까지 합산해 수상자를 정해요','Both polls count toward the award. ShiOn joined the second poll.','シオンが追加された2回目を含め、両投票の合算で決定します')}</p>
-  {!polls?<p>{L('두 회차의 후보 명단을 확인하고 있어요','Checking both rosters','候補を確認中')}</p>:<>
+  {!polls?<><p>{reason204('roster')}</p><Proof204 check={check}/></>:<>
   <div className="pair203">{polls.map((p,i)=>{
    const included=p.choices.some(c=>c.members.some(m=>m===pivot))
    const event=award203.rounds[i].event
@@ -120,12 +157,20 @@ function Relation({all,direct,now,selected,focus}:{all:GravityRecord[];direct:Re
    {record?<><div className="line203"><b>{L('전체 사용량','Combined spend','合計使用量')}</b><strong>{num(record.total)} COMO</strong></div>
     <small>#306　{num(record.parts[0])}　 /　 #307　{num(record.parts[1])}</small>
     <p>{record.at?stamp(record.at)+' KST　'+(failed||now-record.at>180000?L('저장된 집계','Saved totals','保存済み集計'):L('동일 블록','Same block','同一ブロック')):L('검증된 회차별 집계','Verified individual totals','検証済みの各回の集計')}</p>
-   </>:<p>{L('같은 시점의 두 집계가 있어야 합계를 표시해요','Totals require a matching pair of readings','同時点のデータが揃うまで合計は保留します')}</p>}
+   </>:<p role="status">{check.hold&&reason204(check.hold)}</p>}
+   <Proof204 check={check}/>
    <p>{record?.rank?L('두 회차의 합산 득표 순위예요. 수상 발표는 공지를 확인해 주세요','Ranked by combined COMO. Check the announcement for the winner.','合算得票順です。受賞者は告知をご確認ください'):L('두 회차의 개표가 모두 검증된 후에만 합산 순위를 표시해요','Ranks wait for both verified counts','両方の開票を確認後に合算順位を表示します')}</p>
+   <div className="line203 resultHead204"><b>{L('멤버','Member','メンバー')}</b><span>#306</span><span>#307</span>{record?.rank&&<span>{L('합계','Total','合計')}</span>}</div>
    {(record?.rank?.map(r=>r.name)||polls[1].choices.map(c=>c.members[0])).map((id,i)=>{
     const ranked=record?.rank?.[i]
     return <div className="line203 result203" key={id}><b>{ranked&&ranked.rank+'　'}{member(id)}</b>
-     <span>{id==='S20'?'#307':'#306　#307'}</span>{ranked&&<strong>{num(ranked.amount)}</strong>}</div>
+     {check.rounds.map(r=>{
+      const value=isMemberId(id)?memberAmount204(r,id):'pending'
+      const label=value==='unlisted'?L('후보 아님','Not listed','候補外'):value==='pending'?
+        r.hold?L('확인 중','Pending','確認中'):L('미공개','Unrevealed','未公開'):num(value)
+      return <span key={r.id} aria-label={'#'+r.id+' '+label}>{label}</span>
+     })}
+     {ranked&&<strong>{num(ranked.amount)}</strong>}</div>
    })}
   </div>}
   </>}

@@ -12,7 +12,7 @@ export function media(path?: string | null) {
   return mediaPath(path) ? publicUrl(path) ? path : asset(path) : undefined
 }
 
-type Snapshot<K extends Dataset> = { value: Datasets[K]; status: 'fallback' | 'live' | 'retained' }
+type Snapshot<K extends Dataset> = { value: Datasets[K]; status: 'fallback' | 'live' | 'retained'; receivedAt?:number }
 function initial<K extends Dataset>(key: K): Snapshot<K> { return { value: fallback[key], status: 'fallback' } }
 async function download<K extends Dataset>(key: K): Promise<Datasets[K]> {
   const url = asset(`data/${key}.json`)
@@ -53,8 +53,8 @@ function source<K extends Dataset>(key: K) {
     refresh(force = false) {
       if (pending || (!force && Date.now() - lastAttempt < refreshAfter)) return pending
       lastAttempt = Date.now()
-      pending = download(key).then(value => { current = { value, status: 'live' } }).catch(() => {
-        current = { value: current.value, status: current.status === 'live' || current.status === 'retained' ? 'retained' : 'fallback' }
+      pending = download(key).then(value => { current = { value, status: 'live', receivedAt:Date.now() } }).catch(() => {
+        current = { value: current.value, receivedAt:current.receivedAt, status: current.status === 'live' || current.status === 'retained' ? 'retained' : 'fallback' }
       }).finally(() => {
         pending = undefined
         listeners.forEach(listener => listener())

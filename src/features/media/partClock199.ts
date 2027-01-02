@@ -19,7 +19,7 @@ function infoId(source:unknown){
   }catch{return ''}
 }
 type Details={
-  videoData?:{video_id?:string;videoId?:string;isAd?:boolean}
+  videoData?:{video_id?:string;videoId?:string;isAd?:boolean;isPlayingAd?:boolean}
   videoUrl?:string;videoId?:string
   currentTime?:number;duration?:number;playerState?:number
   adPlaying?:boolean;isAd?:boolean;isPlayingAd?:boolean
@@ -47,13 +47,22 @@ export function partClock199(id:string,expected=0,strict=false){
     const reference=known||prev?.duration||0
     // Some embeds expose an ad flag, others only change the video identity
     // or clock. Never assume a flag is available. Reject alternate editions.
-    if(info.adPlaying||info.isAd||info.isPlayingAd||info.videoData?.isAd||
+    if(info.adPlaying||info.isAd||info.isPlayingAd||info.videoData?.isAd||info.videoData?.isPlayingAd||
        ids.some(v=>v!==id)||(ms&&(!fullLength(ms)||(reference&&Math.abs(ms-reference)>(strict?1100:2200)))))return hold()
+    // 20.4: for invalid duration reports, a preroll cannot inherit the
+    // previous length or ID. A bare state change is never identity proof.
+    if(info.duration!==undefined&&!ms&&prev)return hold()
     if(ids.includes(id))identified=true
+    if(current.hold&&!identified)return current
     if(ms)length=ms
     if(typeof next==='number')state=next
     if(state===0){
       if(!prev||current.hold||prev.ended)return current
+      // onStateChange(0) also arrives at advertisement boundaries.
+      // Only close a clock at its tail or with an explicit tail position.
+      const ending=typeof sec==='number'&&Number.isFinite(sec)&&sec>=0
+        ? Math.round(sec*1000) : prev.now
+      if(ending>prev.duration+1250||ending<prev.duration-1600)return hold()
       current={hold:false,time:{now:prev.duration,duration:prev.duration,playing:false,ended:true}}
       return current
     }
@@ -67,8 +76,14 @@ export function partClock199(id:string,expected=0,strict=false){
     }
     // After an interruption require a new match, not merely a play event.
     if(!identified&&(strict||!reference))return current
-    if(!prev&&state===2&&sec===0)return current
+    if(state===2&&sec===0&&(!prev||current.hold))return current
     const now=Math.min(Math.round(sec*1000),length)
+    // Partial anonymous packets normally report only a moving playhead.
+    // Reacquire the film after a backwards reset or a large anonymous jump.
+    // Explicit seeks with a matching ID are absolute, including when paused.
+    if(strict&&prev&&!current.hold&&!ids.includes(id)&&
+        (now<prev.now-650||now>prev.now+6000||prev.ended&&now!==prev.now))return hold()
+    if(prev&&state===2&&next===undefined&&!ids.includes(id)&&now!==prev.now)return current
     if(prev&&!prev.ended&&!current.hold&&prev.now===now&&prev.duration===length&&prev.playing===(state===1))return current
     current={hold:false,time:{now,duration:length,ended:false,playing:state===1}}
     return current

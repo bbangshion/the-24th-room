@@ -5,12 +5,14 @@ import {useWav,toggleItem} from '../../app/wavState'
 import {VideoModal,inHistory} from '../../components/Cards'
 import {asset} from '../../data/DataSyncService'
 import {archiveMVIds} from '../../data/pulseSources'
-import {thumbOf} from '../../data/catalog'
+import {releases,thumbOf} from '../../data/catalog'
 import type {Film196} from '../../data/musicIndex196'
 import {useLocale} from '../../i18n/locale'
 import {L} from '../os/common'
 import {lastMoment} from '../records/resume'
 import {MVCompanion} from './MVCompanion'
+import {duplicateIds204,edition204} from './edition204'
+import {EditionWarning204,useEditionCheck204} from './EditionWarning204'
 import './music196.css'
 
 export const keyOf=(s:string)=>s.normalize('NFKC').toLocaleLowerCase().replace(/[\s’'\-()]/g,'')
@@ -42,6 +44,7 @@ export default function MusicVideos({initial}:{initial:string|null}){
   const wav=useWav(),locale=useLocale()
   const screen=useRef<HTMLDivElement>(null)
   const [list,setList]=useState<Film196[]>()
+  const [blocked,setBlocked]=useState<Set<string>>(()=>new Set())
   const [error,fail]=useState(false),[attempt,retry]=useState(0)
   const [term,search]=useState(''),[savedOnly,filter]=useState(false)
   const [selection,select]=useState<{id:string;at:number}|null>(null)
@@ -58,16 +61,17 @@ export default function MusicVideos({initial}:{initial:string|null}){
     fetch(asset('data/music-videos.json'),{signal:ctrl.signal}).then(r=>{
       if(!r.ok)throw Error('Missing film index')
       return r.json()
-    }).then(data=>{if(!ctrl.signal.aborted)setList(loadList(data))})
+    }).then(data=>{if(!ctrl.signal.aborted){setBlocked(duplicateIds204(data));setList(loadList(data))}})
       .catch(()=>{if(!ctrl.signal.aborted)fail(true)})
     return ()=>ctrl.abort()
   },[attempt])
+  const film=list?.find(x=>x.id===selection?.id)??list?.find(x=>x.id===lastPick)??
+    list?.find(x=>x.id===previous?.id&&previous.sec>=5)??list?.find(x=>x.album==='baby-flower')??list?.[0]
+  const {checking,issue}=useEditionCheck204(film,film&&blocked.has(film.id)?'catalogue':film&&edition204(film,releases).issue)
   if(error)return <div className="mv196-empty" role="alert">
     {L('목록을 불러오지 못했어요','Could not load the list','リストを読み込めませんでした')}
     <button onClick={()=>retry(x=>x+1)}>{L('다시 시도','Retry','再試行')}</button></div>
   if(!list)return <progress aria-label={L('로딩 중','Loading','読み込み中')}/>
-  const film=list.find(x=>x.id===selection?.id)??list.find(x=>x.id===lastPick)??
-    list.find(x=>x.id===previous?.id&&previous.sec>=5)??list.find(x=>x.album==='baby-flower')??list[0]
   if(!film)return <p>{L('등록된 뮤직비디오가 없어요','No music videos available','動画がありません')}</p>
   const active=selection?.id===film.id
   const saved=inHistory(film,wav.saved)
@@ -89,11 +93,12 @@ export default function MusicVideos({initial}:{initial:string|null}){
       <div className="mv196-screen" ref={screen}>
         {active?<VideoModal key={film.id} inline video={film} startAt={selection.at} autoPlay onClose={stop}/>:
           <button className="mv196-open" onClick={()=>play(film.id)} aria-label={headline(film)+' '+L('재생','Play','再生')}>
-            <Poster key={film.id} film={film}/>
+            {!checking&&!issue&&<Poster key={film.id} film={film}/>}
             <strong>{L('재생','Play','再生')}</strong>
           </button>}
       </div>
-      {active&&<MVCompanion id={film.id} player={screen} share/>}
+      {issue&&<EditionWarning204 issue={issue}/>}
+      {active&&!issue&&!checking&&<MVCompanion id={film.id} player={screen} share/>}
       <div className="mv196-info">
         <div>
           <div className="mv196-meta"><span>{film.artist}</span><time dateTime={film.date}>{date}</time></div>
@@ -116,7 +121,8 @@ export default function MusicVideos({initial}:{initial:string|null}){
       <div className="mv196-rows">
         {items.map(f=><button type="button" key={f.id} data-mv={f.id} aria-current={f.id===film.id?'true':undefined}
           onClick={()=>play(f.id)}>
-          <img src={cover(f)} loading="lazy" alt="" width="52" height="52"/>
+          {(f===film?issue:blocked.has(f.id)||edition204(f,releases).issue)?<span className="edition204-missing" aria-hidden/>:
+            <img src={cover(f)} loading="lazy" alt="" width="52" height="52"/>}
           <span><strong>{headline(f)}</strong><small>{f.artist}</small></span>
           {active&&f.id===film.id?<em>{L('선택됨','Selected','選択中')}</em>:<time dateTime={f.date}>{f.date.slice(0,4)}</time>}
         </button>)}

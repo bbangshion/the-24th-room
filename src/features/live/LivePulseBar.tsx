@@ -18,6 +18,7 @@ import { observe } from '../../data/archiveLive'
 import { liveMeasurement } from '../../data/archivePulse'
 import { featuredMusicVideos, mergeCharts } from '../../data/pulseSources'
 import { t, useLocale } from '../../i18n/locale'
+import Timestamps204 from './Timestamps204'
 import AppleMusicChart from './AppleMusicChart'
 import { useArchivePulse, usePulseHealth203 } from './useArchivePulse'
 import { useLiveArchive } from './useLiveArchive'
@@ -26,11 +27,10 @@ export default function LivePulseBar() {
   const cast=useScreenCredits()
   const locale=useLocale()
   const today=useToday()
-  const {value}=useLiveArchive('home')
+  const {value,checked,retained}=useLiveArchive('home')
   const feed=value?.kind==='home'?value:null
   const pulse=useArchivePulse(feed?.pulseBase)
   const health=usePulseHealth203(feed?.pulseBase)
-  const asOf=(v?:string|number)=>v?kstTimestamp(typeof v==='number'?new Date(v).toISOString():v)?.slice(5):lang('확인 대기','Pending','確認待ち')
   const format=(count:number)=>new Intl.NumberFormat(locale).format(count)
   const additions=feed?.data.additions
   const fast=liveMeasurement(pulse?.videos,Date.now())
@@ -87,12 +87,8 @@ export default function LivePulseBar() {
         </a><time dateTime={latestTrack.at}>{kstTimestamp(latestTrack.at)}</time></>:null}
       </article>
     </div>
-    <details className="pulse203">
-      <summary>{lang('자료별 기준 시각','Data timestamps','データの基準時刻')}　{health.failed&&lang('연결 지연','Delayed','更新遅延')}</summary>
-      <p>{lang('최근 확인','Last check','最終確認')}　{asOf(health.at)}　{lang('마지막 응답 성공','Last success','最終成功')}　{asOf(health.success)}</p>
-      <div>MV <span>{asOf(pulse?.videos?.at)}</span></div>
-      <div>Objekt <span>{asOf(pulse?.objekt?.through)}</span></div>
-      {pulse?.charts?.charts?.map(c=><div key={c.region}>Apple Music {c.region.toUpperCase()} <span>{asOf(c.publishedAt)}</span></div>)}
-    </details>
+    <Timestamps204 health={health} feed={{checked,retained}} now={Date.now()} charts={charts}
+      videos={videos.map(video=>({id:video.id,title:homeLabel(recordText(measured.get(video.id)?.title??video.title)),at:measured.get(video.id)?.at}))}
+      primary={pulse?.objekt} backup={feed?.activity}/>
   </section>
 }

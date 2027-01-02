@@ -2,14 +2,16 @@ import {useEffect,useMemo,useRef,useState} from 'react'
 import {Search} from 'lucide-react'
 import {VideoModal} from '../../components/Cards'
 import {asset} from '../../data/DataSyncService'
-import {members} from '../../data/catalog'
+import {members,releases} from '../../data/catalog'
 import {guide201} from './sync201'
 import {useLocale} from '../../i18n/locale'
 import {memberName} from '../../i18n/records'
 import {L,portrait} from '../os/common'
 import {MVCompanion} from './MVCompanion'
 import {keyOf,headline,loadList,cover,Poster} from './MusicVideos'
-import {check200,stage200,type Stage200} from './partCheck200'
+import {duplicateIds204,edition204,type Problem204} from './edition204'
+import {EditionWarning204,held204,useEditionCheck204} from './EditionWarning204'
+import {stage200,type Stage200} from './partCheck200'
 import {creditCounts,distribution} from './mvParts197'
 import './liveParts200.css'
 
@@ -36,17 +38,19 @@ async function data200(signal:AbortSignal){
   }
   const [raw,records,lengths]=await Promise.all([get('data/music-videos.json'),get(reviewPath).catch(()=>null),
     get('data/os/mvLengths199.json').catch(()=>null)])
-  const films=loadList(raw)
+  const films=loadList(raw),duplicates=duplicateIds204(raw)
   if(!films.length)throw Error('Missing catalogue')
   const online=!!records&&typeof records==='object'&&!Array.isArray(records)
   const entries=films.map(f=>{
-    const proof=online?check200(f,records[f.id],lengths?.[f.id]):undefined
-    const stage=stage200(f.id,proof)
-    const order=proof?proof.sheet.spans.map(r=>r[2]):guide201(f.id)?.order??[]
+    const result=edition204(f,releases,online?records[f.id]:undefined,lengths?.[f.id])
+    const issue:Problem204|undefined=duplicates.has(f.id)?'catalogue':result.issue
+    const proof=issue?undefined:result.proof
+    const stage:Stage200=issue?'pending':stage200(f.id,proof)
+    const order=issue?[]:proof?proof.sheet.spans.map(r=>r[2]):guide201(f.id)?.order??[]
     const totals=proof?distribution(proof.cuts,proof.sheet.duration).total:creditCounts(order)
     const ranking=totals.map((n,i)=>({v:n,m:cast[i-1]})).slice(1).filter(x=>x.v).sort((a,b)=>b.v-a.v||a.m.id.localeCompare(b.m.id))
     const text=keyOf([headline(f),f.artist,f.date,f.album,...(f.title.includes('Japanese')?['일본어판','日本語版']:[]),...ranking.flatMap(({m})=>[m.id,m.ko,m.en,m.ja])].join('|'))
-    return {f,proof,stage,ranking,count:order.length,text}
+    return {f,proof,issue,stage,ranking,count:order.length,text}
   })
   return {online,entries}
 }
@@ -75,14 +79,16 @@ function Summary({item}:{item:Row200}){
   </div>
 }
 
-function Listening({item,goToList}:{item:Row200;goToList:()=>void}){
-  const {f,proof,stage}=item
+function Listening({item,goToList,retry,checking,issue}:{item:Row200;goToList:()=>void;retry:()=>void;checking:boolean;issue?:Problem204}){
+  const {f,proof}=item
+  const stage=issue?'pending':item.stage
   const screen=useRef<HTMLDivElement>(null)
   const [playing,play]=useState(false)
-  const act=stage==='reviewed'?L('분석 시작','Start analysis','分析開始'):stage==='preview'?
+  const act=issue?L('뮤비만 보기','Play video only','映像のみ再生'):checking?
+    L('판본 확인 중','Checking edition','版を確認中'):stage==='reviewed'?L('분석 시작','Start analysis','分析開始'):stage==='preview'?
     L('보정본 미리보기','Preview timing','タイミングを確認'):L('영상 보며 기록하기','Mark parts manually','見ながら記録')
   return <article className="mv196-focus p200-focus" data-selected={f.id} data-kind={stage}>
-    <div className="p200-meta"><span>{f.artist}</span><span data-status={stage}>{label(stage)}</span></div>
+    <div className="p200-meta"><span>{f.artist}</span><span data-status={stage}>{issue?held204():label(stage)}</span></div>
     <div className="p200-title"><h2>{headline(f)}</h2>
       <div className="p200-buttons">
       <button type="button" className="p200-jump" onClick={goToList}>{L('곡 목록','Track list','曲一覧')}</button>
@@ -91,17 +97,18 @@ function Listening({item,goToList}:{item:Row200;goToList:()=>void}){
     </div>
     <div className="mv196-screen" ref={screen}>
       {playing?<VideoModal inline autoPlay video={f} onClose={()=>play(false)}/>:
-        <button className="mv196-open" type="button" aria-label={headline(f)+' '+act} onClick={()=>play(true)}>
-          <Poster film={f}/><strong>{act}</strong>
+        <button className="mv196-open" type="button" disabled={checking} aria-label={headline(f)+' '+act} onClick={()=>play(true)}>
+          {!checking&&!issue&&<Poster film={f}/>}<strong>{act}</strong>
         </button>}
     </div>
-    {playing&&<MVCompanion id={f.id} player={screen} desk={f} reviewed={proof}/>}
-    {!playing&&<p className="p200-note">{wording(stage)}</p>}
+    {issue&&<EditionWarning204 issue={issue} retry={playing?undefined:retry}/>}
+    {playing&&!checking&&!issue&&<MVCompanion id={f.id} player={screen} desk={f} reviewed={proof}/>}
+    {!playing&&!checking&&!issue&&<p className="p200-note">{wording(stage)}</p>}
     {stage==='preview'&&f.id==='LfS0-022cq8'&&<p className="p200-note">{L('자료마다 시차가 커서 첫 파트에 맞췄어요',
       'The references drift apart so timing follows the first entry','資料の時差が大きいため最初のパートを基準にしました')}</p>}
     {stage==='preview'&&conflicts.has(f.id)&&<p className="p200-note">{L('도입부의 단체 가창 표기가 자료마다 달라요',
        'Sources differ on group vocals in the intro','冒頭の全員パートの表記が資料ごとに異なります')}</p>}
-    {!playing&&<Summary item={item}/>}
+    {!playing&&!checking&&!issue&&<Summary item={item}/>}
   </article>
 }
 
@@ -126,6 +133,8 @@ function Collection({data,initial,refresh}:{data:Set200;initial:string|null;refr
   const query=keyOf(term).replace(/^s([1-9])$/,'s0$1')
   const items=entries.filter(x=>(filter==='all'||x.stage===filter)&&x.text.includes(query))
   const item=items.find(x=>x.f.id===selected)??items.find(x=>x.proof)??items[0]
+  const {checking,issue}=useEditionCheck204(item?.f,item?.issue)
+  const held=(row:Row200)=>row===item?issue:row.issue
   const choose=(id:string)=>{
     pick(id)
     const el=anchor.current
@@ -146,15 +155,15 @@ function Collection({data,initial,refresh}:{data:Set200;initial:string|null;refr
       {L('검수 기록을 불러오지 못했어요','Review data unavailable','確認データを取得できません')}
       <button onClick={refresh}>{L('다시 시도','Retry','再試行')}</button>
     </div>}
-    {item?<><div className="p200-target" ref={anchor}><Listening key={item.f.id} item={item} goToList={goToList}/></div>
+    {item?<><div className="p200-target" ref={anchor}><Listening key={item.f.id} item={item} goToList={goToList} retry={refresh} checking={checking} issue={issue}/></div>
       <div className="mv196-index" ref={index}>
         <div className="p200-list-head"><h3>{L('곡 목록','Track list','曲一覧')}</h3><span>{items.length}</span></div>
         <div className="mv196-rows">
-        {items.map(row=><button type="button" key={row.f.id} data-part-film={row.f.id} data-quality={row.stage}
+        {items.map(row=><button type="button" key={row.f.id} data-part-film={row.f.id} data-quality={held(row)?'pending':row.stage}
           aria-current={row===item?'true':undefined} onClick={()=>choose(row.f.id)}>
-          <img src={cover(row.f)} loading="lazy" alt="" width="52" height="52"/>
+          {held(row)?<span className="edition204-missing" aria-hidden/>:<img src={cover(row.f)} loading="lazy" alt="" width="52" height="52"/>}
           <span><strong>{headline(row.f)}</strong><small>{row.f.artist}</small></span>
-          <em data-status={row.stage}>{label(row.stage)}</em>
+          <em data-status={held(row)?'pending':row.stage}>{held(row)?held204():label(row.stage)}</em>
         </button>)}
       </div></div></>:
       <div className="mv196-empty p200-empty" role="status"><h2>{none?online?
