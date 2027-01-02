@@ -521,7 +521,8 @@ jobs:
                   require(current(db)['at_ms']>base_start or good>0,'VERIFIED-STALLED')
                   print('::warning::카드 확인이 아직 지연 중입니다. 원시 거래 저장과 확정 집계를 구분해서 확인하세요.',flush=True)
           def main():
-              mode=os.getenv('MODE','auto')
+              # Uploads only inspect the current state. Scheduled runs keep normal collection.
+              mode='audit' if os.getenv('EVENT')=='push' else os.getenv('MODE','auto')
               require(mode in ('auto','repair','audit','pause','resume'),'MODE')
               with dbconnect() as db:
                   db.execute("set statement_timeout='25s'")
@@ -535,7 +536,7 @@ jobs:
                   if mode=='pause':
                       install(db,mode)
                       return
-                  setup=not exists(db) or mode in ('repair','resume') or os.getenv('EVENT')=='push'
+                  setup=not exists(db) or mode in ('repair','resume')
                   if not setup and state(db)['enabled']:
                       setup=not one(db,"select to_regprocedure('wav_base6.ready166(integer)') is not null")
                   if not setup and state(db)['enabled'] and not one(db,"select to_regclass('wav_base6.ref_gate') is not null"):
@@ -797,16 +798,16 @@ jobs:
           }
           __WAV_SOURCE__
           cat >stage.mjs <<'__WAV_SOURCE__'
-          import {readFileSync, writeFileSync} from 'node:fs'
+          import {readFileSync, writeFileSync, lstatSync} from 'node:fs'
           import {createHash} from 'node:crypto'
-          // Reuse the exact deployed-format decoder, counters, history and continuity checks.
-          let raw=readFileSync('supabase/functions/objekt-sync/index.ts','utf8')
-          const sha=()=>createHash('sha256').update(raw).digest('hex')
-          if(sha()==='0e5f6c67f555441cc6a85d5e614ce703544cbdd0fd55057d9aa0fd2e3f614dbd'){
-           raw=raw.replace('      if(when>=until-3800)return','      // Leave enough budget for one slow canonical metadata response.\n      // A timeout must not advance the verified cursor past an unknown token.\n      if(when>=until-13000)return').replace('error||Date.now()>=until-3200','error||Date.now()>=until-12500').replace('Math.min(5000,until-Date.now())','Math.min(12000,until-Date.now())')
+          // Only load the reviewed 18.8 decoder from the checked-out commit.
+          const path='supabase/functions/objekt-sync/index.ts'
+          if (!lstatSync(path).isFile()) throw Error('Expected a regular collector source')
+          const raw=readFileSync(path)
+          if (createHash('sha256').update(raw).digest('hex')!=='6f11f76d7d6afe8fd2ca7985eba4d5ecf264a7c1bbf89b360c51b4874c980fa1') {
+            throw Error('Unexpected collector. Review the decoder before resuming the queue.')
           }
-          if(sha()!=='b9326b99e4e80950b024d79199f91c59456639d622659b94d4926876cd23423d')throw Error('Unexpected collector. Review recovery version.')
-          writeFileSync(new URL('./observer.mts',import.meta.url),raw+'\nexport {validCheckpoint,validCard}\n')
+          writeFileSync(new URL('./observer.mts',import.meta.url),raw.toString('utf8')+'\nexport {validCheckpoint,validCard}\n')
           __WAV_SOURCE__
       - name: Stage collector module 4
         shell: bash
@@ -1683,6 +1684,7 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           node "$RUNNER_TEMP/wav-base/stage.mjs"
           node --check "$RUNNER_TEMP/wav-base/read.mjs"
+          node "$RUNNER_TEMP/wav-base/read.mjs" </dev/null
           python -I -m py_compile "$RUNNER_TEMP/wav-base/db.py" "$RUNNER_TEMP/wav-base/driver.py"
       - name: Verify Base capture, card queue and confirmed publication
         env:
