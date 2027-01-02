@@ -1,37 +1,21 @@
-import { useMemo, useEffect, useRef } from 'react'
+import { useMemo } from 'react'
 import { Feed } from './Feed'
-import { base, link, useGroup } from './library'
+import { base, useGroup } from './library'
+import {L} from '../../i18n/inline183'
+import {useLocale} from '../../i18n/locale'
 import { useActivity } from './activity'
 import { Stage, Radio } from './Cinema'
 import { Chemi, Chapters, Calendar, Journey } from './Explore'
 import { Complete, Replay, Health } from './Personal'
 import './vault.css'
-const tabs = [
-  ['feed', '인스타그램'],
-  ['style', '스타일'],
-  ['stage', '무대 직캠'],
-  ['chemi', '케미 연대기'],
-  ['chapters', '장면 찾기'],
-  ['journey', '멤버의 여정'],
-  ['radio', 'tripleS Radio'],
-  ['calendar', '일정'],
-  ['complete', 'Objekt 도감'],
-  ['replay', 'WAV Replay'],
-  ['health', '기록 점검'],
-] as const
+import {Folio2206, resolveVaultTab, tabLabel} from './Folio2206'
+
 export default function Vault({ query }: { query: URLSearchParams }) {
-  const [tab, label] = tabs.find((t) => t[0] === query.get('tab')) || tabs[0]
-  const nav = useRef<HTMLElement>(null)
-  useEffect(() => {
-    const el = nav.current,
-      active = el?.querySelector<HTMLElement>('a[aria-current]')
-    if (el && active && el.scrollWidth > el.clientWidth) {
-      el.scrollLeft +=
-        active.getBoundingClientRect().left -
-        el.getBoundingClientRect().left -
-        (el.clientWidth - active.clientWidth) / 2
-    }
-  }, [tab])
+  const locale=useLocale()
+  const request=query.get('tab')
+  // Pinning affects future landings, never the current open player or explicit links.
+  const tab=useMemo(()=>resolveVaultTab(request),[request])
+  const label=tabLabel(tab)
   const a = useActivity()
   const check = tab === 'health' && !base
   const withPhotos = check || tab === 'style' || tab === 'chemi'
@@ -61,35 +45,29 @@ export default function Vault({ query }: { query: URLSearchParams }) {
     [ig.value, video.value, photo.value, withIg, withVideos, withPhotos],
   )
   return (
-    <section className="v15" aria-label="WAV+">
-      <nav ref={nav} className="vNav" aria-label="WAV+ 탐색">
-        {tabs.map(([key, name]) => (
-          <a key={key} href={link(key)} aria-current={tab === key ? 'page' : undefined}>
-            {name}
-          </a>
-        ))}
-      </nav>
+    <section className="v15 vStudio2206" aria-label="WAV+" lang={locale}>
+      <Folio2206 tab={tab} ids={a.wav.favorites}/>
       <div className="vHead">
         <h2>{label}</h2>
-        <small>{base ? '아카이브 DB' : '배포본 기록'}</small>
+        <small>{base ? L('아카이브 DB','Archive database','アーカイブDB') : L('배포본 기록','Published archive','公開済みの記録')}</small>
       </div>
       {a.error && (
         <p role="alert">
-          이 기기에서 활동 기록을 저장할 수 없어요 저장 공간과 브라우저 설정을 확인해 주세요
+          {L('이 기기에 활동을 저장할 수 없어요  저장 공간과 브라우저 설정을 확인해 주세요','Check browser settings and free space to save activity on this device','活動を保存できません  空き容量とブラウザの設定を確認してください')}
         </p>
       )}
       <div key={tab}>
         {groups.some((g) => g.error) ? (
           <p role="alert">
-            자료를 가져오지 못했어요{' '}
+            {L('자료를 가져오지 못했어요','Could not load the archive','記録を読み込めませんでした')}{' '}
             <button onClick={() => groups.filter((g) => g.error).forEach((g) => g.reload())}>
-              다시 시도
+              {L('다시 시도','Retry','再試行')}
             </button>
           </p>
         ) : groups.some((g) => g.pending) ? (
           <p role="status">
-            <progress aria-label="자료 불러오는 중" />
-            기록을 펼치고 있어요
+            <progress aria-label={L('자료 불러오는 중','Loading','読み込み中')} />
+            {L('기록을 펼치고 있어요','Loading the archive','記録を読み込んでいます')}
           </p>
         ) : tab === 'replay' ? (
           <Replay a={a} />

@@ -1,0 +1,32 @@
+import {test,expect} from '@playwright/test'
+
+test.beforeEach(async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.addInitScript(()=>localStorage.setItem('24th.opened.4','1'))
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/,r=>r.abort())
+})
+
+test('the programme keeps results closed until requested and tracks the next unseen episode',async({page})=>{
+  await page.goto('/#/media/badge-war?season=s4')
+  const wall=page.locator('.bwFaces')
+  await expect(wall.locator('button')).toHaveCount(23)
+  await expect(wall.locator('[aria-label^="S08 "]')).toHaveCount(0)
+  await wall.locator('[aria-label^="S03 "]').click()
+  const log=page.locator('.bwLog')
+  await expect(log.locator('.bwLogRow')).toHaveCount(4)
+  await expect(log.locator('.bwLogRow').first()).toBeHidden()
+  await log.locator('summary').click()
+  await expect(log.locator('.bwLogRow').first()).toContainText('검거')
+  await expect(page.locator('.badge-season-results[open]')).toHaveCount(0)
+  await page.locator('.badge-episode-actions button').first().click()
+  await expect(page.locator('.bwProgress b')).toHaveText('1 / 4')
+  await expect(page.locator('.bwJump')).toContainText('EP 02')
+  await page.locator('.bwJump').click()
+  await expect(page.locator('#episode-gTnnzlARDZI')).toBeFocused()
+  await page.locator('.badge-episode-actions a').first().click()
+  await expect(page).toHaveURL(/season=extras&episode=qr7DVfzSeJc/)
+  await expect(page.locator('.bwLog')).toHaveCount(0)
+  await expect(page.locator(".bwSpread")).toHaveCount(1)
+  await expect(page.locator('#episode-qr7DVfzSeJc .badge-episode-actions a')).toHaveAttribute('href','#/media/badge-war?season=s4&episode=M2ky7c5kIXo')
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy()
+})

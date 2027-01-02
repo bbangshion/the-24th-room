@@ -4,9 +4,12 @@ import {href, type Section} from './routes'
 import {L} from '../i18n/inline183'
 import {t} from '../i18n/locale'
 import {asset} from '../data/DataSyncService'
+import {changeLayout} from '../features/desktop/viewport2206'
 import './section-index.css'
 
 export default function SectionIndex({section,close,children}:{section:Section;close:()=>void;children:ReactNode}){
+  const pc=document.documentElement.dataset.wavView==='pc'
+  const offer=pc||navigator.maxTouchPoints>0||innerWidth<1280
   const entries:Record<Section,[string,string]>={
     home:[t('홈'), L('오늘의 WAV, 블로그, WAV OS','WAV Today, blog, WAV OS','今日のWAV、ブログ、WAV OS')],
     exhibition:[t('전시'), L('24개의 방과 전시 지도','24 rooms and the exhibition map','24の部屋と展示マップ')],
@@ -34,6 +37,10 @@ export default function SectionIndex({section,close,children}:{section:Section;c
         </a>)}
       </nav>
     </div>
-    <div className="tools206">{children}</div>
+    <div className="tools206">{children}
+      {offer&&<button type="button" className="view2206" onClick={()=>changeLayout(!pc)}>
+        {pc?L('기본 화면','Default view','標準表示'):L('PC 화면','Desktop view','PC表示')}
+      </button>}
+    </div>
   </>
 }

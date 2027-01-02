@@ -237,7 +237,7 @@ export default function Archive({route}:{route:IntranetRoute}) {
   const [heading,caption]=editions[panel]??['The Archive',t('처음 본 무대도, 몇 번씩 돌려본 시그널도 여기 모았어요')]
   const guide=panel==='era'&&route.query.get('view')==='guide'
   useSectionRail210(guide?'guide':panel)
-  return <div className="wrap page archive-page" data-chapter={panel}>{panel!=='2026'&&!guide&&<Heading art={<SectionArt kind="archive"/>} tag="WAV ARCHIVE" title={heading} description={caption}/>}
+  return <div className="wrap page archive-page" data-chapter={panel}>{panel!=='2026'&&panel!=='era'&&<Heading art={<SectionArt kind="archive"/>} tag="WAV ARCHIVE" title={heading} description={caption}/>}
     <nav className="tabs route-tabs" aria-label={t('WAV ARCHIVE 메뉴')}><a href={href('archive','era',{view:'guide'})} aria-current={guide?'page':undefined}>{t('입덕 가이드')}</a>{archiveTabs.map(([id,title])=><a key={id} href={href('archive',id)} aria-current={!guide&&id===panel?'page':undefined}>{t(title)}</a>)}</nav>
     <div className="feature-body" key={panel==='era'?panel:panel+route.query.toString()}>
       {panel==='2026'?<Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><Year195 params={route.query}/></Suspense>:panel==='social'?<Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><Social192 query={route.query}/></Suspense>:panel==='photos'?<Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><Timeline query={route.query}/></Suspense>:panel==='search'?<Search params={route.query}/>:panel==='schedule'?<Schedule initial={route.query.get('date')} activeEvent={route.query.get('event')}/>:panel==='gravity'?<Gravity params={route.query} detail={route.detail}/>:

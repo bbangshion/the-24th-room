@@ -28,7 +28,7 @@ import type { MemberId, Video } from '../../data/model'
 import { recordIndex, searchText, sortedOptions } from '../../data/search'
 import { useGravityFeed } from '../../data/CompetitionFeeds'
 import BroadcastArchive from './BroadcastArchive'
-import BadgeWar from '../badgewar/BadgeWar'
+const BadgeWar=lazy(()=>import('../badgewar/BadgeWar'))
 const Vault=lazy(()=>import("../vault/Vault"))
 const InstagramPosts=lazy(()=>import('../instagram/InstagramPosts'))
 registerCopy({
@@ -166,9 +166,9 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
 export default function Media({route}:{route:IntranetRoute}) {
   const mode=route.part==='record'?'record':tabs.some(([id])=>id===route.part)?route.part!:'all'
   useSectionRail210(mode)
-  return <div className="wrap page media-page screening210" data-programme={mode} data-music={mode==='mv'||mode==='parts'?'true':undefined}>{mode==='same'?null:mode==='parts'?<h1 className="mv196-title" tabIndex={-1}>Live <i>Parts</i></h1>:mode==='mv'?<h1 className="mv196-title" tabIndex={-1}>Music <i>Videos</i></h1>:<Heading art={<SectionArt kind="media"/>} tag="SCREENING ROOM" title="Signal & Media" description={t('오늘은 시그널 한 편 볼까요? 무대랑 직캠도 모아뒀어요')}/>}
+  return <div className="wrap page media-page screening210" data-programme={mode} data-music={mode==='mv'||mode==='parts'?'true':undefined}>{mode==='same'||mode==='badge-war'||mode==='vault'?null:mode==='parts'?<h1 className="mv196-title" tabIndex={-1}>Live <i>Parts</i></h1>:mode==='mv'?<h1 className="mv196-title" tabIndex={-1}>Music <i>Videos</i></h1>:<Heading art={<SectionArt kind="media"/>} tag="SCREENING ROOM" title="Signal & Media" description={t('오늘은 시그널 한 편 볼까요? 무대랑 직캠도 모아뒀어요')}/>}
     <nav className="tabs route-tabs" aria-label={t('미디어 메뉴')}>{tabs.map(([id,label])=><a key={id} aria-current={id===mode||id==='stage'&&mode==='record'?'page':undefined} href={href('media',id)}>{t(label)}</a>)}</nav>
-    <div className="feature-body">{mode==='same'?<Suspense fallback={<progress/>}><Same213 key={route.query.toString()} initial={route.query.get('video')}/></Suspense>:mode==='parts'?<Suspense fallback={<progress/>}><LiveParts key={route.query.toString()} initial={route.query.get('video')}/></Suspense>:mode==='mv'?<Suspense fallback={<progress/>}><MusicVideos key={route.query.toString()} initial={route.query.get('video')}/></Suspense>:mode==='vault'?<Suspense fallback={<progress/>}><Vault query={route.query}/></Suspense>:mode==='record'?<Suspense fallback={<progress/>}><ShowRecord id={route.query.get('event')||''}/></Suspense>:mode==='tv'?<Suspense fallback={<progress/>}><TV key={route.query.toString()} query={route.query}/></Suspense>:mode==='badge-war'?<BadgeWar params={route.query}/>:mode==='instagram'?
+    <div className="feature-body">{mode==='same'?<Suspense fallback={<progress/>}><Same213 key={route.query.toString()} initial={route.query.get('video')}/></Suspense>:mode==='parts'?<Suspense fallback={<progress/>}><LiveParts key={route.query.toString()} initial={route.query.get('video')}/></Suspense>:mode==='mv'?<Suspense fallback={<progress/>}><MusicVideos key={route.query.toString()} initial={route.query.get('video')}/></Suspense>:mode==='vault'?<Suspense fallback={<progress/>}><Vault query={route.query}/></Suspense>:mode==='record'?<Suspense fallback={<progress/>}><ShowRecord id={route.query.get('event')||''}/></Suspense>:mode==='tv'?<Suspense fallback={<progress/>}><TV key={route.query.toString()} query={route.query}/></Suspense>:mode==='badge-war'?<Suspense fallback={<progress/>}><BadgeWar params={route.query}/></Suspense>:mode==='instagram'?
       <Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><InstagramPosts/></Suspense>:
       <MediaIndex key={mode+route.query.toString()} mode={mode} params={route.query}/>}</div>
   </div>

@@ -1,0 +1,33 @@
+import {expect,test} from '@playwright/test'
+
+test('era liner notes lead to real records, reset filters, and resume per album',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.addInitScript(()=>localStorage.setItem('24th.opened.4','1'))
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/,route=>route.abort())
+  await page.goto('/#/archive/era?edition=assemble24')
+  const replay=page.locator('.era-replay')
+  await expect(replay.locator('.era-editions a')).toHaveCount(3)
+  const stops=replay.locator('.era-picks a')
+  await expect(stops).toHaveCount(3)
+  await replay.getByRole('searchbox').fill('no-such-chapter-123')
+  await expect(replay.locator('.era-detail')).toHaveCount(0)
+  await stops.nth(1).click()
+  await expect(replay.locator('#era-chapter-title')).toContainText('뮤직비디오 촬영')
+  await expect(replay.locator('.era-note p')).toContainText('완성된 뮤비')
+  await replay.getByRole('button',{name:'기록 완료',exact:true}).click()
+  await expect(replay.locator('.era-editions a[aria-current] small')).toHaveText('1 / 7')
+  await replay.locator('.era-editions a').last().click()
+  await expect(replay.locator('.era-banner h2')).toHaveText('ANDLESS')
+  await stops.first().click()
+  await expect(replay.locator('#era-chapter-title')).toContainText('DAY 1')
+  await replay.locator('.era-editions a').nth(1).click()
+  await expect(replay.locator('.era-start')).toHaveAttribute('href',/chapter=mv-shoot/)
+  await replay.locator('.era-start').click()
+  await expect(replay.locator('.era-detail button[aria-pressed=true]')).toHaveCount(1)
+  await replay.locator('.era-editions a').first().click()
+  await expect(replay.locator('.era-columns a')).toHaveCount(4)
+  for(const width of [360,1024,1440,1920]){
+    await page.setViewportSize({width,height:900})
+    await expect.poll(()=>replay.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true)
+  }
+})

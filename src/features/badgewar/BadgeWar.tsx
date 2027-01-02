@@ -1,4 +1,5 @@
-import {Source183} from '../../components/Sources183'
+import {Season2206} from './Season2206'
+import {L} from '../../i18n/inline183'
 import {Cast} from '../../components/Cast'
 import {useScreenCredits} from '../../components/useScreenCredits'
 import { memberNames, nameFor, recordText } from '../../i18n/records'
@@ -10,7 +11,7 @@ import { href } from '../../app/routes'
 import { toggleItem, useWav } from '../../app/wavState'
 import { CompetitionLoading, MemberLinks } from '../../components/Competition'
 import { Bars } from '../../components/Statistics'
-import { Empty, External, Eyebrow, FeedNote, SectionTitle, Tabs, TextLink, formatted } from '../../components/ui'
+import { Empty, External, Eyebrow, FeedNote, Tabs } from '../../components/ui'
 import { VideoThumbnail } from '../../components/VideoThumbnail'
 import { memberIndex } from '../../data/catalog'
 import { useBadgeFeed } from '../../data/CompetitionFeeds'
@@ -21,7 +22,7 @@ const clip = (id: string) => `https://www.youtube.com/watch?v=${id}`
 const player = (id: string) => memberIndex.get(id as `S${string}`)
 const rankLabel = (id: string) => `${id} ${nameFor(id as `S${string}`)}`
 
-function Episode({ episode, watched, members }: { episode:BadgeEpisode; members:import('../../data/model').MemberId[]; watched:boolean }) {
+function Episode({ episode, watched, members, pairing }: { pairing?:{label:string;url:string}; episode:BadgeEpisode; members:import('../../data/model').MemberId[]; watched:boolean }) {
   return <article className="badge-episode" id={`episode-${episode.id}`} tabIndex={-1} data-reveal>
     <External href={clip(episode.id)} className="badge-thumbnail">
       <VideoThumbnail id={episode.id} label="BADGE WAR"/>
@@ -42,7 +43,7 @@ function Episode({ episode, watched, members }: { episode:BadgeEpisode; members:
           {step.groups.map(group => <div key={recordText(group.label)}><span>{recordText(group.label)}</span><MemberLinks members={group.members}/></div>)}
         </li>)}</ol> : null}
       </details>}
-      <div className="badge-episode-actions"><button type="button" aria-pressed={watched} aria-label={t('EP {0} 시청 완료',episode.number)} className={`button ${watched ? 'primary' : 'outline'}`}
+      <div className="badge-episode-actions">{pairing&&<a href={pairing.url}>{pairing.label}</a>}<button type="button" aria-pressed={watched} aria-label={t('EP {0} 시청 완료',episode.number)} className={`button ${watched ? 'primary' : 'outline'}`}
         onClick={()=>toggleItem('watched',episode.id)}><Check size={16} aria-hidden/>{watched ? t('시청 완료') : t('시청 체크')}</button></div>
     </div>
   </article>
@@ -85,37 +86,56 @@ export default function BadgeWar({ params }: { params:URLSearchParams }) {
   const feed = useBadgeFeed()
   const seasons = feed.value?.seasons
   const [view,setView] = useState('all')
+  const [ignore,setIgnore] = useState(false)
   const {watched} = useWav()
   const season = seasons?.find(item=>item.id===params.get('season')) || seasons?.[0]
   const activeEpisode=params.get('episode')
+  useEffect(()=>{setIgnore(false);setView('all')},[season?.id,activeEpisode])
+  function jump(id:string){
+    setView('all')
+    requestAnimationFrame(()=>{
+      const node=document.getElementById('episode-'+id)
+      if(!node)return
+      node.focus({preventScroll:true})
+      node.scrollIntoView({block:'start',behavior:'instant'})
+    })
+  }
+  // Pair each episode with the matching unit commentary, never by feed order.
+  const commentary:Record<string,string>={
+    M2ky7c5kIXo:'qr7DVfzSeJc',gTnnzlARDZI:'ktqfjqImdKs',Z78ttVYqg58:'6jCMyCMx9yE','7znp7cWwTNs':'omb-vjG_hf4',
+  }
+  function paired(id:string){
+    const toExtras=season?.id==='s4'
+    if(!toExtras&&season?.id!=='extras')return
+    const destination=toExtras?'extras':'s4'
+    const target=toExtras?commentary[id]:Object.keys(commentary).find(key=>commentary[key]===id)
+    const ep=seasons?.find(s=>s.id===destination)?.episodes.find(x=>x.id===target)
+    if(ep)return {url:href('media','badge-war',{season:destination,episode:ep.id}),
+      label:toExtras?recordText(ep.title):L('시즌 4 본편','Season 4','シーズン4')+' EP '+ep.number}
+  }
   useEffect(()=>{
     if (!activeEpisode || !season) return
     const card=document.getElementById(`episode-${activeEpisode}`)
     card?.scrollIntoView({block:'center',behavior:'instant'})
     card?.focus({preventScroll:true})
   },[activeEpisode,season])
-  const displayed = season?.episodes.filter(item=>item.id===activeEpisode || view==='all' || (view==='watched' ? watched[item.id] : !watched[item.id]))
+  const displayed = season?.episodes.filter(item=>(!ignore&&item.id===activeEpisode) || view==='all' || (view==='watched' ? watched[item.id] : !watched[item.id]))
   return <section aria-label={t('배지전쟁 회차 아카이브')} className="competition badge-war">
-    <SectionTitle tag="BADGE WAR" title={t('배지전쟁')}/>
+    <header className="bwHead">
+      <h1>Badge <em>War</em></h1>
+      <p>{L('처음 보는 WAV라면 첫 회부터, 다시 보는 WAV라면 내 최애의 기록부터',
+        'Start with episode one or follow your favourite member through the games',
+        '初めてなら第1話から、もう一度なら推しの記録から')}</p>
+    </header>
     {!season || !seasons ? <CompetitionLoading failed={feed.status==='unavailable'} retry={feed.retry}/> : <>
       <FeedNote fallback={feed.status==='fallback'}/>
       <div className="tabs route-tabs" role="group" aria-label={t('배지전쟁 시즌')}>{seasons.map(item=>
         <a href={href('media','badge-war',{season:item.id})} key={item.id} aria-current={item.id===season.id ? 'page' : undefined}>{item.number ? t('시즌 {0}',item.number) : recordText(item.title)}</a>)}</div>
-      <div className="badge-season" data-reveal>
-        <div><Eyebrow>{season.number ? `SEASON ${String(season.number).padStart(2,'0')}` : 'SIDE STORIES'}</Eyebrow><h3>{recordText(season.title)}</h3>
-          <p>{recordText(season.theme)}</p>
-          <div className="competition-links">{season.gravity && <TextLink href={href('archive','gravity',undefined,season.gravity)}>{t('연결된 Gravity')}</TextLink>}<Source183 url={season.source} label={recordText(season.title)} group="BADGE WAR"/></div>
-        </div>
-        <dl><div><dt>{t('공개 회차')}</dt><dd>{t('{0}편',season.episodes.length)}</dd></div>
-          {season.members.length > 0 && <div><dt>{t('촬영 참여')}</dt><dd>{t('{0}인',season.members.length)}</dd></div>}
-          {season.place && <div><dt>{t('촬영지')}</dt><dd>{recordText(season.place)}</dd></div>}
-          <div><dt>{t('시청 완료')}</dt><dd>{season.episodes.filter(item=>watched[item.id]).length} / {season.episodes.length}</dd></div></dl>
-      </div>
-      {season.rules.length > 0 && <ul className="badge-rules">{season.rules.map(rule=><li key={rule}>{recordText(rule)}</li>)}</ul>}
-      <div className="badge-filters"><Tabs label={t('배지전쟁 시청 필터')} choices={[[ "all",t('전체 회차') ],[ "unwatched",t('미시청') ],[ "watched",t('시청 완료') ]]} value={view} onChange={setView}/></div>
-      <div className="badge-episodes">{displayed?.map(item=><Episode members={cast[item.id]||[]} key={item.id} episode={item} watched={!!watched[item.id]}/>)}</div>
+      <Season2206 key={season.id} season={season} watched={watched} jump={jump}/>
+      <div className="badge-filters"><Tabs label={t('배지전쟁 시청 필터')} choices={[[ "all",t('전체 회차') ],[ "unwatched",t('미시청') ],[ "watched",t('시청 완료') ]]} value={view} onChange={value=>{setIgnore(true);setView(value)}}/></div>
+      <div className="badge-episodes">{displayed?.map(item=><Episode members={cast[item.id]||[]} key={item.id} episode={item} pairing={paired(item.id)} watched={!!watched[item.id]}/>)}</div>
       {!displayed?.length && <Empty action={<button className="button outline" type="button" onClick={()=>setView('all')}>{t('전체 회차')}</button>}>{t('이 조건에 해당하는 회차가 없어요')}</Empty>}
-      {(season.winners.length>0 || season.players.length>0) && <SeasonResults key={season.id} season={season}/>}
+      {(season.winners.length>0 || season.players.length>0) && <SeasonResults key={'results-'+season.id} season={season}/>}
       <CareerBadges seasons={seasons}/>
       <p className="feed-note">{t('배지와 생존 흐름은 회차별로 확인된 장면 및 공개 기록 기준')}</p>
     </>}
