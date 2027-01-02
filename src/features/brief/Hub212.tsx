@@ -16,6 +16,7 @@ const Health=lazy(()=>import('./Health212'))
 import {useSectionRail210} from '../../components/useSectionRail210'
 const Brief=lazy(()=>import('./Brief212'))
 const chapters=()=>[
+ ['lookbook',L('나의 룩북','My lookbook','マイルックブック'),'My Lookbook'],
  ['brief',L('나의 브리핑','My briefing','お知らせ'),'WAV Briefing'],
  ['four','MY FOUR','My Four'],
  ['journal',L('감상 기록','Viewing journal','鑑賞記録'),'Viewing Journal'],

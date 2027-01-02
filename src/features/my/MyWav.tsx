@@ -116,8 +116,10 @@ function Backup() {
     </Modal>}
   </section>
 }
+const Lookbook214=lazy(()=>import('../lookbook/Lookbook214'))
 const Hub212=lazy(()=>import('../brief/Hub212'))
 export default function MyWav({route}:{route:IntranetRoute}) {
+  if(route.part==='lookbook')return <Suspense fallback={<progress/>}><Lookbook214 key={route.query.toString()}/></Suspense>
   if(route.part&&['brief','four','journal','health'].includes(route.part))return <Suspense fallback={<progress/>}><Hub212 part={route.part}/></Suspense>
   return <Library212 route={route}/>
 }
@@ -134,6 +136,7 @@ function Library212({route}:{route:IntranetRoute}) {
       <a href="#/home/haus/mine?panel=wall">{L('포토월 설정','Photo wall','フォトウォール')}</a>
     </div></Heading>
     <nav className="tabs route-tabs" aria-label={t('MY WAV 메뉴')}><a href={href('my')} aria-current={!route.part?'page':undefined}>{t('내 기록')}</a>
+      <a href="#/my/lookbook">{L('나의 룩북','My lookbook','マイルックブック')}</a>
       <a href="#/my/brief">{L('나의 브리핑','My briefing','お知らせ')}</a>
       <a href="#/my/journal">{L('감상 기록','Viewing journal','鑑賞記録')}</a>
       <a href="#/my/health">{L('자료 점검','Data status','データ確認')}</a>

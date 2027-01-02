@@ -1,0 +1,66 @@
+import {describe,expect,it} from 'vitest'
+import {deckClock213,validCue213} from '../../src/features/same/deckClock213'
+
+const id='DFx9isenQx8'
+const frame=(currentTime:number,extra={})=>({event:'infoDelivery',info:{videoId:id,currentTime,duration:208,playerState:1,...extra}})
+const state=(info:number)=>({event:'onStateChange',info})
+const tick=(currentTime:number)=>({event:'infoDelivery',info:{currentTime}})
+const sample=(seconds:number,playing=true)=>({kind:'sample',seconds,playing})
+
+describe('21.3 one active stage clock',()=>{
+ it('accepts only matching identities with plausible durations',()=>{
+  const deck=deckClock213(id,0)
+  expect(deck.receive(tick(10)).kind).not.toBe('sample')
+  expect(deck.receive(frame(4,{videoId:'bscJoTwnLQI'})).kind).toBe('wait')
+  expect(deck.receive(frame(1,{duration:15})).kind).toBe('wait')
+  expect(deck.receive(frame(1,{videoData:{isPlayingAd:true}})).kind).toBe('wait')
+  expect(deck.receive(state(0)).kind).toBe('wait')
+  expect(deck.receive(frame(31.21))).toEqual(sample(31.21))
+  expect(deck.receive(tick(31.6))).toEqual(sample(31.6))
+ })
+ it('corrects the fractional start only after the actual content plays, never while the ad runs',()=>{
+  const deck=deckClock213(id,45.78)
+  expect(deck.receive(frame(0,{isAd:true})).kind).toBe('wait')
+  expect(deck.receive(frame(1,{playerState:2})).kind).toBe('wait')
+  expect(deck.receive(frame(45.1))).toEqual({kind:'seek',seconds:45.78})
+  expect(deck.receive(tick(45.94)).kind).toBe('wait')
+  expect(deck.receive(frame(45.96))).toEqual(sample(45.96))
+  expect(deck.receive(frame(3.2))).toEqual(sample(3.2))
+ })
+ it('keeps the clock still on pause and buffering, accepts explicit scrub while paused',()=>{
+  const deck=deckClock213(id,12)
+  expect(deck.receive(frame(12.2))).toEqual(sample(12.2))
+  expect(deck.receive(state(3)).kind).toBe('wait')
+  expect(deck.receive(tick(17)).kind).not.toBe('sample')
+  expect(deck.receive(state(2)).kind).not.toBe('sample')
+  expect(deck.receive(tick(17.3)).kind).not.toBe('sample')
+  expect(deck.receive(frame(58.2,{playerState:2}))).toEqual(sample(58.2,false))
+  expect(deck.receive(frame(58.3))).toEqual(sample(58.3))
+ })
+ it('recovers a reset after a declared midroll without replaying the original cue',()=>{
+  const deck=deckClock213(id,23)
+  expect(deck.receive(frame(23))).toEqual(sample(23))
+  expect(deck.receive(frame(57.7))).toEqual(sample(57.7))
+  expect(deck.receive(frame(4,{adPlaying:true}))).toEqual({kind:'wait'})
+  expect(deck.receive(state(1)).kind).not.toBe('sample')
+  expect(deck.receive(tick(8)).kind).not.toBe('sample')
+  expect(deck.receive(frame(0.1))).toEqual({kind:'seek',seconds:57.7})
+  expect(deck.receive(frame(0.25))).toEqual({kind:'wait'})
+  expect(deck.receive(frame(58))).toEqual(sample(58))
+  expect(deck.receive(frame(9))).toEqual(sample(9))
+ })
+ it('requires fresh identity after tab suspension and large anonymous jumps',()=>{
+  const deck=deckClock213(id,0)
+  expect(deck.receive(frame(100))).toEqual(sample(100))
+  deck.reset()
+  expect(deck.receive(tick(3)).kind).toBe('wait')
+  expect(deck.receive(frame(110,{duration:125})).kind).toBe('wait')
+  expect(deck.receive(frame(129))).toEqual(sample(129))
+  expect(deck.receive(tick(2)).kind).toBe('wait')
+  expect(deck.receive(frame(3))).toEqual(sample(3))
+ })
+ it('does not seek when a cue is invalid or beyond the detected length',()=>{
+  expect([0,-1,Number.NaN,Infinity,3600,40.52].map(validCue213)).toEqual([true,false,false,false,false,true])
+  expect(deckClock213(id,250).receive(frame(3)).kind).toBe('invalid')
+ })
+})

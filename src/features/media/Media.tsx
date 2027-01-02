@@ -32,6 +32,8 @@ import BadgeWar from '../badgewar/BadgeWar'
 const Vault=lazy(()=>import("../vault/Vault"))
 const InstagramPosts=lazy(()=>import('../instagram/InstagramPosts'))
 registerCopy({
+  '유닛 프로젝트':['Unit projects','ユニット企画'],
+  '같은 구간 비교':['Same part','同じパートを比較'],
   '실시간 파트 분석':['Live part analysis','リアルタイムパート分析'],
   '뮤직비디오':['Music videos','ミュージックビデオ'],
   '두 명만 태그':['Two tags only','2人タグのみ'],'같이 나온 멤버':['Co-star','共演メンバー'],'영상 유형':['Format','映像形式'],'케미 지도':['Pair map','ケミマップ'],
@@ -46,8 +48,9 @@ const Coverage=lazy(()=>import('../records/Coverage'))
 const ShowRecord=lazy(()=>import('../records/ShowRecord'))
 const TV=lazy(()=>import('../wav70/TV'))
 const MusicVideos=lazy(()=>import('./MusicVideos'))
+const Same213=lazy(()=>import('../same/Same213'))
 const LiveParts=lazy(()=>import('./LiveParts200'))
-const tabs=[['all','전체'],['mv','뮤직비디오'],['parts','실시간 파트 분석'],['tv','WAV TV'],['official','공식 콘텐츠'],['personal','멤버 전용'],['project','유닛 프로젝트'],['fanmade','팬메이드'],['signal','SIGNAL'],['stage','음악방송 무대'],['fancam','직캠'],['other-stage','그 외 무대'],['latest','공식 최신 피드'],['instagram','공식 인스타그램'],['vault','WAV+'],['badge-war','BADGE WAR'],['saved','보관함'],['watched','시청 완료']] as const
+const tabs=[['all','전체'],['mv','뮤직비디오'],['parts','실시간 파트 분석'],['tv','WAV TV'],['official','공식 콘텐츠'],['personal','멤버 전용'],['project','유닛 프로젝트'],['fanmade','팬메이드'],['signal','SIGNAL'],['stage','음악방송 무대'],['same','같은 구간 비교'],['fancam','직캠'],['other-stage','그 외 무대'],['latest','공식 최신 피드'],['instagram','공식 인스타그램'],['vault','WAV+'],['badge-war','BADGE WAR'],['saved','보관함'],['watched','시청 완료']] as const
 const all = ['all','전체'] as const
 function videoKey(row:Video){
   return videoSearchKey(row,recordIndex(row))+' '+searchText(row.series==='hayeon'?'마법소녀 정하연 '+row.channel:row.channel||'')+' '+searchText(recordText(row.title))
@@ -163,9 +166,9 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
 export default function Media({route}:{route:IntranetRoute}) {
   const mode=route.part==='record'?'record':tabs.some(([id])=>id===route.part)?route.part!:'all'
   useSectionRail210(mode)
-  return <div className="wrap page media-page screening210" data-programme={mode} data-music={mode==='mv'||mode==='parts'?'true':undefined}>{mode==='parts'?<h1 className="mv196-title" tabIndex={-1}>Live <i>Parts</i></h1>:mode==='mv'?<h1 className="mv196-title" tabIndex={-1}>Music <i>Videos</i></h1>:<Heading art={<SectionArt kind="media"/>} tag="SCREENING ROOM" title="Signal & Media" description={t('오늘은 시그널 한 편 볼까요? 무대랑 직캠도 모아뒀어요')}/>}
+  return <div className="wrap page media-page screening210" data-programme={mode} data-music={mode==='mv'||mode==='parts'?'true':undefined}>{mode==='same'?null:mode==='parts'?<h1 className="mv196-title" tabIndex={-1}>Live <i>Parts</i></h1>:mode==='mv'?<h1 className="mv196-title" tabIndex={-1}>Music <i>Videos</i></h1>:<Heading art={<SectionArt kind="media"/>} tag="SCREENING ROOM" title="Signal & Media" description={t('오늘은 시그널 한 편 볼까요? 무대랑 직캠도 모아뒀어요')}/>}
     <nav className="tabs route-tabs" aria-label={t('미디어 메뉴')}>{tabs.map(([id,label])=><a key={id} aria-current={id===mode||id==='stage'&&mode==='record'?'page':undefined} href={href('media',id)}>{t(label)}</a>)}</nav>
-    <div className="feature-body">{mode==='parts'?<Suspense fallback={<progress/>}><LiveParts key={route.query.toString()} initial={route.query.get('video')}/></Suspense>:mode==='mv'?<Suspense fallback={<progress/>}><MusicVideos key={route.query.toString()} initial={route.query.get('video')}/></Suspense>:mode==='vault'?<Suspense fallback={<progress/>}><Vault query={route.query}/></Suspense>:mode==='record'?<Suspense fallback={<progress/>}><ShowRecord id={route.query.get('event')||''}/></Suspense>:mode==='tv'?<Suspense fallback={<progress/>}><TV key={route.query.toString()} query={route.query}/></Suspense>:mode==='badge-war'?<BadgeWar params={route.query}/>:mode==='instagram'?
+    <div className="feature-body">{mode==='same'?<Suspense fallback={<progress/>}><Same213 key={route.query.toString()} initial={route.query.get('video')}/></Suspense>:mode==='parts'?<Suspense fallback={<progress/>}><LiveParts key={route.query.toString()} initial={route.query.get('video')}/></Suspense>:mode==='mv'?<Suspense fallback={<progress/>}><MusicVideos key={route.query.toString()} initial={route.query.get('video')}/></Suspense>:mode==='vault'?<Suspense fallback={<progress/>}><Vault query={route.query}/></Suspense>:mode==='record'?<Suspense fallback={<progress/>}><ShowRecord id={route.query.get('event')||''}/></Suspense>:mode==='tv'?<Suspense fallback={<progress/>}><TV key={route.query.toString()} query={route.query}/></Suspense>:mode==='badge-war'?<BadgeWar params={route.query}/>:mode==='instagram'?
       <Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><InstagramPosts/></Suspense>:
       <MediaIndex key={mode+route.query.toString()} mode={mode} params={route.query}/>}</div>
   </div>

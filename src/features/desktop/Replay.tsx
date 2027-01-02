@@ -148,6 +148,7 @@ function Wall({rows,name,params,q,remember}:{rows:Video[];name:string;params:URL
  return <section className="wall17">
  <div className="line17"><a href={'#/home/day?date='+info.date}>{info.date}</a><span>{info.broadcast?.show}</span>
  <a href={'#/media/record?event='+encodeURIComponent(showId(info.date!,info.broadcast!.show))}>{L('회차 기록','Show page','番組の記録')}</a></div>
+ {info.broadcast?.edition!=='encore'&&<a className="btn17" onClick={remember} href={'#/media/same?video='+encodeURIComponent(main)}>{L('같은 구간 비교','Same part','同じパートを比較')}</a>}
  <h2>{info.broadcast?.song} {info.broadcast?.edition}</h2>
  <div className="cams17">{rows.map(v=><button className="btn17" key={v.id} title={v.title} onClick={()=>change(v.id)}
  disabled={ids.includes(v.id)?ids.length===1:ids.length>=4} aria-pressed={ids.includes(v.id)}>{label(v)}</button>)}</div>
