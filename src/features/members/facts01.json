@@ -1,0 +1,82 @@
+{
+  "S01": {
+    "nick": "햄햄",
+    "nickSource": "https://www.youtube.com/watch?v=u-T2ps16cyc",
+    "hobby": [
+      "좋아하는 영화 다시 보기",
+      "Rewatching favorite films",
+      "お気に入りの映画を見返すこと"
+    ],
+    "hobbySource": "https://www.generasia.com/wiki/Yoon_Seoyeon"
+  },
+  "S02": {
+    "nick": "리네",
+    "nickSource": "https://stibee.com/api/v1.0/emails/share/1lLcXKkD8rYODfmS0AJe6Pe2OLd6nng",
+    "hobby": [
+      "K팝과 팝송 듣기",
+      "Listening to K-pop and Western pop",
+      "K-POPや洋楽を聴くこと"
+    ],
+    "hobbySource": "https://kprofiles.com/jeong-hyerin-triples-profile-facts/"
+  },
+  "S03": {
+    "nick": "쥬",
+    "nickSource": "https://www.youtube.com/watch?v=eNvDhGe5Do0",
+    "hobby": [
+      "집에서 누워 드라마 보기",
+      "Watching dramas curled up at home",
+      "家で寝転んでドラマを見ること"
+    ],
+    "hobbySource": "https://droptokyo.com/wedrop/334200/"
+  },
+  "S04": {
+    "nick": "김채",
+    "nickSource": "https://droptokyo.com/wedrop/334282/",
+    "hobby": [
+      "음악 듣기와 쇼핑",
+      "Listening to music and shopping",
+      "音楽鑑賞とショッピング"
+    ],
+    "hobbySource": "https://droptokyo.com/wedrop/334282/"
+  },
+  "S05": {
+    "nick": "유연토끼",
+    "nickSource": "https://www.youtube.com/watch?v=K_vMG9jOx0o",
+    "hobby": [
+      "히가시노 게이고 소설 읽기",
+      "Reading Keigo Higashino novels",
+      "東野圭吾の小説を読むこと"
+    ],
+    "hobbySource": "https://droptokyo.com/wedrop/334288/"
+  },
+  "S06": {
+    "nick": "숨숨이",
+    "nickSource": "https://www.youtube.com/watch?v=-IR4k1s83FM",
+    "hobby": [
+      "기타 연주",
+      "Playing guitar",
+      "ギターを弾くこと"
+    ],
+    "hobbySource": "https://droptokyo.com/wedrop/334268/"
+  },
+  "S07": {
+    "nick": "나키",
+    "nickSource": "https://www.youtube.com/watch?v=BUrdqe2sAiU",
+    "hobby": [
+      "영화 감상과 쇼핑",
+      "Watching films and shopping",
+      "映画鑑賞とショッピング"
+    ],
+    "hobbySource": "https://kprofiles.com/kim-nakyoung-triples-profile-facts/"
+  },
+  "S08": {
+    "nick": "유밤이",
+    "nickSource": "https://www.youtube.com/watch?v=8V5DGu_D-Ns",
+    "hobby": [
+      "양모 펠트 공예",
+      "Needle felting",
+      "羊毛フェルト作り"
+    ],
+    "hobbySource": "https://kprofiles.com/gong-yubin-triples-profile-facts/"
+  }
+}

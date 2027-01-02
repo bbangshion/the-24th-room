@@ -8,7 +8,7 @@ import {useKstMinute,upcoming186} from '../archive/activity186'
 import Journal from './Journal'
 import {registerCopy as addCaptions} from '../../i18n/locale'
 import { MemberPhotos } from './PortraitIndex'
-import { activityTitle,memberName, memberFullName, optionsForMembers, recordText } from '../../i18n/records'
+import { activityTitle,memberName, optionsForMembers, recordText } from '../../i18n/records'
 import { t, getLocale } from '../../i18n/locale'
 import { lazy,Suspense,useDeferredValue, useMemo, useState } from 'react'
 import { dateText,useToday } from '../../app/dates'
@@ -18,10 +18,16 @@ import { ActivityLine, MemberPortrait } from '../../components/Cards'
 import { ObjektCard, ObjektModal } from '../objekt/ObjektCards'
 import { Bars, ReleaseList } from '../../components/Statistics'
 import { Empty, External, Eyebrow, FeedNote, Heading, Pagination, SectionTitle, Select, Tabs, TextLink, TextSearch, formatted, usePagination } from '../../components/ui'
-import { columns, core, dimensionIndex, dimensions, memberIndex, members, releases, studioMembers } from '../../data/catalog'
+import { columns, core, dimensions, memberIndex, members, releases, studioMembers } from '../../data/catalog'
 import { useFeed } from '../../data/DataSyncService'
 import type { Member, MemberId, Objekt } from '../../data/model'
-import { matchWords, searchText, sortedOptions } from '../../data/search'
+import {sortedOptions} from '../../data/search'
+
+import {match209,profile209} from './profile209'
+import MemberMusic209 from './MemberMusic209'
+import {homeLabel} from '../home/homeLabel'
+import {useWav} from '../../app/wavState'
+import './members209.css'
 
 const memberTabs=[['profile','프로필'],['history','활동 연대기'],['gallery','사진 영상'],['objekt','Objekt 디스코그래피'],['dna','DNA']] as const
 const any = ['all','전체'] as const
@@ -33,20 +39,20 @@ function Directory() {
   const custom=members.some(m=>covers.get(m.id)!==firstLook[m.index-1])
   const [edition,changeSet]=useState(custom?'mine':'portraits')
   const sets=[['portraits','Portraits'],['objekt','Objekt'],...(custom?[['mine',L('내 표지','My covers','マイ表紙')]]:[])]
-  const filters=[any,...columns.map(item=>[item.id,item.title] as const),['studio',t('개인 아카이브 4인')] as const]
-  const idx=search.normalize('NFKC').trim().match(/^#?s?\s*(\d{1,2})$/i)
-  const visible=members.filter(m=>(idx?m.index===Number(idx[1]):matchWords(searchText(`${m.id} S${m.index} ${m.ko} ${m.en} ${m.ja} ${m.fullName} ${m.fullNameEn}`),search))&&
-    (filter==='all'||(filter==='studio'?!!m.feature:m.representative===filter)))
-  return <div className="wrap page index205">
+  const {favorites}=useWav()
+  const filters=[any,...(favorites.length?[['favorites',L('나의 최애','Favorites','お気に入り')] as const]:[]),...columns.map(item=>[item.id,item.title] as const),['studio',t('개인 아카이브 4인')] as const]
+  const visible=members.filter(m=>match209(m,search)&&
+    (filter==='all'||(filter==='studio'?!!m.feature:filter==='favorites'?favorites.includes(m.id):m.representative===filter)))
+  return <div className="wrap page index205 directory209">
     <header className="page-heading indexTitle205">
-      <div><small>tripleS　 S01 — S24</small><h1 tabIndex={-1}>Members</h1></div>
+      <div><small>tripleS　 S01 — S24</small><h1 tabIndex={-1}>Member <em>Portraits</em></h1></div>
       <div className="indexDedication">
         <p>{L('한 명씩 만날 때마다 더 좋아진 우리 스물넷','Twenty-four faces we came to love, one by one','一人ずつ出会って、もっと好きになった24人')}<br/>{L('오늘은 누가 제일 보고 싶어요?','Who do you miss today?','今日は誰にいちばん会いたいですか？')}</p>
         <div aria-hidden="true">{members.map(m=><i key={m.id} style={{background:m.color}}/>)}</div>
       </div>
     </header>
     <div className="choice205">
-      <TextSearch label={t('멤버 검색')} value={q} onChange={setQ} placeholder={L('이름 또는 S번호','Name or S number','名前かS番号')}/>
+      <TextSearch label={t('멤버 검색')} value={q} onChange={setQ} placeholder={L('이름, S번호, 별명, 취미, MBTI','Name, S number, nickname, hobby, MBTI','名前、S番号、愛称、趣味、MBTI')}/>
       <Select label={t('멤버 바로가기')} value="" onChange={id=>{if(id)window.location.hash=href('members',id)}} choices={[["",t('멤버 선택')],...optionsForMembers()]}/>
       <div className="editions205" role="group" aria-label={L('목록 표지','Directory covers','一覧の表紙')}>
         {sets.map(([id,name])=><button key={id} type="button" aria-pressed={edition===id} onClick={()=>changeSet(id)}>{name}</button>)}
@@ -58,10 +64,12 @@ function Directory() {
     </div>
     {edition==='mine'&&<p className="mine2061">{L('프로필에서 고른 사진이 이 브라우저의 홈과 멤버 목록에 함께 보여요','Photos picked in profiles appear on Home and here in this browser','このブラウザで選んだ写真がホームとメンバー一覧に表示されます')}</p>}
     {visible.length?<div className="member-grid" data-edition={edition}>{visible.map(m=>{
+      const fact=profile209(m)
       const look=edition==='mine'?covers.get(m.id):edition==='objekt'?0:firstLook[m.index-1]
       return <a key={m.id} className="member-card" style={{'--signature':m.color,'--crop-x':focusPoint(m,look??0)} as React.CSSProperties} data-set={look?'andless':'objekt'} href={href('members',m.id)}>
         {look?<DirectoryShot m={m} look={look}/>:<MemberPortrait member={m}/>}
         <div className="indexName205"><small>{m.id}</small><strong>{memberName(m)}</strong><span>{getLocale()==='en'?m.ko:m.en}</span></div>
+        <div className="caption209"><span>{fact.alias||fact.nick}</span><small>{fact.mbti}</small></div>
       </a>})}</div>:<Empty action={<button type="button" className="text-link" onClick={()=>{setQ('');setFilter('all')}}>{L('스물네 명 모두 보기','Show all members','全員を見る')}</button>}>{t('해당하는 멤버가 없어요')}</Empty>}
     <h2 className="label205">{t('멤버 개인 아카이브')}</h2>
     <div className="feature-archives" aria-label={t('멤버 개인 아카이브')}>{studioMembers.map(member=><a href={member.feature!.url} target="_blank" rel="noopener noreferrer" key={member.id}>
@@ -72,21 +80,26 @@ function Directory() {
 function Profile({member}:{member:Member}) {
   const stamp=useKstMinute()
   const next=upcoming186(useFeed('latest').value.events,stamp).filter(e=>e.members.includes(member.id)).slice(0,7)
-  const memberDims=dimensions.filter(dim=>dim.members.includes(member.id))
-  const rep=dimensionIndex.get(member.representative)
-  return <div className="member-tab-body">
-    {next.length>0&&<div className="nextMember121"><small>UP NEXT {member.id}</small>{next.map(x=><a key={x.id} className="minor-date" href={href('archive','schedule',{date:x.date,event:x.id})}><span>{x.date} {x.time&&!x.localDate?x.time+' KST':''}</span><strong>{activityTitle(x)}</strong></a>)}</div>}
-    <dl className="profile-details">
-      <div><dt>{L('S번호','S number','S番号')}</dt><dd>{member.id} {member.index}{t('번째')}</dd></div>
-      <div><dt>{t('본명')}</dt><dd>{memberFullName(member)}{memberFullName(member)!==member.fullNameEn && <small>{member.fullNameEn}</small>}</dd></div>
-      <div><dt>{t('공개일')}</dt><dd><External href={member.revealSource}>{dateText(member.reveal)}</External></dd></div>
-      <div><dt>{t('생일')}</dt><dd>{dateText(member.birth)}</dd></div>
-      <div><dt>{t('대표 디멘션')}</dt><dd>{rep && <a className="text-link" href={href('archive','dimensions',{dimension:rep.id})}>{recordText(rep.title)}</a>}</dd></div>
-      <div><dt>{t('시그니처 컬러')}</dt><dd><i className="color-swatch" style={{background:member.color}} aria-hidden/>{member.colorName}<small>{member.color}</small></dd></div>
-    </dl>
-    <SectionTitle tag="DIMENSIONS" title={t('참여 디멘션')}/>
-    <div className="dimension-links">{memberDims.map(dimension=><TextLink key={dimension.id} href={href('archive','dimensions',{dimension:dimension.id})}>{recordText(dimension.title)}</TextLink>)}</div>
-    <div className="inline-actions"><TextLink href={core.officialProfile} external>{t('공식 프로필')}</TextLink><TextLink href={core.colorSource} external>{t('컬러 자료')}</TextLink><TextLink href={member.revealVideo} external>{t('첫 소개 영상')}</TextLink></div>
+  const memberDims=dimensions.filter(d=>d.kind==='dimension'&&d.date<=stamp.slice(0,10)&&d.members.includes(member.id))
+  return <div className="member-tab-body notebook209">
+    {next.length>0&&<details className="nextMember121 events209"><summary>{L('다가오는 일정','Coming up','これからの予定')}<span>{next[0].date}</span></summary>
+      {next.map(x=><a key={x.id} className="minor-date" href={href('archive','schedule',{date:x.date,event:x.id})}>
+        <span>{x.date} {x.time&&!x.localDate?x.time+' KST':''}</span>
+        <strong>{homeLabel(activityTitle(x))}</strong></a>)}
+    </details>}
+    <div className="movement209">
+      <div className="title209"><span>{member.id}　DIMENSIONS</span><h2>{t('참여 디멘션')}</h2></div>
+      <div className="units209">
+        {memberDims.map(d=><a key={d.id} href={href('archive','dimensions',{dimension:d.id})}>
+          <time dateTime={d.date}>{dateText(d.date)}</time><strong>{homeLabel(recordText(d.title))}</strong></a>)}
+      </div>
+    </div>
+    <MemberMusic209 member={member}/>
+    <div className="sourceLine209">
+      <span>{member.id}　{member.fullName}　{member.fullNameEn}</span>
+      <External href={member.revealVideo}>{t('첫 소개 영상')}</External><External href={core.officialProfile}>{t('공식 프로필')}</External>
+      <External href={core.colorSource}>{t('컬러 자료')}</External>
+    </div>
   </div>
 }
 
@@ -149,11 +162,11 @@ function MemberDna({member}:{member:Member}) {
 }
 
 function MemberPage({member,tab,mode}:{member:Member;tab:string;mode:GalleryMode}) {
-  return <div className="wrap page member-detail" style={{"--signature":member.color} as React.CSSProperties}>
-    <div className="member-top"><a href={href('members')} className="text-link">{t('멤버 목록')}</a><Select label={t('멤버 변경')} value={member.id} onChange={id=>{window.location.hash=href('members',id,mode==='photos'?undefined:{source:mode},tab)}} choices={optionsForMembers()}/></div>
+  return <div className="wrap page member-detail profile209" style={{"--signature":member.color} as React.CSSProperties}>
+    <div className="member-top"><a href={href('members')} className="text-link">{t('멤버 목록')}</a><span className="titleMark209">Member <em>Portraits</em></span><Select label={t('멤버 변경')} value={member.id} onChange={id=>{window.location.hash=href('members',id,mode==='photos'?undefined:{source:mode},tab)}} choices={optionsForMembers()}/></div>
     <Portrait205 m={member}/>
     <nav className="tabs route-tabs" aria-label={t('멤버 상세 페이지')}>{memberTabs.map(([id,label])=><a key={id} aria-current={id===tab?'page':undefined} href={href('members',member.id,undefined,id)}>{t(label)}</a>)}</nav>
-    {tab==='profile'?<><Journal member={member}/><Profile member={member}/></>:tab==='history'?<History member={member}/>:tab==='gallery'?<Gallery member={member} mode={mode}/>:tab==='objekt'?<MemberCollection member={member}/>:<MemberDna member={member}/>}
+    {tab==='profile'?<><Profile member={member}/><Journal member={member}/></>:tab==='history'?<History member={member}/>:tab==='gallery'?<Gallery member={member} mode={mode}/>:tab==='objekt'?<MemberCollection member={member}/>:<MemberDna member={member}/>}
   </div>
 }
 export default function Members({route}:{route:IntranetRoute}) {

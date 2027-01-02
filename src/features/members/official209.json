@@ -1,0 +1,122 @@
+{
+  "S01": {
+    "birth": "2003-08-06",
+    "blood": "B",
+    "mbti": "ISFP"
+  },
+  "S02": {
+    "birth": "2007-04-12",
+    "blood": "B",
+    "mbti": "ESTP"
+  },
+  "S03": {
+    "birth": "2005-10-24",
+    "blood": "O",
+    "mbti": "INTP"
+  },
+  "S04": {
+    "birth": "2004-12-04",
+    "blood": "B",
+    "mbti": "ESFP"
+  },
+  "S05": {
+    "birth": "2001-02-09",
+    "blood": "B",
+    "mbti": "INTP"
+  },
+  "S06": {
+    "birth": "2007-10-03",
+    "blood": "AB",
+    "mbti": "ENTP"
+  },
+  "S07": {
+    "birth": "2002-10-13",
+    "blood": "O",
+    "mbti": "INFP"
+  },
+  "S08": {
+    "birth": "2005-02-03",
+    "blood": "B",
+    "mbti": "ISTP"
+  },
+  "S09": {
+    "birth": "2005-12-20",
+    "blood": "A",
+    "mbti": "INFP"
+  },
+  "S10": {
+    "birth": "2003-01-08",
+    "blood": "A",
+    "mbti": "ISFP"
+  },
+  "S11": {
+    "birth": "2004-03-10",
+    "blood": "AB",
+    "mbti": "ENFP"
+  },
+  "S12": {
+    "birth": "2008-01-08",
+    "blood": "A",
+    "mbti": "ENFP"
+  },
+  "S13": {
+    "birth": "2003-06-02",
+    "blood": "O",
+    "mbti": "ESFP"
+  },
+  "S14": {
+    "birth": "2002-10-13",
+    "blood": "B",
+    "mbti": "INTJ"
+  },
+  "S15": {
+    "birth": "2002-05-25",
+    "blood": "O",
+    "mbti": "ENTP"
+  },
+  "S16": {
+    "birth": "2002-05-12",
+    "blood": "B",
+    "mbti": "ENFJ"
+  },
+  "S17": {
+    "birth": "2006-04-12",
+    "blood": "O",
+    "mbti": "ISFP"
+  },
+  "S18": {
+    "birth": "2009-01-16",
+    "blood": "B",
+    "mbti": "ISFJ"
+  },
+  "S19": {
+    "birth": "2007-08-01",
+    "blood": "A",
+    "mbti": "ENTP"
+  },
+  "S20": {
+    "birth": "2006-04-03",
+    "blood": "A",
+    "mbti": "ESFP"
+  },
+  "S21": {
+    "birth": "2007-05-02",
+    "blood": "AB",
+    "mbti": "INTP"
+  },
+  "S22": {
+    "birth": "2006-11-30",
+    "blood": "O",
+    "mbti": "INFJ"
+  },
+  "S23": {
+    "birth": "2010-06-11",
+    "blood": "O",
+    "mbti": "ESTP"
+  },
+  "S24": {
+    "birth": "2004-02-13",
+    "blood": "O",
+    "mbti": "ISTJ"
+  }
+}

@@ -1,0 +1,126 @@
+import {expect,test,type Page} from '@playwright/test'
+
+test.beforeEach(async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.clock.setFixedTime(new Date('2027-01-02T03:00:00Z'))
+  await page.addInitScript(()=>localStorage.setItem('24th.opened.4','1'))
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/,r=>r.abort())
+})
+
+test('20.9 member search combines aliases, hobbies, MBTI and a unit, then clears them all',async({page})=>{
+  await page.goto('/?lang=ko#/members')
+  const grid=page.locator('.directory209')
+  const search=grid.locator('input[type=search]')
+  const ids=grid.locator('.member-card .indexName205 small')
+  await expect(ids).toHaveCount(24)
+  await search.fill('쇼니 독서')
+  await expect(ids).toHaveText(['S20'])
+  await search.fill('빵시온 산책')
+  await expect(ids).toHaveText(['S20'])
+  await search.fill('esfp')
+  await expect(ids).toHaveText(['S04','S13','S20'])
+  await grid.locator('.sort205 button').filter({hasText:/^moon$/i}).click()
+  await expect(ids).toHaveText(['S20'])
+  await search.fill('떠아 셀카')
+  await expect(ids).toHaveCount(0)
+  await grid.getByRole('button',{name:'스물네 명 모두 보기'}).click()
+  await expect(search).toHaveValue('')
+  await expect(ids).toHaveCount(24)
+  await search.fill('떠아 셀카')
+  await expect(ids).toHaveText(['S23'])
+})
+
+test('20.9 ShiOn profile has distinct source links and a localized hobby',async({page})=>{
+  await page.goto('/?lang=ko#/members/S20')
+  const portrait=page.locator('.portrait209[data-id="S20"]')
+  await expect(portrait.locator('[data-note="nick"]')).toHaveText('쇼니 빵시온')
+  const hobby=portrait.locator('[data-note="hobby"]')
+  await expect(hobby).toHaveText('산책과 독서')
+  const button=portrait.locator('.actions205 button')
+  await button.click()
+  const sources=page.locator('.sources209')
+  await expect(sources.locator('h2')).toHaveText('박시온 프로필 출처')
+  for(const [label,url] of [
+    ['빵시온','https://www.instagram.com/reel/DJYhUDNzHP7/'],
+    ['쇼니','https://www.instagram.com/p/C-w9MQXzvZ7/'],
+    ['취미와 관심사','https://droptokyo.com/wedrop/334219/']
+  ]){
+    await expect(sources.locator('dl>div').filter({hasText:label}).locator('a')).toHaveAttribute('href',url)
+  }
+  await expect(sources.locator('a[href="https://www.triples-official.jp/profile/"]')).toHaveCount(1)
+  await page.keyboard.press('Escape')
+  await expect(sources).toHaveCount(0)
+  for(const [lang,text] of [['EN','Taking walks and reading'],['JA','散歩と読書'],['KO','산책과 독서']]){
+    await page.locator('.language-switch button').filter({hasText:lang}).click()
+    await expect(hobby).toHaveText(text)
+    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1)
+  }
+})
+
+async function checkUnit(page:Page,id:string,title:string,video:string){
+  const section=page.locator('.memberMusic209[data-member="'+id+'"]')
+  await expect(section).toBeVisible()
+  const more=section.locator('.musicAll209[aria-expanded=false]')
+  if(await more.count())await more.click()
+  const units=section.locator('.musicTiles209 a').filter({hasText:/Cameo Love|Bubble Gum Girl|Fly Up|Q&A/})
+  await expect(units).toHaveCount(1)
+  await expect(units.locator('strong')).toHaveText(title)
+  await expect(units).toHaveAttribute('href','#/media/parts?video='+video)
+}
+
+test('20.9 changing ShiOn to SeoAh also changes the single msnz track and cover story',async({page})=>{
+  await page.goto('/?lang=ko#/members/S20')
+  await checkUnit(page,'S20','Cameo Love','With0YDpuWQ')
+  await page.locator('.member-top select').selectOption('S23')
+  await expect(page.locator('.portrait209')).toHaveAttribute('data-id','S23')
+  await expect(page.locator('.facts209 [data-note="nick"]')).toHaveText('떠아')
+  await expect(page.locator('.facts209 [data-note="hobby"]')).toHaveText('셀카 찍기')
+  await checkUnit(page,'S23','Fly Up','vpXtzSpyV_8')
+  await page.locator('.actions205 a[href="#/home/story?member=S23"]').click()
+  await expect(page.locator('.plate208')).toHaveAttribute('data-member','S23')
+})
+
+test('20.9 favorites survive reload and removing the last one hides the filter',async({page})=>{
+  await page.goto('/?lang=ko#/members/S20')
+  const heart=page.locator('.heart209')
+  const filter=page.locator('.sort205 button').filter({hasText:'나의 최애'})
+  const back=page.locator('.member-top a[href="#/members"]')
+  await expect(heart).toHaveAttribute('aria-pressed','false')
+  await heart.click()
+  await expect(heart).toHaveAttribute('aria-pressed','true')
+  await page.reload()
+  await expect(heart).toHaveAttribute('aria-pressed','true')
+  await back.click()
+  await filter.click()
+  const cards=page.locator('.member-grid .member-card')
+  await expect(cards).toHaveCount(1)
+  await expect(cards).toHaveAttribute('href','#/members/S20')
+  await cards.click()
+  await heart.click()
+  await expect(heart).toHaveAttribute('aria-pressed','false')
+  await back.click()
+  await expect(cards).toHaveCount(24)
+  await expect(filter).toHaveCount(0)
+})
+
+test('20.9.1 the expanded member schedule shows the correct date and a working calendar link',async({page})=>{
+  await page.goto('/?lang=ko#/members/S20/profile')
+  const schedule=page.locator('.nextMember121')
+  const summary=schedule.locator('summary')
+  await expect(summary).toContainText('다가오는 일정')
+  await summary.click()
+  const concert=schedule.getByRole('link').filter({hasText:'KOREA HOT'})
+  await expect(concert).toBeVisible()
+  await expect(concert).toContainText('2027-01-31 19:00 KST')
+  await expect(concert).toHaveAttribute('href',/^#\/archive\/schedule\?.*date=2027-01-31.*event=taipei-2027(?:&|$)/)
+  await concert.click()
+  const row=page.locator('.calendar-result').filter({hasText:'KOREA HOT'})
+  await expect(row).toBeVisible()
+  await expect(row).toContainText('19:00 KST')
+  await page.goto('/?lang=ko#/members/S17/profile')
+  await expect(page.locator('.portrait209')).toHaveAttribute('data-id','S17')
+  await expect(summary).toBeVisible()
+  await summary.click()
+  await expect(schedule.getByRole('link').first()).toBeVisible()
+  await expect(schedule).not.toContainText('KOREA HOT')
+})
