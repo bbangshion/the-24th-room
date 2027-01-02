@@ -141,7 +141,7 @@ function Catalogue({mode,param,snapshot,publish}:{mode:string;param:URLSearchPar
    }catch{warn(storageWarning())}
   }
   return <section className="catalog17">
-    {mode==='catalog'&&!live&&<Selection210 cards={selection.all} active={covers} open={setFocus} toggle={()=>{
+    {mode==='catalog'&&!live&&<Selection210 preview={selection.preview} cards={selection.all} active={covers} open={setFocus} toggle={()=>{
       setQ('');setSeason([]);setClasses([]);setMember([]);refine(neutral);limitToNew(false);showCovers(!covers)
       if(window.innerWidth<1080)requestAnimationFrame(()=>document.getElementById('verified184')?.scrollIntoView({block:'start'}))
     }}/>}

@@ -13,7 +13,8 @@ import {selection,turn} from './dailyPick'
 import {homeLabel} from './homeLabel'
 import {useWav} from '../../app/wavState'
 import {href} from '../../app/routes'
-import {albumPortrait,firstLook,focusPoint} from '../members/portraitSet205'
+import {firstLook} from '../members/portraitSet205'
+import {DailyPortrait2207} from './DailyPortrait2207'
 import {onThisDay186,visibleVideo} from '../archive/activity186'
 import {covers207,events207,slot207,wide207,type Edition207} from './edition207'
 import {call207,dailyClip207,selected207} from './dailyClips207'
@@ -165,10 +166,8 @@ function Letter({edition,stamp,videos,children}:{edition:Edition207;stamp:string
  const action=type==='intro'?L('첫 소개 영상 보기','Watch the introduction','初紹介の映像を見る'):type==='birthday'?L('생일 영상 보기','Watch the birthday video','誕生日の映像を見る'):L('영상 보기','Watch video','動画を見る')
  const route=href('members',m.id)
  const suffix=type==='intro'?L('우리 처음 만난 날의 설렘이 아직도 선명해','Let’s revisit the day we first met','初めて会った日を今年も一緒に振り返ろう'):type==='birthday'?L('오늘은 네가 제일 많이 웃는 날이면 좋겠어','Here’s to a day full of your smile','今日は誰よりもたくさん笑えますように'):clip&&choice?choice.title:undefined
- return <div className={'letter207 '+(special?'print207':'regular207')} data-slot={slot} style={{'--tint207':m.color,'--fx207':focusPoint(m,index)} as CSSProperties}>
-   <a className="photo207" href={route} aria-label={occasion(edition)}>
-     <LazyImage key={m.id+index} src={albumPortrait(m,index,true)} backup={currentPortrait(m.id).high} alt={m.en} label={m.id}/>
-   </a>
+ return <div className={'letter207 '+(special?'print207':'regular207')} data-slot={slot} style={{'--tint207':m.color} as CSSProperties}>
+   <DailyPortrait2207 key={m.id+index} member={m} first={index} label={occasion(edition)} blocked={!!playing}/>
    <div className="note207" aria-live="polite">
      <div className="by207"><b>{m.id}</b><span>{occasion(edition)}</span></div>
      <h3 lang="en" data-long={m.en.length>=7}>{split&&!special?<>{m.en.slice(0,split)}<em>{m.en.slice(split)}</em></>:m.en}</h3>

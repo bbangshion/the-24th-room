@@ -1,0 +1,42 @@
+/* Hold the last print at full opacity underneath the incoming one. */
+.edition207 .album2207{isolation:isolate;background:#c6bdb2;container-type:inline-size}
+.edition207 .portrait2207{position:absolute;inset:0;display:block;touch-action:pan-y pinch-zoom}
+.edition207 .portrait2207 img[data-plane]{position:absolute;inset:0;display:block;opacity:0;pointer-events:none;user-select:none;transition:none;transform:none}
+.edition207 .portrait2207 img[data-plane=back]{opacity:1;z-index:1}
+.edition207 .portrait2207 img[data-plane=front]{opacity:1;z-index:2;transition:opacity 960ms cubic-bezier(.4,0,.24,1)}
+.album2207 .folio2207{
+  position:absolute;right:clamp(9px,2.45cqw,19px);bottom:clamp(3px,1.65cqw,13px);z-index:3;
+  color:#fffaf0;display:flex;align-items:center;isolation:isolate
+}
+.album2207 .folio2207::before{
+  content:"";position:absolute;inset:6px 0;pointer-events:none;z-index:-1;
+  background:rgb(24 21 19/.67);border-radius:2px
+}
+.album2207 .folio2207 button{
+  display:flex;align-items:center;justify-content:center;color:inherit;min-height:44px;border:0;
+  background:none;padding:0 5px;font:550 12px/1 var(--sans);font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 4px #15121080;letter-spacing:.045em;gap:9px
+}
+.album2207 .folio2207 .index2207{padding-left:13px}
+.album2207 .index2207 span:last-child{color:#fff6e3d9}
+.album2207 .rule2207{display:block;width:clamp(30px,10cqw,68px);height:1px;background:#fff7ec60;overflow:hidden}
+.album2207 .rule2207 i{display:block;width:100%;height:100%;background:#fff3d4;transform-origin:left;animation:leaf2207 var(--hold) linear forwards}
+@keyframes leaf2207{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.album2207 .hold2207{min-width:44px}
+.album2207 .hold2207 i{width:8px;height:11px;border-inline:2px solid currentColor}
+.edition207 .album2207 :is(a,button):focus-visible{outline-offset:-4px;outline:2px solid #ffedc9}
+@container (max-width:225px){
+  .album2207 .folio2207{right:5px;bottom:0}
+  .album2207 .folio2207 button{font-size:11px;gap:5px}
+  .album2207 .folio2207 .index2207{padding-left:8px}
+  .album2207 .rule2207{width:15px}
+  .album2207 .hold2207{min-width:38px}
+}
+@container (max-width:120px){
+  .album2207 .folio2207 button{gap:3px;min-width:34px;padding-inline:3px}
+  .album2207 .rule2207{width:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .edition207 .portrait2207 img[data-plane=front]{transition:none}
+  .album2207 .rule2207 i{animation:none}
+}

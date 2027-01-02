@@ -1,0 +1,91 @@
+.ticket221{--tk-gap:clamp(20px,2.1vw,36px);--tk-edge:#c8b7a1;min-width:0;color:var(--ink);overflow-wrap:anywhere;font-size:clamp(14px,1vw,17px);font-variant-numeric:tabular-nums}
+.ticket221 :where(h2,h3,p,fieldset,legend){padding:0;margin:0;min-width:0}
+.ticket221:lang(ko) :where(button,h2,p,label,span){word-break:keep-all}
+.ticket221 :is(button,select,textarea,a,input):focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.ticket221 button{color:inherit;font:inherit;background:none;border:0;text-align:left;padding:0;border-radius:0}
+.ticket221 :is(select,textarea){max-width:100%;min-width:0;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line-strong);border-radius:3px;min-height:43px;padding:9px 12px}
+.tkToolbar,.tkTabs,.tkTop,.tkDate,.tkLinks,.tkFaces,.tkFooter{display:flex;align-items:center;flex-wrap:wrap}
+.tkToolbar,.tkTop,.tkFooter{justify-content:space-between;gap:12px}
+.tkToolbar{padding-block:8px 17px}
+.tkTabs{gap:6px clamp(13px,1.8vw,32px)}
+.ticket221 .tkTabs button{min-height:44px;border-bottom:2px solid transparent;color:var(--muted)}
+.ticket221 .tkTabs button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:650}
+.tkTabs small{font-size:.81em;padding-inline-start:3px}
+.ticket221 .tkAlert{width:100%;display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 18px;padding:14px 0;border-block:1px solid var(--line);margin-bottom:var(--tk-gap);color:var(--muted)}
+.tkAlert b,.tkAlert span:first-of-type{color:var(--accent);font-weight:600}
+.tkAlert span:last-child{margin-left:auto;text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:5px}
+.tkAlert:hover span:last-child{color:var(--ink);text-decoration-color:currentColor}
+.ticket221 .tkFallback{color:var(--muted);font-size:.94em;margin:0 0 16px}
+.tkColumns{display:grid;grid-template-columns:minmax(0,1fr) minmax(288px,29%);gap:var(--tk-gap);align-items:start}
+.tkMain{min-width:0}
+.tkPicker{display:none}
+.tkPass{background:linear-gradient(112deg,#f1e3cc 0%,#faf5ec 52%,#f1e7d6 100%);color:#2c231d;display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,22%);border-radius:4px;overflow:hidden}
+.tkPrint{min-width:0;padding:clamp(20px,2.3vw,40px)}
+.tkTop{font-size:.85em;color:#785633;font-weight:660}
+.ticket221 .tkPrint h2{margin:clamp(25px,2vw,40px) 0 18px;font:400 clamp(32px,3.4vw,62px)/1.09 var(--serif);letter-spacing:-.03em;text-wrap:balance}
+.tkDate{gap:3px 16px;font-size:1.05em;font-weight:620}
+.ticket221 .tkPrint p{margin-top:9px;color:#5d4d40;line-height:1.75;text-wrap:pretty}
+.tkFaces{gap:6px;margin-top:16px}
+.tkFaces a{width:clamp(36px,3.3vw,54px);display:block;aspect-ratio:4/5;background:#e5d6bf;border-radius:2px}
+.tkFaces img{width:100%;height:100%;object-fit:cover;object-position:50% 24%;border-radius:inherit}
+.tkLinks{gap:0 20px;padding-top:8px;border-top:1px solid var(--tk-edge);margin:22px 0 -9px;font-size:.92em}
+.ticket221 :is(.tkLinks a,.tkLinks button,.tkWindows a,.tkWindows button,.tkEmpty a){display:inline-flex;align-items:center;min-height:42px;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 45%, transparent);text-underline-offset:5px;font-weight:600}
+.ticket221 :is(.tkLinks a,.tkLinks button,.tkWindows a,.tkWindows button,.tkEmpty a):hover{text-decoration-color:currentColor}
+.tkStub{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:15px;padding:24px 6px;border-inline-start:1px dashed #ad9473;background:linear-gradient(160deg,#ecdcc4,#e6d3b9 55%,#e6cda8);text-align:center}
+.tkStub::before,.tkStub::after{content:"";width:22px;height:22px;background:var(--ground);position:absolute;top:-11px;left:-11px;border-radius:50%}
+.tkStub::after{top:auto;bottom:-11px}
+.tkStub strong{font:italic 400 clamp(34px,3.8vw,70px)/1.06 var(--serif);letter-spacing:-.04em}
+.tkStub span{font:400 clamp(23px,2.2vw,40px)/1.2 var(--serif);padding-block:8px;border-block:1px solid #b5a084;min-width:68%}
+.tkStub small{color:#6b4e30;font-size:clamp(11px,.8vw,14px);font-weight:640}
+.tkStub small:first-child{letter-spacing:.13em}
+.tkList{max-height:clamp(490px,76vh,820px);overflow:auto;scrollbar-color:var(--line-strong) transparent;border-block:1px solid var(--line)}
+.ticket221 .tkList button{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:15px;align-items:baseline;width:100%;padding:18px 14px;border-bottom:1px solid var(--line);font-weight:550;font-size:.95em}
+.ticket221 .tkList button:last-child{border-bottom:0}
+.ticket221 .tkList button:focus-visible{outline-offset:-2px}
+.ticket221 .tkList button:hover{color:var(--accent)}
+.ticket221 .tkList button[aria-pressed=true]{background:var(--panel-top);box-shadow:inset 3px 0 var(--accent);color:var(--accent)}
+.tkList time{font-size:.9em}
+.tkList small{display:block;font-size:12px;color:var(--muted);font-weight:450;margin-top:5px}
+.tkWindows{padding-block:var(--tk-gap) 14px;border-bottom:1px solid var(--line)}
+.tkWindows h3,.tkPrep legend,.tkNote{font-size:1.05em;font-weight:640}
+.ticket221 .tkWindows p{margin-top:3px;color:var(--muted)}
+.tkWindow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 25px;padding:13px 0;font-size:.95em}
+.tkWindow+.tkWindow{border-top:1px solid var(--line)}
+.tkWindow strong{font-weight:600;color:var(--accent)}
+.tkWindow div{display:grid;grid-template-columns:repeat(2,auto);gap:4px 18px}
+.tkWindow button{margin-left:auto}
+.tkWindow[data-closed=true],.tkWindow[data-closed=true] strong{color:var(--muted)}
+.tkPrep{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:var(--tk-gap);padding-block:var(--tk-gap)}
+.tkPrep fieldset{border:none;min-width:0}
+.tkPrep legend{margin-bottom:10px}
+.tkPrep legend small{color:var(--accent)}
+.tkPrep fieldset label{display:flex;gap:11px;align-items:center;cursor:pointer;min-height:40px}
+.tkPrep input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex:none}
+.tkPrep input:checked+span{color:var(--muted);text-decoration:line-through}
+.tkNote{display:grid;gap:13px}
+.ticket221 .tkNote textarea{width:100%;resize:vertical;min-height:122px;font-weight:420;font-size:.95em;line-height:1.6}
+.ticket221 .tkNote textarea::placeholder{color:var(--soft)}
+.tkPrep [role=status]{display:block;margin-top:9px;color:var(--muted)}
+.tkFooter{border-top:1px solid var(--line);padding:17px 0;font-size:.88em;color:var(--muted)}
+.tkEmpty{padding:44px 0}
+@media(max-width:1000px){
+  .tkColumns{grid-template-columns:minmax(0,1fr)}
+  .tkList{display:none}
+  .ticket221 .tkPicker{display:block;width:100%;margin-bottom:15px}
+}
+@media(max-width:680px){
+  .ticket221{--tk-gap:17px}
+  .tkPrep{grid-template-columns:minmax(0,1fr)}
+  .tkPass{grid-template-columns:minmax(0,1fr)}
+  .tkStub{flex-direction:row;flex-wrap:wrap;gap:8px 16px;border-inline-start:none;border-top:1px dashed #ad9473;padding:16px 18px}
+  .tkStub::after,.tkStub::before{top:-11px;bottom:auto}
+  .tkStub::after{left:auto;right:-11px}
+  .tkStub span{display:none}
+  .tkStub strong{font-size:30px}
+  .tkAlert span:last-child{margin-left:0;width:100%}
+  .tkWindow div{grid-template-columns:1fr}
+  .tkWindow button{margin-left:0}
+  .tkWindow{flex-direction:column;align-items:flex-start;gap:5px}
+  .tkToolbar select{width:100%}
+  .tkLinks{gap:0 14px}
+}

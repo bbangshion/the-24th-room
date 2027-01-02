@@ -25,6 +25,8 @@ import type { Activity, Photo, Video } from '../../data/model'
 import { anniversariesAt } from '../archive/scheduleModel'
 
 import Front206 from './Front206'
+const Shortcuts221=lazy(()=>import('../desk221/Shortcuts221'))
+const Desk221=lazy(()=>import('../desk221/Desk221'))
 const CoverStory=lazy(()=>import('./CoverStory208'))
 const Home212=lazy(()=>import('../brief/Home212'))
 const HomeSpread=lazy(()=>import('./HomeSpread'))
@@ -57,6 +59,8 @@ function Countdown({ event,today }: {event?:Activity;today:string}) {
   </article>
 }
 export default function Home({route}: {route:IntranetRoute}) {
+  const desk=!route.part&&route.query.get('desk')
+  if(desk==='live'||desk==='ticket'||desk==='creator')return <Suspense fallback={<progress/>}><Desk221 tab={desk}/></Suspense>
   if(route.part==='story')return <Suspense fallback={<div className="wrap page" role="status">{t('기록을 불러오는 중')}</div>}><CoverStory query={route.query}/></Suspense>
   if(['day','desk','replay'].includes(route.part||''))return <Suspense fallback={<progress/>}><Edition17 key={route.part==='replay'?route.part:route.part+route.query.toString()} route={route}/></Suspense>
   if(route.part==='editions'||route.part==='collection')return <Suspense fallback={<div className="wrap page" role="status">{t('기록을 불러오는 중')}</div>}>{route.part==='editions'?<Edition query={route.query}/>:<Collection key={route.query.toString()} query={route.query}/>}</Suspense>
@@ -100,6 +104,7 @@ function Overview() {
       <a href={href('home','replay')}>STAGE REPLAY</a>
       <a href={href('home','day')}>TIMELINE</a>
     </nav>
+    <Suspense fallback={null}><Shortcuts221/></Suspense>
     <DeferredRegion className="wrap letterSlot212"><Home212/></DeferredRegion>
     <Suspense fallback={<div className="spreadWait" aria-hidden/>}><HomeSpread/></Suspense>
     <details className="inside24" open={expanded} onToggle={e=>expand(e.currentTarget.open)}>

@@ -1,0 +1,24 @@
+.short221{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;border-block-end:1px solid var(--line);padding-block:8px}
+.short221 a{display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.15vw,22px);min-height:48px;padding:6px;text-align:center;flex-wrap:wrap}
+.short221 a+a{border-inline-start:1px solid var(--line)}
+.short221 b,.head221 nav,.head221 .back221{font:650 clamp(11px,.87vw,15px)/1.5 var(--sans);letter-spacing:.085em}
+.short221 b,.short221 a:hover span,.head221 nav [aria-current],.head221 a:hover,.head221 .back221{color:var(--accent)}
+.short221 span{font-size:clamp(12px,.87vw,16px);line-height:1.5;color:var(--muted)}
+.short221 .on221{color:var(--ink);font-weight:660}
+.wrap.wavDesk221{padding-block:clamp(20px,3vw,54px) 90px;overflow-wrap:anywhere;word-break:keep-all}
+.wavDesk221 :is(h1,h2,h3,p){margin:0}
+.wavDesk221 .head221{display:flex;align-items:end;justify-content:space-between;gap:16px 30px;flex-wrap:wrap;margin-bottom:clamp(18px,2vw,36px);border-bottom:1px solid var(--line);padding-bottom:clamp(14px,1.6vw,32px)}
+.head221 h1{font:400 clamp(48px,6.1vw,112px)/1.08 var(--serif);letter-spacing:-.04em}
+.head221 h1 em{font-weight:400;color:var(--accent);padding-right:.09em}
+.head221 .back221{display:inline-flex;align-items:center;min-height:38px}
+.head221 nav{display:flex;gap:clamp(16px,2vw,38px);align-items:center;flex-wrap:wrap;color:var(--muted)}
+.head221 nav a{display:flex;align-items:center;min-height:45px;border-bottom:2px solid transparent}
+.head221 nav [aria-current]{border-color:currentColor}
+@media(max-width:780px){
+ .short221 a{flex-direction:column;gap:4px;padding-inline:2px}
+ .short221 b{font-size:clamp(10px,2.8vw,13px);letter-spacing:.03em}
+ .short221 span{font-size:11px;letter-spacing:-.02em}
+ .head221 nav{width:100%;justify-content:space-between;gap:10px}
+ .wavDesk221 .head221{gap:10px;padding-bottom:0}
+}
+@media(prefers-reduced-motion:no-preference){.short221 a:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}}
