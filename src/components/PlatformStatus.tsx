@@ -1,5 +1,6 @@
 import '../features/haus/entry.css'
-import { t } from '../i18n/locale'
+import { t, useLocale } from '../i18n/locale'
+import { useUpdateClock2204 } from './updateClock2204'
 import { lazy, Suspense, useEffect, useRef } from 'react'
 import { href } from '../app/routes'
 import type { Section } from '../app/routes'
@@ -29,12 +30,24 @@ export function MobileNavigation({ section }: { section:Section|'haus' }) {
   </nav>
 }
 
+const clocks={
+  ko:{archive:'아카이브',mv:'MV 조회수',chart:'차트 발표',track:'음원 지표'},
+  en:{archive:'Archive',mv:'MV views',chart:'Chart release',track:'Music stats'},
+  ja:{archive:'アーカイブ',mv:'MV再生数',chart:'チャート発表',track:'音楽指標'},
+}
+
 export function LastUpdated() {
   const { value } = useFeed('latest')
-  const display = kstTimestamp(value.syncedAt)
-  return <div className="last-updated">
-    <span>{t('LAST UPDATED')}</span>{' '}<span aria-hidden> </span>{' '}
-    {display ? <time dateTime={value.syncedAt}>{display}</time> : <span>{t('동기화 시각 미확인')}</span>}
+  const labels=clocks[useLocale()]
+  const reading=useUpdateClock2204(value.syncedAt)
+  const stamp=reading===null?value.syncedAt:reading?.at
+  const display=kstTimestamp(stamp)
+  const archive=kstTimestamp(value.syncedAt)
+  return <div className="last-updated" data-source={reading?.source}
+    title={archive && reading && reading.source!=='archive' && Date.parse(value.syncedAt!)<=Date.now()?labels.archive+'  '+archive:undefined}>
+    <span>{t('LAST UPDATED')}</span>{' '}
+    {reading&&<span>{labels[reading.source]}</span>}{' '}
+    {display ? <time dateTime={stamp}>{display}</time> : <span>{t('동기화 시각 미확인')}</span>}
   </div>
 }
 

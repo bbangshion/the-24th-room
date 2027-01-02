@@ -1,3 +1,4 @@
+import {useShownStamp2204} from '../../components/updateClock2204'
 import { homeLabel } from '../home/homeLabel'
 import {lang} from '../pulse15/renders'
 import { useState, useEffect } from 'react'
@@ -39,6 +40,7 @@ export default function AppleMusicChart({snapshot}:{snapshot:ChartSnapshot|null}
   const raw=charts?.find(row=>row.region===region)
   const status=coverage2041(raw,now)
   const chart=status==='ok'?raw:undefined
+  useShownStamp2204('chart',chart?.publishedAt)
   useEffect(()=>{
     if(!charts?.length)return
     const next=chartHistory2041(history,charts,Date.now())

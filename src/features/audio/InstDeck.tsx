@@ -1,3 +1,4 @@
+import './InstDeck.css'
 import {useEffect,useRef,useState} from 'react'
 import {Select} from '../../components/ui'
 import {t,useLocale} from '../../i18n/locale'

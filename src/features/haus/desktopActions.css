@@ -1,0 +1,50 @@
+/* Reuse the HAUS disclosure and the actual room buttons at every breakpoint. */
+@media (min-width: 1024px) {
+  dialog.hs > footer .hsLocation {
+    max-width: 1100px;
+    gap: 16px;
+    padding-block: 4px;
+  }
+  dialog.hs > footer .hsLocation small:first-child { margin-right: auto }
+  dialog.hs > footer .hsLocation button { font-size: 13px }
+  dialog.hs > footer .hsLocation .more17 {
+    color: var(--hs);
+    border: 1px solid var(--hl);
+    padding-inline: 17px;
+    border-radius: 7px;
+  }
+  dialog.hs > footer .hsLocation .more17:is(:hover,:focus-visible,[aria-expanded=true]) {
+    background: var(--hs);
+    color: #241b13;
+  }
+  dialog.hs > footer #haus-actions {
+    max-width: 1100px;
+    gap: 8px;
+    padding: 4px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-height: 32dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  dialog.hs > footer #haus-actions[data-list=false] > button:not([data-pin=true]) {display: none}
+  dialog.hs > footer #haus-actions > button {
+    min-height: 38px;
+    padding-inline: 16px;
+    font-size: 13px;
+  }
+  dialog.hs > footer #haus-actions[data-list=true] {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(160px,100%),1fr));
+    align-items: stretch;
+    padding-top: 11px;
+    border-top: 1px solid var(--hl);
+  }
+  dialog.hs > footer #haus-actions[data-list=true] .mini18 {grid-column: 1 / -1}
+  dialog.hs > footer #haus-actions[data-list=true] > button {padding-inline: 9px; min-width: 0}
+  dialog.hs > footer #haus-actions > button:is(:hover,:focus-visible) {
+    color: #fff8e8;
+    background: #453d32;
+    border-color: var(--hs);
+  }
+}

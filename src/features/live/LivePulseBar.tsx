@@ -1,3 +1,4 @@
+import {latestStamp2204, useShownStamp2204} from '../../components/updateClock2204'
 import {receiveViews} from '../brief/useInbox212'
 import { homeLabel } from '../home/homeLabel'
 import {Faces} from '../../components/Cast'
@@ -62,6 +63,8 @@ export default function LivePulseBar() {
   const charts=mergeCharts(feed?.appleCharts??null,pulse?.charts?.charts??[])
   const music=observe(feed?.observations?.music??null,Date.now())
   const latestTrack=music.status==='available'?[...music.value].sort((a,b)=>b.at.localeCompare(a.at))[0]:null
+  useShownStamp2204('mv',latestStamp2204(now,...videos.map(video=>measured.get(video.id)?.at)))
+  useShownStamp2204('track',latestTrack?.at)
   return <section className="live-pulse editionPulse207" aria-labelledby="live-pulse-title">
     <header className="live-region-header"><h2 id="live-pulse-title" aria-label="LIVE PULSE">Live <em>Pulse</em></h2>
       <nav className="pulse-links home-links" aria-label={lang('LIVE PULSE 바로가기','Live Pulse shortcuts','LIVE PULSE ショートカット')}>

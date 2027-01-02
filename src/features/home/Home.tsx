@@ -2,6 +2,7 @@ import { homeLabel } from './homeLabel'
 import './entrance.css'
 import './activity186.css'
 import './homeFolio.css'
+import './directory2204.css'
 import {Recent186} from './Activity186'
 import {useKstMinute, upcoming186, visibleVideo} from '../archive/activity186'
 import {registerCopy as addCaptions} from '../../i18n/locale'
@@ -103,21 +104,25 @@ function Overview() {
     <Suspense fallback={<div className="spreadWait" aria-hidden/>}><HomeSpread/></Suspense>
     <details className="inside24" open={expanded} onToggle={e=>expand(e.currentTarget.open)}>
       <summary className="wrap">{t('전체 메뉴')}</summary>
-      <Sections/>
-    <nav className="wrap quick" aria-label={t('빠른 이동')}>{navigation.map(item=><a key={item.id} href={href(item.id)} className="quick-item">
-      <i aria-hidden="true" className="folio">{String(navigation.indexOf(item)+1).padStart(2,"0")}</i><strong>{homeLabel(item.label)}</strong><span>{homeLabel(t(item.korean))}</span>
-    </a>)}</nav>
-    <nav className="wrap archive-shortcuts" aria-label={t('기획 아카이브 바로가기')}>
-      <a href={href('archive','gravity')}><CircleDot size={18} aria-hidden/><span>GRAVITY</span><span>{t('투표 아카이브')}</span></a>
-      <a href={href('media','badge-war')}><Swords size={18} aria-hidden/><span>BADGE WAR</span><span>{t('시즌별 회차와 게임 기록')}</span></a>
-      <a href={href('archive','era')}><BookOpen size={18} aria-hidden/><span>ERA REPLAY</span><span>{t('활동기 다시 보기')}</span></a>
-      <a href={href('archive','era',{view:'guide'})}><BookOpen size={18} aria-hidden/><span>{t('입덕 가이드')}</span><span>{t('FIRST VISIT')}</span></a>
-      <a href={href("media","vault")}><BookOpen size={18} aria-hidden/><span>WAV+</span><span>THE 24TH ARCHIVE</span></a>
-    </nav>
-    {expanded&&<>
-    {backToPair?<div className="wrap"><Suspense fallback={<progress/>}><Universe/></Suspense></div>:<DeferredRegion className="wrap"><Universe/></DeferredRegion>}
-    <Suspense fallback={<div style={{minHeight:280}}/>}><Hub/></Suspense>
-    </>}
+      <div className="wrap directory2204">
+        <div className="directoryLinks2204">
+          <Sections/>
+          <nav className="wrap quick" aria-label={t('빠른 이동')}>{navigation.map(item=><a key={item.id} href={href(item.id)} className="quick-item">
+            <i aria-hidden="true" className="folio">{String(navigation.indexOf(item)+1).padStart(2,"0")}</i><strong>{homeLabel(item.label)}</strong><span>{homeLabel(t(item.korean))}</span>
+          </a>)}</nav>
+          <nav className="wrap archive-shortcuts" aria-label={t('기획 아카이브 바로가기')}>
+            <a href={href('archive','gravity')}><CircleDot size={18} aria-hidden/><span>GRAVITY</span><span>{t('투표 아카이브')}</span></a>
+            <a href={href('media','badge-war')}><Swords size={18} aria-hidden/><span>BADGE WAR</span><span>{t('시즌별 회차와 게임 기록')}</span></a>
+            <a href={href('archive','era')}><BookOpen size={18} aria-hidden/><span>ERA REPLAY</span><span>{t('활동기 다시 보기')}</span></a>
+            <a href={href('archive','era',{view:'guide'})}><BookOpen size={18} aria-hidden/><span>{t('입덕 가이드')}</span><span>{t('FIRST VISIT')}</span></a>
+            <a href={href("media","vault")}><BookOpen size={18} aria-hidden/><span>WAV+</span><span>THE 24TH ARCHIVE</span></a>
+          </nav>
+        </div>
+        {expanded&&<>
+          {backToPair?<div className="wrap universe2204"><Suspense fallback={<progress/>}><Universe/></Suspense></div>:<DeferredRegion className="wrap universe2204"><Universe/></DeferredRegion>}
+          <Suspense fallback={<div style={{minHeight:280}}/>}><Hub/></Suspense>
+        </>}
+      </div>
     </details>
     <div className="wrap home-content daily207" id="today24" tabIndex={-1}>
       <div className="todayHead181">

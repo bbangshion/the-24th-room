@@ -1,3 +1,4 @@
+import {allHausActions} from './haus-actions'
 import { test, expect, type Page } from '@playwright/test'
 
 const home = 'wav15.haus.v1.device'
@@ -68,7 +69,7 @@ test('HAUS 6.0 · independent moment, undo, pin, restore and quota denial', asyn
   await btn(p, '플로어 중앙').click()
   await btn(p, '공연장 나가기').click()
   await btn(p, '내 방').click()
-  await btn(p, '티켓').click()
+  await allHausActions(p); await btn(p, '티켓').click()
   await expect(p.locator('.hsFields')).toContainText('01:24')
   await btn(p, '고정').click()
   await btn(p, '여기부터 보기').click()

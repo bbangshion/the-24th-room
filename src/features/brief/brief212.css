@@ -43,3 +43,12 @@
  .brief212 .edition212 label{min-height:42px}
  .brief212 .edition212 button{font-size:17px}
 }
+/* Desktop reading scale in the full briefing. */
+@media (min-width:1024px) {
+ .brief212 .origin212 {font-size:calc(clamp(13px,1vw,16px) + 1px)}
+ .brief212 .date212 time {font-size:calc(clamp(14px,1.1vw,18px) + 1px)}
+ .brief212 :is(.date212,.title212) small {font-size:calc(clamp(13px,.98vw,16px) + 2px)}
+ .brief212 .title212 strong {font-size:calc(clamp(15px,1.28vw,22px) + 1px)}
+ .brief212 :is(.origin212,.sections212,.news212,.silence212) button,
+ .brief212 .origin212>a,.brief212 .expandBrief212 {font-size:calc(clamp(13px,1.07vw,17px) + 1px)}
+}

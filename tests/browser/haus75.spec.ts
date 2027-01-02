@@ -1,3 +1,4 @@
+import {allHausActions} from './haus-actions'
 import { test, expect, type Page } from '@playwright/test'
 
 async function enter(page: Page, id: string) {
@@ -108,6 +109,6 @@ test('HAUS physical and interpreted wrappers match across the rack, torn flap, c
   await tap('체험 종료')
   await tap('닫기 ×')
   await tap('내 방')
-  await tap('비밀 서랍')
+  await allHausActions(page); await tap('비밀 서랍')
   await expect(room.locator('.hsSheet')).toContainText('바인더 0')
 })

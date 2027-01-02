@@ -1,3 +1,4 @@
+import {allHausActions} from './haus-actions'
 import { test, expect } from '@playwright/test'
 test.beforeEach(async ({ page }) => {
   await page.addInitScript({
@@ -52,7 +53,7 @@ test('S12 room fallback retains the source and a private, erasable letter', asyn
   await page.goto('/#/home/haus/lobby')
   const root = page.locator('dialog.hs')
   const btn = (name: string) => root.getByRole('button', { name, exact: true })
-  await btn('연지 졸업 기념').click()
+  await allHausActions(page); await btn('연지 졸업 기념').click()
   await btn('졸업 기념 액자').click()
   await expect(page.locator('.hrGrad a').first()).toHaveAttribute('href', 'https://www.dispatch.co.kr/2352764')
   await expect(page.locator('.hrGrad figure')).toContainText('졸업식 사진 원문 보기')

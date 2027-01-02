@@ -60,7 +60,7 @@ export default function Front206({today}:{today:string}){
     <figure className="hero-visual">
       <div className="mat206">
         {group?<button type="button" className="group2061" aria-label={full+' '+expand} onClick={()=>enlarge(true)}>
-          <LazyImage as="span" src={cover208.photo(1024)} backup="media/entrance-group-640.jpg" alt={alt} label="tripleS LOVE&POP" srcSet={groupSet} sizes="(max-width: 820px) 100vw, (max-width: 1460px) 60vw, 920px"/>
+          <LazyImage as="span" src={cover208.photo(1024)} backup="media/entrance-group-640.jpg" alt={alt} label="tripleS LOVE&POP" srcSet={groupSet} sizes="(max-width: 820px) 100vw, (max-width: 1279px) 60vw, (max-width: 2099px) min(62vw, 1230px), min(59vw, 1588px)"/>
         </button>:<Suspense fallback={<progress/>}><Portraits/></Suspense>}
       </div>
       <figcaption>

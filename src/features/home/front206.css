@@ -146,3 +146,15 @@
  :root .home.homeFolio>.front206 .hero-visual figcaption{border-bottom:1px solid var(--line);padding:0}
  :root .home .front206 .hero-copy p{margin-top:15px}
 }
+/* Desktop reading scale: give the full 3:2 print more room as the screen widens.
+   The contact sheet uses the same area, so the row below never jumps. */
+@media (min-width:1280px) {
+ :root:not([data-side17]) .home.homeFolio>.front206 {
+   grid-template-columns:minmax(0,1fr) minmax(0,clamp(60%,calc(70% - 111px),64%));
+   padding-top:clamp(20px,2.8vh,42px);
+   row-gap:clamp(14px,1.85vh,28px)
+ }
+ :root:not([data-side17]) .home.homeFolio>.front206>.hero-copy {
+   padding-inline:8%
+ }
+}

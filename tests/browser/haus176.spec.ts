@@ -1,3 +1,4 @@
+import {allHausActions} from './haus-actions'
 import {test,expect,type Page} from '@playwright/test'
 
 const h=(page:Page)=>page.locator('dialog.hs')
@@ -30,7 +31,7 @@ test('17.6 Podong follows, pauses and sleeps, PNG restores the 3D viewport',asyn
  if(gl){
    await expect(host).toHaveAttribute('data-companion',/moving|follow/)
    const size=()=>host.locator('canvas').evaluate((el:HTMLCanvasElement)=>[el.width,el.height])
-   await foot(page,'포토존')
+   await allHausActions(page); await foot(page,'포토존')
    await click(page,'4:5')
    await click(page,'1600 px')
    await click(page,'날짜 프레임 ON')
@@ -80,7 +81,7 @@ test('17.6 visit stamps, Seoul presets, furniture fine steps and layout comparis
  await expect(house.locator('.tourHead176')).toContainText('2 / 24')
  await close(page)
  await click(page,'내 방')
- await foot(page,'서울 창가')
+ await allHausActions(page); await foot(page,'서울 창가')
  await expect(house.getByTestId('seoul-sun')).toContainText('서울 기준 예상 시각')
  await house.locator('.moods176 button').filter({hasText:'빗속의 오후'}).click()
  await expect(house.getByRole('button',{name:'창가에 비',exact:true})).toHaveAttribute('aria-pressed','true')

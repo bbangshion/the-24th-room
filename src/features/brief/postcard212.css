@@ -31,3 +31,10 @@
  .postcard212 .letterhead212>small{font-size:10px;gap:8px}
  .postcard212 .portraits212 img{aspect-ratio:3/4}
 }
+/* Desktop reading scale: no change to the large greeting or the mobile card. */
+@media (min-width:1024px) {
+ .postcard212 .letterhead212>small {font-size:calc(clamp(10px,.8vw,13px) + 2px)}
+ :root .postcard212 .letterhead212 p {font-size:calc(clamp(14px,1.02vw,18px) + 2px)}
+ :root .postcard212 .letterhead212 a {font-size:calc(clamp(13px,1vw,17px) + 1px)}
+ .postcard212 .portraits212 span {font-size:calc(clamp(13px,1.05vw,17px) + 1.5px)}
+}

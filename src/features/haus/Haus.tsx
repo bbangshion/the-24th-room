@@ -7,6 +7,7 @@ import type {Companion} from './podong176'
 import {PodongPanel} from './PodongPanel'
 import {H} from './copy173'
 import './haus176.css'
+import './desktopActions.css'
 import {nameFor} from '../../i18n/records'
 import {deviceHints,releaseAfter,readRate,type Rate} from './power173'
 import type {RoomView} from './scene'
@@ -76,6 +77,10 @@ import './residence78.css'
 const Cinema = lazy(() => import('./Cinema'))
 const Arena = lazy(() => import('./Arena'))
 const Readings = lazy(() => import('./Readings'))
+const wideActions = () => window.matchMedia('(min-width: 1024px)').matches
+// Keep the same controls, order and handlers in both views. Only collapse the long tail on desktop.
+const pinnedSpots = new Set(['cinema', 'entry', 'lift', 'delivery', 'tv', 'brew', 'fridge', 'lounge', 'kitchen', 'balcony', 'albums', 'portraits', 'schedule', 'works', 'portrait', 'rest', 'seoul', 'stick'])
+
 export default function Haus({ route, exit }: { route: IntranetRoute; exit: () => void }) {
   const e = useEntry(),
     q = route.query
@@ -350,6 +355,32 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
     return side === 'albums' || side === 'portraits' || side === 'tours' ? side : 'front'
   })
   const strip = useRef<HTMLDivElement>(null)
+  const actionToggle = useRef<HTMLButtonElement>(null)
+  function closeActions() {
+    if (!fullList || !wideActions()) return false
+    toggleList(false)
+    actionToggle.current?.focus({preventScroll:true})
+    return true
+  }
+  useLayoutEffect(() => {
+    if (wideActions()) toggleList(false)
+  }, [room, theme?.memberId, wingId, panel])
+  useEffect(() => {
+    if (!fullList) return
+    const outside = (event: Event) => {
+      if (wideActions() && !actionToggle.current?.closest('footer')?.contains(event.target as Node)) toggleList(false)
+    }
+    const media = window.matchMedia('(min-width: 1024px)')
+    const resize = () => toggleList(false)
+    document.addEventListener('pointerdown', outside, true)
+    document.addEventListener('focusin', outside, true)
+    media.addEventListener('change', resize)
+    return () => {
+      document.removeEventListener('pointerdown', outside, true)
+      document.removeEventListener('focusin', outside, true)
+      media.removeEventListener('change', resize)
+    }
+  }, [fullList])
   useLayoutEffect(() => {
     if (strip.current) strip.current.scrollLeft = 0
   }, [room, theme, wing])
@@ -706,6 +737,10 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
       data-suite={theme?.memberId}
       onKeyDown={(ev) => {
         if (ev.key !== 'Escape' || ev.defaultPrevented || ev.nativeEvent.isComposing) return
+        if (closeActions()) {
+          ev.preventDefault()
+          return
+        }
         const target = ev.target as HTMLElement
         if (!target.closest('.hsSheet') || target.closest('dialog') !== ev.currentTarget) return
         if (target instanceof HTMLInputElement && target.type === 'search' && target.value) return
@@ -715,6 +750,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
       onCancel={(ev) => {
         if (ev.target !== ev.currentTarget) return
         ev.preventDefault()
+        if (closeActions()) return
         if (inCinema ? !cinemaCancel.current?.() : !inArena || !arenaCancel.current?.()) back()
       }}
       onClose={(ev) => {
@@ -895,7 +931,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 </>
               )}
               {mode==='3d'&&<button className="map17" aria-pressed={map17} onClick={()=>toggleMap(!map17)}>{L('미니맵','Map','マップ')}</button>}
-              <button className="more17" aria-expanded={fullList} onClick={()=>toggleList(!fullList)}>{fullList?L('접기','Fold','閉じる'):L('전체 동작','Actions','操作一覧')}</button>
+              <button className="more17" ref={actionToggle} aria-controls="haus-actions" aria-expanded={fullList} onClick={()=>toggleList(!fullList)}>{fullList?L('접기','Fold','閉じる'):L('전체 동작','Actions','操作一覧')}</button>
               <button
                 aria-pressed={audio}
                 aria-label={H('공간 효과음')}
@@ -907,45 +943,48 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 {H('효과음')} {audio ? 'ON' : 'OFF'}
               </button>
             </div>
-            <div className="hsRow" data-list={fullList} ref={strip}>
+            <div className="hsRow" id="haus-actions" data-list={fullList} ref={strip}
+              onClick={(ev) => {
+                if (ev.target instanceof Element && ev.target.closest('button')) closeActions()
+              }}>
               {player.song&&<span className="mini18">
                 <button onClick={()=>{if(player.song&&player.song.album!==studio18.album)pickTrack(player.song);show('deck18')}}>♫　{title18(player.song)}</button>
                 <button aria-label={player.playing?L('일시정지','Pause','一時停止'):L('재생','Play','再生')} onClick={()=>void player.start(player.song!)}>{player.playing?'Ⅱ':'▶'}</button>
                 <button aria-label={L('재생 종료','Stop','停止')} onClick={player.stop}>×</button>
               </span>}
-              {(room==='lounge'||room==='mine'||room==='gallery'&&!wing)&&<button className="discEntry18" aria-label={L('레코드와 트랙','Records and tracks','レコードと曲')} onClick={()=>show('deck18')}>{L('레코드와 트랙','Records and tracks','レコードと曲')}</button>}
-              {room==='mine'&&<button onClick={()=>show('prints18')}>{L('사진 선별','Photo selection','写真を選ぶ')}</button>}
-              {room==='gallery'&&!wing&&<button onClick={()=>show('collection18')}>{L('소장품과 티켓','Collection & tickets','コレクションとチケット')}</button>}
+              {(room==='lounge'||room==='mine'||room==='gallery'&&!wing)&&<button data-pin={room!=='mine'} className="discEntry18" aria-label={L('레코드와 트랙','Records and tracks','レコードと曲')} onClick={()=>show('deck18')}>{L('레코드와 트랙','Records and tracks','レコードと曲')}</button>}
+              {room==='mine'&&<button data-pin onClick={()=>show('prints18')}>{L('사진 선별','Photo selection','写真を選ぶ')}</button>}
+              {room==='gallery'&&!wing&&<button data-pin onClick={()=>show('collection18')}>{L('소장품과 티켓','Collection & tickets','コレクションとチケット')}</button>}
               {(room==='mine'||room==='lobby')&&<button onClick={()=>show('year18')}>MY 2026</button>}
-              {(room==='mine'||walking)&&<button onClick={()=>show('bear17')}>{L('포동이','Podong','ポドン')}</button>}
+              {(room==='mine'||walking)&&<button data-pin={room==='mine'||room==='lobby'||room==='hall'} onClick={()=>show('bear17')}>{L('포동이','Podong','ポドン')}</button>}
               {room==='lobby'&&<button onClick={()=>{go('entry'); show('post')}}>{mail}</button>}
               {(room==='entry'||room==='lounge')&&<button onClick={()=>show('post')}>{resumeDesk?L('읽던 호 이어보기','Resume reading','続きから読む'):mail}</button>}
-              {(room==='entry'||room==='lounge'||room==='lobby')&&<button data-testid="monthly-post" onClick={()=>open('monthly')}>{newMonth}</button>}
-              {(room==='hall'||room==='lobby')&&<button onClick={()=>show('tour176')}>{L('24개의 방','24 rooms','24の部屋')}</button>}
+              {(room==='entry'||room==='lounge'||room==='lobby')&&<button data-pin={room!=='lounge'} data-testid="monthly-post" onClick={()=>open('monthly')}>{newMonth}</button>}
+              {(room==='hall'||room==='lobby')&&<button data-pin onClick={()=>show('tour176')}>{L('24개의 방','24 rooms','24の部屋')}</button>}
               {theme&&mode==='3d'&&<>
                 <button onClick={()=>engine.current?.inspect('signature')}>{L('작품 벽 보기','Art wall','作品の壁')}</button>
                 <button onClick={()=>engine.current?.inspect('origin')}>{L('처음 시점','Original view','最初の視点')}</button>
               </>}
-              {room==='kitchen'&&<button onClick={()=>show('cafe176')}>{L('커피 메뉴','Coffee menu','カフェメニュー')}</button>}
-              {room==='mine'&&<button onClick={()=>show('shelf')}>{L('내 방 책장','My bookshelf','本棚')}</button>}
+              {room==='kitchen'&&<button data-pin onClick={()=>show('cafe176')}>{L('커피 메뉴','Coffee menu','カフェメニュー')}</button>}
+              {room==='mine'&&<button data-pin onClick={()=>show('shelf')}>{L('내 방 책장','My bookshelf','本棚')}</button>}
               {theme&&<button onClick={()=>show('press')}>{nameFor(theme.memberId)} {L('화보 읽기','Edition','画報')}</button>}
-              {theme?.memberId === 'S12' && <button className="hrGradOpen" onClick={() => show('graduation')}>{H('졸업 기념 액자')}</button>}
+              {theme?.memberId === 'S12' && <button data-pin className="hrGradOpen" onClick={() => show('graduation')}>{H('졸업 기념 액자')}</button>}
               {theme && <button onClick={() => screenHall({member: theme.memberId})}>{nameFor(theme.memberId)} {L('상영표','Showtimes','上映予定')}</button>}
               {room === 'lobby' && <button onClick={() => open('S12')}>{H('연지 졸업 기념')}</button>}
               {room === 'mine' && (
                 <>
-                  <button onClick={() => open('design')}>{H('방 꾸미기')}</button>
-                  {mode === '3d' && !resting && <button onClick={() => engine.current?.inspect('desk')}>{L('책상 보기','Desk view','机を見る')}</button>}
-                  <button onClick={() => open('goods')}>{H('굿즈 꺼내기')}</button>
+                  <button data-pin onClick={() => open('design')}>{H('방 꾸미기')}</button>
+                  {mode === '3d' && !resting && <button data-pin onClick={() => engine.current?.inspect('desk')}>{L('책상 보기','Desk view','机を見る')}</button>}
+                  <button data-pin onClick={() => open('goods')}>{H('굿즈 꺼내기')}</button>
                 </>
               )}
-              {room === 'gallery' && <button onClick={() => show('museum')}>{H('전시관 지도')}</button>}
+              {room === 'gallery' && <button data-pin onClick={() => show('museum')}>{H('전시관 지도')}</button>}
               {wing && (
                 <>
-                  <button onClick={() => show('notes')}>{H('전시 해설')}</button>
-                  <button onClick={() => open('wing-' + beside(wing, 1).id)}>{H('다음 관')}</button>
-                  <button onClick={() => open('wing-' + beside(wing, -1).id)}>{H('이전 관')}</button>
-                  <button onClick={() => go('gallery')}>{H('본관으로')}</button>
+                  <button data-pin onClick={() => show('notes')}>{H('전시 해설')}</button>
+                  <button data-pin onClick={() => open('wing-' + beside(wing, 1).id)}>{H('다음 관')}</button>
+                  <button data-pin onClick={() => open('wing-' + beside(wing, -1).id)}>{H('이전 관')}</button>
+                  <button data-pin onClick={() => go('gallery')}>{H('본관으로')}</button>
                   <button onClick={() => show('capture')}>{H('포토존')}</button>
                   {mode === '3d' && <button onClick={() => turn('front')}>{H('입구 시점')}</button>}
                 </>
@@ -962,7 +1001,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 .filter((s) => quickActions.has(s.id))
                 .map((s) => (
                   <button
-                    key={s.id}
+                    key={s.id} data-pin={room==='mine'?s.id==='delivery':pinnedSpots.has(s.id)}
                     disabled={(s.id === 'brew' && coffee === 'running') || (s.id === 'rest' && mode !== '3d')}
                     onClick={() => open(s.id)}
                   >
@@ -977,14 +1016,14 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
               {room === 'lobby' && quick && (
                 <button onClick={() => open('arena', quick.m)}>{L(quick.label,quick.label.replace(/^남긴 순간 보기|^이어보기/,'Resume'),quick.label.replace(/^남긴 순간 보기|^이어보기/,'続きから'))}</button>
               )}
-              {room === 'lobby' && <button onClick={() => open('arena')}>{H('장충 공연장')}</button>}
+              {room === 'lobby' && <button data-pin onClick={() => open('arena')}>{H('장충 공연장')}</button>}
               {room === 'mine' && <button onClick={() => show('creator')}>{H('휴대폰')}</button>}
               {room !== 'gallery' && room !== 'balcony' && room !== 'entry' && (
                 <button onClick={() => show('seoul')}>{H('서울 창가')}</button>
               )}
               {room === 'gallery' && !wing && (
                 <>
-                  <button onClick={() => show('guide')}>{H('전시 안내')}</button>
+                  <button data-pin onClick={() => show('guide')}>{H('전시 안내')}</button>
                   <button onClick={() => turn('albums')}>{H('음반 벽')}</button>
                   <button onClick={() => turn('portraits')}>{H('멤버 벽')}</button>
                   <button onClick={() => turn('tours')}>{H('공연 벽')}</button>
@@ -994,7 +1033,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 </>
               )}
               {room === 'lobby' && <button onClick={() => go('gallery')}>{H('음반과 멤버 전시실')}</button>}
-              {room === 'hall' && !theme && <button onClick={() => show('portraits')}>{H('24명 보기')}</button>}
+              {room === 'hall' && !theme && <button data-pin onClick={() => show('portraits')}>{H('24명 보기')}</button>}
               {room !== 'gallery' && !theme && (
                 <button aria-label={H('시그널')+' ' + hunt.progress + '/3'} onClick={() => show('hunt')}>
                   {H('시그널')} {hunt.progress}/3
@@ -1012,7 +1051,7 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                 )
                 .map((s) => (
                   <button
-                    key={s.id}
+                    key={s.id} data-pin={room==='mine'?s.id==='delivery':pinnedSpots.has(s.id)}
                     data-near={s.id===closeTo}
                     onClick={() => open(s.id)}
                     style={{ borderColor: members.find((m) => m.id === s.id)?.color }}
@@ -1020,8 +1059,8 @@ export default function Haus({ route, exit }: { route: IntranetRoute; exit: () =
                     {H(s.title)}{s.id==='delivery'?' '+e.deliveries:''}
                   </button>
                 ))}
-              {room!=='mine'&&!walking&&<button onClick={()=>show('bear17')}>{L('포동이','Podong','ポドン')}</button>}
-              {theme && <button onClick={() => show('portraits')}>{H('다른 멤버의 방')}</button>}
+              {room!=='mine'&&!walking&&<button data-pin={room==='lobby'||room==='hall'} onClick={()=>show('bear17')}>{L('포동이','Podong','ポドン')}</button>}
+              {theme && <button data-pin onClick={() => show('portraits')}>{H('다른 멤버의 방')}</button>}
             </div>
           </footer>
           {printView && <Suspense fallback={<div className="hsFlat" role="status">WAV EDITIONS<button onClick={back}>{L('닫기','Close','閉じる')}</button></div>}>

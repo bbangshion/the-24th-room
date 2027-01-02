@@ -1,0 +1,8 @@
+.editorial-instrumentals{display:grid;gap:8px;padding:0 11px 11px}
+.editorial-instrumentals .field{min-width:0}
+.editorial-instrumentals .mini-meta{font-weight:500}
+.editorial-inst-embed{display:block;width:100%;min-height:200px;aspect-ratio:16 / 9;border:0;background:#111}
+.editorial-instrumental-actions{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+.editorial-instrumental-actions .button{padding-inline:10px}
+.editorial-instrumental-actions .text-link{min-height:44px;align-self:center}
+.editorial-inst-note{margin:0;color:var(--muted);font-size:.72rem}

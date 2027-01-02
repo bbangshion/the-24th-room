@@ -1,3 +1,4 @@
+import {allHausActions} from './haus-actions'
 import {test,expect,type Page} from '@playwright/test'
 import {readFile} from 'node:fs/promises'
 
@@ -123,7 +124,7 @@ test('18.0 stage search and saved offsets stay together when the global offset c
  const sheet=home(page).locator('.year18')
  await sheet.getByText('액자에 걸기',{exact:true}).first().click()
  await expect(sheet.locator('.feature18')).toContainText('0:05')
- await close(page);await foot(page,'기념 액자')
+ await close(page);await allHausActions(page); await foot(page,'기념 액자')
  await expect(home(page).locator('.feature18 a')).toHaveAttribute('href',/sync=1.3/)
 })
 test('18.0 album matching, manual skip, automatic advance, removal and TV use one audio source',async({page})=>{
