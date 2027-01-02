@@ -8,6 +8,8 @@ import type { ActivityMetric, ActivityPeriod, ObjektActivity } from '../../data/
 import { t, useLocale } from '../../i18n/locale'
 import { nameFor } from '../../i18n/records'
 import { useArchivePulse } from './useArchivePulse'
+import { useMinute } from '../pulse15/feed'
+import { age204 } from './readingAge204'
 
 const labels = { minted:'민팅',sent:'전송',spun:'스핀' } as const
 const intervals = { '24h':'24시간','7d':'7일','30d':'30일' } as const
@@ -16,7 +18,8 @@ export default function ObjektActivityPanel({origin,backup}:{origin?:string;back
   const live = useArchivePulse(origin)
   const [period,setPeriod] = useState<ActivityPeriod>('24h')
   const [metric,setMetric] = useState<ActivityMetric>('minted')
-  const activity = latestActivity(live?.objekt, backup, Date.now())
+  const tick=useMinute()
+  const activity = latestActivity(live?.objekt, backup, Math.max(tick,Date.now()))
   return <>
     <ObjektMinute origin={origin} backup={activity}/>
     <section className="objekt-activity" aria-labelledby="objekt-activity-title">
@@ -42,11 +45,11 @@ function ActivityDetails({activity,period,metric,choose}:{
   const window = activity.windows.find(row=>row.period===period)
   const through = Date.parse(activity.through)
   const from = through-periodMs(period)
-  const stale = Date.now()-through>8*60_000
+  const stale = age204('activity',activity.through,Date.now())!=='recent'
   if (!window) return <p className="live-muted">{t('이 기간의 집계가 아직 확인되지 않았어요')}</p>
   const selected = window.totals[metric]===null ? activityMetrics.find(id=>window.totals[id]!==null)??metric : metric
-  const buckets = window.buckets.map(row=>row[selected]??0)
-  const peak = Math.max(1,...buckets)
+  const buckets = window.buckets.map(row=>row[selected])
+  const peak = Math.max(1,...buckets.filter((n):n is number=>n!==null))
   const compare = window.previous
   const ranked = window.members.filter(row=>(row.counts[selected]??0)>0)
     .sort((left,right)=>(right.counts[selected]??0)-(left.counts[selected]??0)||left.id.localeCompare(right.id))
@@ -72,13 +75,14 @@ function ActivityDetails({activity,period,metric,choose}:{
         <time dateTime={activity.through}>{stale?t('최근 확인 값')+' ':''}{kstTimestamp(activity.through)}</time>
       </figcaption>
       <div className="objekt-buckets" aria-hidden="true" style={{gridTemplateColumns:'repeat('+buckets.length+',minmax(0,1fr))'}}>
-        {buckets.map((units,index)=><span key={index} style={{height:(units/peak*100)+'%'}}
-          title={kstTimestamp(new Date(from+index*stepMs(period)).toISOString())+' '+number.format(units)}/>)}
+        {buckets.map((units,index)=><span key={index} style={units===null?{height:'100%',opacity:.4,background:'repeating-linear-gradient(135deg,transparent 0 4px,var(--line-strong) 4px 6px)'}:{height:(units/peak*100)+'%'}}
+          title={kstTimestamp(new Date(from+index*stepMs(period)).toISOString())+' '+(units===null?'—':number.format(units))}/>)}
       </div>
-      <div className="objekt-time-labels" aria-hidden="true"><span>{kstTimestamp(new Date(from).toISOString())}</span><span>{kstTimestamp(activity.through)}</span></div>
+      {buckets.includes(null)&&<p className="live-muted">{locale==='ko'?'빗금은 집계되지 않은 시간이에요':locale==='ja'?'斜線は未集計の時間です':'Hatching marks missing intervals'}</p>}
+      <div className="objekt-time-labels"  aria-hidden="true"><span>{kstTimestamp(new Date(from).toISOString())}</span><span>{kstTimestamp(activity.through)}</span></div>
       <details className="objekt-hourly"><summary>{t('구간별 수치')}</summary>
         <ol>{buckets.map((units,index)=><li key={index}><time dateTime={new Date(from+index*stepMs(period)).toISOString()}>
-          {kstTimestamp(new Date(from+index*stepMs(period)).toISOString())}</time><span className="live-number">{number.format(units)}</span></li>)}</ol>
+          {kstTimestamp(new Date(from+index*stepMs(period)).toISOString())}</time><span className="live-number">{units===null?'—':number.format(units)}</span></li>)}</ol>
       </details>
     </figure>
     <div className="tracker-columns objekt-ranks">

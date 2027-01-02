@@ -10,6 +10,7 @@ import { t, useLocale } from '../../i18n/locale'
 import { nameFor,recordText } from '../../i18n/records'
 import { useCardImages, useObjektMinute } from './useObjektMinute'
 import './objektMinute.css'
+import './live2041.css'
 
 const labels={sent:'전송',spun:'스핀 투입',minted:'민팅'} as const
 const filters=['sent','spun','minted'] as const
@@ -77,17 +78,25 @@ export default function ObjektMinute({origin,backup}:{origin?:string;backup:Obje
   if(!supabaseOrigin(origin)&&!fallback)return null
   const lag=through?Math.max(0,Math.floor((now-Date.parse(through))/60000)):0
   const stale=!!(fallback||read?.failed||sample?.retrying||through&&Date.now()-Date.parse(through)>=3*60000)
+  const say=(ko:string,en:string,ja:string)=>locale==='ko'?ko:locale==='ja'?ja:en
   const number=new Intl.NumberFormat(locale)
   const shown=filter!=='all'&&minute&&current?t('이 1분 동안 {0}장 중 {1}장',number.format(minute.counts[filter]),number.format(rows.length)):t('종류별 최신 4장')
   const day=kst(new Date(now).toISOString()).slice(0,10)
   return <section className="minute" aria-labelledby="minute-title">
     <header className="minute-title">
       <h3 id="minute-title">{t('Objekt 전송·스핀')}</h3>
-      <span className="minute-status" data-active={!!through&&!stale}>{stale?(sample?.retrying&&!read?.failed&&!fallback?(locale==='ko'?'수집 재시도 중':locale==='ja'?'再取得中':'Retrying'):t('최근 확인 값')):through?(locale==='ko'?'15초마다 확인':locale==='ja'?'15秒ごとに確認':'Checks every 15s'):t('수집 확인 중')}</span>
+      <span className="minute-status" data-active={!!through&&!stale}>{read?.offline?say('오프라인','Offline','オフライン'):stale?(sample?.retrying&&!read?.failed&&!fallback?(locale==='ko'?'수집 재시도 중':locale==='ja'?'再取得中':'Retrying'):t('최근 확인 값')):through?(locale==='ko'?'15초마다 확인':locale==='ja'?'15秒ごとに確認':'Checks every 15s'):t('수집 확인 중')}</span>
     </header>
     <div className="sync23">
       <span>{through?<>{locale==='ko'?'집계 기준':locale==='ja'?'集計時刻':'Data through'} <time dateTime={through}>{kstTimestamp(through)}</time>{lag>=3&&<strong> {number.format(lag)}{locale==='ko'?'분 전':locale==='ja'?'分前':' min ago'}</strong>}</>:read?.failed?(locale==='ko'?'연결을 확인해 주세요':locale==='ja'?'接続を確認してください':'Check your connection'):null}</span>
-      {stale&&supabaseOrigin(origin)&&<button type="button" onClick={()=>retry(i=>i+1)}>{locale==='ko'?'다시 확인':locale==='ja'?'再確認':'Refresh'}</button>}
+      {stale&&!read?.offline&&supabaseOrigin(origin)&&<button type="button" onClick={()=>retry(i=>i+1)}>{locale==='ko'?'다시 확인':locale==='ja'?'再確認':'Refresh'}</button>}
+    </div>
+    <div className="minuteWindow2041">
+      <span>{say('최근 거래 집계','Recent events','直近の取引')}　{sample?kst(sample.through).slice(5,19).replace('T',' ')+' KST':'—'}</span>
+      <span>{say('5분 단위 통계','5 min summary','5分ごとの集計')}　{backup?kst(backup.through).slice(5,19).replace('T',' ')+' KST':'—'}</span>
+      {read?.received&&<span>{say('최근 거래 응답','Events received','取引データ受信')}　{kst(new Date(read.received).toISOString()).slice(5,19).replace('T',' ')} KST</span>}
+      {fallback?<strong>{say('요약 자료에서 최근 카드를 표시해요','Showing cards from the summary','集計からカードを表示しています')}</strong>:
+       stale&&sample&&<strong>{say('확인한 구간까지만 표시해요','Only verified intervals are shown','確認できた期間のみ表示します')}</strong>}
     </div>
     <div className="minute-meta">
       {minute?<time dateTime={minute.start}>{kstTimestamp(minute.start)} {t('1분간 집계')}</time>:

@@ -1,0 +1,13 @@
+.pulse203>.check2041{align-items:center;gap:10px;padding-block:10px}
+.check2041 button,.inspect2041 button{color:var(--accent);border:1px solid var(--line-strong);background:none;font:inherit;min-height:42px;padding:6px 12px;border-radius:6px}
+.check2041 button:disabled,.inspect2041 button:disabled{opacity:.65;cursor:default}
+.pulse203 .held2041{color:var(--accent);margin-block:6px 12px}
+.minuteWindow2041{display:flex;gap:3px 20px;flex-wrap:wrap;margin:10px 0 14px;padding-block:10px;border-block:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.65;font-variant-numeric:tabular-nums}
+.minuteWindow2041 strong{color:var(--accent);font-weight:520}
+.inspect2041{min-width:0;margin:12px 0 24px;padding:15px 0 12px;border-block:1px solid var(--line-strong);text-align:left;overflow-wrap:anywhere;line-height:1.55;color:var(--ink)}
+.inspect2041>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px 16px}
+.inspect2041 small,.inspect2041 p{display:block;font-size:13px;color:var(--muted);margin:9px 0;font-variant-numeric:tabular-nums}
+.inspect2041 summary{list-style:none;color:var(--accent);cursor:pointer;padding-block:9px}
+.inspect2041 summary::-webkit-details-marker{display:none}
+.inspect2041 .issue2041{border-top:1px solid var(--line);padding:8px 0;font-size:14px}
+.issue2041 a{display:inline-block;color:var(--accent);margin-right:12px;padding-block:6px}

@@ -6,9 +6,16 @@ import { objektBucket } from '../../data/objektBucket'
 import { editionKey, lookupCard, newerView, validMinuteView } from '../../data/objektMinute'
 import type { MinuteView, IndexedCard, RecentCard } from '../../data/objektMinute'
 
-type Reading={origin:string; value?:MinuteView; failed:boolean}
+type Reading={origin:string; value?:MinuteView; failed:boolean; received?:number; offline?:boolean}
+// Keep just one public sample for navigation within this tab. Do not write card records to disk.
+let lastGood:Reading|undefined
+function initial(base?:string){
+ const item=lastGood
+ if(!item||item.origin!==base||!item.received||Date.now()-item.received>15*60_000)return
+ return {...item,offline:navigator.onLine===false}
+}
 export function useObjektMinute(base:string|undefined,attempt=0) {
-  const [current,setCurrent]=useState<Reading>()
+  const [current,setCurrent]=useState<Reading|undefined>(()=>initial(base))
   useEffect(()=>{
     if(!supabaseOrigin(base))return
     const origin=base
@@ -26,16 +33,16 @@ export function useObjektMinute(base:string|undefined,attempt=0) {
         if(!validMinuteView(data))throw Error('No complete Objekt reading')
         if(stopped||pending!==request||request.signal.aborted)return
         failures=0
+        const prior=initial(origin)
+        const value=newerView(prior?.value,data)
+        if(value===data)lastGood={origin,value,failed:false,received:Date.now()}
         setCurrent(old=>{
-          const value=newerView(old?.origin===origin?old.value:undefined,data)
-          if(value===data&&old?.origin===origin&&old.value&&!old.failed&&
-             old.value.through===data.through&&old.value.cursor===data.cursor&&old.value.retrying===data.retrying&&
-             JSON.stringify(old.value)===JSON.stringify(data))return old
-          return {origin,value,failed:value!==data}
+          const strongest=newerView(old?.origin===origin?old.value:undefined,value)
+          return {origin,value:strongest,failed:strongest!==data,received:strongest===data?lastGood?.received:old?.received}
         })
       }catch{
         if(!stopped&&pending===request)failures++
-        if(!stopped&&pending===request)setCurrent(old=>({origin,failed:true,value:old?.origin===origin?old.value:undefined}))
+        if(!stopped&&pending===request)setCurrent(old=>({...(old?.origin===origin?old:initial(origin)),origin,failed:true}))
       }finally{
         window.clearTimeout(guard)
         if(!stopped&&pending===request){
@@ -47,6 +54,7 @@ export function useObjektMinute(base:string|undefined,attempt=0) {
     function wake(event?:Event){
       if(document.hidden||event?.type==='pagehide'||event?.type==='offline'||navigator.onLine===false){
         window.clearTimeout(timer);pending?.abort();pending=undefined
+        if(navigator.onLine===false||event?.type==='offline')setCurrent(old=>({...old,origin,offline:true,failed:true,value:old?.origin===origin?old.value:undefined}))
       }
       else void fetchView()
     }

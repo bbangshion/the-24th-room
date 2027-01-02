@@ -130,10 +130,11 @@ export function useMusic(fast: Reading, recorded: Reading) {
       if (!a) groups.set(e.id, (a = []))
       a.push(e)
     }
-    const speeds = new Map([...groups].map(([id, list]) => [id, pace(list, fast?.at)]))
+    const minuteIds=new Set(fast?.value.map(row=>row.id))
+    const speeds = new Map([...groups].map(([id, list]) => [id, pace(list, fast?.at,minuteIds.has(id))]))
     const latest = [...speeds.values()].map((x) => x.last).sort((a, b) => b.views - a.views)
     return { history, latest, speeds, groups }
-  }, [current, disk, fast?.at])
+  }, [current, disk, fast])
   return { ...values, music }
 }
 // One visible-page second clock, only subscribed to by the live numbers, never by routes or charts.

@@ -87,7 +87,7 @@ export default function LivePulseBar() {
         </a><time dateTime={latestTrack.at}>{kstTimestamp(latestTrack.at)}</time></>:null}
       </article>
     </div>
-    <Timestamps204 health={health} feed={{checked,retained}} now={Date.now()} charts={charts}
+    <Timestamps204 origin={feed?.pulseBase} all={latest} health={health} feed={{checked,retained}} now={Date.now()} charts={charts}
       videos={videos.map(video=>({id:video.id,title:homeLabel(recordText(measured.get(video.id)?.title??video.title)),at:measured.get(video.id)?.at}))}
       primary={pulse?.objekt} backup={feed?.activity}/>
   </section>

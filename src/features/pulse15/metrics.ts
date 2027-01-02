@@ -124,7 +124,44 @@ function around(points: Point[], t: number, margin: number) {
   }
   return result
 }
-export function pace(entries: Entry[], _fastAt?: string) {
+// Current snapshots keep a five-minute trail and a final minute. Accommodate
+// collection jitter, but never join samples across a missing five-minute bucket.
+const gap2041 = 7.5 * minute
+export function trend2041(rows: Entry[]){
+  const runs:Entry[][]=[]
+  const corrections:{before:Entry; after:Entry}[]=[]
+  const gaps:{before:Entry; after:Entry}[]=[]
+  for(let i=0;i<rows.length;i++){
+    const after=rows[i],before=rows[i-1]
+    const distance=before?Date.parse(after.at)-Date.parse(before.at):0
+    const missing=distance>gap2041
+    const down=before&&after.views<before.views
+    if(missing)gaps.push({before,after})
+    if(down)corrections.push({before,after})
+    if(i===0||missing||down)runs.push([])
+    runs[runs.length-1].push(after)
+  }
+  return {runs,corrections,gaps}
+}
+
+// Older archives can contain only regular half-hour or hourly measurements.
+// A dense feed that stops for half an hour may not use this exception.
+function interrupted2041(points: Point[],start:number,end:number,minuteFeed:boolean){
+  let hole=false,down=false,halfHour=true,hourly=true
+  for(let i=1;i<points.length;i++){
+    const a=points[i-1],b=points[i]
+    if(b.t<=start||b.t>end)continue
+    const dt=b.t-a.t
+    if(dt<=0||dt>gap2041)hole=true
+    if(b.v<a.v)down=true
+    if(Math.abs(dt-30*minute)>minute)halfHour=false
+    if(Math.abs(dt-hour)>minute)hourly=false
+  }
+  if(down)return 'correction'
+  const sparse=!minuteFeed&&(halfHour||hourly)&&Math.abs(end-start-hour)<=minute
+  if(hole&&!sparse)return 'gap'
+}
+export function pace(entries: Entry[], _fastAt?: string, minuteFeed=false) {
   const last = entries.at(-1)!
   const end = Date.parse(last.at)
   const points = entries
@@ -137,23 +174,23 @@ export function pace(entries: Entry[], _fastAt?: string) {
   const earlier = points.filter((p) => end - p.t >= minute && end - p.t <= hour)
   const baseline = target ?? earlier[0]
   const span = baseline ? end - baseline.t : 0
-  const reset = (a: number, b: number) =>
-    points.some((p, i) => i > 0 && p.t > a && p.t <= b && p.v < points[i - 1].v)
-  const rate = baseline && !reset(baseline.t, end) ? ((last.views - baseline.v) * hour) / span : null
+  const interruption=baseline?interrupted2041(points,baseline.t,end,minuteFeed):undefined
+  const rate = baseline && !interruption ? ((last.views - baseline.v) * hour) / span : null
   const y1 = around(points, end - 24 * hour, 12 * minute)
   const y0 = around(points, end - 25 * hour, 12 * minute)
-  const prior = y1 && y0 && !reset(y0.t, y1.t) ? ((y1.v - y0.v) * hour) / (y1.t - y0.t) : null
+  const prior = y1 && y0 && !interrupted2041(points,y0.t,y1.t,minuteFeed) ? ((y1.v - y0.v) * hour) / (y1.t - y0.t) : null
   const comparison = target && rate !== null && prior !== null && prior > 0 ? (rate / prior - 1) * 100 : null
   // Compute the clock from actual readings only. A restatement or a flat recent window stops it.
   const recent = around(points, end - 10 * minute, 6 * minute)
   const flat = recent && recent.v === last.views
-  const canEstimate = rate !== null && rate > 0 && !flat && span >= minute
+  const canEstimate = rate !== null && rate > 0 && !flat && span >= 5*minute
   const until = end + Math.min(span, 2 * minute)
   const eta =
     canEstimate && target && rate !== null ? end + Math.ceil(((goal - last.views) * hour) / rate) : null
   const achieved = milestone > 0 && points.some((p) => p.t >= end - 24 * hour && p.v < milestone)
   return {
     last,
+    interruption,
     goal,
     rate,
     span,
@@ -166,6 +203,17 @@ export function pace(entries: Entry[], _fastAt?: string) {
   }
 }
 export type Pace = ReturnType<typeof pace>
+// Historical rates stay reproducible. The live panel shows these only while
+// the underlying video timestamp is current, even after a successful refetch.
+export function livePace2041(x: Pace,now:number){
+  const usable=now>=x.end&&now<x.end+2*minute
+  return {
+    rate:usable?x.rate:null,
+    comparison:usable?x.comparison:null,
+    eta:usable&&now<x.until&&x.eta&&x.eta>now?x.eta:null,
+    state:!usable?(now<x.end?'future':'stale'):x.interruption??(x.rate===null?'pending':'ready')
+  }
+}
 export function projection(x: Pace, now: number) {
   if (!x.canEstimate || !x.rate || now < x.end || now >= x.until) return null
   const diff = Math.floor(((now - x.end) / hour) * x.rate)

@@ -14,6 +14,7 @@ import {Compare182,useDirect182} from './Compare182'
 import type {BaseReading,Direct182} from './direct182'
 import './gravity181.css'
 import {News203} from './News203'
+import {trend2041,total2041} from './live2041'
 
 type Option={row?:GravityRecord;poll:GravityPoll;k:Window181;direct?:Direct182}
 type Display={tick?:Reading181;last?:Reading181;seed?:Snapshot181;busy?:boolean;failed?:boolean;offline?:boolean}
@@ -93,20 +94,24 @@ function useReading({poll,k,direct}:Option){
 function Trend({data}:{data:Snapshot181|Reading181}){
  const [metric,setMetric]=useState<'n'|'c'>('c')
  const [cursor,select]=useState<number>()
- if(!data.bars?.length)return null
- const last=Math.min(data.bars.length-1,Math.max(0,Math.floor((data.at-data.start)/slotMs)))
- const i=Math.min(last,cursor??last),b=data.bars[i],bar=data.bars.map(x=>x[metric])
- const max=Math.max(1,...bar),fmt=(x:number)=>timing(Math.min(data.end,data.start+x*slotMs)).replace(' KST','')
+ const trend=trend2041(data)
+ if(!trend)return <p>{L('집계 구간을 확인할 수 없어 추이 표시를 보류했어요','Trend unavailable for these intervals','集計区間の確認待ちです')}</p>
+ const {origin,cut,last,rows,external}=trend
+ const i=Math.min(last,cursor??last),b=rows[i],bar=rows.map(x=>x[metric])
+ const max=Math.max(1,...bar),fmt=(x:number)=>timing(Math.min(cut,origin+x*slotMs)).replace(' KST','')
+ const partial=cut<Math.min(data.end,origin+(i+1)*slotMs)
  const width=640/(last+1)
  return <div className="tr181">
   <div className="line181"><h4>{L('30분마다 모인 표','30-minute trend','30分ごとの推移')}</h4>
    <div className="switch181">{(['c','n'] as const).map(m=><button type="button" key={m} aria-pressed={metric===m} onClick={()=>setMetric(m)}>{m==='c'?'COMO':L('투표 건수','Votes','投票件数')}</button>)}</div>
   </div>
+  <p className="basis2041"><strong>{external?L('외부 집계 시각 기준','Clock-aligned intervals','外部集計時刻基準'):L('투표 시작 기준','From poll start','投票開始基準')}</strong>　{timing(data.start)} {L('시작','opened','開始')}
+   {external&&<span>　{L('첫 구간은 투표 개시 전부터 시작해요. 회차 비교에서는 제외해요','The first interval starts before opening. Excluded from poll comparisons.','最初の区間は開始前を含むため、投票の比較対象外です')}</span>}</p>
   <div className="plot181">
    <svg viewBox="0 0 640 85" preserveAspectRatio="none" aria-hidden>
     {[0,1,2,3].map(j=><path key={j} d={'M0 '+(84-j*26)+'H640'} stroke="currentColor" opacity=".14"/>)}
     {bar.slice(0,last+1).map((v,j)=>{
-     const h=Math.max(j===i?2:1,82*v/max),size=Math.min(width*.72,68)
+     const h=v===0?0:Math.max(j===i?2:1,82*v/max),size=Math.min(width*.72,68)
      return <rect key={j} x={(j+.5)*width-size/2} width={size} y={84-h} height={h} fill={i===j?'var(--ink)':'var(--accent)'} opacity={j===i?1:.72}/>
     })}
    </svg>
@@ -114,24 +119,25 @@ function Trend({data}:{data:Snapshot181|Reading181}){
     value={i} min={0} disabled={!last} max={Math.max(1,last)} onChange={e=>select(Math.min(last,Number(e.target.value)))}/>
   </div>
   {last>0&&<div className="ticks181">{bar.slice(0,last+1).map((_,j)=> <span key={j}>{j%Math.max(1,Math.ceil((last+1)/5))===0?fmt(j).slice(-5):''}</span>)}</div>}
-  <div className="line181"><small>{fmt(i)} – {fmt(i+1).slice(-5)} KST</small><strong className="numbers183"><span>{num(b.c)} COMO</span><span>{num(b.n)} {L('건','votes','件')}</span></strong></div>
+  <div className="line181"><small>{fmt(i)} – {fmt(i+1).slice(-5)} KST{partial&&L('　집계 중','　Partial','　集計中')}</small><strong className="numbers183"><span>{num(b.c)} COMO</span><span>{num(b.n)} {L('건','votes','件')}</span></strong></div>
  </div>
 }
 function Panel({option,detail,now,items}:{option:Option;detail:boolean;now:number;items:Direct182[]}){
  const {row,k,poll,direct}=option,{state:s,retry}=useReading(option)
  const {tick,seed}=s,done=tick?.complete,started=now>=k.start,closed=now>=k.end
- const stale=!!(s.offline||s.failed||tick&&now-tick.at>2*minute&&!done)
- const latest=seed&&(!tick||!tick.complete&&seed.at>tick.at&&seed.votes>tick.votes)?seed:tick||seed,ranked=tick?.results&&rank181(tick.results)
+ const latest=total2041(tick,seed),ranked=tick?.results&&rank181(tick.results)
+ const stale=!!(s.offline||s.failed||latest&&now-latest.at>2*minute&&!done)
  const visible=ranked?.reduce((n,r)=>n+r.amount,0)??0
  const [full,expand]=useState(false)
  const status=!started?L('예정','Upcoming','予定'):done?L('개표 완료','Fully counted','開票完了'):!closed?L('투표 중','Voting','投票中'):tick?.revealed?L('개표 중','Counting','開票中'):L('개표 대기','Awaiting results','開票待ち')
  const remaining=Math.max(0,Math.ceil(((started?k.end:k.start)-now)/minute))
  const until=remaining>=60?Math.floor(remaining/60)+'h '+(remaining%60)+'m':remaining+'m'
- // Only elapsed-time bins belong on this plot. A wall-clock series still supplies totals.
- const plot=tick?.bars?tick:seed?.clockStart===undefined?seed:undefined
+ // Prefer the selected total's own intervals. Keep external clock-aligned data
+ // separate from poll-relative bins and from the direct-only comparison panel.
+ const plot=latest?.bars?latest:tick?.bars?tick:seed??s.last
  return <div className="read181">
   <div className="line181"><span className="tag181">GRAVITY <span>{status}</span></span>
-   {started&&<button className="retry181" onClick={retry} disabled={!!s.busy||!!s.offline}>{s.busy?L('확인 중','Checking','確認中'):L('다시 확인','Refresh','再確認')} ↻</button>}
+   {started&&<button className="retry181" onClick={retry} disabled={!!s.busy||!!s.offline}>{s.busy?L('확인 중','Checking','確認中'):L('다시 확인','Refresh','再確認')}</button>}
   </div>
   <h3>{detail||!row?recordText(poll.title):<a href={href('archive','gravity',{},row.id)}>{recordText(poll.title)}</a>}</h3>
   <p>{timing(started?k.end:k.start)}　{!started?L('시작까지','Opens in','開始まで'):!closed?L('마감까지','Closes in','締切まで'):L('투표 마감','Poll closed','締切')}{!closed?' '+until:''}</p>
@@ -155,7 +161,7 @@ function Panel({option,detail,now,items}:{option:Option;detail:boolean;now:numbe
     </div>)}
     {ranked.length>1&&<small>{L('1위와 2위 차이','Top two gap','上位2候補の差')}　{num(ranked[0].amount-ranked[1].amount)} COMO</small>}
    </div>:<p>{L('후보별 순위는 개표가 시작되면 공개돼요','Rankings appear when counting starts','候補別順位は開票開始後に表示されます')}</p>}
-   {plot&&<><Trend data={plot}/>{plot!==latest&&<p>{L('추이 기준','Chart as of','グラフ基準')}　{timing(plot.at)}</p>}</>}
+   {plot?.bars&&<><Trend data={plot}/>{plot!==latest&&<p>{L('추이 기준','Chart as of','グラフ基準')}　{timing(plot.at)}</p>}</>}
   </>}
   {direct?.reading&&<Compare182 items={items} data={tick?.bars&&tick.como!=null?tick as BaseReading:direct.reading}/>}
   {row&&<Source183 url={poll.source} label={recordText(poll.title)} group="Gravity"/>}
@@ -169,10 +175,20 @@ export default function Live181({rows,detail=false,includeNew=false,all=rows,ret
  const direct=useDirect182()
  const [choice,pick]=useState(0),[now,clock]=useState(Date.now)
  useEffect(()=>{
-  const update=()=>{if(!document.hidden)clock(Date.now())}
-  const id=setInterval(update,30000);document.addEventListener('visibilitychange',update)
-  return ()=>{clearInterval(id);document.removeEventListener('visibilitychange',update)}
- },[])
+  // Do not wait for the next 30 s tick to retire a short poll.
+  const boundaries=[...all.flatMap(r=>r.polls.flatMap(p=>[Date.parse(p.start||''),Date.parse(p.end||'')])),...direct.flatMap(p=>[p.start,p.end])]
+  let timer=0
+  const update=()=>{
+   clearTimeout(timer)
+   if(document.hidden)return
+   const at=Date.now()
+   clock(at)
+   const wait=boundaries.reduce((min,x)=>x>at?Math.min(min,x-at):min,30000)
+   timer=window.setTimeout(update,wait)
+  }
+  update();document.addEventListener('visibilitychange',update);window.addEventListener('pageshow',update)
+  return ()=>{clearTimeout(timer);document.removeEventListener('visibilitychange',update);window.removeEventListener('pageshow',update)}
+ },[all,direct])
  const available=useMemo(()=>{
   const known=new Set<string>()
   const list:Option[]=rows.flatMap(row=>row.polls.flatMap(poll=>{

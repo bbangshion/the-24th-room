@@ -1,4 +1,4 @@
-export const limit204={mv:120_000,chain:180_000,chart:180_000,schedule:6*3_600_000} as const
+export const limit204={mv:120_000,chain:180_000,activity:480_000,chart:180_000,schedule:6*3_600_000} as const
 export type Kind204=keyof typeof limit204
 type Time204=string|undefined
 export function age204(kind:Kind204,sample:Time204,now:number,retained=false):'retained'|'unknown'|'delayed'|'recent'{

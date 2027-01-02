@@ -11,6 +11,8 @@ import {poll181} from './chain181'
 import {round181,same181,type Reading181} from './tally181'
 import {activeIds203,award203,awardPolls203,select204,memberAmount204,type Check204,type Hold204,changes203,eventTopic203,quality203,related203,type Event203,type Tag203} from './relation203'
 import './news203.css'
+import './live2041.css'
+import {blocks2041,scanned2041,classify2041,empty2041,history2041} from './live2041'
 
 const url=(id:string)=>href('archive','gravity',{},id)
 const time=(s:string)=>kstTimestamp(s)?.slice(5).replace(' KST','')||s.slice(0,10)
@@ -19,8 +21,11 @@ const member=(v:string)=>isMemberId(v)?nameFor(v):v
 const idOf=(v:string)=>v.replace('cosmo-poll-','#')
 const day=86400000
 const names=(xs:Tag203[])=>xs.map(x=>x.members.length===1?member(x.members[0]):recordText(x.title)).join(', ')
-function Message({c}:{c:Event203}){
+function Message({c,events}:{c:Event203;events:Event203[]}){
+ const period=history2041(c,events)
  return <div className="deltas203">
+  {period&&<small className="since2041">{idOf(c.pollId)}　{L('명단 확인 구간','Roster observation window','候補一覧の確認期間')}　{stamp(period.start)} KST
+   {period.next?' / '+L('다음 변경 확인','Next observed change','次の変更確認')+' '+stamp(period.next)+' KST':' / '+L('마지막 확인 명단','Last known list','最終確認の一覧')}</small>}
   {!!c.added.length&&<p><strong>{L('후보 추가','Added','候補追加')}</strong> {names(c.added)}</p>}
   {!!c.removed.length&&<p><strong>{L('후보 제외','Removed','候補除外')}</strong> {names(c.removed)}</p>}
   {(['start','end'] as const).map(k=>{const range=c[k];return range&&<p key={k}><strong>{k==='start'?L('시작','Opens','開始'):L('마감','Closes','締切')}</strong> <s>{time(range.before)}</s>　{time(range.after)} KST</p>})}
@@ -57,7 +62,7 @@ export function Updates203({all,selected,now,live}:{all:GravityRecord[];selected
   {events.map(e=><article key={e.key}>
    <small>{stamp(Date.parse(e.at))} KST　{e.c?L('변경 확인','Change observed','変更確認'):L('투표 시작','Start','投票開始')} {unread.has(e.key)&&' NEW'}</small>
    <a href={url(e.row.id)}>{recordText(e.row.title)}</a>
-   {e.c?<Message c={e.c}/>:<p>{L('후보','Nominees','候補')}　{e.fav.map(v=>member(v)).join(', ')}　{idOf(e.p.id)}</p>}
+   {e.c?<Message c={e.c} events={changes203(e.row)}/>:<p>{L('후보','Nominees','候補')}　{e.fav.map(v=>member(v)).join(', ')}　{idOf(e.p.id)}</p>}
   </article>)}
  </details>
 }
@@ -177,8 +182,9 @@ function Relation({all,direct,now,selected,focus}:{all:GravityRecord[];direct:Re
  </div>
 }
 
-function Encore({all,retry,now}:{all:GravityRecord[];retry:()=>void;now:number}){
- const [end,setEnd]=useState(0),[scan,update]=useState<{ids:number[];at:number;failed?:boolean}>({ids:[],at:0})
+const concertTime=(ms:number)=>new Date(ms+32400000).toISOString().slice(11,19)
+function Encore({all,retry,now,live}:{all:GravityRecord[];retry:()=>void;now:number;live:boolean}){
+ const [end,setEnd]=useState(0),[scan,update]=useState(empty2041)
  const on=end>now
  useEffect(()=>{
   if(!on)return
@@ -190,27 +196,46 @@ function Encore({all,retry,now}:{all:GravityRecord[];retry:()=>void;now:number})
    const ctl=poll=new AbortController(),guard=setTimeout(()=>ctl.abort(),16000)
    try{
     const {block,at}=await safe181(ctl.signal)
-    const lo=block-449
+    const lo=block-blocks2041+1
     const entries=await rpc181('eth_getLogs',[{address:gravityAddress,topics:[eventTopic203,token],fromBlock:hex181(lo),toBlock:hex181(block)}],ctl.signal,2300000)
-    if(!stop&&poll===ctl&&!ctl.signal.aborted)update({ids:activeIds203(entries,lo,block,token),at})
+    const ids=activeIds203(entries,lo,block,token)
+    if(!stop&&poll===ctl&&!ctl.signal.aborted&&Date.now()<end)update(prev=>scanned2041(prev,at,ids))
    }catch{if(!stop&&poll===ctl)update(prev=>({...prev,failed:true}))}
    finally{clearTimeout(guard);if(poll===ctl)poll=undefined}
   }
-  const pause=()=>{poll?.abort();poll=undefined}
-  const wake=()=>{if(document.hidden||!navigator.onLine){pause();if(!navigator.onLine)update(prev=>({...prev,failed:true}))}else void check()}
-  const timer=setInterval(check,30000),expiry=setTimeout(()=>setEnd(0),Math.max(0,end-Date.now()))
-  document.addEventListener('visibilitychange',wake);window.addEventListener('online',wake);window.addEventListener('offline',wake);wake()
-  return ()=>{stop=true;clearInterval(timer);clearTimeout(expiry);pause();document.removeEventListener('visibilitychange',wake);window.removeEventListener('online',wake);window.removeEventListener('offline',wake)}
+  let timer=0
+  const pause=()=>{clearInterval(timer);poll?.abort();poll=undefined}
+  const wake=(event?:Event)=>{
+   if(Date.now()>=end){pause();setEnd(0);return}
+   if(document.hidden||navigator.onLine===false||event?.type==='pagehide'){
+    pause();update(prev=>({...prev,paused:true}));return
+   }
+   clearInterval(timer)
+   timer=window.setInterval(check,30000)
+   void check()
+  }
+  const expiry=setTimeout(()=>setEnd(0),Math.max(0,end-Date.now()))
+  const events=['online','offline','pagehide','pageshow']
+  document.addEventListener('visibilitychange',wake)
+  events.forEach(name=>window.addEventListener(name,wake));wake()
+  return ()=>{stop=true;clearTimeout(expiry);pause();document.removeEventListener('visibilitychange',wake);events.forEach(name=>window.removeEventListener(name,wake))}
  },[on,end,retry])
- const known=new Set(all.flatMap(r=>r.polls.map(p=>p.id)))
- const unknown=scan.ids.filter(id=>!known.has('cosmo-poll-'+id))
- const short=all.flatMap(row=>row.polls.flatMap(p=>{const k=round181(p);return k&&k.end>now&&k.start<=now&&k.end-k.start<=3600000?[{row,p,k}]:[]}))
+ const {delayed,windows,unknown}=classify2041(all,scan,now)
+ const lag=scan.at&&now-scan.at>120000
  return <div className="encore203">
-  <div className="line203"><b>{L('공연 모드','Concert mode','公演モード')}</b><button aria-pressed={on} onClick={()=>{update({at:0,ids:[]});setEnd(on?0:Date.now()+3600000)}}>{on?L('끄기','Stop','オフ'):L('1시간 켜기','Start for 1 hour','1時間オン')}</button></div>
-  {on&&<div role="status"><p>{L('이 화면을 보는 동안 30초마다 짧은 투표를 찾아요','Checks for short polls every 30 seconds while visible','表示中は30秒ごとに短い投票を探します')}</p>
-   <small>{scan.at?stamp(scan.at)+' KST　':''}{scan.failed||scan.at>0&&now-scan.at>120000?L('감지 지연','Delayed','遅延中'):!scan.at?L('조회 중','Checking','確認中'):L('Base 확인','Base checked','Base確認')}</small>
-   {short.map(({row,p,k})=><a key={p.id} href={url(row.id)}>{recordText(p.title)}　{Math.ceil((k.end-now)/60000)}{L('분 남음',' min left','分残り')}</a>)}
-   {unknown.map(n=><p key={n}>#{n}　{L('투표 활동 감지, 안건 확인 중','Voting activity, title pending','投票を検出、詳細を確認中')}</p>)}
+  <div className="line203"><b>{L('공연 모드','Concert mode','公演モード')}</b><button aria-pressed={on} onClick={()=>{update(empty2041());setEnd(on?0:Date.now()+3600000)}}>{on?L('끄기','Stop','オフ'):L('1시간 켜기','Start for 1 hour','1時間オン')}</button></div>
+  {on&&<div role="status">
+   {scan.gap&&<p className="gap2041">{L('최근 미확인 구간','Latest uncovered interval','直近の未確認区間')}　{concertTime(scan.gap.from)} ~ {concertTime(scan.gap.to)} KST<br/>
+    {L('이 사이에 끝난 투표를 놓쳤을 수 있어요','A short vote may have ended during this gap','この間に終了した投票を見逃した可能性があります')}</p>}
+   <p>{L('이 화면을 보는 동안 30초마다 최근 90초의 활동을 확인해요','Checks the last 90 seconds of activity every 30 seconds while visible','表示中は30秒ごとに直近90秒の動きを確認します')}</p>
+   <small>{scan.at?concertTime(scan.at)+' KST　':''}{delayed?L('감지 지연','Delayed','遅延中'):!scan.at?L('조회 중','Checking','確認中'):L('Base 확인','Base checked','Base確認')}</small>
+   {scan.at>0&&delayed&&<p>{L('마지막 확인 이후 활동 미확인','Activity since this reading is unverified','以降の動きは未確認です')}{lag?'　'+Math.ceil((now-scan.at)/60000)+L('분',' min','分'):''}</p>}
+   {windows.map(({row,p,k,observed})=><div className="poll2041" key={p.id}>
+    <a href={url(row.id)}>#{k.id}　{recordText(p.title)}</a>
+    <small>{observed&&live?L('투표 활동 확인','Activity confirmed','投票を確認'):live?L('등록된 일정','Listed schedule','登録日程'):L('저장된 일정','Saved schedule','保存日程')}　{L('마감','Closes','締切')} {concertTime(k.end)} KST</small>
+   </div>)}
+   {unknown.map(n=><p key={n}>#{n}　{L('번호만 감지, 안건과 마감 미확인','Number only, title and deadline pending','番号のみ検出、議題と締切は未確認')}</p>)}
+   {!delayed&&!!scan.at&&!windows.length&&!unknown.length&&<p>{L('이번 조회에서 확인한 짧은 투표가 없어요','No short polls confirmed in this check','今回は短い投票を確認できませんでした')}</p>}
    <p>{L('실제 후보와 마감은 COSMO 앱에서 확인해 주세요','Check options and closing time in COSMO','候補と締切はCOSMOでご確認ください')}</p>
   </div>}
  </div>
@@ -222,7 +247,7 @@ export function News203({all,rows,direct,now,detail,focus,retry,live}:Props){
  const current=detail?rows[0]:undefined
  return <div className="news203">
   {related&&<Relation all={all} direct={direct} now={now} selected={current} focus={focus}/>}
-  {!detail&&retry&&<Encore all={all} retry={retry} now={now}/>}
+  {!detail&&retry&&<Encore all={all} retry={retry} now={now} live={live}/>}
   <Updates203 all={all} selected={current} now={now} live={live}/>
  </div>
 }

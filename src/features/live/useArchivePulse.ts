@@ -1,9 +1,9 @@
 import { useMemo, useSyncExternalStore } from 'react'
-import { pulseLimit, pulsePath, validPulse, type PulseSnapshot } from '../../data/archivePulse'
+import { pulseLimit, pulsePath, type PulseSnapshot } from '../../data/archivePulse'
 import { supabaseOrigin } from '../../data/archiveLive'
-import { mergeCharts, pulseJson } from '../../data/pulseSources'
+import { pulseJson } from '../../data/pulseSources'
 
-const never203={at:0,success:0,failed:false}
+import { accept2041, empty2041 as never203 } from './pulseGuard2041'
 const idle = {health:()=>never203,subscribe:()=>()=>{}, get:()=>null, refresh:()=>{}}
 const events = ['pagehide','pageshow','offline','online','focus']
 const feeds = new Map<string,ReturnType<typeof createPulse>>()
@@ -18,6 +18,7 @@ function createPulse(origin:string) {
   let health=never203
   let data:PulseSnapshot|null=null, task:AbortController|undefined
   let timer=0, last=0, errors=0
+  const notify=()=>listeners.forEach(fn=>fn())
   function pause(){
     window.clearTimeout(timer)
     task?.abort()
@@ -40,33 +41,34 @@ function createPulse(origin:string) {
     if(!listeners.size||task||document.hidden||navigator.onLine===false)return
     window.clearTimeout(timer)
     const ctrl=task=new AbortController()
+    health={...health,checking:true,offline:false}
+    notify()
     const guard=window.setTimeout(()=>ctrl.abort(),8500)
     try{
       const raw=await pulseJson(await fetch(url,{signal:ctrl.signal,cache:'no-store',redirect:'error',credentials:'omit'}),pulseLimit)
       if(task!==ctrl||ctrl.signal.aborted)return
-      if(!validPulse(raw))throw Error('Invalid archive pulse')
       const now=Date.now()
-      const incoming=raw.videos&&Date.parse(raw.videos.at)<=now+60000&&Date.parse(raw.videos.until)>now?raw.videos:null
-      const videos=data?.videos&&(!incoming||data.videos.at>incoming.at)?data.videos:incoming
-      const next=raw.objekt&&Date.parse(raw.objekt.through)<=now+60000?raw.objekt:null
-      const objekt=data?.objekt&&(!next||next.chain===data.objekt.chain&&data.objekt.through>next.through)?data.objekt:next
-      const charts=mergeCharts(data?.charts??null,(raw.charts?.charts??[]).filter(c=>Date.parse(c.checkedAt)<=now+300000))
-      const result={schema:1 as const,videos,charts,objekt}
-      health={at:now,success:now,failed:false}
+      const {data:result,blocked}=accept2041(raw,data,now)
+      health={at:now,success:now,failed:false,checking:false,offline:false,blocked}
       errors=0
       last=now
       if(JSON.stringify(result)!==JSON.stringify(data)){
         data=result
       }
       listeners.forEach(fn=>fn())
-    }catch{if(task===ctrl){errors=Math.min(4,errors+1);health={at:Date.now(),success:health.success,failed:true};listeners.forEach(fn=>fn())}}
+    }catch{if(task===ctrl){errors=Math.min(4,errors+1);health={...health,at:Date.now(),checking:false,failed:true};notify()}}
     finally{
       window.clearTimeout(guard)
       if(task===ctrl){task=undefined;schedule()}
     }
   }
   function wake(event:Event){
-    if(document.hidden||navigator.onLine===false||event.type==='pagehide'||event.type==='offline')pause()
+    const offline=navigator.onLine===false||event.type==='offline'
+    if(document.hidden||offline||event.type==='pagehide'){
+      pause()
+      health={...health,checking:false,offline}
+      notify()
+    }
     else if(event.type==='focus'&&Date.now()-last<8000)schedule()
     else void poll()
   }
@@ -75,13 +77,15 @@ function createPulse(origin:string) {
     if(listeners.size===1){
       document.addEventListener('visibilitychange',wake)
       events.forEach(event=>window.addEventListener(event,wake))
-      if(data&&Date.now()-last<5000)schedule()
+      if(navigator.onLine===false){health={...health,checking:false,offline:true};notify()}
+      else if(data&&Date.now()-last<5000&&!health.offline&&!health.failed)schedule()
       else void poll()
     }
     return ()=>{
       listeners.delete(fn)
       if(!listeners.size){
         pause()
+        if(health.checking)health={...health,checking:false}
         document.removeEventListener('visibilitychange',wake)
         events.forEach(event=>window.removeEventListener(event,wake))
       }
