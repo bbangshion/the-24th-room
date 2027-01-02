@@ -17,6 +17,7 @@ import {local} from '../objekt/portrait210'
 import {verifyFiles204} from '../media/edition204'
 import {active212,audit212,editions212,gravity212,mergeGravity212,oldest212,reading212,type State212} from './healthChecks212'
 import './health212.css'
+import Coverage216 from '../audit216/Coverage216'
 
 function useVotes212(windows:Window181[],refresh:number){
  const key=JSON.stringify(windows)
@@ -156,10 +157,7 @@ export default function Health212(){
     charts.length<chartRegions.length?'partial':reading212(oldest212(charts.map(c=>c.checkedAt),now),now,'chart','live')},
   {name:L('공식 일정','Schedule','公式日程'),note:L('일정 파일 동기화','Schedule file sync','日程ファイル同期'),at:schedule.at,url:href('archive','schedule'),
    state:dates.status==='fallback'?'fallback':schedule.state},
-  {name:L('사진과 Objekt','Photos and Objekt','写真とObjekt'),url:href('archive','photos'),note:L('파일 수신','File received','受信時刻'),
-    state:reading212(iso(archive.receivedAt),now,'schedule',archive.status),at:iso(archive.receivedAt)},
-  {name:L('영상 보관함','Video library','映像アーカイブ'),url:href('media'),note:L('파일 수신','File received','受信時刻'),
-    state:reading212(iso(videos.receivedAt),now,'schedule',videos.status),at:iso(videos.receivedAt)}
+
  ]
  const counts=useMemo(()=>[
   audit212(archive.value.photos),audit212(archive.value.objekts,local),audit212(videos.value.items),audit212(dates.value.events),
@@ -182,13 +180,14 @@ export default function Health212(){
    <div><strong>{ready} <i>/ {sources.filter(x=>x.state!=='idle').length}</i></strong><span>{L('기준 이내','Within limits','基準内')}</span></div>
    <button disabled={waiting||health.checking||offline} type="button" onClick={refresh}>{waiting||health.checking?status.pending:L('다시 확인','Refresh','再確認')}</button>
   </header>
+  <Coverage216 epoch={epoch} now={now} offline={offline} archive={archive.status==='live'?archive.value.photos.length:undefined} videos={videos.status==='live'?videos.value.items.length:undefined}/>
   <div className="healthSources212">
    {sources.map(s=><a key={s.name} href={s.url} data-state={s.state}><strong>{s.name}</strong><b>{status[s.state]}</b>
     <span>{s.note}</span><time dateTime={s.at}>{time(s.at)}</time></a>)}
   </div>
   <details className="healthNotes212"><summary>{L('동기화 기준과 이전 자료','Sync rules and retained sources','同期基準と前回の資料')}　{dates.status!=='fallback'&&retained.length?retained.length:''}</summary>
-   <p>{L('연결과 조회수, 투표 집계 파일은 2분, 차트는 3분, Objekt는 8분, 일정과 보관함은 6시간을 기준으로 해요','Limits are 2 min for the connection, views and polls, 3 min for charts, 8 min for Objekt and 6 h for files','接続、再生数と投票は2分、チャートは3分、Objektは8分、日程とアーカイブは6時間が基準です')}</p>
-   <p>{L('여러 건은 확인된 시각 중 가장 이른 값을 표시해요　파일 수신 시각은 원본 공개 시각과 달라요　실시간 득표는 Gravity에서 확인해 주세요','Groups use the oldest known reading　Receipt times differ from publication dates　See Gravity for direct vote readings','複数の場合は最も古い確認時刻を表示します　受信時刻は公開日時と異なります　最新の得票はGravityで確認できます')}</p>
+   <p>{L('연결과 조회수, 투표 집계 파일은 2분, 차트는 3분, Objekt는 8분, 일정은 6시간을 기준으로 해요','Limits are 2 min for the connection, views and polls, 3 min for charts, 8 min for Objekt and 6 h for files','接続、再生数と投票は2分、チャートは3分、Objektは8分、日程とアーカイブは6時間が基準です')}</p>
+   <p>{L('여러 건은 확인된 시각 중 가장 이른 값을 표시해요　원본 게시일과 수집 성공 시각은 달라요　실시간 득표는 Gravity에서 확인해 주세요','Groups use the oldest known reading　Receipt times differ from publication dates　See Gravity for direct vote readings','複数の場合は最も古い確認時刻を表示します　受信時刻は公開日時と異なります　最新の得票はGravityで確認できます')}</p>
    <p>{L('아카이브 동기화','Archive sync','アーカイブ同期')}　{time(stamp)}</p>
    {dates.status!=='fallback'&&retained.map((r,i)=><p key={i}>{status.retained}　{L(r.label,r.label,r.label)}</p>)}
   </details>

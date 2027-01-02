@@ -27,6 +27,7 @@ export function parseList(xml){
     const ref={id:slug?.split('-').at(-1),slug,modified:kstDay(stamp)}
     if(!validRef(ref)||url!==postLink(ref))throw Error('Unrecognized official blog entry')
     const prev=seen.get(ref.id)
+    if(prev?.modified===ref.modified && prev.slug!==ref.slug)throw Error('Conflicting blog links')
     if(!prev||prev.modified<ref.modified)seen.set(ref.id,ref)
   }
   if(!seen.size||seen.size>5000||[...xml.matchAll(/<url\b/g)].length!==[...xml.matchAll(/<\/url>/g)].length)
@@ -76,6 +77,8 @@ export async function parsePost(ref,html,dates){
 export function plan(refs,existing,full=false,bucket=Math.floor(Date.now()/21600000)){
   const current=new Map(existing.map(p=>[p.id,p]))
   const listed=new Set(refs.map(p=>p.id))
+  if(refs.some(ref=>current.get(ref.id)?.modified>ref.modified))throw Error('STALE_BLOG')
+  refs=[...refs].sort((a,b)=>(b.modified??'').localeCompare(a.modified??'')||Number(b.id)-Number(a.id))
   const changed=refs.filter(ref=>{
     const old=current.get(ref.id)
     return !old||old.slug!==ref.slug||old.modified!==ref.modified
@@ -171,7 +174,7 @@ async function openPublicBrowser(){
   }}
 }
 async function sitemap(){
-  const res=await fetch(blogSitemap,{redirect:'error',signal:AbortSignal.timeout(16000)})
+  const res=await fetch(blogSitemap,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(16000)})
   if(!res.ok)throw Error('Sitemap unavailable')
   const xml=await res.text()
   if(xml.length>3_000_000)throw Error('Unexpected sitemap size')
@@ -188,11 +191,17 @@ async function main(){
     if(process.env.GITHUB_OUTPUT)await appendFile(process.env.GITHUB_OUTPUT,name+'='+value+'\n')
   }
   let ctx
-  let changed=false,needed=false
+  let changed=false,needed=false,status='ok'
   try{
     const xml=fixture?await readFile(join(fixture,'posts.xml'),'utf8'):await sitemap()
     const refs=parseList(xml)
     const work=plan(refs,before,args.includes('--full')||!!fixture)
+    if(!fixture&&!dry&&work.missing.length){
+      // A short sitemap is insufficient evidence for deleting a verified album.
+      const second=parseList(await sitemap())
+      if(second.length!==refs.length||second.some(ref=>!refs.some(p=>p.id===ref.id&&p.slug===ref.slug&&p.modified===ref.modified)))
+        throw Error('STALE_BLOG')
+    }
     if(fixture)work.jobs=refs
     needed=!!(work.jobs.length||work.missing.length)
     console.log('Official blog · listed '+refs.length+' · checking '+work.jobs.length+' · removed '+work.missing.length)
@@ -217,8 +226,12 @@ async function main(){
     }
   }catch(error){
     if(!before.length||fixture)throw error
+    status=error?.message==='STALE_BLOG'?'stale':'failed'
     warn('Official blog could not be refreshed, keeping all verified albums')
   }finally{if(ctx)await ctx.close().catch(()=>{})}
+  if(status==='ok'&&issues.length)status='partial'
+  console.log('Blog check',status)
+  await output('status',status)
   await output('needed',needed)
   await output('changed',changed)
 }

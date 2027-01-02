@@ -1,3 +1,4 @@
+import {repairDates216} from "../src/features/audit216/dates.mjs"
 import {pressPhotos194,programmes194} from './lib/archive194.mjs'
 import {markEditions} from './objekt166.mjs'
 import {cacheWeekly} from './lib/weekly1641.mjs'
@@ -8,7 +9,8 @@ import {newYear192} from './lib/social192.mjs'
 import {roomPhotos} from './lib/cosmoRoom190.mjs'
 import {officialPhotos} from './lib/xPortraits189.mjs'
 import {mediaDiscovery} from './lib/mediaDiscovery.mjs'
-import {validRoster} from './lib/castRules.mjs'
+import {readUploads} from '../src/features/sources216/probe-video.mjs'
+import {titleMembers,validRoster} from './lib/castRules.mjs'
 import {verifiedCameras193,newFocus193,cameraGuard193} from './lib/camera193.mjs'
 import {highlights186,offline186} from './lib/home186.mjs'
 import {findStage191,stages191} from './lib/stages191.mjs'
@@ -23,7 +25,7 @@ import { portraitsForSync, mergeAppearances } from './archive-os/portraits.ts'
 import { withBroadcasts } from './archive-os/broadcasts.ts'
 import { load } from 'cheerio'
 import {
-  archivePhotos, archiveVideos, arr, buildCore, clean, date, hash, json, key, kstDate, listIds,
+  classifyVideo, archivePhotos, archiveVideos, arr, buildCore, clean, date, hash, json, key, kstDate, listIds,
   local, makeEras, makeResolver, mergeVideos, normalizeEvent, normalizeObjects, normalizeSignal,
   parseProfilePhotos, parseRss, parseSonyPhotos, resource, sortNewest, url, videoId,
 } from './lib/records.mjs'
@@ -87,6 +89,40 @@ async function snapshot(label,fn) {
   }
 }
 
+async function channelUploads(label,file,href,owner,descriptions){
+  if(fixture||pinned)return snapshot(label,async()=>parseRss(await webText(file,href),owner,resolveMember,eras,core.members,descriptions))
+  const result=await readUploads({owner,previous:owner===channel?oldVideo.items:[],key:process.env.ARCHIVE_YOUTUBE_API_KEY,
+    decode:({xml,rows})=>{
+      if(xml){
+        // Only commit descriptions once this feed passes all identity and publication checks.
+        const received=new Map()
+        const parsed=new Map(parseRss(xml,owner,resolveMember,eras,core.members,received).map(v=>[v.id,v]))
+        const valid=rows.map(({id,published})=>{
+          const item=parsed.get(id)
+          if(item?.published!==published)throw Error('Inconsistent RSS metadata')
+          return item
+        })
+        for(const {id} of rows)if(received.has(id))descriptions?.set(id,received.get(id))
+        return valid
+      }
+      return rows.map(row=>{
+        const {id,published}=row,title=clean(row.title),date=kstDate(published)
+        const members=titleMembers(title,core.members,date,true)
+        const kind=classifyVideo(title,undefined,undefined,true)
+        return {id,title,date,published,members,...(members.length?{memberBasis:'title'}:{}),kind,official:true,
+          channel:owner===channel?'tripleS official':'1theK Originals',...eras(title),
+          signalKind:kind==='signal' && /\bLIVE\b/i.test(title)?'LIVE':undefined}
+      })
+    }})
+  for(const {via,status,count} of result.attempts){
+    const source=via==='rss'?label:label.replace(/(?:YouTube )?RSS$/,via==='api'?'YouTube Data API':'YouTube uploads RSS')
+    sources.push({label:source,status:status==='ok'?'ok':'retained',count,...(status==='stale'?{reason:'stale'}:{})})
+  }
+  console.log(label,JSON.stringify({status:result.status,via:result.via,attempts:result.attempts}))
+  if(!result.value)console.warn('::warning::'+label+' '+result.status+', keeping previous videos')
+  return result.value||[]
+}
+
 async function fromRepo(repository,path) {
   if (fixture) return readFile(resolve(fixture,'upstream',repository,path),'utf8')
   const {branch,revision}=cfg.repositories[repository]
@@ -147,10 +183,13 @@ async function sonyPhotos() {
       notices.set(id,notices.get(id) || {id,date:date(entry.date),type:/ポスター/.test(entry.title)?'poster':/フィナーレ/.test(entry.title)?'tour-photo':undefined})
     }
   }
-  const photos=(await mapLimit([...notices.values()].slice(0,14),5,async notice=>{
+  const photos=(await mapLimit([...notices.values()].sort((a,b)=>b.id-a.id).slice(0,14),5,async notice=>{
     const href=`https://www.sonymusic.co.jp/artist/tripleS/info/${notice.id}`
-    const html=await snapshot(`Sony Music ${notice.id}`,()=>webText(`sony-${notice.id}.html`,href))
-    return html?parseSonyPhotos(html,notice,core,href):[]
+    return await snapshot(`Sony Music ${notice.id}`,async()=>{
+      const rows=parseSonyPhotos(await webText(`sony-${notice.id}.html`,href),notice,core,href)
+      if(!rows.length)throw Error('No verified notice photos')
+      return rows
+    })||[]
   })).flat()
   const schedule=(discovery || []).flatMap(entry=>{
     const id=Number(entry.id)
@@ -273,13 +312,18 @@ if (verifyOnly) {
     }),
     snapshot('SIGNAL · WAV ARCHIVE',()=>upstreamJson('wav-archive',cfg.files.signal)),
     snapshot('공식 일정 · WAV ARCHIVE',()=>upstreamJson('wav-archive',cfg.files.calendar)),
-    snapshot('tripleS official · YouTube RSS',async()=>parseRss(await webText('yt-feed.xml',ytRss),channel,resolveMember,eras,core.members,descriptions)),
-    snapshot('tripleS Japan · 공식 프로필',async()=>parseProfilePhotos(await webText('official-profile.html',officialProfile),core)),
+    channelUploads('tripleS official · YouTube RSS','yt-feed.xml',ytRss,channel,descriptions),
+    snapshot('tripleS Japan · 공식 프로필',async()=>{
+      const rows=parseProfilePhotos(await webText('official-profile.html',officialProfile),core)
+      if(!fixture && (rows.length!==core.members.length||new Set(rows.map(r=>r.id)).size!==rows.length||
+        new Set(rows.map(r=>r.image)).size!==rows.length))throw Error('Incomplete or duplicated member portraits')
+      return rows
+    }),
     sonyPhotos(),
     Promise.all(artists.map(personal)),
     snapshot('COSMO Gravity · Apollo',()=>liveGravities(mergeGravities(gravitySeed,oldGravity,[]),core.members,day,
       fixture?href=>webText(href.endsWith('/gravity')?'apollo-index.html':`apollo-${href.split('/').pop()}.html`,href):undefined)),
-    snapshot('배지전쟁 · 1theK Originals RSS',async()=>parseRss(await webText('badge-rss.xml',badgeRss),badgeChannel,resolveMember,eras,core.members)),
+    channelUploads('배지전쟁 · 1theK Originals RSS','badge-rss.xml',badgeRss,badgeChannel),
   ])
   const gravities=mergeGravities(gravitySeed,oldGravity,freshGravity || [],core)
   const badgeWar=updateBadgeWar(badgeSeed,oldBadgeWar,badgeRssEntries || [],day)
@@ -362,6 +406,10 @@ if (verifyOnly) {
   const combined=mergePhotos([...photoRecords,...portraits.photos])
   const archive={schema:1,photos:reconcilePhotos(mergeAppearances(combined,portraits.appearances),core.members,albumLinks),objekts:objectRecords}
   const videos={schema:1,items:videoRecords}
+  if(!fixture&&!pinned){
+    const dates216=await repairDates216(videos.items,oldVideo.items,youtubeKey)
+    if(dates216.kept||dates216.added)videos.items.sort(sortNewest)
+  }
   const blog=await json(new URL('content/official-blog.json',root))
   archive.photos=expandPhotos(archive.photos,core,blog,day)
   console.log('Chemi Explorer',applyExplorer(archive,videos,day,blog.posts,await creditsForSync(!fixture&&!pinned&&process.env.ARCHIVE_CHEMI_REFRESH!=='off')))

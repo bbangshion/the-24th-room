@@ -58,6 +58,9 @@ export default function Social192({query}:{query:URLSearchParams}){
    </div>
    <div className="s192-meta">
      <span role="status">{loading?t('기록을 불러오는 중'):L('게시물 '+items.length+'개',items.length===1?'1 post':items.length+' posts','投稿 '+items.length+'件')}　KST</span>
+     {owner&&(mode==='x'||mode==='room')&&<TextLink href={href('members',owner,{source:mode},'gallery')}>
+       {mode==='x'?L('공식 X 사진','Official X photos','公式Xの写真'):L('Room 사진','Room photos','Roomの写真')}
+     </TextLink>}
      <TextLink href={archive}>{owner?L('멤버 사진과 릴스','Member photos and reels','メンバー写真とリール'):L('Instagram 전체 기록','Instagram archive','Instagram全記録')}</TextLink>
    </div>
    {wantsX&&index&&!index.value&&<p role="status">{L('X와 Room 게시물을 불러오지 못했어요','X and Room posts are unavailable','XとRoomの投稿を読み込めませんでした')}</p>}
@@ -86,7 +89,7 @@ export default function Social192({query}:{query:URLSearchParams}){
        </button>:<a className="s192-art s192-film" href={link} rel="noopener noreferrer" target="_blank" aria-label={label+'　'+original}>
          <Clapperboard size={31} aria-hidden/><span>{count}</span>
        </a>}
-       <div className="s192-credit">{channel}{item.channel==='room'?'　'+fan:''}</div>
+       <div className="s192-credit">{channel}{item.channel==='room'?'　'+fan+' @'+entry!.handle:''}</div>
        <strong>{names}</strong>
        <div className="s192-foot"><time dateTime={item.post.day}>{dateText(item.post.day)}</time>
          <TextLink external href={link}>{entry?.clips?L('영상 원문','Videos','動画の投稿'):original}</TextLink></div>

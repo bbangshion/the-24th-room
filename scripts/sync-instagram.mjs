@@ -41,7 +41,14 @@ export function normalizeDiscovery(response, now = new Date(), limit = maxPosts)
     return {id:link.id,permalink:link.url,day:instagramDay(date),timestamp:date.toISOString(),kind,source:'meta',
       caption:typeof row.caption==='string'?row.caption.slice(0,4000):'',assets}
   })
-  const unique=[...new Map(items.map(row=>[row.id,row])).values()]
+  const byId=new Map()
+  for(const row of items){
+    const prev=byId.get(row.id)
+    if(prev&&(prev.permalink!==row.permalink||prev.kind!==row.kind||prev.timestamp!==row.timestamp))
+      throw new Error('DISCOVERY_CONFLICT')
+    if(!prev||row.assets.length>prev.assets.length)byId.set(row.id,row)
+  }
+  const unique=[...byId.values()]
   const feed=parseInstagram({schema:1,account:instagramAccount,syncedAt:now.toISOString(),items:unique},limit)
   if (!feed) throw new Error('DISCOVERY_VALIDATION')
   return feed
@@ -171,7 +178,13 @@ export async function syncInstagram({
       const current=await fetchDiscoveryPage({token,owner,version,fetcher,now,repairRecent:true})
       const fetched=current.snapshot
       nearLimit=current.nearLimit
-      if (!fetched.items.length && posts.length) throw new Error('EMPTY_DISCOVERY')
+      if (!fetched.items.length) throw new Error('EMPTY_DISCOVERY')
+      if(posts.length&&fetched.items[0].timestamp<posts[0].timestamp)throw new Error('DISCOVERY_STALE')
+      for(const item of fetched.items){
+        const prior=posts.find(p=>p.id===item.id)
+        if(prior&&(item.kind!==prior.kind||item.permalink!==prior.permalink||item.day!==prior.day))
+          throw new Error('DISCOVERY_CONFLICT')
+      }
       const last=parseInstagram({schema:1,account:instagramAccount,syncedAt,items:posts})
       // A short discovery page can be a partial response. Keep the previous tail up to the normal page size.
       fetched.items=mergeInstagram192(posts,fetched.items,+now).slice(0,maxPosts)
@@ -209,5 +222,8 @@ if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
     readPage:({after,signal})=>fetchDiscoveryPage({...options,history:true,expanded:true,after,signal,budget})})
   if (history.warning) console.warn('::warning title=Instagram history::' + history.warning + ' · verified history retained')
   console.log('Instagram history records ' + history.count + (history.complete?' · full scan recorded':' · collecting'))
-  if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT,'changed='+(result.changed || history.changed)+'\n')
+  const status=result.warning==='DISCOVERY_STALE'?'stale':result.warning?'failed':!result.synced?'unconfigured':
+    history.warning||result.nearLimit?'partial':'ok'
+  console.log('Instagram check',status)
+  if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT,'changed='+(result.changed || history.changed)+'\nstatus='+status+'\n')
 }
