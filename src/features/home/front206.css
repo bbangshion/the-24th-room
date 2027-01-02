@@ -1,9 +1,9 @@
-/* The group, portraits and resume sleeve share a frame so switching covers leaves the entrances in place. */
+/* The group and portraits share a frame so switching covers leaves the entrances in place. */
 :root .home.homeFolio > .front206{
-  display:grid;grid-template-columns:minmax(0,40fr) minmax(0,60fr);align-items:center;
-  gap:clamp(14px,1.8vw,38px) 4%;padding-block:clamp(30px,3.3vw,68px) 0
+  display:grid;grid-template-columns:minmax(0,37fr) minmax(0,63fr);align-items:center;
+  gap:clamp(14px,1.8vw,38px) 4%;padding-block:clamp(22px,2.5vw,50px) 0
 }
-.front206 .hero-copy{min-width:0;max-width:none;width:100%;padding:0 0 44px}
+.front206 .hero-copy{min-width:0;max-width:none;width:100%;padding:0 0 32px}
 .imprint206{
   display:flex;align-items:center;gap:14px;letter-spacing:.16em;
   font:620 clamp(11px,.86vw,15px)/1.4 var(--sans);color:var(--accent);margin-bottom:clamp(18px,2.1vw,42px)
@@ -11,8 +11,6 @@
 .imprint206 i{width:45px;height:1px;background:currentColor;opacity:.7}
 :root .home .front206 h2{font:400 clamp(54px,8.2vw,160px)/.96 var(--serif);letter-spacing:-.047em;overflow-wrap:anywhere;margin:0}
 :root .home .front206 h2 em{display:block;font-size:.97em;word-spacing:.055em;color:var(--accent);font-style:italic;letter-spacing:-.042em;line-height:1.06;margin:0;padding:0 .05em .06em 0}
-:root .home .front206[data-view=resume] h2{font-size:clamp(48px,6.5vw,128px);line-height:1.12;letter-spacing:-.035em;text-wrap:balance}
-:root .home .front206 h2[data-long]{font:540 clamp(24px,2.6vw,55px)/1.32 var(--sans);letter-spacing:-.032em;word-break:keep-all}
 :root .home .front206 .hero-copy p{
   display:block;font:420 clamp(15px,1.2vw,22px)/1.7 var(--sans);max-width:23em;letter-spacing:-.018em;
   text-wrap:balance;color:var(--muted);margin:clamp(17px,1.6vw,32px) 0 0
@@ -30,7 +28,7 @@
 .links206 a:last-child:hover{color:var(--accent)}
 :root .home .front206 .hero-visual{width:100%;min-width:0;max-width:none;align-self:center;background:none;border:0;margin:0}
 .mat206{aspect-ratio:1536/1023;width:100%;position:relative;background:var(--panel)}
-.mat206>.image-frame,.proof206 .image-frame,.film206,.proof206,.film206 .image-frame{
+.mat206 .group2061,.group2061 .image-frame,.proof206 .image-frame,.proof206{
   display:block;border:0;width:100%;height:100%;max-height:none;border-radius:0;position:absolute;inset:0;overflow:hidden
 }
 :root .front206 .hero-visual .mat206 img{object-fit:contain;width:100%;height:100%;transform:none;border-radius:0}
@@ -46,7 +44,7 @@
 .switch206 button[aria-pressed=true]{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
 .proof206{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:3px;background:var(--ground)}
 .proof206 a{position:relative;min-width:0;isolation:isolate}
-:root .front206 .hero-visual .proof206 .image-frame img{object-fit:cover;object-position:50% 25%}
+:root .front206 .hero-visual .proof206 .image-frame img{object-fit:cover;object-position:var(--crop-x,50%) 25%}
 .proof206 a span{
   position:absolute;inset:auto 0 0;padding:1.2em 0 5px 7px;z-index:2;
   font:600 clamp(10px,.9vw,15px)/1.25 var(--sans);letter-spacing:.07em;color:white;
@@ -54,9 +52,6 @@
 }
 .proof206 a:is(:focus-visible,:hover){outline:3px solid var(--accent);outline-offset:-3px;z-index:3}
 .proof206 a:is(:focus-visible,:hover)::after{position:absolute;inset:0;content:'';border:3px solid var(--accent);z-index:4}
-.film206{background:linear-gradient(120deg,var(--panel),var(--ground) 140%)}
-.film206>span{position:absolute;right:12px;bottom:12px;z-index:2;font:580 14px/1.45 var(--sans);padding:4px 9px;background:#141416ee;color:#fff;border-radius:3px}
-.film206>.image-frame:not(.video-thumbnail){background:transparent}
 :root .home .front206 .doors24>:is(button,a){position:relative;isolation:isolate;text-align:left;cursor:pointer}
 .doors24 .doorPhoto{display:block;position:absolute;top:50%;transform:translateY(-50%);z-index:-1;aspect-ratio:1;background:url('./door-photos.webp') 0 50% / 500% 100% no-repeat}
 .doors24 .doorPhoto-rooms{background-position-x:25%}
@@ -65,11 +60,11 @@
 .doors24 .doorPhoto-os{background-position-x:100%}
 :root .home.homeFolio .front206 .doors24{padding-block:clamp(12px,1.1vw,22px)}
 :root .home .front206 .doors24>:is(button,a):focus-visible{outline-offset:-3px}
-:root .home.homeFolio>.hausGate{margin-top:24px}
+.home .spreadWait{height:clamp(300px,29vw,520px)}
 :root .home.homeFolio>.access17{border-bottom:1px solid var(--folio-rule)}
 @media(min-width:821px){
-  :root .home.homeFolio .front206 .hero-copy{display:block;container-type:inline-size;width:100%;justify-self:stretch;min-width:0;padding:0 0 44px}
-  :root .home .front206 h2{font-size:min(22cqw,160px)}
+  :root .home.homeFolio .front206 .hero-copy{display:block;container-type:inline-size;width:100%;justify-self:stretch;min-width:0;padding:0 0 32px}
+  :root .home .front206 h2{font-size:min(23cqw,160px)}
   :root .home .front206 h2 span{display:block}
   :root .home .front206 .hero-visual{justify-self:stretch}
   :root .home .front206 .links206{gap:12px min(6cqw,38px)}
@@ -84,8 +79,6 @@
   .imprint206 i{width:24px}
   :root .home .front206 h2{grid-row:2;display:block;font-size:clamp(43px,13vw,91px);text-align:center;line-height:1.14;margin:0 0 16px}
   :root .home .front206 h2 :is(span,em){display:inline;font-size:1em}
-  :root .home .front206[data-view=resume] h2{font-size:clamp(38px,10.6vw,72px)}
-  :root .home .front206 h2[data-long]{font-size:clamp(20px,5.8vw,36px)}
   :root .home .front206 .hero-visual{grid-row:3}
   :root .home .front206 .hero-copy p{grid-row:4;text-align:center;margin:7px auto 0;font-size:clamp(14px,2.7vw,17px);line-height:1.56}
   :root .home .front206 .hero-copy p:lang(ko){max-width:100%}
@@ -104,4 +97,16 @@
   :root .home .front206 .hero-copy p:lang(ko){max-width:16em}
   .switch206{gap:8px}
   .switch206 button{font-size:12px}
+}
+:root .home .front206 .group2061{cursor:zoom-in;background:none;padding:0}
+.front206 .group2061:focus-visible{outline-offset:-3px}
+:root .home .front206 .loupe2061{width:min(96vw,1600px);max-width:none;background:var(--ground)}
+:root .home .loupe2061 .modal-content header h2{font:500 16px/1.4 var(--sans);letter-spacing:.08em}
+.loupe2061 img{display:block;width:100%;max-height:78dvh;object-fit:contain}
+@media(min-width:821px){
+  :root .home.homeFolio .front206 .hero-copy:has(.film206){padding-bottom:8px}
+  .proof206 a:is(:hover,:focus-visible) span:after{content:attr(data-name);display:block;letter-spacing:0;font-size:1.1em}
+  .proof206 a:is(:hover,:focus-visible) span{background:linear-gradient(transparent,#000d)}
+  :root .home .front206 .hero-copy p{margin-top:clamp(13px,4.4cqw,24px)}
+  :root .home .front206 .links206{margin-top:clamp(14px,5.6cqw,30px)}
 }

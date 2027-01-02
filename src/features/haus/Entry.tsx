@@ -1,3 +1,5 @@
+import { L } from '../../i18n/inline183'
+import { memberName } from '../../i18n/records'
 import { asset } from '../../data/DataSyncService'
 import { useEntry } from './entryState'
 import './portal.css'
@@ -30,9 +32,9 @@ export function Portal() {
             THE 24TH <em>HAUS</em>
           </strong>
           <span className="gateDetails">
-            <span>택배 {e.deliveries}</span>{' '}
-            <span>시그널 {e.progress}/3</span>{' '}
-            <span>{e.rotation.ko}{e.birthday ? ' 생일' : ''}</span>
+            <span>{L('택배','Parcels','荷物')} {e.deliveries}</span>{' '}
+            <span>{L('시그널','SIGNAL','シグナル')} {e.progress}/3</span>{' '}
+            <span>{memberName(e.rotation)}{e.birthday ? L(' 생일',' Birthday',' 誕生日') : ''}</span>
           </span>
         </div>
         <div className="gateDiscs" aria-hidden>

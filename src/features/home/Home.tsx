@@ -1,6 +1,4 @@
 import { homeLabel } from './homeLabel'
-import {Portal} from '../haus/Entry'
-import Cover from '../issues/Cover'
 import './entrance.css'
 import './activity186.css'
 import './homeFolio.css'
@@ -26,6 +24,7 @@ import type { Activity, Photo, Video } from '../../data/model'
 import { anniversariesAt } from '../archive/scheduleModel'
 
 import Front206 from './Front206'
+const HomeSpread=lazy(()=>import('./HomeSpread'))
 const Edition17=lazy(()=>import('../desktop/Edition'))
 const Workspace=lazy(()=>import('../os/Workspace'))
 const OfficialBlog=lazy(()=>import('../blog/OfficialBlog'))
@@ -96,8 +95,7 @@ function Overview() {
       <a href={href('home','replay')}>STAGE REPLAY</a>
       <a href={href('home','day')}>TIMELINE</a>
     </nav>
-    <Portal/>
-    <Cover/>
+    <Suspense fallback={<div className="spreadWait" aria-hidden/>}><HomeSpread/></Suspense>
     <details className="inside24" open={expanded} onToggle={e=>expand(e.currentTarget.open)}>
       <summary className="wrap">{t('전체 메뉴')}</summary>
       <Sections/>

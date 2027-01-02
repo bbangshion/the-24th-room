@@ -1,0 +1,23 @@
+:root .home.homeFolio .spread2061Home{margin-block:clamp(20px,2.2vw,40px) 0}
+:root .home.homeFolio .spread2061Home .wrap{width:100%;margin:0;min-width:0}
+.home .haus2061{min-width:0}
+:root .home .spread2061Home .hausGate{border-radius:0}
+@media(min-width:900px){
+  .spread2061Home{display:grid;grid-template-columns:minmax(0,61fr) minmax(0,39fr);gap:clamp(16px,2vw,40px)}
+  .spread2061Home .weShelf,.home .haus2061{display:grid;grid-template-rows:1fr 53px;min-width:0}
+  :root .home.homeFolio .spread2061Home .weShelf .weFront{grid-template-columns:minmax(0,36%) minmax(0,1fr)}
+  :root .home.homeFolio .spread2061Home .weShelf .weLabel {padding:20px 10%}
+  :root .home.homeFolio .spread2061Home .weShelf .weLabel b {font-size:clamp(40px,4.4vw,90px);margin-block:clamp(13px,1.4vw,25px);line-height:1.08}
+  :root .home.homeFolio .spread2061Home .weShelf .weLabel .weRead{margin-top:clamp(12px,1.5vw,32px)}
+  .home .spread2061Home .weDeck{font-size:clamp(14px,1.05vw,18px);line-height:1.5}
+  :root .home .spread2061Home .hausGate.wrap{flex-direction:column;justify-content:center;gap:clamp(13px,1.4vw,32px);padding:22px 14px;text-align:center;border:1px solid var(--line)}
+  .home .spread2061Home .hausArch{display:none}
+  .home .spread2061Home .gateType{display:block;max-width:100%}
+  .home .spread2061Home .hausGate strong{margin:12px 0;font-size:clamp(33px,3.4vw,72px)}
+  .home .spread2061Home .gateDetails{justify-content:center}
+  .home .spread2061Home .gateDiscs{order:-1;align-self:center;width:clamp(135px,12vw,212px);aspect-ratio:1.79;margin:0}
+  .home .spread2061Home .gateDiscs img{height:100%}
+  .home .spread2061Home .hsAgain{display:flex;justify-content:center;align-items:center;overflow:auto;padding:3px;font-size:14px}
+  .home .haus2061:not(:has(.hsAgain)) .hausGate{grid-row:1/3}
+}
+@media(max-width:899px){.home .haus2061{margin-top:20px}}

@@ -1,4 +1,5 @@
 import '../archive/seasonCopy191'
+import {firstLook,preferredCover,focusPoint} from './portraitSet205'
 import Portrait205,{DirectoryShot} from './Portrait205'
 import {L} from '../../i18n/inline183'
 import './edition205.css'
@@ -28,30 +29,40 @@ function Directory() {
   const [q,setQ]=useState('')
   const search=useDeferredValue(q)
   const [filter,setFilter]=useState('all')
-  const [concept,changeSet]=useState(true)
+  const covers=useMemo(()=>new Map(members.map(m=>[m.id,preferredCover(m)])),[])
+  const custom=members.some(m=>covers.get(m.id)!==firstLook[m.index-1])
+  const [edition,changeSet]=useState(custom?'mine':'portraits')
+  const sets=[['portraits','Portraits'],['objekt','Objekt'],...(custom?[['mine',L('내 표지','My covers','マイ表紙')]]:[])]
   const filters=[any,...columns.map(item=>[item.id,item.title] as const),['studio',t('개인 아카이브 4인')] as const]
   const idx=search.normalize('NFKC').trim().match(/^#?s?\s*(\d{1,2})$/i)
   const visible=members.filter(m=>(idx?m.index===Number(idx[1]):matchWords(searchText(`${m.id} S${m.index} ${m.ko} ${m.en} ${m.ja} ${m.fullName} ${m.fullNameEn}`),search))&&
     (filter==='all'||(filter==='studio'?!!m.feature:m.representative===filter)))
   return <div className="wrap page index205">
     <header className="page-heading indexTitle205">
-      <div><small>tripleS　S01 — S24</small><h1 tabIndex={-1}>Members</h1></div>
-      <p>{L('서연이의 첫 영상부터 지연이가 합류한 날까지','From SeoYeon’s first video to the day JiYeon joined','ソヨンの最初の映像からジヨンが加わった日まで')}<br/>{L('오늘은 누구의 하루를 다시 볼까요?','Whose day shall we revisit?','今日は誰の一日をもう一度見ますか？')}</p>
+      <div><small>tripleS　 S01 — S24</small><h1 tabIndex={-1}>Members</h1></div>
+      <div className="indexDedication">
+        <p>{L('한 명씩 만날 때마다 더 좋아진 우리 스물넷','Twenty-four faces we came to love, one by one','一人ずつ出会って、もっと好きになった24人')}<br/>{L('오늘은 누가 제일 보고 싶어요?','Who do you miss today?','今日は誰にいちばん会いたいですか？')}</p>
+        <div aria-hidden="true">{members.map(m=><i key={m.id} style={{background:m.color}}/>)}</div>
+      </div>
     </header>
     <div className="choice205">
       <TextSearch label={t('멤버 검색')} value={q} onChange={setQ} placeholder={L('이름 또는 S번호','Name or S number','名前かS番号')}/>
       <Select label={t('멤버 바로가기')} value="" onChange={id=>{if(id)window.location.hash=href('members',id)}} choices={[["",t('멤버 선택')],...optionsForMembers()]}/>
-      <div className="editions205"><button type="button" aria-pressed={concept} onClick={()=>changeSet(true)}>Andless</button><button type="button" aria-pressed={!concept} onClick={()=>changeSet(false)}>Objekt</button></div>
+      <div className="editions205" role="group" aria-label={L('목록 표지','Directory covers','一覧の表紙')}>
+        {sets.map(([id,name])=><button key={id} type="button" aria-pressed={edition===id} onClick={()=>changeSet(id)}>{name}</button>)}
+      </div>
     </div>
     <div className="sort205">
       <Tabs label={t('디멘션으로 멤버 필터')} value={filter} onChange={setFilter} choices={filters}/>
       <p className="result-count" aria-live="polite">{visible.length} {t('/ 24명')}</p>
     </div>
-    {visible.length?<div className="member-grid">{visible.map(m=>
-      <a key={m.id} className="member-card" data-set={concept?'andless':'objekt'} href={href('members',m.id)}>
-        {concept?<DirectoryShot m={m}/>:<MemberPortrait member={m}/>}
+    {edition==='mine'&&<p className="mine2061">{L('프로필에서 고른 사진이 이 브라우저의 홈과 멤버 목록에 함께 보여요','Photos picked in profiles appear on Home and here in this browser','このブラウザで選んだ写真がホームとメンバー一覧に表示されます')}</p>}
+    {visible.length?<div className="member-grid" data-edition={edition}>{visible.map(m=>{
+      const look=edition==='mine'?covers.get(m.id):edition==='objekt'?0:firstLook[m.index-1]
+      return <a key={m.id} className="member-card" style={{'--signature':m.color,'--crop-x':focusPoint(m,look??0)} as React.CSSProperties} data-set={look?'andless':'objekt'} href={href('members',m.id)}>
+        {look?<DirectoryShot m={m} look={look}/>:<MemberPortrait member={m}/>}
         <div className="indexName205"><small>{m.id}</small><strong>{memberName(m)}</strong><span>{getLocale()==='en'?m.ko:m.en}</span></div>
-      </a>)}</div>:<Empty action={<button type="button" className="text-link" onClick={()=>{setQ('');setFilter('all')}}>{L('스물네 명 모두 보기','Show all members','全員を見る')}</button>}>{t('해당하는 멤버가 없어요')}</Empty>}
+      </a>})}</div>:<Empty action={<button type="button" className="text-link" onClick={()=>{setQ('');setFilter('all')}}>{L('스물네 명 모두 보기','Show all members','全員を見る')}</button>}>{t('해당하는 멤버가 없어요')}</Empty>}
     <h2 className="label205">{t('멤버 개인 아카이브')}</h2>
     <div className="feature-archives" aria-label={t('멤버 개인 아카이브')}>{studioMembers.map(member=><a href={member.feature!.url} target="_blank" rel="noopener noreferrer" key={member.id}>
       <MemberPortrait member={member}/><div><Eyebrow>{member.feature?.label}</Eyebrow><strong>{memberName(member)}</strong><span>{member.id} {member.en}</span></div>
