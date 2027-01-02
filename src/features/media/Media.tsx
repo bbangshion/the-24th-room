@@ -1,3 +1,4 @@
+import {useSectionRail210} from '../../components/useSectionRail210'
 import {EpisodeGuide} from './EpisodeGuide'
 import {hasEvidence,useSegments} from '../records/segments'
 import {L} from '../os/common'
@@ -8,6 +9,8 @@ import {memberIndex} from '../../data/catalog'
 import {nameFor} from '../../i18n/records'
 import SectionArt from '../../components/SectionArt'
 import './section.css'
+import {Programme210} from './Programme210'
+import './screen210.css'
 import {registerCopy as addCaptions} from '../../i18n/locale'
 import {CameraFilter,balanced,matchesSource,videoSearchKey} from './CameraFilter'
 import '../../i18n/v7-nav'
@@ -119,8 +122,9 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
   const page=usePagination(items,[mode,q,member,scope,year,kind,sort,origin,partner,genre,duets].join('|'),mode==='fancam'?24:18,prev.page)
   useReturn('video',{q,member,partner,duets,genre,year,kind,scope,origin,sort,page:page.page},!pending&&feed.status!=='fallback'&&!!items.length)
   return <section className="films17" aria-label={t('영상 목록')}>
+    {mode==='all'&&!linkedId&&<Programme210/>}
     {mode==='signal'&&<EpisodeGuide videos={feed.value.items} open={setFocus} params={params}/>}
-    {mode==='all'&&feed.value.items.some(v=>v.programmeBatch==='19.4')&&<div className="focus-lead"><button type="button" className="button" aria-pressed={sort==='batch194'} onClick={()=>setSort(sort==='batch194'?'latest':'batch194')}>{L('새로 추가한 콘텐츠','New additions','今回の追加映像')}</button></div>}
+    {mode==='all'&&feed.value.items.some(v=>v.programmeBatch==='19.4')&&<div className="focus-lead"><h2>Video Library</h2><button type="button" className="button" aria-pressed={sort==='batch194'} onClick={()=>setSort(sort==='batch194'?'latest':'batch194')}>{L('새로 추가한 콘텐츠','New additions','今回の追加映像')}</button></div>}
     {mode==='personal'&&<div className="inline-actions" style={{flexWrap:'wrap'}}>
       <TextLink href={href('media','personal',{member:'S19'})}>마법소녀 정하연</TextLink>
       <TextLink href={href('media','personal',{member:'S04'})}>13년 차 신인 김채연</TextLink>
@@ -146,7 +150,7 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
     {scope!=='all'&&!expanded&&<button className="recButton" onClick={()=>chooseScope('all')}>{scope==='description'?L('설명란 태그','Description tags','概要欄タグ'):L('출연 자막 조건 해제','Clear credit filter','条件解除')} ×</button>}
     {mode==='fancam'&&<CameraFilter items={matching} value={origin} change={setOrigin}/>}
      {locale!=='ko'&&<p className="feed-note">{t('일부 영상 제목은 자동 번역되며 직캠은 요약 제목으로 표시돼요. 영상을 열면 원제를 확인할 수 있어요')}</p>}
-    <FeedNote fallback={feed.status==='fallback'}/>{pending?<p role="status" className="result-count">{t('기록을 불러오는 중')}</p>:<><p className="result-count" aria-live="polite"><Clapperboard size={15} aria-hidden/>{t('영상')+ ' '}{formatted(items.length)}{t('개')}</p>
+    <FeedNote fallback={feed.status==='fallback'}/>{pending?<p role="status" className="result-count">{t('기록을 불러오는 중')}</p>:<><p className="result-count" aria-live="polite"><Clapperboard size={15} aria-hidden/>{L('영상 '+formatted(items.length)+'개',formatted(items.length)+(items.length===1?' video':' videos'),'動画 '+formatted(items.length)+'件')}</p>
     {items.length?<div className="media-grid" ref={page.section}>{page.rows.map(video=><VideoCard pinned={duo?duoIds:[member as MemberId]} key={video.id} video={video} open={()=>setFocus(video)}/>)}</div>:<Empty>{t('조건에 맞는 영상이 없어요')}</Empty>}
     <Pagination page={page.page} size={page.size} total={items.length} change={page.move}/></>}
     </>}
@@ -158,7 +162,8 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
 }
 export default function Media({route}:{route:IntranetRoute}) {
   const mode=route.part==='record'?'record':tabs.some(([id])=>id===route.part)?route.part!:'all'
-  return <div className="wrap page media-page" data-music={mode==='mv'||mode==='parts'?'true':undefined}>{mode==='parts'?<h1 className="mv196-title" tabIndex={-1}>Live <i>Parts</i></h1>:mode==='mv'?<h1 className="mv196-title" tabIndex={-1}>Music <i>Videos</i></h1>:<Heading art={<SectionArt kind="media"/>} tag="SCREENING ROOM" title="Signal & Media" description={t('오늘은 시그널 한 편 볼까요? 무대랑 직캠도 모아뒀어요')}/>}
+  useSectionRail210(mode)
+  return <div className="wrap page media-page screening210" data-programme={mode} data-music={mode==='mv'||mode==='parts'?'true':undefined}>{mode==='parts'?<h1 className="mv196-title" tabIndex={-1}>Live <i>Parts</i></h1>:mode==='mv'?<h1 className="mv196-title" tabIndex={-1}>Music <i>Videos</i></h1>:<Heading art={<SectionArt kind="media"/>} tag="SCREENING ROOM" title="Signal & Media" description={t('오늘은 시그널 한 편 볼까요? 무대랑 직캠도 모아뒀어요')}/>}
     <nav className="tabs route-tabs" aria-label={t('미디어 메뉴')}>{tabs.map(([id,label])=><a key={id} aria-current={id===mode||id==='stage'&&mode==='record'?'page':undefined} href={href('media',id)}>{t(label)}</a>)}</nav>
     <div className="feature-body">{mode==='parts'?<Suspense fallback={<progress/>}><LiveParts key={route.query.toString()} initial={route.query.get('video')}/></Suspense>:mode==='mv'?<Suspense fallback={<progress/>}><MusicVideos key={route.query.toString()} initial={route.query.get('video')}/></Suspense>:mode==='vault'?<Suspense fallback={<progress/>}><Vault query={route.query}/></Suspense>:mode==='record'?<Suspense fallback={<progress/>}><ShowRecord id={route.query.get('event')||''}/></Suspense>:mode==='tv'?<Suspense fallback={<progress/>}><TV key={route.query.toString()} query={route.query}/></Suspense>:mode==='badge-war'?<BadgeWar params={route.query}/>:mode==='instagram'?
       <Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><InstagramPosts/></Suspense>:

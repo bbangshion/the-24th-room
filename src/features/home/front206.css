@@ -110,3 +110,39 @@
   :root .home .front206 .hero-copy p{margin-top:clamp(13px,4.4cqw,24px)}
   :root .home .front206 .links206{margin-top:clamp(14px,5.6cqw,30px)}
 }
+
+/* The opening spread shares its baseline with the full uncropped group print. */
+:root .home .front206 .coverSeries210{display:flex;align-items:center;gap:1.25em;color:var(--muted);font:570 clamp(10px,.81vw,14px)/1.4 var(--sans);letter-spacing:.13em;margin-right:auto;white-space:nowrap}
+:root .home .front206 .contact-strip{max-width:26%}
+@media(min-width:1040px){
+ :root .home.homeFolio>.front206{column-gap:0;grid-template-columns:minmax(0,40fr) minmax(0,60fr);align-items:start;row-gap:clamp(15px,1.5vw,32px)}
+ :root .home.homeFolio>.front206>.hero-copy{
+   --ink:#28211e;--muted:#544b45;--accent:#865e36;--line-strong:#6b4f3770;--folio-rule:#684a312e;
+   background:linear-gradient(to right,#eae1d3,#faf5ec 18%,#f5efe5 77%,#ede5d8 96%,#d9cdbd);
+   color:var(--ink);min-height:0;align-self:stretch;margin-bottom:48px;
+   padding:clamp(20px,2.35vw,48px) 9%;display:flex;flex-direction:column;justify-content:center;align-items:start;
+   box-shadow:inset 1px 0 #fff5
+ }
+ :root .home.homeFolio>.front206>.hero-copy h2{color:var(--ink);font-size:min(24.5cqw,160px)}
+ :root .home.homeFolio>.front206 .hero-copy p{color:var(--muted);font-size:clamp(15px,3.85cqw,21px);margin-top:clamp(12px,4.6cqw,32px);line-height:1.66}
+ :root .home.homeFolio>.front206 .hero-copy .links206{margin-top:clamp(14px,5.4cqw,38px)}
+ :root .home.homeFolio>.front206 .links206 a:first-child{color:#fffbf5;background:#2e2722;border-radius:1px}
+ :root .home.homeFolio>.front206 .links206 a:first-child:hover{background:#604428}
+ :root .home.homeFolio>.front206>.hero-copy:has(.film206){padding-block:clamp(16px,1.45vw,36px)}
+ :root .home.homeFolio>.front206 .hero-copy:has(.film206) :is(p,.links206,.film206){margin-top:3.8cqw}
+ :root .home.homeFolio>.front206 .hero-copy:has(.film206) h2{font-size:min(21cqw,136px)}
+ :root .home.homeFolio>.front206 .film206{width:100%;padding-top:3.6cqw}
+ :root .home.homeFolio>.front206 .hero-visual{align-self:start}
+ :root .home.homeFolio>.front206 .hero-visual figcaption{min-height:48px;height:auto;padding:0}
+ :root .home.homeFolio .front206 .hero-copy :focus-visible{outline-color:#6d4928}
+ :root .home.homeFolio>.front206>.doors24{column-gap:0}
+ :root .home.homeFolio>.front206>.doors24>:not(:first-child){border-left:1px solid var(--line);padding-inline-start:clamp(15px,1.55vw,30px)}
+ :root .home.homeFolio>.front206>.doors24>:not(:last-child){padding-inline-end:clamp(15px,1.55vw,30px)}
+}
+@media(max-width:820px){
+ :root .home .front206 .coverSeries210{display:none}
+ :root .home .front206 .contact-strip{max-width:37%}
+ :root .home.homeFolio>.front206 .imprint206{margin-bottom:6px}
+ :root .home.homeFolio>.front206 .hero-visual figcaption{border-bottom:1px solid var(--line);padding:0}
+ :root .home .front206 .hero-copy p{margin-top:15px}
+}

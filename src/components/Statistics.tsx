@@ -8,11 +8,11 @@ import { External, formatted, LazyImage } from './ui'
 import { dateText } from '../app/dates'
 import type { Release } from '../data/model'
 
-export interface Bar { label:string; count:number; hint?:string; color?:string }
+export interface Bar { label:string; count:number; hint?:string; color?:string; portrait?:{src:string;focus:string} }
 export function Bars({ data,label }: {data:Bar[];label:string}) {
   const max=Math.max(1,...data.map(row=>row.count))
   return <div className="bars" role="group" aria-label={label}>{data.map(row=><div className="bar" key={row.label}>
-    <span>{recordText(row.label)}</span><div className="bar-track" aria-hidden="true"><i style={{width:`${row.count/max*100}%`,backgroundColor:row.color}}/></div><strong>{formatted(row.count)}</strong>
+    <span>{row.portrait && <img loading="lazy" src={row.portrait.src} alt="" style={{objectPosition:row.portrait.focus+" 30%"}}/>}{recordText(row.label)}</span><div className="bar-track" aria-hidden="true"><i style={{width:`${row.count/max*100}%`,backgroundColor:row.color}}/></div><strong>{formatted(row.count)}</strong>
     {row.hint && <small>{recordText(row.hint)}</small>}
   </div>)}</div>
 }

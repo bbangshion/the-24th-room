@@ -1,0 +1,77 @@
+/* A consistent masthead and navigation for the six editorial sections. */
+:root main[data-scene] .wrap.page:has(>.folio210){padding-top:clamp(22px,2.75vw,54px)}
+:root main[data-scene] .wrap.page>.folio210{
+ display:flex;gap:clamp(14px,2vw,42px);align-items:center;justify-content:space-between;
+ margin:0;padding:0 0 clamp(18px,1.7vw,30px);border:0;border-bottom:1px solid var(--line);min-height:0
+}
+:root main[data-scene] .wrap.page>.folio210>div:first-child{
+ display:grid;flex:1;align-items:center;grid-template-columns:minmax(0,auto) minmax(170px,1fr);gap:7px 20px;min-width:0
+}
+:root main[data-scene] .wrap.page>.folio210 .eyebrow{
+ display:flex;align-items:center;gap:13px;grid-column:1;white-space:nowrap;
+ color:var(--accent);font:590 clamp(10px,.82vw,13px)/1.3 var(--sans);letter-spacing:.16em;margin:0
+}
+:root main[data-scene] .wrap.page>.folio210 .eyebrow:after{content:"";width:42px;height:1px;background:var(--line-strong)}
+:root main[data-scene] .wrap.page>.folio210 h1{
+ font:400 clamp(52px,5.55vw,102px)/1.04 var(--serif);letter-spacing:-.035em;
+ color:var(--ink);margin:0;grid-column:1;overflow-wrap:normal;text-wrap:balance
+}
+.folio210 h1 em{color:var(--accent);font-weight:400}
+:root main[data-scene] .wrap.page>.folio210 p{
+ grid-column:2;grid-row:1/3;justify-self:end;align-self:center;max-width:32ch;
+ text-align:right;line-height:1.74;white-space:normal;font-size:clamp(14px,1.12vw,19px);margin:0;word-break:keep-all;text-wrap:balance
+}
+:root main[data-scene] .wrap.page>.folio210 .art-archive{display:none}
+:root main[data-scene] .wrap.page>.folio210 .art-objekt{width:clamp(116px,13vw,228px);flex:0 0 auto;height:clamp(76px,6.7vw,125px);max-height:none}
+:root main[data-scene] .wrap.page>.folio210 .heading-actions{margin:0}
+:root main[data-scene] .wrap.page>.folio210 .heading-actions>.button{font-size:14px}
+:root main[data-scene] .wrap.page:where(.archive-page,.media-page,.objekt-page,.my-page,.lab-page)>.tabs{
+ display:flex;align-items:center;flex-wrap:wrap;gap:1px clamp(15px,1.65vw,32px);margin:0 0 clamp(17px,2vw,36px);padding:0;
+ border-top:0;border-bottom:1px solid var(--line);max-width:100%;min-width:0;overflow-x:auto;scrollbar-width:thin
+}
+:root main[data-scene] .wrap.page:is(.archive-page,.media-page,.objekt-page,.my-page,.lab-page)>.tabs>:is(a,button){
+ flex:none;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:0;
+ padding:12px 0 11px;font:500 clamp(13px,1.02vw,17px)/1.45 var(--sans);min-height:49px;white-space:nowrap;
+ color:var(--muted);background:none;box-shadow:none;letter-spacing:-.01em
+}
+:root main[data-scene] .wrap.page:is(.archive-page,.media-page,.objekt-page,.my-page,.lab-page)>.tabs>:is(a[aria-current=page],button[aria-pressed=true]){
+ color:var(--accent);box-shadow:inset 0 -2px var(--accent);font-weight:620
+}
+:root main[data-scene] .wrap.page:is(.archive-page,.media-page,.objekt-page,.my-page,.lab-page)>.tabs>:is(a,button):hover{color:var(--ink)}
+:root main[data-scene] .wrap.page>.tabs>:focus-visible{outline-offset:-3px}
+:root main[data-scene] .wrap.page>.tabs+.feature-body{margin-top:0;padding-top:0}
+:root .page:has(>.folio210) .field :is(select,.search-input,input[type=date]){
+ color:var(--ink);border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 55%,var(--ground));border-radius:3px;min-height:43px
+}
+:root .page:has(>.folio210) .field :is(select,.search-input,input[type=date]):focus-within{border-color:var(--accent)}
+:root .page:has(>.folio210) .field :is(input,select){font-size:15px}
+:root .page:has(>.folio210) .field select option{color:var(--ink);background:var(--ground)}
+:root .page:has(>.folio210) .field>span:first-child{font-size:13px;letter-spacing:-.01em;line-height:1.5}
+:root .page:has(>.folio210) .button{border-radius:3px}
+@media(max-width:1120px){
+ :root main[data-scene] .wrap.page>.folio210>div:first-child{display:flex;flex-direction:column;align-items:flex-start}
+ :root main[data-scene] .wrap.page>.folio210 p{text-align:left;align-self:flex-start;max-width:54ch;text-wrap:pretty}
+}
+@media(max-width:900px){
+ :root main[data-scene] .wrap.page:is(.archive-page,.media-page,.objekt-page,.my-page,.lab-page)>.tabs{flex-wrap:nowrap;gap:20px;scrollbar-width:thin;scroll-snap-type:x proximity}
+ :root main[data-scene] .wrap.page:is(.archive-page,.media-page,.objekt-page,.my-page,.lab-page)>.tabs>:is(a,button){scroll-snap-align:start;font-size:14px}
+}
+@media(max-width:700px){
+ :root main[data-scene] .wrap.page>.folio210{gap:14px;flex-wrap:wrap;align-items:flex-start;padding-bottom:16px}
+ :root main[data-scene] .wrap.page>.folio210 h1{font-size:clamp(40px,10.6vw,60px)}
+ :root main[data-scene] .wrap.page>.folio210 p{font-size:13px;line-height:1.58}
+ :root main[data-scene] .wrap.page>.folio210 .art-objekt{display:none}
+ :root main[data-scene] .wrap.page>.folio210 .heading-actions{flex:1 0 100%}
+ :root main[data-scene] .wrap.page:has(>.folio210){padding-top:22px}
+ :root main[data-scene] .wrap.page>.folio210 .eyebrow{letter-spacing:.13em}
+ :root .page:has(>.folio210) .field :is(input,select){font-size:16px}
+}
+:root:lang(ja) main[data-scene] .wrap.page>.folio210 p{word-break:normal}
+@media(max-width:900px){
+ :root main[data-scene] .wrap.page>.tabs[data-more-left]{--tab-left:transparent}
+ :root main[data-scene] .wrap.page>.tabs[data-more-right]{--tab-right:transparent}
+ :root main[data-scene] .wrap.page>.tabs:is([data-more-left],[data-more-right]){
+  mask-image:linear-gradient(to right,var(--tab-left,#000),#000 15px,#000 calc(100% - 15px),var(--tab-right,#000));
+  scroll-snap-type:none
+ }
+}

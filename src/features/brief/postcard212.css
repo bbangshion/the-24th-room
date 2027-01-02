@@ -1,0 +1,33 @@
+.postcard212{--mark:#805937;--type:#241f1b;background:linear-gradient(108deg,#ebe0ce,#faf7ee 49%,#efe4d2);color:var(--type);display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:4%;padding:clamp(20px,2.5vw,45px) 4%;align-items:center;container:news / inline-size}
+:root .home.homeFolio .letterSlot212{margin-block:clamp(13px,1.55vw,34px);min-height:0}
+.postcard212[data-compact]{grid-template-columns:minmax(0,48fr) minmax(0,52fr);padding:clamp(19px,1.85vw,34px) 4%}
+.postcard212 .letterhead212>small{display:flex;gap:14px;align-items:center;font:650 clamp(10px,.8vw,13px)/1.4 var(--sans);color:var(--mark);letter-spacing:.15em}
+.postcard212 .letterhead212 i{width:clamp(25px,4vw,76px);height:1px;background:#90694770}
+:root .postcard212 .letterhead212 h2{font:570 clamp(23px,2.1vw,40px)/1.38 var(--sans);letter-spacing:-.051em;color:var(--type);word-break:keep-all;text-wrap:balance;margin:clamp(14px,1.5vw,30px) 0 0}
+:root .postcard212 .letterhead212 p{font:440 clamp(14px,1.02vw,18px)/1.55 var(--sans);color:#695240;margin:6px 0 0}
+.postcard212 .letterhead212 nav{display:flex;gap:6px clamp(14px,2vw,36px);flex-wrap:wrap;margin-top:clamp(12px,1.6vw,30px);align-items:center}
+:root .postcard212 .letterhead212 a{display:inline-flex;align-items:center;justify-content:center;font:570 clamp(13px,1vw,17px)/1.3 var(--sans);background:none;border:0;color:var(--type);min-height:42px;text-decoration:underline;text-decoration-color:#35270e69;text-underline-offset:6px;padding:0}
+:root .postcard212[data-compact] nav a:first-child{background:var(--type);color:#fff8eb;border-radius:1px;text-decoration:none;padding:11px 20px}
+:root .postcard212 a:focus-visible{outline:2px solid #61472d;outline-offset:3px}
+.postcard212 .portraits212{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(5px,.88vw,18px)}
+.postcard212 .portraits212 a{display:block;min-width:0;text-align:left;overflow-wrap:anywhere;color:var(--type)}
+.postcard212 .portraits212 img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:#dacbbc}
+.postcard212[data-compact] .portraits212 img{aspect-ratio:1/1.04}
+.postcard212 .portraits212 span{display:flex;align-items:baseline;gap:4px 9px;margin-top:8px;flex-wrap:wrap;font:560 clamp(13px,1.05vw,17px)/1.4 var(--sans)}
+.postcard212 .portraits212 small{color:var(--mark);font:600 .77em/1.2 var(--sans);letter-spacing:.09em}
+.postcard212 a:hover{opacity:.78}
+@media(max-width:900px){
+ .postcard212,.postcard212[data-compact]{grid-template-columns:1fr;padding:clamp(16px,4.6vw,34px);gap:18px}
+ .postcard212 .portraits212{gap:clamp(6px,2vw,16px)}
+ .postcard212 .portraits212 span{font-size:clamp(12px,2.8vw,16px);justify-content:center;gap:3px 6px}
+ .postcard212 .letterhead212 nav{margin-top:10px}
+ :root .postcard212 .letterhead212 h2{font-size:clamp(19px,5.35vw,30px);margin-top:12px}
+}
+@media(max-width:520px){
+ .postcard212 .portraits212 small{display:none}
+ :root .postcard212[data-compact] nav a:first-child{padding:9px 12px}
+ .postcard212 .letterhead212 nav{gap:4px 13px}
+ :root .postcard212 .letterhead212 a{font-size:13px}
+ .postcard212 .letterhead212>small{font-size:10px;gap:8px}
+ .postcard212 .portraits212 img{aspect-ratio:3/4}
+}

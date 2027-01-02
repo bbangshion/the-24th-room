@@ -11,6 +11,9 @@ import {poll181} from './chain181'
 import {round181,same181,type Reading181} from './tally181'
 import {activeIds203,award203,awardPolls203,select204,memberAmount204,type Check204,type Hold204,changes203,eventTopic203,quality203,related203,type Event203,type Tag203} from './relation203'
 import './news203.css'
+import {members} from '../../data/catalog'
+import {albumPortrait,firstLook,focusPoint} from '../members/portraitSet205'
+import {asset} from '../../data/DataSyncService'
 import './live2041.css'
 import {blocks2041,scanned2041,classify2041,empty2041,history2041} from './live2041'
 
@@ -141,7 +144,12 @@ function Relation({all,direct,now,selected,focus}:{all:GravityRecord[];direct:Re
  const check=select204(all,direct,fresh,now)
  const record=check.record
  const pivot=polls&&polls[1].choices.some(c=>c.members.some(m=>m===focus))?focus:'S20'
+ const portrait=members.find(m=>m.id===pivot)
+ const print=portrait&&firstLook[portrait.index-1]
  return <div className="award203">
+  {!selected&&portrait&&print&&<a className="subject210" href={href('members',portrait.id)} aria-label={member(pivot)}>
+    <img width="200" height="240" style={{objectPosition:focusPoint(portrait,print)+' 25%'}} loading="lazy" src={asset(albumPortrait(portrait,print))} alt=""/>
+  </a>}
   <div className="head203"><span>2026 AWARDS &nbsp; / &nbsp; DAY 3</span><a href={award203.notice} target="_blank" rel="noreferrer">{L('공식 공지','Notice','お知らせ')}</a></div>
   <h3>{award203.title}</h3>
   <p>{L('시온이 추가된 두 번째 투표까지 합산해 수상자를 정해요','Both polls count toward the award. ShiOn joined the second poll.','シオンが追加された2回目を含め、両投票の合算で決定します')}</p>

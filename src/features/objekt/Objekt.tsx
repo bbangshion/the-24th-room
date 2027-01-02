@@ -1,3 +1,4 @@
+import {useSectionRail210} from '../../components/useSectionRail210'
 import {Linked185,link185,current185,useActive185,ready185} from './linked185'
 import type {Snapshot184} from './Cosmo183'
 import {kstTimestamp} from '../../app/dates'
@@ -25,6 +26,8 @@ import type { MemberId, Objekt as Item } from '../../data/model'
 import { searchText,recordIndex,sortedOptions } from '../../data/search'
 
 import '../trade/ledger181.css'
+import {Selection210,useSelection210} from './Selection210'
+import './collection210.css'
 const Prices185=lazy(()=>import('./Prices185'))
 const Desk185=lazy(()=>import('./Desk185'))
 const Cosmo183=lazy(()=>import('./Cosmo183'))
@@ -46,7 +49,7 @@ const serialOrder=new Intl.Collator('en',{numeric:true})
 import {restored,useReturn} from '../desktop/session'
 type WalletProps={snapshot?:Snapshot184;publish:(next?:Snapshot184)=>void}
 function Catalogue({mode,param,snapshot,publish}:{mode:string;param:URLSearchParams}&WalletProps) {
-  const prev=restored<{q?:string;filters?:typeof neutral;season?:string[];member?:string[];classes?:string[];sort?:string;onlyNew?:boolean;page?:number}>('catalog',{})
+  const prev=restored<{q?:string;filters?:typeof neutral;season?:string[];member?:string[];classes?:string[];sort?:string;onlyNew?:boolean;onlyCovers?:boolean;page?:number}>('catalog',{})
   const [filters,refine]=useState(prev.filters||neutral)
   const [manual,showManual]=useState(false)
   const [wallet,showWallet]=useState(param.get('wallet')==='1')
@@ -72,8 +75,11 @@ function Catalogue({mode,param,snapshot,publish}:{mode:string;param:URLSearchPar
   const search=useDeferredValue(q)
   const objekts=feed.value.objekts
   const [onlyNew,limitToNew]=useState(!!prev.onlyNew)
+  const selection=useSelection210(objekts,wav.favorites)
+  const [onlyCovers,showCovers]=useState(!!prev.onlyCovers)
+  const covers=mode==='catalog'&&onlyCovers&&selection.all.length>0
   const edition=useEditionSet(objekts,mode==='catalog'&&feed.status!=='fallback')
-  const recentKeys=onlyNew?edition?.keys:undefined
+  const recentKeys=covers?selection.keys:onlyNew?edition?.keys:undefined
   const requested=useRef(param.get('edition'))
   useEffect(()=>{
     if(!requested.current)return
@@ -120,11 +126,11 @@ function Catalogue({mode,param,snapshot,publish}:{mode:string;param:URLSearchPar
     else if(sort==='oldest') displayed.sort((a,b)=>a.date&&b.date?a.date.localeCompare(b.date):a.date?-1:b.date?1:0)
     return displayed
   },[objekts,recentKeys,keys,mode,live,shelf,filters,wav.owned,wav.wish,wav.copies,pending,query,season,classes,member,sort])
-  const page=usePagination(rows,[q,mode,live?result?.view.account.block:'manual',onlyNew,...Object.values(filters),season.join(),classes.join(),member.join(),sort].join('|'),20,live?1:prev.page)
-  useReturn('catalog',{q,filters,season,member,classes,sort,onlyNew,page:page.page},!live&&!pending&&feed.status!=='fallback'&&!!rows.length&&(!onlyNew||!!edition))
+  const page=usePagination(rows,[q,mode,live?result?.view.account.block:'manual',onlyNew,covers,...Object.values(filters),season.join(),classes.join(),member.join(),sort].join('|'),20,live?1:prev.page)
+  useReturn('catalog',{q,filters,season,member,classes,sort,onlyNew,onlyCovers,page:page.page},!live&&!pending&&feed.status!=='fallback'&&!!rows.length&&(!onlyNew||!!edition))
   const give=picked.filter(k=>wav.owned[k]),want=picked.filter(k=>!wav.owned[k])
   function viewList(){
-    showManual(false);setQ('');setSeason([]);setClasses([]);setMember([]);refine(neutral);limitToNew(false)
+    showManual(false);setQ('');setSeason([]);setClasses([]);setMember([]);refine(neutral);limitToNew(false);showCovers(false)
     requestAnimationFrame(()=>document.getElementById('verified184')?.scrollIntoView({block:'start'}))
   }
   useEffect(()=>{if(!result)showManual(false)},[result])
@@ -134,7 +140,12 @@ function Catalogue({mode,param,snapshot,publish}:{mode:string;param:URLSearchPar
     location.hash=href('my','trade',{draft:'catalog'})
    }catch{warn(storageWarning())}
   }
-  return <section className="catalog17"><div className="controls17">
+  return <section className="catalog17">
+    {mode==='catalog'&&!live&&<Selection210 cards={selection.all} active={covers} open={setFocus} toggle={()=>{
+      setQ('');setSeason([]);setClasses([]);setMember([]);refine(neutral);limitToNew(false);showCovers(!covers)
+      if(window.innerWidth<1080)requestAnimationFrame(()=>document.getElementById('verified184')?.scrollIntoView({block:'start'}))
+    }}/>}
+    <div className="controls17">
     <div className="collection-progress"><div className="progress-block"><label htmlFor="owned-progress">{(result?L('직접 등록한 소장률','Manual progress','手動登録の収集率'):t('내 소장률'))+ ' '}<strong>{percent.toLocaleString('ko-KR',{maximumFractionDigits:2})}%</strong></label><progress id="owned-progress" value={owned} max={Math.max(1,objekts.length)}/></div><span>{formatted(owned)} / {formatted(objekts.length)}{t('점')}{feed.status==='fallback'?' '+t(' · 기본 도감'):''}</span></div>
     {mode!=='wish'&&<details className="cosmo183" open={wallet} onToggle={e=>{showWallet(e.currentTarget.open);if(e.currentTarget.open)activate(true)}}>
       <summary>{L('COSMO 닉네임으로 옵젝 보기','My Objekts by nickname','ニックネームで所持Objektを見る')}</summary>
@@ -170,11 +181,11 @@ function Catalogue({mode,param,snapshot,publish}:{mode:string;param:URLSearchPar
       <button type="button" aria-pressed={live} onClick={viewList}>{L('내 지갑','Wallet','ウォレット')} {waiting?'':formatted(shelf.total)}</button>
       <button type="button" aria-pressed={!live} onClick={()=>{link185();showManual(true)}}>{mode==='owned'?L('직접 등록','Manual','手動登録'):L('전체 도감','Catalog','全図鑑')}</button>
     </div>}
-    {!live&&edition&&<Arrivals set={edition} active={onlyNew} toggle={()=>limitToNew(!onlyNew)}/>}
+    {!live&&edition&&<Arrivals set={edition} active={onlyNew} toggle={()=>{showCovers(false);limitToNew(!onlyNew)}}/>}
     <div className="filters objekt-filter"><TextSearch label={t('Objekt 검색')} value={q} onChange={setQ} placeholder={live?L('멤버, 카드 번호, 시리얼, Token ID','Member, card, serial or token ID','メンバー、番号、シリアル、トークンID'):t('시즌, 멤버, 카드 번호')}/>
       <MultiPick label={t('시즌')} values={season} onChange={setSeason} options={seasons}/><MultiPick label={t('클래스')} values={classes} onChange={setClasses} options={kinds}/>
       <MultiPick label={t('멤버')} values={member} onChange={setMember} options={optionsForMembers()}/><Select label={t('정렬')} value={sort} onChange={setSort} choices={[["newest",t('최신순')],["oldest",t('오래된 순')],["serial",t('카드 번호순')]]}/>
-      <button type="button" className="button outline" onClick={()=>{setQ('');setSeason([]);setClasses([]);setMember([]);setSort('newest');limitToNew(false);refine(neutral)}}>{t('필터 초기화')}</button><button type="button" className="button outline" onClick={()=>retry(n=>n+1)}>{t('사진 다시 불러오기')}</button><OrientationControl/></div>
+      <button type="button" className="button outline" onClick={()=>{setQ('');setSeason([]);setClasses([]);setMember([]);setSort('newest');limitToNew(false);showCovers(false);refine(neutral)}}>{t('필터 초기화')}</button><button type="button" className="button outline" onClick={()=>retry(n=>n+1)}>{t('사진 다시 불러오기')}</button><OrientationControl/></div>
     <CardTools mode={mode} cards={objekts} filter={filters} set={refine}/>
     {!live&&<div className="recTools catalogPick"><button aria-pressed={selecting} onClick={()=>enable(!selecting)}>{L('교환표에 담기','Select for trade','交換表に選択')}{!!picked.length&&' '+picked.length}</button>
     {selecting&&<><span>{L('보유','Have','所持')} {give.length}/24　{L('구함','Want','希望')} {want.length}/24</span>
@@ -196,7 +207,7 @@ function Catalogue({mode,param,snapshot,publish}:{mode:string;param:URLSearchPar
       {!waiting&&(result.verified<result.view.account.total||result.bag.unmatched.length>0)&&<p>{L('보유와 사진을 확인한 카드부터 보여요','Showing verified matches so far','確認できたカードから表示します')}</p>}
     </header>}
     {live&&result&&<Suspense fallback={null}><Desk185 key={result.view.account.owner+'-'+result.view.account.block} snap={result} open={setFocus} items={objekts}/></Suspense>}
-    <FeedNote fallback={feed.status==='fallback'}/>{pending?<p role="status" className="result-count">{t('기록을 불러오는 중')}</p>:<>{!waiting&&<p className="result-count" aria-live="polite">{formatted(rows.length)}{t('점')}</p>}
+    <FeedNote fallback={feed.status==='fallback'}/>{pending?<p role="status" className="result-count">{t('기록을 불러오는 중')}</p>:<>{!waiting&&<p className="result-count" aria-live="polite">{covers&&<span className="coverLabel210">{L('표지 모음','Cover selection','表紙一覧')}</span>}{formatted(rows.length)}{t('점')}</p>}
     {rows.length?<div className="objekt-grid" key={attempt} ref={page.section}>{page.rows.map(item=><ObjektCard key={item.id} item={item} readOnly={live} open={()=>setFocus(item)} choice={live?
       <div className="copy184">
        <b>{L('보유','Owned','所持')} × {shelf.cards.get(item.id)!.ids.length}</b>
@@ -218,8 +229,9 @@ export default function Objekt({route}:{route:IntranetRoute}) {
     return ()=>window.removeEventListener('storage',forget)
   },[])
   const view=views.some(([id])=>route.part===id)?route.part!:'catalog'
+  useSectionRail210(view)
   return <div className="wrap page objekt-page"><Heading art={<SectionArt kind="objekt"/>} tag="COLLECTOR'S EDITION" title="Objekt Universe" description={t('한 장씩 모은 오브젝트, 내 바인더에 꽂아두세요')}/>
-    <nav className="tabs route-tabs" aria-label={t('Objekt 메뉴')}>{views.map(([id,name])=><a key={id} aria-current={view===id?'page':undefined} href={href('objekt',id)}>{t(name)}</a>)}<a href="#/home/collection">{L('소장 앨범','Collection','コレクション')}</a></nav>
+    <nav className="tabs route-tabs" aria-label={t('Objekt 메뉴')}>{views.map(([id,name])=><a key={id} aria-current={view===id?'page':undefined} href={href('objekt',id)}>{id==='live'?L('발행 민팅','Minting','発行状況'):t(name)}</a>)}<a href="#/home/collection">{L('소장 앨범','Collection','コレクション')}</a></nav>
     <div className="feature-body" key={view+route.query.toString()}>{view==='binder'?<Suspense fallback={<progress/>}><Binder/></Suspense>:view==='worldcup'?<Suspense fallback={<p>Objekt …</p>}><WorldCup top={route.query.get("top")}/></Suspense>:view==='live'?
       <Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><ObjektLiveTracker/></Suspense>:
       <Catalogue mode={view} param={route.query} snapshot={snapshot} publish={publish}/>}</div>

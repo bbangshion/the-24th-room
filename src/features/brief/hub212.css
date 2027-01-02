@@ -1,0 +1,36 @@
+:root main[data-scene] .personal212.my-page>.folio210>div:first-child{flex:1 1 0;min-width:0}
+:root main[data-scene] .personal212.my-page>.folio210 .heading-actions{display:flex;justify-content:end;align-self:center}
+:root .personal212 .return212,.picked212 a,.picked212 button{border:0;background:none;border-radius:0;font:540 clamp(13px,1vw,16px)/1.5 var(--sans);color:var(--ink);text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--line-strong);min-height:42px;padding:9px 0}
+.picked212{display:flex;align-items:center;gap:5px 22px;flex-wrap:wrap;margin:0 auto clamp(16px,1.6vw,32px);font-size:clamp(14px,1.1vw,17px);line-height:1.6}
+.picked212>div{margin-right:auto;display:flex;align-items:center;flex-wrap:wrap;gap:3px 17px}
+.picked212 b{letter-spacing:.045em;color:var(--accent);font-weight:600;font-size:.89em}
+.picked212 button{color:var(--accent)}
+.picked212 a:hover,.picked212 button:hover,.return212:hover{color:var(--accent)}
+:root .modal.picker212{width:min(820px,96vw);border-radius:2px}
+.picker212 p{font-size:14px;color:var(--muted);margin:5px 0 18px}
+.pickerGrid212{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.pickerGrid212 button{scroll-margin-block-end:120px;display:grid;position:relative;align-items:center;grid-template-columns:auto 1fr;gap:6px;padding:0;border:0;border-radius:0;background:none;color:var(--ink)}
+.pickerGrid212 img{object-fit:cover;object-position:50% 24%;width:100%;aspect-ratio:1.25;grid-column:1/-1}
+.pickerGrid212 strong{font-weight:530;text-align:start;font-size:14px}
+.pickerGrid212 span{font-size:11px;letter-spacing:.04em;color:var(--accent)}
+.pickerGrid212 b{position:absolute;top:0;left:0;background:#edd6ad;color:#2d2419;min-width:25px;padding:3px;font:600 13px/1.4 var(--sans)}
+.pickerGrid212 [aria-pressed=true] img{outline:2px solid #edd6ad;outline-offset:-2px}
+.pickerGrid212 button:disabled{opacity:.51;cursor:default}
+.picker212 footer{position:sticky;bottom:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0;background:var(--ground);margin-top:18px;border-top:1px solid var(--line)}
+.picker212 footer strong{margin-right:auto;color:var(--accent)}
+.picker212 footer button{font-size:14px;min-height:44px;border:0;color:var(--ink);background:transparent;padding:6px}
+.picker212 footer button:last-child{background:#ead1a5;color:#2a2015;padding:6px 20px}
+.picker212 footer button:disabled{opacity:.45}
+@media(max-width:700px){
+ :root main[data-scene] .personal212.my-page>.folio210 .heading-actions{flex:0 0 auto}
+ .picked212{gap:4px 16px}
+ .picked212>div{flex:1 0 100%}
+ .pickerGrid212{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px}
+ .pickerGrid212 button{grid-template-columns:1fr;gap:3px}
+ .pickerGrid212 strong{text-align:center;font-size:12px}
+ .pickerGrid212 span{display:none}
+ .pickerGrid212 img{aspect-ratio:1}
+ .picker212 footer{gap:4px;font-size:12px}
+ .picker212 footer button{font-size:12px}
+ .picker212 footer button:last-child{padding:7px 12px}
+}

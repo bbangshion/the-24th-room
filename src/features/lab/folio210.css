@@ -1,0 +1,38 @@
+.lab-page .lab-totals{
+ background:linear-gradient(106deg,#e4d0b2,#f7f0e4 44%,#efe0c7);
+ border:0;margin:4px 0 clamp(26px,3.3vw,52px);padding:clamp(16px,2vw,28px) 0
+}
+.lab-page .lab-totals>div{background:none;min-height:0;gap:12px;padding:0 3vw;border-color:#ad916a73}
+.lab-page .lab-totals span{font-weight:650;color:#695436;letter-spacing:.045em}
+.lab-page .lab-totals strong{font-size:clamp(28px,5vw,70px);line-height:1;color:#282118}
+.lab-page .lab-grid{gap:clamp(24px,4.5vw,72px)}
+.lab-page .lab-grid .stat-panel{padding:22px 0 0;border:none;border-top:1px solid var(--line-strong);background:none}
+.lab-page .lab-grid h2{margin:8px 0 20px;font-size:clamp(20px,1.9vw,28px)}
+.lab-page .lab-grid .stat-stack{gap:34px}
+.lab-page .lab-grid .bars{gap:0}
+.lab-page .lab-grid .bar{
+ color:var(--ink);font-size:.84rem;min-height:46px;padding:5px 0;
+ grid-template-columns:minmax(145px,.5fr) minmax(0,1fr) 44px;gap:2px 12px;
+ border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums
+}
+.lab-page .bar>span{display:flex;align-items:center;gap:12px}
+.lab-page .bar img{flex:none;width:30px;height:36px;object-fit:cover}
+.lab-page .bar strong{font-size:.9rem}
+.lab-page .lab-grid .bar-track{height:8px}
+.lab-page .stat-stack .bar-track i{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 63%,var(--ground)),var(--accent))}
+.lab-page .lab-grid .bar:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.lab-page .competition-lab{margin-top:45px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.lab-page .competition-lab .bar small{grid-row:1;grid-column:2;font-size:.69rem;text-align:right;align-self:end;color:var(--muted)}
+.lab-page .competition-lab .bar:has(small) .bar-track{grid-row:1;grid-column:2;align-self:start;margin-top:4px}
+@media(max-width:900px){
+ .lab-page .lab-grid{grid-template-columns:minmax(0,1fr)}
+ .lab-page .lab-grid .bar{grid-template-columns:minmax(125px,.55fr) minmax(0,1fr) 41px;column-gap:7px;font-size:.77rem}
+ .lab-page .bar>span{gap:7px}
+ .lab-page .lab-totals>div{padding:0 2vw;gap:6px}
+}
+@media(max-width:470px){
+ .lab-page .lab-totals{grid-template-columns:1fr 1fr;row-gap:17px}
+ .lab-page .lab-totals>div{padding:0 6vw}
+ .lab-page .lab-totals>div:nth-child(even){border:0}
+ .lab-page .lab-totals strong{font-size:36px}
+}

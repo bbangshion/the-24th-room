@@ -4,12 +4,12 @@ import Live181 from './Live181'
 import {L} from '../os/common'
 import { memberNames, optionsForMembers, recordText } from '../../i18n/records'
 import { t, getLocale } from '../../i18n/locale'
-import { ArrowUpRight } from 'lucide-react'
+import './ballots210.css'
 import { useMemo, useState } from 'react'
 import { dateText, kstDay } from '../../app/dates'
 import { href } from '../../app/routes'
 import { CompetitionLoading, CompetitionTargets, MemberLinks } from '../../components/Competition'
-import { Empty, Eyebrow, FeedNote, Modal, Pagination, SectionTitle, Select, Tabs, TextSearch, formatted, usePagination } from '../../components/ui'
+import { Empty, Eyebrow, FeedNote, Modal, Pagination, Select, Tabs, TextSearch, formatted, usePagination } from '../../components/ui'
 import { useGravityFeed } from '../../data/CompetitionFeeds'
 import { gravityCategories, gravityResult, gravityTotal, isMemberId } from '../../data/competitions'
 import type { GravityPoll, GravityRecord, GravityType } from '../../data/competitions'
@@ -110,9 +110,9 @@ export default function Gravity({ params, detail }: { params:URLSearchParams; de
   const filterQuery = Object.fromEntries([['category',category],['year',year],['member',member],['q',q.trim()]].filter(([,value])=>value && value!=='all'))
   const close = () => { window.location.hash=href('archive','gravity',Object.fromEntries(params)) }
   const reset = () => { setQ(''); setYear('all'); setMember('all'); setCategory('all') }
-  return <section aria-label={t('Gravity 결과 아카이브')} className="competition">
-    <SectionTitle tag="COSMO VOTING RECORDS" title="Gravity"/>
+  return <section aria-label={t('Gravity 결과 아카이브')} className="competition ballots210">
     {!selected&&<Live181 rows={rows} all={items||[]} focus={member} live={feed.status==='live'} retry={feed.retry} includeNew={category==='all'&&year==='all'&&member==='all'&&!q.trim()}/>}
+    <header className="ledger210"><h2>{L('투표 기록','Voting records','投票記録')}</h2><span>COSMO</span></header>
     <Tabs label={t('Gravity 유형')} value={category} onChange={setCategory} choices={filters}/>
     <div className="filters competition-filters">
       <TextSearch label={t('Gravity 검색')} value={q} onChange={setQ} placeholder={t('투표 주제, 후보 또는 결과')}/>

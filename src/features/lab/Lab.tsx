@@ -1,3 +1,4 @@
+import {useSectionRail210} from '../../components/useSectionRail210'
 import './Lab.205.css'
 import SectionArt from '../../components/SectionArt'
 import './section.css'
@@ -14,7 +15,9 @@ import { useToday } from '../../app/dates'
 import { Bars } from '../../components/Statistics'
 import { Eyebrow, FeedNote, Heading, Select, Tabs, TextLink, formatted } from '../../components/ui'
 import { dimensions, members, releases, videoLabels } from '../../data/catalog'
-import { useFeed } from '../../data/DataSyncService'
+import './folio210.css'
+import {albumPortrait,firstLook,focusPoint} from '../members/portraitSet205'
+import { asset,useFeed } from '../../data/DataSyncService'
 import { useBadgeFeed, useGravityFeed } from '../../data/CompetitionFeeds'
 import { badgeTotals } from '../../data/competitions'
 import { CompetitionLoading } from '../../components/Competition'
@@ -56,13 +59,17 @@ function Quiz() {
     </div>{selected&&<div className="inline-actions"><p role="status">{selected===current.answer?t('정답'):t('정답은 {0}',nameFor(current.answer))}</p><button type="button" className="button primary" onClick={()=>setPosition(position+1)}>{position===items.length-1?t('결과 보기'):t('다음 문제')}</button></div>}</>}
   </section>
 }
+function picture(member:typeof members[number]){
+  const look=firstLook[member.index-1]
+  return {src:asset(albumPortrait(member,look)),focus:focusPoint(member,look)}
+}
 function CompetitionStatistics() {
   const locale=useLocale()
   const gravity=useGravityFeed()
   const badge=useBadgeFeed()
   const gravityBars=useMemo(()=>{
     const rows=gravity.value?.items
-    return rows ? members.map(member=>({label:`${member.id} ${memberName(member,locale)}`,count:rows.filter(row=>row.members.includes(member.id)).length,color:member.room.accent}))
+    return rows ? members.map(member=>({label:`${member.id} ${memberName(member,locale)}`,count:rows.filter(row=>row.members.includes(member.id)).length,color:member.room.accent,portrait:picture(member)}))
       .sort((a,b)=>b.count-a.count) : undefined
   },[gravity.value,locale])
   const badgeBars=useMemo(()=>{
@@ -70,7 +77,7 @@ function CompetitionStatistics() {
     const counts=badgeTotals(badge.value.seasons)
     return members.flatMap(member=>{
       const row=counts.get(member.id)
-      return row ? [{label:`${member.id} ${memberName(member,locale)}`,count:row.badges,color:member.room.accent,hint:t('{0}시즌',row.seasons)}] : []
+      return row ? [{label:`${member.id} ${memberName(member,locale)}`,count:row.badges,color:member.room.accent,portrait:picture(member),hint:t('{0}시즌',row.seasons)}] : []
     }).sort((a,b)=>b.count-a.count)
   },[badge.value,locale])
   return <div className="statistics-grid lab-grid competition-lab">
@@ -96,7 +103,7 @@ function Dashboard() {
   const today=useToday()
   const unitCount=useMemo(()=>{
     const selected=scope==='dimension'?dimensions.filter(dim=>dim.kind==='dimension'):dimensions
-    const rows=members.map(member=>({label:`${member.id} ${memberName(member,locale)}`,count:selected.filter(dim=>dim.members.includes(member.id)).length,color:member.room.accent}))
+    const rows=members.map(member=>({label:`${member.id} ${memberName(member,locale)}`,count:selected.filter(dim=>dim.members.includes(member.id)).length,color:member.room.accent,portrait:picture(member)}))
     return order==='count'?rows.sort((a,b)=>b.count-a.count):rows
   },[scope,order,locale])
   const discography=useMemo(()=>{
@@ -123,6 +130,7 @@ function Dashboard() {
 export default function Lab({route}:{route:IntranetRoute}) {
   const mode=route.part==='daily'||route.part==='quiz'||route.part==='cosmos'||route.part==='heatmap'||route.part==='chemistry'||route.part==='dimension'?route.part:'stats'
   const choices=[['stats',t('통계')],['daily',t('오늘의 챌린지')],['quiz',t('WAV 퀴즈')],['cosmos','COSMOS NETWORK'],['heatmap',t('교차 통계')],['chemistry',t('케미스트리')],['dimension',t('가상 디멘션')]] as const
+  useSectionRail210(mode)
   return <div className="wrap page lab-page"><Heading art={<SectionArt kind="lab"/>} tag="WAV LAB" title="The Data Room" description={t('누가 어떤 디멘션에서 만났는지, 활동 기록을 펼쳐봤어요')}/>
     <Tabs label={t('WAV LAB 기능')} choices={choices} value={mode} onChange={next=>{window.location.hash=href('lab',next==='stats'?undefined:next)}}/>
     <div className="feature-body"><Suspense fallback={<p className="feed-note">{t('기록을 불러오는 중')}</p>}>

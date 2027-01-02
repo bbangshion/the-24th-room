@@ -210,10 +210,16 @@ export default function Live181({rows,detail=false,includeNew=false,all=rows,ret
  const current=options.find(o=>o.k.id===choice)||options.find(o=>o.k.start<=now&&o.k.end>now)||options[0]
  const news=<News203 all={all} rows={rows} detail={detail} now={now} focus={focus} live={live} retry={retry} direct={direct.flatMap(r=>r.reading?[r.reading]:[])}/>
  if(!current)return news
- return <>{news}<section className="gravity181" aria-label={L('Gravity 투표 현황','Gravity voting','Gravity 投票状況')}>
+ return <>{detail&&news}<section className="gravity181" aria-label={L('Gravity 투표 현황','Gravity voting','Gravity 投票状況')}>
+  {!detail&&<div className="face210" aria-hidden="true">
+    <svg viewBox="0 0 78 78" fill="none" stroke="currentColor" strokeWidth=".8">
+      {Array.from({length:24},(_,i)=><ellipse key={i} cx="39" cy="39" rx="36" ry="18" transform={'rotate('+(i*7.5)+' 39 39)'}/>)}
+    </svg>
+    <span>tripleS</span><em>Ballot</em><span>#{current.k.id}</span>
+  </div>}
   {options.length>1&&<select value={current.k.id} onChange={e=>pick(Number(e.target.value))} aria-label={L('집계 회차','Poll round','集計対象')}>
    {options.map(({k,poll})=><option key={k.id} value={k.id}>#{k.id}　{recordText(poll.title).replace(/^20[0-9]{2} tripleS Awards\s+/i,'')}</option>)}
   </select>}
   <Panel key={current.direct?-current.k.id:current.k.id} option={current} detail={detail} now={now} items={direct}/>
- </section></>
+ </section>{!detail&&news}</>
 }

@@ -9,7 +9,7 @@ import {wording} from '../../i18n/wording.js'
 import {L} from '../../i18n/inline183'
 import {memberName} from '../../i18n/records'
 import {profile209} from './profile209'
-import {core} from '../../data/catalog'
+import {core,members} from '../../data/catalog'
 import {useToday,dayCount} from '../../app/dates'
 import {MemberPortrait,PortraitCredit} from '../../components/Cards'
 import {External,LazyImage,Modal,TextLink} from '../../components/ui'
@@ -116,6 +116,15 @@ export default function Portrait205({m}:{m:Member}){
       <TextLink href={href('members',m.id,{source:'room'},'gallery')}>COSMO Room</TextLink>
       <TextLink href={href('members',m.id,{source:'fan'},'gallery')}>{t('팬 직캠')}</TextLink>
       {m.feature&&<TextLink href={m.feature.url} external>{t('기존 아카이브 원문')}</TextLink>}
+      <nav className="also210" aria-label={L('S번호 순으로 보기','Browse by S number','S番号順に見る')}>
+        {[-1,1].map(step=>{
+          const other=members[(m.index-1+members.length+step)%members.length]
+          return <a key={other.id} href={href('members',other.id)}>
+            <LazyImage as="span" src={file(other,firstLook[other.index-1])} backup={currentPortrait(other.id).image} alt="" label={other.id}/>
+            <span><small>{other.id}</small>{memberName(other)}</span>
+          </a>
+        })}
+      </nav>
     </div>
     {sources&&<Modal className="sources209" label={name+' '+L('프로필 출처','Sources','出典')} onClose={()=>showSources(false)}>
       <small>{m.id}　tripleS</small>

@@ -17,6 +17,10 @@ export function useMoment(id:string,active:boolean,start:number,preview=false){
   meter(false);if(!active)return
   // Loading the player or requesting a seek is not a playback observation.
   let sec=0,lastWrite=0,ended=false,hold=false,state=-1
+  let session:ReturnType<typeof import('../brief/journalPlay212').playSession212>,closed=false
+  if(!preview)void import('../brief/journalPlay212').then(log=>{
+   if(!closed)session=log.playSession212(id)
+  }).catch(()=>{})
   const save=()=>{
    if(preview||(!sec&&!ended))return
    try{
@@ -35,12 +39,14 @@ export function useMoment(id:string,active:boolean,start:number,preview=false){
     const ids=[data?.video_id,data?.videoId,info.videoId,urlId].filter(Boolean)
     const flags=[info.adPlaying,info.isAd,info.isPlayingAd,data?.isAd,data?.isPlayingAd]
     if(flags.some(Boolean)||ids.some(x=>x!==id)){
-     hold=true;state=-1;meter(false);return
+     session?.sample(null);hold=true;state=-1;meter(false);return
     }
     if(hold&&!ids.includes(id)&&!flags.includes(false))return
     hold=false
     const now=info.currentTime
     if(typeof info.playerState==='number'){state=info.playerState;meter(state===1)}
+    if(state!==1)session?.sample(null)
+    else if(Number.isFinite(now))session?.sample(info.duration>0&&now>=info.duration?null:now)
     if(state===0){if(!ended){ended=true;sec=0;save()}return}
     if(state===1)ended=false
     if((state!==1&&state!==2)||!Number.isFinite(now)||now<1||now>=86400||ended)return
@@ -51,7 +57,7 @@ export function useMoment(id:string,active:boolean,start:number,preview=false){
   }
   window.addEventListener('message',receive)
   window.addEventListener('pagehide',save)
-  return ()=>{window.removeEventListener('message',receive);window.removeEventListener('pagehide',save);save();window.dispatchEvent(new Event('wav:resume'))}
+  return ()=>{closed=true;session?.close();window.removeEventListener('message',receive);window.removeEventListener('pagehide',save);save();window.dispatchEvent(new Event('wav:resume'))}
  },[active,id,start,preview])
  return {ref:frame,onLoad:()=>frame.current?.contentWindow?.postMessage(JSON.stringify({event:'listening',id:'record14'}),host)}
 }

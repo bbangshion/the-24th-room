@@ -31,6 +31,21 @@
       "official": false
     },
     {
+      "id": "YxZksCQTI4Q",
+      "series": "naseojiyu",
+      "channel": "나서지유",
+      "members": [
+        "S07",
+        "S01",
+        "S03",
+        "S08"
+      ],
+      "date": "2027-01-02",
+      "title": "서로에게만 유독 냉정한 사이",
+      "kind": "official",
+      "official": false
+    },
+    {
       "id": "H-KRHgXJqV8",
       "series": "naseojiyu",
       "channel": "나서지유",
@@ -2043,6 +2058,14 @@
       "host": "Sony Music Japan",
       "kind": "meet",
       "source": "https://www.sonymusic.co.jp/artist/tripleS/info/589253",
+      "cancelled": false
+    },
+    {
+      "key": "jump-1034513",
+      "date": "2027-01-09",
+      "host": "JUMP UP",
+      "kind": "both",
+      "source": "https://jumpupent.com/board/free/read.html?board_no=5&no=1034513",
       "cancelled": false
     },
     {

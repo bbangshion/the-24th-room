@@ -1,3 +1,4 @@
+import './gallery210.css'
 import { StepLabel205 } from '../StepLabel205'
 import { wording } from '../../i18n/wording.js'
 import SectionArt from '../../components/SectionArt'
@@ -167,12 +168,13 @@ export default function Exhibition({route}: {route:IntranetRoute}) {
   const official=Array.from(roster.values()).every(rows=>rows.some(p=>p.edition==='official'))
   const chosen=(member:Member)=>selectedPortrait(roster.get(member.id)!,edition==='official'&&!official?'new':edition)
   return <div className="wrap page exhibition-index">
-    <Heading art={<SectionArt kind="exhibition"/>} tag="DIGITAL EXHIBITION" title="THE 24TH ROOM" description={t('스물네 명에게 한 방씩 내어줬어요. 누구의 방부터 열어볼까요?')}>
-      <button type="button" className="button outline" onClick={()=>setDesk(true)}><Ticket size={17} aria-hidden/>{t('관람권 발급')}</button>
-    </Heading>
+    <Heading art={<SectionArt kind="exhibition"/>} tag="DIGITAL EXHIBITION" title="THE 24TH ROOM" description={t('스물네 명에게 한 방씩 내어줬어요. 누구의 방부터 열어볼까요?')}/>
     {route.part && <Empty action={<a className="text-link" href={href('exhibition')}>{t('평면도로 돌아가기')}</a>}>{t('해당 전시실을 찾을 수 없어요')}</Empty>}
-    <div className="exhibition-bar"><div className="progress-block"><label htmlFor="room-progress">{t('관람 스탬프')+ ' '}<strong>{visited} / 24</strong></label><progress id="room-progress" value={visited} max={24}/></div>
-      <div className="inline-actions"><button type="button" className="button outline" onClick={randomRoom}><Shuffle size={16} aria-hidden/>{t('무작위 입장')}</button>
+    <div className="exhibition-bar">
+      <div className="gallery-pass" aria-hidden="true"><span>THE 24TH ROOM</span>Gallery <em>Pass</em></div>
+      <div className="progress-block"><label htmlFor="room-progress">{t('관람 스탬프')+ ' '}<strong>{visited} / 24</strong></label><progress id="room-progress" value={visited} max={24}/></div>
+      <div className="inline-actions"><button type="button" className="button primary" onClick={()=>setDesk(true)}><Ticket size={17} aria-hidden/>{t('관람권 발급')}</button>
+        <button type="button" className="button outline" onClick={randomRoom}><Shuffle size={16} aria-hidden/>{t('무작위 입장')}</button>
         {wav.lastRoom && <a className="button primary" href={href('exhibition',wav.lastRoom)}>{t('이어서 관람')}</a>}</div></div>
     {visited===24 && <div className="completion"><Check size={25} aria-hidden/><div><h2>{t('스물네 개의 방을 모두 둘러봤어요')}</h2><TextLink href={museum('ending')}>{t('완주 전시 보기')}</TextLink></div></div>}
     <div className="section-heading plan-heading"><div><Eyebrow>FLOOR PLAN</Eyebrow><h2>{t('전시 평면도')}</h2></div><div className="tabs" role="group" aria-label={t('전시실 보기 방식')}><button type="button" onClick={()=>setMode('plan')} aria-pressed={mode==='plan'}>{t('평면도')}</button><button type="button" onClick={()=>setMode('portraits')} aria-pressed={mode==='portraits'}>{t('초상 보기')}</button></div></div>

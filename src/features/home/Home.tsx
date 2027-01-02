@@ -25,6 +25,7 @@ import { anniversariesAt } from '../archive/scheduleModel'
 
 import Front206 from './Front206'
 const CoverStory=lazy(()=>import('./CoverStory208'))
+const Home212=lazy(()=>import('../brief/Home212'))
 const HomeSpread=lazy(()=>import('./HomeSpread'))
 const Edition17=lazy(()=>import('../desktop/Edition'))
 const Workspace=lazy(()=>import('../os/Workspace'))
@@ -98,6 +99,7 @@ function Overview() {
       <a href={href('home','replay')}>STAGE REPLAY</a>
       <a href={href('home','day')}>TIMELINE</a>
     </nav>
+    <DeferredRegion className="wrap letterSlot212"><Home212/></DeferredRegion>
     <Suspense fallback={<div className="spreadWait" aria-hidden/>}><HomeSpread/></Suspense>
     <details className="inside24" open={expanded} onToggle={e=>expand(e.currentTarget.open)}>
       <summary className="wrap">{t('전체 메뉴')}</summary>

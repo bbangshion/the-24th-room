@@ -2,6 +2,7 @@ import {L} from '../../i18n/inline183'
 import {Source183} from '../../components/Sources183'
 import {side} from '../desktop/session'
 import './quantity.css'
+import {selectionImage210} from './portrait210'
 import {useEffect,useState} from 'react'
 import { Check, Heart } from 'lucide-react'
 import { lazy, Suspense } from 'react'
@@ -32,7 +33,7 @@ function ObjektActions({ item }: {item:Objekt}) {
 }
 export function ObjektCard({ item, open, readOnly=false,choice }: {choice?:React.ReactNode;item:Objekt;open:()=>void;readOnly?:boolean}) {
   return <article className="media-card objekt-card">
-    <button type="button" className="media-hit" aria-label={t('{0} 열기',recordText(item.title))} onClick={()=>{if(readOnly||!side(item))open()}}><HolographicObjektCard klass={item.klass}><LazyImage as="span" src={item.image} backup={item.original} alt={recordText(item.title)} label={item.serial} accent={item.colour || memberIndex.get(item.members[0])?.room.accent}/></HolographicObjektCard></button>
+    <button type="button" className="media-hit" aria-label={t('{0} 열기',recordText(item.title))} onClick={()=>{if(readOnly||!side(item))open()}}><HolographicObjektCard klass={item.klass}><LazyImage as="span" src={selectionImage210(item)??item.image} backup={item.original} alt={recordText(item.title)} label={item.serial} accent={item.colour || memberIndex.get(item.members[0])?.room.accent}/></HolographicObjektCard></button>
     <div className="media-info"><div className="mini-meta">{item.season}<span>{item.klass}</span></div><h3><button type="button" onClick={()=>{if(readOnly||!side(item))open()}}>{recordText(item.title)}</button></h3>{!readOnly&&<ObjektActions item={item}/>}{choice}</div>
   </article>
 }
@@ -41,9 +42,10 @@ export function ObjektModal({ item:initial,onClose,readOnly=false }: {item:Objek
   const [selected,pick]=useState<{root:string;item:Objekt}>()
   const item=selected?.root===initial.id?selected.item:initial
   useEffect(()=>{void import('../../app/activity').then(m=>m.openMedia('objekt')).catch(()=>{})},[item.id])
+  const portrait=selectionImage210(item)
   const origin=media(item.original || item.image)
   return <Modal label={recordText(item.title)} onClose={onClose} className="objekt-modal">
-    <Suspense fallback={<LazyImage src={item.image} alt={recordText(item.title)} label={item.serial}/>}><OpticalViewer key={item.id} item={item} readOnly={readOnly}/></Suspense>
+    <Suspense fallback={<LazyImage src={portrait??item.image} alt={recordText(item.title)} label={item.serial}/>}><OpticalViewer key={item.id} item={portrait&&item.original?{...item,image:portrait}:item} readOnly={readOnly}/></Suspense>
     <div className="photo-caption"><div><p>{item.season} {item.klass} {item.serial}　{item.colour&&/^#[0-9a-f]{6}$/i.test(item.colour)&&<span><i className="recChip" style={{backgroundColor:item.colour}}/>{item.colour}</span>}</p><small>{memberNames(item.members) || t('단체 Objekt')}{item.date?t(' · 등록 {0}',dateText(item.date)):''}</small></div></div>
     {!readOnly&&<ObjektActions item={item}/>}<div className="inline-actions"><a className="button outline" href={'#/home/haus/mine?panel=frames&objekt='+encodeURIComponent(item.id)}>액자에 걸기</a><Source183 url={item.source} label={recordText(item.title)} group="Objekt"/>{origin && <TextLink href={origin} external>{t('고화질 원본')}</TextLink>}</div>
     <details className="priceFinder185" onToggle={e=>price(e.currentTarget.open)}>

@@ -10,7 +10,13 @@ export default class Summary implements Reporter {
     const title=test.titlePath().filter(Boolean).join(' / ')
     const detail=stripVTControlCharacters(result.error?.message || result.status)
       .replace(/https?:\/\/[^\s"']+/g,'[URL]').replaceAll('`',"'").slice(0,1100)
-    const text=title+' (attempt '+(result.retry+1)+')\n'+detail
+    const width=detail.match(/\bat (\d{3,4})\b/)?.[1]
+    const reason=detail.includes('outside viewport')?'화면 밖으로 벗어난 항목':
+      detail.includes('clipped')?'글자 또는 버튼 잘림':detail.includes('overlaps')?'버튼 겹침':
+      detail.includes('page overflow')?'페이지 가로 넘침':''
+    const place=test.location.file.replaceAll('\\','/').split('/').pop()
+    const hint=reason?[place+'#'+test.location.line,width?width+'px':'',reason].filter(Boolean).join('  ')+'\n':''
+    const text=hint+title+' (attempt '+(result.retry+1)+')\n'+detail
     this.issues.set(test.id,text)
     if(process.env.GITHUB_STEP_SUMMARY) {
       try{appendFileSync(process.env.GITHUB_STEP_SUMMARY,'\n#### Browser check attempt\n\n```text\n'+text+'\n```\n')}

@@ -1,0 +1,89 @@
+/* The continuing count and the historical record keep separate labels and palettes. */
+:root .archive-page .ballots210{margin-top:clamp(20px,2.35vw,42px)}
+:root .ballots210>.gravity181{
+ border:0;border-radius:0;position:relative;padding:0;margin:0 0 clamp(24px,2.4vw,44px);
+ background:none;--type210:clamp(13px,1.05vw,17px)
+}
+.ballots210 .face210{
+ display:flex;align-items:center;gap:14px;min-height:68px;padding-bottom:15px;
+ border-bottom:1px solid var(--line-strong);color:var(--accent)
+}
+.face210 svg{width:48px}
+.face210 span{font:570 12px/1 var(--sans);letter-spacing:.1em}
+.face210 em{font:italic 400 clamp(32px,3vw,54px)/1 var(--serif);color:var(--ink)}
+.face210 span:last-child{border-inline-start:1px solid var(--line-strong);padding-inline-start:14px;color:var(--muted)}
+:root .ballots210>.gravity181>select{position:absolute;inset:3px 0 auto auto;max-width:51%;padding-inline:15px;min-height:44px;
+ background:var(--ground);border:1px solid var(--line);border-radius:0;font-size:var(--type210)}
+:root .ballots210 .read181{padding-top:20px}
+:root .ballots210 .read181 h3{margin:3px 0 10px;font:400 clamp(31px,3.95cqw,66px)/1.07 var(--serif);text-wrap:balance;letter-spacing:-.025em}
+:root .ballots210 .read181 :is(p,small,dt,.tag181,button){font-size:var(--type210)}
+:root .ballots210 .read181 h4{font-size:clamp(15px,1.3vw,21px)}
+:root .ballots210 .read181 .totals181{margin:19px 0 9px;gap:16px;padding-block:19px;grid-template-columns:1.25fr 1fr 1fr}
+:root .ballots210 .read181 .totals181 dd{font:400 clamp(32px,4.2cqw,66px)/1.15 var(--serif);letter-spacing:-.022em}
+:root .ballots210 .read181 .totals181 dt{line-height:1.35}
+:root .ballots210 .read181 .rank181 i{height:7px}
+:root .ballots210 .read181 .tr181{padding:clamp(17px,2.15cqw,36px);border:0;background:linear-gradient(119deg,#f6f2e9,#e7ddca);color:#231f1c;
+ --ink:#231f1c;--line:#47311e36;--accent:#775331;--muted:#675a4e;--focus:#6f4522;--soft:#514230}
+:root .ballots210 .tr181 .plot181 svg{height:clamp(112px,12.5cqw,216px)}
+:root .ballots210 .read181 .tr181 button{color:var(--muted)}
+:root .ballots210 .read181 .tr181 button[aria-pressed=true]{color:var(--ink)}
+:root .ballots210 .tr181 .ticks181{font-size:11px}
+:root .ballots210 .tr181 .numbers183{font-weight:620}
+:root .ballots210 .tr181 .plot181{margin-top:16px}
+.ballots210 :is(.compare182,.audit203)>summary{display:flex;align-items:center;justify-content:space-between;list-style:none;gap:14px}
+.ballots210 :is(.compare182,.audit203)>summary:after{content:'+';font:400 23px/1 var(--serif);color:var(--accent)}
+.ballots210 :is(.compare182,.audit203)[open]>summary:after{content:'−'}
+.ballots210 :is(.compare182,.audit203)>summary::-webkit-details-marker{display:none}
+:root .ballots210 .news203 .award203{padding:clamp(18px,2.2cqw,38px);display:grid;grid-template-columns:minmax(0,18fr) minmax(0,82fr);
+ gap:0 clamp(18px,2.4cqw,42px);background:var(--panel);border:none;border-radius:0}
+:root .ballots210 .award203>*{grid-column:2}
+:root .ballots210 .award203>.subject210{grid-column:1;grid-row:1/6;position:relative;min-height:160px}
+.subject210 img{position:absolute;width:100%;height:100%;object-fit:cover;inset:0}
+:root .ballots210 .award203 .expanded203{grid-column:1/-1}
+:root .ballots210 .award203 h3{font:400 clamp(32px,3.6cqw,58px)/1.13 var(--serif);margin:6px 0;letter-spacing:-.02em}
+:root .ballots210 .award203>p{font-size:clamp(14px,1.18cqw,18px);text-wrap:pretty;word-break:keep-all}
+:root .ballots210 .pair203{gap:0;margin:13px 0 9px}
+:root .ballots210 .pair203 a{border:none;border-block:1px solid var(--line);padding:14px 0;gap:5px;background:transparent;border-radius:0}
+:root .ballots210 .pair203 a:hover{border-block-color:var(--accent)}
+:root .ballots210 .pair203 a+a{border-left:1px solid var(--line);padding-left:2cqw}
+:root .ballots210 .pair203 b{font-size:clamp(15px,1.5cqw,22px)}
+:root .ballots210 .news203 button{border-radius:0;min-height:42px;padding:6px 15px;background:transparent}
+:root .ballots210 .news203 button[aria-pressed=true]{color:var(--panel);background:var(--accent)}
+:root .ballots210 .ledger210{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:clamp(26px,3.3vw,55px) 0 14px}
+.ledger210 h2{font:580 clamp(22px,2.3vw,34px)/1.4 var(--sans);letter-spacing:-.04em;margin:0}
+.ledger210 span{color:var(--accent);font-size:12px;letter-spacing:.16em}
+:root .ballots210 .gravity-cards{gap:6px 3.5vw}
+:root .ballots210 .gravity-card{padding:clamp(21px,2.05vw,40px) 0;background:transparent;border:0;border-top:1px solid var(--line-strong);border-radius:0}
+:root .ballots210 .gravity-card h3{font:400 clamp(26px,2.6vw,44px)/1.2 var(--serif);text-wrap:pretty;word-break:keep-all}
+:root .ballots210 .gravity-card .competition-tag{border:0;padding:0;font-size:13px;color:var(--muted)}
+:root .ballots210 .gravity-card :is(.competition-roster,.competition-description,.competition-card-bottom>span,.competition-result,.vote-label){font-size:clamp(13px,1.07vw,17px)}
+:root .ballots210 .gravity-card .vote-number{font-size:clamp(12px,.95vw,16px)}
+:root .ballots210 .gravity-card .bar-track{height:7px}
+:root .ballots210 .competition-filters{gap:10px 16px}
+@container (max-width:760px){
+ :root .ballots210 .news203 .award203{grid-template-columns:minmax(0,1fr) 23%;gap:0 14px}
+ :root .ballots210 .award203 .head203{grid-column:1/-1;margin-bottom:10px}
+ :root .ballots210 .award203>.subject210{grid-column:2;grid-row:2/4;min-height:110px}
+ :root .ballots210 .award203>:is(h3,p){grid-column:1}
+ :root .ballots210 .award203>:is(.pair203,.line203,.proof204){grid-column:1/-1}
+ :root .ballots210 .read181 .totals181{grid-template-columns:1.2fr 1fr 1fr;gap:8px}
+ :root .ballots210 .totals181>div:first-child{grid-column:auto}
+ :root .ballots210 .read181 h3{font-size:clamp(35px,9.4cqw,52px)}
+}
+@container (max-width:590px){
+ :root .ballots210 .face210{gap:9px;min-height:48px;padding-bottom:10px}
+ .face210 svg{width:32px}
+ .face210 span:first-of-type,.face210 span:last-child{display:none}
+ :root .ballots210>.gravity181>select{top:0;min-height:40px;padding:4px 7px;max-width:56%}
+ :root .ballots210 .read181{padding-top:8px}
+ :root .ballots210 .read181 .totals181 dd{font-size:clamp(24px,8.6cqw,36px)}
+ :root .ballots210 .read181 .totals181 dt{font-size:12px}
+ :root .ballots210 .news203 .award203{padding:16px}
+ :root .ballots210 .award203 h3{font-size:30px}
+ :root .ballots210 .award203>p{font-size:13px}
+}
+
+:root .ballots210 .read181:not(:has(>.tr181)){grid-template-columns:minmax(0,1fr)}
+:root .ballots210 .read181 .tr181 button[aria-pressed=true]{box-shadow:inset 0 -2px var(--accent)}
+:root .ballots210 .news203 .award203:not(:has(.subject210)){grid-template-columns:minmax(0,1fr)}
+:root .ballots210 .news203 .award203:not(:has(.subject210))>*{grid-column:1}

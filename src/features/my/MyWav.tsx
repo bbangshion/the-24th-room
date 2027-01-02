@@ -1,10 +1,11 @@
+import {useSectionRail210} from '../../components/useSectionRail210'
 import './MyWav.205.css'
 import {L} from '../os/common'
 import {useRoll} from '../records/roll'
 import BackupDiff from '../records/BackupDiff'
 import {prepare204,scope204,type Scope204} from './backup204'
 import {FileCounts204,ScopeGuide204} from './BackupGuide204'
-import SectionArt from '../../components/SectionArt'
+import './my210.css'
 import "../exhibition/section.css"
 import './section.css'
 import {registerCopy as addCaptions} from '../../i18n/locale'
@@ -115,20 +116,27 @@ function Backup() {
     </Modal>}
   </section>
 }
+const Hub212=lazy(()=>import('../brief/Hub212'))
 export default function MyWav({route}:{route:IntranetRoute}) {
+  if(route.part&&['brief','four','journal','health'].includes(route.part))return <Suspense fallback={<progress/>}><Hub212 part={route.part}/></Suspense>
+  return <Library212 route={route}/>
+}
+function Library212({route}:{route:IntranetRoute}) {
   const wav=useWav(), today=useToday()
   const {ids}=useRoll()
   const stamps=Object.keys(wav.stamps).length
   const owned=Object.keys(wav.owned).length
   const watched=Object.keys(wav.watched).length
-  return <div className="wrap page my-page"><Heading art={<SectionArt kind="my"/>} tag="PERSONAL ARCHIVE" title="My WAV" description={t('내가 WAV가 된 날부터 차곡차곡. 이 브라우저에 남긴 기록이에요')}/>
-    <div className="inline-actions"><a className="button outline" href="./My-Four.html" onClick={()=>{
-        try {
-          const picks = wav.favorites.length===4 ? wav.favorites : []
-          sessionStorage.setItem('the24th.myfour.fromWav',JSON.stringify(picks))
-        } catch { /* MY FOUR also works with manual selection */ }
-      }}>MY FOUR</a><a className="button primary" href="#/home/haus/mine">HAUS 내 방</a><a className="button outline" href="#/home/haus/mine?panel=wall">포토월 설정</a></div>
+  useSectionRail210(route.part)
+  return <div className="wrap page my-page"><Heading tag="PERSONAL ARCHIVE" title="My WAV" description={L('WAV가 된 날부터 이곳에 남긴 나의 기록','My memories on this browser since becoming a WAV','WAVになった日からこのブラウザに残した記録')}>
+    <div className="myDoors210"><a href="#/my/four">MY FOUR</a>
+      <a href="#/home/haus/mine">{L('HAUS 내 방','My HAUS','HAUS マイルーム')}</a>
+      <a href="#/home/haus/mine?panel=wall">{L('포토월 설정','Photo wall','フォトウォール')}</a>
+    </div></Heading>
     <nav className="tabs route-tabs" aria-label={t('MY WAV 메뉴')}><a href={href('my')} aria-current={!route.part?'page':undefined}>{t('내 기록')}</a>
+      <a href="#/my/brief">{L('나의 브리핑','My briefing','お知らせ')}</a>
+      <a href="#/my/journal">{L('감상 기록','Viewing journal','鑑賞記録')}</a>
+      <a href="#/my/health">{L('자료 점검','Data status','データ確認')}</a>
       <a href="#/my/memories" aria-current={route.part==='memories'?'page':undefined}>{L('공연 일기','Concert diary','公演日記')}</a>
       <a href="#/home/collection">{L('소장 앨범','Collection','コレクション')}</a>
       <a href={href('archive','photos',{saved:'1'})}>{L('내 사진첩','My album','マイアルバム')} {ids.length.toLocaleString()}</a>

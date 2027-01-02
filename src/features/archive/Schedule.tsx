@@ -2,6 +2,7 @@ import { StepLabel205 } from '../StepLabel205'
 import { wording } from '../../i18n/wording.js'
 import {href} from '../../app/routes'
 import './agenda121.css'
+import './almanac210.css'
 import {useKstMinute,upcoming186} from './activity186'
 import {Planner,EventTools,usePlans} from '../wav70/Calendar'
 import { programs } from './programCalendar'
@@ -9,7 +10,7 @@ import { fanMatch } from './fansigns'
 import { t, useLocale } from '../../i18n/locale'
 import { Download } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { calendarMonth, dateText, shiftMonth, validDay } from '../../app/dates'
+import { calendarMonth, dateText, ddi, shiftMonth, validDay } from '../../app/dates'
 import { ActivityLine } from '../../components/Cards'
 import { Empty, FeedNote, SectionTitle, Select } from '../../components/ui'
 import { eventLabels, members } from '../../data/catalog'
@@ -54,21 +55,19 @@ export default function Schedule({initial,activeEvent}:{initial:string|null;acti
   const sessions=day?selected.filter(e=>e.type==='event'&&(e.source===special191||e.source===units191)):[]
   const active=member&&sessions.length?sessions.filter(e=>e.members.some(id=>id===member)):selected
   const shift=(amount:number)=>{setView(shiftMonth(view.year,view.month,amount));setDay('')}
-  return <section className="schedule" aria-label={t('공식 일정 캘린더')}>
-    <details className="agenda121" open={initial==null}>
-      <summary>{l('다가오는 일정','Coming up','今後の予定')}</summary>
-      {upcoming186([...base,...featured,...live,...fans,...air],stamp).slice(0,16).map(e=>
-       <button key={e.id} aria-pressed={day===e.date} onClick={()=>{setView(fields(e.date));setDay(e.date);setFilter('all');document.querySelector('.calendar-toolbar')?.scrollIntoView({block:'start'})}}>
-        <small>{e.date} {e.time?e.time+(e.localDate?'':' KST'):''}</small>{activityTitle(e)}</button>)}
-    </details>
-    <Planner plans={plans} all={[...base,...live,...fans,...applications,...air,...anniversariesAt(String(view.year),members),...anniversariesAt(today.slice(0,4),members)]}/>
+  const [more,showMore]=useState(false)
+  const next=upcoming186([...base,...featured,...live,...fans,...air],stamp).slice(0,16)
+  const monthName=new Intl.DateTimeFormat('en',{month:'long',timeZone:'UTC'}).format(new Date(monthKey+'-01T00:00Z'))
+  const weekDay=new Intl.DateTimeFormat(locale,{weekday:'short',timeZone:'UTC'})
+  return <section className="schedule almanac210" aria-label={t('공식 일정 캘린더')}>
+    <div className="month210">
     <div className="calendar-toolbar"><div className="inline-actions">
       <button type="button" className="icon-button" onClick={()=>shift(-1)} aria-label={t('이전 달')}><StepLabel205 action="prev"/></button>
-      <h2 aria-live="polite">{monthKey.replace('-',' / ')}</h2>
+      <h2 aria-live="polite" aria-label={monthKey.replace('-', ' / ')}><em>{monthName}</em> {view.year}</h2>
       <button type="button" className="icon-button" onClick={()=>shift(1)} aria-label={t('다음 달')}><StepLabel205 action="next"/></button>
     </div><div className="inline-actions"><button type="button" className="button outline" onClick={()=>{setView(fields(today));setDay(today)}}>{t('오늘')}</button>
       <Select label={t('일정 분류')} value={filter} onChange={value=>{setFilter(value);setDay('')}} choices={[["all",t('전체')],['application',l('팬싸 응모 시작 마감','Fansign entries','サイン会応募')],['music-show',l('음방 출연 기록','Music show archive','音楽番組記録')],['fans',l('팬싸 전체','Fansigns','サイン会一覧')],['meet',l('대면 팬싸','In person','対面')],['call',l('영상통화 팬싸','Video calls','ビデオ通話')],['film',l('팬싸 직캠 기록','Fancams','ファン撮影')],...Object.entries(eventLabels)]}/></div></div>
-    <div className="inline-actions" style={{marginBottom:'1rem',flexWrap:'wrap'}}>
+    <div className="fan210 inline-actions">
       <button className="button outline" type="button" aria-pressed={fanOnly} onClick={()=>{setFilter(fanOnly?'all':'fans');setDay('')}}>
         {fanOnly?l('전체 일정','All events','全日程'):l('팬싸만 보기','Fansigns only','サイン会のみ')}</button>
       <label className="field" style={{minWidth:0,maxWidth:'100%'}}>
@@ -94,6 +93,27 @@ export default function Schedule({initial,activeEvent}:{initial:string|null;acti
         </button>:<span className="calendar-cell vacant" key={`cell-${index}`} aria-hidden="true"/>
       })}
     </div>
+    </div>
+    <aside className="upcoming210">
+      {next.length>0&&<details className="agenda121" open={initial==null}>
+        <summary>{l('다가오는 일정','Coming up','今後の予定')}</summary>
+        <div className="nextDates210">
+          {next.slice(0,more?next.length:5).map((e,i)=><button key={e.id} type="button" aria-pressed={day===e.date}
+            onClick={()=>{setView(fields(e.date));setDay(e.date);setFilter('all')
+              requestAnimationFrame(()=>document.querySelector('.schedule-list')?.scrollIntoView({block:'start'}))}}>
+            {i===0&&<span className="day210"><span>UP NEXT</span><b>{ddi(today,e.date)}</b></span>}
+            <time dateTime={e.date}>{!e.date.startsWith(today.slice(0,4))&&<small>{e.date.slice(0,4)}</small>}{e.date.slice(5).replace('-',' / ')}
+              <small>{weekDay.format(new Date(e.date+'T00:00Z'))}</small>
+            </time>
+            <span className="event210">{activityTitle(e)}{e.time&&<small>{e.time} {e.localDate?l('현지','local','現地'):'KST'}</small>}</span>
+          </button>)}
+        </div>
+        {next.length>5&&<button className="expand210" type="button" aria-expanded={more} onClick={()=>showMore(!more)}>
+          {more?l('접기','Show less','閉じる'):l('다가오는 일정 더 보기','More upcoming dates','予定をもっと見る')}
+        </button>}
+      </details>}
+    <Planner plans={plans} all={[...base,...live,...fans,...applications,...air,...anniversariesAt(String(view.year),members),...anniversariesAt(today.slice(0,4),members)]}/>
+    </aside>
     <FeedNote fallback={feed.status==='fallback'}/>
     <div className="schedule-list"><SectionTitle tag="SCHEDULE" title={day?t('{0} 일정',dateText(day)):t('{0}월 전체 일정',view.month)}>
       <div className="inline-actions">{day&&<button type="button" className="button outline" onClick={()=>setDay('')}>{t('이달 일정 모두 보기')}</button>}
@@ -104,7 +124,7 @@ export default function Schedule({initial,activeEvent}:{initial:string|null;acti
           choices={[[ '',l('전체 멤버','All members','全メンバー') ],...optionsForMembers(locale)]}/>
         <small aria-live="polite">{l('해당 회차','Sessions','対象の回')} {member?active.length:sessions.length} / {sessions.length}</small>
         {fanOnly&&day==='2027-02-13'&&<button type="button" className="button outline" onClick={()=>setFilter('all')}>
-          {l('투샷·배웅회 함께 보기','Include photos & send-off','撮影会・お見送り会も表示')}</button>}
+          {l('투샷과 배웅회 함께 보기','Include photos & send-off','撮影会とお見送り会も表示')}</button>}
       </div>}
       {active.length?<div className="activity-list">{active.map(item=><div className="calendar-result" key={item.id} data-current={item.id===activeEvent||undefined}>
         <ActivityLine item={item}/>

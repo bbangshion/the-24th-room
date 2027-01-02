@@ -1,0 +1,99 @@
+.four212{container:four / inline-size;--gold212:var(--accent);margin:0 0 38px;min-width:0}
+.four212 button,.four212 a{color:inherit;text-decoration:none}
+.four212 :is(.fourMore212,.fourPanels212,.fourPairs212 button,.fourPanel212 button,.fourSort212 button,.fourClip212,.fourPhotos212 button){
+ border:0;background:none;padding:0;cursor:pointer;border-radius:0;font:inherit;text-align:left;min-height:44px
+}
+.four212 :is(a,button):focus-visible{outline-offset:-2px;outline:2px solid var(--accent)}
+.fourCovers212{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.6cqw,30px)}
+.four212 .fourCovers212 a{display:block;min-width:0;border-bottom:1px solid var(--line);padding-bottom:clamp(12px,1.1cqw,20px)}
+.four212 .fourCovers212 .image-frame{display:block;aspect-ratio:6/5;width:100%;border-radius:0;overflow:hidden}
+.four212 .fourCovers212 img{width:100%;height:100%;object-fit:cover;object-position:var(--crop212) 28%}
+.fourCode212,.fourName212{display:flex;align-items:center;gap:clamp(7px,1.1cqw,18px);flex-wrap:wrap}
+.fourCode212{margin:clamp(10px,1.1cqw,18px) 0 6px;color:var(--muted)}
+.fourCode212 b{font:600 clamp(11px,1cqw,15px)/1.4 var(--sans);letter-spacing:.12em;color:var(--accent)}
+.fourCode212 i{background:var(--member212);width:clamp(19px,2.85cqw,42px);height:3px}
+.fourCode212 small{font:500 clamp(12px,1.05cqw,15px)/1.35 var(--sans);letter-spacing:0}
+.fourName212{align-items:baseline;row-gap:3px}
+.fourName212 em{font:italic 400 clamp(32px,3.6cqw,60px)/1.15 var(--serif);letter-spacing:-.03em}
+.fourName212 strong{font:500 clamp(13px,1.18cqw,19px)/1.45 var(--sans)}
+.four212 .fourCovers212 a:is(:hover,[aria-current=page]){color:var(--accent);border-color:var(--member212);box-shadow:0 1px var(--member212)}
+.fourSort212,.fourBio212{display:flex;flex-wrap:wrap;align-items:center;gap:0 clamp(16px,2cqw,32px);justify-content:start}
+.four212 .fourSort212 button,.four212 .fourBack212,.four212 .fourBio212 a,.four212 .fourMore212{
+ display:inline-flex;align-items:center;color:var(--muted);font:520 clamp(14px,1.13cqw,18px)/1.5 var(--sans);min-height:44px;white-space:nowrap
+}
+.four212 .fourSort212 button[aria-pressed=true],.four212 .fourBack212,.four212 .fourMore212{color:var(--gold212);text-decoration:underline;text-underline-offset:7px;text-decoration-color:var(--line-strong)}
+.four212 .fourSort212 button[aria-pressed=true]{box-shadow:inset 0 -2px var(--accent);text-decoration:none}
+.four212 .fourSort212 button:hover,.four212 .fourBio212 a:hover,.four212 .fourBack212:hover,.four212 .fourMore212:hover{color:var(--ink)}
+.fourThreshold212{margin-top:clamp(18px,2cqw,36px)}
+.four212 .fourThreshold212 h3,.four212 .fourBio212 h3,.four212 .fourPanel212 h3{font:580 clamp(20px,2cqw,31px)/1.4 var(--sans);letter-spacing:-.035em;margin:0 auto 0 0}
+.four212 .fourSort212>span{margin-left:auto;font:500 14px/1.5 var(--sans);font-variant-numeric:tabular-nums;color:var(--muted)}
+.fourPairs212{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-block:clamp(12px,1.4cqw,22px) clamp(20px,1.9cqw,34px);border-top:1px solid var(--line)}
+.four212 .fourPairs212 button{
+ display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(10px,1.1cqw,18px);
+ padding:clamp(12px,1.22cqw,21px) clamp(13px,1.45cqw,24px);
+ border-bottom:1px solid var(--line);border-right:1px solid var(--line);
+ font:510 clamp(14px,1.2cqw,19px)/1.42 var(--sans);word-break:keep-all;overflow-wrap:anywhere
+}
+.four212 .fourPairs212 button:nth-child(3n){border-right:0}
+.four212 .fourPairs212 b{font:italic 400 clamp(26px,2.55cqw,41px)/1.15 var(--serif);color:var(--accent);letter-spacing:-.02em}
+.fourPairs212 .wavFaces,.fourCast212 .wavFaces{gap:0;--face:clamp(27px,2.6cqw,46px)}
+.four212 .wavFaces .wavFace+.wavFace{margin-left:calc(var(--face) * -.18)}
+.four212 .fourPairs212 button:is(:hover,[aria-pressed=true]){background:color-mix(in srgb,var(--accent) 9%,var(--ground))}
+.four212 .fourPairs212 button[aria-pressed=true]{box-shadow:inset 0 -2px var(--accent)}
+.fourPanel212{display:grid;grid-template-columns:minmax(0,36fr) repeat(2,minmax(0,32fr));background:linear-gradient(112deg,#e4d7c6,#faf5ec 41%,#f0e7d8);color:#30271e;padding-block:clamp(18px,2.25cqw,40px)}
+.four212 .fourPanel212>:is(button,div){padding:0 clamp(19px,2.5cqw,38px);display:flex;flex-direction:column;align-items:flex-start;gap:10px;justify-content:center;min-width:0}
+.four212 .fourPanel212 button{border-left:1px solid #61422442;color:#30271e}
+.four212 .fourPanel212 button:focus-visible,.four212 .fourPanel212 a:focus-visible{outline-color:#5a3c22}
+.four212 .fourPanel212 small{font:570 clamp(12px,1cqw,15px)/1.4 var(--sans);color:#72522e}
+.four212 .fourPanel212 div small{letter-spacing:.16em}
+.four212 .fourPanel212 button time{font:400 clamp(26px,3.6cqw,64px)/1.15 var(--serif);letter-spacing:-.026em}
+.four212 .fourPanel212 button span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;word-break:keep-all;font:490 clamp(13px,1.12cqw,17px)/1.5 var(--sans)}
+.four212 .fourPanel212 button:hover span,.four212 .fourPanel212 a{text-decoration:underline;text-underline-offset:4px}
+.four212 .fourPanel212 strong,.four212 .fourPanel212 a{font:540 clamp(13px,1.12cqw,18px)/1.5 var(--sans);color:#584332}
+.four212 .fourPanel212 p{margin:0 12px;grid-column:span 2;align-self:center}
+.four212 .fourNote212{margin:14px 0 12px;max-width:none;color:var(--muted);font:450 clamp(13px,1.04cqw,17px)/1.64 var(--sans);word-break:keep-all;text-wrap:pretty}
+.fourResults212,.fourBio212{border-block-start:1px solid var(--line)}
+.four212 .fourClip212{width:100%;display:grid;grid-template-columns:11% minmax(0,1fr) minmax(0,24%);gap:clamp(12px,2cqw,30px);padding:clamp(14px,1.4cqw,24px) 0;align-items:center;border-bottom:1px solid var(--line)}
+.four212 .fourClip212 time,.four212 .fourPhotos212 time{font:500 clamp(13px,1.12cqw,17px)/1.5 var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
+.four212 .fourClip212 small{display:block;font:530 clamp(12px,1.04cqw,16px)/1.4 var(--sans);color:var(--accent);margin-bottom:4px}
+.four212 .fourClip212 strong,.four212 .fourPhotos212 button>span:last-child{display:block;font:550 clamp(15px,1.25cqw,19px)/1.5 var(--sans);letter-spacing:-.021em;word-break:keep-all;overflow-wrap:anywhere}
+.four212 .fourClip212:hover strong,.four212 .fourPhotos212 button:hover span{color:var(--accent)}
+.fourCast212{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;color:var(--muted);font:480 clamp(12px,1.04cqw,16px)/1.36 var(--sans);word-break:keep-all}
+.fourCast212 .wavFaces{--face:clamp(21px,1.8cqw,30px)}
+.four212 .fourMore212{display:flex;margin:17px auto;text-align:center}
+.four212 .fourBack212{margin-block:8px}
+.four212 .fourBio212{padding-block:12px;border-bottom:1px solid var(--line)}
+.fourPhotos212{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.5cqw,26px);margin-block:18px}
+.four212 .fourPhotos212 button{padding:16px;background:var(--panel);display:grid;align-content:start;gap:8px}
+.four212 .fourPhotos212 button>span:last-child{font-size:clamp(13px,1.12cqw,17px);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@container four (max-width:880px){
+ .fourPairs212{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .four212 .fourPairs212 button:nth-child(3n){border-right:1px solid var(--line)}
+ .four212 .fourPairs212 button:nth-child(2n){border-right:0}
+ .fourPanel212{grid-template-columns:repeat(2,minmax(0,1fr));padding:18px 0}
+ .fourPanel212>div{grid-column:1/-1;margin-bottom:20px}
+ .four212 .fourPanel212 button{justify-content:flex-start}
+ .four212 .fourPanel212 button:nth-child(2){border:0}
+ .four212 .fourClip212{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
+ .fourClip212>span:nth-child(2){grid-column:1/-1;grid-row:1}
+ .fourPhotos212{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .four212 .fourCovers212 .image-frame{aspect-ratio:4/5}
+}
+@container four (max-width:670px){
+ .fourCovers212{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 12px}
+ .four212 .fourCovers212 .image-frame{aspect-ratio:6/5}
+ .four212 .fourPairs212 button{grid-template-columns:1fr auto;gap:5px;font-size:13px;padding:10px 11px}
+ .fourPairs212 .wavFaces{grid-column:1;--face:25px}
+ .fourPairs212 b{grid-area:1/2/3/3}
+ .four212 .fourClip212{grid-template-columns:auto minmax(0,1fr)}
+ .fourCast212{justify-self:end;text-align:right;gap:5px}
+ .four212 .fourThreshold212 h3,.four212 .fourBio212 h3{flex:1 0 100%}
+ .four212 .fourPanel212>:is(button,div){padding-inline:14px;gap:6px}
+ .four212 .fourPanel212 button span{-webkit-line-clamp:3}
+ .four212 .fourPhotos212 button{padding:12px}
+ .four212 .fourName212 em{font-size:clamp(26px,8.5cqw,40px)}
+}
+:root:lang(ja) .four212 :is(.fourPanel212 button span,.fourClip212 strong,.fourPhotos212 button>span:last-child,.fourNote212,.fourPairs212 button){word-break:normal}
+
+.four212 .fourPhotos212 button>.image-frame{width:100%;aspect-ratio:4/5;border-radius:0;position:relative;overflow:hidden}
+.four212 .fourPhotos212 .image-frame img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 30%}

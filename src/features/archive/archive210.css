@@ -1,0 +1,80 @@
+.musicHero210{
+ background:linear-gradient(106deg,#e1d8cc,#f7f1e8 55%,#ede5d8);
+ display:grid;grid-template-columns:minmax(0,51fr) minmax(0,49fr);align-items:center;color:#2c2724;
+ padding:clamp(26px,3.1vw,62px) 6%;gap:4%;margin-bottom:clamp(24px,2.6vw,44px);isolation:isolate
+}
+.sleeve210{padding:0 0 0 2%;min-width:0}
+.press210{position:relative;width:69%;aspect-ratio:1}
+.jacket210,.discArt210{position:absolute;top:0;width:100%;height:100%;object-fit:contain;box-shadow:1px 13px 24px -5px #21140752,0 3px 6px #23140635}
+.discArt210{
+ width:97%;height:97%;top:1.5%;left:44%;border-radius:50%;display:grid;place-items:center;
+ background:radial-gradient(circle,#0000 67%,#070707 70%),repeating-radial-gradient(circle,#0a0a0a55 0 .65px,#66656824 1px 1.6px,#02020233 1.8px 2.45px),conic-gradient(from 15deg,#111,#323232 15deg,#121214 42deg,#141416 66deg,#494849 101deg,#151416 133deg,#080809 177deg,#202021 238deg,#111);
+ border:2px solid #1b181a;box-shadow:0 11px 20px #281a083b
+}
+.discArt210 img{border-radius:50%;width:32%;aspect-ratio:1}
+.discArt210:after{content:'';position:absolute;width:3.5%;aspect-ratio:1;border-radius:50%;background:#eadfce;box-shadow:inset 0 2px 5px #110d095c}
+.sleeveText210{display:flex;flex-direction:column;gap:clamp(14px,1.54vw,34px);justify-content:center;min-width:0;padding-inline:1% 3%}
+.editionLine210,.pressMeta210{display:flex;align-items:center;gap:14px}
+.editionLine210{color:#6b5643;letter-spacing:.18em;font:640 clamp(10px,.8vw,14px)/1.4 var(--sans)}
+.editionLine210:after{content:'';order:2;height:1px;flex:1;background:#64482c45}
+.editionLine210 span:last-child{order:3;font-weight:480;letter-spacing:.1em}
+:root .musicHero210 .sleeveText210 h2{font:italic 400 clamp(48px,6.6vw,116px)/1.02 var(--serif);color:inherit;letter-spacing:-.036em;margin:0;overflow-wrap:anywhere}
+.pressMeta210{font-size:clamp(14px,1.18vw,20px);flex-wrap:wrap;margin:12px 0 0;gap:7px 18px}
+.pressMeta210 time,.sleeveText210 p{font-size:.9em;color:#68594e}
+.sleeveText210 p{margin:7px 0 0}
+:root .musicHero210 .sleeveText210>a{color:#fffaf2;background:#262321;font:560 15px/1.45 var(--sans);padding:11px 21px;align-self:flex-start}
+:root .musicHero210 .sleeveText210>a:hover{background:#553e2e}
+.musicHero210 :focus-visible{outline-color:#6e482b;outline-offset:3px}
+.shelf210{display:flex;gap:clamp(7px,1vw,16px);padding-top:4px}
+.shelf210 button{width:min(17%,clamp(52px,5vw,94px));position:relative;aspect-ratio:1;padding:0;border:0;background:none}
+.shelf210 button:after{content:'';height:2px;position:absolute;bottom:-7px;left:0;right:0}
+.shelf210 button[aria-pressed=true]:after{background:#60462b}
+.shelf210 button img{width:100%;height:100%;display:block;object-fit:contain;box-shadow:0 2px 5px #34250d2b}
+.shelf210 button:hover img{box-shadow:0 3px 11px #34250d4a}
+:root .disc210>.filters{display:grid;grid-template-columns:minmax(180px,2fr) 1fr 1fr auto;align-items:end;gap:18px;margin:0}
+.disc210>.filters>.field{min-width:0;max-width:none;width:100%}
+.disc210>.filters>.field :is(select,.search-input){width:100%}
+.recordIndex210{display:flex;justify-content:space-between;align-items:center;padding:24px 0 18px}
+.recordIndex210 h2{margin:0;font-size:clamp(19px,1.58vw,30px);font-weight:580;letter-spacing:-.025em}
+.recordIndex210 h2 small{color:var(--accent);font-weight:450;margin-left:7px}
+.recordIndex210 button{margin-left:18px;min-height:44px;line-height:1.6;color:var(--muted);font-size:15px}
+.recordIndex210 button[aria-pressed=true]{box-shadow:inset 0 -1px var(--accent);color:var(--accent)}
+.disc210[data-layout=covers]>.release-list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:start;gap:clamp(22px,2.3vw,38px) clamp(14px,1.4vw,28px)}
+:root .disc210[data-layout=covers] .release-row{border:0;min-width:0}
+:root .disc210[data-layout=covers] .release-row>summary{display:flex;flex-direction:column;align-items:stretch;border:0;background:none;padding:0;gap:13px}
+:root .disc210[data-layout=covers] .release-row>summary:after{display:none}
+:root .disc210[data-layout=covers] .release-row>summary>.image-frame{width:100%;height:auto;aspect-ratio:1;border-radius:0}
+:root .disc210[data-layout=covers] .release-row>summary>div:last-child{gap:5px}
+:root .disc210[data-layout=covers] .release-row>summary strong{order:-1;font-size:clamp(15px,1.14vw,20px);font-weight:580;letter-spacing:-.021em}
+:root .disc210[data-layout=covers] .release-row>summary span{font-size:clamp(12px,.96vw,15px);line-height:1.58}
+:root .disc210[data-layout=covers] .release-row>summary:hover strong{color:var(--accent)}
+:root .disc210[data-layout=covers] .release-row[open]{grid-column:span 2;padding:15px;background:var(--panel);box-shadow:inset 0 2px var(--accent)}
+:root .disc210[data-layout=covers] .release-row[open]>summary{display:grid;grid-template-columns:25% minmax(0,1fr) 16px;align-items:center}
+:root .disc210[data-layout=covers] .release-row[open]>summary:after{display:block}
+:root .disc210:is([data-layout=covers],[data-layout=single]) .release-tracks{padding:16px 0 3px}
+:root .disc210[data-layout=single] .release-row>summary{--cover:clamp(94px,20vw,245px);background:none;gap:clamp(14px,3vw,50px)}
+:root .disc210[data-layout=single] .release-row>summary strong{font:400 clamp(28px,4.5vw,74px)/1.12 var(--serif);letter-spacing:-.025em}
+:root .disc210 .release-row summary .image-frame{border-radius:0}
+:root .disc210 .release-tracks ol li{line-height:1.6;padding-block:11px}
+@media(max-width:1150px){
+ .disc210[data-layout=covers]>.release-list{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .musicHero210{padding:28px 4% 34px}
+}
+@media(max-width:780px){
+ .disc210[data-layout=covers]>.release-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+ :root .disc210>.filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .disc210>.filters>.search-field{grid-column:1/-1}
+ .musicHero210{padding:26px 5% 29px;grid-template-columns:1fr;gap:23px}
+ .sleeve210{width:82%;max-width:390px;padding:0;justify-self:center}
+ .sleeveText210{padding:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:13px 9px}
+ .sleeveText210 .editionLine210,.sleeveText210 .shelf210{grid-column:1/-1}
+ .sleeveText210 .shelf210{justify-content:space-between}
+ :root .musicHero210 .sleeveText210 h2{font-size:clamp(35px,10.4vw,53px)}
+ .pressMeta210{gap:4px 9px;margin-top:6px;font-size:13px}
+ :root .musicHero210 .sleeveText210>a{padding:11px 10px;font-size:13px;align-self:center}
+}
+@media(max-width:560px){
+ .disc210[data-layout=covers]>.release-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .recordIndex210{padding:15px 0 12px}
+ :root .disc210[data-layout=covers] .release-row>summary{gap:8px}
+}

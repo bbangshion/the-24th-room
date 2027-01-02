@@ -65,6 +65,7 @@ export default function Front206({today}:{today:string}){
       </div>
       <figcaption>
         <span className="contact-strip" aria-hidden="true">{members.map(m=><i key={m.id} style={{background:m.color}}/>)}</span>
+        <span className="coverSeries210">{group?'LOVE&POP　PT 02':'S01 — S24'}</span>
         <div className="switch206" role="group" aria-label={L('홈 표지','Cover','表紙')}>
           <button type="button" aria-pressed={group} onClick={()=>setGroup(true)}>{full}</button>
           <button type="button" aria-pressed={!group} onClick={()=>setGroup(false)}>{individual}</button>

@@ -1,0 +1,43 @@
+:root .exhibition-index .exhibition-bar{
+ background:linear-gradient(112deg,#e3cfb3,#faf3e8 54%,#eddfca);border:0;color:#2e241b;
+ gap:clamp(18px,3vw,55px);padding:clamp(22px,2.5vw,38px) 3vw;align-items:center;
+ --ink:#282018;--line:#4a331642;--accent:#755329;--muted:#5b452d
+}
+.gallery-pass{font:400 clamp(36px,4.3vw,66px)/1 var(--serif);padding-right:3vw;border-right:1px dashed #87673988;white-space:nowrap}
+.gallery-pass span{display:block;color:#695436;font:700 10px/1.2 var(--sans);letter-spacing:.17em;margin-bottom:6px}
+.gallery-pass em{color:#7d5729}
+.exhibition-index .exhibition-bar .button{color:#382a1d;border:1px solid #88683d80;background:none}
+.exhibition-index .exhibition-bar .button.primary{background:#292119;color:#f7eddc}
+.exhibition-index .exhibition-bar .button:hover{background:#6a4f32;color:white}
+.exhibition-index .exhibition-bar progress{width:100%;height:11px;mask:repeating-linear-gradient(to right,#000 0 calc(100% / 24 - 2px),transparent calc(100% / 24 - 2px) calc(100% / 24))}
+.exhibition-index .plan-heading{margin:40px 0 18px}
+.exhibition-index .floor-plan{border:0;padding:0;gap:40px;background:none;grid-template-columns:minmax(0,1fr)}
+.exhibition-index .plan-wing{border:0;padding:0}
+.exhibition-index .plan-wing-label{color:var(--accent);gap:18px;margin-bottom:15px}
+.exhibition-index .plan-wing-label:before{content:"";flex:1;height:1px;background:var(--line-strong)}
+.exhibition-index .plan-wing-label span:first-child{order:-1}
+.exhibition-index .plans{grid-template-columns:repeat(6,minmax(0,1fr));gap:24px clamp(10px,1.35vw,24px)}
+:root .exhibition-index .plan-room{
+ display:flex;align-items:stretch;justify-content:flex-start;background:none;border:none;
+ padding:0 0 13px;border-bottom:1px solid var(--line-strong)
+}
+:root .exhibition-index .plan-room .image-frame{width:100%;aspect-ratio:4/5;margin-bottom:14px;border-radius:0}
+.exhibition-index .plan-room .plan-code{align-items:center;justify-content:flex-start;letter-spacing:.08em}
+.exhibition-index .plan-room .plan-code:before{content:"";width:16px;height:3px;background:var(--room-accent)}
+:root .exhibition-index .plan-room strong{font-size:clamp(19px,17cqi,34px);line-height:1.06;letter-spacing:-.02em;margin:7px 0}
+:root .exhibition-index .plan-room small{font-size:.83rem;margin-top:auto}
+:root .exhibition-index .plan-room:hover{border-color:var(--accent);color:var(--accent)}
+@media(max-width:900px){
+ .exhibition-index .plans{grid-template-columns:repeat(3,minmax(0,1fr))}
+ :root .exhibition-index .exhibition-bar{flex-wrap:wrap;padding:19px}
+ .exhibition-index .progress-block{flex:1;min-width:130px}
+ .exhibition-index .exhibition-bar .inline-actions{width:100%}
+ .exhibition-index .exhibition-bar .button{flex:auto;padding:8px;font-size:.78rem}
+}
+@media(max-width:420px){
+ .gallery-pass{font-size:28px}
+ .gallery-pass span{font-size:8px}
+ .exhibition-index .progress-block label{font-size:11px}
+ :root .exhibition-index .exhibition-bar{gap:14px;padding:14px}
+ .exhibition-index .plan-wing-label{font-size:9px;gap:7px}
+}

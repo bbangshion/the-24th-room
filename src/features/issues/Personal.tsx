@@ -12,7 +12,7 @@ import { useHaus } from '../haus/store'
 import { clock,slips } from '../haus/moments'
 import { combine,saveLine,useVolume,knownPeriod,type Counts } from './personalLog'
 import { fileFor,pad,issueWeek,issueMember } from './model'
-import { colorOf,Favorite } from './Favorite'
+import { colorOf } from './Favorite'
 import { shots } from './looks'
 import { portraitsFor } from '../exhibition/portraitBook'
 import './personal.css'
@@ -122,7 +122,7 @@ export default function Personal({initial,sofa}:{initial:string;sofa?:Sofa}){
   const back=person?fileFor(person.id):undefined
   const personal:LeafData[]=[
     {head:'01     /     COVER',title:tag,caption:top?L('단독 사진과 영상에서 가장 자주 만난 멤버','Most opened solo features','一番よく見たソロの記録'):
-      choiceId?L('MY WAV에서 고른 최애','Your MY WAV pick','MY WAV で選んだ推し'):L('첫 기록을 기다리는 에디터 표지','Editor’s cover until your first pick','最初の記録を待つ編集部の表紙'),art:cover,original:portrait?.high,fallback:portrait?.image||back},
+      choiceId?L('MY WAV에서 고른 최애','Your MY WAV pick','MY WAV で選んだ推し'):L('첫 기록이 쌓이기 전엔 이달의 표지를 만나보세요','A cover for this month until your first entry','最初の記録が残るまでは今月の表紙をお届けします'),art:cover,original:portrait?.high,fallback:portrait?.image||back},
     {head:'02     /     PHOTOGRAPH',title:photo?recordText(photo.title):pick?L('사진 기록','Photo log','写真の記録'):none,
       caption:pick?L('가장 자주 연 사진  '+pick[1]+'회','Most opened photo  '+pick[1], '一番開いた写真  '+pick[1]+'回'):
         L('사진을 크게 열면 여기에 담겨요','Open a photo to include it','写真を開くとここに残ります'),art:plate(photo?.id)||photo?.high||photo?.original||photo?.image,original:plate(photo?.id)?photo?.high:photo?.original,fallback:photo?.image},
@@ -208,7 +208,7 @@ export default function Personal({initial,sofa}:{initial:string;sofa?:Sofa}){
   }
   if(sofa)return <Reader164 pages={pages} title={title} accent={accent} page={page} change={move} close={close} sofa bind={saveShelf} bound={copy?.bound}/>
   return <><section className="pv" data-testid="personal-issue" ref={section} aria-label="Personal Editions">
-    <div className="pvPad">
+    <div className="pvPad" style={{backgroundColor:accent}}>
       <div className={'pvLeaf pv'+(photoId&&page===6?'Inside':page)} style={{backgroundColor:accent}}>
         <div className="pvTop"><b>WAV</b><span>{title}</span></div>
         <div className="pvFilm"><Photograph key={imgKey} leaf={p} report={text=>measure({key:imgKey,text})}/></div>
@@ -231,7 +231,7 @@ export default function Personal({initial,sofa}:{initial:string;sofa?:Sofa}){
           {members.map(m=><option key={m.id} value={m.id}>{memberName(m)}</option>)}
         </select>}
       </div>
-      <div className="pvTitle" aria-live="polite">{index===0&&person&&<Favorite id={person.id} decorative/>} {p.title}</div>
+      <div className="pvTitle" aria-live="polite">{index===0&&person&&<small className="pvBadge210"><i style={{background:accent}}/>{person.id}</small>}{p.title}</div>
       <p>{p.caption}</p>
       {photoId&&p.source&&p.source.startsWith('https://')&&<Source183 group="WAV EDITIONS" url={p.source} label={p.title}/>}
       <div className="mfActions">
@@ -247,8 +247,9 @@ export default function Personal({initial,sofa}:{initial:string;sofa?:Sofa}){
         <textarea maxLength={180} value={line} onChange={e=>{const value=e.target.value;warn(saveLine(period,value)?undefined:value)}}/></label>}
       {unsaved!==undefined&&<p role="alert">{L('저장 공간이 부족해요  메모를 복사해 두세요','Storage unavailable. Copy your note.','空き容量を確認してください')}</p>}
       <nav aria-label={L('화보 페이지','Pages','ページ')}>{pages.map((x,i)=><button key={x.head} type="button" aria-label={x.head} aria-pressed={i===page} onClick={()=>{change(i);userSelected(true)}}>{pad(i+1)}</button>)}</nav>
-      <small>PNG　2400 × 3000　/　300 ppi</small>
+      <div className="pvSpecs210"><small>PNG　2400 × 3000　/　300 ppi</small>
       {p.art&&quality.key===imgKey&&<small>{L('사용 사진','Source','元画像')}　{quality.text}</small>}
+      </div>
       <div className="pvSave">
         <button disabled={busy} onClick={()=>save(false)}>{L('이 장 저장','Save page','このページを保存')}</button>
         <button disabled={busy} onClick={()=>save(true)}>{L(pages.length+'장 ZIP',pages.length+' PNGs ZIP',pages.length+'枚 ZIP')}</button>

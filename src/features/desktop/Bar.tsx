@@ -4,6 +4,7 @@ import {L} from '../os/common'
 import {useLocale} from '../../i18n/locale'
 import {toggleSide,wide,type Pick17} from './session'
 import './pc.css'
+import './chrome210.css'
 const Preview=lazy(()=>import('./Preview'))
 export default function Bar(){
  useLocale()

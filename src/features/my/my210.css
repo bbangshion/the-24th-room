@@ -1,0 +1,69 @@
+/* MY WAV keeps all issue tools on the facing page of a single spread */
+.myDoors210{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;font:560 clamp(13px,1vw,16px)/1.4 var(--sans)}
+.myDoors210 a{display:flex;align-items:center;min-height:44px;color:var(--ink);white-space:nowrap}
+.myDoors210 a+a:before{content:'';display:block;width:1px;height:1em;margin:0 1.2vw;background:var(--line-strong)}
+.myDoors210 a:first-child{letter-spacing:.08em;color:var(--accent)}
+.myDoors210 a:hover{text-decoration:underline;text-underline-offset:6px}
+:root main[data-scene] .my-page.wrap.page>.folio210 p{text-align:left;justify-self:start;max-width:none;padding-left:0}
+:root .my-page .pv{
+ display:grid;grid-template-columns:minmax(0,48fr) minmax(0,52fr);background:var(--panel);border:0;border-radius:0;
+ margin:0 auto clamp(30px,4vw,70px);container:edition / inline-size
+}
+.my-page .pvPad{position:relative;padding:clamp(27px,3.8cqw,70px);background-image:linear-gradient(136deg,#fffcf4dc,#f8f1e3a8 63%,#e6dbc4ce)}
+.my-page .pvPad:before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,#fff9ed08 20%,#8d705620),linear-gradient(270deg,#3a240f12,transparent 6%)}
+.my-page .pvLeaf{width:min(94%,35cqw);transform:rotate(-3.5deg);box-shadow:1px 2px 0 #f4eee3,2px 3px 0 #b2a593,3px 5px 0 #faf3e5,7px 8px 6px #35200b20,11px 22px 31px #583b2344}
+.my-page .pvTop b{font:italic 400 11.4cqw/1.28 var(--serif);letter-spacing:-.04em}
+.my-page .pvLeaf .pvType h3{font-weight:600;letter-spacing:-.03em}
+.my-page .pvBody{padding:clamp(26px,3cqw,56px) clamp(25px,4.3cqw,75px)}
+.my-page .pvBar{font-size:clamp(11px,.98cqw,15px);letter-spacing:.13em}
+.my-page .pvBar>span{display:flex;align-items:center;gap:13px}
+.my-page .pvBar>span:after{content:'';width:3.2cqw;height:1px;background:var(--line-strong)}
+:root .my-page .pvBody :is(button,select,textarea){border-radius:1px}
+.my-page .pvBody select{padding:9px 12px;min-height:42px;font-size:14px;background:none;color:var(--ink);max-width:100%;border-color:var(--line)}
+.my-page .pvBody option{background:var(--ground);color:var(--ink)}
+.my-page .pvBody h2{font:550 clamp(28px,3.1cqw,54px)/1.32 var(--sans);letter-spacing:-.05em;margin:1.15cqw 0 1.55cqw}
+.my-page .pvBody .pvMode{margin:0 0 1.5cqw;gap:0 24px;border-top:0;border-bottom:1px solid var(--line-strong);padding:0}
+.my-page .pvBody .pvMode button{font-size:clamp(14px,1.2cqw,18px);min-height:45px;border:0;opacity:1;color:var(--muted)}
+.my-page .pvBody .pvMode button[aria-pressed=true]{color:var(--accent);box-shadow:inset 0 -2px currentColor}
+.my-page .pvBody .pvMode select{margin-bottom:6px}
+.my-page .pvTitle{font:570 clamp(20px,1.7cqw,29px)/1.4 var(--sans);letter-spacing:-.025em}
+.pvBadge210{font:540 14px/1.3 var(--sans);letter-spacing:.09em;display:inline-flex;gap:9px;align-items:center;color:var(--muted);margin-right:15px;vertical-align:middle}
+.pvBadge210 i{width:22px;height:4px;box-shadow:inset 0 0 0 1px #0001}
+.my-page .pvBody>p{font-size:clamp(14px,1.14cqw,18px);word-break:keep-all;text-wrap:pretty}
+.my-page .pvBody .mfActions{margin-top:1.55cqw}
+.my-page .pvBody .mfActions button{font-weight:590;font-size:clamp(14px,1.12cqw,18px);min-height:47px}
+.my-page .pvBody .mfActions button:first-child{background:var(--ink);color:var(--ground)}
+.my-page .pvBody nav{gap:0 7px;margin:1.5cqw 0 1.65cqw}
+.my-page .pvBody nav button{min-height:43px;padding:8px 0;font-size:clamp(13px,1.12cqw,18px);border:0;border-bottom:1px solid var(--line);background:none;color:var(--muted)}
+.my-page .pvBody nav button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:640}
+.my-page .pvSpecs210{display:flex;flex-wrap:wrap;align-items:center;gap:5px 22px;color:var(--muted);font:440 clamp(14px,1.14cqw,18px)/1.5 var(--sans)}
+.my-page .pvBody .pvSave{gap:10px;margin-top:1.1cqw}
+.my-page .pvSave button{font-size:clamp(13px,1.04cqw,16px);background:none;border:1px solid var(--line-strong);color:var(--ink)}
+.my-page .pvSave button:last-child{color:var(--accent);border-color:var(--accent);background:none}
+.my-page .pvBody :is(.pvSave,nav,.mfActions) button:enabled:hover{color:var(--ground);background:var(--accent)}
+@media(max-width:1120px){
+
+ .my-page .pvBody{padding:25px 21px}
+ .my-page .pvLeaf{width:97%}
+}
+@media(max-width:760px){
+ :root .my-page .pv{grid-template-columns:minmax(0,1fr)}
+ .my-page .pvPad{padding:32px 22px}
+ .my-page .pvLeaf{width:min(76%,320px)}
+ .my-page .pvBar>span:after{display:none}
+ .my-page .pvBody{padding:20px clamp(14px,5cqw,26px)}
+ .my-page .pvBody h2{margin:10px 0 8px;font-size:25px}
+ .my-page .pvBody .pvMode{margin-bottom:16px}
+ .my-page .pvBody nav{margin:14px 0 18px;gap:0 3px}
+ .my-page .pvBody :is(.mfActions,.pvSave){margin-top:13px}
+ .my-page .pvBody .pvSave button{min-width:0;flex:1;padding-inline:4px;overflow-wrap:anywhere}
+ .my-page .pvBody select{font-size:14px;padding:6px}
+ .myDoors210{justify-content:flex-start;width:100%;font-size:13px}
+ .myDoors210 a+a:before{margin:0 3.3vw}
+}
+@media(max-width:360px){
+ .myDoors210{font-size:12px}
+ .myDoors210 a+a:before{margin:0 2vw}
+}
+:root main[data-scene] .my-page.wrap.page>.folio210>div:first-child{grid-template-columns:minmax(0,1fr)}
+:root main[data-scene] .my-page.wrap.page>.folio210 p{grid-area:auto / 1}

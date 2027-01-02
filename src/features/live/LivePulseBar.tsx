@@ -1,3 +1,4 @@
+import {receiveViews} from '../brief/useInbox212'
 import { homeLabel } from '../home/homeLabel'
 import {Faces} from '../../components/Cast'
 import {useScreenCredits} from '../../components/useScreenCredits'
@@ -5,7 +6,7 @@ import './liveCopy'
 import {recordText} from '../../i18n/records'
 import './live.css'
 import './pulse207.css'
-import { useState } from 'react'
+import { useEffect,useState } from 'react'
 import { VideoModal } from '../../components/Cards'
 import { VideoThumbnail } from '../../components/VideoThumbnail'
 import type { Video } from '../../data/model'
@@ -42,6 +43,7 @@ export default function LivePulseBar() {
   const minute=useMinute()
   const now=Math.max(minute,Date.now())
   const {music:shows,speeds,latest}=useMusic(fast,slow)
+  useEffect(()=>receiveViews(latest),[latest])
   const measured=new Map(latest.map(row=>[row.id,row]))
   const incoming=[...(fast?.value??[]),...(slow?.value??[])].filter(r=>measured.has(r.id))
   const visible=[...new Map([...incoming,...featuredMusicVideos,...latest].map(row=>[row.id,row])).values()]
