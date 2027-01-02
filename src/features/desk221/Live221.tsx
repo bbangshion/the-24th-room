@@ -1,3 +1,4 @@
+import {Board223} from "./Board223"
 import {useState} from 'react'
 import {href} from '../../app/routes'
 import {kstTimestamp} from '../../app/dates'
@@ -165,6 +166,8 @@ export default function Live221(){
  useMinute()
  const now=Date.now()
  return <div className="live221">
+  <Board223/>
+  <div className="privateTitle223">{L('나만 보는 연결과 기록','My private connection and notes','自分だけの連携と記録')}</div>
   <Cosmo/>
   <div className="lower221"><Air/><Calendar now={now}/></div>
  </div>
