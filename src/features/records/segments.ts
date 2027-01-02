@@ -43,6 +43,7 @@ export function useSegments(enabled=true){
 }
 export function hasEvidence(v:Video,key:string,index:Map<string,Cue[]>){
  switch(key){
+ case 'linked220':return !!v.members.length&&!!v.credit220
  case 'missing':return !v.members.length
  case 'missing-pending':return !v.members.length&&!v.descriptionState
  case 'missing-review':case 'missing-roster':case 'missing-none':

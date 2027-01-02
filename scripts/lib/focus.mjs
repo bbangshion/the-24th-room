@@ -72,7 +72,9 @@ export function consolidateVideos(base,registry,members,until){
      }
      continue
    }
-   const day=hit.shot||hit.upload||v.date
+   // A restored upload can carry a UTC instant. Calendar filters need a KST day,
+   // while published must keep the original instant across subsequent refreshes.
+   const day=hit.shot||kstDate(hit.upload)||v.date
    const result={...v,id,title:hit.title,channel:hit.channel,members:[hit.member],kind:'fancam',official:false,
      fanFocus:true,date:day,dateBasis:hit.shot?'title':day?'published':undefined}
    if(hit.upload||result.dateBasis==='published')result.published=hit.upload||day

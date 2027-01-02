@@ -70,7 +70,7 @@ function MediaIndex({mode,params}:{mode:string;params:URLSearchParams}) {
   const duo=mode==='all'&&member!==partner&&memberIndex.has(member as MemberId)&&memberIndex.has(partner as MemberId)
   const duoIds=[member,partner] as MemberId[]
   const [year,setYear]=useState(prev.year||(/^20[0-9]{2}$/.test(params.get('year')||'')?params.get('year')!:'all'))
-  const [scope,chooseScope]=useState(()=>prev.scope||(['sources','mentioned','title','missing','description'].includes(params.get('cast')||'')?params.get('cast')!:'all'))
+  const [scope,chooseScope]=useState(()=>prev.scope||(['sources','mentioned','title','missing','description','linked220'].includes(params.get('cast')||'')?params.get('cast')!:'all'))
   const [expanded,expand]=useState(false)
   const index=useSegments(expanded||scope!=='all')
   const stamp=/^\d{1,5}$/.test(params.get('at')||'')?Number(params.get('at')):0

@@ -17,6 +17,7 @@ import {local} from '../objekt/portrait210'
 import {verifyFiles204} from '../media/edition204'
 import {active212,audit212,editions212,gravity212,mergeGravity212,oldest212,reading212,type State212} from './healthChecks212'
 import './health212.css'
+import VideoAudit220 from '../video220/VideoAudit220'
 import Coverage216 from '../audit216/Coverage216'
 
 function useVotes212(windows:Window181[],refresh:number){
@@ -54,9 +55,9 @@ const labels=():Record<State212,string>=>({
  error:L('수신 실패','Unavailable','取得失敗'),partial:L('일부 누락','Partial','一部不足'),
  fallback:L('기본 자료','Bundled data','初期データ'),retained:L('이전 자료','Last known','前回分'),idle:L('진행 없음','No active poll','開催なし')
 })
-const time=(at?:string)=>kstTimestamp(at)??'—'
+const time=(at?:string)=>kstTimestamp(at)?.replaceAll('.','-')??'—'
 const iso=(n?:number)=>n?new Date(n).toISOString():undefined
-type Source={name:string;note:string;url:string;state:State212;at?:string}
+type Source={key:'pulse'|'mv'|'gravity'|'objekt'|'chart'|'schedule';name:string;note:string;url:string;state:State212;at?:string}
 function artworkStatus(key:string){
  switch(key){
   case 'artwork':return L('표지 불일치','Cover mismatch','表紙の不一致')
@@ -145,17 +146,17 @@ export default function Health212(){
  const retained=dates.value.sources.filter(s=>s.status==='retained')
  const stamp=dates.status==='fallback'?undefined:dates.value.syncedAt
  const sources:Source[]=[
-  {name:'Live Pulse',note:L('마지막 응답','Last response','最終応答'),at:iso(health.success),url:href('home'),state:
+  {key:'pulse',name:'Live Pulse',note:L('마지막 응답','Last response','最終応答'),at:iso(health.success),url:href('home'),state:
    health.failed||offline?health.success?'retained':'error':!origin?home.checked?'error':'pending':!health.success?'pending':health.blocked.length?'partial':reading212(iso(health.success),now,'mv','live')},
-  {name:L('뮤비 조회수','MV views','MV再生数'),note:L('2분 이내','Within 2 min','直近2分')+'　'+mv.recent+' / '+mv.total,at,url:href('home','os',{},'pulse'),
+  {key:'mv',name:L('뮤비 조회수','MV views','MV再生数'),note:L('2분 이내','Within 2 min','直近2分')+'　'+mv.recent+' / '+mv.total,at,url:href('home','os',{},'pulse'),
    state:health.blocked.includes('MV')?'retained':!mv.seen?'unknown':mv.seen<mv.total?'partial':reading212(at,now,'mv','live')},
-  {name:'Gravity',url:href('archive','gravity'),note:L('투표 집계 파일','Vote snapshots','投票集計ファイル')+(open.length?'　'+(vote?.items.length??0)+' / '+open.length:''),state:voting,at:oldest},
-  {name:'Objekt',url:href('objekt','live'),note:L('5분 집계 마감','5 min cutoff','5分集計時刻'),at:activity?.through,
+  {key:'gravity',name:'Gravity',url:href('archive','gravity'),note:L('투표 집계 파일','Vote snapshots','投票集計ファイル')+(open.length?'　'+(vote?.items.length??0)+' / '+open.length:''),state:voting,at:oldest},
+  {key:'objekt',name:'Objekt',url:href('objekt','live'),note:L('5분 집계 마감','5 min cutoff','5分集計時刻'),at:activity?.through,
    state:reading212(activity?.through,now,'activity','live',health.blocked.includes('Objekt')||!!activity&&activity===source?.activity&&home.retained)},
-  {name:'Apple Music',url:href('home'),note:charts.map(c=>c.region.toUpperCase()).join(' / ')||L('차트 확인','Chart check','チャート確認'),
+  {key:'chart',name:'Apple Music',url:href('home'),note:charts.map(c=>c.region.toUpperCase()).join(' / ')||L('차트 확인','Chart check','チャート確認'),
    at:oldest212(charts.map(c=>c.checkedAt),now),state:health.blocked.some(b=>b!=='MV'&&b!=='Objekt')?'retained':!charts.length?'unknown':
     charts.length<chartRegions.length?'partial':reading212(oldest212(charts.map(c=>c.checkedAt),now),now,'chart','live')},
-  {name:L('공식 일정','Schedule','公式日程'),note:L('일정 파일 동기화','Schedule file sync','日程ファイル同期'),at:schedule.at,url:href('archive','schedule'),
+  {key:'schedule',name:L('공식 일정','Schedule','公式日程'),note:L('일정 파일 동기화','Schedule file sync','日程ファイル同期'),at:schedule.at,url:href('archive','schedule'),
    state:dates.status==='fallback'?'fallback':schedule.state},
 
  ]
@@ -166,7 +167,7 @@ export default function Health212(){
  const editions=useMemo(()=>editions212(videos.value.items,releases),[videos.value])
  const names=[L('사진','Photos','写真'),'Objekt',L('영상','Video','映像'),L('일정','Schedule','日程'),'Gravity']
  const categories=[['duplicates',L('중복 번호','Duplicate IDs','番号の重複')],['invalid',L('멤버 연결 오류','Member errors','メンバー紐付けエラー')],['unavailable',L('이용 불가 표시','Marked unavailable','公開停止の記録')]] as const
- const status=labels(),ready=sources.filter(x=>x.state==='recent').length
+ const status=labels(),ready=offline?0:sources.filter(x=>x.state==='recent').length
  async function refresh(){
   wait(true);recheck(n=>n+1);gravity.retry();recheckPulse(origin)
   try{await Promise.all([DataSyncService.latest.refresh(true),DataSyncService.archive.refresh(true),DataSyncService.videos.refresh(true)])}
@@ -177,12 +178,12 @@ export default function Health212(){
    <div><small>ARCHIVE STATUS</small><h2>{L('기록 점검','Archive checks','記録の確認')}</h2>
    <p>{offline?L('오프라인에서 마지막 기록을 보고 있어요','Offline　Showing saved readings','オフライン　保存済みの記録を表示中'):
     L('자료마다 마지막으로 확인한 시각이 달라요','Each source keeps its own timestamp','資料ごとに確認時刻が異なります')}</p></div>
-   <div><strong>{ready} <i>/ {sources.filter(x=>x.state!=='idle').length}</i></strong><span>{L('기준 이내','Within limits','基準内')}</span></div>
+   <div><strong>{ready} <i>/ {sources.filter(x=>x.state!=='idle').length}</i></strong><span>{L('실시간 기준 이내','Live sources on time','リアルタイム基準内')}</span></div>
    <button disabled={waiting||health.checking||offline} type="button" onClick={refresh}>{waiting||health.checking?status.pending:L('다시 확인','Refresh','再確認')}</button>
   </header>
   <Coverage216 epoch={epoch} now={now} offline={offline} archive={archive.status==='live'?archive.value.photos.length:undefined} videos={videos.status==='live'?videos.value.items.length:undefined}/>
   <div className="healthSources212">
-   {sources.map(s=><a key={s.name} href={s.url} data-state={s.state}><strong>{s.name}</strong><b>{status[s.state]}</b>
+   {sources.map(s=><a key={s.key} href={s.url} data-source220={s.key} data-state={offline&&s.state==='recent'?'retained':s.state}><strong>{s.name}</strong><b>{status[offline&&s.state==='recent'?'retained':s.state]}</b>
     <span>{s.note}</span><time dateTime={s.at}>{time(s.at)}</time></a>)}
   </div>
   <details className="healthNotes212"><summary>{L('동기화 기준과 이전 자료','Sync rules and retained sources','同期基準と前回の資料')}　{dates.status!=='fallback'&&retained.length?retained.length:''}</summary>
@@ -205,6 +206,7 @@ export default function Health212(){
     </details>
    })}
   </section>
+  {videos.status==='live'&&<VideoAudit220 rows={videos.value.items}/>}
   <Covers rows={editions}/>
  </section>
 }

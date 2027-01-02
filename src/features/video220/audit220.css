@@ -1,0 +1,14 @@
+.health212 .castAudit220{margin:26px 0 40px;padding:26px 0 18px;border-block:1px solid var(--line)}
+.castAudit220 header,.castAudit220 nav{display:flex;align-items:baseline;flex-wrap:wrap;gap:12px 21px}
+.health212 .castAudit220 h2{font-size:clamp(19px,1.8vw,25px);margin:0}
+.castAudit220 header>span,.castAudit220 nav a{color:var(--accent);font-size:var(--healthSub)}
+.castKinds220{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(14px,2.8vw,38px);padding:22px 0 18px}
+.castKinds220 span,.castKinds220 small{color:var(--muted);font:450 var(--healthSub)/1.5 var(--sans)}
+.castKinds220 strong{display:block;font-size:clamp(20px,2.3vw,30px);font-variant-numeric:tabular-nums;white-space:nowrap}
+.castKinds220 meter{display:block;height:8px;width:100%;border:0;border-radius:1px;background:var(--line);margin-top:9px}
+.castKinds220 meter::-webkit-meter-bar{background:var(--line);border:0;border-radius:1px}
+.castKinds220 meter::-webkit-meter-optimum-value{background:var(--accent)}
+.castKinds220 meter::-moz-meter-bar{background:var(--accent)}
+.castAudit220 nav{margin-top:14px}
+.castAudit220 nav a{display:inline-flex;align-items:center;min-height:42px;text-decoration:underline;text-underline-offset:5px}
+@media(max-width:820px){.castKinds220{grid-template-columns:1fr 1fr}.castKinds220 div:last-child{grid-column:span 2}.castAudit220 header{align-items:start;flex-direction:column;gap:7px}.castAudit220 nav{gap:2px 15px}}

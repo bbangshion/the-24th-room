@@ -73,9 +73,16 @@ export async function fetchDiscoveryPage({token,owner,version='v27.0',fetcher=fe
     const response=await fetcher(url,{headers:{authorization:'Bearer '+token,accept:'application/json'},
       signal:signal?AbortSignal.any([signal,deadline]):deadline,redirect:'error'})
     if (Number(response.headers.get('content-length'))>2_000_000) throw new Error('DISCOVERY_SIZE')
-    const json=await response.json()
+    if (!response.ok && [429,500,502,503,504].includes(response.status)) {
+      await response.body?.cancel().catch(()=>{})
+      return {error:response.status,nearLimit:nearRateLimit(response.headers)}
+    }
+    const json=await response.json().catch(error=>{
+      if(!response.ok)return {error:{code:response.status}}
+      throw error
+    })
     if (response.ok && !json.error) return {json,nearLimit:nearRateLimit(response.headers)}
-    return {error:Number(json?.error?.code)||response.status}
+    return {error:Number(json?.error?.code)||response.status,nearLimit:nearRateLimit(response.headers)}
   }
   let reduced=false
   let result=await request(history && !expanded?previewFields:richFields)
@@ -85,7 +92,7 @@ export async function fetchDiscoveryPage({token,owner,version='v27.0',fetcher=fe
     if (result.error===100) { reduced=true;result=await request(previewFields) }
   }
   if (result.error===100) { reduced=true;result=await request(baseFields) }
-  if (result.error) throw new Error('META_' + result.error)
+  if (result.error) throw new Error(result.nearLimit?'META_429':'META_' + result.error)
   // Ask the same account for one smaller projection. Match by parent ID,
   // canonical link and existing child prefix, never by row position.
   const items=result.json?.business_discovery?.media?.data
@@ -164,6 +171,37 @@ function renew(previous,next,now){
   return (expiring || +now-Date.parse(previous.syncedAt)>12*3600_000) && hasNewUrls(next,previous)
 }
 
+// Only the newest page gets one retry. A history sweep already has a bounded
+// page budget and a checkpoint, and resumes on the next scheduled pass.
+async function readRecent(options){
+  try{return await fetchDiscoveryPage(options)}
+  catch(error){
+    if(error?.name!=='TimeoutError'&&!(error instanceof TypeError)&&!/^META_(?:2|408|500|502|503|504)$/.test(error?.message))throw error
+    await new Promise(resolve=>setTimeout(resolve,350))
+    return fetchDiscoveryPage(options)
+  }
+}
+
+// Keep the latest page and the long scan separate. A valid recent feed can
+// coexist with a paused multi-year scan, but is never proof of its completion.
+export function instagramStatus220(result,history){
+  const recent=result.warning==='DISCOVERY_STALE'?'stale':result.warning?'failed':
+    !result.synced?'unconfigured':result.incomplete?'partial':'ok'
+  const reasonOf=code=>{
+    if(/^(?:META_(?:4|17|32|613|429|80000|80004)|HISTORY_RATE_LIMIT)$/.test(code))return 'rate'
+    if(/^(?:META_(?:10|102|190|200|401|403)|DISCOVERY_CONFIGURATION)$/.test(code))return 'auth'
+    if(code==='HISTORY_PAGE_BUDGET')return 'history'
+    if(code==='HISTORY_MONTH_SIZE')return 'capacity'
+    if(/NETWORK|^META_(?:1|2|408|5\d\d)$/.test(code))return 'unavailable'
+    return 'invalid'
+  }
+  if(recent!=='ok')return {recent,status:recent,reason:result.warning?reasonOf(result.warning):recent==='unconfigured'?'disabled':'invalid'}
+  if(result.nearLimit)return {recent,status:'partial',reason:'rate'}
+  if(history.warning)return {recent,status:'partial',reason:reasonOf(history.warning)}
+  if(!history.complete||history.partial>0)return {recent,status:'partial',reason:'history'}
+  return {recent,status:'ok',reason:'ok'}
+}
+
 export async function syncInstagram({
   output=defaultOutput,curation=curatedInput,token,owner,version,fetcher,now=new Date(),
 }={}){
@@ -172,10 +210,10 @@ export async function syncInstagram({
   const previous=await readFile(output,'utf8').then(JSON.parse).then(parseInstagram).catch(()=>null)
   let posts=previous?.items.filter(post=>post.source==='meta') ?? []
   let syncedAt=previous?.syncedAt ?? null
-  let warning='',nearLimit=false
+  let warning='',nearLimit=false,incomplete=false
   if (token && owner) {
     try {
-      const current=await fetchDiscoveryPage({token,owner,version,fetcher,now,repairRecent:true})
+      const current=await readRecent({token,owner,version,fetcher,now,repairRecent:true})
       const fetched=current.snapshot
       nearLimit=current.nearLimit
       if (!fetched.items.length) throw new Error('EMPTY_DISCOVERY')
@@ -185,6 +223,9 @@ export async function syncInstagram({
         if(prior&&(item.kind!==prior.kind||item.permalink!==prior.permalink||item.day!==prior.day))
           throw new Error('DISCOVERY_CONFLICT')
       }
+      incomplete=fetched.items.length<posts.length||fetched.items.some(item=>
+        item.assets.length<(item.kind==='carousel'?2:1)||
+        item.assets.length<(posts.find(p=>p.id===item.id)?.assets.length??0))
       const last=parseInstagram({schema:1,account:instagramAccount,syncedAt,items:posts})
       // A short discovery page can be a partial response. Keep the previous tail up to the normal page size.
       fetched.items=mergeInstagram192(posts,fetched.items,+now).slice(0,maxPosts)
@@ -204,12 +245,13 @@ export async function syncInstagram({
   if (changed) {
     await writeInstagramJSON(output instanceof URL?fileURLToPath(output):String(output),stableString(next))
   }
-  return {changed,warning,count:next.items.length,synced:Boolean(token&&owner&&!warning),...(nearLimit?{nearLimit:true}:{})}
+  return {changed,warning,count:next.items.length,synced:Boolean(token&&owner&&!warning),...(nearLimit?{nearLimit:true}:{}),...(incomplete?{incomplete:true}:{})}
 }
 
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   const options={token:process.env.ARCHIVE_IG_TOKEN,owner:process.env.ARCHIVE_IG_USER_ID,version:process.env.ARCHIVE_IG_GRAPH_VERSION || undefined,now:new Date()}
   const result=await syncInstagram(options)
+  const checkedAt=result.synced||result.warning?new Date().toISOString():''
   if (result.warning) console.warn('::warning title=Instagram feed::' + result.warning + ' · previous verified posts retained')
   console.log('Official Instagram records ' + result.count + (result.changed?' · snapshot updated':' · snapshot unchanged'))
   const archiveRun=process.env.SYNC_KIND!=='instagram'
@@ -222,8 +264,7 @@ if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
     readPage:({after,signal})=>fetchDiscoveryPage({...options,history:true,expanded:true,after,signal,budget})})
   if (history.warning) console.warn('::warning title=Instagram history::' + history.warning + ' · verified history retained')
   console.log('Instagram history records ' + history.count + (history.complete?' · full scan recorded':' · collecting'))
-  const status=result.warning==='DISCOVERY_STALE'?'stale':result.warning?'failed':!result.synced?'unconfigured':
-    history.warning||result.nearLimit?'partial':'ok'
-  console.log('Instagram check',status)
-  if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT,'changed='+(result.changed || history.changed)+'\nstatus='+status+'\n')
+  const {status,recent:recentStatus,reason}=instagramStatus220(result,history)
+  console.log('Instagram check',status,reason,'recent',recentStatus)
+  if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT,'changed='+(result.changed || history.changed)+'\nstatus='+status+'\nchecked_at='+checkedAt+'\nreason='+reason+'\nrecent_status='+recentStatus+'\n')
 }

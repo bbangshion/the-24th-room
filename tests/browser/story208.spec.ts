@@ -28,6 +28,30 @@ async function checkPlayer(page:Page,button:Locator,id:string){
   await expect(video).toHaveCount(0)
 }
 
+// Independent editorial order for S15 and S20. The MBC 06/13 performance
+// now has verified credits. The uncredited KBS 06/12 stage stays group-only,
+// and the two Show Champion uploads still represent a single performance.
+const creditedStages = [
+  'aMm2DzS-mMM', 'DFx9isenQx8', 'jabNTDOwpuc', '-a1I31v4tcg', 'dNOghipqkqE',
+  'm9IF8GQUVpM', 'DFsbbVbB6Cs', 'R7MIW2qXtT8', 'aZ2g95xuIQw', '76JOTa9UsDM',
+]
+
+async function checkMemberStages(page:Page,member:'S15'|'S20'){
+  await expect(page.locator('.plate208')).toHaveAttribute('data-member',member)
+  const tabs=page.locator('.cuts208 button')
+  await expect(tabs.locator('span')).toHaveText(['4','2',member==='S20'?'5':'6',String(creditedStages.length)])
+  await tabs.last().click()
+  await expect(tabs.last()).toHaveAttribute('aria-pressed','true')
+  await expect(page.locator('.cut208')).toHaveCount(5)
+  await page.locator('.more208').click()
+  const rows=page.locator('.cut208')
+  await expect(rows).toHaveCount(creditedStages.length)
+  const ids=await rows.evaluateAll(nodes=>nodes.map(node=>node.getAttribute('data-film')))
+  expect(ids).toEqual(creditedStages)
+  await tabs.first().click()
+  await expect(tabs.first()).toHaveAttribute('aria-pressed','true')
+}
+
 test('group cover opens the matching photo, records, original MVs and broadcast cuts',async({page})=>{
   await openCover(page)
   await expect(page.locator('.print208 img')).toHaveAttribute('src',/hero-1536\.webp$/)
@@ -78,7 +102,7 @@ test('portrait entry follows the chosen member, frame and credits and returns to
   await expect(page.locator('.loupe208 img')).toHaveAttribute('src',/andless-s20-1-hd\.webp$/)
   await page.keyboard.press('Escape')
   await expect(page.locator('.loupe208')).toHaveCount(0)
-  await expect(page.locator('.cuts208 button span')).toHaveText(['4','2','5','9'])
+  await checkMemberStages(page,'S20')
   await expect(page.locator('.cut208').first()).toHaveAttribute('data-film','4nqvTKZdKlY')
   await expect(page.locator('.releaseCards208')).toHaveAttribute('data-member','S20')
   await expect(page.locator('.releaseCard208')).toHaveCount(3)
@@ -119,7 +143,7 @@ test('compact cover and member story fit in all three languages',async({page})=>
     await expect(page.locator('.mast208 a')).toHaveText(back)
     await page.locator('.sheet208 a[aria-label^="S15 "]').click()
     await expect(page.locator('.releaseCard208')).toHaveCount(2)
-    await expect(page.locator('.cuts208 button span')).toHaveText(['4','2','6','9'])
+    await checkMemberStages(page,'S15')
     await page.evaluate(()=>document.fonts.ready)
     await expect.poll(()=>page.locator('.story208').evaluate(e=>
       e.scrollWidth<=e.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)

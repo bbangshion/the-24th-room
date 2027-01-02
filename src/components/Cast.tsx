@@ -11,7 +11,7 @@ export function Face({id}:{id:MemberId}){
   const i=Number(id.slice(1))-1
   return <i title={id+' '+nameFor(id)} aria-hidden className="wavFace" style={{backgroundPosition:(i%6*20)+'% '+(Math.floor(i/6)*100/3)+'%'}}/>
 }
-type Credits=Pick<Video,'members'|'memberBasis'|'tagged'|'descriptionState'>
+type Credits=Pick<Video,'members'|'memberBasis'|'credit220'|'tagged'|'descriptionState'>
 export const foreground=(members:MemberId[],pinned:MemberId[]=[])=>[...new Set([...pinned.filter(id=>members.includes(id)),...members])]
 export function Faces({members,limit=3}:{members:MemberId[];limit?:number}){
   return <span className="wavFaces" role="img" aria-label={memberNames(members)||copy('출연진 미확인','Cast unknown','出演者未確認')}>
@@ -22,11 +22,14 @@ export function Cast({video,full=false,pinned}:{video:Credits;full?:boolean;pinn
   const [open,set]=useState(false)
   const ids=foreground(video.members,pinned)
   const title=video.memberBasis==='title'
-  const label=title?copy('제목 기준','Title credits','タイトル基準'):copy('출연 멤버','Cast','出演メンバー')
+  const label=video.credit220==='broadcast'?copy('같은 무대에서 확인','Matched stage cast','同じステージで確認'):
+    video.credit220==='episode'?copy('회차 기록','Episode cast','出演記録'):
+    video.credit220==='unit'?copy('유닛 기록','Unit credits','ユニット記録'):
+    title?copy('제목 기준','Title credits','タイトル基準'):copy('출연 멤버','Cast','出演メンバー')
   const basis=video.memberBasis==='description'?copy('설명란 태그','Description tags','概要欄タグ'):
     video.memberBasis==='episode'?copy('회차별 기록','Episode credits','各回の記録'):
     video.memberBasis==='official'?copy('공식 자료','Official source','公式資料'):undefined
-  if(!ids.length&&!full&&video.tagged?.length)return <div className="wavCast pending">{copy('언급만 확인','Mention only','言及のみ')} {memberNames(video.tagged)}</div>
+  if(!ids.length&&video.tagged?.length)return <div className="wavCast pending">{copy('언급만 확인','Mention only','言及のみ')} {memberNames(video.tagged)}</div>
   if(!ids.length){
     const status=video.descriptionState==='none'?copy('개별 태그 없음','No member tags','個人タグなし'):
       video.descriptionState==='roster'?copy('전체 명단만 표기','Full roster only','全員の一覧のみ'):

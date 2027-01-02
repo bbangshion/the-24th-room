@@ -39,6 +39,7 @@ const video = (row: unknown) => record(row) && /^[a-zA-Z\d_-]{11}$/.test(String(
     new Set(row.alternateIds).size===row.alternateIds.length) &&
   (row.dateBasis===undefined||row.dateBasis==='title'||row.dateBasis==='published') &&
   onlyFields(row,['evidence'],publicUrl) && broadcast(row) && (row.tagged===undefined||roster(row.tagged)) &&
+  (row.credit220===undefined||typeof row.credit220==='string'&&['broadcast','unit','episode','title','source'].includes(row.credit220)) &&
   (row.memberBasis===undefined||['title','episode','explorer','official','description'].includes(String(row.memberBasis))&&typeof row.memberBasis==='string') &&
   (row.descriptionState===undefined||typeof row.descriptionState==='string'&&['none','roster','review'].includes(row.descriptionState)) &&
   (row.memberBasis!=='description'||row.evidence==='https://www.youtube.com/watch?v='+row.id&&Array.isArray(row.members)&&row.members.length>0) &&

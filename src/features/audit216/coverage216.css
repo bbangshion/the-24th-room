@@ -13,3 +13,4 @@
 .coverage216 details[open]{padding-bottom:14px}
 @container(max-width:1000px){.coverageRows216{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container(max-width:660px){.coverageRows216{grid-template-columns:minmax(0,1fr)}.coverageRows216 a{padding:16px 0;gap:4px}}
+.coverageRows216 a>.coverageReason220{color:var(--accent);line-height:1.5;overflow-wrap:anywhere}

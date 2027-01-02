@@ -232,6 +232,7 @@ async function main(){
   if(status==='ok'&&issues.length)status='partial'
   console.log('Blog check',status)
   await output('status',status)
+  if(!fixture)await output('checked_at',new Date().toISOString())
   await output('needed',needed)
   await output('changed',changed)
 }

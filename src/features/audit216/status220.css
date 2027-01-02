@@ -1,0 +1,25 @@
+.status220{margin-block:clamp(16px,2vw,30px);padding:clamp(18px,2.5vw,38px);padding-bottom:3px;border:1px solid var(--line-strong);color:var(--ink);background:linear-gradient(116deg,color-mix(in srgb,var(--accent) 5%,transparent),transparent 66%);font-size:var(--healthSub);overflow-wrap:anywhere;container-type:inline-size}
+.statusTitle220,.statusDates220,.statusRows220>div{display:flex;align-items:baseline;justify-content:space-between;gap:6px 16px;flex-wrap:wrap}
+.statusTitle220{border-bottom:1px solid var(--line-strong);padding-bottom:15px;color:var(--muted)}
+.status220[data-receipt=conflict] .statusTitle220>span{color:var(--accent)}
+.statusGrid220{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 0;padding:clamp(18px,2.5vw,34px) 0;border-bottom:1px solid var(--line)}
+.statusGrid220>div{display:grid;align-content:start;gap:7px;min-width:0;padding-right:10px}
+.statusGrid220>div+div{padding-left:clamp(16px,2.8cqw,45px);border-left:1px solid var(--line)}
+.status220 .statusGrid220 strong{font:400 clamp(36px,4.7cqw,64px)/1.08 var(--serif);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.statusGrid220 span,.statusRows220 span{color:var(--muted)}
+.statusGrid220 b{color:var(--accent)}
+.statusDates220{padding-top:9px;font-variant-numeric:tabular-nums}
+.statusDates220 b{color:var(--ink)}
+.statusRows220{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:7px 24px;margin:16px 0}
+.statusRows220>div{border-bottom:1px solid var(--line);padding:7px 0}
+@container(max-width:635px){
+ .statusGrid220{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:17px 0}
+ .statusGrid220>div:first-child{grid-column:1/-1;border-bottom:1px solid var(--line);padding-bottom:14px}
+ .status220 .statusGrid220>div:nth-child(2){padding-left:0;border:0}
+ .statusGrid220>div+div{padding-right:0}
+ .status220 .statusGrid220>div+div strong{font-size:clamp(28px,8.6cqw,40px)}
+}
+@container(max-width:280px){
+ .statusGrid220{grid-template-columns:minmax(0,1fr)}
+ .statusGrid220>div+div{border:0;padding:0}
+}

@@ -102,5 +102,5 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const {needed,status,via,attempts}=await readUploads({previous:items,key:process.env.ARCHIVE_YOUTUBE_API_KEY})
   console.log('Official upload check',JSON.stringify({needed,status,via,attempts}))
   if(status!=='ok')console.warn('::warning::YouTube metadata '+status+', retaining verified videos until archive sync')
-  if(process.env.GITHUB_OUTPUT)await appendFile(process.env.GITHUB_OUTPUT,'needed='+needed+'\nstatus='+status+'\nvia='+via+'\n')
+  if(process.env.GITHUB_OUTPUT)await appendFile(process.env.GITHUB_OUTPUT,'needed='+needed+'\nstatus='+status+'\nvia='+via+'\nchecked_at='+new Date().toISOString()+'\n')
 }

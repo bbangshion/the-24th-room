@@ -1,3 +1,5 @@
+import {collectKeywords220,reconcile220,fallback220} from '../src/features/video220/index.mjs'
+import {fromFeed} from '../src/data/feedValidation.ts'
 import {repairDates216} from "../src/features/audit216/dates.mjs"
 import {pressPhotos194,programmes194} from './lib/archive194.mjs'
 import {markEditions} from './objekt166.mjs'
@@ -116,7 +118,7 @@ async function channelUploads(label,file,href,owner,descriptions){
     }})
   for(const {via,status,count} of result.attempts){
     const source=via==='rss'?label:label.replace(/(?:YouTube )?RSS$/,via==='api'?'YouTube Data API':'YouTube uploads RSS')
-    sources.push({label:source,status:status==='ok'?'ok':'retained',count,...(status==='stale'?{reason:'stale'}:{})})
+    sources.push({label:source,checkedAt:new Date().toISOString(),status:status==='ok'?'ok':'retained',count,...(status==='stale'?{reason:'stale'}:{})})
   }
   console.log(label,JSON.stringify({status:result.status,via:result.via,attempts:result.attempts}))
   if(!result.value)console.warn('::warning::'+label+' '+result.status+', keeping previous videos')
@@ -269,6 +271,16 @@ function checkData(archive,videos,latest) {
   check(archive.photos,'photos',r=>r.kind==='photo' && url(r.source) && (!r.image || resource(r.image)) && (!r.high || resource(r.high)) && (!r.original || resource(r.original)))
   check(archive.objekts,'Objekts',r=>r.kind==='objekt' && r.season && r.klass && r.serial && url(r.source) && (!r.image || resource(r.image)))
   check(videos.items,'videos',r=>validRoster(r.members) && (r.tagged===undefined||validRoster(r.tagged)) && videoId(r.id) && ['signal','stage','fancam','official','fan'].includes(r.kind) && typeof r.official==='boolean')
+  // Enforce the actual member-media-index input before writing a snapshot.
+  try { fromFeed('videos',videos) } catch (err) {
+    const invalid=[]
+    for (const row of videos.items) {
+      try { fromFeed('videos',{schema:1,items:[row]}) }
+      catch { if (/^[a-zA-Z0-9_-]{11}$/.test(row.id)) invalid.push(row.id) }
+    }
+    console.error('::error title=WAV 22.0.1::Invalid videos snapshot. Check video IDs '+invalid.slice(0,8).join(', '))
+    throw err
+  }
   check(latest.events,'events',r=>date(r.date) && url(r.source))
   check(latest.gravity,'Gravity',r=>/^\d{4}(?:-\d\d)?$/.test(r.date) && url(r.source) && Array.isArray(r.candidates) && r.result)
   const totals=latest.totals
@@ -419,7 +431,8 @@ if (verifyOnly) {
   archive.photos=newYear192(roomPhotos(archive.photos,core.members,day),day)
   console.log('COSMO Room public references',archive.photos.filter(p=>p.origin==='cosmo-room').length)
   stages191(events,videos.items,pinned||fixture?undefined:await findStage191(events,day))
-  const castReport=await refreshDescriptions(videos.items,core.members,day,{old:oldVideo.items,rss:descriptions,key:youtubeKey})
+  const keywords220=new Map()
+  const castReport=await refreshDescriptions(videos.items,core.members,day,{old:oldVideo.items,rss:descriptions,key:youtubeKey,fetcher:collectKeywords220(keywords220)})
   const linked=connectPrints(archive.photos)
   if(!fixture)await cachePrints()
   if(!fixture)try{await cacheWeekly(resolve(disk,'public'))}
@@ -430,6 +443,8 @@ if (verifyOnly) {
   const credits=corroborate(videos.items,core.members,day)
   archive.photos=pressPhotos194(archive.photos,core.members,day)
   videos.items=programmes194(videos.items,day)
+  const videoAudit=reconcile220(videos.items,core,keywords220,process.env,oldVideo.items)
+  console.log('WAV 22 cast',videoAudit.total,'reviewed',videoAudit.updates.length,'updates',videoAudit.pending.length,'unattributed')
   await audit162({archive,videos,previous:oldArchive.objekts,current:objektRaw,linked,credits,broken:audit.broken})
   console.log('Description credits',castReport)
   if(process.env.GITHUB_STEP_SUMMARY){
@@ -478,6 +493,7 @@ if (verifyOnly) {
     videos:{schema:1,items:mergeVideos([...videos.items.filter(row=>offlineIds.has(row.id)),...fallback.videos.items.map(withReviewedTags)])},
   }
   updateFallback(mergedFallback,videos.items)
+  fallback220(mergedFallback,videos.items)
   if (jsonText(fallback)!==jsonText(mergedFallback)) await atomically(seedPath,jsonText(mergedFallback))
   const referenced=new Set([...archive.photos.flatMap(r=>[r.image,r.high,r.original]),
     ...arr((await json(new URL('src/data/fallback.json',root))).latest.photos).flatMap(r=>[r.image,r.high,r.original]),
