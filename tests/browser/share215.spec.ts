@@ -1,0 +1,71 @@
+import {test,expect,type Page} from '@playwright/test'
+
+const origin='https://www.youtube-nocookie.com'
+const id='uqJ6GDJSyfY'
+async function packet(page:Page,ms:number,more:Record<string,unknown>={}){
+ await page.evaluate(({id,ms,origin,more})=>{
+  const source=document.querySelector<HTMLIFrameElement>('.mv196-screen iframe')!.contentWindow
+  const info={videoData:{video_id:id},duration:173.548,currentTime:ms/1000,playerState:1,...more}
+  window.dispatchEvent(new MessageEvent('message',{source,origin,data:{event:'infoDelivery',info}}))
+ },{id,ms,origin,more})
+}
+test.beforeEach(async({page})=>{
+ await page.route(/^https:\/\//,r=>r.request().url().startsWith(origin+'/embed/')?
+  r.fulfill({contentType:'text/html',body:'<body></body>'}):r.abort())
+ await page.route('**/mvReviews200.json',r=>r.fulfill({json:{}}))
+ await page.addInitScript(()=>{if(self===top&&location.protocol==='http:')localStorage.setItem('24th.opened.4','1')})
+ await page.goto('/?lang=ko#/media/parts?video='+id)
+ await expect(page.locator('.share215')).toHaveAttribute('data-source','estimate')
+})
+test('21.5 full song, stable MY FOUR shares, unit and pending edition isolation',async({page})=>{
+ const sheet=page.locator('.share215'),rows=sheet.locator('tbody tr')
+ await expect(rows).toHaveCount(6)
+ await expect(rows.first()).toHaveAttribute('data-voice-id','S11')
+ const slot=await sheet.boundingBox(),list=await page.locator('.p215-side .mv196-index').boundingBox()
+ expect(slot&&list&&((page.viewportSize()?.width||0)>940?slot.y>=list.y+list.height:list.y>=slot.y+slot.height)).toBeTruthy()
+ await sheet.locator('.sh215-more').click()
+ await expect(rows).toHaveCount(24)
+ const read=()=>rows.evaluateAll(nodes=>Object.fromEntries(nodes.map(el=>[el.getAttribute('data-voice-id')!,Number(el.querySelector('[data-share]')!.getAttribute('data-share'))])))
+ const totals=await read()
+ expect(Object.values(totals).reduce((a,b)=>a+b,0)).toBe(1000)
+ await sheet.locator('select').selectOption('s')
+ await expect(rows.first()).toHaveAttribute('data-voice-id','S01')
+ await sheet.locator('select').selectOption('four')
+ expect(await read()).toEqual(Object.fromEntries(['S23','S20','S12','S10'].map(k=>[k,totals[k]])))
+ await page.locator('[data-part-film="QYJROwbyeHQ"]').click()
+ await expect(sheet).toHaveAttribute('data-source','pending')
+ await expect(sheet.locator('table')).toHaveCount(0)
+ await page.locator('[data-part-film="eznv4iznl_w"]').click()
+ await expect(rows).toHaveCount(4)
+ await expect(sheet.locator('h3')).toHaveText('Dream Drip')
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1)
+})
+test('21.5 both panels change on the same boundary, reject ads and settle on rewind and end',async({page})=>{
+ const sheet=page.locator('.share215'),panel=page.locator('.mp197')
+ const lead=panel.locator('[data-lead]'),now=sheet.locator('.sh215-now strong')
+ const snapshot=await sheet.locator('tbody').innerText()
+ await page.locator('.p200 .mv196-open').click()
+ await expect(panel).toHaveAttribute('data-clock','waiting')
+ await packet(page,106814,{playerState:2})
+ await expect(lead).toHaveAttribute('data-lead','24')
+ await expect(now).toContainText('지연')
+ await packet(page,106815,{playerState:2})
+ await expect(lead).toHaveAttribute('data-lead','19')
+ await expect(now).toContainText('정하연')
+ await expect(sheet.locator('tr[data-voice-id=S19]')).toHaveAttribute('data-lit','true')
+ await expect(panel.locator('[data-member=S19]')).toHaveAttribute('data-active','true')
+ await packet(page,1500,{adPlaying:true,duration:15})
+ await expect(panel).toHaveAttribute('data-clock','hold')
+ await expect(sheet.locator('tr[data-lit=true],.sh215-now,tbody button')).toHaveCount(0)
+ await packet(page,106814)
+ await expect(now).toContainText('지연')
+ await expect(sheet.locator('tbody')).toHaveText(snapshot,{useInnerText:true})
+ await packet(page,173548,{playerState:0})
+ await expect(panel).toHaveAttribute('data-clock','ended')
+ await expect(sheet.locator('[data-lit=true]')).toHaveCount(0)
+ if(await panel.locator('.mp197-more').getAttribute('aria-expanded')==='false')await panel.locator('.mp197-more').click()
+ await sheet.locator('.sh215-more').click()
+ const final=await panel.locator('[data-member]').evaluateAll(rows=>Object.fromEntries(rows.map(row=>[row.getAttribute('data-member')!,row.querySelector('small')!.textContent])))
+ const full=await sheet.locator('tbody tr').evaluateAll(rows=>Object.fromEntries(rows.map(row=>[row.getAttribute('data-voice-id')!,row.querySelector('[data-share]')!.textContent])))
+ expect(final).toEqual(full)
+})

@@ -14,6 +14,10 @@ import {EditionWarning204,held204,useEditionCheck204} from './EditionWarning204'
 import {stage200,type Stage200} from './partCheck200'
 import {creditCounts,distribution} from './mvParts197'
 import './liveParts200.css'
+import {createPortal} from 'react-dom'
+import {idle215,type Report215} from './share215'
+import VocalShare215 from './VocalShare215'
+import './share215.css'
 
 const cast=[...members].sort((a,b)=>a.id.localeCompare(b.id))
 type Filter='all'|Stage200
@@ -79,30 +83,35 @@ function Summary({item}:{item:Row200}){
   </div>
 }
 
-function Listening({item,goToList,retry,checking,issue}:{item:Row200;goToList:()=>void;retry:()=>void;checking:boolean;issue?:Problem204}){
+function Listening({item,goToList,retry,checking,issue,slot}:{item:Row200;slot:HTMLDivElement|null;goToList:()=>void;retry:()=>void;checking:boolean;issue?:Problem204}){
   const {f,proof}=item
   const stage=issue?'pending':item.stage
   const screen=useRef<HTMLDivElement>(null)
   const [playing,play]=useState(false)
+  const [live,report]=useState<Report215>()
+  const idle=useMemo(()=>issue||checking?null:{...idle215(f,proof),active:0},[checking,issue,f,proof,playing])
+  const close=()=>{play(false);report(undefined)}
   const act=issue?L('뮤비만 보기','Play video only','映像のみ再生'):checking?
     L('판본 확인 중','Checking edition','版を確認中'):stage==='reviewed'?L('분석 시작','Start analysis','分析開始'):stage==='preview'?
     L('보정본 미리보기','Preview timing','タイミングを確認'):L('영상 보며 기록하기','Mark parts manually','見ながら記録')
   return <article className="mv196-focus p200-focus" data-selected={f.id} data-kind={stage}>
+    {slot&&idle&&createPortal(<VocalShare215 song={headline(f)} report={playing&&live?live:idle}/>,slot)}
     <div className="p200-meta"><span>{f.artist}</span><span data-status={stage}>{issue?held204():label(stage)}</span></div>
     <div className="p200-title"><h2>{headline(f)}</h2>
       <div className="p200-buttons">
+      {slot&&idle&&<button type="button" className="p215-jump" onClick={()=>{slot.focus({preventScroll:true});slot.scrollIntoView({block:'start'})}}>{L('비율표','Shares','比率表')}</button>}
       <button type="button" className="p200-jump" onClick={goToList}>{L('곡 목록','Track list','曲一覧')}</button>
-      {playing&&<button type="button" onClick={()=>play(false)}>{L('재생 닫기','Close player','再生終了')}</button>}
+      {playing&&<button type="button" onClick={close}>{L('재생 닫기','Close player','再生終了')}</button>}
       </div>
     </div>
     <div className="mv196-screen" ref={screen}>
-      {playing?<VideoModal inline autoPlay preview={stage==='preview'} video={f} onClose={()=>play(false)}/>:
+      {playing?<VideoModal inline autoPlay preview={stage==='preview'} video={f} onClose={close}/>:
         <button className="mv196-open" type="button" disabled={checking} aria-label={headline(f)+' '+act} onClick={()=>play(true)}>
           {!checking&&!issue&&<Poster film={f}/>}<strong>{act}</strong>
         </button>}
     </div>
     {issue&&<EditionWarning204 issue={issue} retry={playing?undefined:retry}/>}
-    {playing&&!checking&&!issue&&<MVCompanion id={f.id} player={screen} desk={f} reviewed={proof}/>}
+    {playing&&!checking&&!issue&&<MVCompanion id={f.id} player={screen} desk={f} reviewed={proof} onShare215={report}/>}
     {!playing&&!checking&&!issue&&<p className="p200-note">{wording(stage)}</p>}
     {stage==='preview'&&f.id==='LfS0-022cq8'&&<p className="p200-note">{L('자료마다 시차가 커서 첫 파트에 맞췄어요',
       'The references drift apart so timing follows the first entry','資料の時差が大きいため最初のパートを基準にしました')}</p>}
@@ -117,6 +126,7 @@ function Collection({data,initial,refresh}:{data:Set200;initial:string|null;refr
   const [term,search]=useState('')
   const [selected,pick]=useState(initial)
   const [filter,select]=useState<Filter>(()=>entries.some(x=>x.f.id===initial)?'all':entries.some(x=>x.proof)?'reviewed':'all')
+  const [slot,setSlot]=useState<HTMLDivElement|null>(null)
   const anchor=useRef<HTMLDivElement>(null)
   const index=useRef<HTMLDivElement>(null)
   const goToList=()=>{
@@ -155,7 +165,8 @@ function Collection({data,initial,refresh}:{data:Set200;initial:string|null;refr
       {L('검수 기록을 불러오지 못했어요','Review data unavailable','確認データを取得できません')}
       <button onClick={refresh}>{L('다시 시도','Retry','再試行')}</button>
     </div>}
-    {item?<><div className="p200-target" ref={anchor}><Listening key={item.f.id} item={item} goToList={goToList} retry={refresh} checking={checking} issue={issue}/></div>
+    {item?<><div className="p200-target" ref={anchor}><Listening slot={slot} key={item.f.id} item={item} goToList={goToList} retry={refresh} checking={checking} issue={issue}/></div>
+      <div className="p215-side">
       <div className="mv196-index" ref={index}>
         <div className="p200-list-head"><h3>{L('곡 목록','Track list','曲一覧')}</h3><span>{items.length}</span></div>
         <div className="mv196-rows">
@@ -165,7 +176,9 @@ function Collection({data,initial,refresh}:{data:Set200;initial:string|null;refr
           <span><strong>{headline(row.f)}</strong><small>{row.f.artist}</small></span>
           <em data-status={held(row)?'pending':row.stage}>{held(row)?held204():label(row.stage)}</em>
         </button>)}
-      </div></div></>:
+      </div></div>
+      <div ref={setSlot} className="p215-slot" tabIndex={-1}/>
+      </div></>:
       <div className="mv196-empty p200-empty" role="status"><h2>{none?online?
         L('검수를 마친 곡이 아직 없어요','No reviewed tracks yet','確認済みの曲はまだありません'):
         L('검수 상태를 확인할 수 없어요','Review status unavailable','確認状況は不明です'):

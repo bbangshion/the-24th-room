@@ -1,0 +1,33 @@
+.mp197 .mp197-rank{position:relative;isolation:isolate}
+.mp197 .mp197-rank>div{position:relative}
+.mp197 .mp197-rank>div[data-active=true]{z-index:1}
+.mp197 .mp197-rank>div .mp199-member img{outline:2px solid transparent;outline-offset:1.5px}
+.mp197 .mp197-rank>div[data-active=true] .mp199-member img{outline-color:var(--member)}
+.mp197 .mp197-now{padding:12px 0;min-height:80px;border-block:1px solid var(--line);margin:8px 0}
+.mp197 .mp197-now :is(.mp215-lead,.mp197-next){gap:4px}
+.mp197 .mp197-now [data-lead]{font-size:clamp(17px,3cqw,23px);font-weight:570}
+.mp197 .mp197-now .mp197-next{padding-left:14px}
+.mp197 .mp197-now .mp197-next strong{font-weight:520}
+.mp197 .mp197-now small,.mp215-caption{color:var(--muted);font-size:.78rem}
+.mp215-caption{display:flex;align-items:center;justify-content:space-between;padding:12px 0 3px;border-top:1px solid var(--line);margin-top:4px}
+.mp215-caption span:last-child{word-spacing:12px}
+.mp197 .mp197-rank .mp197-meter{border-radius:4px}
+.mp197 .mp197-rank .mp197-meter i{background:color-mix(in srgb,var(--member) 66%,var(--muted))}
+.mp197 .mp197-rank [data-active=true] .mp197-meter i{background:color-mix(in srgb,var(--member) 90%,var(--ink))}
+.mp197 .mp197-rank [data-active=true] .mp199-member{color:var(--accent)}
+@keyframes member215{from{opacity:.54;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@keyframes portrait215{from{opacity:.64;transform:scale(.93)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:no-preference){
+ .mp197[data-clock=playing] .mp197-now :is([data-lead],.mp197-next strong){animation:member215 155ms cubic-bezier(.18,.72,.33,1) both}
+ .mp197[data-clock=playing] .mp197-now .mp197-photo{animation:portrait215 180ms ease-out both}
+ .mp197 .mp197-rank .mp199-member,.mp197 .mp197-rank :is(b,small,img){transition:color .16s ease,outline-color .16s ease}
+ .mp197[data-clock=playing] .mp197-rank .mp197-meter i{transition:transform .065s linear,background-color .17s ease}
+ .mp197:not([data-clock=playing]) .mp197-rank .mp197-meter i{transition:none}
+}
+@container(max-width:475px){
+ .mp197 .mp197-now{gap:9px;min-height:71px}
+ .mp197 .mp197-now .mp197-next{max-width:37%;padding-left:0}
+ .mp197 .mp197-now .mp197-next strong{font-size:.88rem}
+ .mp197 .mp197-now .mp197-photo :is(img,span){width:38px;height:38px}
+ .mp197 .mp197-now small,.mp215-caption{font-size:.74rem}
+}

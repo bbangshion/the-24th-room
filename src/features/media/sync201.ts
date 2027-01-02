@@ -49,8 +49,9 @@ function playRows(source:Cut[],gaps:Break[],silences:[number,number][]){
 export function align201(id:string,guide:Guide|undefined,duration:number,points:Anchor[]=[],gaps:Break[]=[],fine=0):Plan{
   const cue=mapOf(id),n=guide?.order.length??0
   if(!guide||!cue||!Number.isSafeInteger(duration)||Math.abs(duration-cue.duration)>1100||cue.at.length!==n+1){
-    const source=previewParts(guide,duration,points)
-    return {source,live:withBreaks(source,gaps),linked:false,early:0,late:0,offset:0}
+    // Reweighting a different cut to fill the player would invent both a
+    // first vocal at time zero and a singer throughout every unmarked break.
+    return {source:[],live:[],linked:false,early:0,late:0,offset:0}
   }
   const {at}=cue,anchors=readAnchors(points,n,duration)
   const early=-Math.min(3000,Math.floor(at[0]/fineStep)*fineStep)
@@ -61,8 +62,15 @@ export function align201(id:string,guide:Guide|undefined,duration:number,points:
   let source:Cut[]
   // A small local edit must not shift neighbouring singers when it fits.
   const placed=natural.map((ms,i)=>atIndex.get(i)??ms)
-  if(placed.every((ms,i)=>!i||ms>placed[i-1]||
-      (ms===placed[i-1]&&at[i]===at[i-1]&&!atIndex.has(i)&&!atIndex.has(i-1)))){
+  // A shared start is one transition. A single pin moves both credits
+  // without marking the second singer as reviewed. Two distinct pins
+  // explicitly split them. Keep the same rule when another pin requires
+  // re-interpolation, otherwise a duet collapses into a 1 ms solo.
+  const sharedStart=(i:number)=>at[i]===at[i-1]&&(!atIndex.has(i)||!atIndex.has(i-1))
+  for(let i=1;i<n;i++){
+    if(sharedStart(i))placed[i-1]=placed[i]=atIndex.get(i)??placed[i-1]
+  }
+  if(placed.every((ms,i)=>!i||ms>placed[i-1]||ms===placed[i-1]&&sharedStart(i))){
     source=guide.order.map((group,i)=>[placed[i],bits(group),i+1])
     source.push([placed[n],0,n])
   }else{
@@ -73,7 +81,7 @@ export function align201(id:string,guide:Guide|undefined,duration:number,points:
     const weights=guide.order.map((_,i)=>Math.max(1,at[i+1]-at[i]))
     source=previewParts({order:guide.order,weights},duration,pins)
     for(let i=1;i<n;i++){
-      if(at[i]===at[i-1]&&!atIndex.has(i)&&!atIndex.has(i-1))source[i][0]=source[i-1][0]
+      if(sharedStart(i))source[i-1][0]=source[i][0]=atIndex.get(i)??source[i-1][0]
     }
   }
   // In-film interruptions can fall inside a sustained credit. Stop and

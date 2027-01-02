@@ -1,4 +1,4 @@
-import {useEffect,useMemo,useRef,useState} from 'react'
+import {useCallback,useEffect,useMemo,useRef,useState} from 'react'
 import {members} from '../../data/catalog'
 import {guide201,align201,fineStep,fine201} from './sync201'
 import {href} from '../../app/routes'
@@ -7,7 +7,9 @@ import {memberName} from '../../i18n/records'
 import {L,portrait} from '../os/common'
 import {memberCaptions} from '../os/cues'
 import type {PlayerProps} from './MVCompanion'
-import {useMVClock} from './useMVClock'
+import {useMVClock,seekFilm} from './useMVClock'
+import {useRank215} from './useRank215'
+import type {ShareSource} from './share215'
 import {bits,voices,closeDraft,distribution,creditCounts,mark,packParts,unpackParts,labelledParts,limit,type Cut} from './mvParts197'
 import {pinPart,readAnchors,type Anchor} from './partTiming198'
 import {following,readBreaks,moveCut,personalOrder,creditEdits,type CreditEdit,type Break} from './partAnalysis199'
@@ -17,6 +19,8 @@ import {partsRoster} from './partCheck200'
 import {PartAnalysis} from './PartLive199'
 import './mvParts197.css'
 import './parts199.css'
+import './motion215.css'
+import {shares215} from './share215'
 
 const roster=[...members].sort((a,b)=>a.id.localeCompare(b.id))
 const aliases=new Map<string,number>([['all',0],['합창',0],['단체',0],['全員',0]])
@@ -49,7 +53,11 @@ export default function MVParts(props:PlayerProps){
   useLocale()
   const {id,compact,reviewed,desk}=props
   const key='wav.os.9.mvparts.'+id
-  const {time,hold}=useMVClock(props)
+  const [edit,editing]=useState(false),[duo,combine]=useState(false)
+  const [expand,showAll]=useState(()=>!!desk&&!window.matchMedia('(max-width: 940px)').matches)
+  const [view,setView]=useState<'counts'|'time'|'order'|'analysis'|'review'|null>(null)
+  const interpolate=!edit&&(!view||view==='time')
+  const {time,hold,visualNow}=useMVClock(props,interpolate)
   const unit=useMemo(()=>desk?new Set(partsRoster(desk)):null,[desk])
   const original=useMemo(()=>reviewed?undefined:guide201(id),[id,reviewed])
   const creditKey='wav.os.9.mvSpeakers.'+id
@@ -63,8 +71,6 @@ export default function MVParts(props:PlayerProps){
   const [link,open]=useState(()=>props.share&&!desk?shared(id):null)
   const [captions,importCues]=useState<Cut[]>([])
   const [undo,stash]=useState<Cut[][]>([])
-  const [edit,editing]=useState(false),[duo,combine]=useState(false)
-  const [expand,showAll]=useState(false),[view,setView]=useState<'counts'|'time'|'order'|'analysis'|'review'|null>(null)
   const [failed,warn]=useState(false),[copy,say]=useState('')
   useEffect(()=>{
     if(reviewed)return
@@ -79,7 +85,7 @@ export default function MVParts(props:PlayerProps){
   },[id,reviewed])
   const local=track.length?track:captions
   const allowed=useMemo(()=>unit===null||local.every(r=>voices(r[1]).every(n=>!n||unit.has(n))),[unit,local])
-  const rows=reviewed?.cuts??link??(allowed?local:[])
+  const rows=useMemo(()=>reviewed?.cuts??link??(allowed?local:[]),[reviewed,link,allowed,local])
   const now=time?.now??0,duration=time?.duration??0
   const anchorKey='wav.os.9.mvSync.'+id
   const [savedAnchors,storeAnchors]=useState<Anchor[]>(()=>{
@@ -115,12 +121,13 @@ export default function MVParts(props:PlayerProps){
   const initial=useMemo(()=>align201(id,guide,duration).source,[id,guide,duration])
   const auto=estimated.length>0
   const live=auto?plan.live:rows
-  const {mask,step,total,sum}=distribution(live,now)
+  const displayNow=interpolate&&time?.playing&&!hold&&visualNow!==undefined?visualNow:now
+  const {mask,step,total,sum}=distribution(live,displayNow)
   const active=time&&!time.ended&&!hold?mask:0
   const current=voices(active),next=order?.[step]
   const mode=(!edit&&time&&live.length?view:view==='review'||view==='analysis'?null:view)??(live.length||!order?'time':'counts')
   const activeStep=active&&step>0?step-1:-1
-  const later=time&&!time.ended?following(live,now):undefined
+  const later=time&&!time.ended?following(live,displayNow):undefined
   const upcoming=later?voices(later[1]):undefined
   const confirmed=auto&&activeStep>=0&&anchors.some(([i])=>i===activeStep)
   const conflict=()=>{
@@ -172,6 +179,8 @@ export default function MVParts(props:PlayerProps){
     if(last){write(last.points,last.rests,false);keep(history.slice(0,-1))}
   }
   const values=mode==='counts'?count:total
+  // At the end use the same rounded tenths as the full-song table.
+  const finalUnits=useMemo(()=>time?.ended&&mode==='time'?new Map(shares215(live,duration)?.singers.map(x=>[x.n,x.units])):null,[time?.ended,mode,live,duration])
   const rank=values.map((value,n)=>({value,n})).filter(r=>r.n>0&&(r.value>0||mode==='time'&&!!(active&(1<<r.n)))).sort((a,b)=>b.value-a.value||a.n-b.n)
   // A stable scale lets the very first bar grow from zero, even while it leads.
   const barCeiling=useMemo(()=>{
@@ -180,6 +189,9 @@ export default function MVParts(props:PlayerProps){
     return Math.max(5000,Math.ceil(Math.max(...full)/1000)*1000)
   },[live,duration])
   const ceiling=Math.max(rank[0]?.value||1,mode==='time'?barCeiling:1)
+  const showing=rank.filter(({n},i)=>expand||i<5||!!(active&(1<<n)))
+  const rowKey=showing.map(r=>r.n).join(',')
+  const rankRef=useRank215(!hold&&time&&mode==='time'?rowKey:'',displayNow,!!time?.playing&&!hold&&!edit)
   const draft=useRef<{items:Cut[];end:number}|null>(null)
   const put=(after:Cut[])=>{
     save(after);say('')
@@ -235,10 +247,27 @@ export default function MVParts(props:PlayerProps){
     live.length?time?.ended?L('재생 완료','Finished','再生終了'):!time?L('재생 대기','Ready','再生待ち'):L('파트 사이','Between parts','パート間'):
     L('첫 파트','First part','最初のパート')
   const lead=active?current:[]
-  const silence=time?.ended?L('최종 분량','Final totals','最終結果'):!time?L('재생 대기','Ready','再生待機'):
+  const silence=time?.ended?auto?L('예상 분량 합계','Estimated total','推定合計'):L('최종 분량','Final totals','最終結果'):!time?L('재생 대기','Ready','再生待機'):
     auto||reviewed?step===0?L('전주','Intro','イントロ'):later?L('간주','Break','間奏'):L('마무리','Outro','アウトロ'):
     L('기록 없음','No entry','記録なし')
   const timing=reviewed?'reviewed':link?'shared':allowed&&track.length?'local':allowed&&captions.length?'captions':auto?'estimate':'none'
+  const {player,onShare215}=props
+  const position=useRef(now)
+  useEffect(()=>{position.current=now},[now])
+  const go=useCallback((voice:number)=>{
+    const cut=following(live,position.current,voice)??live.find(c=>c[1]&(1<<voice))
+    if(cut&&seekFilm({id,player},cut[0],true)){
+      const screen=player.current,rect=screen?.getBoundingClientRect()
+      if(screen&&rect&&(rect.top<70||rect.bottom>innerHeight-50))screen.scrollIntoView({block:'center'})
+    }
+  },[live,player,id])
+  const source:ShareSource=reviewed?'reviewed':auto?
+    fine||anchors.length||corrections.length||gaps.length?'adjusted':'estimate':
+    timing==='captions'?'captions':timing==='local'?'local':'pending'
+  const visit=enabled&&mode!=='review'&&!edit?go:undefined
+  useEffect(()=>{
+    if(onShare215&&duration)onShare215({rows:live,duration,source,active,go:visit})
+  },[onShare215,duration,live,source,active,visit])
   const badge=reviewed?L('검수 완료','Reviewed','確認済み'):auto?corrections.length?L('내 멤버 지정','Edited singers','歌唱者を編集済み'):L('자동 전환','Auto','自動切替'):link?L('공유 기록','Shared track','共有記録'):
     allowed&&track.length?L('내 기록','My timing','自分の記録'):allowed&&captions.length?L('이름 자막','Timed captions','名前付き字幕'):''
   const label=desk?L('실시간 파트 분석','Live part analysis','リアルタイムパート分析'):L('파트 분배','Line distribution','パート分け')
@@ -248,21 +277,21 @@ export default function MVParts(props:PlayerProps){
   }
   return <section className="mp197" aria-label={label} data-film={id} data-sync={auto?plan.linked?'cues':'relative':undefined} data-timing={timing} data-clock={hold?'hold':!time?'waiting':time.ended?'ended':time.playing?'playing':'paused'} data-small={compact||undefined}>
     <div className="mp197-bar"><strong>{label}</strong>
-      {time&&<time>{stamp(now)}</time>}
+      {time&&<time>{stamp(displayNow)}</time>}
       {!waiting&&badge&&<span className="mp198-status">{badge}</span>}
     </div>
-    <div className="mp197-now">
-      {lead.length>0&&<span className="mp197-photo">{lead.slice(0,3).map(face)}</span>}
-      <div>
+    <div className="mp197-now" data-voicing={active>0}>
+      {lead.length>0&&<span className="mp197-photo" key={active}>{lead.slice(0,3).map(face)}</span>}
+      <div className="mp215-lead">
         <small>{waiting||live.length||order?heading:L('이 버전의 순서 미확인','Order unverified for this edition','この版の順番は未確認')}</small>
         {waiting?<strong className="mp199-wait">{hold?
           L('본편이 재생되면 이어서 집계해요','Totals resume with the video','本編に戻ると集計を再開します'):
           L('영상이 시작되면 파트가 표시돼요','Parts appear when playback begins','本編が始まるとパートを表示します')}</strong>:
-          lead.length>0?<strong data-lead={lead.join(',')}>{names(lead)}</strong>:live.length>0?
+          lead.length>0?<strong key={active} data-lead={lead.join(',')}>{names(lead)}</strong>:live.length>0?
           <strong>{silence}</strong>:
           <strong>{L('재생하며 기록하기','Mark while watching','再生しながら記録')}</strong>}
       </div>
-      {!waiting&&upcoming?<div className="mp197-next"><small>{L('다음 파트','Following','次のパート')}</small><strong>{names(upcoming)}</strong></div>:
+      {!waiting&&upcoming?<div className="mp197-next"><small>{L('다음 파트','Following','次のパート')}</small><strong key={upcoming.join()}>{names(upcoming)}</strong></div>:
         !auto&&active!==0&&current.length===1&&<b>{seconds(total[current[0]])}</b>}
     </div>
     {!allowed&&!reviewed&&<p className="mp198-note">{L('내 기록에 이 곡의 가창 명단과 다른 이름이 있어 적용하지 않았어요',
@@ -345,7 +374,8 @@ export default function MVParts(props:PlayerProps){
         {auto&&tuning&&enabled?<button onClick={()=>sync(i)} data-pin={i}><span>{two(i+1)}</span>{names(group)}</button>:
           <><span>{two(i+1)}</span>{names(group)}</>}
       </li>)}</ol></>:<>
-      <div className="mp197-rank">{rank.filter(({n},i)=>expand||i<5||!!(active&(1<<n))).map(({n,value})=>
+      {mode==='time'&&showing.length>0&&<div className="mp215-caption"><span>{L('지금까지의 분량','So far','ここまでの分量')}</span><span>{L('시간','Time','時間')}　 {L('비율','Share','比率')}</span></div>}
+      <div className="mp197-rank" ref={rankRef}>{showing.map(({n,value})=>
         <div key={n} data-member={roster[n-1].id} data-active={!!(active&(1<<n))}
           style={{'--member':roster[n-1].color} as React.CSSProperties}>
           <span className="mp199-member">{face(n)}<span>{title(n)}</span></span>
@@ -353,7 +383,7 @@ export default function MVParts(props:PlayerProps){
             aria-valuemax={ceiling} aria-valuenow={value} aria-valuetext={mode==='counts'?String(value):seconds(value)}>
             <i style={{transform:'scaleX('+value/ceiling+')'}}/></span>
           <b>{mode==='counts'?value+L('회','','回'):seconds(value)}</b>
-          {mode==='time'&&<small>{(sum?100*value/sum:0).toFixed(1)}%</small>}
+          {mode==='time'&&<small>{(finalUnits?.has(n)?finalUnits.get(n)!/10:sum?100*value/sum:0).toFixed(1)}%</small>}
         </div>)}</div>
       {!!values[0]&&<div className="mp199-group">{title(0)}　{mode==='counts'?values[0]+L('회','','回'):seconds(values[0])}</div>}
       {rank.length>5&&<button className="mp197-more" aria-expanded={expand} onClick={()=>showAll(!expand)}>{expand?L('접기','Less','閉じる'):L('전체 보기','Show all','すべて表示')}</button>}
