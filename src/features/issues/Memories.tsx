@@ -168,7 +168,7 @@ export default function Memories() {
         <summary>{L('일기 한 편 옮기기','Transfer a diary entry','日記を移す')}</summary>
         <p>{L('이 파일에는 내 자리와 메모가 담겨요', 'This file includes your seat and notes','座席とメモが保存されます')}</p><p>{L('직접 찍은 사진은 아래에서 고르면 함께 담을 수 있어요','Choose below to include your original photos','写真の追加は任意です')}</p>
         {pages.length>0&&<><label><input type="checkbox" checked={images} onChange={e=>include(e.target.checked)}/> {L('원본 사진 포함','Include original photos','元の写真を含める')}</label>
-        {pages.map(p=><div key={p.key} className="weRow"><button disabled={busy} onClick={()=>download(p)}>↓　{p.date}　{p.title}</button></div>)}</>}
+        {pages.map(p=><div key={p.key} className="weRow"><button disabled={busy} onClick={()=>download(p)}>{L('저장','Save','保存')}　{p.date}　{p.title}</button></div>)}</>}
         <label className="button outline upload-input">{L('일기 파일 선택','Choose diary file','日記ファイルを選ぶ')}
         <input type="file" accept=".wavdiary" disabled={busy} onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void inspect(f)}}/></label>
         {incoming&&<div className="weRow"><strong>{incoming.date}　{incoming.title}　/　{L('사진','Photos','写真')} {incoming.photos.length}</strong>

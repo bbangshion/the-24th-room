@@ -73,7 +73,7 @@ function Health({rows}:{rows:Video[]}){
  return <><Inspection2041/><small>SYNC {data.syncedAt||data.asOf} {latest.status}</small>
  <div className="stats120">{[[L('영상','Videos','動画'),rows.length],[L('중복 ID','Duplicate IDs','重複ID'),duplicates.size],[L('날짜 누락','Undated','日付なし'),undated.length],[L('접근 오류 표시','Flagged','要確認'),flagged.length]].map(([label,n])=><div key={label}><strong>{n.toLocaleString()}</strong>{label}</div>)}</div>
  <small>{L('최근 수집 결과 기준이에요 각 영상의 현재 재생 여부는 원문에서 확인해 주세요','Snapshot flags only Check playback at source','収集時の記録です。再生可否は元の動画でご確認ください')}</small>
- <button className="launch120" onClick={()=>saveFile('wav-health-'+data.asOf+'.json',new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))}>{L('점검 결과 저장','Export report','レポート保存')} ↓ JSON</button>
+ <button className="launch120" onClick={()=>saveFile('wav-health-'+data.asOf+'.json',new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))}>{L('점검 결과 저장','Export report','レポート保存')} JSON</button>
  <details><summary>{L('점검 대상','Review','確認項目')} {issues?.length??'—'} / {duplicates.size} / {flagged.length+undated.length}</summary>
  {issues?.map(x=><p key={x.id+x.field}>{x.id} {x.field}</p>)}{[...duplicates].map(id=><p key={id}>{id}</p>)}
  {[...new Set([...flagged,...undated])].map(v=><p key={v.id}><a href={link(v)} target="_blank" rel="noreferrer">{v.unavailable?'⚠ ':''}{v.date||'—'} {wording(v.title)}</a></p>)}</details>

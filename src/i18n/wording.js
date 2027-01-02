@@ -1,17 +1,14 @@
-// Format labels at the point of display. Identifiers, numbers and source records stay intact.
-const end = /\.(?=\s|$)|。/gu
+// Only format display copy. Do not mutate source titles, user data, URLs or identifiers.
 const initials = /^(?:[a-z]\.)+[a-z]$|^(?:pt|vol|feat|ft|no|vs|mr|mrs|dr|etc|ver|prod|ep|st)$/iu
-const protectedText = /^(?:https?:\/\/|mailto:|www\.|[\w.+-]+@)\S+|^(?:[0-9]+\.)+[0-9]+$|^[0-9]+$/iu
-
+const marks = /[ \t　]*[·・･•○◯●◦◎◉◌∙⋅‧⬤⚪⚫↗↖↘↙←→↑↓↔⇢➜➝➞➤‹›❮❯⟶⟵▶►][\ufe0f]?[ \t　]*/gu
 /** @param {string} text */
 export function wording(text) {
-  if (!text || !/[·.。]/u.test(text)) return text
-  const label = text.replace(/[ \t　]*·[ \t　]*/gu, ' ')
-  return label.replace(end, (dot, i) => {
-    if (dot === '。') return label[i+1] && !/\s/u.test(label[i+1]) ? ' ' : ''
-    if (!i || label[i - 1] === '.' || !/[\p{L}\p{N}%)}\]”’"'!?]/u.test(label[i - 1])) return dot
-    const word = label.slice(0, i).match(/\S+$/u)?.[0] ?? ''
-    if (initials.test(word) || protectedText.test(word)) return dot
+  if (!text) return text
+  const label=text.replace(marks,' ')
+  return label.replace(/\.+(?=\s|$)|。/gu,(dot,i)=>{
+    if(dot==='。')return label[i+1]&&!/\s/u.test(label[i+1])?' ':''
+    const token=label.slice(0,i).match(/\S+$/u)?.[0]??''
+    if(dot==='.'&&initials.test(token))return dot
     return ''
   })
 }

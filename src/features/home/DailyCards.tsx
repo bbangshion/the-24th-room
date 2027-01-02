@@ -68,7 +68,6 @@ export default function DailyCards(){
  <a className="yearDoor195" href="#/archive/2026">
    <span>{lang==='ko'?'2026 돌아보기':lang==='ja'?'2026年を振り返る':'2026 in review'}</span>
    <small>01.01 — 12.31</small>
-   <b aria-hidden>›</b>
  </a>
  </>
 }

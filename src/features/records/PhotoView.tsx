@@ -1,7 +1,8 @@
+import { StepLabel205 } from '../StepLabel205'
 import {Source183} from '../../components/Sources183'
 import {useZoom} from '../desktop/Zoom'
 import {useEffect,useRef} from 'react'
-import {Bookmark,ChevronLeft,ChevronRight} from 'lucide-react'
+import {Bookmark} from 'lucide-react'
 import {dateText} from '../../app/dates'
 import {href} from '../../app/routes'
 import {memberIndex} from '../../data/catalog'
@@ -48,9 +49,9 @@ export default function PhotoView({photo:p,photos,select}:PhotoProps){
  </div>
  <div className="rollBar">{zoom>1&&<button onClick={reset}>↺ {Math.round(zoom*100)}%</button>}
  {canPage&&<div role="group" aria-label={L('사진 넘기기','Browse photos','写真をめくる')}>
-  <button type="button" disabled={!index} aria-label={L('이전 사진','Previous photo','前の写真')} onClick={()=>move(-1)}><ChevronLeft size={19}/></button>
+  <button type="button" disabled={!index} aria-label={L('이전 사진','Previous photo','前の写真')} onClick={()=>move(-1)}><StepLabel205 action="prev"/></button>
   <span aria-live="polite">{index+1} / {photos.length}</span>
-  <button type="button" disabled={index===photos.length-1} aria-label={L('다음 사진','Next photo','次の写真')} onClick={()=>move(1)}><ChevronRight size={19}/></button>
+  <button type="button" disabled={index===photos.length-1} aria-label={L('다음 사진','Next photo','次の写真')} onClick={()=>move(1)}><StepLabel205 action="next"/></button>
  </div>}
  <button type="button" onClick={()=>keepPhoto(p)} aria-pressed={saved}><Bookmark size={16} fill={saved?'currentColor':'none'}/>{saved?L('사진첩에 보관됨','Saved to album','保存済み'):L('사진첩에 보관','Save to album','アルバムに保存')}</button>
  </div>

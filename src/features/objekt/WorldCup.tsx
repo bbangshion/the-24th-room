@@ -44,7 +44,7 @@ function Result({rows}:{rows:Objekt[]}){
    }catch(e){if((e as Error).name==='AbortError')return}
    const a=document.createElement('a')
    a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove()
-   say(L('파일 공유가 제한돼 PNG 저장을 요청했어요 미리보기를 길게 눌러 저장할 수도 있어요','File sharing unavailable Save the PNG or press and hold the preview','PNG保存を開始しました。プレビューの長押しでも保存できます'))
+   say(L('파일 공유가 제한돼 PNG 저장을 요청했어요 미리보기를 길게 눌러 저장할 수도 있어요','File sharing unavailable Save the PNG or press and hold the preview','PNG保存を開始しました　プレビューの長押しでも保存できます'))
  }
  async function copy(){try{await navigator.clipboard.writeText(link);say(L('링크 복사 완료','Link copied','リンクをコピーしました'))}catch{say(link)}}
  return <div className="cupResult">

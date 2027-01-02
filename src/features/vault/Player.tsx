@@ -1,9 +1,8 @@
+import { StepLabel205 } from '../StepLabel205'
 import { wording } from '../../i18n/wording.js'
 import { useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import {
-  ChevronLeft,
-  ChevronRight,
   Volume2,
   VolumeX,
   Repeat,
@@ -470,7 +469,7 @@ export function Viewer({
         {parts.length > 1 && (
           <div className="vRow vDots">
             <button aria-label="이전 사진" disabled={!i} onClick={() => slide(i - 1)}>
-              <ChevronLeft />
+              <StepLabel205 action="prev"/>
             </button>
             {parts.map((_, j) => (
               <button
@@ -483,19 +482,19 @@ export function Viewer({
               </button>
             ))}
             <button aria-label="다음 사진" disabled={i === parts.length - 1} onClick={() => slide(i + 1)}>
-              <ChevronRight />
+              <StepLabel205 action="next"/>
             </button>
           </div>
         )}
         <div className="vRow">
           <button disabled={idx === 0} onClick={() => go(idx - 1)}>
-            ↑ 이전 기록
+            {L('이전 기록','Previous entry','前の記録')}
           </button>
           <span>
             {idx + 1} / {list.length}
           </span>
           <button disabled={idx === list.length - 1} onClick={() => go(idx + 1)}>
-            다음 기록 ↓
+            {L('다음 기록','Next entry','次の記録')}
           </button>
         </div>
         <Marks p={p} a={a} />

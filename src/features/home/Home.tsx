@@ -11,7 +11,7 @@ import '../../i18n/v7-nav'
 import { activityTitle } from '../../i18n/records'
 import { t, getLocale } from '../../i18n/locale'
 import { L } from '../../i18n/inline183'
-import { Aperture,Archive,Boxes,ScanLine, BookOpen, CalendarDays, Play, CircleDot, Swords, Monitor, Clapperboard, History } from 'lucide-react'
+import { BookOpen, CalendarDays, Play, CircleDot, Swords } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { dateText, ddi } from '../../app/dates'
@@ -19,13 +19,13 @@ import { navigation } from '../../app/navigation'
 import { href } from '../../app/routes'
 import type { IntranetRoute } from '../../app/routes'
 import { PhotoCard, PhotoModal, VideoCard, VideoModal } from '../../components/Cards'
-import { Eyebrow, formatted, LazyImage, SectionTitle, TextLink } from '../../components/ui'
+import { Eyebrow, formatted, SectionTitle, TextLink } from '../../components/ui'
 import { members } from '../../data/catalog'
-import { asset, useFeed } from '../../data/DataSyncService'
+import { useFeed } from '../../data/DataSyncService'
 import type { Activity, Photo, Video } from '../../data/model'
 import { anniversariesAt } from '../archive/scheduleModel'
 
-const groupSet=[640,1024,1536].map(width=>`${asset(`media/hero-${width}.webp`)} ${width}w`).join(', ')
+import Front206 from './Front206'
 const Edition17=lazy(()=>import('../desktop/Edition'))
 const Workspace=lazy(()=>import('../os/Workspace'))
 const OfficialBlog=lazy(()=>import('../blog/OfficialBlog'))
@@ -89,30 +89,14 @@ function Overview() {
   const planned=upcoming.filter(item=>item.countdown && item.type==='release')
   const appearances=upcoming.filter(x=>['tour','broadcast'].includes(x.type)).slice(0,4)
   const anniversary=anniversariesAt(today.slice(0,4),members).concat(anniversariesAt(String(Number(today.slice(0,4))+1),members)).find(item=>item.date>=today)
-  return <div className="home homeFolio"><Portal/>
-    <section className="wrap hero" aria-labelledby="platform-title">
-      <div className="hero-copy">
-        <Eyebrow>From a WAV</Eyebrow>
-        <h1 id="platform-title" tabIndex={-1}><span>THE 24TH</span><em>PLATFORM</em></h1>
-        <p>{t('트리플에스를 좋아하는 한 명의 WAV가 하나씩 모아온 기록입니다')}</p>
-
-      </div>
-      <figure className="hero-visual"><LazyImage src="media/hero-1024.webp" backup="media/entrance-group-640.jpg" alt={t('콘크리트 전시 공간에 모인 tripleS 완전체 콘셉트 사진')} label="tripleS LOVE&POP" srcSet={groupSet} sizes="(max-width: 820px) 100vw, (max-width: 1460px) 64vw, 905px"/>
-        <figcaption><span>tripleS</span><span className="contact-strip" aria-hidden="true">{members.map(m=><i key={m.id} style={{background:m.color}}/>)}</span><span>LOVE&amp;POP</span></figcaption>
-      </figure>
-      <nav className="doors24" aria-label={t('빠른 이동')}>
-        <button onClick={()=>{const node=document.getElementById('today24');node?.focus({preventScroll:true});node?.scrollIntoView({block:'start'})}}><i aria-hidden="true" className="doorPhoto doorPhoto-today"/><CalendarDays aria-hidden/><span>{t('오늘의 WAV')}</span><small>{today.replaceAll('-','.')}</small></button>
-        <a href={href('exhibition')}><i aria-hidden="true" className="doorPhoto doorPhoto-rooms"/><Aperture aria-hidden/><span>{t('전시')}</span><small>{t('24개의 방')}</small></a>
-        <a href={href('archive','search')}><i aria-hidden="true" className="doorPhoto doorPhoto-archive"/><Archive aria-hidden/><span>{t('아카이브')}</span><small>WAV ARCHIVE</small></a>
-        <a href={href('objekt','catalog')}><i aria-hidden="true" className="doorPhoto doorPhoto-objekt"/><Boxes aria-hidden/><span>Objekt</span><small>{t('도감')}</small></a>
-        <a href={href('home','os')}><i aria-hidden="true" className="doorPhoto doorPhoto-os"/><ScanLine aria-hidden/><span>WAV OS</span><small>WORKSPACE</small></a>
-      </nav>
-    </section>
+  return <div className="home homeFolio">
+    <Front206 today={today}/>
     <nav className="access17 wrap home-links" aria-label={L('WAV 바로가기','WAV shortcuts','WAV ショートカット')}>
-      <a href={href('home','desk')}><Monitor aria-hidden/>MY WAV DESKTOP</a>
-      <a href={href('home','replay')}><Clapperboard aria-hidden/>STAGE REPLAY</a>
-      <a href={href('home','day')}><History aria-hidden/>TIMELINE</a>
+      <a href={href('home','desk')}>MY WAV DESKTOP</a>
+      <a href={href('home','replay')}>STAGE REPLAY</a>
+      <a href={href('home','day')}>TIMELINE</a>
     </nav>
+    <Portal/>
     <Cover/>
     <details className="inside24" open={expanded} onToggle={e=>expand(e.currentTarget.open)}>
       <summary className="wrap">{t('전체 메뉴')}</summary>

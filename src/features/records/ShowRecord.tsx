@@ -83,7 +83,7 @@ function Page({event,all,videos}:{event:Show;all:Show[];videos:Video[]}){
  <CopyLink url={full}/></div>
  <div className="recordLead">
  <button className="recScreen" aria-label={L('대표 영상 재생','Play featured video','代表映像を再生')} onClick={()=>show(main)}>
- <VideoThumbnail id={main.id} large unavailable={main.unavailable}/><span>▶ {main.broadcast.cut==='focus'?L('직캠','Fan cam','チッケム'):main.broadcast.cut==='group'?L('단체캠','Group cam','グループ'):L('무대','Stage','ステージ')}</span></button>
+ <VideoThumbnail id={main.id} large unavailable={main.unavailable}/><span>{main.broadcast.cut==='focus'?L('직캠','Fan cam','チッケム'):main.broadcast.cut==='group'?L('단체캠','Group cam','グループ'):L('무대','Stage','ステージ')}</span></button>
  <div><time>{date}</time>　{t(event.show)}<h2>{songs.map(title=>recordText(title)).join(' / ')}</h2>
  <Cast video={main}/>
  <div className="recNumbers">{[[L('방송 영상','Clips','映像'),clips.length],[L('개인 직캠','Focus cams','個人映像'),cams.length],[L('시청 완료','Watched','視聴済み'),clips.filter(v=>inHistory(v,watched)).length]].map(([label,count])=><div key={label}><b>{count}</b>{label}</div>)}</div>

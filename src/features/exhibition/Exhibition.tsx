@@ -1,3 +1,4 @@
+import { StepLabel205 } from '../StepLabel205'
 import { wording } from '../../i18n/wording.js'
 import SectionArt from '../../components/SectionArt'
 import './section.css'
@@ -7,7 +8,7 @@ import {registerCopy as addCaptions} from '../../i18n/locale'
 import roomCopy from '../../i18n/room-copy.json'
 import { memberName, nameFor, recordText } from '../../i18n/records'
 import { getLocale, t } from '../../i18n/locale'
-import { ArrowLeft, ArrowRight, Check, Download, Headphones, Map, Shuffle, Ticket, VolumeX } from 'lucide-react'
+import { Check, Download, Headphones, Map, Shuffle, Ticket, VolumeX } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { byId } from '../../../museum/src/registry.js'
 import { attachStage } from '../../../museum/src/stage.js'
@@ -110,8 +111,8 @@ function IndividualRoom({member,openTicket,edition,change}:{member:Member;openTi
   useEffect(()=>{flagRoom(member.id)},[member.id])
   return <div className="wrap page exhibition-room" style={styleVar('--room-accent',member.room.accent)}>
     <div className="room-navigation"><a className="text-link" href={href('exhibition')}><Map aria-hidden size={17}/>{t('전시 평면도')}</a><span>ROOM {member.id.slice(1)} / 24</span><div>
-      <a className="icon-button" aria-label={t('이전 방 {0}',memberName(prev))} href={href('exhibition',prev.id)}><ArrowLeft aria-hidden size={18}/></a>
-      <a className="icon-button" aria-label={t('다음 방 {0}',memberName(next))} href={href('exhibition',next.id)}><ArrowRight aria-hidden size={18}/></a></div></div>
+      <a className="icon-button" aria-label={t('이전 방 {0}',memberName(prev))} href={href('exhibition',prev.id)}><StepLabel205 action="prev"/></a>
+      <a className="icon-button" aria-label={t('다음 방 {0}',memberName(next))} href={href('exhibition',next.id)}><StepLabel205 action="next"/></a></div></div>
     <div className="room-layout" onTouchStart={event=>{
       swipe.current=null
       if (event.touches.length!==1 || (event.target instanceof Element && event.target.closest('button,input,a,select,summary'))) return

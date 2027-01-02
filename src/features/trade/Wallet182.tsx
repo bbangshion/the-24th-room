@@ -46,7 +46,7 @@ export default function Wallet182({account}:{account:Account181}){
   {data&&<>
    <small>{moment(data.first)} – {moment(data.last)}</small>
    <div className="flow182"><span>+{num(incoming)}　/　−{num(data.events.length-incoming)}</span>
-    <b>{num(data.before)} → {num(data.after)}</b></div>
+    <b>{L('이전','Before','開始時')} {num(data.before)}　{L('이후','After','終了時')} {num(data.after)}</b></div>
    <p>{L('이때 받아서 지금도 가진 옵젝','Still held from this period','期間内に受け取り現在も所持')}　{num(bag!.size)} / {num(account.total)}</p>
    <div className="tools181">
     {opt('all',L('전체','All','すべて'))}{opt('in',L('들어옴','In','入庫'))}{opt('out',L('나감','Out','出庫'))}{opt('held',L('보유 중','Still held','所持中'))}

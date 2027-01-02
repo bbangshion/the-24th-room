@@ -75,7 +75,7 @@ export default function PairScenes({clips,left,right,year,choose,years}:Props){
  {!rows.length&&<p>{L('조건에 맞는 기록이 없어요','No matching records','該当する記録がありません')}</p>}
  {rows.slice(0,take).map(({video,hits})=><article key={video.id} className="sceneRow">
  <button className="recClip" onClick={()=>play({video})}><VideoThumbnail id={video.id}/><span><Faces members={foreground(video.members,[left,right])}/><small>{video.date||'—'} {video.channel}</small><strong>{recordText(video.title)}</strong>
- <small>{L('재생 장면 기록','Play & mark','再生・記録')} ▶</small></span></button>
+ <small>{L('재생 장면 기록','Play & mark','再生・記録')}</small></span></button>
  {!!hits.length&&<Matches key={[q,year,filter,lang].join('/')} hits={hits} render={c=><div className="momentLine" key={c.id}>
  <button onClick={()=>play({video,sec:c.sec})}><b>{timeLabel(c.sec)}</b>　{confirmed(c)?types.both:types[c.kind]}　{c.text}</button>
  <button aria-pressed={saved.has(idFor(c))} onClick={()=>save(saved.has(idFor(c))?marks.filter(x=>idFor(x)!==idFor(c)):[c,...marks].slice(0,300))}>{types.saved} {saved.has(idFor(c))?'✓':'＋'}</button>

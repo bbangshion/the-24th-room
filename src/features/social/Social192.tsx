@@ -72,18 +72,18 @@ export default function Social192({query}:{query:URLSearchParams}){
      const backup=first?.kind==='image'?availableInstagramAsset(first.original):photos[0]?.high
      const link=ig?ig.permalink:source192(entry!)
      const id=ig?.id??entry!.post
-     const names=item.ids.length&&item.ids.length<24?item.ids.slice(0,2).map(i=>nameFor(i,locale)).join(' · ')+(item.ids.length>2?' +'+(item.ids.length-2):''):'tripleS'
+     const names=item.ids.length&&item.ids.length<24?item.ids.slice(0,2).map(i=>nameFor(i,locale)).join('　')+(item.ids.length>2?' +'+(item.ids.length-2):''):'tripleS'
      const channel=ig?'Instagram':item.channel==='x'?official:'COSMO Room'
      const pictures=ig?ig.assets.filter(a=>a.kind==='image').length:photos.length
      const clips=ig?ig.kind==='video'?1:ig.assets.filter(a=>a.kind==='video').length:entry!.clips
-     const count=!pictures&&!clips?L('게시물','Post','投稿'):[pictures?L('사진 '+pictures,pictures===1?'1 photo':pictures+' photos','写真 '+pictures):'',clips?L('영상 '+clips,clips===1?'1 video':clips+' videos','動画 '+clips):''].filter(Boolean).join(' · ')
-     const label=channel+' · '+names+' · '+dateText(item.post.day)+' · '+count
+     const count=!pictures&&!clips?L('게시물','Post','投稿'):[pictures?L('사진 '+pictures,pictures===1?'1 photo':pictures+' photos','写真 '+pictures):'',clips?L('영상 '+clips,clips===1?'1 video':clips+' videos','動画 '+clips):''].filter(Boolean).join('　')
+     const label=channel+'　'+names+'　'+dateText(item.post.day)+'　'+count
      return <article key={item.channel+id} data-channel={item.channel} data-post={id}>
        {ig||photos.length?<button className="s192-art" type="button" aria-label={label}
          onClick={()=>show(ig?{post:ig}:{photos,photo:photos[0]})}>
          <LazyImage as="span" src={preview} backup={backup} alt={names} label={channel}/>
          <span className="s192-count">{count}</span>
-       </button>:<a className="s192-art s192-film" href={link} rel="noopener noreferrer" target="_blank" aria-label={label+' · '+original}>
+       </button>:<a className="s192-art s192-film" href={link} rel="noopener noreferrer" target="_blank" aria-label={label+'　'+original}>
          <Clapperboard size={31} aria-hidden/><span>{count}</span>
        </a>}
        <div className="s192-credit">{channel}{item.channel==='room'?'　'+fan:''}</div>

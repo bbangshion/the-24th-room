@@ -5,3 +5,9 @@ html body,html body *,html body *::before,html body *::after,html body ::placeho
 :root body ul > li::marker {content:""}
 :root .member-card-info:before, :root .journal40 header small:before, :root .badge-timeline>li::before {content:none}
 :root .home-aside .minor-date.next121 {grid-template-columns:minmax(0,1fr)}
+:root .plainStep205{font:600 12px/1.35 var(--sans);letter-spacing:0;white-space:nowrap;color:inherit}
+:root button:has(>.plainStep205){width:auto;min-width:44px;padding-inline:8px}
+:root :is(.hausTop,.hausDock) i b{display:none}
+:root .hausTop i:has(b:only-child){display:none}
+:root .field select{appearance:none;cursor:pointer;background-image:none;text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--line-strong)}
+:root .field select:hover{text-decoration-color:var(--accent)}

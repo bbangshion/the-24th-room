@@ -58,7 +58,7 @@ function List({member,rows,fan,fallback=false}:Props&{rows:Video[];fallback?:boo
   const reset=()=>{change('all');setQ('');setReferences(false)}
   const yt='https://www.youtube.com/results?search_query='+encodeURIComponent('tripleS '+member.ko+' '+member.en+' 직캠')
   return <>
-    {picks.rows.length>0&&<details className="focus-more rec121"><summary>{picks.personal?L('시청 기록 기반 추천','Based on viewing history','視聴履歴から'):L('처음 보는 최신 영상','Latest unseen videos','最新の未視聴動画')}</summary>{picks.rows.map(x=><button key={x.id} className="minor-date" onClick={()=>setSelected(x)}>{x.date}　<Faces members={x.members}/> ▶ {wording(x.title)}</button>)}</details>}
+    {picks.rows.length>0&&<details className="focus-more rec121"><summary>{picks.personal?L('시청 기록 기반 추천','Based on viewing history','視聴履歴から'):L('처음 보는 최신 영상','Latest unseen videos','最新の未視聴動画')}</summary>{picks.rows.map(x=><button key={x.id} className="minor-date" onClick={()=>setSelected(x)}>{x.date}　<Faces members={x.members}/> {wording(x.title)}</button>)}</details>}
     <div className="focus-lead">
       <button type="button" aria-pressed={kind==='fancam'} className="button outline" onClick={()=>{change(kind==='fancam'?'all':'fancam');setQ('')}}>{t('직캠 {0}개',formatted(cams.length))}</button>
       <TextLink href={href('media','fancam',origin==='fan'?{source:'fan'}:undefined)}>{t('멤버별 직캠 전체 보기')}</TextLink>

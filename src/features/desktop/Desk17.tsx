@@ -1,3 +1,4 @@
+import { StepLabel205 } from '../StepLabel205'
 import {useMemo,useState,useEffect} from 'react'
 import {useFeed} from '../../data/DataSyncService'
 import {useWav} from '../../app/wavState'
@@ -59,10 +60,10 @@ export default function Desk(){
  draggable={editing} onDragStart={e=>e.dataTransfer.setData('application/wav-widget',key)} onDragOver={e=>{if(editing)e.preventDefault()}}
  onDrop={e=>{const from=order.indexOf(e.dataTransfer.getData('application/wav-widget'));if(editing&&from>=0){e.preventDefault();move(from,i)}}}>
  <header><small>{String(i+1).padStart(2,'0')}</small><h2>{labels[key]}</h2>
- {editing&&<div><button aria-label={L('앞으로','Earlier','前へ')} disabled={!i} onClick={()=>move(i,i-1)}>←</button><button aria-label={L('뒤로','Later','後へ')} disabled={i===order.length-1} onClick={()=>move(i,i+1)}>→</button>
+ {editing&&<div><button aria-label={L('앞으로','Earlier','前へ')} disabled={!i} onClick={()=>move(i,i-1)}><StepLabel205 action="earlier"/></button><button aria-label={L('뒤로','Later','後へ')} disabled={i===order.length-1} onClick={()=>move(i,i+1)}><StepLabel205 action="later"/></button>
  <button aria-pressed={cfg.wide.includes(key)} onClick={()=>save({...cfg,wide:cfg.wide.includes(key)?cfg.wide.filter(s=>s!==key):[...cfg.wide,key]})}>{L('넓게','Wide','拡大')}</button></div>}</header>
  <div className="tileBody17">
- {key==='resume'&&(feature?<a className="continue17" href={shortcut(feature.id)+(resume?'&at='+last!.sec:'')}><VideoThumbnail id={feature.id} large/><span>{resume?clock17(last!.sec):L('최근 공개','Latest','最新')}　/　{feature.date}</span><b>▶　{recordText(feature.title)}</b></a>:<a href="#/media">{L('영상 찾기','Browse videos','動画一覧')}</a>)}
+ {key==='resume'&&(feature?<a className="continue17" href={shortcut(feature.id)+(resume?'&at='+last!.sec:'')}><VideoThumbnail id={feature.id} large/><span>{resume?clock17(last!.sec):L('최근 공개','Latest','最新')}　/　{feature.date}</span><b>{recordText(feature.title)}</b></a>:<a href="#/media">{L('영상 찾기','Browse videos','動画一覧')}</a>)}
  {key==='members'&&<>{!wav.favorites.length&&<p>{L('멤버 페이지에서 최애를 선택하면 최신 영상이 여기에 모여요','Choose favorites to see their latest videos','推しを選ぶと最新動画がここに並びます')}</p>}
  {wav.favorites.map(id=>{const v=recent.find(r=>r.members.includes(id));return <div className="row17" key={id}><a className="who17" href={'#/members/'+id}><img src={portrait(id)} alt=""/>{nameFor(id)}</a>{v&&<a href={shortcut(v.id)}>{recordText(v.title)}</a>}</div>})}<a href="#/members">{L('멤버 선택','Choose members','メンバー選択')}</a></>}
  {key==='fresh'&&<>{unviewed.map(v=><div className="row17" key={v.id}><a href={shortcut(v.id)}><small>{v.date}</small>　{recordText(v.title)}</a></div>)}

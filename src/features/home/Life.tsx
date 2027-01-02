@@ -1,5 +1,6 @@
 import { homeLabel } from './homeLabel'
-import {lastMoment} from '../records/resume'
+import {useContinue206} from './useContinue206'
+import type {Cue} from '../os/cues'
 import '../records/records.css'
 import {Faces} from '../../components/Cast'
 import {useEffect,useMemo,useState} from 'react'
@@ -57,27 +58,27 @@ function ReturnShelf(){
  const {value,status}=useFeed('videos')
  const [previous]=useState(()=>read<string[]>('life.visit14',[]))
  const [playing,play]=useState<Video>()
- const [resume,update]=useState(lastMoment)
- useEffect(()=>{
-   const get=()=>update(lastMoment())
-   window.addEventListener('wav:resume',get)
-   return ()=>window.removeEventListener('wav:resume',get)
- },[])
+ const resume=useContinue206()
+ const [saved]=useState(()=>read<Cue[]>('scene.marks.1',[]))
+ // Explicitly bookmarked moments remain available even before the player starts.
+ // Only a position reported by the player may take over the main cover.
+ const mark=Array.isArray(saved)?saved.find(c=>c&&typeof c.video==='string'&&Number.isSafeInteger(c.sec)&&c.sec>=0&&c.sec<86400):undefined
  const [all,expand]=useState(false)
  const [take,more]=useState(12)
  const today=useToday()
  useEffect(()=>{if(status==='live'&&value.items.length)write('life.visit14',value.items.map(v=>v.id))},[status,value])
  const known=useMemo(()=>new Set(Array.isArray(previous)?previous:[]),[previous])
  const fresh=useMemo(()=>known.size&&status==='live'?value.items.filter(v=>!known.has(v.id)&&!v.unavailable&&(!v.date||v.date<=today)&&v.members.some(m=>favorites.includes(m))&&!inHistory(v,watched)):[],[known,status,value,favorites,watched,today])
- const replay=resume&&value.items.find(x=>x.id===resume.id&&!x.unavailable&&!inHistory(x,watched))
+ const replay=resume?.video??(mark&&status==='live'?value.items.find(v=>v.id===mark.video&&!v.unavailable&&(!v.date||v.date<=today)):undefined)
+ const offset=resume?.seconds??mark?.sec??0
  const airing=value.items.find(v=>v.broadcast&&v.date&&v.date<=today&&!v.unavailable)
  return <div className="return14">
- {replay&&<button className="recLine" onClick={()=>play(replay)}><Faces members={replay.members}/><span>{L('이어서 보기','Resume','続きから')} {new Date(resume.sec*1000).toISOString().slice(11,19)}</span><strong>{homeLabel(recordText(replay.title))}</strong></button>}
+ {replay&&<button className="recLine" onClick={()=>play(replay)}><Faces members={replay.members}/><span>{resume?L('이어서 보기','Resume','続きから'):L('내가 저장한 장면','Saved moment','保存したシーン')} {new Date(offset*1000).toISOString().slice(11,19)}</span><strong>{homeLabel(recordText(replay.title))}</strong></button>}
  {!!fresh.length&&<><button className="recLine" aria-expanded={all} onClick={()=>expand(!all)}><span>{L('지난 방문 이후 올라온 최애 영상','New for your favorites','前回からの推しの新着')} {fresh.length}</span>{all?'−':'＋'}</button>
  {all&&fresh.slice(0,take).map(v=><button className="recLine" key={v.id} onClick={()=>play(v)}><Faces members={v.members}/><strong>{homeLabel(recordText(v.title))}</strong></button>)}{all&&fresh.length>take&&<button className="recButton" onClick={()=>more(take+12)}>{L('영상 더 보기','Show more','もっと見る')} {take}/{fresh.length}</button>}</>}
  {!known.size&&!replay&&<a className="recLine" href={href('media','tv',{intro:'1'})}>{L('처음이라면 이 영상부터','Start watching here','初めての方はこちら')} <span>WAV TV</span></a>}
  {airing?.broadcast&&<a className="recLine" href={href('media','record',{event:'air-'+airing.date+'-'+airing.broadcast.show})}><span>{L('한 회차 모아보기','Explore a show','放送記録を見る')}</span><strong>{airing.date}　{homeLabel(recordText(airing.broadcast.song))}</strong></a>}
- {playing&&<VideoModal video={playing} autoPlay startAt={playing.id===resume?.id?resume.sec:0} onClose={()=>play(undefined)}/>}
+ {playing&&<VideoModal video={playing} autoPlay startAt={playing.id===replay?.id?offset:0} onClose={()=>play(undefined)}/>}
  </div>
 }
 export default function Life(){

@@ -114,7 +114,7 @@ export default function YearBook({year,lang,cover,params=new URLSearchParams()}:
    <div className="yb-chapter"><i>{mo?two(mo):'26'}</i><span>{mo?monthNames[mo-1]:'JAN — DEC'}</span></div>
    <div><h3>{mo?note[ix*2]:say('고마웠어요, 트리플에스','Thank you, tripleS','今年もお疲れさま、tripleS')}</h3>
     <p>{mo?note[ix*2+1]:say('눈밭에서 놀던 한림즈부터 가요대제전 무대에 선 스물넷까지 한자리에 모았어요\n기억에 남는 무대나 보고 싶은 멤버의 이름으로 찾아보세요','From Hanlim in the snow to the year-end stage  Search across all twelve months here','雪の中のハンリムズから大晦日のステージまで　12か月まとめて探せます')}</p>
-    {pin&&<button type="button" className="yb-pin" onClick={()=>focus(pin.d)}>{pin.d.slice(5).replace('-','.')}　{say('이날 기록 보기','Open this day','この日の記録')} <span aria-hidden>›</span></button>}
+    {pin&&<button type="button" className="yb-pin" onClick={()=>focus(pin.d)}>{pin.d.slice(5).replace('-','.')}　{say('이날 기록 보기','Open this day','この日の記録')}</button>}
    </div>
   </div>
   {!!mo&&<details key={mo} className="yb-days">
@@ -160,7 +160,7 @@ export default function YearBook({year,lang,cover,params=new URLSearchParams()}:
       <div><div className="yb-kicker"><b data-kind={r.k}>{name(r.k)}</b>{label&&<span>{label}</span>}</div>
        <a className="yb-link" href={r.u} target="_blank" rel="noopener noreferrer">{r.t}</a>
        <small className="yb-meta">{r.b&&<span>{r.b}</span>}<span>{source(r.u)}</span></small>
-       {r.a?.length?<div className="yb-extra">{r.a.map(([n,url])=><a key={url} href={url} target="_blank" rel="noopener noreferrer">{n} <span aria-hidden>›</span></a>)}</div>:null}
+       {r.a?.length?<div className="yb-extra">{r.a.map(([n,url])=><a key={url} href={url} target="_blank" rel="noopener noreferrer">{n}</a>)}</div>:null}
       </div>
      </article>
     })}
@@ -168,7 +168,7 @@ export default function YearBook({year,lang,cover,params=new URLSearchParams()}:
     {shown.length<filtered.length&&<button className="yb-more" type="button" onClick={()=>more(n=>n+40)}>{say('이어서 보기','Show more','もっと見る')}　{count(shown.length)} / {count(filtered.length)}</button>}
    </>}
   </div>
-  {mo!==0&&<div className="yb-foot"><button type="button" onClick={()=>jump(mo-1)}>‹　{monthTitle(mo-1)}</button><button type="button" onClick={()=>jump(mo===12?0:mo+1)}>{monthTitle(mo===12?0:mo+1)}　›</button></div>}
+  {mo!==0&&<div className="yb-foot"><button type="button" onClick={()=>jump(mo-1)}>{monthTitle(mo-1)}</button><button type="button" onClick={()=>jump(mo===12?0:mo+1)}>{monthTitle(mo===12?0:mo+1)}</button></div>}
   <details className="yb-help"><summary>{say('기록은 이렇게 모았어요','About the records','記録について')}</summary>
    <p>{say('해외 공연은 현지 날짜로, 시그널과 블로그 글은 공개일로 정리했어요\n직캠은 제목에서 확인한 촬영일을 따르되, 날짜가 없거나 예전에 찍은 영상을 2026년에 올린 경우에는 게시일을 적었어요','Shows use local dates  SIGNAL uses release dates, fan recordings use the title or upload date, and blog posts may include older photographs','海外公演は現地の日付　SIGNALは公開日、ファン動画は題名の日付か投稿日、ブログは投稿日なので過去の写真も含みます')}</p>
    <p>{say('공연, 발매, 영상, 게시물, 사진 묶음, 도감 등록은 각각 한 건으로 세었어요\n한 무대에 직캠이 여러 편일 수 있고, 취소되거나 연기된 공연은 콘서트 횟수에서 제외했어요','Totals count entries including releases, posts, photo sets and catalogue listings  One stage may have many clips  Cancelled shows are excluded from concerts','件数にはリリース、投稿、写真のまとめ、図鑑も含まれます　同じ公演の映像は複数あります　中止は公演数に含みません')}</p>

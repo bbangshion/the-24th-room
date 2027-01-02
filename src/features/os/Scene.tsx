@@ -63,7 +63,7 @@ export default function Scene({initial=''}:{initial?:string}){
  {issue&&<p role="alert">{L('파일 형식이나 저장 공간을 확인해 주세요','Check file format or storage','形式や空き容量を確認してください')}</p>}</div>
  <p>{L('검색 가능한 구간','Indexed segments','検索できる区間')} {num(rows.length)}</p>
  {rows.slice(0,max).map(r=><div className="osLine" key={r.kind+r.id}><button onClick={()=>show(r)}>
- <Faces members={idx.get(r.video)?.members||[]}/><small>{recordText(idx.get(r.video)?.title)} {labels[r.kind]}</small>▶ {new Date(r.sec*1000).toISOString().slice(11,19)}　{r.text}</button>
+ <Faces members={idx.get(r.video)?.members||[]}/><small>{recordText(idx.get(r.video)?.title)} {labels[r.kind]}</small> {new Date(r.sec*1000).toISOString().slice(11,19)}　{r.text}</button>
  {r.kind==='chapter'&&<CopyLink url={timeHref(r.video,r.sec)}/>}
  {r.kind==='note'&&<button className="osBtn" onClick={()=>save(r.id)}>{L('삭제','Remove','削除')}</button>}</div>)}
  {rows.length>max&&<button className="osBtn" onClick={()=>more(max+40)}>{L('더 보기','More','もっと見る')}</button>}

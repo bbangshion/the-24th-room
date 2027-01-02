@@ -119,7 +119,7 @@ export function List({ rows, a }: { rows: Pick[]; a: Activity }) {
                       <span className="vThumb">
                         <Cover src={image(part)} />
                         <span>
-                          {video ? '▶ ' : ''}
+                          {video ? L('영상','Video','動画')+' ' : ''}
                           {p.assets.length > 1
                             ? index + 1 + ' / ' + p.assets.length
                             : p.expected === null

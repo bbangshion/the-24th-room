@@ -1,9 +1,10 @@
+import { StepLabel205 } from '../StepLabel205'
 import {Clip,clips} from '../instagram/Clip'
 import {InstagramEmbed} from '../instagram/InstagramEmbed'
 import './liveCopy'
 import {displayText,OriginalCaption} from '../instagram/caption'
 import './live.css'
-import { ChevronDown, ChevronUp, Play } from 'lucide-react'
+import { Play } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { dateText } from '../../app/dates'
 import { LazyImage, Modal, TextLink } from '../../components/ui'
@@ -81,10 +82,10 @@ export default function NativeReelsViewer({posts,close,startAt,mirror}:{startAt?
       </div>
       <nav className="reels-navigation" aria-label={t('릴스 모아보기')}>
         <button type="button" className="icon-button" aria-label={t('이전 릴스')} disabled={index===0}
-          onClick={()=>go(-1)}><ChevronUp size={19} aria-hidden/></button>
+          onClick={()=>go(-1)}><StepLabel205 action="prev"/></button>
         <span className="live-number" aria-live="polite">{index+1} / {posts.length}</span>
         <button type="button" className="icon-button" aria-label={t('다음 릴스')} disabled={index>=posts.length-1}
-          onClick={()=>go(1)}><ChevronDown size={19} aria-hidden/></button>
+          onClick={()=>go(1)}><StepLabel205 action="next"/></button>
       </nav>
       <div className="reels-copy">
         <div className="mini-meta"><span>@triplescosmos</span><time dateTime={post.timestamp??post.day}>{dateText(post.day)}</time></div>

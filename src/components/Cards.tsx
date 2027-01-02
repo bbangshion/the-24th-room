@@ -116,7 +116,7 @@ export function VideoCard({ video, open:show, interactive = true, pinned, format
   </article>
 }
 function InlineFilm({children}:{children:ReactNode}){return <>{children}</>}
-export function VideoModal({ video,onClose,children,startAt,autoPlay=false,inline=false }: {inline?:boolean;autoPlay?:boolean;video:Video;onClose:()=>void;children?:ReactNode;startAt?:number}) {
+export function VideoModal({ video,onClose,children,startAt,autoPlay=false,inline=false,preview=false }: {preview?:boolean;inline?:boolean;autoPlay?:boolean;video:Video;onClose:()=>void;children?:ReactNode;startAt?:number}) {
   useEffect(()=>{void import('../app/activity').then(m=>m.openMedia('video')).catch(()=>{})},[video.id])
   const [loaded,setLoaded]=useState(autoPlay)
   useEffect(()=>{
@@ -125,7 +125,7 @@ export function VideoModal({ video,onClose,children,startAt,autoPlay=false,inlin
   },[loaded,video.id])
   const wav=useWav()
   const start=Number.isSafeInteger(startAt) && startAt!>0 ? startAt! : 0
-  const frame=useMoment(video.id,loaded,start)
+  const frame=useMoment(video.id,loaded,start,preview)
   const Frame=inline?InlineFilm:Modal
   return <Frame label={recordText(video.title)} onClose={onClose} className="video-modal">
     {loaded?<iframe {...frame} className="video-embed" title={recordText(video.title)} src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}${start?'&start='+start:''}`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>:

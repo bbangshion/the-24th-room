@@ -76,7 +76,7 @@ function Poll({member,user}:{member:MemberId;user:string}){
  },[day,user])
  const prompt=[L('오늘 다시 보고 싶은 직캠은 누구 거야?','Whose fancam would you replay today?','今日見返したいファンカムは？'),L('오늘 같이 산책하고 싶은 멤버는?','Who would you walk with today?','今日一緒に散歩したいのは？'),L('오늘의 추천 SIGNAL 주인공은?','Whose SIGNAL do you recommend?','今日おすすめのSIGNALの主役は？')][Math.floor(Date.parse(day)/86400000)%3]
  return <article className="osPanel"><div className="osTiny">{day} KST</div><h2>{prompt}</h2><p>{L('매일 1표 자정까지 변경 가능','One vote per day, editable until midnight KST','毎日1票、午前0時まで変更可能')}</p>
- <div className="osActions"><MemberSelect id={choice} onChange={choose}/>{user&&<button className="osBtn" onClick={()=>refresh(choice)}>{L('투표','Vote','投票')}</button>}<a className="osBtn" href={link('channel',{member:choice})}>▶ {nameFor(choice)} TV</a>
+ <div className="osActions"><MemberSelect id={choice} onChange={choose}/>{user&&<button className="osBtn" onClick={()=>refresh(choice)}>{L('투표','Vote','投票')}</button>}<a className="osBtn" href={link('channel',{member:choice})}>{nameFor(choice)} TV</a>
  <a className="osBtn" href={href('lab','daily')}>{L('오늘의 도전','Daily challenge','今日のチャレンジ')}</a></div>
  {api&&<p role="status">{fail?L('집계 연결 실패','Poll unavailable','集計に接続できません'):L('오늘의 투표','Today’s votes','本日の投票')+' '+num(rows.reduce((s,r)=>s+Number(r.total),0))}</p>}
  {rows.filter(r=>r.day===day).map((r,i)=><a key={r.member} className="osLine" href={link('desk',{member:r.member})}><span>#{rows.findIndex(x=>x.total===r.total)+1}　{r.mine?'✓ ':''}</span>{nameFor(r.member)}<b>{r.total}</b></a>)}</article>

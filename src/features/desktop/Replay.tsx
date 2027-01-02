@@ -159,8 +159,8 @@ function Wall({rows,name,params,q,remember}:{rows:Video[];name:string;params:URL
   return <article key={id} data-main={id===main}>
   {on?<iframe data-cam={id} title={recordText(v.title)} onLoad={e=>e.currentTarget.contentWindow?.postMessage(JSON.stringify({event:'listening',id}),site)}
    allowFullScreen allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" src={site+'/embed/'+id+'?enablejsapi=1&playsinline=1&mute=1&origin='+encodeURIComponent(location.origin)+'&start='+starts.current.get(id)}/>:
-   <button className="still17" onClick={()=>{focus(id);launch(true)}}><VideoThumbnail id={id} large/><span>▶　{label(v)}</span></button>}
-  <div className="sync17"><button aria-pressed={id===main} onClick={()=>focus(id)}>{id===main?'◉ ':'○ '}{label(v)}</button>
+   <button className="still17" onClick={()=>{focus(id);launch(true)}}><VideoThumbnail id={id} large/><span>{label(v)}</span></button>}
+  <div className="sync17"><button aria-pressed={id===main} onClick={()=>focus(id)}>{id===main?L('주 화면','Main','メイン')+'　':''}{label(v)}</button>
   <label>{L('보정','Offset','補正')} <input type="number" step="0.1" min="-120" max="120" defaultValue={offset(id)} onBlur={e=>{e.currentTarget.value=String(offset(id))}} onChange={e=>{
    if(!e.currentTarget.value)return
    const n=offset17(e.currentTarget.value);adjust({...offsets,[id]:n});tune({...defaults,[id]:n});send(id,'seekTo',[playAt(now.current,n),1]);if(!playing.current)send(id,'pauseVideo')
@@ -177,7 +177,7 @@ function Wall({rows,name,params,q,remember}:{rows:Video[];name:string;params:URL
  </div>
  {solo&&<div className="line17">{ids.map(id=><button key={id} className="btn17" aria-pressed={main===id} onClick={()=>focus(id)}>{label(rows.find(v=>v.id===id)!)}</button>)}</div>}
  </div>
- <p>{L('◉ 주 화면과 소리　각 영상의 시작 차이를 초 단위로 보정하세요　광고나 재생 제한이 있으면 재생 후 다시 맞춰 주세요','◉ Main camera and sound　Adjust each offset in seconds and resync after ads or playback restrictions','◉ メイン映像と音声　秒単位で補正し、広告などの後は再度同期してください')}</p>
+ <p>{L('주 화면에서 소리가 나요　광고가 끝난 뒤 영상이 어긋나면 초 단위로 맞춰 보세요','Audio follows the main camera　Adjust each offset in seconds and resync after ads or playback restrictions','メイン映像の音声が流れます　秒単位で補正し、広告などの後は再度同期してください')}</p>
  <form className="line17" onSubmit={e=>{e.preventDefault();mark()}}><input maxLength={72} className="input17" value={note} onChange={e=>edit(e.target.value)} placeholder={L('기억할 장면','Scene note','シーン名')}/><button className="btn17">{L('장면 저장','Save scene','シーン保存')}</button></form>
  {(failed||err)&&<p role="alert">{storageWarning()}</p>}
  {marks.length>0&&<a className="btn17" href="#/home/haus/mine?panel=year18&chapter=2">{L('내 방에서 장면 보기','Scenes in my room','部屋でシーンを見る')}</a>}

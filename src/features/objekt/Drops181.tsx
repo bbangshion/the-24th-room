@@ -1,3 +1,4 @@
+import { StepLabel205 } from '../StepLabel205'
 import {useMemo,useState} from 'react'
 import type {Objekt} from '../../data/model'
 import {useToday} from '../../app/dates'
@@ -28,9 +29,9 @@ export default function Drops181({items}:{items:Objekt[]}){
  return <div className="ledger181">
  <p>{linked?L('지갑의 민팅일 중 확인된 날짜만 반영한 예상치예요','Estimate from known mint dates in this wallet','確認済みの発行日だけを使った予測です'):L('내가 모은 카드에 민팅일을 UTC 기준으로 적어 두면 받을 COMO를 미리 볼 수 있어요','Estimate based only on mint days you enter in UTC','UTCの発行日を入力した所蔵カードのみの予測値')}</p>
  <div className="tools181">
-  <button onClick={()=>shift(period-1)} disabled={period===0} aria-label={L('이전 달','Previous month','前月')}>‹</button>
+  <button onClick={()=>shift(period-1)} disabled={period===0} aria-label={L('이전 달','Previous month','前月')}><StepLabel205 action="prev"/></button>
   <strong>{label}　{table.filled?num(table.total):'—'} COMO</strong>
-  <button onClick={()=>shift(period+1)} disabled={period===11} aria-label={L('다음 달','Next month','翌月')}>›</button>
+  <button onClick={()=>shift(period+1)} disabled={period===11} aria-label={L('다음 달','Next month','翌月')}><StepLabel205 action="next"/></button>
  </div>
  <div className="calendar181">{table.days.map(d=><div key={d.day}><time dateTime={label+'-'+String(d.day).padStart(2,'0')}>{String(d.day).padStart(2,'0')}</time>　+{num(d.amount)} COMO{d.carried>0&&<small>　{L('말일 이월','Month-end','月末繰越')} {d.carried}</small>}</div>)}</div>
  {card?<><div className="tools181">

@@ -1,3 +1,4 @@
+import { StepLabel205 } from '../StepLabel205'
 import {useEffect,useRef,useState} from 'react'
 import {L} from '../os/common'
 import {wording} from '../../i18n/wording.js'
@@ -24,12 +25,12 @@ function Transport({player:p}:{player:Player18}){
  if(!song)return null
  const count=p.linked.filter(k=>k.startsWith(song.album+'/')).length
  return <section className="transport18">
-  <div><small>{p.playing?'●　ON AIR':'Ⅱ　PAUSED'}</small><strong>{wording(title18(song))}</strong><button onClick={p.stop}>{L('종료','Stop','停止')}</button></div>
+  <div><small>{p.playing?'ON AIR':'PAUSED'}</small><strong>{wording(title18(song))}</strong><button onClick={p.stop}>{L('종료','Stop','停止')}</button></div>
   <div><span>{clock17(time)}</span><input aria-label={L('재생 위치','Seek','再生位置')} type="range" min={0} max={length||1} disabled={!length} step=".1" value={Math.min(time,length)} onChange={e=>{const n=Number(e.target.value);p.props.ref.current!.currentTime=n;read(n)}}/><span>{clock17(length)}</span></div>
   <div className="playerControls18">
-   <button disabled={count<2} aria-label={L('이전 곡','Previous track','前の曲')} onClick={()=>p.skip(-1)}>Ⅰ◀</button>
+   <button disabled={count<2} aria-label={L('이전 곡','Previous track','前の曲')} onClick={()=>p.skip(-1)}><StepLabel205 action="prev"/></button>
    <button className="hot" onClick={()=>void p.start(song)}>{p.playing?L('일시정지','Pause','一時停止'):L('재생','Play','再生')}</button>
-   <button disabled={count<2} aria-label={L('다음 곡','Next track','次の曲')} onClick={()=>p.skip(1)}>▶Ⅰ</button>
+   <button disabled={count<2} aria-label={L('다음 곡','Next track','次の曲')} onClick={()=>p.skip(1)}><StepLabel205 action="next"/></button>
    <button aria-pressed={p.loop} onClick={()=>p.repeat(!p.loop)}>{L('한 곡 반복','Repeat','リピート')}</button>
    <label>♫ <input aria-label={L('음량','Volume','音量')} type="range" min={0} max={1} step=".02" value={volume} onChange={e=>{const a=p.props.ref.current!;a.volume=Number(e.target.value);level(a.volume)}}/></label>
   </div>
@@ -92,7 +93,7 @@ export default function Player18({player:p,pick,choose,open,play}:Turntable){
  {p.song&&<Transport player={p}/>}
  <input hidden ref={file} type="file" accept="audio/*,.flac,.m4a,.mp3,.wav,.ogg,.opus" aria-label={L('곡 파일 선택','Choose audio','音源ファイル')} onChange={e=>{void p.connect(pick,Array.from(e.target.files||[]));e.target.value=''}}/>
  <div className="attach18">
- {(!linked||!active)&&<button className="hot" disabled={p.busy} onClick={listen}>{linked?'▶　'+wording(track.title):L('내 음원으로 듣기','Choose file & play','音源を選んで再生')}</button>}
+ {(!linked||!active)&&<button className="hot" disabled={p.busy} onClick={listen}>{linked?L('재생','Play','再生')+'　'+wording(track.title):L('내 음원으로 듣기','Choose file & play','音源を選んで再生')}</button>}
  {linked&&<><button disabled={p.busy} onClick={pickFile}>{L('파일 교체','Replace','音源を変更')}</button>
  <button disabled={p.busy} onClick={()=>{if(confirm===id){void p.remove(pick);ask('')}else ask(id)}}>{confirm===id?L('저장한 사본 삭제','Delete saved copy','保存した音源を削除'):L('연결 해제','Unlink','解除')}</button></>}
  <label className="multi18">{L('앨범 일괄 연결','Match album','一括登録')}<input type="file" multiple accept="audio/*" disabled={p.busy} onChange={e=>{void p.connect(pick,Array.from(e.target.files||[]),true);e.target.value=''}}/></label>

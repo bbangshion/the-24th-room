@@ -130,7 +130,7 @@ function Recap({videos}:{videos:Video[]}){
   fail(false)
   try{canvas.current?.toBlob(blob=>{if(blob)saveFile('WAV-'+(period||'all')+'-'+names[slide]+'.png',blob);else fail(true)})}catch{fail(true)}
  }
- return <><div className="muTools"><select aria-label="Period" value={period} onChange={e=>choose(e.target.value)}><option value="">{all()}</option>{periods.map(p=><option key={p}>{p}</option>)}</select><button className="muBtn" onClick={poster}>↓ PNG 9:16</button></div>
+ return <><div className="muTools"><select aria-label="Period" value={period} onChange={e=>choose(e.target.value)}><option value="">{all()}</option>{periods.map(p=><option key={p}>{p}</option>)}</select><button className="muBtn" onClick={poster}>{L('저장','Save','保存')} PNG 9:16</button></div>
  <div className="wavSplit"><canvas ref={canvas} width="1080" height="1920" style={{width:'100%',maxWidth:340,margin:'auto',borderRadius:16}} aria-label={names[slide]}/>
  <div><Tabs names={['Plum','Paper','Ocean']} active={theme} pick={paint}/>
  <Tabs names={names} active={slide} pick={move}/>
@@ -255,7 +255,7 @@ function Timeline({videos,photos,cards}:{videos:Video[],photos:Photo[],cards:Obj
  <div className="rewindCast">{members.map(m=><button key={m.id} disabled={m.reveal>date} title={m.reveal>date?m.id:nameFor(m.id)} aria-pressed={active===m.id} onClick={()=>focus(active===m.id?'':m.id)}>{m.id}</button>)}</div>
  <small>{L('멤버 번호로 영상과 사진, Objekt를 찾아요 날짜를 모르는 기록은 뺐어요','Select a member to filter media and cards Undated records excluded','番号で動画・写真・カードを絞り込み。日付不明は除外')}</small></div>
  <div className="muTools"><button className="muBtn" onClick={()=>focus('')}>{active?nameFor(active as MemberId)+' ×':all()}</button>
- {!!groups[0].length&&<a className="muBtn" href={href('media','tv',{custom:'1',cast:active,from,to:date,old:'1'})}>▶ WAV TV</a>}
+ {!!groups[0].length&&<a className="muBtn" href={href('media','tv',{custom:'1',cast:active,from,to:date,old:'1'})}>WAV TV</a>}
  <a href={href('home','os',{date,through:mode===2?'1':'0'},'time')}>{L('해당일 기록실','Date archive','日付別記録')}</a></div>
  <Tabs names={['Video','Photo','Objekt',L('음반','Releases','音盤'),L('일정','Events','日程')].map((x,i)=>x+' '+[...groups,albums,activity][i].length)} active={kind} pick={select}/>
  {kind<3?<Shelf key={date+mode+active+kind} rows={groups[kind]}/>:kind===3?albums.map(r=><a className="muLine" href={r.source} target="_blank" rel="noreferrer" key={r.id}><span>{recordText(r.title)}<small>{wording(r.artist)} {r.date}</small></span></a>):activity.map(r=><ActivityLine item={r} key={r.id}/>)}
@@ -310,6 +310,6 @@ export default function Universe(){
  const [tab,pick]=useState(backToPair?3:0),[open,expand]=useState(backToPair)
  return <section className="mu"><button className="muTitle" aria-expanded={open} onClick={()=>expand(!open)}><span><small>WAV  /  01 — 07</small>My Universe</span><span>{open?'−':'＋'}</span></button>
  <Tabs names={['Feed',L('장면','Scenes','シーン'),'Objekt',L('케미','Pairs','ケミ'),'Recap','SecretBase',L('타임머신','Time Machine','タイムマシン')]} active={open?tab:-1} pick={i=>{pick(i);expand(true)}}/>
- <a className="muBtn" style={{display:"inline-flex",alignItems:"center",marginBottom:12}} href={href("media","tv",{custom:"1"})}>▶ WAV TV</a>
+ <a className="muBtn" style={{display:"inline-flex",alignItems:"center",marginBottom:12}} href={href("media","tv",{custom:"1"})}>WAV TV</a>
  {open&&<Panel key={tab} tab={tab}/>}</section>
 }

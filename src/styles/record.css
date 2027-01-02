@@ -1,5 +1,5 @@
 /* One surface scale across the archive. Keep image sprites and data graphics intact. */
-:root{--frame:14px;--control:8px;--inset:clamp(16px,2.2vw,28px);--title:clamp(21px,2.1vw,30px);--copy:clamp(15px,1.1vw,17px)}
+:root{--frame:9px;--control:5px;--inset:clamp(16px,2.2vw,28px);--title:clamp(21px,2.1vw,30px);--copy:clamp(15px,1.1vw,17px)}
 html{scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 :root body,:root body .site-header,:root dialog.opening24{background:var(--ground)!important}
 :root .wav-backdrop,.pairAtlas>header h3:before,.section-heading .eyebrow,.page-heading .eyebrow,.hero .eyebrow:before{display:none!important}
@@ -24,7 +24,7 @@ html{scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 :root .home .doors24 span{font-size:clamp(15px,1.36vw,22px);word-break:keep-all;overflow-wrap:anywhere}
 :root .home .doors24 small{font-size:clamp(10px,.85vw,13px);letter-spacing:0;line-height:1.5;overflow-wrap:anywhere}
 :root .home .doors24>:is(a,button):hover .doorPhoto{opacity:1}
-:root .page .page-heading h1{font-size:clamp(32px,4.5vw,64px);line-height:1.12;overflow-wrap:anywhere}
+:root .page .page-heading h1{font-size:clamp(42px,5.6vw,80px);line-height:1.10;letter-spacing:-.025em;overflow-wrap:anywhere}
 :root :is(.section-heading h2,.today24-title,.pairAtlas h3,.chemistry-identity h3){font:560 var(--title)/1.35 var(--sans);letter-spacing:-.025em}
 :root :is(.page-heading p,.hero-copy p,.pairHistory p){font:400 var(--copy)/1.7 var(--sans);word-break:keep-all;overflow-wrap:anywhere}
 :root :is(time,dd,.mini-meta,.pagination,.edition-date){font-variant-numeric:tabular-nums}

@@ -1,3 +1,4 @@
+import { StepLabel205 } from '../StepLabel205'
 import {mergeInstagram192} from '../../data/socialTags192'
 import { homeLabel } from '../home/homeLabel'
 import {L} from '../os/common'
@@ -5,7 +6,7 @@ import {Clip,clips} from './Clip'
 import '../../i18n/v7-copy'
 import {displayText,OriginalCaption} from './caption'
 import '../live/liveCopy'
-import { ArrowLeft, ArrowRight, Camera, Clapperboard, Layers, Play } from 'lucide-react'
+import { Camera, Clapperboard, Layers, Play } from 'lucide-react'
 import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react'
 import { dateText,kstTimestamp } from '../../app/dates'
 import { href } from '../../app/routes'
@@ -86,9 +87,9 @@ export function PostDialog({post,close}:{post:InstagramPost;close:()=>void}) {
           </button>}
         </div>}
       {count>1 && !embedded && <nav className="instagram-slides" aria-label={t('캐러셀')}>
-        <button type="button" className="icon-button" onClick={()=>move(-1)} disabled={slot===0} aria-label={t('이전 사진')}><ArrowLeft size={18} aria-hidden/></button>
+        <button type="button" className="icon-button" onClick={()=>move(-1)} disabled={slot===0} aria-label={t('이전 사진')}><StepLabel205 action="prev"/></button>
         <span role="status">{t('슬라이드 {0} / {1}',slot+1,count)}</span>
-        <button type="button" className="icon-button" onClick={()=>move(1)} disabled={slot===count-1} aria-label={t('다음 사진')}><ArrowRight size={18} aria-hidden/></button>
+        <button type="button" className="icon-button" onClick={()=>move(1)} disabled={slot===count-1} aria-label={t('다음 사진')}><StepLabel205 action="next"/></button>
       </nav>}
     </div>
     <div className="instagram-caption"><div className="mini-meta">@triplescosmos <time dateTime={post.timestamp ?? post.day}>{stamp}</time></div>

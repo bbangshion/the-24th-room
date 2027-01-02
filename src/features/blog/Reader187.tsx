@@ -1,5 +1,6 @@
+import { StepLabel205 } from '../StepLabel205'
 import {useEffect,useRef,useState} from 'react'
-import {ArrowLeft,ArrowRight,Check,Frame,Heart,Images,LayoutGrid,Image as Picture} from 'lucide-react'
+import {Check,Frame,Heart,Images,LayoutGrid,Image as Picture} from 'lucide-react'
 import {wording} from '../../i18n/wording.js'
 import {getLocale,t} from '../../i18n/locale'
 import {memberName} from '../../i18n/records'
@@ -158,14 +159,14 @@ export default function Reader187({post,title,selected,explicit,resume,move,clos
       </div>:<Zoom187 key={image} url={image} title={title+' '+t('사진 {0} / {1}',index,post.count)} wide={wide} expand={expand} step={step}/>}
       <div className="blog-controls">
         <button type="button" className="icon-button" aria-label={grid?L('이전 묶음','Previous set','前へ'):t('앞 사진')}
-          disabled={grid?page<=0:offset<=0} onClick={()=>grid?setPage(page-1):step(-1)}><ArrowLeft aria-hidden size={18}/></button>
+          disabled={grid?page<=0:offset<=0} onClick={()=>grid?setPage(page-1):step(-1)}><StepLabel205 action="prev"/></button>
         {grid?<select value={page} aria-label={L('사진 묶음','Photo set','一覧ページ')} onChange={e=>setPage(+e.target.value)}>
           {Array.from({length:Math.ceil(positions.length/size)},(_,i)=><option key={i} value={i}>{i*size+1} – {Math.min(positions.length,(i+1)*size)} / {positions.length}</option>)}
         </select>:<select value={index} aria-label={t('사진 번호')} onChange={e=>go(+e.target.value)}>
           {positions.map(n=><option key={n} value={n}>{String(n).padStart(2,'0')} / {post.count}</option>)}
         </select>}
         <button type="button" className="icon-button" aria-label={grid?L('다음 묶음','Next set','次へ'):t('다음 사진 보기')}
-          disabled={grid?(page+1)*size>=positions.length:offset>=positions.length-1} onClick={()=>grid?setPage(page+1):step(1)}><ArrowRight aria-hidden size={18}/></button>
+          disabled={grid?(page+1)*size>=positions.length:offset>=positions.length-1} onClick={()=>grid?setPage(page+1):step(1)}><StepLabel205 action="next"/></button>
         {!wide&&<button className="switch187" aria-pressed={grid} onClick={toggleGrid}>
           {grid?<Picture/>:<LayoutGrid/>}{grid?L('한 장씩','Single','一枚ずつ'):L('모아보기','Grid','一覧')}</button>}
       </div>

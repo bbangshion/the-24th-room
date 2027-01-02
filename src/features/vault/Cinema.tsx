@@ -332,7 +332,7 @@ export function Stage({ posts, a }: { posts: Post[]; a: Activity }) {
             ) : (
               <button className="vPoster" onClick={() => switchTo(current[0])}>
                 <Cover src={image(clip(current[0]))} />
-                <h3>▶ {name(current[0])}</h3>
+                <h3>{name(current[0])}</h3>
               </button>
             )}
           </section>

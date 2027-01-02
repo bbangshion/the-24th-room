@@ -39,3 +39,4 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator && window.isSecureConte
   else window.addEventListener('load', register, { once: true })
 }
 import './styles/record.css'
+import './styles/edition205.css'

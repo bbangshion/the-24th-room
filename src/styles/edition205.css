@@ -1,0 +1,12 @@
+/* Keep the header and reading surfaces consistent when individual sections load */
+:root[data-theme=light]{--ground:#f6f3ec;--ink:#171819;--accent:#775125;--button:#372c24;--panel:#efece5;--line:#d6cfc1;--line-strong:#afa18e;--muted:#514f4c;--soft:#655c52}
+:root .page .section-heading h2{letter-spacing:-.022em;text-wrap:balance}
+:root .page .tabs{scroll-padding-inline:12px;column-gap:clamp(14px,1.7vw,28px);row-gap:3px}
+:root .page .tabs>:is(button,a){min-height:44px}
+:root .page .tabs>:is(button[aria-pressed=true],a[aria-current=page]){color:var(--accent);border-bottom-color:var(--accent);font-weight:630}
+:root .site-header .header-inner{padding-block:6px}
+:root .wrap.page .page-heading p{color:var(--muted);line-height:1.7}
+:root .wrap.page :is(time,dd,.result-count,.minor-date){font-variant-numeric:tabular-nums}
+:root .page :is(.section-heading,.page-heading,.tabs,.text-link){letter-spacing:-.012em}
+:root .page .field>span:first-child{color:var(--muted);font-size:13px}
+@media(max-width:700px){:root .site-header .header-inner{padding-block:0}:root .wrap.page>.page-heading h1{font-size:clamp(36px,10vw,52px)}}

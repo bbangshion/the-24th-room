@@ -19,6 +19,7 @@ import { EditorialAudioProvider, useEditorialAudio } from '../features/audio/Edi
 
 const DeskBar=lazy(()=>import('../features/desktop/Bar'))
 const Haus=lazy(()=>import('../features/haus/Haus'))
+const SectionIndex=lazy(()=>import('./SectionIndex'))
 const CommandPalette=lazy(()=>import('../features/command/CommandPalette'))
 
 const views = {
@@ -48,7 +49,7 @@ function Wordmark() {
     <strong>THE 24TH<br/>PLATFORM</strong>
   </a>
 }
-function Header({ section }: {section:Section}) {
+function Header({ section, landing }: {section:Section;landing:boolean}) {
   const {theme}=useWav()
   const audio=useEditorialAudio()
   const [modal,setModal]=useState<'menu'|'search'|null>(null)
@@ -66,29 +67,37 @@ function Header({ section }: {section:Section}) {
     window.addEventListener('keydown',shortcut)
     return ()=>window.removeEventListener('keydown',shortcut)
   },[])
+  const languages=<div className="language-switch" role="group" aria-label={t('표시 언어')}>{locales.map(lang=>
+        <button key={lang} type="button" aria-pressed={locale===lang} aria-label={({ko:'한국어',en:'English',ja:'日本語'})[lang]} onClick={()=>setLocale(lang)}>{lang.toUpperCase()}</button>)}</div>
   return <header className="site-header"><ScrollProgress/><div className="header-inner wrap">
-    <Wordmark />
+    {landing?<h1 className="mast206" aria-label="THE 24TH PLATFORM"><Wordmark/></h1>:<Wordmark/>}
     <nav aria-label={t('주 메뉴')} className="header-nav">{navigation.map(item=><a key={item.id} aria-current={item.id===section?'page':undefined} href={href(item.id)}>{locale==='ko'?item.label:t(item.korean)}</a>)}</nav>
     <div className="header-actions">
       <HausDoor desktop/>
-      <div className="language-switch" role="group" aria-label={t('표시 언어')}>{locales.map(lang=>
-        <button key={lang} type="button" aria-pressed={locale===lang} aria-label={({ko:'한국어',en:'English',ja:'日本語'})[lang]} onClick={()=>setLocale(lang)}>{lang.toUpperCase()}</button>)}</div>
+      {languages}
       <button type="button" className="icon-button" aria-label={t('통합 검색 열기')} aria-keyshortcuts="Meta+K Control+K" title={t('통합 검색')} onClick={()=>setModal('search')}><Search size={18} aria-hidden/></button>
       <button type="button" className="icon-button" aria-label={themeLabel} title={themeLabel} onClick={()=>setTheme(next)}><ThemeIcon size={18} aria-hidden/></button>
       <button type="button" className="icon-button audio-open-desktop" aria-label={t(audio.panelOpen?'플레이어 숨기기':'음악 플레이어 열기')}
         title={t('음악')} aria-expanded={audio.panelOpen} onClick={event=>audio.panelOpen?audio.hidePanel():audio.openPanel(event.currentTarget)}><Music2 size={18} aria-hidden/></button>
-      <button type="button" ref={menuButton} className="icon-button menu-toggle" aria-label={t('메뉴 열기')} onClick={()=>setModal('menu')}><Menu size={21} aria-hidden/></button>
+      <button type="button" ref={menuButton} className="icon-button menu-toggle" aria-haspopup="dialog" aria-expanded={modal==='menu'} aria-label={t('메뉴 열기')} onClick={()=>setModal('menu')}><Menu size={21} aria-hidden/></button>
     </div>
-  </div><div className="header-edition wrap"><Suspense fallback={null}><DeskBar/></Suspense><LastUpdated/></div>
+  </div><div className="header-edition wrap">
+    {(['exhibition','members','objekt','lab'] as Section[]).includes(section)&&<strong className="section206">{navigation.find(item=>item.id===section)?.label}</strong>}
+    <Suspense fallback={null}><DeskBar/></Suspense><LastUpdated/></div>
   {modal==='search' && <Suspense fallback={<Modal label={t('통합 검색')} onClose={()=>setModal(null)}><p role="status">{t('기록을 불러오는 중')}</p></Modal>}>
     <CommandPalette close={()=>setModal(null)}/></Suspense>}
-  {modal==='menu' && <Modal className="room-index" label={t('전체 메뉴')} onClose={()=>setModal(null)}><nav className="menu-list" aria-label={t('전체 메뉴')}>
-    {navigation.map(item=><a key={item.id} href={href(item.id)} onClick={()=>setModal(null)} aria-current={item.id===section?'page':undefined}><item.icon size={21} aria-hidden/><div><strong>{item.label}</strong><span>{t(item.korean)}</span></div></a>)}
-    <button type="button" className="menu-music" onClick={()=>{
-      setModal(null)
-      audio.openPanel(menuButton.current)
-    }}><Music2 size={21} aria-hidden/><div><strong>{t('음악')}</strong><span>INST &amp; ROOM TONE</span></div></button>
-  </nav></Modal>}
+  {modal==='menu' && <Modal className="room-index" label={t('전체 메뉴')} onClose={()=>setModal(null)}>
+    <ViewBoundary><Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}>
+      <SectionIndex section={section} close={()=>setModal(null)}>
+        {languages}
+        <button type="button" onClick={()=>setTheme(next)}><ThemeIcon size={17} aria-hidden/>{themeLabel}</button>
+        <button type="button" className="menu-music" onClick={()=>{
+          setModal(null)
+          audio.openPanel(menuButton.current)
+        }}><Music2 size={17} aria-hidden/>{t('음악')}</button>
+      </SectionIndex>
+    </Suspense></ViewBoundary>
+  </Modal>}
   </header>
 }
 function Footer() {
@@ -153,7 +162,7 @@ export default function App() {
     }
   },[current.section,current.part,current.legacy,current.query.toString(),locale])
   return <EditorialAudioProvider currentRoom={room}><a className="skip-link" href="#main-content" onClick={event=>{event.preventDefault();document.getElementById('main-content')?.focus();}}>{t('본문으로 이동')}</a>
-    <Header section={current.section}/>
+    <Header section={current.section} landing={current.section==='home'&&!current.part}/>
     {languageError&&<div className="wrap persist-note" role="status">{t('번역 자료를 불러오지 못했어요')} <button type="button" className="text-link" onClick={()=>setLocale(locale)}>{t('다시 불러오기')}</button></div>}
     {storageError && <p className="persist-note" role="status">{t('브라우저 저장 공간에 접근할 수 없어 변경 사항을 이 탭에만 보관 중')}</p>}
     <main style={selected?styleVar('--wash',selected.color):undefined} data-scene={current.section==='home'&&['os','blog'].includes(current.part??'')?current.part:current.section} id="main-content" tabIndex={-1} ref={main}>
@@ -161,7 +170,7 @@ export default function App() {
       {current.missing && <p className="wrap feed-note" role="status">{t('요청한 주소를 찾을 수 없어 홈을 열었어요')}</p>}
       <ViewBoundary key={current.section}><Suspense fallback={<div className="wrap page page-loading" role="status">{t('기록을 불러오는 중')}</div>}><Page route={current}/></Suspense></ViewBoundary>
     </main>
-    <Footer/><MobileNavigation section={current.section}/>
+    <Footer/><MobileNavigation section={inside?'haus':current.section}/>
     {inside&&<ViewBoundary key="haus"><Suspense fallback={<div className="hausLoad" role="status">THE 24TH HAUS {locale==='en'?'Opening…':locale==='ja'?'入場中…':'입장 중…'}</div>}><Haus key={locationRoute.detail+"?"+locationRoute.query.toString()} route={locationRoute} exit={()=>background.current?history.back():location.replace('#/home')}/></Suspense></ViewBoundary>}
   </EditorialAudioProvider>
 }

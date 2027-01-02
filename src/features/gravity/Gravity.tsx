@@ -54,8 +54,8 @@ function GravityDetail({ row, close, all, focus, live }: { row:GravityRecord; cl
           <span className="mini-meta">{poll.totalComo === null ? t('총 COMO 미확인') : `${formatted(poll.totalComo)} COMO`}</span></div>
         {poll.tallyBlock&&<p className="mini-meta">
           <a href={'https://basescan.org/block/'+poll.tallyBlock} target="_blank" rel="noreferrer">Base #{poll.tallyBlock}</a>
-          {' · '}{formatted(poll.tallyVotes??0)} {L('건 개표','votes revealed','件開票')}
-          {!outcome&&' · '+L('공식 선정 발표 대기','Awaiting official selection','公式結果待ち')}
+          {'　'}{formatted(poll.tallyVotes??0)} {L('건 개표','votes revealed','件開票')}
+          {!outcome&&'　'+L('공식 선정 발표 대기','Awaiting official selection','公式結果待ち')}
         </p>}
         <VoteBars poll={poll}/>
         {poll.source !== row.source && <Source183 url={poll.source} label={recordText(poll.title)} group="Gravity"/>}
@@ -73,7 +73,7 @@ function GravityCard({ row, query }: { row:GravityRecord; query:Record<string,st
   const { count,total } = gravityTotal(row)
   const highlight = [...row.polls].reverse().find(poll => poll.totalComo !== null && poll.choices.some(choice=>choice.como!==null))
   const high=highlight?.tallyBlock&&!result&&!open&&highlight.end&&Date.parse(highlight.end)<=Date.now()?Math.max(...highlight.choices.map(c=>c.como??0)):0
-  const leaders=high?highlight?.choices.filter(c=>c.como===high).map(c=>recordText(c.title)).join(' · '):undefined
+  const leaders=high?highlight?.choices.filter(c=>c.como===high).map(c=>recordText(c.title)).join(', '):undefined
   const detail=href('archive','gravity',query,row.id)
   return <article className="gravity-card" data-reveal>
     <div className="competition-card-top"><Eyebrow>ARCHIVE {String(row.number).padStart(3,'0')}</Eyebrow><span className="competition-tag">{gravityCategories[row.category]}</span></div>

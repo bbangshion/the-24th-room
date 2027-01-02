@@ -1,3 +1,4 @@
+import './MyWav.205.css'
 import {L} from '../os/common'
 import {useRoll} from '../records/roll'
 import BackupDiff from '../records/BackupDiff'
@@ -9,7 +10,7 @@ import './section.css'
 import {registerCopy as addCaptions} from '../../i18n/locale'
 import '../../i18n/v6-copy'
 import { memberName, nameFor } from '../../i18n/records'
-import { t } from '../../i18n/locale'
+import { t,getLocale } from '../../i18n/locale'
 import { Download, Heart, Upload } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { dateText, dayCount, useToday } from '../../app/dates'
@@ -145,7 +146,7 @@ export default function MyWav({route}:{route:IntranetRoute}) {
         <strong>{wav.since?`D+${formatted(dayCount(wav.since,today))}`:t('입덕일 선택')}</strong></div>
       <div className="fav-list" role="group" aria-label={t('최애 멤버 복수 선택')}>{members.map(member=>{
         const on=wav.favorites.includes(member.id)
-        return <button key={member.id} type="button" aria-pressed={on} style={styleVar('--member-accent',member.room.accent)} onClick={()=>toggleFavorite(member.id)}><span>{member.id}</span>{memberName(member)}{on&&<Heart fill="currentColor" size={14} aria-hidden/>}</button>
+        return <button key={member.id} type="button" aria-label={getLocale()==='ja'?member.id+' '+member.ja:undefined} aria-pressed={on} style={styleVar('--member-accent',member.room.accent)} onClick={()=>toggleFavorite(member.id)}><span>{member.id}</span>{memberName(member)}{on&&<Heart fill="currentColor" size={14} aria-hidden/>}</button>
       })}</div>
       <ul className="record-links">{[[t('Objekt 소장'),owned,href('objekt','owned')],[t('전시실 관람'),stamps,href('exhibition')],[t('시청 완료'),watched,href('media','watched')],[t('영상 보관함'),Object.keys(wav.saved).length,href('media','saved')]].map(([label,count,url])=><li key={label}><a href={String(url)}><span>{label}</span><strong>{formatted(Number(count))}</strong></a></li>)}</ul>
     </section><Recap/></div>

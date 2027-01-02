@@ -41,7 +41,7 @@ export function BufferPanel({ queue:q, index, now, refresh, busy, failed }: {
         <div className="b6-row"><strong>{label('최근 확인분','Verified so far','確認分の速報')}</strong><span>{stamp(edge)}</span></div>
         <div className="b6-stat">{[[label('민팅','Minted','発行'),r.minted],[label('스핀 투입','Spin','スピン'),r.spun],[label('전송','Sent','転送'),r.sent]].map(([k,v])=>
           <div key={k}><span>{k}</span><b>{n(Number(v))}</b></div>)}</div>
-        <p>{label('선택한 기간 중 종류를 확인한 거래만 모았어요','Selected period, excluding unclassified transfers','選択期間の集計です。未分類分を除きます')}</p>
+        <p>{label('선택한 기간 중 종류를 확인한 거래만 모았어요','Selected period, excluding unclassified transfers','選択期間のうち分類済みの取引だけを集計しています')}</p>
       </section>}
       {!show&&q.pending>0&&<p>{label('카드 정보가 확인되면 거래가 일어난 시각에 맞춰 반영해요','Verified cards appear at the original transaction time','確認後、元の取引時刻に反映します')}</p>}
     </>}

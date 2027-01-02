@@ -1,3 +1,4 @@
+import { StepLabel205 } from '../StepLabel205'
 import { wording } from '../../i18n/wording.js'
 import {href} from '../../app/routes'
 import './agenda121.css'
@@ -6,7 +7,7 @@ import {Planner,EventTools,usePlans} from '../wav70/Calendar'
 import { programs } from './programCalendar'
 import { fanMatch } from './fansigns'
 import { t, useLocale } from '../../i18n/locale'
-import { ChevronLeft, ChevronRight, Download } from 'lucide-react'
+import { Download } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { calendarMonth, dateText, shiftMonth, validDay } from '../../app/dates'
 import { ActivityLine } from '../../components/Cards'
@@ -62,9 +63,9 @@ export default function Schedule({initial,activeEvent}:{initial:string|null;acti
     </details>
     <Planner plans={plans} all={[...base,...live,...fans,...applications,...air,...anniversariesAt(String(view.year),members),...anniversariesAt(today.slice(0,4),members)]}/>
     <div className="calendar-toolbar"><div className="inline-actions">
-      <button type="button" className="icon-button" onClick={()=>shift(-1)} aria-label={t('이전 달')}><ChevronLeft size={19} aria-hidden/></button>
+      <button type="button" className="icon-button" onClick={()=>shift(-1)} aria-label={t('이전 달')}><StepLabel205 action="prev"/></button>
       <h2 aria-live="polite">{monthKey.replace('-',' / ')}</h2>
-      <button type="button" className="icon-button" onClick={()=>shift(1)} aria-label={t('다음 달')}><ChevronRight size={19} aria-hidden/></button>
+      <button type="button" className="icon-button" onClick={()=>shift(1)} aria-label={t('다음 달')}><StepLabel205 action="next"/></button>
     </div><div className="inline-actions"><button type="button" className="button outline" onClick={()=>{setView(fields(today));setDay(today)}}>{t('오늘')}</button>
       <Select label={t('일정 분류')} value={filter} onChange={value=>{setFilter(value);setDay('')}} choices={[["all",t('전체')],['application',l('팬싸 응모 시작 마감','Fansign entries','サイン会応募')],['music-show',l('음방 출연 기록','Music show archive','音楽番組記録')],['fans',l('팬싸 전체','Fansigns','サイン会一覧')],['meet',l('대면 팬싸','In person','対面')],['call',l('영상통화 팬싸','Video calls','ビデオ通話')],['film',l('팬싸 직캠 기록','Fancams','ファン撮影')],...Object.entries(eventLabels)]}/></div></div>
     <div className="inline-actions" style={{marginBottom:'1rem',flexWrap:'wrap'}}>

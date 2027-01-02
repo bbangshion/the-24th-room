@@ -1,3 +1,4 @@
+import './Lab.205.css'
 import SectionArt from '../../components/SectionArt'
 import './section.css'
 import {registerCopy as addCaptions} from '../../i18n/locale'

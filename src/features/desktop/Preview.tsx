@@ -11,7 +11,7 @@ export type Pin={label:string;url:string}
 export default function Preview({item,at}:{item:Pick17;at:number}){
  const video=item.kind!=='photo'&&item.kind!=='objekt'?item:null
  const live=!!video&&!item.unavailable&&/^[\w-]{11}$/.test(item.id)
- const props=useMoment(item.id,live,at)
+ const props=useMoment(item.id,live,at,true)
  const {frame,zoom,reset}=useZoom(item.id)
  const {ids}=useRoll(),wav=useWav()
  const [pins,save,err]=useLocal<Pin[]>('pins17',[])

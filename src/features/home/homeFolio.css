@@ -19,29 +19,6 @@
 @media (max-width:359px) {
   .home.homeFolio {--folio-gutter:8px;--folio-padding:12px}
 }
-:root .home.homeFolio > .wrap.hero {
-  display:grid;
-  grid-template-columns:minmax(0, 37fr) minmax(0, 63fr);
-  align-items:center;
-  gap:var(--folio-group) clamp(28px,4.5vw,80px);
-  padding-block:var(--folio-section) 0;
-}
-:root .home.homeFolio .hero-copy {width:100%;max-width:none;margin:0;padding:0;justify-self:start}
-:root .home.homeFolio .hero-copy .eyebrow {color:var(--accent);letter-spacing:.27em;font:600 clamp(10px,.86vw,14px)/1.25 var(--sans);margin:0 0 var(--folio-group)}
-:root .home.homeFolio .hero h1 {font:400 clamp(64px,8.1vw,164px)/.92 var(--serif);letter-spacing:-.035em;margin:0}
-:root .home.homeFolio .hero h1 em {margin:0;font-style:italic}
-:root .home.homeFolio .hero-copy p {
-  display:block;margin:var(--folio-group) 0 0;max-width:21em;
-  color:var(--muted);letter-spacing:-.015em;text-wrap:balance;
-  font:430 clamp(15px,1.22vw,21px)/1.8 var(--sans);
-}
-:root .home.homeFolio .hero-copy p:lang(ko){max-width:14em;word-break:keep-all}
-:root .home.homeFolio .hero-visual {width:100%;max-width:none;justify-self:stretch;background:none;border:none;border-radius:0}
-:root .home.homeFolio .hero-visual .image-frame {aspect-ratio:1536/1023;border:0;border-radius:0;max-height:none;box-shadow:none}
-:root .home.homeFolio .hero-visual .image-frame img {object-fit:contain;transform:none;border-radius:0}
-:root .home.homeFolio .hero-visual figcaption {display:flex;align-items:center;justify-content:space-between;gap:6%;min-height:0;padding:12px 0 0;border:none;letter-spacing:.16em;font-size:11px}
-:root .home.homeFolio .hero-visual .contact-strip {display:flex;gap:2px;flex:1;max-width:56%;height:3px;opacity:.82}
-:root .home.homeFolio .contact-strip i {display:block;margin:0;flex:1 1 0;height:100%;animation:none;width:auto}
 :root .home.homeFolio .hero .doors24 {
   grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;
   border-block:1px solid var(--folio-rule);padding:var(--folio-padding) 0
@@ -85,13 +62,6 @@
 :root .home.homeFolio .weLinks {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:4px 0;margin:0;border-bottom:1px solid var(--folio-rule);align-items:stretch}
 :root .home.homeFolio .weLinks a {width:100%;background:none;border:none;min-height:var(--folio-hit);padding:4px 2px;display:flex;align-items:center;justify-content:center;letter-spacing:-.015em}
 @media (max-width:820px) {
-  :root .home.homeFolio > .wrap.hero {grid-template-columns:minmax(0,1fr);gap:0;padding-top:var(--folio-group)}
-  :root .home.homeFolio .hero .hero-copy {display:contents}
-  :root .home.homeFolio .hero-copy .eyebrow {margin:0 auto 12px;letter-spacing:.21em;font-size:10px}
-  :root .home.homeFolio .hero-copy h1 {display:flex;justify-content:center;align-items:baseline;gap:.2em;font-size:clamp(32px,11vw,94px);margin:0 0 var(--folio-group)}
-  :root .home.homeFolio .hero-copy p {text-align:center;margin:var(--folio-group) auto;max-width:22em;line-height:1.7;font-size:clamp(14px,2.2vw,17px)}
-  :root .home.homeFolio .hero-copy p:lang(ko){max-width:14em;word-break:keep-all}
-  :root .home.homeFolio .hero-visual figcaption {font-size:10px;letter-spacing:.1em;padding-top:12px}
   :root .home.homeFolio .hero .doors24 {grid-template-columns:1.32fr .76fr 1.11fr .93fr .98fr;gap:0;margin:0;padding-block:var(--folio-padding)}
   :root .home.homeFolio .hero .doors24 > :is(button,a) {
     text-align:center;padding:0 1px;align-items:center;border:none;justify-content:flex-start;
@@ -122,9 +92,6 @@
 }
 
 
-/* The original title and slogan remain visible on short phones and in landscape. */
-:root .home.homeFolio .hero-copy p {word-spacing:0;text-wrap:balance}
-:root .home.homeFolio .hero .doors24 > :is(button,a) {box-shadow:none}
 :root .home.homeFolio .hero .doors24 > :is(button,a):focus-visible,
 :root .home.homeFolio .weLinks a:focus-visible {outline-offset:-2px}
 :root .home.homeFolio .weFront .weLabel small {
@@ -139,11 +106,6 @@
 }
 :root .home.homeFolio > .inside24 > summary.wrap::after {width:20px;height:20px;text-align:end;font-size:18px;line-height:1}
 :root .home.homeFolio > .inside24[open] > summary.wrap {margin-bottom:var(--folio-group)}
-@media (max-width:820px) {
-  :root .home.homeFolio .hero-copy p {display:block;grid-row:4}
-  :root .home.homeFolio .hero-visual figcaption {display:flex}
-  :root .home.homeFolio .hero .doors24 {grid-row:5}
-}
 /* Main axis: a single section step, real boxes, no collapsing child margins. */
 :root .home.homeFolio > .home-content {
   --home-section-space:var(--folio-section);

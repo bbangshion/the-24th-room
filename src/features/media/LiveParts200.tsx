@@ -96,7 +96,7 @@ function Listening({item,goToList,retry,checking,issue}:{item:Row200;goToList:()
       </div>
     </div>
     <div className="mv196-screen" ref={screen}>
-      {playing?<VideoModal inline autoPlay video={f} onClose={()=>play(false)}/>:
+      {playing?<VideoModal inline autoPlay preview={stage==='preview'} video={f} onClose={()=>play(false)}/>:
         <button className="mv196-open" type="button" disabled={checking} aria-label={headline(f)+' '+act} onClick={()=>play(true)}>
           {!checking&&!issue&&<Poster film={f}/>}<strong>{act}</strong>
         </button>}

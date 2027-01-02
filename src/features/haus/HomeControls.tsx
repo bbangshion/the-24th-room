@@ -1,6 +1,5 @@
 import {MagnetTools} from './Daily176'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUp, ArrowDown } from 'lucide-react'
 import { members } from '../../data/catalog'
 import { printUrl } from './collection'
 import { useHaus, update } from './store'
@@ -70,13 +69,12 @@ export function Lift({ from, arrive }: { from: Room; arrive: (r: Room) => void }
     )
     return () => clearTimeout(id)
   }, [goal, floor])
-  const Icon = goal > floor ? ArrowUp : ArrowDown
   return (
     <div className="hsLift">
       <div className="hsPlate" aria-live="polite">
         <small>THE 24TH　/　HAUS</small>
         <strong>
-          {!!goal && goal !== floor && <Icon size={22} />}0{floor}
+          0{floor}
         </strong>
         <span>{goal === 0 ? '층 선택' : goal === floor ? '도착' : spaces[stops[goal - 1]] + ' 이동 중'}</span>
       </div>

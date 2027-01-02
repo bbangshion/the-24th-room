@@ -1,3 +1,4 @@
+import { StepLabel205 } from '../StepLabel205'
 import { wording } from '../../i18n/wording.js'
 import {useToday} from '../../app/dates'
 import {useState} from 'react'
@@ -38,7 +39,7 @@ export default function Studio({passport}:{passport:boolean;query:URLSearchParam
  <div className="osThumbs">{members.map(m=><button key={m.id} aria-pressed={book.rooms.includes(m.id)}
  disabled={!book.rooms.includes(m.id)&&book.rooms.length>=12} onClick={()=>patch({rooms:book.rooms.includes(m.id)?book.rooms.filter(x=>x!==m.id):[...book.rooms,m.id]})}><img src={portrait(m.id)} alt=""/>{memberName(m)}</button>)}</div></div>
  <div className="osPanel" data-paper={book.paper}><h2>{book.title||'WAV'}</h2><p>{book.intro}</p>
- {book.rooms.map((x,i)=><div className="osLine" key={x}><b>{i+1} {nameFor(x)}</b><div className="osActions"><button className="osBtn" disabled={!i} onClick={()=>move(i,-1)}>↑</button><button className="osBtn" disabled={i===book.rooms.length-1} onClick={()=>move(i,1)}>↓</button></div></div>)}
+ {book.rooms.map((x,i)=><div className="osLine" key={x}><b>{i+1} {nameFor(x)}</b><div className="osActions"><button className="osBtn" disabled={!i} onClick={()=>move(i,-1)}><StepLabel205 action="up"/></button><button className="osBtn" disabled={i===book.rooms.length-1} onClick={()=>move(i,1)}><StepLabel205 action="down"/></button></div></div>)}
  <div className="osActions"><button className="osBtn" disabled={!valid||(!book.id&&books.length>=24)} onClick={()=>{const b={...book,id:book.id||String(Date.now())};change(b);save([b,...books.filter(x=>x.id!==b.id)]);say('saved')}}>{L('기기에 저장','Save locally','端末に保存')}</button>
  {valid&&<><a className="osBtn" href={share}>{L('미리보기','Preview','プレビュー')}</a><CopyLink url={share}/><a className="osBtn" href={link('gallery',{rooms:book.rooms.join(',')})}>3D</a></>}
  {book.id&&<button className="osBtn" onClick={()=>{if(confirm(L('이 전시를 지울까요?','Delete this exhibit?','削除しますか？'))){save(books.filter(x=>x.id!==book.id));change(blank);say('')}}}>{L('삭제','Delete','削除')}</button>}</div>

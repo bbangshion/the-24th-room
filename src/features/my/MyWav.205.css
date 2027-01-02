@@ -1,0 +1,10 @@
+.backup-section{min-width:0;border:1px solid var(--line);padding:17px}
+.fav-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.fav-list button{border:1px solid var(--line);min-height:43px;display:flex;align-items:center;justify-content:flex-start;gap:5px;padding:6px 7px;font-size:.75rem;white-space:nowrap}
+.fav-list button span{color:var(--muted);font-size:.62rem}
+.fav-list button:hover,.fav-list button[aria-pressed='true']{border-color:var(--member-accent);color:var(--ink);background:var(--panel-top)}
+.fav-list button[aria-pressed='true']::before{content:'';width:3px;height:12px;flex:none;background:var(--member-accent)}
+.fav-list button svg{color:var(--accent);margin-left:auto;flex:none}
+.backup-section{margin-top:30px}
+.backup-section>p{font-size:.85rem;color:var(--muted);margin:7px 0 13px}
+@media(max-width:360px){.fav-list{grid-template-columns:repeat(2,minmax(0,1fr))}}

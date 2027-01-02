@@ -1,6 +1,6 @@
 import {L} from '../os/common'
 import { useRef, useState, type PointerEvent } from 'react'
-import { RotateCw, Undo2, Redo2, ArrowDown, ArrowLeft, ArrowUp, ArrowRight, Check, Eye } from 'lucide-react'
+import { RotateCw, Undo2, Redo2, Check, Eye } from 'lucide-react'
 import { members } from '../../data/catalog'
 import { commit, useHaus } from './store'
 import {
@@ -266,13 +266,13 @@ export default function DesignRoom({
               90° 회전
             </button>
             <div className="hrPad">
-              {[ArrowUp, ArrowLeft, ArrowRight, ArrowDown].map((Icon, i) => (
+              {[L('위','Up','上'), L('왼쪽','Left','左'), L('오른쪽','Right','右'), L('아래','Down','下')].map((direction, i) => (
                 <button
                   key={i}
-                  aria-label={['위', '왼쪽', '오른쪽', '아래'][i] +' '+unit+'cm'}
+                  aria-label={direction +' '+unit+'cm'}
                   onClick={() => move([0,-1,1,0][i]*unit/100,[-1,0,0,1][i]*unit/100)}
                 >
-                  <Icon size={17} />
+                  <span className="plainStep205">{direction}</span>
                 </button>
               ))}
             </div>

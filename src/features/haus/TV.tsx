@@ -1,10 +1,9 @@
+import { StepLabel205 } from '../StepLabel205'
 import {useMeter} from '../issues/meter18'
 import { wording } from '../../i18n/wording.js'
 import { tvFrame } from './tvFrame'
 import {
   Power,
-  ChevronUp,
-  ChevronDown,
   PanelTopClose,
   ListVideo,
   Volume2,
@@ -412,7 +411,7 @@ export function TV({
           )}
           <div className="htKeys">
             <button aria-label="이전 채널" onClick={() => change((ch + 4) % 5)}>
-              <ChevronDown />
+              <StepLabel205 action="prev"/>
             </button>
             {channels.map((name, i) => (
               <button key={i} title={name} aria-pressed={power && ch === i} onClick={() => change(i)}>
@@ -420,7 +419,7 @@ export function TV({
               </button>
             ))}
             <button aria-label="다음 채널" onClick={() => change((ch + 1) % 5)}>
-              <ChevronUp />
+              <StepLabel205 action="next"/>
             </button>
           </div>
           {power && id && (

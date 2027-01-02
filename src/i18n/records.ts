@@ -3,9 +3,9 @@ import type { Activity, Member, MemberId } from '../data/model'
 import { getLocale, t, translate, uiCopy } from './locale'
 import type { Locale } from './locale'
 
-export function memberName(member: Member, locale: Locale = getLocale()) { return member[locale] }
+export function memberName(member: Member, locale: Locale = getLocale()) { return uiCopy(member[locale]) }
 export function memberFullName(member: Member, locale: Locale = getLocale()) {
-  return locale==='ko' ? member.fullName : locale==='en' ? member.fullNameEn : member.ja
+  return locale==='ko' ? member.fullName : locale==='en' ? member.fullNameEn : uiCopy(member.ja)
 }
 export function nameFor(id: MemberId, locale: Locale = getLocale()) {
   const member=memberIndex.get(id)

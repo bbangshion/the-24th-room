@@ -1,7 +1,8 @@
+import { StepLabel205 } from '../StepLabel205'
 import {Linked185,useStock185} from '../objekt/linked185'
 import { wording } from '../../i18n/wording.js'
 import { useState, useRef, useMemo, type CSSProperties } from 'react'
-import { ChevronLeft, ChevronRight, RotateCw, Ticket } from 'lucide-react'
+import { RotateCw, Ticket } from 'lucide-react'
 import { members, memberIndex } from '../../data/catalog'
 import { media, useFeed } from '../../data/DataSyncService'
 import { useWav } from '../../app/wavState'
@@ -257,7 +258,6 @@ function Binder() {
             say('')
           }}
         >
-          <ChevronLeft size={16} />
           목록으로
         </button>
         {card(chosen, true)}
@@ -339,13 +339,13 @@ function Binder() {
       )}
       <div className="hgActions">
         <button aria-label="이전 장" disabled={!current} onClick={() => go(current - 1)}>
-          <ChevronLeft size={20} />
+          <StepLabel205 action="prev"/>
         </button>
         <span aria-live="polite">
           {num(current + 1)}　/　{num(total)}
         </span>
         <button aria-label="다음 장" disabled={current >= total - 1} onClick={() => go(current + 1)}>
-          <ChevronRight size={20} />
+          <StepLabel205 action="next"/>
         </button>
       </div>
       <Linked185 union/>

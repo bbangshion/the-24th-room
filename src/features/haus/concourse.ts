@@ -228,7 +228,7 @@ export function concourse(parent: T.Scene, day: number) {
   c.fillStyle = '#272e3e'
   c.fillRect(474, 232, 2, 192)
   ink('B2', 539, 389, 151, '#1c2434')
-  ink('↑', 817, 393, 177, '#1c2434')
+  ink('직진', 815, 362, 64, '#1c2434')
   const g = c.createLinearGradient(0, 490, 368, 1024)
   g.addColorStop(0, '#152d74')
   g.addColorStop(0.6, '#0c1640')

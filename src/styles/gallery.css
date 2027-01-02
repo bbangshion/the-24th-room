@@ -1,9 +1,5 @@
 /* Shared matte, frame and type for the gallery, screening room and workspace. */
-:root:not([data-theme=light]){
- --ground:#141517;--panel:#1e1f22;--panel-top:#27282b;--line:#37383b;--line-strong:#685a47;
- --accent:#edcb93;--button:#eccd99;--button-ink:#292116;--soft:#aba9a5;--muted:#c4c1ba;--ink:#f6f4ee;
- --focus:#ffe0a8;--image-fallback:#2d2b29
-}
+:root:not([data-theme=light]){--ground:#131416;--ink:#f6f3ec;--accent:#e4c38c;--button:#e9cb99;--panel:#1c1d20;--line:#36373a;--line-strong:#766752;--muted:#ccc8c1;--soft:#b4aea6;--focus:#ffe0a8;--image-fallback:#2d2b29}
 :root:not([data-theme=light]) body{background:radial-gradient(ellipse 85% 70% at 71% 0,#302a24,transparent 83%) top/100% 106svh no-repeat,linear-gradient(#1b1c1f,var(--ground)) top/100% 100svh no-repeat,var(--ground)}
 :root:not([data-theme=light]) .site-header{background:linear-gradient(112deg,#191a1d,#1b1b1c);border-color:#e2c79c20}
 :root main[data-scene] .wav-backdrop{background:radial-gradient(ellipse 72% 56% at var(--halo),color-mix(in srgb,var(--wash) 5%,transparent),transparent)}

@@ -1,25 +1,27 @@
 import {useMeter} from '../issues/meter18'
 import {useEffect,useRef,useState} from 'react'
 const host='https://www.youtube-nocookie.com'
-const storage='wav.os.9.life.resume14'
+export const resumeKey='wav.os.9.life.resume14'
 export function lastMoment(){
  try{
-  const r=JSON.parse(localStorage.getItem(storage)||'null')
-  if(r&&/^[\w-]{11}$/.test(r.id)&&Number.isSafeInteger(r.sec)&&r.sec>=0&&r.sec<86400)return r as {id:string,sec:number}
+  const r=JSON.parse(localStorage.getItem(resumeKey)||'null')
+  if(typeof r?.id==='string'&&/^[\w-]{11}$/.test(r.id)&&Number.isSafeInteger(r.sec)&&r.sec>0&&r.sec<86400)return r as {id:string,sec:number}
  }catch{/* Local history is optional. */}
  return null
 }
-export function useMoment(id:string,active:boolean,start:number){
+export function useMoment(id:string,active:boolean,start:number,preview=false){
  const [watching,meter]=useState(false)
  useMeter('video',watching&&active)
  const frame=useRef<HTMLIFrameElement>(null)
  useEffect(()=>{
   meter(false);if(!active)return
-  let sec=start,lastWrite=0,ended=false
+  // Loading the player or requesting a seek is not a playback observation.
+  let sec=0,lastWrite=0,ended=false,hold=false,state=-1
   const save=()=>{
+   if(preview||(!sec&&!ended))return
    try{
-    if(ended){if(lastMoment()?.id===id)localStorage.removeItem(storage)}
-    else localStorage.setItem(storage,JSON.stringify({id,sec}))
+    if(ended){if(lastMoment()?.id===id)localStorage.removeItem(resumeKey)}
+    else localStorage.setItem(resumeKey,JSON.stringify({id,sec}))
     lastWrite=Date.now()
    }catch{/* No upload fallback. */}
   }
@@ -27,20 +29,29 @@ export function useMoment(id:string,active:boolean,start:number){
    if(event.origin!==host||!frame.current||event.source!==frame.current.contentWindow)return
    try{
     const msg=typeof event.data==='string'?JSON.parse(event.data):event.data
-    if(msg?.event!=='infoDelivery')return
-    const now=msg.info?.currentTime,state=msg.info?.playerState
-    if(typeof state==='number')meter(state===1)
-    if(state===0){ended=true;save();return}
+    if(msg?.event!=='infoDelivery'||!msg.info)return
+    const info=msg.info,data=info.videoData
+    const urlId=info.videoUrl?.match(/(?:[?&]v=|\/embed\/)([\w-]{11})/)?.[1]
+    const ids=[data?.video_id,data?.videoId,info.videoId,urlId].filter(Boolean)
+    const flags=[info.adPlaying,info.isAd,info.isPlayingAd,data?.isAd,data?.isPlayingAd]
+    if(flags.some(Boolean)||ids.some(x=>x!==id)){
+     hold=true;state=-1;meter(false);return
+    }
+    if(hold&&!ids.includes(id)&&!flags.includes(false))return
+    hold=false
+    const now=info.currentTime
+    if(typeof info.playerState==='number'){state=info.playerState;meter(state===1)}
+    if(state===0){if(!ended){ended=true;sec=0;save()}return}
     if(state===1)ended=false
-    if(!Number.isFinite(now)||now<0||now>=86400||ended||(!now&&start>0&&state!==1))return
+    if((state!==1&&state!==2)||!Number.isFinite(now)||now<1||now>=86400||ended)return
+    if(Number.isFinite(info.duration)&&info.duration>0&&now>=info.duration){ended=true;sec=0;save();return}
     sec=Math.floor(now)
     if(Date.now()-lastWrite>5000||state===2)save()
    }catch{/* Ignore unrelated player messages. */}
   }
-  save()
   window.addEventListener('message',receive)
   window.addEventListener('pagehide',save)
   return ()=>{window.removeEventListener('message',receive);window.removeEventListener('pagehide',save);save();window.dispatchEvent(new Event('wav:resume'))}
- },[active,id,start])
+ },[active,id,start,preview])
  return {ref:frame,onLoad:()=>frame.current?.contentWindow?.postMessage(JSON.stringify({event:'listening',id:'record14'}),host)}
 }

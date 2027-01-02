@@ -1,7 +1,8 @@
+import { StepLabel205 } from '../features/StepLabel205'
 import {SourceArea183} from './Sources183'
 import {retryImage} from './retry173'
 import { t } from '../i18n/locale'
-import { ArrowLeft, ArrowRight, ArrowUpRight, ImageOff, Search, X } from 'lucide-react'
+import { ImageOff, Search, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { media } from '../data/DataSyncService'
@@ -48,9 +49,9 @@ export function Pagination({ page, size, total, change }: {page:number;size:numb
   const max = Math.max(1,Math.ceil(total/size))
   if (max <= 1) return null
   return <nav className="pagination" aria-label={t('페이지')}>
-    <button type="button" className="icon-button" aria-label={t('이전 페이지')} onClick={()=>change(page-1)} disabled={page<=1}><ArrowLeft aria-hidden size={18}/></button>
+    <button type="button" className="icon-button" aria-label={t('이전 페이지')} onClick={()=>change(page-1)} disabled={page<=1}><StepLabel205 action="prev"/></button>
     <span aria-live="polite">{formatted(page)} / {formatted(max)}</span>
-    <button type="button" className="icon-button" aria-label={t('다음 페이지')} onClick={()=>change(page+1)} disabled={page>=max}><ArrowRight aria-hidden size={18}/></button>
+    <button type="button" className="icon-button" aria-label={t('다음 페이지')} onClick={()=>change(page+1)} disabled={page>=max}><StepLabel205 action="next"/></button>
   </nav>
 }
 export function usePagination<T>(rows: T[], key: string, size=18, start=1) {

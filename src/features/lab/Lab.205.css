@@ -1,0 +1,7 @@
+.quiz{max-width:750px}
+.quiz-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.quiz-options button[data-correct]{border-color:var(--accent);color:var(--accent);opacity:1}
+.quiz-results{padding-left:19px;list-style:decimal;margin:0 0 14px;font-size:.83rem}
+.quiz-results li{padding:7px 0;border-bottom:1px solid var(--line);color:var(--muted)}
+.quiz-results strong{padding-left:8px;color:var(--ink)}
+.quiz-results small{display:block}
