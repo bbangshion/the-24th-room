@@ -3,8 +3,8 @@ import { wording } from '../../i18n/wording.js'
 import {Cast} from '../../components/Cast'
 import {useScreenCredits} from '../../components/useScreenCredits'
 import '../../i18n/v7-copy'
-import { ArrowLeft, ArrowRight, BookmarkCheck, BookOpen, Clapperboard, Disc3, Play } from 'lucide-react'
-import { useDeferredValue, useEffect, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, BookmarkCheck, Play } from 'lucide-react'
+import { lazy, Suspense, useDeferredValue, useEffect, useRef, useState } from 'react'
 import { dateText, kstTimestamp } from '../../app/dates'
 import { href } from '../../app/routes'
 import { markEra, useWav } from '../../app/wavState'
@@ -24,28 +24,7 @@ import './era.css'
 const categories:Record<EraKind,string>={signal:'SIGNAL',stage:'공식 영상',gravity:'Gravity',release:'음반',event:'공연'}
 const all=['all','전체'] as const
 
-function FirstVisit() {
-  const [member,setMember]=useState<MemberId>('S01')
-  return <section className="era-guide">
-    <SectionTitle tag="FIRST VISIT" title={t('입덕 가이드')}/>
-    <p>{t('24명이 펼치는 디멘션의 기록')}</p>
-    <div className="era-guide-grid">
-      <article><BookOpen size={21} aria-hidden/><h3>{t('멤버부터')}</h3><p>{t('최애 멤버의 프로필, 전시실, 사진과 직캠')}</p>
-        <Select label={t('멤버')} value={member} onChange={value=>setMember(value as MemberId)} choices={optionsForMembers()}/>
-        <div className="inline-actions"><TextLink href={href('members',member)}>{t('프로필')}</TextLink><TextLink href={href('exhibition',member)}>{t('전시 입장')}</TextLink></div>
-      </article>
-      <article><Disc3 size={21} aria-hidden/><h3>{t('음악부터')}</h3><p>{t('첫 완전체 앨범과 활동 당시의 영상')}</p>
-        <TextLink href={eraRoute('assemble24','album')}>ASSEMBLE24</TextLink>
-        <TextLink href={href('archive','discography')}>{t('디스코그래피')}</TextLink>
-      </article>
-      <article><Clapperboard size={21} aria-hidden/><h3>{t('세계관부터')}</h3><p>{t('Gravity에서 디멘션과 곡이 정해진 과정')}</p>
-        <TextLink href={eraRoute('msnz','gravity-announcement')}>Beyond Beauty</TextLink>
-        <TextLink href={href('archive','dimensions')}>{t('디멘션 보기')}</TextLink>
-      </article>
-    </div>
-    <p><TextLink href={eraRoute('msnz')}>{t('활동기 다시 보기')}</TextLink></p>
-  </section>
-}
+const FirstVisit = lazy(()=>import('./FirstVisit2205'))
 
 function ShowComparison({edition}:{edition:EraEdition}) {
   const gravity=useGravityFeed()
@@ -186,7 +165,7 @@ export default function EraReplay({query}:{query:URLSearchParams}) {
   const edition=eraIndex.get(query.get('edition') ?? '') ?? eras[0]
   const view=query.get('view') ?? 'timeline'
   const active=view==='scenes' || view==='compare' && edition.shows ? view : 'timeline'
-  if (view==='guide')return <FirstVisit/>
+  if (view==='guide')return <Suspense fallback={<p role="status">{t('기록을 불러오는 중')}</p>}><FirstVisit key={query.get('member')} member={query.get('member')}/></Suspense>
   return <div className="era-replay">
     <div className="era-banner">
       <div><Eyebrow>{edition.kicker}</Eyebrow><h2>{wording(edition.title)}</h2><p>{entryTitle(edition.intro)}</p>
