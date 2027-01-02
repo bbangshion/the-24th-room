@@ -1,7 +1,7 @@
 import { homeLabel } from '../home/homeLabel'
 import {lang} from '../pulse15/renders'
 import { useState, useEffect } from 'react'
-import { kstTimestamp } from '../../app/dates'
+import { kstDay, kstTimestamp } from '../../app/dates'
 import { chartRegions } from '../../data/archivePulse'
 import { coverage2041, chartHistory2041, chartCompare2041 } from './chartState2041'
 import './chart2041.css'
@@ -32,6 +32,8 @@ export default function AppleMusicChart({snapshot}:{snapshot:ChartSnapshot|null}
   const [history,save]=useState<AppleChart[]>(previous)
   const [selection,select]=useState('')
   const now=Date.now()
+  const today=kstDay(new Date(now))
+  const publication=(at:string)=>kstDay(new Date(at))===today?kstTimestamp(at)?.slice(11):kstTimestamp(at)
   const charts=snapshot?.charts
   const region=choice??chartRegions.find(id=>charts?.some(c=>c.region===id&&coverage2041(c,now)==='ok'))??'kr'
   const raw=charts?.find(row=>row.region===region)
@@ -51,13 +53,16 @@ export default function AppleMusicChart({snapshot}:{snapshot:ChartSnapshot|null}
   const prior=options.find(p=>p.publishedAt===selection)??options[0]
   const outside=prior?.tracks.filter(old=>!chart?.tracks.some(t=>t.id===old.id))??[]
   return <>
-    <h3>Apple Music Top 100</h3>
+    <div className="heading207">
+      <h3>Apple Music Top 100</h3>
+      {chart&&<time dateTime={chart.publishedAt} title={kstTimestamp(chart.publishedAt)}>{lang('발표','Issued','発表')} {publication(chart.publishedAt)}</time>}
+    </div>
     <div className="pulse-choice" role="group" aria-label={t('차트 국가')}>
       {chartRegions.map(id=><button type="button" key={id} aria-pressed={region===id} onClick={()=>{setRegion(id);select('')}}>
         {t(storefront[id])}
       </button>)}
     </div>
-    <span className="chartScope2041">{t(storefront[region])}　{lang('전체 100곡 중 tripleS 수록곡','tripleS in the full Top 100','全100曲中のtripleS楽曲')}</span>
+    {chart&&chart.tracks.length>0&&<span className="chartScope2041">{t(storefront[region])}　{lang('전체 100곡 중 tripleS 수록곡','tripleS in the full Top 100','全100曲中のtripleS楽曲')}</span>}
     {chart ? <>
       {chart.tracks.length ? <ol className="apple-track-list">{chart.tracks.map(track=>
         <li key={track.id}><a href={track.url} target="_blank" rel="noopener noreferrer">
@@ -66,11 +71,10 @@ export default function AppleMusicChart({snapshot}:{snapshot:ChartSnapshot|null}
           {prior&&<small>{change(track.rank,prior.tracks.find(t=>t.id===track.id)?.rank)}</small>}</span>
         </a></li>)}</ol> : <span className="live-muted">{t('이번 Top 100에 진입한 tripleS 곡이 없어요')}</span>}
       {outside.map(track=><span className="chartScope2041" key={track.id}>{homeLabel(recordText(track.name))}　{lang('이번 순위 밖','Outside Top 100','今回は圏外')}</span>)}
-      <time dateTime={chart.publishedAt}>{t('차트 발표')} {kstTimestamp(chart.publishedAt)}</time>
-      <time dateTime={chart.checkedAt}>{lang('마지막 확인','Last checked','最終確認')} {kstTimestamp(chart.checkedAt)}
+      <time className="chartCheck207" dateTime={chart.checkedAt}><span>{lang('마지막 확인','Last checked','最終確認')}</span> {kstTimestamp(chart.checkedAt)}
         {now-Date.parse(chart.checkedAt)>=180000 && <span className="homeChartDelay">{lang('갱신 지연','Delayed','更新遅延')}</span>}
       </time>
-      {prior?<label className="compare2041">{lang('비교할 발표 시각','Compare release','比較する発表時刻')}
+      {prior?<label className="compare2041">{lang('비교할 발표 시각 선택','Select release to compare','比較する発表時刻を選択')}
         <select value={prior.publishedAt} onChange={event=>select(event.target.value)}>
           {options.map(c=><option key={c.publishedAt} value={c.publishedAt}>{kstTimestamp(c.publishedAt)}</option>)}
         </select>

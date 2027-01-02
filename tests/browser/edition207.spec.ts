@@ -1,0 +1,53 @@
+import {test,expect} from '@playwright/test'
+
+test('daily spread keeps all three choices on shared days and switches at KST boundaries',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.clock.setFixedTime(new Date('2027-01-08T03:00:00Z'))
+  await page.route('https://www.youtube-nocookie.com/**',r=>r.fulfill({contentType:'text/html',body:'<video></video>'}))
+  await page.goto('/?lang=ko#/home')
+  await page.locator('.doors24 button').first().click()
+  const section=page.locator('.edition207')
+  const select=section.locator('.chooser207 button')
+  const name=section.locator('.note207 h3')
+  const show=section.locator('.actions207 button')
+  const at=async(day:string)=>{
+    await page.clock.setFixedTime(new Date(day+'Z'))
+    await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
+  }
+  await expect(name).toHaveText('DaHyun')
+  await expect(select).toHaveCount(3)
+  await select.nth(1).click()
+  await expect(name).toHaveText('YeonJi')
+  await expect(section.locator('.todayRow > button')).toHaveCount(3)
+  await expect(section.locator('.todayRow > button').first()).toHaveAttribute('aria-label',/YeonJi/i)
+  await select.last().click()
+  await expect(name).toHaveText('Lynn')
+  await at('2027-01-11T08:59:00')
+  await expect(name).toHaveText('ShiOn')
+  await expect(section.locator('[data-slot=day]')).toBeVisible()
+  await at('2027-01-11T09:00:00')
+  await expect(section.locator('.note207')).toContainText('오늘 밤은 시온이랑 걸을까?')
+  await show.click()
+  await expect(page.locator('iframe.video-embed')).toHaveAttribute('src',/embed\/WVsPEeISqao\?/)
+  await page.keyboard.press('Escape')
+  await at('2027-01-11T15:00:00')
+  await expect(name).toHaveText('ChaeWon')
+})
+
+test('reveal anniversary opens the credited introduction and retains the overview layout',async({page,isMobile})=>{
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.clock.setFixedTime(new Date('2027-01-02T02:00:00Z'))
+  await page.route('https://www.youtube-nocookie.com/**',r=>r.fulfill({contentType:'text/html',body:'<video></video>'}))
+  await page.goto('/?lang=ko#/home')
+  await page.locator('.doors24 button').first().click()
+  const issue=page.locator('.edition207')
+  await expect(issue.locator('.note207')).toContainText('코토네야, 벌써 4년이래')
+  await expect(issue.locator('.actions207 button')).toBeVisible()
+  for (const width of isMobile?[320,390,430]:[768,980,1440]){
+    await page.setViewportSize({width,height:900})
+    await page.evaluate(()=>document.fonts.ready)
+    await expect.poll(()=>issue.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+  }
+  await issue.locator('.actions207 button').click()
+  await expect(page.locator('iframe.video-embed')).toHaveAttribute('src',/embed\/sgofk7_3Auc\?/)
+})

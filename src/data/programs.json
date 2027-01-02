@@ -1,6 +1,21 @@
 {
   "clips": [
     {
+      "id": "mSrHQ1KZJPY",
+      "series": "naseojiyu",
+      "channel": "나서지유",
+      "members": [
+        "S07",
+        "S01",
+        "S03",
+        "S08"
+      ],
+      "date": "2027-01-02",
+      "title": "스님도 중재 못 하는 아이돌",
+      "kind": "official",
+      "official": false
+    },
+    {
       "id": "H-KRHgXJqV8",
       "series": "naseojiyu",
       "channel": "나서지유",

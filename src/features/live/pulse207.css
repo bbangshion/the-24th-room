@@ -1,0 +1,123 @@
+/* The two measurements have independent clocks. Leave room for partial
+   observations, old timestamps and long translations, even on small screens. */
+:root .home.homeFolio .editionPulse207 {
+  --pulse-meta:clamp(12px,1.02vw,16px);
+  --pulse-text:clamp(14px,1.13vw,18px);
+  --pulse-pad:clamp(13px,1.15vw,20px);
+  --pulse-line:1px solid var(--folio-rule);
+}
+:root .home.homeFolio .editionPulse207 .live-region-header{
+  flex-wrap:nowrap;align-items:center;gap:8px;margin:0 0 clamp(18px,2.1vw,40px)
+}
+:root .home.homeFolio .editionPulse207 .live-region-header h2 {
+  font:400 clamp(34px,4.45vw,75px)/1.05 var(--serif);
+  letter-spacing:-.025em;white-space:nowrap
+}
+.editionPulse207 h2 em{font-style:italic;color:var(--accent)}
+:root .home.homeFolio .editionPulse207 .pulse-links a {
+  padding-inline:clamp(8px,1.25vw,22px);font-size:var(--pulse-text);min-height:44px;white-space:nowrap
+}
+:root .home.homeFolio .editionPulse207 .pulse-links a:last-child {padding-inline-end:0}
+:root .home.homeFolio .editionPulse207 .pulse-links a+a::before{content:none}
+:root .home.homeFolio .editionPulse207 .pulse-readings {
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto auto auto;
+  grid-template-areas:"videos" "music" "total";
+  border:0;gap:var(--folio-group)
+}
+:root .home.homeFolio .editionPulse207 .pulse-readings>article {
+  display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:0;border:0;align-content:start;min-width:0
+}
+:root .home.homeFolio .editionPulse207 .pulse-readings>.tracks207 {grid-area:videos}
+:root .home.homeFolio .editionPulse207 .pulse-readings>.charts207 {grid-area:music}
+.editionPulse207 :is(.heading207,.links207,.chartCheck207,.compare2041) {
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 16px
+}
+.editionPulse207 .heading207 {
+  align-items:baseline;padding-bottom:var(--pulse-pad);border-bottom:var(--pulse-line)
+}
+:root .home.homeFolio .editionPulse207 .heading207 h3 {
+  font:610 clamp(17px,1.52vw,26px)/1.35 var(--sans);letter-spacing:-.025em;color:var(--ink)
+}
+:root .home.homeFolio .editionPulse207 .pulse-readings :is(time,.chartScope2041,.compare2041) {
+  font:450 var(--pulse-meta)/1.55 var(--sans);font-variant-numeric:tabular-nums;color:var(--muted);letter-spacing:0
+}
+:root .home.homeFolio .editionPulse207 .pulse-mvs li {
+  grid-template-columns:minmax(0,1fr) minmax(0,40%);column-gap:clamp(10px,1.2vw,22px);
+  min-height:80px;padding-block:var(--pulse-pad);border:0;border-bottom:var(--pulse-line)
+}
+:root .home.homeFolio .editionPulse207 .pulse-watch {gap:clamp(10px,1.35vw,22px);padding:0}
+.editionPulse207 .pulse-watch .homeMVStill {
+  min-width:0;width:clamp(57px,8.4vw,134px);background:var(--folio-tint)
+}
+.editionPulse207 .pulse-watch .homeMVStill[data-cover=album] {
+  width:clamp(46px,4.7vw,80px);aspect-ratio:1
+}
+.editionPulse207 .homeMVName {
+  font:550 clamp(14px,1.38vw,24px)/1.38 var(--sans);letter-spacing:-.018em;overflow-wrap:anywhere
+}
+:root .home.homeFolio .editionPulse207 .pulse-mvs .live-number {
+  font:520 clamp(18px,1.95vw,32px)/1.18 var(--sans);letter-spacing:-.03em;font-variant-numeric:tabular-nums
+}
+:root .home.homeFolio .editionPulse207 .pulse-mvs li>div {display:grid;justify-items:end;gap:4px}
+:root .home.homeFolio .editionPulse207 .pulse-mvs li time {margin:0}
+.home .editionPulse207 .pulse-mvs .wavFaces {--face:19px}
+.home .editionPulse207 .wavFace+.wavFace {margin-inline-start:-6px}
+.home .editionPulse207 .pulse-mvs .wavFaces b {color:var(--muted)}
+.home .editionPulse207 .links207 {margin-top:6px}
+:root .home.homeFolio .editionPulse207 .links207 a {
+  display:inline-flex;align-items:center;min-height:44px;padding-inline:0;color:var(--muted);
+  font:510 var(--pulse-text)/1.5 var(--sans);letter-spacing:-.015em
+}
+:root .home.homeFolio .editionPulse207 .links207 a:first-child,
+:root .home.homeFolio .editionPulse207 .links207 a:is(:hover,:focus-visible) {color:var(--accent)}
+.home .editionPulse207 .pulse-choice {margin:8px 0 15px;gap:clamp(10px,1.4vw,28px)}
+:root .home.homeFolio .editionPulse207 .pulse-choice button {
+  font-size:var(--pulse-text);min-width:44px;padding-inline:6px;border-radius:0
+}
+.home .editionPulse207 .chartScope2041 {padding:10px 0}
+:root .home.homeFolio .editionPulse207 .charts207>.live-muted {
+  background:color-mix(in srgb,var(--ink) 5%,var(--ground));margin:0 0 12px;
+  padding:clamp(18px,2vw,34px) clamp(14px,1.6vw,27px);color:var(--ink);
+  font:490 clamp(15px,1.28vw,22px)/1.65 var(--sans);text-wrap:pretty
+}
+.home .editionPulse207 .compare2041 {padding-top:6px}
+.home .editionPulse207 .compare2041 select {
+  margin:0;appearance:none;background:transparent;border:0;border-bottom:1px solid var(--accent);
+  border-radius:0;cursor:pointer;color:var(--accent);font-size:inherit;padding:4px 0
+}
+.home .editionPulse207 .compare2041 option {background:var(--panel);color:var(--ink)}
+.home .editionPulse207 .chartCheck207 {padding-block:10px}
+.home .editionPulse207 .pulse-track {margin-top:12px;padding-top:16px;border-top:var(--pulse-line)}
+.home .editionPulse207 .apple-track-list {padding:0 0 12px}
+.home .editionPulse207 .apple-track-list li {padding:10px 0;font-size:var(--pulse-text)}
+.home .editionPulse207 .apple-track-list small {font-size:var(--pulse-meta);margin-top:4px}
+.home .editionPulse207 .chart-rank {font:500 1.2em/1.3 var(--sans);color:var(--accent)}
+:root .home.homeFolio .editionPulse207 .pulse-readings>.total207 {
+  grid-area:total;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  border-top:var(--pulse-line);padding:var(--pulse-pad) 0;gap:10px 30px
+}
+.editionPulse207 .total207 :is(div,dl) {display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 10px;margin:0}
+.editionPulse207 .total207 dl {gap:8px 20px}
+.editionPulse207 .total207 dl div {gap:6px;font-size:var(--pulse-meta);color:var(--muted)}
+.editionPulse207 .total207 dd {margin:0;color:var(--ink);font-weight:520}
+:root .home.homeFolio .editionPulse207 .total207 h3 {font-size:var(--pulse-text);font-weight:520}
+.editionPulse207 .total207 strong {font:570 1.1em/1.5 var(--sans);letter-spacing:-.02em;color:var(--accent)}
+.home .editionPulse207 .pulse203 summary {min-height:44px}
+.home .editionPulse207 .pulse203 {border-top:var(--pulse-line);padding:5px 0 0;font-size:var(--pulse-meta)}
+@media (min-width:900px) {
+  :root .home.homeFolio .editionPulse207 .pulse-readings {
+    grid-template-areas:"videos music" "total total";
+    grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+    grid-template-rows:auto auto;gap:var(--folio-padding) clamp(32px,5vw,96px)
+  }
+}
+@media (max-width:520px){
+  :root .home.homeFolio .editionPulse207 .pulse-links a{font-size:12px}
+  :root .home.homeFolio .editionPulse207 .pulse-mvs .live-number{font-size:clamp(15px,4.55vw,21px)}
+  :root .home.homeFolio .editionPulse207 .links207 a {font-size:13px}
+}
+@media (max-width:359px){
+  :root .home.homeFolio .editionPulse207 .live-region-header h2 {font-size:29px}
+  :root .home.homeFolio .editionPulse207 .pulse-links a {font-size:11.5px;padding-inline-start:6px}
+}

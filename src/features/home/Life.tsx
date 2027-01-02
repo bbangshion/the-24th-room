@@ -11,7 +11,7 @@ import {href} from '../../app/routes'
 import {useFeed} from '../../data/DataSyncService'
 import type {Video} from '../../data/model'
 import {VideoModal,inHistory} from '../../components/Cards'
-import {L,link,portrait,read,write} from '../os/common'
+import {L,link,read,write} from '../os/common'
 import {nameFor,recordText,activityTitle} from '../../i18n/records'
 import {turn} from './dailyPick'
 import './life.css'
@@ -86,14 +86,16 @@ export default function Life(){
  const [expanded,set]=useState(false)
  const member=turn(today).member
  const events=upcoming186(value.events,stamp)
- const event=events.find(e=>e.members?.length&&e.members.length<24&&e.members.some(m=>favorites.includes(m)))??events[0]
+ const event=events.find(e=>e.members?.length&&e.members.length<24&&e.members.some(m=>favorites.includes(m)))
  const days=event?dayDistance(today,event.date):0
  return <section className="life30">
- <header><a href={link('desk',{member})}><img width="50" height="50" alt="" src={portrait(member)}/><span><small>{L('오늘의 멤버','Today’s member','今日のメンバー')}</small>{member} {homeLabel(nameFor(member))}</span></a>
- <a href={href('objekt','binder')}><span><small>MY OBJEKT　{Object.keys(owned).length}</small>{L('나의 바인더','My binder','マイバインダー')}</span></a></header>
+ <header>
+   <a className="yearDoor195" href="#/archive/2026">{L('2026 아카이브 연감','2026 Yearbook','2026年の記録')}</a>
+   <a href={href('objekt','binder')}>{L('나의 바인더','My binder','マイバインダー')}<small>{Object.keys(owned).length}</small></a>
+ </header>
  {event&&<a className="lifeNext" href={href('archive','schedule',{date:event.date,event:event.id})}><small>{days?'D−'+days:'TODAY'}　{event.date}</small>{homeLabel(activityTitle(event))}</a>}
  <ReturnShelf/>
  <button className="lifeOpen" aria-expanded={expanded} onClick={()=>set(!expanded)}>{expanded?L('추천 접기','Collapse','閉じる'):L('오늘 뭐 볼까?','What to watch today','今日は何を見る？')}</button>
- {expanded&&<><div className="lifeNames">{favorites.length?favorites.map(id=><a key={id} href={link('desk',{member:id})}>{homeLabel(nameFor(id))}</a>):<a href={href('my')}>{L('최애를 고르면 그 멤버가 나온 영상부터 보여드려요','Choose a bias for tailored picks','推しを登録して動画を探す')}</a>}</div><Picks today={today}/></>}
+ {expanded&&<><div className="lifeNames"><a href={link('desk',{member})}>{L('오늘의 멤버','Daily pick','今日のメンバー')} {homeLabel(nameFor(member))}</a>{favorites.length?favorites.map(id=><a key={id} href={link('desk',{member:id})}>{homeLabel(nameFor(id))}</a>):<a href={href('my')}>{L('최애를 고르면 그 멤버가 나온 영상부터 보여드려요','Choose a bias for tailored picks','推しを登録して動画を探す')}</a>}</div><Picks today={today}/></>}
  </section>
 }

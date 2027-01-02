@@ -1,9 +1,12 @@
 import {expect,test,type Page} from '@playwright/test'
 
 const packs=/\/assets\/(en|ja)-[\w-]+\.json$/
-const ko='한 명의 WAV가 오래 보고 싶은 트리플에스의 순간을 모았어요'
-const en='A collection of tripleS memories, kept by one WAV'
-const ja='ひとりのWAVが少しずつ集めた、tripleSの記録です'
+const description={ko:'한 명의 WAV가 오래 보고 싶은 트리플에스의 순간을 모았어요',
+en:'A collection of tripleS memories, kept by one WAV',
+ja:'ひとりのWAVが少しずつ集めた、tripleSの記録です'}
+const ko='한 명씩 처음 만났던 그날부터 스물넷이 함께하는 지금까지'
+const en='From each first hello to all twenty-four together'
+const ja='ひとりずつ出会ったあの日から 24人が揃った今まで'
 async function selectLanguage(page:Page,lang:'ko'|'en'|'ja'){
   await page.locator('.language-switch button').filter({hasText:lang.toUpperCase()}).click()
   await expect(page.locator('html')).toHaveAttribute('lang',lang)
@@ -23,7 +26,7 @@ test('platform branding, on-demand locale data and responsive language controls'
     await selectLanguage(page,lang)
     await expect(page.locator('.hero-copy p')).toHaveText(caption)
     for(const selector of ['[name="description"]','[property="og:description"]','[name="twitter:description"]'])
-      await expect(page.locator('meta'+selector)).toHaveAttribute('content',caption)
+      await expect(page.locator('meta'+selector)).toHaveAttribute('content',description[lang])
     for(const width of [320,960,1024,1220]){
       await page.setViewportSize({width,height:800})
       await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1)

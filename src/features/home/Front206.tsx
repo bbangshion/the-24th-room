@@ -6,9 +6,10 @@ import { members } from '../../data/catalog'
 import { t } from '../../i18n/locale'
 import { L } from '../../i18n/inline183'
 import { useContinue206 } from './useContinue206'
+import { cover208 } from './cover208'
 import './front206.css'
 
-const groupSet=[640,1024,1536].map(width=>asset('media/hero-'+width+'.webp')+' '+width+'w').join(', ')
+const groupSet=[640,1024,1536].map(width=>asset(cover208.photo(width))+' '+width+'w').join(', ')
 const Playback=lazy(()=>import('./Playback2061'))
 const Portraits=lazy(()=>import('./Portraits2061'))
 function Entrances({today}:{today:string}){
@@ -26,7 +27,17 @@ function Entrances({today}:{today:string}){
 }
 export default function Front206({today}:{today:string}){
   const saved=useContinue206()
-  const [group,setGroup]=useState(true)
+  const [group,showGroup]=useState(()=>!new URLSearchParams(location.hash.split('?')[1]).has('view','members'))
+  function setGroup(all:boolean){
+    showGroup(all)
+    const url=new URL(location.href)
+    const [path,search]=url.hash.split('?')
+    const query=new URLSearchParams(search)
+    if(all)query.delete('view')
+    else query.set('view','members')
+    url.hash=(path||href('home'))+(query.size?'?'+query:'')
+    history.replaceState(history.state,'',url)
+  }
   const [zoom,enlarge]=useState(false)
   const full=L('완전체','All 24','全員')
   const individual=L('한 명씩','Portraits','一人ずつ')
@@ -38,10 +49,10 @@ export default function Front206({today}:{today:string}){
       <h2 id="platform-title" tabIndex={-1} aria-live="polite">
         {group?<><span>The</span> <em>Twenty Four</em></>:<><span>tripleS</span> <em>Portraits</em></>}
       </h2>
-      <p>{group?t('트리플에스를 좋아하는 한 명의 WAV가 하나씩 모아온 기록입니다'):
+      <p>{group?L('한 명씩 처음 만났던 그날부터\n스물넷이 함께하는 지금까지','From each first hello\nto all twenty-four together','ひとりずつ出会ったあの日から\n24人が揃った今まで'):
         L('보고 싶은 얼굴을 누르면 그 멤버의 이야기가 열려요','Choose a portrait to open her story','写真を選ぶとそのメンバーの物語が開きます')}</p>
       <div className="links206">
-        <a href={href('exhibition')}>{L('전시 보러 가기','Visit exhibition','展示を見る')}</a>
+        <a href={href('home','story',group?undefined:{view:'members'})}>{L('표지 이야기','Cover story','表紙の物語')}</a>
         <a href={href('members')}>{L('멤버 기록','Members','メンバー')}</a>
       </div>
       {saved&&<Suspense fallback={null}><Playback saved={saved}/></Suspense>}
@@ -49,7 +60,7 @@ export default function Front206({today}:{today:string}){
     <figure className="hero-visual">
       <div className="mat206">
         {group?<button type="button" className="group2061" aria-label={full+' '+expand} onClick={()=>enlarge(true)}>
-          <LazyImage as="span" src="media/hero-1024.webp" backup="media/entrance-group-640.jpg" alt={alt} label="tripleS LOVE&POP" srcSet={groupSet} sizes="(max-width: 820px) 100vw, (max-width: 1460px) 60vw, 920px"/>
+          <LazyImage as="span" src={cover208.photo(1024)} backup="media/entrance-group-640.jpg" alt={alt} label="tripleS LOVE&POP" srcSet={groupSet} sizes="(max-width: 820px) 100vw, (max-width: 1460px) 60vw, 920px"/>
         </button>:<Suspense fallback={<progress/>}><Portraits/></Suspense>}
       </div>
       <figcaption>
@@ -62,7 +73,7 @@ export default function Front206({today}:{today:string}){
     </figure>
     <Entrances today={today}/>
     {zoom&&<Modal className="loupe2061" label="tripleS LOVE&POP" onClose={()=>enlarge(false)}>
-      <img src={asset('media/hero-1536.webp')} alt={alt}/>
+      <img src={asset(cover208.photo(1536))} alt={alt}/>
     </Modal>}
   </section>
 }

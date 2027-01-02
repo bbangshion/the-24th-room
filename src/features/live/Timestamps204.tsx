@@ -68,8 +68,11 @@ export default function Timestamps204({now,health,origin,all,feed,videos,charts,
     {valid.length?valid.map(c=>row('Apple Music  '+c.region.toUpperCase(),L('차트 발표','Published','チャート発表'),c.publishedAt,
       Date.parse(c.publishedAt)>now?'unknown':age204('chart',c.checkedAt,now),c.checkedAt)):row('Apple Music',L('차트 확인','Chart check','チャート確認'),undefined,'unknown')}
     {row(L('공식 일정','Schedule','公式日程'),L('파일 동기화','File synced','ファイル同期'),schedule.at,schedule.state)}
-    <p>{L('지연 기준은 조회수 2분, 차트 확인 3분, 일정 파일 6시간이에요. Objekt 통계는 5분 단위로 집계해 8분부터 지연으로 표시해요',
-      'Delay limits are 2 min for views, 3 min for charts and 6 h for schedule sync. The 5 min Objekt summary is delayed after 8 min',
-      '遅延基準は再生数が2分、チャート確認が3分、日程が6時間です。5分単位のObjekt集計は8分から遅延表示します')}</p>
+    <p>{L('지연 기준은 조회수 2분, 차트 확인 3분, 일정 파일 6시간이에요',
+      'Delay limits are 2 min for views, 3 min for chart checks and 6 h for schedule sync',
+      '遅延基準は再生数が2分、チャート確認が3分、日程が6時間です')}<br/>
+      {L('Objekt 통계는 5분 단위로 집계해 8분부터 지연으로 표시해요',
+      'The 5 min Objekt summary is delayed after 8 min',
+      '5分単位のObjekt集計は8分から遅延表示します')}</p>
   </details>
 }

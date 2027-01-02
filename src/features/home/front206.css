@@ -13,7 +13,7 @@
 :root .home .front206 h2 em{display:block;font-size:.97em;word-spacing:.055em;color:var(--accent);font-style:italic;letter-spacing:-.042em;line-height:1.06;margin:0;padding:0 .05em .06em 0}
 :root .home .front206 .hero-copy p{
   display:block;font:420 clamp(15px,1.2vw,22px)/1.7 var(--sans);max-width:23em;letter-spacing:-.018em;
-  text-wrap:balance;color:var(--muted);margin:clamp(17px,1.6vw,32px) 0 0
+  white-space:pre-line;text-wrap:balance;color:var(--muted);margin:clamp(17px,1.6vw,32px) 0 0
 }
 :root .home .front206 .hero-copy p:lang(ko){max-width:15em}
 .links206{margin-top:clamp(18px,2.4vw,52px);display:flex;align-items:center;gap:clamp(12px,2.2vw,38px);flex-wrap:wrap}

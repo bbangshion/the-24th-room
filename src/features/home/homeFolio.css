@@ -155,21 +155,6 @@
 :root .home.homeFolio .home-content :is(.homeCastLink,.more186) {
   padding:0;margin:var(--folio-padding) 0 0;gap:var(--folio-gutter)
 }
-:root .home.homeFolio .todayCards {
-  padding:var(--folio-padding) 0 0;border:0;border-top:1px solid var(--folio-rule);background:none!important;border-radius:0
-}
-:root .home.homeFolio .todayCards header {margin:0 0 var(--folio-padding);padding:0;gap:8px}
-:root .home.homeFolio .todayCards header time {
-  font:560 var(--folio-label)/1.35 var(--sans);color:var(--accent);letter-spacing:.095em;font-variant-numeric:tabular-nums
-}
-:root .home.homeFolio .todayCards header h2 {font:530 clamp(17px,2.5vw,46px)/1.2 var(--sans);letter-spacing:-.045em;margin-top:6px}
-:root .home.homeFolio .todayCards header a {gap:8px;font-weight:520}
-:root .home.homeFolio .todayRow {gap:var(--folio-gutter);max-width:none}
-:root .home.homeFolio .todayRow button {gap:4px}
-:root .home.homeFolio .todayRow .image-frame {border-radius:6px;margin:0 0 8px;background:none}
-:root .home.homeFolio .todayRow .image-frame img {object-fit:contain}
-:root .home.homeFolio .todayRow strong {font:610 clamp(14px,1.1vw,19px)/1.22 var(--sans);font-variant-numeric:tabular-nums}
-:root .home.homeFolio .todayRow button>span:nth-child(2) {font:450 clamp(11px,.9vw,14px)/1.3 var(--sans);color:var(--folio-secondary)}
 :root .home.homeFolio .life30 {padding:var(--folio-padding) 0 0;border-block:1px solid var(--folio-rule)}
 :root .home.homeFolio .life30 > header {gap:var(--folio-gutter)}
 :root .home.homeFolio .life30 > header a {min-height:var(--folio-hit)}
@@ -181,11 +166,6 @@
   border-top:1px solid var(--folio-rule);min-height:var(--folio-hit);font-weight:570
 }
 @media(min-width:930px){
-  :root .home.homeFolio .todayCards {
-    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--folio-group);padding-block:var(--folio-group) 0
-  }
-  :root .home.homeFolio .todayCards header {margin:0;gap:var(--folio-padding);align-self:center}
-  :root .home.homeFolio .todayCards header h2 {margin-top:12px}
   :root .home.homeFolio .life30 {
     display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:center;column-gap:var(--folio-group);
     padding-block:var(--folio-padding);row-gap:8px
@@ -412,4 +392,11 @@
     font-size:clamp(31px,9.6vw,70px);
     margin-block:clamp(10px,3.1vw,18px);
   }
+}
+
+:root .home.homeFolio .todayHead181 .today24-title {display:flex;align-items:center;flex-wrap:wrap;gap:8px clamp(16px,1.4vw,24px);flex:1 1 0}
+:root .home.homeFolio .todayHead181 .today24-title time {font:460 clamp(13px,1.17vw,18px)/1.4 var(--sans);color:var(--folio-secondary);letter-spacing:0}
+:root .home.homeFolio .daily207 .todayHead181 .text-link {border-color:transparent;background:transparent;border-radius:0;letter-spacing:0;font-size:clamp(13px,1.06vw,17px);padding-inline:0}
+@media (max-width:660px){
+  :root .home.homeFolio .todayHead181 .today24-title time{width:100%;font-size:12px}
 }

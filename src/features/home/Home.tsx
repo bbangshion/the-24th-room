@@ -2,7 +2,7 @@ import { homeLabel } from './homeLabel'
 import './entrance.css'
 import './activity186.css'
 import './homeFolio.css'
-import {Recent186, OnThisDay186} from './Activity186'
+import {Recent186} from './Activity186'
 import {useKstMinute, upcoming186, visibleVideo} from '../archive/activity186'
 import {registerCopy as addCaptions} from '../../i18n/locale'
 import '../../i18n/v7-nav'
@@ -24,6 +24,7 @@ import type { Activity, Photo, Video } from '../../data/model'
 import { anniversariesAt } from '../archive/scheduleModel'
 
 import Front206 from './Front206'
+const CoverStory=lazy(()=>import('./CoverStory208'))
 const HomeSpread=lazy(()=>import('./HomeSpread'))
 const Edition17=lazy(()=>import('../desktop/Edition'))
 const Workspace=lazy(()=>import('../os/Workspace'))
@@ -54,6 +55,7 @@ function Countdown({ event,today }: {event?:Activity;today:string}) {
   </article>
 }
 export default function Home({route}: {route:IntranetRoute}) {
+  if(route.part==='story')return <Suspense fallback={<div className="wrap page" role="status">{t('기록을 불러오는 중')}</div>}><CoverStory query={route.query}/></Suspense>
   if(['day','desk','replay'].includes(route.part||''))return <Suspense fallback={<progress/>}><Edition17 key={route.part==='replay'?route.part:route.part+route.query.toString()} route={route}/></Suspense>
   if(route.part==='editions'||route.part==='collection')return <Suspense fallback={<div className="wrap page" role="status">{t('기록을 불러오는 중')}</div>}>{route.part==='editions'?<Edition query={route.query}/>:<Collection key={route.query.toString()} query={route.query}/>}</Suspense>
   const os=route.part==='os'
@@ -87,7 +89,8 @@ function Overview() {
   const upcoming=upcoming186(data.events,stamp)
   const planned=upcoming.filter(item=>item.countdown && item.type==='release')
   const appearances=upcoming.filter(x=>['tour','broadcast'].includes(x.type)).slice(0,4)
-  const anniversary=anniversariesAt(today.slice(0,4),members).concat(anniversariesAt(String(Number(today.slice(0,4))+1),members)).find(item=>item.date>=today)
+  const dates=anniversariesAt(today.slice(0,4),members).concat(anniversariesAt(String(Number(today.slice(0,4))+1),members)).filter(item=>item.date>today)
+  const anniversary=dates[0]
   return <div className="home homeFolio">
     <Front206 today={today}/>
     <nav className="access17 wrap home-links" aria-label={L('WAV 바로가기','WAV shortcuts','WAV ショートカット')}>
@@ -114,19 +117,19 @@ function Overview() {
     <Suspense fallback={<div style={{minHeight:280}}/>}><Hub/></Suspense>
     </>}
     </details>
-    <div className="wrap home-content" id="today24" tabIndex={-1}>
+    <div className="wrap home-content daily207" id="today24" tabIndex={-1}>
       <div className="todayHead181">
-        <h2 className="today24-title">{t('오늘의 WAV')}</h2>
-        <a href="#/home/haus/mine?panel=year18" className="text-link">MY 2026 WITH tripleS</a>
+        <h2 className="today24-title">{t('오늘의 WAV')}<time dateTime={today}>{new Intl.DateTimeFormat(getLocale(),{dateStyle:'full',timeZone:'UTC'}).format(Date.parse(today))}</time></h2>
+        <a href="#/home/haus/mine?panel=year18" className="text-link">{L('나의 2026','My 2026','私の2026年')}</a>
       </div>
-      <DeferredRegion className="today-slot"><DailyCards/></DeferredRegion>
+      <DeferredRegion className="today-slot"><DailyCards key={today} events={data.events} stamp={stamp}/></DeferredRegion>
       <DeferredRegion className="life-slot"><Life/></DeferredRegion>
       <DeferredRegion className="home-pulse-slot"><LivePulseBar/></DeferredRegion>
-      <section className="home-overview" aria-label={t('최근 활동 및 다음 일정')}>
+      <section className="home-overview diary207" aria-label={t('최근 활동 및 다음 일정')}>
         <Recent186 events={data.events} videos={data.videos} stamp={stamp}/>
         <aside className="home-aside"><Countdown event={planned[0]} today={today}/>
           {planned[1] && <a className="minor-date" href={planned[1].source} target="_blank" rel="noopener noreferrer"><div><span className="mini-meta">{dateText(planned[1].date)}</span><strong>{homeLabel(activityTitle(planned[1]))}</strong></div><span>{ddi(today,planned[1].date)}</span></a>}
-          {anniversary && <a className="minor-date" href={href('archive','schedule',{date:anniversary.date})}><div><span className="mini-meta">{t('다음 멤버 기념일')}</span><strong>{homeLabel(activityTitle(anniversary))}</strong></div><span>{ddi(today,anniversary.date)}</span></a>}
+          {anniversary && <a className="minor-date" href={href('archive','schedule',{date:anniversary.date})}><div><span className="mini-meta">{t('다음 멤버 기념일')}</span><strong>{dates.filter(d=>d.date===anniversary.date).map(d=>homeLabel(activityTitle(d))).join(' / ')}</strong></div><span>{ddi(today,anniversary.date)}</span></a>}
           {appearances.map(x=><a key={x.id} className="minor-date next121" href={href('archive','schedule',{date:x.date})}><div><time dateTime={x.date}>
             <span>{dateText(x.date)} ({new Intl.DateTimeFormat(getLocale(),{weekday:'short',timeZone:'UTC'}).format(Date.parse(x.date))})</span>
             {x.time&&!x.localDate&&<span>{x.time} KST</span>}
@@ -134,11 +137,11 @@ function Overview() {
           {appearances.length>0 && <TextLink href={href('archive','schedule',{date:appearances[0].date})}>{L('공연 및 방송 일정','Shows and broadcasts','公演と放送の予定')}</TextLink>}
         </aside>
       </section>
-      <section className="home-day"><SectionTitle tag="ON THIS DAY" title={t('그해 오늘, 트리플에스는')}><span className="edition-date">{dateText(today).slice(5)}</span></SectionTitle>
-        <DeferredRegion className="annals186"><OnThisDay186 events={data.events} stamp={stamp}/></DeferredRegion>
-      </section>
       <section className="home-additions" aria-label={t('최근 추가된 사진과 영상')}>
         <SectionTitle tag="LATEST ADDITIONS" title={t('새로 담은 사진과 영상')}><TextLink href={href('media','latest')}><Play size={13} aria-hidden/>{t('공식 영상 피드')}</TextLink></SectionTitle>
+        <div className="home-feed-grid">{data.photos.filter(p=>p.date && p.date<=today && !p.unavailable).slice(0,2).map(photo=><PhotoCard formatLabel={homeLabel} key={photo.id} photo={photo} open={()=>setPreview(photo)}/>)}
+          {data.videos.filter(v=>visibleVideo(v,stamp)).slice(0,2).map(video=><VideoCard formatLabel={homeLabel} key={video.id} video={video} interactive={false} open={()=>setPreview(video)}/>)}</div>
+        <div className="homeCastLink"><TextLink href={href('media','all',{cast:'description'})}>{t('설명란에 멤버가 태그된 영상')}</TextLink></div>
         <div className="figures-strip" aria-label={t('현재 카탈로그 규모')}>
           {([
             [t('사진 기록'),data.totals.photos,href('archive','photos',{mode:'photo'})],
@@ -147,9 +150,6 @@ function Overview() {
             ['SIGNAL',data.totals.signal,href('media','signal')]
           ] as const).map(([label,num,to])=><div key={to}><a href={to}><span>{label}</span><strong>{formatted(Number(num))}</strong></a></div>)}
         </div>
-        <div className="home-feed-grid">{data.photos.filter(p=>p.date && p.date<=today && !p.unavailable).slice(0,2).map(photo=><PhotoCard formatLabel={homeLabel} key={photo.id} photo={photo} open={()=>setPreview(photo)}/>)}
-          {data.videos.filter(v=>visibleVideo(v,stamp)).slice(0,2).map(video=><VideoCard formatLabel={homeLabel} key={video.id} video={video} interactive={false} open={()=>setPreview(video)}/>)}</div>
-        <div className="homeCastLink"><TextLink href={href('media','all',{cast:'description'})}>{t('설명란에 멤버가 태그된 영상')}</TextLink></div>
       </section>
       <DeferredRegion className="home-social-slot"><InstagramPosts compact/></DeferredRegion>
     </div>
